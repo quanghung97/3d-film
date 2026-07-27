@@ -132,7 +132,7 @@ create_lane_queue "low"
 # ── FIFO example: strict-ordered jobs (e.g. invoice-then-charge) ──────────
 # Use from a job with @SqsJob({ queue: 'billing', fifoGroupBy: ['accountId'] })
 # and SQS_QUEUE_URL_BILLING pointing at this .fifo URL.
-create_fifo_queue_pair "billing"
+# create_fifo_queue_pair "billing"
 
 echo ""
 echo "All queues:"

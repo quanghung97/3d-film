@@ -2,7 +2,7 @@
 #
 # Brings up the stateful dependencies the backend needs for `npm run start:dev`:
 #   - PostgreSQL 16  → primary database (db `life_light`)
-#   - Redis 7        → BullMQ queue transport + cache
+#   - LocalStack     → SQS emulation on port 4566 (notification queue)
 #   - MinIO          → S3-compatible object storage (STORAGE_* in .env.example)
 #   - backend        → the NestJS API (built from ../backend/Dockerfile)
 #
@@ -34,20 +34,29 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    container_name: life-light-redis
+  localstack:
+    image: localstack/localstack:3.0.2
+    container_name: life-light-localstack
     restart: unless-stopped
-    command: redis-server --appendonly yes
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "4566:4566"
+    environment:
+      SERVICES: sqs
+      AWS_DEFAULT_REGION: ap-southeast-1
+      LOCALSTACK_AUTH_TOKEN: ""
+      LOCALSTACK_AUTH_ENABLED: "0"
+      # Consumed by init-sqs.sh for every queue's RedrivePolicy.maxReceiveCount.
+      # Must match the backend's SQS_MAX_RECEIVE_COUNT (SqsBootstrap enforces it).
+      SQS_MAX_RECEIVE_COUNT: ${SQS_MAX_RECEIVE_COUNT:-3}
     volumes:
-      - redis-data:/data
+      - ./localstack/init-sqs.sh:/etc/localstack/init/ready.d/init-sqs.sh
+      - localstack-data:/var/lib/localstack
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "awslocal", "sqs", "list-queues", "--region", "ap-southeast-1"]
       interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+      start_period: 15s
 
   minio:
     image: minio/minio:latest
@@ -82,56 +91,54 @@ services:
       echo 'MinIO bucket ready';
       "
 
-  # NestJS API. Scalable: no container_name, host port range so replicas don't collide.
-  #   docker compose up -d --scale backend=3
-  # backend:
-  #   build:
-  #     context: ../backend
-  #     dockerfile: Dockerfile
-  #   image: life-light-backend:latest
-  #   restart: unless-stopped
-  #   env_file:
-  #     - ../backend/.env
-  #   environment:
-  #     DB_HOST: postgres
-  #     REDIS_HOST: redis
-  #     STORAGE_ENDPOINT: http://minio:9000
-  #   ports:
-  #     - "${APP_PORT_RANGE:-3000-3004}:3000"
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #     minio:
-  #       condition: service_healthy
-  #   scale: 2
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    image: life-light-backend:latest
+    container_name: life-light-backend
+    restart: unless-stopped
+    env_file:
+      - ../backend/.env
+    environment:
+      DB_HOST: postgres
+      SQS_ENDPOINT: http://localstack:4566
+      STORAGE_ENDPOINT: http://minio:9000
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    scale: 2
 
-  # # BullMQ worker. Scalable: no container_name, no host ports (workers don't expose any).
-  # #   docker compose up -d --scale worker=5
-  # worker:
-  #   build:
-  #     context: ../backend
-  #     dockerfile: Dockerfile
-  #   image: life-light-worker:latest
-  #   restart: unless-stopped
-  #   command: node dist/worker.js
-  #   env_file:
-  #     - ../backend/.env
-  #   environment:
-  #     DB_HOST: postgres
-  #     REDIS_HOST: redis
-  #     STORAGE_ENDPOINT: http://minio:9000
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     redis:
-  #       condition: service_healthy
-  #     minio:
-  #       condition: service_healthy
-  #   scale: 2
+  worker:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    image: life-light-worker:latest
+    container_name: life-light-worker
+    restart: unless-stopped
+    command: node dist/worker.js
+    env_file:
+      - ../backend/.env
+    environment:
+      DB_HOST: postgres
+      SQS_ENDPOINT: http://localstack:4566
+      STORAGE_ENDPOINT: http://minio:9000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      localstack:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    scale: 2
 
 volumes:
   postgres-data:
-  redis-data:
+  localstack-data:
   minio-data:
