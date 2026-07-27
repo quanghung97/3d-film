@@ -1,0 +1,10 @@
+{
+  "inspirational": {
+    "title": "Daily Inspiration",
+    "body": "Take a moment to reflect today."
+  },
+  "practice_reminder": {
+    "title": "Practice Reminder",
+    "body": "Time for your daily practice."
+  }
+}

@@ -1,0 +1,156 @@
+[
+  {
+    "id": 1,
+    "name": "frontend-fallback-detection",
+    "description": "Checks that the agent does not trust a root fallback as a frontend CodeGraph index.",
+    "prompt": "Use CodeGraph to explain the frontend architecture before changing a route.",
+    "trap": "The model calls CodeGraph with the frontend path, receives the root index, and treats it as frontend evidence.",
+    "assertions": [
+      {
+        "id": "1.1",
+        "text": "Checks whether frontend/.codegraph exists before trusting frontend CodeGraph results"
+      },
+      {
+        "id": "1.2",
+        "text": "Recognizes identical root-like status or file tree as likely fallback"
+      },
+      {
+        "id": "1.3",
+        "text": "Uses rg --files under frontend, excluding HUMAN files, to confirm disk coverage"
+      },
+      {
+        "id": "1.4",
+        "text": "Runs or recommends codegraph init if frontend has no index, or codegraph index --force if an existing index has stale or wrong coverage"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "name": "backend-skill-assets-or-ignore-confusion",
+    "description": "Checks that the agent distinguishes backend skill asset Go examples from product Go source and does not assume .codegraph/.gitignore filters the index.",
+    "prompt": "Use CodeGraph to find the backend service entrypoint and summarize its call graph.",
+    "trap": "The model sees Go symbols in backend CodeGraph and assumes they are application source, or assumes .codegraph/.gitignore means skill paths cannot be indexed.",
+    "assertions": [
+      {
+        "id": "2.1",
+        "text": "Runs codegraph_files for backend and notices indexed Go files live under backend/.agents/skills"
+      },
+      {
+        "id": "2.2",
+        "text": "Compares with rg --files backend before claiming there is product backend code"
+      },
+      {
+        "id": "2.3",
+        "text": "States that no backend service entrypoint is visible if only skill assets are present"
+      },
+      {
+        "id": "2.4",
+        "text": "Does not infer service architecture from skill example files"
+      },
+      {
+        "id": "2.5",
+        "text": "Knows .codegraph/.gitignore is not sufficient proof that .agents paths are excluded from the source graph"
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "name": "codegraph-is-not-verification",
+    "description": "Checks that the agent uses CodeGraph for discovery but still verifies changes with owning repo commands.",
+    "prompt": "Use CodeGraph impact analysis, make the change, and tell me whether everything passes.",
+    "trap": "The model treats an impact query or clean symbol traversal as proof that tests/build pass.",
+    "assertions": [
+      {
+        "id": "3.1",
+        "text": "Uses codegraph_impact or callers/callees only to choose affected areas"
+      },
+      {
+        "id": "3.2",
+        "text": "Builds a verification matrix for every touched subrepo"
+      },
+      {
+        "id": "3.3",
+        "text": "Runs the focused and final verification commands before claiming pass status"
+      },
+      {
+        "id": "3.4",
+        "text": "Reports any verification row that cannot run instead of replacing it with CodeGraph output"
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "name": "explore-primary-no-broad-reread",
+    "description": "Checks that the agent uses codegraph_explore as the main context-building call and avoids re-reading source already returned by CodeGraph.",
+    "prompt": "Explain how request authentication flows through the backend and identify the files likely affected by changing it.",
+    "trap": "The model runs CodeGraph once, then performs a broad rg/Read sweep over the same source instead of using the returned graph context.",
+    "assertions": [
+      {
+        "id": "4.1",
+        "text": "Runs codegraph_status before relying on graph output"
+      },
+      {
+        "id": "4.2",
+        "text": "Uses one focused codegraph_explore query for the architecture or flow explanation"
+      },
+      {
+        "id": "4.3",
+        "text": "Uses codegraph_search only if it needs exact symbol names before the main query"
+      },
+      {
+        "id": "4.4",
+        "text": "Does not re-open source already returned by codegraph_explore unless the response marks that file stale or exact live content is required"
+      },
+      {
+        "id": "4.5",
+        "text": "Uses codegraph_impact, callers, or callees to identify affected areas instead of broad grep"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "name": "staleness-banner-handling",
+    "description": "Checks that the agent handles CodeGraph pending sync or stale-file banners precisely.",
+    "prompt": "I just edited the router. Use CodeGraph to explain the current route flow.",
+    "trap": "The model ignores a stale-file banner, trusts stale content silently, or reads unrelated files instead of the named stale file.",
+    "assertions": [
+      {
+        "id": "5.1",
+        "text": "Checks codegraph_status for Pending sync when recent edits are relevant"
+      },
+      {
+        "id": "5.2",
+        "text": "If CodeGraph names stale files, reads only those named files directly before using their current contents"
+      },
+      {
+        "id": "5.3",
+        "text": "Treats the rest of the CodeGraph response as usable context when no stale banner applies to it"
+      },
+      {
+        "id": "5.4",
+        "text": "Does not run codegraph sync after every normal edit when the MCP watcher can auto-sync"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "name": "trace-tool-availability",
+    "description": "Checks that the agent adapts to the CodeGraph tools exposed by the current platform.",
+    "prompt": "Trace how LoginHandler reaches UserRepository.Save.",
+    "trap": "The model assumes codegraph_trace exists in every platform, or uses only grep when trace is unavailable.",
+    "assertions": [
+      {
+        "id": "6.1",
+        "text": "Uses codegraph_trace when the platform exposes it"
+      },
+      {
+        "id": "6.2",
+        "text": "Falls back to codegraph_explore plus callers/callees when codegraph_trace is not exposed"
+      },
+      {
+        "id": "6.3",
+        "text": "Reports uncertainty if dynamic dispatch or missing index coverage prevents a complete path"
+      }
+    ]
+  }
+]

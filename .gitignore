@@ -1,0 +1,27 @@
+# Generated mirror of .agents/skills/ (rebuilt by .claude/scripts/sync-skills.sh
+# via the SessionStart hook). Edit canonical skills in .agents/skills/ instead.
+/.claude/skills/
+# infra is tracked by this root repo (not a submodule), so its skills mirror is
+# ignored here too. Submodules (frontend/backend/mobile/docs) ignore their own.
+/infra/.claude/skills/
+
+# Generated mirror of .agents/rules/ (rebuilt by .claude/scripts/sync-rules.sh
+# via the SessionStart hook). Edit canonical rules in .agents/rules/ instead.
+/.claude/rules/
+/infra/.claude/rules/
+
+# Generated mirror of .agents/commands/ (rebuilt by .claude/scripts/sync-commands.sh
+# via the SessionStart hook). Edit canonical commands in .agents/commands/ instead.
+/.claude/commands/
+/infra/.claude/commands/
+
+# Generated mirror of .agents/agents/ (rebuilt by .claude/scripts/sync-agents.sh
+# via the SessionStart hook). Edit canonical agents in .agents/agents/ instead.
+/.claude/agents/
+/infra/.claude/agents/
+
+**/worktrees/
+
+tmp
+
+.DS_Store

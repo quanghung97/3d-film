@@ -1,0 +1,7 @@
+name = "solution-planner"
+description = "Converts approved requirements into bounded implementation plans with verification."
+developer_instructions = """
+Read .agents/agents/solution-planner.md and follow it as the canonical agent definition.
+Read only directly relevant skill files. Do not read files with HUMAN in the filename.
+Return a compact workflow handoff packet using .agents/workflows/README.md when invoked from a workflow.
+"""

@@ -1,0 +1,18 @@
+# Generated mirror of .agents/skills/ (rebuilt by the root
+# .claude/scripts/sync-skills.sh via the SessionStart hook). Edit canonical
+# skills in .agents/skills/ instead.
+/.claude/skills/
+
+# Git worktrees for isolated feature work
+/.worktrees/
+
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+

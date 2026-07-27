@@ -1,0 +1,70 @@
+import { Inject, Injectable } from '@nestjs/common';
+import {
+  S3Client,
+  PutObjectCommand,
+  GetObjectCommand,
+} from '@aws-sdk/client-s3';
+import type { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import type { AppConfig } from '../../../config/app.config';
+import { AppException } from '@common/exceptions';
+import type { StorageProvider } from '../interfaces/storage-provider.interface';
+
+/** DI token for the injected getSignedUrl function (enables unit testing). */
+export const S3_GET_SIGNED_URL = Symbol('S3_GET_SIGNED_URL');
+
+/** Type alias matching the @aws-sdk/s3-request-presigner getSignedUrl signature. */
+export type GetSignedUrlFn = typeof getSignedUrl;
+
+@Injectable()
+export class S3StorageProvider implements StorageProvider {
+  private readonly client: S3Client;
+
+  constructor(
+    @Inject('APP_CONFIG') private readonly config: AppConfig,
+    @Inject(S3_GET_SIGNED_URL) private readonly getSignedUrl: GetSignedUrlFn,
+  ) {
+    this.client = new S3Client({
+      endpoint: config.storage.endpoint,
+      region: config.storage.region,
+      credentials: {
+        accessKeyId: config.storage.accessKey,
+        secretAccessKey: config.storage.secretKey,
+      },
+      forcePathStyle: config.storage.forcePathStyle,
+    });
+  }
+
+  async putObject(
+    key: string,
+    body: Buffer,
+    contentType: string,
+  ): Promise<{ key: string }> {
+    try {
+      await this.client.send(
+        new PutObjectCommand({
+          Bucket: this.config.storage.bucket,
+          Key: key,
+          Body: body,
+          ContentType: contentType,
+        }),
+      );
+      return { key };
+    } catch {
+      throw new AppException('VB-005', 500);
+    }
+  }
+
+  async getPresignedUrl(key: string, expiresInSec?: number): Promise<string> {
+    try {
+      const command = new GetObjectCommand({
+        Bucket: this.config.storage.bucket,
+        Key: key,
+      });
+      return await this.getSignedUrl(this.client, command, {
+        expiresIn: expiresInSec ?? this.config.storage.presignTtlSec,
+      });
+    } catch {
+      throw new AppException('VB-005', 500);
+    }
+  }
+}

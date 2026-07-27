@@ -1,0 +1,406 @@
+import {
+  Injectable,
+  Inject,
+  Optional,
+  Logger,
+  OnModuleDestroy,
+} from '@nestjs/common';
+import {
+  SQSClient,
+  ReceiveMessageCommand,
+  DeleteMessageCommand,
+  ChangeMessageVisibilityCommand,
+  Message,
+} from '@aws-sdk/client-sqs';
+import { EntityManager, RequestContext } from '@mikro-orm/postgresql';
+import { SQS_CLIENT, SQS_LANE_CONFIGS } from '@common/sqs/constants';
+import { getSqsJobMetadata } from '@common/sqs/decorators';
+import type { SqsJobMetadata } from '@common/sqs/decorators';
+import type { SqsLane, SqsLaneConfig } from '@common/sqs/interfaces';
+import {
+  resolveBackoffSeconds,
+  runWithTimeout,
+  buildLockKey,
+  advisoryLockKeys,
+  JobLockBusyError,
+  sleep,
+  LOOP_ERROR_BACKOFF_MS,
+  HEARTBEAT_INTERVAL_SECONDS,
+  HEARTBEAT_LEASE_SECONDS,
+  SHUTDOWN_DRAIN_TIMEOUT_MS,
+} from '@common/sqs/helpers';
+import { SqsJobRegistry } from './sqs-job-registry.service';
+import { SqsFailedJobService } from './sqs-failed-job.service';
+import { SqsQueueUrlResolver } from './sqs-queue-url-resolver.service';
+
+/**
+ * Internal signal used by processOne only. With one-message-per-cycle, processOne
+ * acks ('delete') directly via DeleteMessage; 'keep' covers retry / terminal-record /
+ * lock-busy, where visibility was already adjusted in place and SQS owns the
+ * message's fate. Kept as a return type so tests can assert the decision.
+ */
+type MessageOutcome =
+  | { action: 'delete'; receiptHandle: string }
+  | { action: 'keep' };
+
+/**
+ * Polls the configured SQS **priority lanes** in a single sequential loop and
+ * processes the highest-priority lane that has messages first (Laravel/lumina
+ * `poll()` semantics). One message per cycle; horizontal scale = more worker
+ * processes competing on the same lane URLs.
+ *
+ * Lanes are drained in order high → normal → low. All lanes except the last are
+ * short-polled (`WaitTimeSeconds=1`) so a busy higher lane is re-hit quickly;
+ * the last lane long-polls (`WaitTimeSeconds=20`) so an idle worker parks on
+ * SQS instead of hot-looping. After handling one message the cycle restarts
+ * from the top, so a steady stream of high work starves lower lanes — by design.
+ *
+ * - On success: acks the message with a single DeleteMessage.
+ * - On handler throw (before tries exhausted): does NOT delete, does NOT record
+ *   → SQS visibility timeout → retry.
+ * - On handler throw (at terminal attempt, receiveCount >= tries): records once
+ *   in worker_failed_jobs; does NOT delete → SQS routes to DLQ. Dedup across
+ *   worker pods is enforced by the (queueUrl, messageId) unique constraint in
+ *   SqsFailedJobService, so no in-memory dedup set is needed.
+ * - On unparseable body / unknown type: deletes (poison pill guard).
+ *
+ * RequestContext is forked once per message here, so individual handlers do NOT
+ * need to wrap themselves in RequestContext.create.
+ *
+ * Resilience: the poll loop self-heals on unexpected errors, shutdown drains
+ * the in-flight message, and a per-message heartbeat re-extends visibility so a
+ * slow handler isn't double-processed.
+ */
+@Injectable()
+export class SqsWorkerService implements OnModuleDestroy {
+  private readonly logger = new Logger(SqsWorkerService.name);
+  private stopSignal = false;
+  /** The single in-flight message — awaited on shutdown so we drain it. */
+  private readonly inFlight = new Set<Promise<void>>();
+  /** Lanes ordered high → low, built once in start(). */
+  private lanes: SqsLaneConfig[] = [];
+
+  constructor(
+    @Inject(SQS_CLIENT) private readonly sqs: SQSClient,
+    private readonly registry: SqsJobRegistry,
+    @Inject(SQS_LANE_CONFIGS) private readonly configuredLanes: SqsLaneConfig[],
+    private readonly em: EntityManager,
+    private readonly urlResolver: SqsQueueUrlResolver,
+    @Optional() private readonly failedJobService?: SqsFailedJobService,
+  ) {}
+
+  /**
+   * Stop the loop, then wait (bounded by SHUTDOWN_DRAIN_TIMEOUT_MS) for the
+   * running message so Nest doesn't tear down the DB connection mid-handler. A
+   * stuck handler can't block shutdown forever — the unfinished message reappears
+   * on the queue (at-least-once) and is retried.
+   */
+  async onModuleDestroy(): Promise<void> {
+    this.stopSignal = true;
+    if (this.inFlight.size === 0) return;
+
+    this.logger.log(
+      `Shutdown — draining ${this.inFlight.size} in-flight message(s)`,
+    );
+    await Promise.race([
+      Promise.allSettled([...this.inFlight]),
+      sleep(SHUTDOWN_DRAIN_TIMEOUT_MS),
+    ]);
+  }
+
+  /** Begin polling (call once from the entry point, not from a module init). */
+  async start(): Promise<void> {
+    // Lanes arrive already ordered high → normal → low from parseLaneConfigs, but
+    // sort defensively so the drain order is guaranteed regardless of input.
+    this.lanes = [...this.configuredLanes].sort(LANE_ORDER);
+    this.logger.log(
+      `SQS worker starting — ${this.lanes.length} lane(s): ${this.lanes.map((l) => l.lane).join(', ')}`,
+    );
+
+    await this.runPriorityLoop();
+
+    this.logger.log('SQS worker stopped');
+  }
+
+  /**
+   * The single priority loop: drain lanes high → normal → low, one message per
+   * cycle. Ordering matters — high must be checked before lower lanes so a busy
+   * high lane always preempts them (Laravel priority).
+   */
+  private async runPriorityLoop(): Promise<void> {
+    while (!this.stopSignal) {
+      try {
+        for (let i = 0; i < this.lanes.length; i++) {
+          if (this.stopSignal) break;
+          const lane = this.lanes[i];
+          // Only the last lane long-polls (20s); the rest short-poll (1s) so a
+          // busy higher lane is re-hit quickly. When all lanes are empty the
+          // last lane's long-poll absorbs the idle wait instead of hot-looping.
+          const wait = i === this.lanes.length - 1 ? 20 : 1;
+          const messages = await this.receive(lane, wait);
+          if (messages.length > 0) {
+            // Process exactly one message, then restart the cycle from the top
+            // so a newly-arrived high message preempts any lower-lane work.
+            await this.trackMessage(this.processOne(lane, messages[0]));
+            break;
+          }
+        }
+      } catch (err) {
+        // Self-heal: an unexpected throw (including a receive error) must not
+        // kill the loop. Back off briefly and continue.
+        this.logger.error(
+          `Priority loop error (recovering in ${LOOP_ERROR_BACKOFF_MS}ms): ${String(err)}`,
+        );
+        await sleep(LOOP_ERROR_BACKOFF_MS);
+      }
+    }
+  }
+
+  /** Track the single in-flight message promise so shutdown can drain it. */
+  private async trackMessage(msg: Promise<unknown>): Promise<void> {
+    const wrapped = msg.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.inFlight.add(wrapped);
+    try {
+      await msg;
+    } finally {
+      this.inFlight.delete(wrapped);
+    }
+  }
+
+  /**
+   * Public for testing. Always pulls ONE message (sequential model). Throws on
+   * an SQS error so runPriorityLoop's catch can back off — swallowing here would
+   * hide a transient failure and silently skip the lane for a cycle.
+   *
+   * The lane carries a queue NAME; the URL is resolved via GetQueueUrl (cached).
+   */
+  async receive(lane: SqsLaneConfig, waitSeconds: number): Promise<Message[]> {
+    const queueUrl = await this.urlResolver.resolve(lane.queueName);
+    const result = await this.sqs.send(
+      new ReceiveMessageCommand({
+        QueueUrl: queueUrl,
+        MaxNumberOfMessages: 1,
+        WaitTimeSeconds: waitSeconds,
+        // ApproximateReceiveCount lets processOne detect the terminal attempt.
+        MessageSystemAttributeNames: ['ApproximateReceiveCount'],
+      }),
+    );
+    return result.Messages ?? [];
+  }
+
+  /**
+   * Process exactly one message: parse → registry lookup → run handler under a
+   * heartbeat (keeps the message invisible while a slow handler runs). Ack with
+   * a single DeleteMessage on success or poison-pill; leave the message for
+   * SQS retry/DLQ on a transient failure. Returns the decision for testability.
+   */
+  async processOne(lane: SqsLaneConfig, msg: Message): Promise<MessageOutcome> {
+    const queueUrl = await this.urlResolver.resolve(lane.queueName);
+    let body: { type: string; payload: Record<string, unknown> };
+    try {
+      body = JSON.parse(msg.Body ?? '{}');
+    } catch {
+      // Poison pill: unparseable body — delete so it can't loop forever.
+      this.logger.warn(
+        `Unparseable message body on lane ${lane.lane} — deleting`,
+      );
+      await this.deleteMessage(queueUrl, msg.ReceiptHandle!);
+      return { action: 'delete', receiptHandle: msg.ReceiptHandle! };
+    }
+
+    if (!body.type) {
+      this.logger.warn(
+        `Message on lane ${lane.lane} has no "type" field — deleting`,
+      );
+      await this.deleteMessage(queueUrl, msg.ReceiptHandle!);
+      return { action: 'delete', receiptHandle: msg.ReceiptHandle! };
+    }
+
+    const handler = this.registry.get(body.type);
+    if (!handler) {
+      this.logger.warn(
+        `No handler registered for type="${body.type}" on lane ${lane.lane} — deleting`,
+      );
+      await this.deleteMessage(queueUrl, msg.ReceiptHandle!);
+      return { action: 'delete', receiptHandle: msg.ReceiptHandle! };
+    }
+
+    const meta = getSqsJobMetadata(handler.constructor);
+    const payload = body.payload ?? {};
+
+    try {
+      // One RequestContext fork per message so handlers don't create their own;
+      // the unique lock + timeout share that fork's connection. The heartbeat
+      // keeps the message invisible while a slow handler runs.
+      await this.withHeartbeat(queueUrl, msg.ReceiptHandle!, () =>
+        RequestContext.create(this.em, () =>
+          this.runHandler(handler, payload, meta),
+        ),
+      );
+      await this.deleteMessage(queueUrl, msg.ReceiptHandle!);
+      return { action: 'delete', receiptHandle: msg.ReceiptHandle! };
+    } catch (err) {
+      // Lock busy = another worker has this unique job. Not a failure: retry
+      // shortly without burning an attempt or recording it.
+      if (err instanceof JobLockBusyError) {
+        this.logger.debug(`${body.type} ${msg.MessageId}: ${err.message}`);
+        await this.tryChangeVisibility(queueUrl, msg.ReceiptHandle!, 10);
+        return { action: 'keep' };
+      }
+
+      const errorMessage = err instanceof Error ? err.message : String(err);
+
+      const receiveCount = parseInt(
+        msg.Attributes?.ApproximateReceiveCount ?? '1',
+        10,
+      );
+      const tries = meta?.tries ?? 3;
+
+      if (receiveCount < tries) {
+        // Not terminal: set the visibility timeout to the backoff delay and let
+        // SQS redeliver. Don't record, don't delete.
+        const delay = resolveBackoffSeconds(meta?.backoff ?? 30, receiveCount);
+        await this.tryChangeVisibility(queueUrl, msg.ReceiptHandle!, delay);
+        this.logger.warn(
+          `[attempt ${receiveCount}/${tries}] ${body.type} message ${msg.MessageId} failed: ${errorMessage} — retry in ${delay}s`,
+        );
+      } else {
+        // Terminal: record once, then let SQS route to the DLQ. The (queueUrl,
+        // messageId) unique constraint makes a duplicate delivery a no-op insert.
+        this.logger.error(
+          `[terminal ${receiveCount}/${tries}] ${body.type} message ${msg.MessageId} failed: ${errorMessage}`,
+        );
+        await this.failedJobService?.record(
+          body.type,
+          queueUrl,
+          msg.MessageId ?? '',
+          body.payload ?? {},
+          errorMessage,
+        );
+      }
+      return { action: 'keep' };
+    }
+  }
+
+  /**
+   * Run `work` while periodically extending the message's visibility timeout so
+   * a handler that outlives the queue's VisibilityTimeout isn't redelivered to
+   * another worker mid-flight. Best-effort, and always cleared in `finally`.
+   */
+  private async withHeartbeat<T>(
+    queueUrl: string,
+    receiptHandle: string,
+    work: () => Promise<T>,
+  ): Promise<T> {
+    const timer = setInterval(() => {
+      void this.tryChangeVisibility(
+        queueUrl,
+        receiptHandle,
+        HEARTBEAT_LEASE_SECONDS,
+      );
+    }, HEARTBEAT_INTERVAL_SECONDS * 1000);
+    // Don't let the heartbeat keep the event loop alive on shutdown.
+    if (typeof timer.unref === 'function') timer.unref();
+
+    try {
+      return await work();
+    } finally {
+      clearInterval(timer);
+    }
+  }
+
+  /**
+   * Run a handler with its configured timeout and, for unique jobs, under a
+   * Postgres advisory transaction lock so the same logical job never runs
+   * concurrently across instances (Laravel WithoutOverlapping / ShouldBeUnique).
+   *
+   * Must be called inside a RequestContext fork — it uses the contextual EM.
+   */
+  private async runHandler(
+    handler: { handle(p: Record<string, unknown>): Promise<void> },
+    payload: Record<string, unknown>,
+    meta?: SqsJobMetadata,
+  ): Promise<void> {
+    const timeout = meta?.timeout ?? 0;
+    const work = () => runWithTimeout(handler.handle(payload), timeout);
+
+    if (!meta?.unique) {
+      await work();
+      return;
+    }
+
+    // pg_try_advisory_xact_lock is non-blocking and auto-released at tx end, so
+    // a crashed worker can never strand the lock. Run the handler inside that
+    // same transaction; if the lock is taken, another instance has the job.
+    const lockKey = buildLockKey(meta.type, payload, meta.uniqueBy);
+    const [a, b] = advisoryLockKeys(lockKey);
+    const em = RequestContext.getEntityManager() ?? this.em;
+
+    await em.transactional(async (tx) => {
+      // Run the lock probe on the transaction's own connection so the xact lock
+      // belongs to this transaction and auto-releases on commit/rollback.
+      const rows = (await tx
+        .getConnection()
+        .execute(
+          'select pg_try_advisory_xact_lock(?, ?) as locked',
+          [a, b],
+          'all',
+          tx.getTransactionContext(),
+        )) as Array<{ locked: boolean }>;
+      if (!rows[0]?.locked) throw new JobLockBusyError(lockKey);
+      await work();
+    });
+  }
+
+  private async tryChangeVisibility(
+    queueUrl: string,
+    receiptHandle: string,
+    seconds: number,
+  ): Promise<void> {
+    try {
+      await this.sqs.send(
+        new ChangeMessageVisibilityCommand({
+          QueueUrl: queueUrl,
+          ReceiptHandle: receiptHandle,
+          VisibilityTimeout: seconds,
+        }),
+      );
+    } catch (err) {
+      // Non-fatal: the message just retries on the queue's default timeout.
+      this.logger.warn(
+        `ChangeMessageVisibility failed (will use default timeout): ${String(err)}`,
+      );
+    }
+  }
+
+  /**
+   * Delete one acked message. With one-message-per-cycle there is no batching.
+   * A failure is logged but not thrown: the message reappears and is reprocessed
+   * idempotently (SQS is at-least-once).
+   */
+  private async deleteMessage(
+    queueUrl: string,
+    receiptHandle: string,
+  ): Promise<void> {
+    try {
+      await this.sqs.send(
+        new DeleteMessageCommand({
+          QueueUrl: queueUrl,
+          ReceiptHandle: receiptHandle,
+        }),
+      );
+    } catch (err) {
+      this.logger.warn(
+        `Delete failed (message may have been retried): ${String(err)}`,
+      );
+    }
+  }
+}
+
+/** Lane priority comparator: high < normal < low (ascending = checked first). */
+const LANE_PRIORITY: Record<SqsLane, number> = { high: 0, normal: 1, low: 2 };
+const LANE_ORDER = (a: SqsLaneConfig, b: SqsLaneConfig): number =>
+  LANE_PRIORITY[a.lane] - LANE_PRIORITY[b.lane];

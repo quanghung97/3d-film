@@ -1,0 +1,279 @@
+import { plainToInstance } from 'class-transformer';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsString,
+  IsOptional,
+  IsBoolean,
+  Length,
+  validateSync,
+} from 'class-validator';
+
+import { Environment, PaymentEnvironment } from '@common/enums';
+
+export class EnvironmentVariables {
+  // App
+  @IsEnum(Environment)
+  @IsOptional()
+  NODE_ENV: Environment = Environment.DEVELOPMENT;
+
+  @IsNumber()
+  @IsOptional()
+  APP_PORT: number = 3000;
+
+  @IsString()
+  @IsOptional()
+  APP_HOST: string = '0.0.0.0';
+
+  @IsString()
+  @IsOptional()
+  API_PREFIX: string = '/api/v1';
+
+  @IsString()
+  @IsOptional()
+  APP_NAME: string = 'LifeLight';
+
+  @IsString()
+  @IsOptional()
+  APP_VERSION: string = '1.5.0';
+
+  // Database
+  @IsString()
+  @IsOptional()
+  DB_TYPE: string = 'postgres';
+
+  @IsString()
+  @IsOptional()
+  DB_HOST: string = 'localhost';
+
+  @IsNumber()
+  @IsOptional()
+  DB_PORT: number = 5432;
+
+  @IsString()
+  @IsOptional()
+  DB_USER: string = 'postgres';
+
+  @IsString()
+  @IsOptional()
+  DB_PASSWORD: string = 'postgres';
+
+  @IsString()
+  @IsOptional()
+  DB_NAME: string = 'life_light';
+
+  @IsBoolean()
+  @IsOptional()
+  DB_SYNCHRONIZE: boolean = false;
+
+  @IsBoolean()
+  @IsOptional()
+  DB_LOGGING: boolean = false;
+
+  @IsNumber()
+  @IsOptional()
+  DB_POOL_MIN: number = 2;
+
+  @IsNumber()
+  @IsOptional()
+  DB_POOL_MAX: number = 10;
+
+  // AWS / SQS
+  @IsString()
+  @IsOptional()
+  AWS_REGION: string = 'ap-southeast-1';
+
+  @IsString()
+  @IsOptional()
+  AWS_ACCESS_KEY_ID: string = 'test';
+
+  @IsString()
+  @IsOptional()
+  AWS_SECRET_ACCESS_KEY: string = 'test';
+
+  /** Priority lane QUEUE NAMES — every job type shares these 3 lanes (producer
+   * picks the lane). Names only; URLs resolve via GetQueueUrl + SQS_ENDPOINT. */
+  @IsString()
+  @IsOptional()
+  SQS_JOBS_HIGH_QUEUE_NAME?: string;
+
+  @IsString()
+  @IsOptional()
+  SQS_JOBS_NORMAL_QUEUE_NAME?: string;
+
+  @IsString()
+  @IsOptional()
+  SQS_JOBS_LOW_QUEUE_NAME?: string;
+
+  @IsString()
+  @IsOptional()
+  SQS_JOBS_DLQ_QUEUE_NAME?: string;
+
+  /** LocalStack endpoint — omit in production (real SQS) */
+  @IsString()
+  @IsOptional()
+  SQS_ENDPOINT?: string;
+
+  /**
+   * Infra RedrivePolicy.maxReceiveCount (see infra/localstack/init-sqs.sh).
+   * SqsBootstrap warns when a job's @SqsJob.tries exceeds this, since SQS routes
+   * to the DLQ at maxReceiveCount and extra app-level tries never run.
+   */
+  @IsNumber()
+  @IsOptional()
+  SQS_MAX_RECEIVE_COUNT: number = 3;
+
+  // JWT (Required — fail-fast)
+  @IsString()
+  @IsNotEmpty()
+  JWT_SECRET: string = '';
+
+  @IsString()
+  @IsNotEmpty()
+  JWT_REFRESH_SECRET: string = '';
+
+  @IsNumber()
+  @IsOptional()
+  JWT_ACCESS_EXPIRATION: number = 3600;
+
+  @IsNumber()
+  @IsOptional()
+  JWT_REFRESH_EXPIRATION: number = 604800;
+
+  @IsString()
+  @IsOptional()
+  JWT_REFRESH_TOKEN_TTL: string = '30d';
+
+  // Rate limiting
+  @IsNumber()
+  @IsOptional()
+  RATE_LIMIT_WINDOW_S: number = 60;
+
+  @IsNumber()
+  @IsOptional()
+  RATE_LIMIT_MAX_REQUESTS: number = 100;
+
+  @IsNumber()
+  @IsOptional()
+  RATE_LIMIT_AUTH_MAX: number = 5;
+
+  // Logging
+  @IsString()
+  @IsOptional()
+  LOG_LEVEL: string = 'info';
+
+  // Encryption (Required — 64 hex chars = 32-byte AES-256 key)
+  @IsString()
+  @IsNotEmpty()
+  @Length(64, 64)
+  ENCRYPTION_KEY: string = '';
+
+  // ── Apple ──────────────────────────────────────────────────────────
+  @IsString()
+  @IsOptional()
+  APPLE_CLIENT_ID?: string;
+  /** Apple .p8 private key base64-encoded (file → b64) */
+  @IsString()
+  @IsOptional()
+  APPLE_PRIVATE_KEY_BASE64?: string;
+  @IsString()
+  @IsOptional()
+  APPLE_BUNDLE_ID?: string;
+  @IsBoolean()
+  @IsOptional()
+  APPLE_ALLOW_SANDBOX_IN_PROD: boolean = false;
+
+  // ── Google ─────────────────────────────────────────────────────────
+  @IsString()
+  @IsOptional()
+  GOOGLE_CLIENT_ID?: string;
+  @IsString()
+  @IsOptional()
+  GOOGLE_PACKAGE_NAME?: string;
+  /** Google service-account JSON base64-encoded (.json → b64) */
+  @IsString()
+  @IsOptional()
+  GOOGLE_SERVICE_ACCOUNT_JSON_BASE64?: string;
+
+  // ── Facebook ───────────────────────────────────────────────────────
+  @IsString()
+  @IsOptional()
+  FACEBOOK_APP_ID?: string;
+  @IsString()
+  @IsOptional()
+  FACEBOOK_APP_SECRET?: string;
+
+  // ── Stripe ─────────────────────────────────────────────────────────
+  @IsString()
+  @IsOptional()
+  STRIPE_SECRET_KEY?: string;
+  @IsString()
+  @IsOptional()
+  STRIPE_WEBHOOK_SECRET?: string;
+  @IsString()
+  @IsOptional()
+  STRIPE_SUCCESS_URL: string = 'https://example.com/success';
+  @IsString()
+  @IsOptional()
+  STRIPE_CANCEL_URL: string = 'https://example.com/cancel';
+
+  // ── Firebase Admin (.json → b64) ───────────────────────────────────
+  // Optional — if unset, FirebaseService logs a warning and skips init
+  @IsString()
+  @IsOptional()
+  FIREBASE_CREDENTIALS_BASE64: string = '';
+
+  // ── Storage (S3/MinIO) ─────────────────────────────────────────────
+  @IsString()
+  @IsNotEmpty()
+  STORAGE_ENDPOINT: string = '';
+  @IsString()
+  @IsNotEmpty()
+  STORAGE_ACCESS_KEY: string = '';
+  @IsString()
+  @IsNotEmpty()
+  STORAGE_SECRET_KEY: string = '';
+  @IsString()
+  @IsNotEmpty()
+  STORAGE_BUCKET: string = '';
+  @IsString()
+  @IsOptional()
+  STORAGE_REGION: string = 'us-east-1';
+  @IsBoolean()
+  @IsOptional()
+  STORAGE_FORCE_PATH_STYLE: boolean = true;
+  @IsNumber()
+  @IsOptional()
+  STORAGE_PRESIGN_TTL_SEC: number = 3600;
+
+  // ── Payment ────────────────────────────────────────────────────────
+  /** Unified store environment for all providers (Apple/Google/Stripe) */
+  @IsEnum(PaymentEnvironment)
+  @IsOptional()
+  PAYMENT_ENVIRONMENT: PaymentEnvironment = PaymentEnvironment.SANDBOX;
+  @IsNumber()
+  @IsOptional()
+  PAYMENT_GRACE_PERIOD_DAYS: number = 16;
+}
+
+export function validate(
+  config: Record<string, unknown>,
+): EnvironmentVariables {
+  const validatedConfig = plainToInstance(EnvironmentVariables, config, {
+    enableImplicitConversion: true,
+  });
+
+  const errors = validateSync(validatedConfig, {
+    skipMissingProperties: false,
+  }) as Array<Record<string, any>>;
+
+  if (errors.length > 0) {
+    const errorMessage = errors
+      .map((e) => Object.values(e.constraints || {}).join(', '))
+      .join('; ');
+    throw new Error(`Config validation error: ${errorMessage}`);
+  }
+
+  return validatedConfig;
+}

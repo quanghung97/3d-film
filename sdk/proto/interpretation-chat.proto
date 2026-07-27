@@ -1,0 +1,242 @@
+syntax = "proto3";
+
+package core_vedic.interpretation.v1;
+
+// Brief-first realtime interpretation chat contract.
+// Source of truth: docs/specs/planning/brief-realtime-chat/2026-07-09-api-contract.md
+// Field numbers are stable once published — never reuse or renumber.
+service InterpretationChatService {
+  rpc Chat(ChatRequest) returns (stream ChatEvent);
+  rpc DeepDive(DeepDiveRequest) returns (stream DeepDiveEvent);
+  rpc ListPersonas(ListPersonasRequest) returns (ListPersonasResponse);
+  rpc CompatibilityNarrative(CompatibilityNarrativeRequest) returns (stream DeepDiveEvent);
+  rpc RectifyBirthTime(RectifyBirthTimeRequest) returns (stream RectificationEvent);
+  rpc CheckCusp(CheckCuspRequest) returns (CheckCuspResponse);
+  rpc DailyGuidance(DailyGuidanceRequest) returns (stream DeepDiveEvent);
+}
+
+// Daily muhurta guidance request — resolves the subject from a required
+// customer_id (latest persisted chart for that customer). Reuses
+// DeepDiveEvent for the response stream (identical oneof shape, no new
+// event type needed).
+message DailyGuidanceRequest {
+  string mode = 2; // "vedic" | "western"; default "vedic"
+  string language = 3; // default "vi"
+  string customer_id = 4; // resolve the latest chart for this customer (required)
+  string persona_id = 5; // personal-agent voice; unrecognized/empty -> "digital-soulmate"
+  string current_timezone = 6; // optional IANA tz (e.g. America/New_York) — the subject's current-living timezone, anchors "today"/"tomorrow" for timing/transit; falls back to the birth timezone when absent
+}
+
+// Topic deep dive request — accepts a structured topic (career, finance, etc.)
+// and returns a streamed markdown response.
+message DeepDiveRequest {
+  string session_id = 1; // empty starts a new session; non-empty continues one
+  string topic = 3; // deep-dive topic (see DeepDiveTopic enum)
+  string mode = 4; // "vedic" | "western"; default "vedic"
+  string language = 5; // default "vi"
+  string customer_id = 6; // resolve the latest chart for this customer (required on first turn); validated against the calling API key
+  string persona_id = 7; // personal-agent voice; unrecognized/empty -> "digital-soulmate"
+  string current_timezone = 8; // same semantics as ChatRequest.current_timezone
+}
+
+// Couple compatibility narrative request — accepts a saved
+// compatibility_id (reuses the persisted result). Reuses DeepDiveEvent for
+// the response stream — no new event message needed.
+message CompatibilityNarrativeRequest {
+  string compatibility_id = 1; // reuse a saved CoupleCompatibility (required)
+  string mode = 4; // "vedic" | "western"; default "vedic"
+  string language = 5; // default "vi"
+  string customer_id = 6; // link to an existing customer (optional)
+  string persona_id = 7; // personal-agent voice; unrecognized/empty -> "digital-soulmate"
+}
+
+// Static catalog listing — no request fields needed.
+message ListPersonasRequest {}
+
+message ListPersonasResponse {
+  repeated PersonaSummary personas = 1;
+}
+
+message PersonaSummary {
+  string id = 1;
+  string label = 2;
+  string description = 3;
+}
+
+message DeepDiveEvent {
+  oneof payload {
+    SessionStartedEvent session_started = 1;
+    StatusEvent status = 2;
+    TextDeltaEvent text_delta = 3; // incremental markdown chunk
+    ErrorEvent error = 4;
+    DoneEvent done = 5;
+    ReasoningDeltaEvent reasoning_delta = 6;
+  }
+}
+
+// Birth data required on the first turn of a session; optional on
+// follow-up turns once `session_id` resolves to a known session.
+message BirthData {
+  string date = 1; // YYYY-MM-DD, local to `place`
+  string time = 2; // HH:MM:SS, local to `place`
+  string place = 3; // free-text display label (no longer geocoded by backend)
+  double latitude = 4; // required — callers resolve coordinates client-side
+  double longitude = 5; // required — paired with latitude
+  string timezone = 6; // optional, e.g. Asia/Ho_Chi_Minh; derived offline when absent
+  string gender = 7; // "male" | "female" | "other"; required on first turn
+  string sexual_orientation = 8; // optional; only meaningful when gender="other"
+}
+
+message ChatRequest {
+  string session_id = 1; // empty starts a new session; non-empty continues one
+  string message = 3; // current user question/follow-up
+  string mode = 4; // "vedic" | "western"; default "vedic"
+  string language = 5; // default "vi"
+  string customer_id = 6; // resolve the latest chart for this customer (required on first turn); validated against the calling API key
+  string response_length = 7; // "short" | "medium" | "long"; soft prompt hint only, unrecognized/empty -> "long"
+  string persona_id = 8; // personal-agent voice; unrecognized/empty -> "digital-soulmate"
+  string current_timezone = 9; // optional IANA tz (e.g. America/New_York) — the subject's current-living timezone, anchors "today"/"tomorrow" for timing/transit; falls back to the birth timezone when absent
+}
+
+message ChatEvent {
+  oneof payload {
+    SessionStartedEvent session_started = 1;
+    StatusEvent status = 2;
+    TextDeltaEvent text_delta = 3;
+    ErrorEvent error = 4;
+    DoneEvent done = 5;
+    ReasoningDeltaEvent reasoning_delta = 6;
+  }
+}
+
+// Sent once on a new session.
+message SessionStartedEvent {
+  string session_id = 1;
+}
+
+// Coarse progress marker. Allowed labels include: reading_chart,
+// preparing_context, synthesizing, completed, model_thinking,
+// looking_up_details, and tool-specific checking_* labels
+// (sourced from KnowledgeToolDef.publicLabel, not part of a fixed enum).
+message StatusEvent {
+  string label = 1;
+}
+
+// Incremental answer text.
+message TextDeltaEvent {
+  string content = 1;
+}
+
+// Real reasoning/thinking content, forwarded verbatim — an explicit,
+// approved exception to the coarse-progress-marker type that StatusEvent
+// otherwise represents. See
+// docs/specs/planning/reasoning-content-streaming/2026-07-22-brainstorm.md.
+message ReasoningDeltaEvent {
+  string content = 1;
+}
+
+// Safe terminal failure. Allowed `code` values: INVALID_ARGUMENT,
+// SESSION_NOT_FOUND, MODEL_UNAVAILABLE, MODEL_FAILED, INTERNAL.
+message ErrorEvent {
+  string code = 1;
+  string message = 2;
+}
+
+// Successful terminal event.
+message DoneEvent {
+  string session_id = 1;
+  TokenUsage token_usage = 2;
+  UsageDetails usage_details = 3; // raw provider usage breakdown, field-by-field (cost, cache/reasoning tokens)
+}
+
+message TokenUsage {
+  int32 prompt = 1;
+  int32 completion = 2;
+  int32 total = 3;
+}
+
+// Basic-typed breakdown of the provider's raw usage object. Extracted
+// field-by-field from OpenAI's `CompletionUsage` response — extend with
+// more fields here (never a generic struct) if a new one is needed.
+message UsageDetails {
+  int32 prompt_tokens = 1;
+  int32 completion_tokens = 2;
+  int32 total_tokens = 3;
+  double cost = 4;
+  bool is_byok = 5;
+  int32 cached_tokens = 6; // prompt_tokens_details.cached_tokens
+  int32 reasoning_tokens = 7; // completion_tokens_details.reasoning_tokens
+}
+
+// Birth-time rectification Q&A contract.
+// Source of truth: docs/specs/planning/birth-time-rectification/2026-07-17-api-contract.md
+message TimeWindow {
+  string start = 1; // HH:MM local
+  string end = 2;   // HH:MM local
+}
+
+message RectifyBirthTimeRequest {
+  string session_id = 1; // empty starts a new session; non-empty continues one
+  string date = 2;
+  string place = 3;
+  double latitude = 4;
+  double longitude = 5;
+  string timezone = 6;
+  string gender = 7;
+  string sexual_orientation = 8; // optional; only meaningful when gender="other"
+  string mode = 9; // "vedic" | "western"; default "vedic"
+  string language = 10;
+  string known_time = 11; // case A; HH:MM:SS. Mutually exclusive with estimated_window.
+  TimeWindow estimated_window = 12; // case B; required when known_time is empty
+  string message = 13; // client's answer on a follow-up turn
+}
+
+message RectificationEvent {
+  oneof payload {
+    SessionStartedEvent session_started = 1;
+    StatusEvent status = 2;
+    TextDeltaEvent text_delta = 3; // the next Q&A question
+    RectificationResultEvent result = 4; // terminal
+    ErrorEvent error = 5;
+    ReasoningDeltaEvent reasoning_delta = 6;
+  }
+}
+
+message RectificationResultEvent {
+  string asc_sign = 1;
+  TimeWindow narrowed_window = 2; // optional; absent if not resolvable
+  string confidence_tier = 3; // "Very High" | "High" | "Moderate" | "Low"
+  int32 remaining_candidate_count = 4;
+  string rationale = 5;
+  bool truncated = 6; // true if the scan window exceeded the candidate cap
+  string final_time = 7; // "HH:MM:00" local, always present
+  int32 ascendant_pada = 8; // vedic-mode only: winning ASC nakshatra pada, 1-4
+  int32 ascendant_quarter = 9; // western-mode only: winning ASC lunar-mansion quarter, 1-4
+  string ascendant_nakshatra = 10; // vedic-mode only: resolved nakshatra name
+  string ascendant_lunar_mansion = 11; // western-mode only: resolved lunar-mansion English name
+  // Deepest tier resolved: "pada" (full), "station" (pada defaulted), "sign" (sign-only fallback).
+  string ascendant_resolution_phase = 12;
+}
+
+// Cheap, LLM-free cusp-proximity check — calls the same pure-computation
+// forKnownTime() path RectifyBirthTime uses, but stops before creating a
+// session or generating a Q&A question. Lets a caller decide whether to
+// offer rectification without paying for a model turn.
+// Source of truth: docs/specs/planning/birth-time-rectification/2026-07-17-frontend-demo-api-contract.md
+message CheckCuspRequest {
+  string date = 1;
+  string place = 2;
+  double latitude = 3;
+  double longitude = 4;
+  string timezone = 5;
+  string gender = 6;
+  string sexual_orientation = 7; // optional; only meaningful when gender="other"
+  string mode = 8; // "vedic" | "western"; default "vedic"
+  string known_time = 9; // HH:MM:SS — required
+}
+
+message CheckCuspResponse {
+  bool needs_qa = 1; // true = ambiguous, rectification recommended
+  string asc_sign = 2; // set when needs_qa=false (resolved)
+  string confidence_tier = 3; // "Very High" when needs_qa=false; empty when needs_qa=true
+}

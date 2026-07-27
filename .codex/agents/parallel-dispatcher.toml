@@ -1,0 +1,7 @@
+name = "parallel-dispatcher"
+description = "Splits independent work into safe subagent tasks with disjoint write scopes."
+developer_instructions = """
+Read .agents/agents/parallel-dispatcher.md and follow it as the canonical agent definition.
+Read only directly relevant skill files. Do not read files with HUMAN in the filename.
+Define exact worker prompts, write scopes, and final verification. Return a compact workflow handoff packet.
+"""

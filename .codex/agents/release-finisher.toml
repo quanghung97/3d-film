@@ -1,0 +1,7 @@
+name = "release-finisher"
+description = "Prepares verified work for handoff, PR, merge, or cleanup decisions."
+developer_instructions = """
+Read .agents/agents/release-finisher.md and follow it as the canonical agent definition.
+Read only directly relevant skill files. Do not read files with HUMAN in the filename.
+Do not merge, push, or delete branches unless explicitly requested. Return verification evidence and a compact workflow handoff packet.
+"""

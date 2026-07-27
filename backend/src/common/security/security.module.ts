@@ -1,0 +1,34 @@
+import { Module, Global } from '@nestjs/common';
+import { JwtModule } from '@nestjs/jwt';
+import { PassportModule } from '@nestjs/passport';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { GlobalConfigModule } from '@/config/global-config.module';
+import { HashService } from './services/hash.service';
+import { TokenService } from './services/token.service';
+import { JwtStrategy } from './strategies/jwt.strategy';
+import { TierGuard } from './guards/tier.guard';
+
+@Global()
+@Module({
+  imports: [
+    GlobalConfigModule,
+    PassportModule.register({ defaultStrategy: 'jwt' }),
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      useFactory: (configService: ConfigService) => ({
+        secret:
+          configService.get<string>('JWT_SECRET') ||
+          'your-secret-key-change-in-production',
+        signOptions: {
+          // Match the advertised expires_in (AuthService config.jwt.expiresIn):
+          // both driven by JWT_ACCESS_EXPIRATION (default 3600).
+          expiresIn: configService.get<number>('JWT_ACCESS_EXPIRATION', 3600),
+        },
+      }),
+      inject: [ConfigService],
+    }),
+  ],
+  providers: [HashService, TokenService, JwtStrategy, TierGuard],
+  exports: [HashService, TokenService, JwtModule, PassportModule, TierGuard],
+})
+export class SecurityModule {}

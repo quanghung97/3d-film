@@ -1,0 +1,83 @@
+// @ts-nocheck
+import { jest } from '@jest/globals';
+import { Test } from '@nestjs/testing';
+import { NotImplementedException } from '@nestjs/common';
+
+import { NotificationsController } from '@/modules/notifications/controllers/notifications.controller';
+import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
+import { NotificationService } from '@/modules/notifications/services/notification.service';
+
+describe('NotificationsController', () => {
+  let controller: NotificationsController;
+  const deviceTokenService = { register: jest.fn(), unregister: jest.fn() };
+  const notificationService = { listFeed: jest.fn(), markRead: jest.fn() };
+
+  beforeEach(async () => {
+    jest.clearAllMocks();
+    const moduleRef = await Test.createTestingModule({
+      controllers: [NotificationsController],
+      providers: [
+        { provide: DeviceTokenService, useValue: deviceTokenService },
+        { provide: NotificationService, useValue: notificationService },
+      ],
+    }).compile();
+    controller = moduleRef.get(NotificationsController);
+  });
+
+  describe('POST /notifications/device-tokens', () => {
+    it('registers a device token', async () => {
+      await controller.registerDeviceToken('user-1', {
+        token: 'tok',
+        platform: 'ios',
+      });
+      expect(deviceTokenService.register).toHaveBeenCalledWith(
+        'user-1',
+        'tok',
+        'ios',
+      );
+    });
+  });
+
+  describe('DELETE /notifications/device-tokens', () => {
+    it('unregisters a device token', async () => {
+      await controller.unregisterDeviceToken('user-1', { token: 'tok' });
+      expect(deviceTokenService.unregister).toHaveBeenCalledWith(
+        'user-1',
+        'tok',
+      );
+    });
+  });
+
+  describe('GET /notifications', () => {
+    it('returns paginated notification feed', async () => {
+      const expected = { data: [], meta: { total: 0 } };
+      notificationService.listFeed.mockResolvedValue(expected);
+
+      const result = await controller.listFeed('user-1', {
+        page: 1,
+        limit: 20,
+      });
+
+      expect(notificationService.listFeed).toHaveBeenCalledWith('user-1', {
+        page: 1,
+        limit: 20,
+      });
+      expect(result).toBe(expected);
+    });
+  });
+
+  describe('PATCH /notifications/:id/read', () => {
+    it('marks notification as read', async () => {
+      await controller.markRead('user-1', 'n1');
+      expect(notificationService.markRead).toHaveBeenCalledWith('user-1', 'n1');
+    });
+  });
+
+  describe('POST /notifications/send (admin)', () => {
+    it('throws NotImplementedException', async () => {
+      await expect(controller.sendNotification()).rejects.toThrow(
+        NotImplementedException,
+      );
+    });
+  });
+});

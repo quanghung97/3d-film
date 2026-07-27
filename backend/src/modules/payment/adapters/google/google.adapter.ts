@@ -1,0 +1,260 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { google, type androidpublisher_v3 } from 'googleapis';
+import { OAuth2Client } from 'google-auth-library';
+
+import { AppException } from '@common/exceptions';
+import type { AppConfig } from '@/config/app.config';
+
+import { PaymentProvider } from '../../enums';
+import type {
+  PaymentGatewayAdapter,
+  RawWebhook,
+  VerifyPurchaseInput,
+} from '../payment-gateway.adapter';
+import type {
+  NormalizedSubscription,
+  NormalizedWebhookEvent,
+} from '../../interfaces';
+
+const ANDROID_PUBLISHER_SCOPE =
+  'https://www.googleapis.com/auth/androidpublisher';
+
+interface GoogleSubscriptionNotification {
+  version: string;
+  notificationType: number;
+  purchaseToken: string;
+  subscriptionId: string;
+}
+
+interface GoogleRtdnPayload {
+  packageName?: string;
+  eventTimeMillis?: string;
+  subscriptionNotification?: GoogleSubscriptionNotification;
+  testNotification?: { version: string };
+}
+
+/**
+ * Google Play Billing adapter.
+ *
+ * verifyPurchase calls the AndroidPublisher API
+ * (purchases.subscriptionsv2.get) with a service-account credential — the
+ * purchase token is opaque and can only be validated server-side against
+ * Google. parseWebhook verifies the Pub/Sub push OIDC token BEFORE trusting the
+ * RTDN body. Neither path has an offline decode fallback.
+ */
+@Injectable()
+export class GoogleAdapter implements PaymentGatewayAdapter {
+  readonly provider = PaymentProvider.GOOGLE;
+  private readonly logger = new Logger(GoogleAdapter.name);
+  private publisher: androidpublisher_v3.Androidpublisher | null = null;
+  private oauthClient: OAuth2Client | null = null;
+
+  constructor(@Inject('APP_CONFIG') private readonly config: AppConfig) {}
+
+  /**
+   * Lazily build an authenticated AndroidPublisher client so the app boots
+   * without Google credentials — it only fails when a purchase is verified.
+   */
+  private getPublisher(): androidpublisher_v3.Androidpublisher {
+    if (this.publisher) return this.publisher;
+
+    const credentials = this.loadServiceAccount();
+    const auth = new google.auth.GoogleAuth({
+      credentials,
+      scopes: [ANDROID_PUBLISHER_SCOPE],
+    });
+    this.publisher = google.androidpublisher({ version: 'v3', auth });
+    return this.publisher;
+  }
+
+  protected loadServiceAccount(): Record<string, unknown> {
+    const b64 = this.config.google.serviceAccountJsonBase64;
+    if (!b64) {
+      throw new AppException('PAY-007', 502);
+    }
+    return JSON.parse(Buffer.from(b64, 'base64').toString('utf-8')) as Record<
+      string,
+      unknown
+    >;
+  }
+
+  private getOAuthClient(): OAuth2Client {
+    if (!this.oauthClient) {
+      this.oauthClient = new OAuth2Client();
+    }
+    return this.oauthClient;
+  }
+
+  async verifyPurchase(
+    input: VerifyPurchaseInput,
+  ): Promise<NormalizedSubscription> {
+    const publisher = this.getPublisher();
+    let data: androidpublisher_v3.Schema$SubscriptionPurchaseV2;
+    try {
+      const res = await publisher.purchases.subscriptionsv2.get({
+        packageName: this.config.google.packageName,
+        token: input.receiptData,
+      });
+      data = res.data;
+    } catch (err) {
+      this.logger.warn(
+        `Google subscription verification failed: ${this.errMsg(err)}`,
+      );
+      throw new AppException('PAY-002', 400);
+    }
+
+    return this.toNormalizedSubscription(data, input.receiptData);
+  }
+
+  async parseWebhook(raw: RawWebhook): Promise<NormalizedWebhookEvent> {
+    // Verify the Pub/Sub push OIDC token BEFORE trusting any body content.
+    await this.verifyPushToken(raw.headers);
+
+    const payload = this.decodeRtdnPayload(raw.body);
+    if (!payload) {
+      throw new AppException('PAY-008', 400);
+    }
+
+    const notif = payload.subscriptionNotification;
+    if (!notif) {
+      // Test notification or non-subscription RTDN — acknowledge as a no-op.
+      return {
+        provider: PaymentProvider.GOOGLE,
+        eventId: `test_${payload.eventTimeMillis ?? ''}`,
+        eventType: 'renewed',
+        providerSubscriptionId: '',
+        occurredAt: this.eventTime(payload),
+      };
+    }
+
+    const eventType = this.mapNotificationType(notif.notificationType);
+    return {
+      provider: PaymentProvider.GOOGLE,
+      eventId: `${notif.purchaseToken}_${notif.notificationType}`,
+      eventType,
+      providerSubscriptionId: notif.purchaseToken,
+      occurredAt: this.eventTime(payload),
+      refund:
+        eventType === 'refunded'
+          ? { reason: 'revoke', at: this.eventTime(payload) }
+          : undefined,
+    };
+  }
+
+  private async verifyPushToken(
+    headers: Record<string, string | string[] | undefined>,
+  ): Promise<void> {
+    const authHeader = headers['authorization'] ?? headers['Authorization'];
+    const header = Array.isArray(authHeader) ? authHeader[0] : authHeader;
+    const token = header?.startsWith('Bearer ')
+      ? header.slice('Bearer '.length)
+      : undefined;
+    if (!token) {
+      throw new AppException('PAY-008', 400);
+    }
+
+    try {
+      await this.getOAuthClient().verifyIdToken({ idToken: token });
+    } catch (err) {
+      this.logger.warn(
+        `Google RTDN token verification failed: ${this.errMsg(err)}`,
+      );
+      throw new AppException('PAY-008', 400);
+    }
+  }
+
+  private toNormalizedSubscription(
+    data: androidpublisher_v3.Schema$SubscriptionPurchaseV2,
+    rawReceipt: string,
+  ): NormalizedSubscription {
+    const lineItem = data.lineItems?.[0];
+    const expiryTime = lineItem?.expiryTime
+      ? new Date(lineItem.expiryTime)
+      : new Date(0);
+    const startTime = data.startTime ? new Date(data.startTime) : new Date();
+    const autoRenewing = Boolean(lineItem?.autoRenewingPlan?.autoRenewEnabled);
+
+    return {
+      provider: PaymentProvider.GOOGLE,
+      providerSubscriptionId: data.latestOrderId ?? rawReceipt,
+      productRef: lineItem?.productId ?? '',
+      status: this.mapSubscriptionState(
+        data.subscriptionState ?? '',
+        expiryTime,
+      ),
+      currentPeriodStart: startTime,
+      currentPeriodEnd: expiryTime,
+      autoRenewing,
+      isTrial: Boolean(lineItem?.offerDetails?.offerId),
+      rawReceipt,
+    };
+  }
+
+  private mapSubscriptionState(
+    state: string,
+    expiry: Date,
+  ): NormalizedSubscription['status'] {
+    switch (state) {
+      case 'SUBSCRIPTION_STATE_ACTIVE':
+        return 'active';
+      case 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD':
+      case 'SUBSCRIPTION_STATE_ON_HOLD':
+        return 'past_due';
+      case 'SUBSCRIPTION_STATE_CANCELED':
+        return expiry > new Date() ? 'canceled' : 'expired';
+      case 'SUBSCRIPTION_STATE_EXPIRED':
+        return 'expired';
+      default:
+        return expiry > new Date() ? 'active' : 'expired';
+    }
+  }
+
+  private decodeRtdnPayload(body: string | Buffer): GoogleRtdnPayload | null {
+    try {
+      const str = typeof body === 'string' ? body : body.toString('utf-8');
+      const envelope = JSON.parse(str) as { message?: { data?: string } };
+      const dataB64 = envelope.message?.data;
+      if (!dataB64) return null;
+      const decoded = Buffer.from(dataB64, 'base64').toString('utf-8');
+      return JSON.parse(decoded) as GoogleRtdnPayload;
+    } catch {
+      return null;
+    }
+  }
+
+  private eventTime(payload: GoogleRtdnPayload): Date {
+    const ms = Number(payload.eventTimeMillis);
+    return Number.isFinite(ms) && ms > 0 ? new Date(ms) : new Date();
+  }
+
+  private errMsg(err: unknown): string {
+    return err instanceof Error ? err.message : String(err);
+  }
+
+  private mapNotificationType(
+    notificationType: number,
+  ): NormalizedWebhookEvent['eventType'] {
+    // Google RTDN subscription notification types.
+    switch (notificationType) {
+      case 1: // SUBSCRIPTION_RECOVERED
+      case 2: // SUBSCRIPTION_RENEWED
+      case 7: // SUBSCRIPTION_RESTARTED
+        return 'renewed';
+      case 3: // SUBSCRIPTION_CANCELED
+        return 'canceled';
+      case 4: // SUBSCRIPTION_PURCHASED
+        return 'purchased';
+      case 5: // SUBSCRIPTION_ON_HOLD
+      case 6: // SUBSCRIPTION_IN_GRACE_PERIOD
+        return 'grace_period';
+      case 12: // SUBSCRIPTION_REVOKED
+        return 'refunded';
+      case 13: // SUBSCRIPTION_EXPIRED
+        return 'expired';
+      case 20: // SUBSCRIPTION_PRICE_CHANGE_CONFIRMED
+        return 'price_changed';
+      default:
+        return 'renewed';
+    }
+  }
+}

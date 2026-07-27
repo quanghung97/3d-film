@@ -1,0 +1,36 @@
+---
+description: "Use shared agent definitions for specialized agents, subagents, multi-agent workflows, planning, implementation, and review."
+alwaysApply: false
+---
+
+# Shared Agent System
+
+When the user asks for agents, subagents, multi-agent work, planning, review, or
+background agents, use the shared definitions in `.agents/agents/` and workflows
+in `.agents/workflows/`.
+
+Treat each named workflow agent as a separate context boundary. For independent
+execution, use a Cursor Background Agent with an explicit prompt, branch/work
+scope, handoff packet, and verification command. In foreground chat, simulate
+the boundary by loading only the selected agent, relevant skills, and the
+handoff packet.
+
+Do not load every agent. Select the smallest relevant agent file:
+
+- Requirements or acceptance criteria: `.agents/agents/requirements-analyst.md`
+- Implementation planning: `.agents/agents/solution-planner.md`
+- Codebase investigation: `.agents/agents/codebase-explorer.md`
+- Bounded implementation: `.agents/agents/tdd-implementer.md`
+- API/schema/client boundary review: `.agents/agents/api-contract-reviewer.md`
+- Security review: `.agents/agents/security-reviewer.md`
+- General code review: `.agents/agents/quality-reviewer.md`
+- PR, merge, or handoff: `.agents/agents/release-finisher.md`
+- Parallel work split: `.agents/agents/parallel-dispatcher.md`
+
+For multi-agent workflows, read only the relevant file in `.agents/workflows/`.
+Treat workflow files as handoff playbooks. Automatically move to the next agent
+when the current agent returns a non-blocking `workflow_status` and required
+handoff fields.
+Treat `workflow_status: FINDINGS` as a route back to a fixer or follow-up
+reviewer, not as approval to release.
+Always preserve explicit write scopes and verification commands.

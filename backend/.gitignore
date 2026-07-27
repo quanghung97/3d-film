@@ -1,0 +1,52 @@
+# Generated mirror of .agents/skills/ (rebuilt by the root
+# .claude/scripts/sync-skills.sh via the SessionStart hook). Edit canonical
+# skills in .agents/skills/ instead.
+/.claude/skills/
+
+# Git worktrees for isolated feature work
+/.worktrees/
+
+node_modules/
+dist/
+build/
+coverage/
+*.log
+.env
+.DS_Store
+.idea/
+.vscode/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.bak
+*.tmp
+*.pid
+*.seed
+*.pid.lock
+*.gz
+*.zip
+*.tar
+*.7z
+*.log
+*.sql
+*.sqlite
+*.sqlite3
+*.env
+*.pem
+*.key
+*.crt
+*.csr
+*.pfx
+*.p12
+*.csv
+*.dat
+*.db
+*.bak
+*.backup
+
+# Throwaway-DB MikroORM snapshots (e.g. genie_ai_migtest used for migration
+# up/down verification). The canonical .snapshot-genie_ai.json stays tracked.
+src/migrations/.snapshot-*_migtest.json
+

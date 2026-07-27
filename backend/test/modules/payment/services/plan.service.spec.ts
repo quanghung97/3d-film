@@ -1,0 +1,83 @@
+// @ts-nocheck
+import { jest } from '@jest/globals';
+import { Test } from '@nestjs/testing';
+import { EntityManager } from '@mikro-orm/postgresql';
+import { AppException } from '@common/exceptions';
+
+import { PlanService } from '@/modules/payment/services/plan.service';
+import { Plan } from '@/modules/payment/entities/plan.entity';
+
+describe('PlanService', () => {
+  let service: PlanService;
+  let find: jest.Mock;
+
+  const plansFixture: Plan[] = [
+    {
+      id: 'p1',
+      slug: 'monthly',
+      sortOrder: 1,
+      productRefs: { stripe: ['price_monthly'] },
+    } as Plan,
+    {
+      id: 'p2',
+      slug: 'yearly',
+      sortOrder: 2,
+      productRefs: { stripe: ['price_yearly'], apple: ['com.app.yearly'] },
+    } as Plan,
+  ];
+
+  beforeEach(async () => {
+    find = jest.fn();
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [PlanService, { provide: EntityManager, useValue: { find } }],
+    }).compile();
+
+    service = moduleRef.get(PlanService);
+  });
+
+  describe('findAll', () => {
+    it('fetches from DB on first call', async () => {
+      find.mockResolvedValue(plansFixture);
+
+      const result = await service.findAll();
+
+      expect(result).toBe(plansFixture);
+      expect(find).toHaveBeenCalledWith(
+        Plan,
+        {},
+        { orderBy: { sortOrder: 'ASC' } },
+      );
+    });
+
+    it('returns in-process cached plans on second call', async () => {
+      find.mockResolvedValue(plansFixture);
+
+      await service.findAll();
+      find.mockClear();
+
+      const result = await service.findAll();
+
+      expect(result).toBe(plansFixture);
+      expect(find).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('mapProductToPlan', () => {
+    it('returns the plan matching the provider product ref', async () => {
+      find.mockResolvedValue(plansFixture);
+
+      const result = await service.mapProductToPlan('apple', 'com.app.yearly');
+
+      expect(result).toBe(plansFixture[1]);
+    });
+
+    it('throws PAY-005 when no plan matches', async () => {
+      find.mockResolvedValue(plansFixture);
+
+      await expect(
+        service.mapProductToPlan('google', 'unknown_sku'),
+      ).rejects.toMatchObject({ code: 'PAY-005' });
+    });
+  });
+});

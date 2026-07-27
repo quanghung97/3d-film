@@ -1,0 +1,3 @@
+export * from './social-auth-result.interface';
+export * from './social-identity.interface';
+export * from './social-provider.type';

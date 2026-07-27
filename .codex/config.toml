@@ -1,0 +1,41 @@
+[features]
+multi_agent = true
+hooks = true
+
+[mcp_servers.codegraph]
+enabled = true
+command = "codegraph"
+args = ["serve", "--mcp"]
+default_tools_approval_mode = "approve"
+
+# SessionStart hooks
+[[hooks.SessionStart]]
+matcher = "startup|resume|clear|compact"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = 'bash "$(git rev-parse --show-toplevel)/.claude/scripts/codegraph-sync.sh"'
+command_windows = '$repo = git rev-parse --show-toplevel; bash "$repo\.claude\scripts\codegraph-sync.sh"'
+statusMessage = "Syncing CodeGraph"
+
+# PostToolUse hooks
+# Re-index CodeGraph after file writes/edits so the knowledge graph stays fresh.
+[[hooks.PostToolUse]]
+matcher = "Bash|apply_patch"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = 'bash "$(git rev-parse --show-toplevel)/.claude/scripts/codegraph-post-commit.sh"'
+command_windows = '$repo = git rev-parse --show-toplevel; bash "$repo\.claude\scripts\codegraph-post-commit.sh\"'
+statusMessage = "Updating CodeGraph index"
+
+# Stop hook
+# Nudge (once per session) to run the documenting-feature-flow skill when
+# there are uncommitted SOURCE changes. Emits a non-blocking systemMessage.
+[[hooks.Stop]]
+
+[[hooks.Stop.hooks]]
+type = "command"
+command = 'bash "$(git rev-parse --show-toplevel)/.claude/scripts/document-flow-reminder.sh"'
+command_windows = '$repo = git rev-parse --show-toplevel; bash "$repo\.claude\scripts\document-flow-reminder.sh\"'
+statusMessage = "Checking if feature flow docs are due"

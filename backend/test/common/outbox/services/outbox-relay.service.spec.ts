@@ -1,0 +1,94 @@
+// @ts-nocheck
+import { jest } from '@jest/globals';
+import { Test } from '@nestjs/testing';
+import { EntityManager } from '@mikro-orm/postgresql';
+import { JobDispatcher } from '@common/sqs/services';
+import { OutboxRelay } from '@common/outbox/services/outbox-relay.service';
+import { OutboxStatus } from '@common/outbox/enums';
+import { OUTBOX_CONSTANTS } from '@common/outbox/constants';
+
+// ---------------------------------------------------------------------------
+// Fixtures — a fake forked EM whose `find` returns the rows under test and whose
+// `flush` is a no-op spy. The relay mutates the row objects in place, so the spec
+// asserts on the same references it hands to `find`.
+// ---------------------------------------------------------------------------
+const makeRow = (over = {}) => ({
+  id: 'row-1',
+  type: 'notification',
+  payload: { notificationId: 'n1' },
+  status: OutboxStatus.PENDING,
+  attempts: 0,
+  lastError: undefined,
+  sentAt: undefined,
+  ...over,
+});
+
+describe('OutboxRelay', () => {
+  let relay: OutboxRelay;
+  let dispatch: jest.Mock;
+  let flush: jest.Mock;
+  let rows: ReturnType<typeof makeRow>[];
+
+  const buildRelay = async () => {
+    dispatch = jest.fn();
+    flush = jest.fn().mockResolvedValue(undefined);
+    const forkedEm = {
+      find: jest.fn().mockResolvedValue(rows),
+      flush,
+    };
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        OutboxRelay,
+        { provide: EntityManager, useValue: { fork: () => forkedEm } },
+        { provide: JobDispatcher, useValue: { dispatch } },
+      ],
+    }).compile();
+
+    relay = moduleRef.get(OutboxRelay);
+  };
+
+  it('marks a row SENT on successful dispatch', async () => {
+    rows = [makeRow()];
+    await buildRelay();
+    dispatch.mockResolvedValue(undefined);
+
+    await relay.tick();
+
+    expect(dispatch).toHaveBeenCalledWith('notification', {
+      notificationId: 'n1',
+    });
+    expect(rows[0].status).toBe(OutboxStatus.SENT);
+    expect(rows[0].sentAt).toBeInstanceOf(Date);
+    expect(flush).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a row PENDING and increments attempts on transient failure', async () => {
+    // One attempt below the cap → still retryable next sweep.
+    rows = [makeRow({ attempts: OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS - 2 })];
+    await buildRelay();
+    dispatch.mockRejectedValue(new Error('SQS unreachable'));
+
+    await relay.tick();
+
+    expect(rows[0].status).toBe(OutboxStatus.PENDING);
+    expect(rows[0].attempts).toBe(OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS - 1);
+    expect(rows[0].lastError).toContain('SQS unreachable');
+    expect(flush).toHaveBeenCalledTimes(1);
+  });
+
+  it('parks a row as FAILED once attempts reach RELAY_MAX_ATTEMPTS', async () => {
+    // Already at cap-1; this failure is the RELAY_MAX_ATTEMPTS-th → park it.
+    rows = [makeRow({ attempts: OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS - 1 })];
+    await buildRelay();
+    dispatch.mockRejectedValue(
+      new Error('No SQS queue configured for type="notification"'),
+    );
+
+    await relay.tick();
+
+    expect(rows[0].attempts).toBe(OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS);
+    expect(rows[0].status).toBe(OutboxStatus.FAILED);
+    expect(flush).toHaveBeenCalledTimes(1);
+  });
+});

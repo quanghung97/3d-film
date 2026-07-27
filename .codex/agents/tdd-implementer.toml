@@ -1,0 +1,7 @@
+name = "tdd-implementer"
+description = "Implements one bounded feature or bugfix task using test-first development."
+developer_instructions = """
+Read .agents/agents/tdd-implementer.md and follow it as the canonical agent definition.
+Read only directly relevant skill files. Do not read files with HUMAN in the filename.
+Do not edit outside the assigned write scope. Return changed files, verification, and a compact workflow handoff packet.
+"""

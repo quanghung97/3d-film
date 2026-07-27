@@ -1,0 +1,106 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  NotImplementedException,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiBearerAuth,
+  ApiExcludeEndpoint,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+
+import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
+import { CurrentUserId } from '@common/decorators/current-user.decorator';
+import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
+import { DeviceTokenService } from '../services/device-token.service';
+import { NotificationService } from '../services/notification.service';
+import {
+  NotificationDto,
+  RegisterDeviceTokenDto,
+  UnregisterDeviceTokenDto,
+} from '../dto';
+
+@ApiTags('Notifications')
+@ApiBearerAuth()
+@Controller('notifications')
+@UseGuards(JwtAuthGuard)
+export class NotificationsController {
+  constructor(
+    private readonly deviceTokenService: DeviceTokenService,
+    private readonly notificationService: NotificationService,
+  ) {}
+
+  @Post('device-tokens')
+  @HttpCode(HttpStatus.CREATED)
+  @ApiOperation({ summary: 'Register a device token for push notifications' })
+  @ApiResponse({ status: 201, description: 'Device token registered' })
+  @ApiResponse({ status: 400, description: 'Invalid request body' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  async registerDeviceToken(
+    @CurrentUserId() userId: string,
+    @Body() dto: RegisterDeviceTokenDto,
+  ): Promise<void> {
+    await this.deviceTokenService.register(userId, dto.token, dto.platform);
+  }
+
+  @Delete('device-tokens')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Unregister a device token' })
+  @ApiResponse({ status: 200, description: 'Device token removed' })
+  @ApiResponse({ status: 400, description: 'Invalid request body' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  async unregisterDeviceToken(
+    @CurrentUserId() userId: string,
+    @Body() dto: UnregisterDeviceTokenDto,
+  ): Promise<void> {
+    await this.deviceTokenService.unregister(userId, dto.token);
+  }
+
+  @Get()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get in-app notification feed (SENT only, newest first)',
+  })
+  @ApiResponse({ status: 200, description: 'Paginated notification feed' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  listFeed(
+    @CurrentUserId() userId: string,
+    @Query() query: PaginationQueryDto,
+  ): Promise<PaginatedResponseDto<NotificationDto>> {
+    return this.notificationService.listFeed(userId, query);
+  }
+
+  @Patch(':id/read')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Mark a notification as read' })
+  @ApiResponse({ status: 200, description: 'Notification marked as read' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  @ApiResponse({
+    status: 404,
+    description: 'Notification not found or not owned by user',
+  })
+  async markRead(
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+  ): Promise<void> {
+    await this.notificationService.markRead(userId, id);
+  }
+
+  // TODO(admin): expose via AdminGuard when admin roles exist. Internal callers use NotificationService.sendToUser() directly.
+  @Post('send')
+  @ApiExcludeEndpoint()
+  async sendNotification(): Promise<never> {
+    throw new NotImplementedException();
+  }
+}
