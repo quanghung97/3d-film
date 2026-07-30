@@ -164,10 +164,10 @@ export class EnvironmentVariables {
   LOG_LEVEL: string = 'info';
 
   // Encryption (Required — 64 hex chars = 32-byte AES-256 key)
-  @IsString()
-  @IsNotEmpty()
-  @Length(64, 64)
-  ENCRYPTION_KEY: string = '';
+  // @IsString()
+  // @IsNotEmpty()
+  // @Length(64, 64)
+  // ENCRYPTION_KEY: string = '';
 
   // ── Apple ──────────────────────────────────────────────────────────
   @IsString()

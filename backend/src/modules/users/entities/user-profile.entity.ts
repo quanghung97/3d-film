@@ -1,6 +1,6 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
-import { EncryptedType } from '@common/database';
+// import { EncryptedType } from '@common/database';
 
 /**
  * USER_PROFILE — 1:1 personalization profile for a USER.
@@ -19,7 +19,8 @@ export const userProfileSchema = new EntitySchema<UserProfile, BaseEntity>({
   properties: {
     userId: { type: 'uuid', fieldName: 'user_id', unique: true },
     selfDescription: {
-      type: EncryptedType,
+      // type: EncryptedType,
+      type: 'text',
       fieldName: 'self_description',
       nullable: true,
     },

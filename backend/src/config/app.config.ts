@@ -46,9 +46,9 @@ export interface AppConfig {
   };
 
   // Encryption
-  encryption: {
-    key: string;
-  };
+  // encryption: {
+  //   key: string;
+  // };
 
   // Apple (OAuth + IAP)
   apple: {
@@ -163,9 +163,9 @@ export const appConfigFactory = (
       level: getEnvVar(configService, 'LOG_LEVEL', 'info'),
     },
 
-    encryption: {
-      key: getEnvVar(configService, 'ENCRYPTION_KEY', ''),
-    },
+    // encryption: {
+    //   key: getEnvVar(configService, 'ENCRYPTION_KEY', ''),
+    // },
 
     apple: {
       clientId: getEnvVar(configService, 'APPLE_CLIENT_ID', ''),
