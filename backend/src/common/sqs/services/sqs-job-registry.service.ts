@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { SqsJobHandler } from '@common/sqs/interfaces';
 import { getSqsJobMetadata } from '@common/sqs/decorators';
 
@@ -14,8 +15,12 @@ import { getSqsJobMetadata } from '@common/sqs/decorators';
  */
 @Injectable()
 export class SqsJobRegistry {
-  private readonly logger = new Logger(SqsJobRegistry.name);
   private readonly map = new Map<string, SqsJobHandler>();
+
+  constructor(
+    @InjectPinoLogger(SqsJobRegistry.name)
+    private readonly logger: PinoLogger,
+  ) {}
 
   register(type: string, handler: SqsJobHandler): void {
     const meta = getSqsJobMetadata(handler.constructor);
@@ -28,7 +33,7 @@ export class SqsJobRegistry {
       this.logger.warn(`Duplicate SQS job type "${type}" — overwriting`);
     }
     this.map.set(type, handler);
-    this.logger.log(
+    this.logger.info(
       `Registered SQS job type="${type}" → ${handler.constructor.name}`,
     );
   }

@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { SqsFailedJobService } from '@common/sqs/services';
 import { WorkerFailedJob } from '@common/sqs/entities';
+import { pinoLoggerStub } from '../../../config/logger-stub';
 
 describe('SqsFailedJobService', () => {
   let qb: {
@@ -25,7 +26,7 @@ describe('SqsFailedJobService', () => {
     };
     createQueryBuilder = jest.fn(() => qb);
     em = { createQueryBuilder } as unknown as EntityManager;
-    service = new SqsFailedJobService(em);
+    service = new SqsFailedJobService(pinoLoggerStub(), em);
   });
 
   it('inserts with ON CONFLICT (queueUrl, messageId) DO NOTHING', async () => {

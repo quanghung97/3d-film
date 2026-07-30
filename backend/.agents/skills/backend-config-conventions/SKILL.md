@@ -107,7 +107,7 @@ with the validated keys — treat it as documentation, not as the source of trut
 ## Naming
 
 - Env vars: `SCREAMING_SNAKE_CASE`, grouped by area with a consistent prefix
-  (`DB_*`, `REDIS_*`, `JWT_*`, `STORAGE_*`).
+  (`DATABASE_*`, `REDIS_*`, `JWT_*`, `STORAGE_*`).
 - `AppConfig` keys: camelCase, nested per area.
 
 ## Infra factory configs

@@ -1,10 +1,5 @@
-import {
-  Injectable,
-  Inject,
-  Optional,
-  Logger,
-  OnModuleDestroy,
-} from '@nestjs/common';
+import { Injectable, Inject, Optional, OnModuleDestroy } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import {
   SQSClient,
   ReceiveMessageCommand,
@@ -73,7 +68,6 @@ type MessageOutcome =
  */
 @Injectable()
 export class SqsWorkerService implements OnModuleDestroy {
-  private readonly logger = new Logger(SqsWorkerService.name);
   private stopSignal = false;
   /** The single in-flight message — awaited on shutdown so we drain it. */
   private readonly inFlight = new Set<Promise<void>>();
@@ -81,6 +75,8 @@ export class SqsWorkerService implements OnModuleDestroy {
   private lanes: SqsLaneConfig[] = [];
 
   constructor(
+    @InjectPinoLogger(SqsWorkerService.name)
+    private readonly logger: PinoLogger,
     @Inject(SQS_CLIENT) private readonly sqs: SQSClient,
     private readonly registry: SqsJobRegistry,
     @Inject(SQS_LANE_CONFIGS) private readonly configuredLanes: SqsLaneConfig[],
@@ -99,7 +95,7 @@ export class SqsWorkerService implements OnModuleDestroy {
     this.stopSignal = true;
     if (this.inFlight.size === 0) return;
 
-    this.logger.log(
+    this.logger.info(
       `Shutdown — draining ${this.inFlight.size} in-flight message(s)`,
     );
     await Promise.race([
@@ -113,13 +109,13 @@ export class SqsWorkerService implements OnModuleDestroy {
     // Lanes arrive already ordered high → normal → low from parseLaneConfigs, but
     // sort defensively so the drain order is guaranteed regardless of input.
     this.lanes = [...this.configuredLanes].sort(LANE_ORDER);
-    this.logger.log(
+    this.logger.info(
       `SQS worker starting — ${this.lanes.length} lane(s): ${this.lanes.map((l) => l.lane).join(', ')}`,
     );
 
     await this.runPriorityLoop();
 
-    this.logger.log('SQS worker stopped');
+    this.logger.info('SQS worker stopped');
   }
 
   /**

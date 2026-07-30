@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { Cron } from '@nestjs/schedule';
 import { EntityManager } from '@mikro-orm/postgresql';
 
@@ -37,9 +38,8 @@ const DISPATCH_CONCURRENCY = 10;
  */
 @Injectable()
 export class OutboxRelay {
-  private readonly logger = new Logger(OutboxRelay.name);
-
   constructor(
+    @InjectPinoLogger(OutboxRelay.name) private readonly logger: PinoLogger,
     private readonly em: EntityManager,
     private readonly jobDispatcher: JobDispatcher,
   ) {}

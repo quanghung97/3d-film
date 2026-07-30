@@ -107,15 +107,22 @@ const rows = await this.em
 
 // ⚠️ Raw SQL — allowed, but say WHY and ALWAYS parameterize
 // REASON: window function (running total) the query builder can't express.
-const knex = this.em.getKnex();
-const rows = await knex.raw(
-  `SELECT department_id, SUM(salary) OVER (PARTITION BY department_id) AS total
+// MikroORM v7 has no getKnex()/knex.raw() (v7 dropped Knex for Kysely internally) —
+// run raw SQL through em.getConnection().execute(sql, params), placeholders are `?`
+// (NOT `$1`-style) regardless of the underlying Postgres driver.
+const rows = await this.em.getConnection().execute<{ departmentId: string; total: number }[]>(
+  `SELECT department_id AS "departmentId", SUM(salary) OVER (PARTITION BY department_id) AS total
    FROM employees WHERE company_id = ?`,
   [companyId], // ← parameter, never string-concat user input
 );
 ```
 
 **Never** build SQL with string concatenation of caller input — parameterize every value.
+**Placeholder syntax:** MikroORM v7 raw queries always use `?` (positional, in order),
+never `$1`/`$2`. `em.getConnection().execute()`'s platform layer (`formatQuery`) rewrites
+each `?` into the correctly quoted/escaped literal before dispatch — writing `$1` is a
+silent no-op (Postgres sees a literal `$1` string, not a bind param) and will not error at
+the ORM layer, so it's easy to miss in review.
 
 ## Rule 3 — Bound the result set (and watch the index)
 

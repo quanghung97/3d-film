@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 
 import { PaymentEnvironment } from '@common/enums';
 import type { AppConfig } from '@/config/app.config';
+import { pinoLoggerStub } from '../../../../config/logger-stub';
 
 /**
  * Apple adapter unit tests. The cryptographic verification is delegated to
@@ -53,7 +54,7 @@ describe('AppleAdapter', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    adapter = new AppleAdapter(config);
+    adapter = new AppleAdapter(pinoLoggerStub(), config);
     // Root-cert files load via __dirname at runtime (CommonJS build); stub the
     // seam so the mocked verifier path never touches the filesystem under ESM.
     jest
@@ -74,7 +75,7 @@ describe('AppleAdapter', () => {
         ...config,
         apple: { ...config.apple, bundleId: '' },
       };
-      const a = new AppleAdapter(noBundle);
+      const a = new AppleAdapter(pinoLoggerStub(), noBundle);
       jest
         .spyOn(
           a as unknown as { loadRootCertificates: () => Buffer[] },

@@ -41,43 +41,43 @@ export class EnvironmentVariables {
   // Database
   @IsString()
   @IsOptional()
-  DB_TYPE: string = 'postgres';
+  DATABASE_TYPE: string = 'postgres';
 
   @IsString()
   @IsOptional()
-  DB_HOST: string = 'localhost';
+  DATABASE_HOST: string = 'localhost';
 
   @IsNumber()
   @IsOptional()
-  DB_PORT: number = 5432;
+  DATABASE_PORT: number = 5432;
 
   @IsString()
   @IsOptional()
-  DB_USER: string = 'postgres';
+  DATABASE_USER: string = 'postgres';
 
   @IsString()
   @IsOptional()
-  DB_PASSWORD: string = 'postgres';
+  DATABASE_PASSWORD: string = 'postgres';
 
   @IsString()
   @IsOptional()
-  DB_NAME: string = 'life_light';
+  DATABASE_NAME: string = 'life_light';
 
   @IsBoolean()
   @IsOptional()
-  DB_SYNCHRONIZE: boolean = false;
+  DATABASE_SYNCHRONIZE: boolean = false;
 
   @IsBoolean()
   @IsOptional()
-  DB_LOGGING: boolean = false;
+  DATABASE_LOGGING: boolean = false;
 
   @IsNumber()
   @IsOptional()
-  DB_POOL_MIN: number = 2;
+  DATABASE_POOL_MIN: number = 2;
 
   @IsNumber()
   @IsOptional()
-  DB_POOL_MAX: number = 10;
+  DATABASE_POOL_MAX: number = 10;
 
   // AWS / SQS
   @IsString()
@@ -228,12 +228,14 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   STORAGE_ENDPOINT: string = '';
+  // Optional — omit when the runtime has an IAM role (S3StorageProvider then
+  // lets the AWS SDK fall back to its default credential provider chain).
   @IsString()
-  @IsNotEmpty()
-  STORAGE_ACCESS_KEY: string = '';
+  @IsOptional()
+  STORAGE_ACCESS_KEY?: string;
   @IsString()
-  @IsNotEmpty()
-  STORAGE_SECRET_KEY: string = '';
+  @IsOptional()
+  STORAGE_SECRET_KEY?: string;
   @IsString()
   @IsNotEmpty()
   STORAGE_BUCKET: string = '';

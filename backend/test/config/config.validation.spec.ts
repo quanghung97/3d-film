@@ -73,12 +73,12 @@ describe('config.validation - STORAGE_* fields', () => {
     expect(() => validate(fixtureWithout('STORAGE_ENDPOINT'))).toThrow();
   });
 
-  it('throws when STORAGE_ACCESS_KEY is missing', () => {
-    expect(() => validate(fixtureWithout('STORAGE_ACCESS_KEY'))).toThrow();
+  it('passes when STORAGE_ACCESS_KEY is absent (optional, IAM role fallback)', () => {
+    expect(() => validate(fixtureWithout('STORAGE_ACCESS_KEY'))).not.toThrow();
   });
 
-  it('throws when STORAGE_SECRET_KEY is missing', () => {
-    expect(() => validate(fixtureWithout('STORAGE_SECRET_KEY'))).toThrow();
+  it('passes when STORAGE_SECRET_KEY is absent (optional, IAM role fallback)', () => {
+    expect(() => validate(fixtureWithout('STORAGE_SECRET_KEY'))).not.toThrow();
   });
 
   it('throws when STORAGE_BUCKET is missing', () => {

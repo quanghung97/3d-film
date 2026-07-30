@@ -6,8 +6,8 @@ import {
   Headers,
   HttpCode,
   ParseEnumPipe,
-  Logger,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
 import { AppException } from '@common/exceptions';
@@ -21,9 +21,9 @@ import type { RawWebhook } from '../adapters/payment-gateway.adapter';
 @ApiTags('Payments Webhooks')
 @Controller('payments/webhooks')
 export class PaymentWebhookController {
-  private readonly logger = new Logger(PaymentWebhookController.name);
-
   constructor(
+    @InjectPinoLogger(PaymentWebhookController.name)
+    private readonly logger: PinoLogger,
     private readonly registry: PaymentGatewayRegistry,
     private readonly subscriptionService: SubscriptionService,
     private readonly entitlement: EntitlementService,

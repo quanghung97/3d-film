@@ -2,6 +2,7 @@
 import { jest } from '@jest/globals';
 import { AppException } from '@/common/exceptions';
 import type { AppConfig } from '@/config/app.config';
+import { pinoLoggerStub } from '../../../config/logger-stub';
 
 type GoogleTicket = {
   getPayload: () => { sub?: string; email?: string };
@@ -68,7 +69,7 @@ describe('SocialVerifierService', () => {
     // clearAllMocks keeps return values, so default decode to "not a JWT"
     // (the classic-token case) and let JWT tests override per-case.
     jwtDecode.mockReturnValue(undefined);
-    service = new SocialVerifierService(config);
+    service = new SocialVerifierService(pinoLoggerStub(), config);
   });
 
   it('google → extracts sub + email from a verified ticket', async () => {

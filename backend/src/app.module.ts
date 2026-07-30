@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER } from '@nestjs/core';
-import { ScheduleModule } from '@nestjs/schedule';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { ConfigService } from '@nestjs/config';
+import { LoggerModule } from 'nestjs-pino';
 import { AllExceptionsFilter } from './common/filters';
+import { loggerConfigFactory } from './config/logger.config';
 import { GlobalConfigModule } from './config/global-config.module';
 import { JwtConfigModule } from './config/jwt-config.module';
 import { SecurityModule } from './common/security/security.module';
@@ -25,6 +27,10 @@ import mikroOrmConfig from './config/mikro-orm.config';
 // tenant.middleware.ts is intentionally un-wired — Life Light is B2C single-tenant (schema: public)
 @Module({
   imports: [
+    LoggerModule.forRootAsync({
+      useFactory: loggerConfigFactory,
+      inject: [ConfigService],
+    }),
     GlobalConfigModule,
     I18nModule,
     SecurityModule,
@@ -36,13 +42,8 @@ import mikroOrmConfig from './config/mikro-orm.config';
       // later via MikroOrmModule.forFeature + autoLoadEntities.
       useFactory: () => ({
         ...mikroOrmConfig,
-        entities: [],
-        entitiesTs: [],
-        autoLoadEntities: true,
-        discovery: { warnWhenNoEntities: false },
       }),
     }),
-    ScheduleModule.forRoot(),
     // OutboxModule, // disabled — see top of file
     JwtConfigModule,
     FeatureFlagsModule.forRoot({ env: 'dev' }),

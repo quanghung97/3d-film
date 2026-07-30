@@ -37,7 +37,7 @@ describe('appConfigFactory', () => {
       makeConfig({
         NODE_ENV: 'production',
         APP_PORT: 4000,
-        DB_HOST: 'db.example.com',
+        DATABASE_HOST: 'db.example.com',
         JWT_SECRET: 'my-secret',
         STORAGE_REGION: 'ap-southeast-1',
         PAYMENT_ENVIRONMENT: 'production',
@@ -60,13 +60,15 @@ describe('appConfigFactory', () => {
     expect(config.google.serviceAccountJsonBase64).toBeUndefined();
     expect(config.stripe.secretKey).toBeUndefined();
     expect(config.stripe.webhookSecret).toBeUndefined();
+    expect(config.storage.accessKey).toBeUndefined();
+    expect(config.storage.secretKey).toBeUndefined();
   });
 
   it('coerces boolean config values', () => {
     const config = appConfigFactory(
       makeConfig({
-        DB_SYNCHRONIZE: true,
-        DB_LOGGING: false,
+        DATABASE_SYNCHRONIZE: true,
+        DATABASE_LOGGING: false,
         STORAGE_FORCE_PATH_STYLE: false,
         APPLE_ALLOW_SANDBOX_IN_PROD: true,
       }),

@@ -12,7 +12,7 @@ import { Notification } from '../entities/notification.entity';
 import { NotificationStatus } from '../enums';
 import { NotifyUserPayload } from '../interfaces';
 import { NotificationDto } from '../dto';
-import { SendNotificationCommand } from '../jobs/send-notification.command';
+import { SendNotificationCommand } from '@/worker/jobs/handlers/send-notification.job';
 
 @Injectable()
 export class NotificationService {

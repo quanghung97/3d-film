@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { SqsJobRegistry } from '@common/sqs/services';
 import { SqsJob } from '@common/sqs/decorators';
 import type { SqsJobHandler } from '@common/sqs/interfaces';
+import { pinoLoggerStub } from '../../config/logger-stub';
 
 describe('SqsJobRegistry', () => {
   it('registers and retrieves a handler by type', () => {
@@ -11,7 +12,7 @@ describe('SqsJobRegistry', () => {
       async handle(_payload: Record<string, unknown>): Promise<void> {}
     }
 
-    const registry = new SqsJobRegistry();
+    const registry = new SqsJobRegistry(pinoLoggerStub());
     registry.register('notification', new MockJob());
 
     expect(registry.get('notification')).toBeDefined();
@@ -23,7 +24,7 @@ describe('SqsJobRegistry', () => {
       async handle(_payload: Record<string, unknown>): Promise<void> {}
     }
 
-    const registry = new SqsJobRegistry();
+    const registry = new SqsJobRegistry(pinoLoggerStub());
     expect(() => registry.register('no-decorator', new Undecorated())).toThrow(
       'Missing @SqsJob decorator',
     );
@@ -39,7 +40,7 @@ describe('SqsJobRegistry', () => {
       async handle(_payload: Record<string, unknown>): Promise<void> {}
     }
 
-    const registry = new SqsJobRegistry();
+    const registry = new SqsJobRegistry(pinoLoggerStub());
     registry.register('dupe', new A());
     registry.register('dupe', new B());
     expect(registry.get('dupe')).toBeInstanceOf(B);

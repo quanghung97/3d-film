@@ -1,7 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { WorkerModule } from './worker.module';
 import { SqsWorkerService } from './common/sqs/services';
-import { Logger } from '@nestjs/common';
+import { Logger } from 'nestjs-pino';
 
 /**
  * Standalone worker process for polling SQS queues.
@@ -10,12 +10,13 @@ import { Logger } from '@nestjs/common';
  * imports the feature modules whose queues it must serve.
  */
 async function bootstrap(): Promise<void> {
-  const logger = new Logger('WorkerBootstrap');
-  logger.log('Starting worker application context');
-
   const app = await NestFactory.createApplicationContext(WorkerModule, {
-    bufferLogs: false,
+    bufferLogs: true,
   });
+  const logger = app.get(Logger);
+  app.useLogger(logger);
+
+  logger.log('Starting worker application context');
   logger.log('Worker application context created');
 
   app.enableShutdownHooks();

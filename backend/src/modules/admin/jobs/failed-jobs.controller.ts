@@ -7,8 +7,8 @@ import {
   HttpCode,
   HttpStatus,
   NotFoundException,
-  Logger,
 } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import {
@@ -24,9 +24,9 @@ const RETRY_ALL_BATCH = 100;
 
 @Controller('admin/failed-jobs')
 export class FailedJobsController {
-  private readonly logger = new Logger(FailedJobsController.name);
-
   constructor(
+    @InjectPinoLogger(FailedJobsController.name)
+    private readonly logger: PinoLogger,
     private readonly em: EntityManager,
     private readonly jobDispatcher: JobDispatcher,
   ) {}
@@ -69,7 +69,7 @@ export class FailedJobsController {
     job.retriedAt = new Date();
     await this.em.flush();
 
-    this.logger.log(`Retried failed job id=${id} type="${job.type}"`);
+    this.logger.info(`Retried failed job id=${id} type="${job.type}"`);
   }
 
   @Post('retry-all')
@@ -100,7 +100,7 @@ export class FailedJobsController {
 
     const remaining = await this.em.count(WorkerFailedJob, { retriedAt: null });
 
-    this.logger.log(
+    this.logger.info(
       `Retried ${retried}/${failed.length} failed jobs (${remaining} still pending)`,
     );
     return { retried, remaining };

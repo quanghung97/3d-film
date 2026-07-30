@@ -6,6 +6,7 @@ import { JobDispatcher } from '@common/sqs/services';
 import { OutboxRelay } from '@common/outbox/services/outbox-relay.service';
 import { OutboxStatus } from '@common/outbox/enums';
 import { OUTBOX_CONSTANTS } from '@common/outbox/constants';
+import { mockPinoLoggers } from '../../../config/logger-stub';
 
 // ---------------------------------------------------------------------------
 // Fixtures — a fake forked EM whose `find` returns the rows under test and whose
@@ -42,6 +43,7 @@ describe('OutboxRelay', () => {
         OutboxRelay,
         { provide: EntityManager, useValue: { fork: () => forkedEm } },
         { provide: JobDispatcher, useValue: { dispatch } },
+        ...mockPinoLoggers('OutboxRelay'),
       ],
     }).compile();
 

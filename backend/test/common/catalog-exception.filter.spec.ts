@@ -5,6 +5,7 @@ import { I18nService } from 'nestjs-i18n';
 
 import { AppException } from '@/common/exceptions';
 import { AllExceptionsFilter } from '@/common/filters';
+import { pinoLoggerStub } from '../config/logger-stub';
 
 type CapturedResponse = {
   statusCode: number | undefined;
@@ -70,7 +71,7 @@ describe('AllExceptionsFilter (catalog envelope, i18n)', () => {
 
   beforeEach(() => {
     translateFn.mockClear();
-    filter = new AllExceptionsFilter(fakeI18n);
+    filter = new AllExceptionsFilter(pinoLoggerStub(), fakeI18n);
   });
 
   it('maps an AppException to its status with translated message', () => {

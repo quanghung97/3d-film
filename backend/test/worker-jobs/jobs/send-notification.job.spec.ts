@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 
-import { SendNotificationJob } from '@/modules/notifications/jobs/send-notification.job';
+import { SendNotificationJob } from '@/worker/jobs/handlers/send-notification.job';
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
 import { FirebaseService } from '@common/firebase/firebase.service';
 import { I18nService } from 'nestjs-i18n';

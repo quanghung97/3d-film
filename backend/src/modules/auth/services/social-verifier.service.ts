@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { OAuth2Client } from 'google-auth-library';
 import { JwksClient } from 'jwks-rsa';
 import * as jwt from 'jsonwebtoken';
@@ -30,7 +31,11 @@ export class SocialVerifierService {
   private readonly appleJwks: JwksClient;
   private readonly facebookJwks: JwksClient;
 
-  constructor(@Inject('APP_CONFIG') private readonly config: AppConfig) {
+  constructor(
+    @InjectPinoLogger(SocialVerifierService.name)
+    private readonly logger: PinoLogger,
+    @Inject('APP_CONFIG') private readonly config: AppConfig,
+  ) {
     this.appleJwks = new JwksClient({ jwksUri: APPLE_JWKS_URI, cache: true });
     this.facebookJwks = new JwksClient({
       jwksUri: FACEBOOK_JWKS_URI,
@@ -57,6 +62,12 @@ export class SocialVerifierService {
       }
     } catch (error) {
       if (error instanceof AppException) throw error;
+      // Never log the raw token — only the error message/stack.
+      this.logger.warn(
+        `Social verification failed for provider=${provider}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
       throw new AppException('AUTH-005', 401);
     }
   }

@@ -8,6 +8,7 @@ import { AppException } from '@/common/exceptions';
 import { UserProfile } from '@/modules/users/entities/user-profile.entity';
 import { User } from '@/modules/users/entities/user.entity';
 import type { OnboardingDto } from '@/modules/users/dto';
+import { mockPinoLoggers } from '../../../config/logger-stub';
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
 
@@ -71,7 +72,11 @@ const validDescription = 'x'.repeat(60); // 50–500 ok
 
 function buildService(em: unknown) {
   return Test.createTestingModule({
-    providers: [UsersService, { provide: EntityManager, useValue: em }],
+    providers: [
+      UsersService,
+      { provide: EntityManager, useValue: em },
+      ...mockPinoLoggers('UsersService'),
+    ],
   })
     .compile()
     .then((ref) => ref.get(UsersService));

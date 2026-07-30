@@ -7,6 +7,7 @@ import {
 import type { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import type { AppConfig } from '../../../config/app.config';
 import { AppException } from '@common/exceptions';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import type { StorageProvider } from '../interfaces/storage-provider.interface';
 
 /** DI token for the injected getSignedUrl function (enables unit testing). */
@@ -20,18 +21,28 @@ export class S3StorageProvider implements StorageProvider {
   private readonly client: S3Client;
 
   constructor(
+    @InjectPinoLogger(S3StorageProvider.name)
+    private readonly logger: PinoLogger,
     @Inject('APP_CONFIG') private readonly config: AppConfig,
     @Inject(S3_GET_SIGNED_URL) private readonly getSignedUrl: GetSignedUrlFn,
   ) {
-    this.client = new S3Client({
-      endpoint: config.storage.endpoint,
-      region: config.storage.region,
-      credentials: {
-        accessKeyId: config.storage.accessKey,
-        secretAccessKey: config.storage.secretKey,
-      },
-      forcePathStyle: config.storage.forcePathStyle,
-    });
+    // Static credentials present → MinIO/path-style (dev). Otherwise → real S3
+    // with ambient AWS credentials (IAM role) — no endpoint or path-style needed.
+    if (config.storage.accessKey && config.storage.secretKey) {
+      this.client = new S3Client({
+        endpoint: config.storage.endpoint,
+        region: config.storage.region,
+        credentials: {
+          accessKeyId: config.storage.accessKey,
+          secretAccessKey: config.storage.secretKey,
+        },
+        forcePathStyle: true,
+      });
+    } else {
+      this.client = new S3Client({
+        region: config.storage.region,
+      });
+    }
   }
 
   async putObject(
@@ -49,7 +60,11 @@ export class S3StorageProvider implements StorageProvider {
         }),
       );
       return { key };
-    } catch {
+    } catch (error) {
+      this.logger.error(
+        `Failed to put object to S3 bucket="${this.config.storage.bucket}"`,
+        error,
+      );
       throw new AppException('VB-005', 500);
     }
   }
@@ -63,7 +78,8 @@ export class S3StorageProvider implements StorageProvider {
       return await this.getSignedUrl(this.client, command, {
         expiresIn: expiresInSec ?? this.config.storage.presignTtlSec,
       });
-    } catch {
+    } catch (error) {
+      this.logger.error(`Failed to generate presigned URL for S3"`, error);
       throw new AppException('VB-005', 500);
     }
   }

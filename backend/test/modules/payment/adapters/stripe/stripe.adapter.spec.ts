@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import type { ConfigService } from '@nestjs/config';
+import { pinoLoggerStub } from '../../../../config/logger-stub';
 
 /**
  * Stripe adapter unit tests. The Stripe SDK is mocked — these specs cover OUR
@@ -41,7 +42,7 @@ describe('StripeAdapter', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    adapter = new StripeAdapter(config);
+    adapter = new StripeAdapter(pinoLoggerStub(), config);
   });
 
   it('exposes the stripe provider', () => {
@@ -104,7 +105,7 @@ describe('StripeAdapter', () => {
     });
 
     it('throws PAY-007 when secret key is missing', async () => {
-      const noKey = new StripeAdapter(makeConfig({}));
+      const noKey = new StripeAdapter(pinoLoggerStub(), makeConfig({}));
       await expect(
         noKey.createCheckout({ productRef: 'price_1', metadata: {} }),
       ).rejects.toMatchObject({ code: 'PAY-007' });
@@ -125,6 +126,7 @@ describe('StripeAdapter', () => {
 
     it('throws PAY-008 when the webhook secret is not configured', async () => {
       const noSecret = new StripeAdapter(
+        pinoLoggerStub(),
         makeConfig({ STRIPE_SECRET_KEY: 'sk', STRIPE_WEBHOOK_SECRET: '' }),
       );
       await expect(

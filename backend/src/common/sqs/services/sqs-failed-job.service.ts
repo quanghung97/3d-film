@@ -1,13 +1,16 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { EntityManager } from '@mikro-orm/postgresql';
 import type { RequiredEntityData } from '@mikro-orm/core';
 import { WorkerFailedJob } from '@common/sqs/entities';
 
 @Injectable()
 export class SqsFailedJobService {
-  private readonly logger = new Logger(SqsFailedJobService.name);
-
-  constructor(private readonly em: EntityManager) {}
+  constructor(
+    @InjectPinoLogger(SqsFailedJobService.name)
+    private readonly logger: PinoLogger,
+    private readonly em: EntityManager,
+  ) {}
 
   /**
    * Record a terminally-failed job. Dedup is enforced at the DB by the

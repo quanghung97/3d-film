@@ -1,4 +1,5 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { DiscoveryService } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
 import { getEnvVar } from '@common/helpers';
@@ -23,9 +24,8 @@ import { SqsJobRegistry } from './sqs-job-registry.service';
  */
 @Injectable()
 export class SqsBootstrap implements OnModuleInit {
-  private readonly logger = new Logger(SqsBootstrap.name);
-
   constructor(
+    @InjectPinoLogger(SqsBootstrap.name) private readonly logger: PinoLogger,
     private readonly discovery: DiscoveryService,
     private readonly registry: SqsJobRegistry,
     private readonly configService: ConfigService,

@@ -45,9 +45,11 @@ src/modules/<feature>/
   interfaces/                  # optional — service result / shared shape types
     <name>.interface.ts
     index.ts                   # barrel
+  tasks/                       # optional — @Cron periodic sweeps (one class per schedule)
+    <feature>.task.ts           # class <Feature>Task, multi-instance safety via advisory lock
 ```
 
-- `constants/`, `enums/`, and `interfaces/` are **optional** — add them only when
+- `constants/`, `enums/`, `interfaces/`, and `tasks/` are **optional** — add them only when
   the module has its own consts/enums/shared types. Keep a value module-local
   until a second module needs it; promote shared ones to `@common/constants` /
   `@common/enums`. See the scope decision and enum-vs-const rules in

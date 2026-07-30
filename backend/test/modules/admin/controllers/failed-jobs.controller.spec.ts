@@ -7,6 +7,7 @@ import { NotFoundException } from '@nestjs/common';
 import { FailedJobsController } from '@/modules/admin/jobs/failed-jobs.controller';
 import { JobDispatcher } from '@common/sqs/services';
 import { WorkerFailedJob } from '@common/sqs/entities';
+import { mockPinoLoggers } from '../../../config/logger-stub';
 
 describe('FailedJobsController', () => {
   let controller: FailedJobsController;
@@ -36,6 +37,7 @@ describe('FailedJobsController', () => {
           provide: JobDispatcher,
           useValue: { dispatch },
         },
+        ...mockPinoLoggers('FailedJobsController'),
       ],
     }).compile();
 

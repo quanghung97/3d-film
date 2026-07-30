@@ -4,14 +4,40 @@ import { I18nService } from 'nestjs-i18n';
 import { SqsJob } from '@common/sqs/decorators';
 import { SqsJobHandler } from '@common/sqs/interfaces';
 import { FirebaseService } from '@common/firebase/firebase.service';
-import { SendNotificationCommand } from './send-notification.command';
-import { DeviceTokenService } from '../services/device-token.service';
+import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
 
 const DEAD_TOKEN_CODES = new Set([
   'messaging/registration-token-not-registered',
   'messaging/invalid-argument',
   'messaging/invalid-registration-token',
 ]);
+
+/**
+ * Wire payload for the `notification` SQS job — the "command" the producer dispatches and
+ * the worker handler consumes (Laravel command-bus style). It carries everything the
+ * handler needs to send FCM, so {@link SendNotificationJob} does NOT re-read the
+ * notification/user rows: the producer resolves `lang` from `User.language` and passes the
+ * i18n keys + args straight through.
+ *
+ * `notificationId` is a correlation id + the `@SqsJob({ uniqueBy })` advisory-lock key
+ * ONLY — the handler ignores it for DB access.
+ *
+ * Declared as a type alias to an object literal (not a class/interface): SQS carries JSON
+ * and `JobDispatcher.dispatch` takes `payload: Record<string, unknown>`. Only an object-
+ * literal type satisfies that contract on both the producer (dispatch) and handler
+ * (`SqsJobHandler.handle`) sides — a class instance or interface fails the index-signature
+ * check. This matches the existing `handle(payload: { … })` pattern in the codebase.
+ */
+export type SendNotificationCommand = {
+  /** Correlation id + `@SqsJob({ uniqueBy })` key. The handler does NOT load this row. */
+  notificationId: string;
+  userId: string;
+  /** Resolved by the producer from `User.language`; the handler localizes with it. */
+  lang: string;
+  titleKey: string;
+  bodyKey: string;
+  args: Record<string, unknown>;
+};
 
 /**
  * Deliver a queued push notification via FCM.
@@ -39,7 +65,7 @@ const DEAD_TOKEN_CODES = new Set([
   // Exponential-style backoff between retries (FCM/network blips back off).
   backoff: [10, 30, 60],
   // FCM multicast can hang; abort and retry rather than hold the message.
-  timeout: 30,
+  timeout: 60,
   // Never let two workers push the same notification concurrently.
   unique: true,
   uniqueBy: ['notificationId'],

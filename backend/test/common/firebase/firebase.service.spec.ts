@@ -2,6 +2,7 @@
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import type { FirebaseService as FirebaseServiceType } from '@common/firebase/firebase.service';
+import { mockPinoLoggers } from '../../config/logger-stub';
 
 const mockApp = { name: '[DEFAULT]' };
 const mockMessaging = { send: jest.fn() };
@@ -53,6 +54,7 @@ describe('FirebaseService', () => {
         providers: [
           FirebaseService,
           { provide: 'APP_CONFIG', useValue: mockConfig(validBase64) },
+          ...mockPinoLoggers('FirebaseService'),
         ],
       }).compile();
 
@@ -71,6 +73,7 @@ describe('FirebaseService', () => {
         providers: [
           FirebaseService,
           { provide: 'APP_CONFIG', useValue: mockConfig('') },
+          ...mockPinoLoggers('FirebaseService'),
         ],
       }).compile();
 
@@ -85,6 +88,7 @@ describe('FirebaseService', () => {
         providers: [
           FirebaseService,
           { provide: 'APP_CONFIG', useValue: mockConfig('   ') },
+          ...mockPinoLoggers('FirebaseService'),
         ],
       }).compile();
 
@@ -101,6 +105,7 @@ describe('FirebaseService', () => {
         providers: [
           FirebaseService,
           { provide: 'APP_CONFIG', useValue: mockConfig(validBase64) },
+          ...mockPinoLoggers('FirebaseService'),
         ],
       }).compile();
 
@@ -117,6 +122,7 @@ describe('FirebaseService', () => {
         providers: [
           FirebaseService,
           { provide: 'APP_CONFIG', useValue: mockConfig(validBase64) },
+          ...mockPinoLoggers('FirebaseService'),
         ],
       }).compile();
 
@@ -133,6 +139,7 @@ describe('FirebaseService', () => {
         providers: [
           FirebaseService,
           { provide: 'APP_CONFIG', useValue: mockConfig(validBase64) },
+          ...mockPinoLoggers('FirebaseService'),
         ],
       }).compile();
 
@@ -147,6 +154,7 @@ describe('FirebaseService', () => {
         providers: [
           FirebaseService,
           { provide: 'APP_CONFIG', useValue: mockConfig('') },
+          ...mockPinoLoggers('FirebaseService'),
         ],
       }).compile();
 

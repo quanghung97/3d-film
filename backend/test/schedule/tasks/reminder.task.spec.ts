@@ -1,7 +1,8 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { NotificationType } from '@common/enums';
-import { ReminderScheduler } from '@/modules/notifications/schedulers/reminder.scheduler';
+import { ReminderTask } from '@/schedule/tasks/reminder.task';
+import { pinoLoggerStub } from '../../config/logger-stub';
 
 // now = 2026-06-29T13:00:00Z
 // Asia/Ho_Chi_Minh (UTC+7) local = 20:00
@@ -19,8 +20,6 @@ function makeEm(settingsList: object[], usersList: object[], locked = true) {
     return Promise.resolve([]);
   });
 
-  // The mock tx handed to the transactional callback: only needs getConnection()
-  // (for the advisory-lock probe) + getTransactionContext() (4th execute arg).
   const txMock = {
     getConnection: () => ({
       execute: jest.fn().mockResolvedValue([{ locked }]),
@@ -30,10 +29,7 @@ function makeEm(settingsList: object[], usersList: object[], locked = true) {
 
   const em = {
     find,
-    // tick() forks a contextual EM per run; the fork shares the same query API.
     fork: jest.fn(() => em),
-    // tick() wraps the sweep in em.transactional so the advisory lock is held for
-    // its duration. Invoke the callback with a tx stub the lock probe can use.
     transactional: jest.fn((cb: (tx: typeof txMock) => Promise<void>) =>
       cb(txMock),
     ),
@@ -45,7 +41,7 @@ function makeNotificationService() {
   return { sendToUser: jest.fn().mockResolvedValue(undefined) };
 }
 
-describe('ReminderScheduler', () => {
+describe('ReminderTask', () => {
   beforeEach(() => jest.clearAllMocks());
 
   it('fires reminder when user-local time matches setting.time', async () => {
@@ -62,12 +58,13 @@ describe('ReminderScheduler', () => {
 
     const em = makeEm(settings, users);
     const notificationService = makeNotificationService();
-    const scheduler = new ReminderScheduler(
+    const task = new ReminderTask(
+      pinoLoggerStub(),
       em as any,
       notificationService as any,
     );
 
-    await scheduler.tick(FIXED_NOW);
+    await task.tick(FIXED_NOW);
 
     expect(notificationService.sendToUser).toHaveBeenCalledTimes(1);
     expect(notificationService.sendToUser).toHaveBeenCalledWith({
@@ -80,7 +77,6 @@ describe('ReminderScheduler', () => {
 
   it('does not fire when minute differs', async () => {
     const userId = 'user-2';
-    // setting.time is 20:01 but local time is 20:00
     const settings = [
       {
         userId,
@@ -93,19 +89,19 @@ describe('ReminderScheduler', () => {
 
     const em = makeEm(settings, users);
     const notificationService = makeNotificationService();
-    const scheduler = new ReminderScheduler(
+    const task = new ReminderTask(
+      pinoLoggerStub(),
       em as any,
       notificationService as any,
     );
 
-    await scheduler.tick(FIXED_NOW);
+    await task.tick(FIXED_NOW);
 
     expect(notificationService.sendToUser).not.toHaveBeenCalled();
   });
 
   it('uses UTC fallback when timezone is missing/invalid', async () => {
     const userId = 'user-3';
-    // At FIXED_NOW (2026-06-29T13:00:00Z), UTC = 13:00
     const settings = [
       {
         userId,
@@ -114,17 +110,17 @@ describe('ReminderScheduler', () => {
         enabled: true,
       },
     ];
-    // User has an invalid timezone
     const users = [{ id: userId, timezone: 'Bad/Zone' }];
 
     const em = makeEm(settings, users);
     const notificationService = makeNotificationService();
-    const scheduler = new ReminderScheduler(
+    const task = new ReminderTask(
+      pinoLoggerStub(),
       em as any,
       notificationService as any,
     );
 
-    await scheduler.tick(FIXED_NOW);
+    await task.tick(FIXED_NOW);
 
     expect(notificationService.sendToUser).toHaveBeenCalledTimes(1);
     expect(notificationService.sendToUser).toHaveBeenCalledWith({
@@ -159,12 +155,13 @@ describe('ReminderScheduler', () => {
 
     const em = makeEm(settings, users);
     const notificationService = makeNotificationService();
-    const scheduler = new ReminderScheduler(
+    const task = new ReminderTask(
+      pinoLoggerStub(),
       em as any,
       notificationService as any,
     );
 
-    await scheduler.tick(FIXED_NOW);
+    await task.tick(FIXED_NOW);
 
     expect(notificationService.sendToUser).toHaveBeenCalledTimes(2);
     expect(notificationService.sendToUser).toHaveBeenCalledWith({
@@ -195,12 +192,13 @@ describe('ReminderScheduler', () => {
 
     const em = makeEm(settings, users);
     const notificationService = makeNotificationService();
-    const scheduler = new ReminderScheduler(
+    const task = new ReminderTask(
+      pinoLoggerStub(),
       em as any,
       notificationService as any,
     );
 
-    await scheduler.tick(FIXED_NOW);
+    await task.tick(FIXED_NOW);
 
     expect(notificationService.sendToUser).not.toHaveBeenCalled();
   });
@@ -215,23 +213,21 @@ describe('ReminderScheduler', () => {
         enabled: true,
       },
     ];
-    // User map is empty — userId not present
     const users: object[] = [];
 
     const em = makeEm(settings, users);
     const notificationService = makeNotificationService();
-    const scheduler = new ReminderScheduler(
+    const task = new ReminderTask(
+      pinoLoggerStub(),
       em as any,
       notificationService as any,
     );
 
-    // Should NOT throw
-    await expect(scheduler.tick(FIXED_NOW)).resolves.toBeUndefined();
+    await expect(task.tick(FIXED_NOW)).resolves.toBeUndefined();
     expect(notificationService.sendToUser).not.toHaveBeenCalled();
   });
 
   it('skips the whole tick when another pod holds the advisory lock', async () => {
-    // Match would normally fire, but lock probe returns locked=false → sweep skipped.
     const userId = 'user-busy';
     const settings = [
       {
@@ -245,14 +241,14 @@ describe('ReminderScheduler', () => {
 
     const em = makeEm(settings, users, /* locked */ false);
     const notificationService = makeNotificationService();
-    const scheduler = new ReminderScheduler(
+    const task = new ReminderTask(
+      pinoLoggerStub(),
       em as any,
       notificationService as any,
     );
 
-    await scheduler.tick(FIXED_NOW);
+    await task.tick(FIXED_NOW);
 
-    // Lock busy ⇒ no settings query and no sends.
     expect(em.find).not.toHaveBeenCalled();
     expect(notificationService.sendToUser).not.toHaveBeenCalled();
   });

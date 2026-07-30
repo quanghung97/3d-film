@@ -10,7 +10,6 @@ import {
   SqsBootstrap,
   SqsFailedJobService,
   SqsQueueUrlResolver,
-  SqsDlqWorkerService,
 } from './services';
 import { SQS_CLIENT, SQS_LANE_CONFIGS } from './constants';
 import type { SqsLane, SqsLaneConfig } from './interfaces';
@@ -113,7 +112,6 @@ export class SqsModule {
         SqsWorkerService,
         SqsFailedJobService,
         SqsQueueUrlResolver,
-        SqsDlqWorkerService,
       ],
       exports: [
         SQS_CLIENT,

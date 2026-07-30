@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import {
   Environment,
   SignedDataVerifier,
@@ -42,10 +43,12 @@ const APPLE_ROOT_CERT_FILES = [
 @Injectable()
 export class AppleAdapter implements PaymentGatewayAdapter {
   readonly provider = PaymentProvider.APPLE;
-  private readonly logger = new Logger(AppleAdapter.name);
   private verifier: SignedDataVerifier | null = null;
 
-  constructor(@Inject('APP_CONFIG') private readonly config: AppConfig) {}
+  constructor(
+    @InjectPinoLogger(AppleAdapter.name) private readonly logger: PinoLogger,
+    @Inject('APP_CONFIG') private readonly config: AppConfig,
+  ) {}
 
   /**
    * Lazily build the verifier so the app boots without Apple config — it only
@@ -181,7 +184,10 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       const str = typeof body === 'string' ? body : body.toString('utf-8');
       const parsed = JSON.parse(str) as { signedPayload?: string };
       return parsed.signedPayload ?? null;
-    } catch {
+    } catch (err) {
+      this.logger.warn(
+        `Apple webhook body is not valid JSON: ${this.errMsg(err)}`,
+      );
       return null;
     }
   }

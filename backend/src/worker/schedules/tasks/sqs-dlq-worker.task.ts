@@ -1,4 +1,5 @@
-import { Injectable, Inject, Logger } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { ConfigService } from '@nestjs/config';
 import { Cron } from '@nestjs/schedule';
 import {
@@ -7,9 +8,10 @@ import {
   DeleteMessageCommand,
 } from '@aws-sdk/client-sqs';
 import { SQS_CLIENT } from '@common/sqs/constants';
-import { SqsFailedJobService } from './sqs-failed-job.service';
-import { JobDispatcher } from './job-dispatcher.service';
-import { SqsQueueUrlResolver } from './sqs-queue-url-resolver.service';
+import { SqsFailedJobService } from '@common/sqs/services/sqs-failed-job.service';
+import { JobDispatcher } from '@common/sqs/services/job-dispatcher.service';
+import { SqsQueueUrlResolver } from '@common/sqs/services/sqs-queue-url-resolver.service';
+import { SCHEDULE_CONSTANTS } from '../schedule.constants';
 
 /**
  * Periodically polls the shared dead-letter queue (`jobs-dlq`) and automatically
@@ -17,7 +19,7 @@ import { SqsQueueUrlResolver } from './sqs-queue-url-resolver.service';
  *
  * A DLQ message reached the terminal attempt on its original lane without being
  * successfully processed. The regular {@link SqsWorkerService} already recorded the
- * failure in `worker_failed_jobs` at that point. This service:
+ * failure in `worker_failed_jobs` at that point. This task:
  *
  * 1. Records the message in `worker_failed_jobs` with the DLQ URL as context
  *    (idempotent via ON CONFLICT DO NOTHING — if the original lane already
@@ -29,17 +31,15 @@ import { SqsQueueUrlResolver } from './sqs-queue-url-resolver.service';
  * attempts) and lands back in the DLQ — picked up on the next poll.
  *
  * Requires `SQS_JOBS_DLQ_QUEUE_NAME` in env; silently skips when unset.
- *
- * Enabled by `@nestjs/schedule`'s `@Cron` — `ScheduleModule.forRoot()` must be
- * imported by the owning module.
  */
 @Injectable()
-export class SqsDlqWorkerService {
-  private readonly logger = new Logger(SqsDlqWorkerService.name);
+export class SqsDlqWorkerTask {
   /** Cache the resolved DLQ URL so we don't call GetQueueUrl every 30s. */
   private dlqUrl: string | null | undefined;
 
   constructor(
+    @InjectPinoLogger(SqsDlqWorkerTask.name)
+    private readonly logger: PinoLogger,
     @Inject(SQS_CLIENT) private readonly sqs: SQSClient,
     private readonly urlResolver: SqsQueueUrlResolver,
     private readonly failedJobService: SqsFailedJobService,
@@ -50,21 +50,20 @@ export class SqsDlqWorkerService {
   /**
    * Poll the DLQ every 30 seconds and auto-retry any messages found.
    */
-  @Cron('*/30 * * * * *')
+  @Cron(SCHEDULE_CONSTANTS.DLQ_POLL_CRON)
   async pollDlq(): Promise<void> {
-    // Lazily resolve the DLQ URL. Cache is maintained across ticks so a missing
-    // or temporarily-unavailable queue only logs once per resolution attempt.
     const queueName = this.configService.get<string>('SQS_JOBS_DLQ_QUEUE_NAME');
     if (!queueName) {
-      // DLQ not configured — skip silently. The env var is optional.
       return;
     }
 
     let dlqUrl: string;
     try {
       dlqUrl = await this.resolveDlqUrl(queueName);
-    } catch {
-      // Resolution failed (queue doesn't exist yet?) — try again next tick.
+    } catch (err) {
+      this.logger.warn(
+        `Failed to resolve DLQ URL for queue "${queueName}": ${String(err)}`,
+      );
       return;
     }
 
@@ -88,7 +87,6 @@ export class SqsDlqWorkerService {
         try {
           body = JSON.parse(msg.Body ?? '{}');
         } catch {
-          // Poison pill: unparseable body — delete so it can't loop forever.
           await this.deleteFromDlq(dlqUrl, msg.ReceiptHandle!);
           this.logger.warn(`Deleted unparseable DLQ message ${msg.MessageId}`);
           continue;
@@ -103,10 +101,6 @@ export class SqsDlqWorkerService {
           continue;
         }
 
-        // Record in worker_failed_jobs so the admin panel shows DLQ entries
-        // alongside terminal failures from the regular worker. Idempotent:
-        // ON CONFLICT DO NOTHING on (queueUrl, messageId) — if a prior tick
-        // or another pod already inserted this row, this is a no-op.
         await this.failedJobService.record(
           type,
           dlqUrl,
@@ -115,14 +109,10 @@ export class SqsDlqWorkerService {
           'DLQ auto-retry',
         );
 
-        // Re-dispatch to the normal lane. The job goes through its full
-        // retry cycle and lands back in the DLQ if it fails again.
         await this.jobDispatcher.dispatch(type, payload ?? {}, {
           lane: 'normal',
         });
 
-        // Remove from DLQ only after a successful dispatch. If dispatch
-        // fails we leave the message in place for the next poll tick.
         await this.deleteFromDlq(dlqUrl, msg.ReceiptHandle!);
 
         retried++;
@@ -135,7 +125,7 @@ export class SqsDlqWorkerService {
     }
 
     if (retried > 0 || failed > 0) {
-      this.logger.log(
+      this.logger.info(
         `DLQ worker: retried ${retried}/${messages.length} message(s) (${failed} failed)`,
       );
     }

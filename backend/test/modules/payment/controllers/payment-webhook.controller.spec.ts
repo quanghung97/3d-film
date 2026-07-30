@@ -8,6 +8,7 @@ import { PaymentGatewayRegistry } from '@/modules/payment/adapters/payment-gatew
 import { SubscriptionService } from '@/modules/payment/services/subscription.service';
 import { EntitlementService } from '@/modules/payment/services/entitlement.service';
 import { AppException } from '@common/exceptions';
+import { mockPinoLoggers } from '../../../config/logger-stub';
 
 function mockReq(body: unknown, rawBody?: Buffer): Request {
   return { body, rawBody } as unknown as Request;
@@ -30,6 +31,7 @@ describe('PaymentWebhookController', () => {
         { provide: PaymentGatewayRegistry, useValue: registry },
         { provide: SubscriptionService, useValue: subscriptionService },
         { provide: EntitlementService, useValue: entitlement },
+        ...mockPinoLoggers('PaymentWebhookController'),
       ],
     }).compile();
     controller = moduleRef.get(PaymentWebhookController);

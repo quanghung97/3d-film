@@ -88,8 +88,8 @@ export interface AppConfig {
   storage: {
     endpoint: string;
     region: string;
-    accessKey: string;
-    secretKey: string;
+    accessKey: string | undefined;
+    secretKey: string | undefined;
     bucket: string;
     forcePathStyle: boolean;
     presignTtlSec: number;
@@ -99,6 +99,13 @@ export interface AppConfig {
   payment: {
     environment: PaymentEnvironment;
     gracePeriodDays: number;
+  };
+
+  // Entitlement ticket (ES256 offline verification)
+  entitlement: {
+    signingKeys: Record<string, string>;
+    activeKid: string;
+    ticketTtlDays: number;
   };
 }
 
@@ -122,16 +129,16 @@ export const appConfigFactory = (
     appVersion: getEnvVar(configService, 'APP_VERSION', '1.5.0'),
 
     database: {
-      type: getEnvVar(configService, 'DB_TYPE', 'postgres'),
-      host: getEnvVar(configService, 'DB_HOST', 'localhost'),
-      port: getEnvVar(configService, 'DB_PORT', 5432),
-      user: getEnvVar(configService, 'DB_USER', 'postgres'),
-      password: getEnvVar(configService, 'DB_PASSWORD', 'postgres'),
-      name: getEnvVar(configService, 'DB_NAME', 'life_light'),
-      synchronize: getEnvVar(configService, 'DB_SYNCHRONIZE', false),
-      logging: getEnvVar(configService, 'DB_LOGGING', false),
-      poolMin: getEnvVar(configService, 'DB_POOL_MIN', 2),
-      poolMax: getEnvVar(configService, 'DB_POOL_MAX', 10),
+      type: getEnvVar(configService, 'DATABASE_TYPE', 'postgres'),
+      host: getEnvVar(configService, 'DATABASE_HOST', 'localhost'),
+      port: getEnvVar(configService, 'DATABASE_PORT', 5432),
+      user: getEnvVar(configService, 'DATABASE_USER', 'postgres'),
+      password: getEnvVar(configService, 'DATABASE_PASSWORD', 'postgres'),
+      name: getEnvVar(configService, 'DATABASE_NAME', 'life_light'),
+      synchronize: getEnvVar(configService, 'DATABASE_SYNCHRONIZE', false),
+      logging: getEnvVar(configService, 'DATABASE_LOGGING', false),
+      poolMin: getEnvVar(configService, 'DATABASE_POOL_MIN', 2),
+      poolMax: getEnvVar(configService, 'DATABASE_POOL_MAX', 10),
     },
 
     jwt: {
@@ -224,8 +231,16 @@ export const appConfigFactory = (
     storage: {
       endpoint: getEnvVar(configService, 'STORAGE_ENDPOINT', ''),
       region: getEnvVar(configService, 'STORAGE_REGION', 'us-east-1'),
-      accessKey: getEnvVar(configService, 'STORAGE_ACCESS_KEY', ''),
-      secretKey: getEnvVar(configService, 'STORAGE_SECRET_KEY', ''),
+      accessKey: getEnvVar<string | undefined>(
+        configService,
+        'STORAGE_ACCESS_KEY',
+        undefined,
+      ),
+      secretKey: getEnvVar<string | undefined>(
+        configService,
+        'STORAGE_SECRET_KEY',
+        undefined,
+      ),
       bucket: getEnvVar(configService, 'STORAGE_BUCKET', ''),
       forcePathStyle: getEnvVar(
         configService,
@@ -246,6 +261,22 @@ export const appConfigFactory = (
         'PAYMENT_GRACE_PERIOD_DAYS',
         16,
       ),
+    },
+
+    entitlement: {
+      signingKeys: (() => {
+        const raw = getEnvVar<string | undefined>(
+          configService,
+          'ENTITLEMENT_SIGNING_KEYS',
+          undefined,
+        );
+        if (!raw) return {};
+        return JSON.parse(
+          Buffer.from(raw, 'base64').toString('utf8'),
+        ) as Record<string, string>;
+      })(),
+      activeKid: getEnvVar(configService, 'ENTITLEMENT_ACTIVE_KID', ''),
+      ticketTtlDays: getEnvVar(configService, 'ENTITLEMENT_TICKET_TTL_DAYS', 7),
     },
   };
 };

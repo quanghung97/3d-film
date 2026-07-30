@@ -13,6 +13,7 @@ import {
   subscriptionSchema,
 } from '@/modules/payment/entities/subscription.entity';
 import { PaymentProvider, SubscriptionStatus } from '@/modules/payment/enums';
+import { mockPinoLoggers } from '../../../config/logger-stub';
 
 function buildEm() {
   const persisted: unknown[] = [];
@@ -63,6 +64,7 @@ describe('SubscriptionService', () => {
         SubscriptionService,
         { provide: EntityManager, useValue: em },
         { provide: PlanService, useValue: planService },
+        ...mockPinoLoggers('SubscriptionService'),
       ],
     }).compile();
     service = moduleRef.get(SubscriptionService);
@@ -113,6 +115,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: emReal },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -195,6 +198,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -211,6 +215,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -229,6 +234,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -255,6 +261,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -277,6 +284,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -297,6 +305,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -320,6 +329,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -343,6 +353,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -382,6 +393,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -420,6 +432,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -457,6 +470,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -495,6 +509,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -534,6 +549,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -565,6 +581,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
@@ -583,6 +600,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);

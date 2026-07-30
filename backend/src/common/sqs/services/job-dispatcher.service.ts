@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
-import { Injectable, Inject, Logger } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { SQSClient, SendMessageCommand } from '@aws-sdk/client-sqs';
 import { SQS_CLIENT, SQS_LANE_CONFIGS } from '@common/sqs/constants';
 import { getSqsJobMetadata } from '@common/sqs/decorators';
@@ -34,10 +35,10 @@ const SQS_DELAY_MAX = 900; // SQS hard limit in seconds
  */
 @Injectable()
 export class JobDispatcher {
-  private readonly logger = new Logger(JobDispatcher.name);
   private readonly laneToName: Map<SqsLane, string>;
 
   constructor(
+    @InjectPinoLogger(JobDispatcher.name) private readonly logger: PinoLogger,
     @Inject(SQS_CLIENT) private readonly sqs: SQSClient,
     @Inject(SQS_LANE_CONFIGS) lanes: SqsLaneConfig[],
     private readonly registry: SqsJobRegistry,

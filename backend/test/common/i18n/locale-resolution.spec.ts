@@ -41,6 +41,7 @@ import { Language } from '@/common/enums';
 import { AppException } from '@/common/exceptions';
 import { AllExceptionsFilter } from '@/common/filters';
 import type { I18nService } from 'nestjs-i18n';
+import { pinoLoggerStub } from '../../config/logger-stub';
 
 // We mock nestjs-i18n so that I18nContext.current() does not throw in unit tests.
 // Note: due to ESM static binding, this mock cannot replace I18nContext inside the
@@ -173,7 +174,7 @@ describe('AllExceptionsFilter — locale-aware translation (resolver-chain prece
 
   beforeEach(() => {
     translateFn.mockClear();
-    filter = new AllExceptionsFilter(fakeI18n);
+    filter = new AllExceptionsFilter(pinoLoggerStub(), fakeI18n);
   });
 
   it('simulated resolved locale "vi" (user.language wins): error message is Vietnamese', () => {

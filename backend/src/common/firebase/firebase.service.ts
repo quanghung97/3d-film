@@ -1,19 +1,17 @@
-import {
-  Inject,
-  Injectable,
-  Logger,
-  OnApplicationBootstrap,
-} from '@nestjs/common';
+import { Inject, Injectable, OnApplicationBootstrap } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import type { AppConfig } from '@/config/app.config';
 import { initializeApp, cert, getApps, App } from 'firebase-admin/app';
 import { getMessaging, Messaging } from 'firebase-admin/messaging';
 
 @Injectable()
 export class FirebaseService implements OnApplicationBootstrap {
-  private readonly logger = new Logger(FirebaseService.name);
   private app: App | null = null;
 
-  constructor(@Inject('APP_CONFIG') private readonly appConfig: AppConfig) {}
+  constructor(
+    @InjectPinoLogger(FirebaseService.name) private readonly logger: PinoLogger,
+    @Inject('APP_CONFIG') private readonly appConfig: AppConfig,
+  ) {}
 
   async onApplicationBootstrap(): Promise<void> {
     const { credentialsBase64 } = this.appConfig.firebase;
@@ -38,7 +36,7 @@ export class FirebaseService implements OnApplicationBootstrap {
         this.app = initializeApp({
           credential: cert(serviceAccount),
         });
-        this.logger.log('Firebase app initialized successfully');
+        this.logger.info('Firebase app initialized successfully');
       } else {
         this.app = getApps()[0];
       }

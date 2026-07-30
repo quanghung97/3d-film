@@ -1,11 +1,12 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { Cron } from '@nestjs/schedule';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
 import { User } from '@/modules/users/entities/user.entity';
-import { NotificationService } from '../services/notification.service';
-import { NOTIFICATION_CONSTANTS } from '../constants';
+import { NotificationService } from '@/modules/notifications/services/notification.service';
+import { SCHEDULE_CONSTANTS } from '../schedule.constants';
 
 /**
  * Returns the current wall-clock HH:mm in the given IANA timezone.
@@ -38,9 +39,7 @@ function localHHmm(now: Date, timeZone: string): string {
 }
 
 @Injectable()
-export class ReminderScheduler {
-  private readonly logger = new Logger(ReminderScheduler.name);
-
+export class ReminderTask {
   /**
    * How many NotificationSetting rows to fetch per page. Keeps per-tick memory
    * bounded as the user base grows — no single query loads the entire table.
@@ -48,31 +47,31 @@ export class ReminderScheduler {
   private static readonly SETTINGS_PAGE_SIZE = 200;
 
   constructor(
+    @InjectPinoLogger(ReminderTask.name)
+    private readonly logger: PinoLogger,
     private readonly em: EntityManager,
     private readonly notificationService: NotificationService,
   ) {}
 
-  @Cron('* * * * *') // every minute
+  @Cron(SCHEDULE_CONSTANTS.REMINDER_CRON) // every minute
   async tick(now: Date = new Date()): Promise<void> {
     // 0. Fork a contextual EM for this tick, exactly as the HTTP middleware does per request (RequestContext.create(orm.em)).
     const em = this.em.fork();
 
     // Multi-pod safety: hold a cross-instance advisory lock for the WHOLE sweep so
-    // scaling the API to N replicas can't make each replica fire the same reminders.
+    // scaling to N replicas can't make each replica fire the same reminders.
     // `pg_try_advisory_xact_lock` auto-releases at the end of this transaction, so a
     // crashed worker can never strand it. The probe and the sweep share the SAME
     // transaction/connection — running the probe in a bare (autocommit) execute would
-    // release the lock immediately and serialize nothing. (Mirrors SqsWorkerService's
-    // unique-job lock; not the SubscriptionExpiryTask pattern, whose probe isn't held
-    // during the work.)
+    // release the lock immediately and serialize nothing.
     await em.transactional(async (tx) => {
       const lockRows = await tx
         .getConnection()
         .execute(
           'SELECT pg_try_advisory_xact_lock(?, ?) AS locked',
           [
-            NOTIFICATION_CONSTANTS.REMINDER_LOCK_KEY_1,
-            NOTIFICATION_CONSTANTS.REMINDER_LOCK_KEY_2,
+            SCHEDULE_CONSTANTS.REMINDER_LOCK_KEY_1,
+            SCHEDULE_CONSTANTS.REMINDER_LOCK_KEY_2,
           ],
           'all',
           tx.getTransactionContext(),
@@ -88,18 +87,17 @@ export class ReminderScheduler {
     });
   }
 
-  /** The paginated reminder sweep. Public-ish: factored out of tick() so the lock guards it as one unit. */
+  /** The paginated reminder sweep. Factored out of tick() so the lock guards it as one unit. */
   private async runSweep(em: EntityManager, now: Date): Promise<void> {
     // 1. Paginate through enabled notification settings so we never load the
-    //    entire table into memory as the user base grows (the original
-    //    unbounded query would become a scalability bottleneck at scale).
+    //    entire table into memory as the user base grows.
     let offset = 0;
     while (true) {
       const settings = await em.find(
         NotificationSetting,
         { enabled: true },
         {
-          limit: ReminderScheduler.SETTINGS_PAGE_SIZE,
+          limit: ReminderTask.SETTINGS_PAGE_SIZE,
           offset,
           orderBy: { userId: 'ASC', type: 'ASC' },
         },
@@ -116,7 +114,6 @@ export class ReminderScheduler {
       for (const setting of settings) {
         const user = userById.get(setting.userId);
         if (!user) {
-          // User was deleted or not found — skip silently
           continue;
         }
 

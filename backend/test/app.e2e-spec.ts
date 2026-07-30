@@ -22,9 +22,9 @@ describe('App bootstrap (e2e)', () => {
     await app.init();
   });
 
-  it('GET /api/v1/health → 200 { status: "ok" }', () => {
+  it('GET /health → 200 { status: "ok" }', () => {
     return request(app.getHttpServer())
-      .get('/api/v1/health')
+      .get('/health')
       .expect(200)
       .expect({ status: 'ok' });
   });

@@ -8,6 +8,7 @@ import { SqsJobRegistry } from '@common/sqs/services';
 import { SqsBootstrap } from '@common/sqs/services';
 import { SqsJob } from '@common/sqs/decorators';
 import type { SqsJobHandler } from '@common/sqs/interfaces';
+import { mockPinoLoggers } from '../../../config/logger-stub';
 
 @SqsJob({ type: 'test-type', timeout: 30 })
 @Injectable()
@@ -58,6 +59,7 @@ const buildModule = (opts: {
         provide: ConfigService,
         useValue: configServiceWith(opts.maxReceiveCount),
       },
+      ...mockPinoLoggers('SqsBootstrap', 'SqsJobRegistry'),
     ],
   }).compile();
 

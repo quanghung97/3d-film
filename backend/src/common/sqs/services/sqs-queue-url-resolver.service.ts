@@ -1,4 +1,5 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import {
   SQSClient,
   GetQueueUrlCommand,
@@ -18,10 +19,13 @@ import { SQS_CLIENT } from '@common/sqs/constants';
  */
 @Injectable()
 export class SqsQueueUrlResolver {
-  private readonly logger = new Logger(SqsQueueUrlResolver.name);
   private readonly cache = new Map<string, string>();
 
-  constructor(@Inject(SQS_CLIENT) private readonly sqs: SQSClient) {}
+  constructor(
+    @InjectPinoLogger(SqsQueueUrlResolver.name)
+    private readonly logger: PinoLogger,
+    @Inject(SQS_CLIENT) private readonly sqs: SQSClient,
+  ) {}
 
   /**
    * Resolve (and cache) the URL for a queue name. Concurrent callers for the

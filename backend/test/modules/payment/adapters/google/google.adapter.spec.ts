@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 
 import { PaymentEnvironment } from '@common/enums';
 import type { AppConfig } from '@/config/app.config';
+import { pinoLoggerStub } from '../../../../config/logger-stub';
 
 /**
  * Google adapter unit tests. Real verification calls the AndroidPublisher API
@@ -68,7 +69,7 @@ describe('GoogleAdapter', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    adapter = new GoogleAdapter(config);
+    adapter = new GoogleAdapter(pinoLoggerStub(), config);
   });
 
   it('exposes the google provider', () => {
@@ -80,7 +81,7 @@ describe('GoogleAdapter', () => {
       ...config,
       google: { ...config.google, serviceAccountJsonBase64: undefined },
     } as unknown as AppConfig;
-    const a = new GoogleAdapter(noCreds);
+    const a = new GoogleAdapter(pinoLoggerStub(), noCreds);
 
     await expect(
       a.verifyPurchase({ receiptData: 'tok', productRef: 'premium_monthly' }),

@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { AppException } from '@common/exceptions';
@@ -19,9 +20,10 @@ import type {
  */
 @Injectable()
 export class UsersService {
-  private readonly logger = new Logger(UsersService.name);
-
-  constructor(private readonly em: EntityManager) {}
+  constructor(
+    @InjectPinoLogger(UsersService.name) private readonly logger: PinoLogger,
+    private readonly em: EntityManager,
+  ) {}
 
   /**
    * Persist the USER_PROFILE atomically after onboarding. Only self_description

@@ -8,6 +8,7 @@ import { SqsQueueUrlResolver } from '@common/sqs/services';
 import { SqsJob } from '@common/sqs/decorators';
 import { SQS_CLIENT, SQS_LANE_CONFIGS } from '@common/sqs/constants';
 import type { SqsLaneConfig } from '@common/sqs/interfaces';
+import { mockPinoLoggers } from '../../config/logger-stub';
 
 // ---------------------------------------------------------------------------
 // Test fixtures — plain handler classes carrying @SqsJob metadata (used only
@@ -60,6 +61,7 @@ describe('JobDispatcher', () => {
           provide: SqsQueueUrlResolver,
           useValue: { resolve: resolveMock },
         },
+        ...mockPinoLoggers('JobDispatcher', 'SqsJobRegistry'),
       ],
     }).compile();
 

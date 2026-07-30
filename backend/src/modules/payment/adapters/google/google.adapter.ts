@@ -1,4 +1,5 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { google, type androidpublisher_v3 } from 'googleapis';
 import { OAuth2Client } from 'google-auth-library';
 
@@ -45,11 +46,13 @@ interface GoogleRtdnPayload {
 @Injectable()
 export class GoogleAdapter implements PaymentGatewayAdapter {
   readonly provider = PaymentProvider.GOOGLE;
-  private readonly logger = new Logger(GoogleAdapter.name);
   private publisher: androidpublisher_v3.Androidpublisher | null = null;
   private oauthClient: OAuth2Client | null = null;
 
-  constructor(@Inject('APP_CONFIG') private readonly config: AppConfig) {}
+  constructor(
+    @InjectPinoLogger(GoogleAdapter.name) private readonly logger: PinoLogger,
+    @Inject('APP_CONFIG') private readonly config: AppConfig,
+  ) {}
 
   /**
    * Lazily build an authenticated AndroidPublisher client so the app boots
@@ -217,7 +220,10 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       if (!dataB64) return null;
       const decoded = Buffer.from(dataB64, 'base64').toString('utf-8');
       return JSON.parse(decoded) as GoogleRtdnPayload;
-    } catch {
+    } catch (err) {
+      this.logger.warn(
+        `Google RTDN payload could not be decoded: ${this.errMsg(err)}`,
+      );
       return null;
     }
   }

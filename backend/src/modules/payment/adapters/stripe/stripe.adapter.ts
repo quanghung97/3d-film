@@ -1,4 +1,5 @@
-import { Injectable, Inject, Logger } from '@nestjs/common';
+import { Injectable, Inject } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { ConfigService } from '@nestjs/config';
 import { PaymentProvider } from '../../enums';
 import type {
@@ -21,10 +22,12 @@ import Stripe from 'stripe';
 @Injectable()
 export class StripeAdapter implements PaymentGatewayAdapter {
   readonly provider = PaymentProvider.STRIPE;
-  private readonly logger = new Logger(StripeAdapter.name);
   private stripe: Stripe | null = null;
 
-  constructor(@Inject(ConfigService) private readonly config: ConfigService) {}
+  constructor(
+    @InjectPinoLogger(StripeAdapter.name) private readonly logger: PinoLogger,
+    @Inject(ConfigService) private readonly config: ConfigService,
+  ) {}
 
   private getStripe(): Stripe {
     if (this.stripe) return this.stripe;

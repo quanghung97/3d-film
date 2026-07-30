@@ -1,4 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
+import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { AppException } from '@common/exceptions';
@@ -17,9 +18,9 @@ import type { NormalizedWebhookEvent } from '../interfaces';
 
 @Injectable()
 export class SubscriptionService {
-  private readonly logger = new Logger(SubscriptionService.name);
-
   constructor(
+    @InjectPinoLogger(SubscriptionService.name)
+    private readonly logger: PinoLogger,
     private readonly em: EntityManager,
     private readonly planService: PlanService,
   ) {}

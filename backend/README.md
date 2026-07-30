@@ -85,7 +85,7 @@ Key variables (full list in `.env.example`):
 | ----------------------------------- | ------------------------------------------- | ------------------------ |
 | `APP_PORT` / `APP_HOST`             | `3000` / `0.0.0.0`                          | Listen address           |
 | `API_PREFIX`                        | `/api/v1`                                   | Global route prefix      |
-| `DB_HOST` / `DB_PORT` / `DB_NAME`   | `localhost` / `5432` / `life_light` | PostgreSQL connection    |
+| `DATABASE_HOST` / `DATABASE_PORT` / `DATABASE_NAME`   | `localhost` / `5432` / `life_light` | PostgreSQL connection    |
 | `SCHEMA_PREFIX` / `PUBLIC_SCHEMA`   | `company_` / `public`                       | Schema-per-tenant naming |
 | `REDIS_HOST` / `REDIS_PORT`         | `localhost` / `6379`                        | Cache + queue backend    |
 | `JWT_SECRET` / `JWT_REFRESH_SECRET` | — (**required**)                            | No default; must be set  |

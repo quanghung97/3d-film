@@ -5,10 +5,12 @@
 # ============================================
 FROM node:24-alpine AS builder
 
-LABEL maintainer="life light <kaopiz-solutions@kaopiz.com>"
-LABEL description="Builder stage for life light"
+LABEL maintainer="Life Light <kaopiz-solutions@kaopiz.com>"
+LABEL description="Builder stage for Life Light"
 
 WORKDIR /app
+
+ENV NODE_OPTIONS="--max-old-space-size=4096"
 
 # Copy everything
 COPY . .
@@ -19,6 +21,9 @@ RUN npm ci
 # Compile TypeScript
 RUN npm run build
 
+# Remove devDependencies so runtime only gets production packages
+RUN npm prune --omit=dev
+
 # Run tests (optional - comment out if tests are not ready)
 # RUN npm run test:cov
 
@@ -27,8 +32,8 @@ RUN npm run build
 # ============================================
 FROM node:24-alpine
 
-LABEL maintainer="life light <kaopiz-solutions@kaopiz.com>"
-LABEL description="life light"
+LABEL maintainer="Life Light <kaopiz-solutions@kaopiz.com>"
+LABEL description="Life Light"
 LABEL version="1.0.0"
 
 WORKDIR /app

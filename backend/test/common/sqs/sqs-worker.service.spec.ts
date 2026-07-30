@@ -17,6 +17,7 @@ import { SQS_CLIENT, SQS_LANE_CONFIGS } from '@common/sqs/constants';
 import { SqsJob } from '@common/sqs/decorators';
 import type { SqsJobHandler, SqsLaneConfig } from '@common/sqs/interfaces';
 import { SqsFailedJobService } from '@common/sqs/services';
+import { pinoLoggerStub, mockPinoLoggers } from '../../config/logger-stub';
 
 const LANE: SqsLaneConfig = { lane: 'normal', queueName: 'jobs-normal' };
 const LANE_HIGH: SqsLaneConfig = { lane: 'high', queueName: 'jobs-high' };
@@ -84,6 +85,7 @@ describe('SqsWorkerService', () => {
       { provide: SqsQueueUrlResolver, useClass: SqsQueueUrlResolver },
       { provide: SqsJobRegistry, useValue: registry },
       { provide: EntityManager, useValue: emMock },
+      ...mockPinoLoggers('SqsWorkerService', 'SqsQueueUrlResolver'),
     ];
 
     if (withFailedJobService) {
@@ -101,7 +103,7 @@ describe('SqsWorkerService', () => {
   };
 
   beforeEach(() => {
-    registry = new SqsJobRegistry();
+    registry = new SqsJobRegistry(pinoLoggerStub());
     registry.register('test', new SuccessJob());
     registry.register('test-fail', new FailJob());
   });

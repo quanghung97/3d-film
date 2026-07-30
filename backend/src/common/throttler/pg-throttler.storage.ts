@@ -35,20 +35,20 @@ export class PgThrottlerStorage implements ThrottlerStorage {
     const result = await this.em
       .getConnection()
       .execute<Array<{ count: number; ttl_seconds: number }>>(
-        `INSERT INTO throttle_hit (key, expires_at, count)
-       VALUES ($1, now() + ($2 * interval '1 millisecond'), 1)
+        `INSERT INTO throttle_hits (key, expires_at, count)
+       VALUES (?, now() + (? * interval '1 millisecond'), 1)
        ON CONFLICT (key) DO UPDATE
          SET count = CASE
-               WHEN throttle_hit.expires_at < now() THEN 1
-               ELSE throttle_hit.count + 1
+               WHEN throttle_hits.expires_at < now() THEN 1
+               ELSE throttle_hits.count + 1
              END,
              expires_at = CASE
-               WHEN throttle_hit.expires_at < now() THEN now() + ($2 * interval '1 millisecond')
-               ELSE throttle_hit.expires_at
+               WHEN throttle_hits.expires_at < now() THEN now() + (? * interval '1 millisecond')
+               ELSE throttle_hits.expires_at
              END
        RETURNING count,
                  GREATEST(0, EXTRACT(EPOCH FROM (expires_at - now()))::int * 1000) AS ttl_seconds`,
-        [key, ttlMs],
+        [key, ttlMs, ttlMs],
       );
 
     const row = result[0];
