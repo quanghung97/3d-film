@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
-import { AppScheduleModule } from './schedule.module';
+import { AppScheduleModule } from './scheduler.module';
 
 async function bootstrap() {
   const app = await NestFactory.createApplicationContext(AppScheduleModule, {
