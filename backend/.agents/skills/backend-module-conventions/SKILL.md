@@ -1,6 +1,6 @@
 ---
 name: backend-module-conventions
-description: Use when adding or changing a NestJS feature module under backend/src/modules/ — creating an entity, service, controller, DTOs, wiring the module, or registering it in the app. Covers the canonical folder layout, file/class naming, barrel exports, and the @common path alias.
+description: Use when adding or changing a NestJS feature module under backend/src/modules/ — creating an entity, service, controller, DTOs, wiring the module, or registering it in the app. Also covers list/search collection endpoints (always paginated by default) and the @common path alias. Covers the canonical folder layout, file/class naming, barrel exports.
 metadata:
   type: reference
 ---
@@ -79,6 +79,7 @@ from '../interfaces'`). The service and its consumers (controllers) both import
 | Module exports        | export the service so other modules can inject it                    |
 | Create DTO            | `class-validator` decorators + `@ApiProperty`/`@ApiPropertyOptional` for Swagger |
 | Response DTO          | plain class, no decorators; strip secrets before returning           |
+| List (`@Get`) endpoint | always paginated — `PaginationQueryDto` in, `PaginatedResponseDto<T>` out (even when not requested) |
 | Shared imports        | `@common/*` path alias                                               |
 
 ## Entity (skeleton)
@@ -122,7 +123,18 @@ export class CompanyService {
   async create(dto: CreateCompanyDto): Promise<CompanyDto> {
     /* ... */
   }
-  // findAll / findById / update / delete ...
+  // findById / update / delete ...
+
+  // ⬇️ A LIST endpoint is ALWAYS paginated by default — even if the user didn't
+  // ask for pagination. Bind the @common PaginationQueryDto and return
+  // PaginatedResponseDto. See "List endpoints — pagination is the default" below.
+  async findAll(
+    query: PaginationQueryDto,
+  ): Promise<PaginatedResponseDto<CompanyDto>> {
+    return paginate(this.em, Company, {}, query, {
+      orderBy: { createdAt: 'DESC', id: 'ASC' },
+    });
+  }
 
   private toCompanyDto(entity: Company): CompanyDto {
     const { /* secrets, e.g. password */ ...dto } = entity as any;
@@ -130,6 +142,46 @@ export class CompanyService {
   }
 }
 ```
+
+## List endpoints — pagination is the default
+
+**Every endpoint that returns a collection (`@Get()` listing rows) is paginated by
+default — always, even when the user never mentions pagination.** Do not build a
+`findAll(): Promise<CompanyDto[]>` that returns a bare array; the user omitting
+"pagination" from the request does not mean they want an unbounded `em.find()`.
+
+The house standard lives in `@common`:
+
+- Input: `PaginationQueryDto` (`page`/`limit`, validated, caps `limit` at
+  `DEFAULT_PAGE_SIZE`/`MAX_PAGE_SIZE` in `@common/constants`) — bind it with
+  `@Query()`.
+- Output: `PaginatedResponseDto<T>` (`{ data, meta }` where `meta: PaginationMeta`
+  carries `page`, `limit`, `total`, `totalPages`).
+- Helper: `paginate(this.em, Entity, where, query, { orderBy })` builds it.
+
+```ts
+// ✅ controller — pagination is the default, not an opt-in
+@Get()
+findAll(@Query() query: PaginationQueryDto) {
+  return this.companyService.findAll(query); // returns PaginatedResponseDto<CompanyDto>
+}
+
+// ❌ never — bare array, unbounded query, no metadata
+@Get()
+findAll(): Promise<CompanyDto[]> {
+  return this.companyService.findAll();
+}
+```
+
+Use **offset** (`PaginationQueryDto` + `paginate()`) for ordinary/admin lists; use
+**keyset** (`CursorQueryDto` + `paginateByCursor()`) for infinite-scroll or very
+large tables. Both return `PaginatedResponseDto<T>`. The query must always have a
+deterministic `orderBy` (a unique/indexed column, usually `createdAt` + `id`) —
+`paginate()` adds the `id` tiebreaker already; cursor paging requires it.
+
+Only a non-row **aggregate** (e.g. `GROUP BY status` returning a handful of rows)
+may skip pagination — see the boundedness rule in `backend-database-access` (Rule
+3). When in doubt, paginate.
 
 - Throw a NestJS built-in (`BadRequestException`, `NotFoundException`,
   `ForbiddenException`) for HTTP errors — see `backend-common-conventions` for
@@ -269,6 +321,7 @@ never runs:
 | ----------------------------------------------------- | --------------------------------------------------------- |
 | Forgetting to add the module to `AppModule.imports`   | Routes won't register (404)                               |
 | Redeclaring `id`/`createdAt`/`updatedAt` on an entity | Extend `BaseEntity`; declare only feature-specific fields |
+| List endpoint returning a bare `Entity[]` / unbounded `em.find()` | Always paginate — `PaginationQueryDto` in, `PaginatedResponseDto<T>` out, even if the user never asked for pagination |
 | Returning the entity with secret fields               | Strip via a private `to<Entity>Dto`                       |
 | Create DTO has no `@ApiProperty`/`@ApiPropertyOptional` | Swagger can't render the request body schema/example — add them alongside `class-validator` |
 | Assuming `@CheckAbilities` infra exists               | It's optional ABAC/RBAC — flag it if you introduce it     |
