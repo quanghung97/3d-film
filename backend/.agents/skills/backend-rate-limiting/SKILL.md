@@ -1,25 +1,30 @@
 ---
 name: backend-rate-limiting
-description: Use when adding or changing request rate limiting / throttling on the backend — limiting requests per client, stricter limits on auth endpoints (login/register/refresh), relaxed limits on read/GET endpoints, sharing limits across instances in a clustered/multi-replica deployment, or wiring @nestjs/throttler with Redis storage, the ThrottlerGuard, @Throttle, or @SkipThrottle.
+description: Use when adding or changing request rate limiting / throttling on the backend — limiting requests per client, stricter limits on auth endpoints (login/register/refresh), relaxed limits on read/GET endpoints, sharing limits across instances in a clustered/multi-replica deployment, or wiring @nestjs/throttler with PostgreSQL storage, the ThrottlerGuard, @Throttle, or @SkipThrottle.
 metadata:
   type: reference
 ---
 
 # Backend Rate Limiting
 
-Request rate limiting uses **`@nestjs/throttler`** with a **Redis** storage
-backend so counters are shared across every replica (a single in-memory limiter
-per instance lets `N` replicas serve `N×` the intended rate). The global
-`ThrottlerGuard` enforces a baseline limit on every route; individual routes
-tighten it (auth) or relax it (reads) with the `@Throttle` / `@SkipThrottle`
-decorators.
+Request rate limiting uses **`@nestjs/throttler`** with a **PostgreSQL**
+storage backend (`PgThrottlerStorage`) so counters are shared across every
+replica (a single in-memory limiter per instance lets `N` replicas serve `N×`
+the intended rate). The global `ThrottlerGuard` enforces a baseline limit on
+every route; individual routes tighten it (auth) or relax it (reads) with the
+`@Throttle` / `@SkipThrottle` decorators.
+
+> **No Redis in this repo.** Rate-limit counters live in the same PostgreSQL
+> instance as the rest of the app (`throttle_hits` table), in `PgThrottlerStorage`
+> (`src/common/throttler/pg-throttler.storage.ts`). There is **no `ioredis` / Redis
+> dependency and no `@nest-lab/throttler-storage-redis`** — Redis/BullMQ was removed.
 
 This skill owns **how throttling is wired in this repo**. It defers:
 
 - _env var validation/typing_ → `backend-config-conventions` (the 3 touch-points).
 - _where a guard file lives & how it is registered_ → `backend-common-conventions`.
-- _which class a service throws_ → throttling returns `429` via the guard; you
-  do not throw it yourself.
+- _which class a service throws_ → throttling raises the catalog code `QUOTA-001`
+  (429) via the guard; you do not throw it yourself.
 
 ## When to Use
 
@@ -32,91 +37,74 @@ This skill owns **how throttling is wired in this repo**. It defers:
 ## Packages — exact, version-matched
 
 ```bash
-npm install @nestjs/throttler @nest-lab/throttler-storage-redis
+npm install @nestjs/throttler
 ```
 
-| Package                             | Version  | Why this one                                                                                                             |
-| ----------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `@nestjs/throttler`                 | `^6.5.0` | The core module/guard/decorators. v6 supports NestJS 11 (this repo) and the **named-throttler array** API used below.    |
-| `@nest-lab/throttler-storage-redis` | `^1.2.0` | The **maintained** Redis storage for throttler **v6+**. Peer-requires `@nestjs/throttler >=6.0.0` and `ioredis >=5.0.0`. |
+| Package             | Version  | Why this one                                                                                                          |
+| ------------------- | -------- | --------------------------------------------------------------------------------------------------------------------- |
+| `@nestjs/throttler` | `^6.5.0` | The core module/guard/decorators. v6 supports NestJS 11 (this repo) and the **named-throttler array** API used below. |
 
-- **Do NOT use `nestjs-throttler-storage-redis`** (the kkoomen package) — it is
-  **deprecated** and targets the v4-era throttler. Using it against v6 mismatches
-  the `ThrottlerStorage` interface.
-- **`ioredis` is already installed** (transitive dep of `@nestjs/bullmq` →
-  `ioredis@5`). Do not add a second Redis client library; reuse `ioredis`.
+- **No storage package is installed.** The `ThrottlerStorage` is a hand-written
+  `PgThrottlerStorage` (`src/common/throttler/pg-throttler.storage.ts`) that
+  implements the throttler v6 `ThrottlerStorage` interface against the `throttle_hits`
+  table. Do **not** install `@nest-lab/throttler-storage-redis` or any Redis client —
+  there is no Redis in this repo.
 
-## Redis connection — reuse, don't open a new socket per process
+## Storage — PostgreSQL (`PgThrottlerStorage`), shared across replicas
 
-The repo already centralizes Redis credentials (`REDIS_HOST`, `REDIS_PORT`,
-`REDIS_PASSWORD`, `REDIS_DB`) — validated in `config.validation.ts`, typed in
-`app.config.ts` (`redis` block), and consumed by `cache.config.ts` /
-`bull.config.ts`. The throttler storage must read the **same** config through
-`getEnvVar`, exactly like `cacheConfigFactory`. Create one `ioredis` client for
-throttling in the factory:
+Counters live in the `throttle_hits` table (created by a migration), one row per
+`key` (the per-client tracker — user id or IP, see below). `PgThrottlerStorage.increment`
+is an atomic `INSERT … ON CONFLICT DO UPDATE` upsert:
+
+- new key → `count=1`, `expires_at = now() + ttl`;
+- existing, not expired → `count + 1`;
+- existing, expired → reset to `count=1` with a fresh window.
+
+This is shared state, so `N` replicas see the same counter (unlike the default
+in-memory storage, which is per-instance). It is bound in `GlobalConfigModule`, not
+in the config factory — `throttler.config.ts` returns only the throttler options;
+storage is a separate provider:
 
 ```ts
-// src/config/throttler.config.ts
-import { ThrottlerModuleOptions, seconds } from '@nestjs/throttler';
-import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
-import { ConfigService } from '@nestjs/config';
-import Redis from 'ioredis';
-import { getEnvVar } from '../common/helpers';
+// src/config/global-config.module.ts — storage is a provider, not a factory return value
+{ provide: ThrottlerStorage, useClass: PgThrottlerStorage },
 
+// src/config/throttler.config.ts — options only (no storage key here)
 export const throttlerConfigFactory = (
   configService: ConfigService<Record<string, unknown>>,
-): ThrottlerModuleOptions => {
-  const redis = new Redis({
-    host: getEnvVar(configService, 'REDIS_HOST', 'localhost'),
-    port: getEnvVar(configService, 'REDIS_PORT', 6379),
-    password: getEnvVar<string | undefined>(
-      configService,
-      'REDIS_PASSWORD',
-      undefined,
-    ),
-    db: getEnvVar(configService, 'REDIS_DB', 0),
-    keyPrefix: 'throttle:', // keep throttle keys out of the cache/bull keyspace
-  });
-
-  return {
-    throttlers: [
-      {
-        name: 'default',
-        ttl: seconds(getEnvVar(configService, 'RATE_LIMIT_WINDOW_S', 60)),
-        limit: getEnvVar(configService, 'RATE_LIMIT_MAX_REQUESTS', 100),
-      },
-    ],
-    storage: new ThrottlerStorageRedisService(redis),
-  };
-};
+): ThrottlerModuleOptions => ({
+  throttlers: [
+    {
+      name: 'default',
+      ttl: seconds(getEnvVar(configService, 'RATE_LIMIT_WINDOW_S', 60)),
+      limit: getEnvVar(configService, 'RATE_LIMIT_MAX_REQUESTS', 100),
+    },
+  ],
+});
 ```
 
-## Env vars — reconcile with what already exists, then validate
+`PgThrottlerStorage` injects `EntityManager`, so MikroORM must be initialized before
+it resolves — `GlobalConfigModule` already sits after `MikroOrmModule` in
+`AppModule.imports`. `blockDuration` is unused (PostgreSQL does not block keys);
+`isBlocked`/`timeToBlockExpire` are always `false`/`0`.
 
-`.env.example` **already** declares a `# Rate limiting` block:
+## Env vars — already validated, reuse them
 
+The `RATE_LIMIT_*` env vars are already fully wired through the 3 touch-points
+(`backend-config-conventions`). They are the canonical names — **do not invent a
+parallel `THROTTLE_*` set.** Reuse these:
+
+```ts
+// config.validation.ts (already present)
+@IsNumber() @IsOptional() RATE_LIMIT_WINDOW_S: number = 60;      // window in seconds
+@IsNumber() @IsOptional() RATE_LIMIT_MAX_REQUESTS: number = 100;  // default per-window
+@IsNumber() @IsOptional() RATE_LIMIT_AUTH_MAX: number = 5;        // auth per-window
 ```
-RATE_LIMIT_WINDOW_MS=60000
-RATE_LIMIT_MAX_REQUESTS=100
-```
 
-But these keys are **NOT** in `config.validation.ts` or `app.config.ts` — i.e.
-they are read-but-never-validated, the exact bug `backend-config-conventions`
-forbids. **Do not invent a parallel `THROTTLE_TTL` set.** Reuse these and finish
-the 3 touch-points (per `backend-config-conventions`):
-
-1. **`config.validation.ts`** — add the fields to `EnvironmentVariables`:
-   ```ts
-   // Rate limiting
-   @IsNumber() @IsOptional() RATE_LIMIT_WINDOW_S: number = 60;     // window in seconds
-   @IsNumber() @IsOptional() RATE_LIMIT_MAX_REQUESTS: number = 100; // default per-window
-   @IsNumber() @IsOptional() RATE_LIMIT_AUTH_MAX: number = 5;       // auth per-window
-   ```
-2. **`app.config.ts`** — add a `rateLimit` block to `AppConfig` and build it in
-   `appConfigFactory` with `getEnvVar`.
-3. **`.env.example`** — replace the unvalidated `RATE_LIMIT_WINDOW_MS` with the
-   seconds-based keys above (throttler's `ttl` is ms internally, but `seconds()`
-   keeps the env human-readable). Document each under the `# Rate limiting` section.
+`RATE_LIMIT_WINDOW_S` / `RATE_LIMIT_MAX_REQUESTS` are read in
+`throttler.config.ts`; `RATE_LIMIT_AUTH_MAX` is the value to put on auth route
+overrides (see below). When you add a new limit shape, add its env var through the
+same 3 touch-points.
 
 > `@nestjs/throttler` `ttl` is **milliseconds**. Always wrap a seconds value in
 > `seconds(n)` (or `minutes(n)`) — never pass a bare number you think is seconds.
@@ -125,24 +113,32 @@ the 3 touch-points (per `backend-config-conventions`):
 
 Out of the box `ThrottlerGuard.getTracker` keys by **IP**. Behind a load
 balancer every client looks like the LB, and authenticated users sharing a NAT
-collide. Subclass the guard (place it per `backend-common-conventions` in
-`src/common/security/guards/`, re-export from the guards barrel):
+collide. The repo's `AppThrottlerGuard` (in `src/common/security/guards/`,
+re-exported from the guards barrel) overrides two hooks:
 
 ```ts
 // src/common/security/guards/throttler-behind-proxy.guard.ts
-import { Injectable, ExecutionContext } from '@nestjs/common';
-import { ThrottlerGuard } from '@nestjs/throttler';
-
 @Injectable()
 export class AppThrottlerGuard extends ThrottlerGuard {
   protected getTracker(req: Record<string, any>): Promise<string> {
     // Authenticated → per-user; anonymous (login/register) → per-IP.
-    const userId = req.user?.id as string | undefined;
+    const userId = req.user?.userId as string | undefined;
     const ip = (req.ips?.length ? req.ips[0] : req.ip) as string;
     return Promise.resolve(userId ?? ip);
   }
+
+  // Raise the catalog code QUOTA-001 (429) instead of the framework's
+  // ThrottlerException, so the global filter emits the { error, code } envelope.
+  protected throwThrottlingException(): Promise<void> {
+    return Promise.reject(new AppException('QUOTA-001', 429));
+  }
 }
 ```
+
+- Key on `req.user?.userId` (the repo's JWT payload field), not a generic `id`.
+- `throwThrottlingException` returns the catalog `AppException('QUOTA-001', 429)`
+  so a 429 matches the API error contract (`08-error-catalog.md`), not the
+  framework's default body.
 
 > **`trust proxy` is required** for `req.ip`/`req.ips` to be the real client
 > behind a proxy. In `main.ts`: `app.set('trust proxy', 1)` (or your hop count).
@@ -151,14 +147,15 @@ export class AppThrottlerGuard extends ThrottlerGuard {
 
 ## Register globally in GlobalConfigModule
 
-Throttling is cross-cutting and the module already owns Redis + `ConfigService`.
-Register the module async (mirroring `CacheModule.registerAsync`) and bind the
-custom guard once as an `APP_GUARD` in **`src/config/global-config.module.ts`**:
+Throttling is cross-cutting and the module already owns `ConfigService`. Register
+the module async, bind the **PostgreSQL** storage, and bind the custom guard once
+as an `APP_GUARD` in **`src/config/global-config.module.ts`**:
 
 ```ts
 import { APP_GUARD } from '@nestjs/core';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule, ThrottlerStorage } from '@nestjs/throttler';
 import { throttlerConfigFactory } from './throttler.config';
+import { PgThrottlerStorage } from '../common/throttler/pg-throttler.storage';
 import { AppThrottlerGuard } from '../common/security/guards';
 
 // imports: [...]
@@ -168,6 +165,7 @@ ThrottlerModule.forRootAsync({
 }),
 
 // providers: [...]
+{ provide: ThrottlerStorage, useClass: PgThrottlerStorage }, // shared PostgreSQL counters
 { provide: APP_GUARD, useClass: AppThrottlerGuard },
 ```
 
@@ -187,6 +185,7 @@ every handler. One default + targeted overrides stays surgical.
 ```ts
 import { Throttle, seconds } from '@nestjs/throttler';
 
+// limit mirrors the validated RATE_LIMIT_AUTH_MAX env (default 5)
 @Throttle({ default: { limit: 5, ttl: seconds(60) } }) // 5 / minute / client
 @Post('login')
 login(@Body() dto: LoginDto) { /* ... */ }
@@ -217,31 +216,30 @@ level where a whole controller shares a limit; per-method only for outliers.
 | Concern                     | Decision                                                                                         |
 | --------------------------- | ------------------------------------------------------------------------------------------------ |
 | Core package                | `@nestjs/throttler@^6.5.0`                                                                       |
-| Redis storage               | `@nest-lab/throttler-storage-redis@^1.2.0` (NOT the deprecated `nestjs-throttler-storage-redis`) |
-| Redis client                | reuse `ioredis` (already via bullmq)                                                             |
-| Where registered            | `ThrottlerModule.forRootAsync` + `APP_GUARD` in `global-config.module.ts`                        |
-| Config factory              | `src/config/throttler.config.ts`, reads `getEnvVar`, mirrors `cache.config.ts`                   |
-| Env vars                    | reuse/validate `RATE_LIMIT_*` via the 3 touch-points (`backend-config-conventions`)              |
+| Storage                     | `PgThrottlerStorage` (PostgreSQL, `throttle_hits` table) — bound as a `ThrottlerStorage` provider in `global-config.module.ts`. **No Redis package.** |
+| Where registered            | `ThrottlerModule.forRootAsync` + `ThrottlerStorage` + `APP_GUARD` in `global-config.module.ts`  |
+| Config factory              | `src/config/throttler.config.ts` — options only (no `storage` key); reads `getEnvVar`            |
+| Env vars                    | `RATE_LIMIT_*` — already validated; reuse, do not invent `THROTTLE_*` (`backend-config-conventions`) |
 | `ttl` unit                  | **milliseconds** — always wrap with `seconds()` / `minutes()`                                    |
-| Per-client key              | subclass guard, override `getTracker` → user id ?? IP; needs `trust proxy`                       |
+| Per-client key              | subclass guard, override `getTracker` → `req.user?.userId` ?? IP; needs `trust proxy`            |
+| Over-limit response         | guard raises `AppException('QUOTA-001', 429)` via `throwThrottlingException` — never thrown by you |
 | Custom guard location       | `src/common/security/guards/` + barrel (`backend-common-conventions`)                            |
 | Auth routes                 | `@Throttle({ default: { limit: 5, ttl: seconds(60) } })` (stricter)                              |
 | Read routes                 | `@Throttle({ default: { limit: 300, ttl: seconds(60) } })` or `@SkipThrottle()`                  |
 | Default vs named throttlers | one global `default` + per-route overrides (named globals apply everywhere)                      |
-| Over-limit response         | guard returns `429 Too Many Requests` — never thrown by you                                      |
 
 ## Common Mistakes
 
-- **In-memory storage in a cluster.** Omitting `storage` uses per-instance memory;
-  `N` replicas → `N×` the real limit. Always set the Redis storage.
-- **Using `nestjs-throttler-storage-redis`** (deprecated, v4-era) with v6 — the
-  storage interface mismatches. Use `@nest-lab/throttler-storage-redis`.
-- **Adding a new Redis client lib** (`redis`, `node-redis`). `ioredis` is already
-  present via bullmq and is what `@nest-lab` expects — reuse it.
+- **In-memory storage in a cluster.** Omitting the `ThrottlerStorage` provider
+  uses per-instance memory; `N` replicas → `N×` the real limit. Keep
+  `PgThrottlerStorage` bound.
+- **Installing Redis storage / a Redis client.** `@nest-lab/throttler-storage-redis`,
+  `nestjs-throttler-storage-redis`, `ioredis`, `redis` — none belong here. Storage
+  is `PgThrottlerStorage` (PostgreSQL). Redis/BullMQ was removed from this repo.
 - **Passing seconds where `ttl` wants ms.** `ttl: 60` means 60 **ms**. Use
   `seconds(60)`.
-- **Inventing `THROTTLE_*` env vars** while `RATE_LIMIT_*` already sits
-  unvalidated in `.env.example`. Reconcile and validate the existing names.
+- **Inventing `THROTTLE_*` env vars** when `RATE_LIMIT_*` is already validated.
+  Reuse the existing names.
 - **Skipping `trust proxy`.** Per-client/IP tracking is meaningless behind a LB
   without it.
 - **Defining many named global throttlers** then `@SkipThrottle`-ing them on most
@@ -257,8 +255,8 @@ level where a whole controller shares a limit; per-method only for outliers.
 After wiring (run from `backend/`):
 
 ```bash
-npm run build                 # types: ThrottlerModuleOptions, storage, guard subclass compile
+npm run build                 # types: ThrottlerModuleOptions, PgThrottlerStorage, guard subclass compile
 npm run lint
-# manual: hit an auth route past its limit → 429 with Retry-After;
-# with two app instances pointed at one Redis, the limit is shared (not doubled).
+# manual: hit an auth route past its limit → 429 (QUOTA-001);
+# with two app instances pointed at one PostgreSQL, the limit is shared (not doubled).
 ```

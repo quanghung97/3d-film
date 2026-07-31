@@ -11,6 +11,7 @@
   "PAY-007": "Cổng thanh toán tạm thời không khả dụng",
   "PAY-008": "Xác minh chữ ký webhook thất bại",
   "PAY-009": "Sự kiện mua hàng đến trước khi có đăng ký — thử lại",
+  "PAY-010": "Chức năng ký entitlement tạm thời không khả dụng. Vui lòng thử lại sau",
   "PRAC-002": "Hết lượt tạo lại affirmation hôm nay",
   "PREMIUM_REQUIRED": "Tính năng dành cho Premium",
   "QUOTA-001": "Quá nhiều lần thử, vui lòng quay lại sau",

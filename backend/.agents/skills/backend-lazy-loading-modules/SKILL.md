@@ -24,8 +24,8 @@ Lazy-load a module only when **both** are true:
 - It is **expensive to initialize** — boots a PDF/render engine, builds a large
   in-memory cache, loads a model, opens a heavy connection, or pulls a big
   dependency, AND
-- It is **rarely reached** — a seldom-hit endpoint, a `@nestjs/schedule` cron, a
-  `bullmq` worker, a webhook handler, or a branch chosen at runtime by input.
+- It is **rarely reached** — a seldom-hit endpoint, a `@nestjs/schedule` cron, an
+  SQS queue worker (`@SqsJob` handler), a webhook handler, or a branch chosen at runtime by input.
 
 The canonical case (from the NestJS docs): a worker / cron / lambda / webhook that
 triggers **different** heavy services depending on its input arguments — you don't

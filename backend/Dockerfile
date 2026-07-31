@@ -5,8 +5,8 @@
 # ============================================
 FROM node:24-alpine AS builder
 
-LABEL maintainer="Life Light <kaopiz-solutions@kaopiz.com>"
-LABEL description="Builder stage for Life Light"
+LABEL maintainer="life light <kaopiz-solutions@kaopiz.com>"
+LABEL description="Builder stage for life light"
 
 WORKDIR /app
 
@@ -32,8 +32,8 @@ RUN npm prune --omit=dev
 # ============================================
 FROM node:24-alpine
 
-LABEL maintainer="Life Light <kaopiz-solutions@kaopiz.com>"
-LABEL description="Life Light"
+LABEL maintainer="life light <kaopiz-solutions@kaopiz.com>"
+LABEL description="life light"
 LABEL version="1.0.0"
 
 WORKDIR /app

@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { NotificationType } from '@common/enums';
-import { ReminderTask } from '@/schedule/tasks/reminder.task';
+import { ReminderTask } from '@/modules/notifications/schedules/reminder.task';
 import { pinoLoggerStub } from '../../config/logger-stub';
 
 // now = 2026-06-29T13:00:00Z
@@ -11,7 +11,7 @@ const FIXED_NOW = new Date('2026-06-29T13:00:00Z');
 // UTC local at 13:00Z = "13:00"
 const FIXED_NOW_UTC_HHMM = '13:00';
 
-function makeEm(settingsList: object[], usersList: object[], locked = true) {
+function makeEm(settingsList: object[], usersList: object[]) {
   let callCount = 0;
   const find = jest.fn().mockImplementation(() => {
     callCount++;
@@ -20,20 +20,8 @@ function makeEm(settingsList: object[], usersList: object[], locked = true) {
     return Promise.resolve([]);
   });
 
-  const txMock = {
-    getConnection: () => ({
-      execute: jest.fn().mockResolvedValue([{ locked }]),
-    }),
-    getTransactionContext: () => undefined,
-  };
-
-  const em = {
-    find,
-    fork: jest.fn(() => em),
-    transactional: jest.fn((cb: (tx: typeof txMock) => Promise<void>) =>
-      cb(txMock),
-    ),
-  };
+  const em = { find };
+  em.fork = jest.fn().mockReturnValue(em);
   return em;
 }
 
@@ -75,7 +63,34 @@ describe('ReminderTask', () => {
     });
   });
 
-  it('does not fire when minute differs', async () => {
+  it('fires when setting.time falls inside the trailing window (not just the exact minute)', async () => {
+    // FIXED_NOW local = 20:00; window covers the last 5 one-minute marks,
+    // i.e. 19:56..20:00 — 19:57 is inside that window.
+    const userId = 'user-2b';
+    const settings = [
+      {
+        userId,
+        type: NotificationType.PRACTICE_REMINDER,
+        time: '19:57',
+        enabled: true,
+      },
+    ];
+    const users = [{ id: userId, timezone: 'Asia/Ho_Chi_Minh' }];
+
+    const em = makeEm(settings, users);
+    const notificationService = makeNotificationService();
+    const task = new ReminderTask(
+      pinoLoggerStub(),
+      em as any,
+      notificationService as any,
+    );
+
+    await task.tick(FIXED_NOW);
+
+    expect(notificationService.sendToUser).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not fire when target time is outside the trailing window', async () => {
     const userId = 'user-2';
     const settings = [
       {
@@ -224,32 +239,6 @@ describe('ReminderTask', () => {
     );
 
     await expect(task.tick(FIXED_NOW)).resolves.toBeUndefined();
-    expect(notificationService.sendToUser).not.toHaveBeenCalled();
-  });
-
-  it('skips the whole tick when another pod holds the advisory lock', async () => {
-    const userId = 'user-busy';
-    const settings = [
-      {
-        userId,
-        type: NotificationType.PRACTICE_REMINDER,
-        time: '20:00',
-        enabled: true,
-      },
-    ];
-    const users = [{ id: userId, timezone: 'Asia/Ho_Chi_Minh' }];
-
-    const em = makeEm(settings, users, /* locked */ false);
-    const notificationService = makeNotificationService();
-    const task = new ReminderTask(
-      pinoLoggerStub(),
-      em as any,
-      notificationService as any,
-    );
-
-    await task.tick(FIXED_NOW);
-
-    expect(em.find).not.toHaveBeenCalled();
     expect(notificationService.sendToUser).not.toHaveBeenCalled();
   });
 });

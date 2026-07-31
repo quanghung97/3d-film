@@ -11,6 +11,7 @@
   "PAY-007": "Payment gateway temporarily unavailable",
   "PAY-008": "Webhook signature verification failed",
   "PAY-009": "Purchase event received before subscription row — retry",
+  "PAY-010": "Entitlement signing is temporarily unavailable. Please try again later",
   "PRAC-002": "You have no affirmation regenerations left today",
   "PREMIUM_REQUIRED": "This feature is for Premium members",
   "QUOTA-001": "Too many attempts, please try again later",

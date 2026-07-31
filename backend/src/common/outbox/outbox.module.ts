@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 
 import { outboxMessageSchema } from './entities';
-import { OutboxService, OutboxRelay } from './services';
+import { OutboxService } from './services';
 
 /**
  * Transactional outbox. Producers inject OutboxService and call
@@ -14,7 +14,7 @@ import { OutboxService, OutboxRelay } from './services';
  */
 @Module({
   imports: [MikroOrmModule.forFeature([outboxMessageSchema])],
-  providers: [OutboxService, OutboxRelay],
+  providers: [OutboxService],
   exports: [OutboxService],
 })
 export class OutboxModule {}

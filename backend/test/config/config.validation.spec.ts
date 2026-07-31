@@ -7,9 +7,6 @@ const fullValidFixture = {
   JWT_SECRET: 'my-super-secret-jwt-key-minimum-32-chars',
   JWT_REFRESH_SECRET: 'my-super-refresh-secret-jwt-key-minimum-32-chars',
   STORAGE_ENDPOINT: 'http://localhost:9000',
-  STORAGE_REGION: 'us-east-1',
-  STORAGE_ACCESS_KEY: 'minioadmin',
-  STORAGE_SECRET_KEY: 'minioadmin',
   STORAGE_BUCKET: 'genie-media',
   FIREBASE_CREDENTIALS_BASE64: 'eyJ0ZXN0IjoidmFsdWUifQ==',
 };
@@ -73,21 +70,8 @@ describe('config.validation - STORAGE_* fields', () => {
     expect(() => validate(fixtureWithout('STORAGE_ENDPOINT'))).toThrow();
   });
 
-  it('passes when STORAGE_ACCESS_KEY is absent (optional, IAM role fallback)', () => {
-    expect(() => validate(fixtureWithout('STORAGE_ACCESS_KEY'))).not.toThrow();
-  });
-
-  it('passes when STORAGE_SECRET_KEY is absent (optional, IAM role fallback)', () => {
-    expect(() => validate(fixtureWithout('STORAGE_SECRET_KEY'))).not.toThrow();
-  });
-
   it('throws when STORAGE_BUCKET is missing', () => {
     expect(() => validate(fixtureWithout('STORAGE_BUCKET'))).toThrow();
-  });
-
-  it('passes when STORAGE_REGION is absent (optional, uses default)', () => {
-    const result = validate(fixtureWithout('STORAGE_REGION'));
-    expect(result.STORAGE_REGION).toBe('us-east-1');
   });
 
   it('passes with defaults when STORAGE_* optional fields are absent', () => {

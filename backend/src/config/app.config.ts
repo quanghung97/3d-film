@@ -46,9 +46,9 @@ export interface AppConfig {
   };
 
   // Encryption
-  // encryption: {
-  //   key: string;
-  // };
+  encryption: {
+    key: string;
+  };
 
   // Apple (OAuth + IAP)
   apple: {
@@ -84,12 +84,16 @@ export interface AppConfig {
     credentialsBase64: string;
   };
 
-  // Storage (S3/MinIO)
-  storage: {
-    endpoint: string;
+  // AWS (shared credentials/region for SQS + Storage)
+  aws: {
     region: string;
     accessKey: string | undefined;
     secretKey: string | undefined;
+  };
+
+  // Storage (S3/MinIO) — credentials/region come from `aws` above
+  storage: {
+    endpoint: string;
     bucket: string;
     forcePathStyle: boolean;
     presignTtlSec: number;
@@ -125,7 +129,7 @@ export const appConfigFactory = (
     port: getEnvVar(configService, 'APP_PORT', 3000),
     host: getEnvVar(configService, 'APP_HOST', '0.0.0.0'),
     apiPrefix: getEnvVar(configService, 'API_PREFIX', '/api/v1'),
-    appName: getEnvVar(configService, 'APP_NAME', 'LifeLight'),
+    appName: getEnvVar(configService, 'APP_NAME', 'life-light'),
     appVersion: getEnvVar(configService, 'APP_VERSION', '1.5.0'),
 
     database: {
@@ -163,9 +167,9 @@ export const appConfigFactory = (
       level: getEnvVar(configService, 'LOG_LEVEL', 'info'),
     },
 
-    // encryption: {
-    //   key: getEnvVar(configService, 'ENCRYPTION_KEY', ''),
-    // },
+    encryption: {
+      key: getEnvVar(configService, 'ENCRYPTION_KEY', ''),
+    },
 
     apple: {
       clientId: getEnvVar(configService, 'APPLE_CLIENT_ID', ''),
@@ -228,19 +232,22 @@ export const appConfigFactory = (
       ),
     },
 
-    storage: {
-      endpoint: getEnvVar(configService, 'STORAGE_ENDPOINT', ''),
-      region: getEnvVar(configService, 'STORAGE_REGION', 'us-east-1'),
+    aws: {
+      region: getEnvVar(configService, 'AWS_REGION', ''),
       accessKey: getEnvVar<string | undefined>(
         configService,
-        'STORAGE_ACCESS_KEY',
+        'AWS_ACCESS_KEY_ID',
         undefined,
       ),
       secretKey: getEnvVar<string | undefined>(
         configService,
-        'STORAGE_SECRET_KEY',
+        'AWS_SECRET_ACCESS_KEY',
         undefined,
       ),
+    },
+
+    storage: {
+      endpoint: getEnvVar(configService, 'STORAGE_ENDPOINT', ''),
       bucket: getEnvVar(configService, 'STORAGE_BUCKET', ''),
       forcePathStyle: getEnvVar(
         configService,

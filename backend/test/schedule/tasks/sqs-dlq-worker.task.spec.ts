@@ -5,7 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { SQSClient } from '@aws-sdk/client-sqs';
 import { SQS_CLIENT } from '@common/sqs/constants';
 
-import { SqsDlqWorkerTask } from '@/schedule/tasks/sqs-dlq-worker.task';
+import { SqsDlqWorkerTask } from '@/common/sqs/schedules/sqs-dlq-worker.task';
 import { SqsFailedJobService } from '@common/sqs/services/sqs-failed-job.service';
 import { JobDispatcher } from '@common/sqs/services/job-dispatcher.service';
 import { SqsQueueUrlResolver } from '@common/sqs/services/sqs-queue-url-resolver.service';

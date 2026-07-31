@@ -214,6 +214,53 @@ Prefer a **set-based `UPDATE … SET x = x - :n`** over read-then-write whenever
 value is a function of the old. Use an explicit transaction when several rows/tables must
 change together.
 
+## Rule 6 — Fork the EntityManager outside HTTP request context
+
+The injected `EntityManager` is only safely scoped **per HTTP request** (via MikroORM's
+request-context middleware). A `@Cron` task, an SQS/queue consumer, or anything else that
+runs **outside** an HTTP request has no such context — calling `this.em.find(...)` (or any
+other query) directly on the injected EM throws:
+
+```
+ValidationError: Using global EntityManager instance methods for context specific actions
+is disallowed. If you need to work with the global instance's identity map, use
+`allowGlobalContext` configuration option or `fork()` instead.
+```
+
+**Fix:** fork a contextual EM at the top of the handler/tick and query through the fork —
+never the raw injected `this.em`.
+
+```ts
+@Injectable()
+export class ReminderTask {
+  constructor(private readonly em: EntityManager) {}
+
+  @Cron('* * * * *')
+  async tick(): Promise<void> {
+    // Fork a contextual EM for this tick, exactly as the HTTP middleware does per request.
+    const em = this.em.fork();
+
+    const settings = await em.find(NotificationSetting, { enabled: true }); // ✅ through the fork
+    // ...
+  }
+}
+```
+
+This applies to **every** entry point that isn't an HTTP request: `@Cron` tasks (see
+`AppScheduleModule` / `backend/src/schedule.ts`, a standalone `ApplicationContext` with no
+request middleware at all), SQS/queue job handlers, and any other background/worker code.
+`em.transactional(...)` forks internally, so a handler whose only DB access is wrapped in
+`em.transactional` is already safe — but a bare `em.find`/`em.findOne`/etc. outside a
+transaction still needs an explicit `this.em.fork()` first. Reaching for
+`allowGlobalContext` instead of forking is a global config escape hatch that defeats
+per-tick isolation — don't use it.
+
+```
+❌ this.em.find(...)                         // bare injected EM outside a request → throws
+✅ const em = this.em.fork(); em.find(...)   // forked EM, safe anywhere
+✅ this.em.transactional(async (tx) => ...)  // forks internally, safe anywhere
+```
+
 ---
 
 ## Quick Reference
@@ -230,6 +277,7 @@ change together.
 | Counter / balance change          | set-based `nativeUpdate` with `raw()`            | read → mutate → `flush`                  |
 | Multi-row write                   | one `em.transactional(...)`                      | separate un-wrapped flushes              |
 | ORM can't express it              | raw SQL **with a reason comment**, parameterized | raw SQL by default; string-concat values |
+| `@Cron` task / queue worker DB access | `const em = this.em.fork()`, query through `em` | bare `this.em.find(...)` outside a request |
 
 ## Common Mistakes
 
@@ -243,6 +291,7 @@ change together.
 | Full hydrate then dropping fields in the DTO               | Project columns with `fields:` in the query                     |
 | `findOne` → mutate → `flush` for a counter                 | Set-based `nativeUpdate`, or wrap in `em.transactional`         |
 | "Premature optimization" used to skip pagination/atomicity | Bounded + atomic are correctness, not optimization              |
+| Bare `this.em.find/findOne/...` in a `@Cron` task or queue worker | `this.em.fork()` first, query through the fork (or wrap in `em.transactional`) |
 
 ## Cross-References
 

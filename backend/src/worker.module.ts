@@ -7,7 +7,6 @@ import { GlobalConfigModule } from './config/global-config.module';
 import { I18nModule } from './i18n/i18n.module';
 import { FirebaseModule } from './common/firebase/firebase.module';
 import { SecurityModule } from './common/security/security.module';
-import { ScheduleModule } from './worker/schedules/schedule.module';
 import { JobModule } from './worker/jobs/job.module';
 import mikroOrmConfig from './config/mikro-orm.config';
 
@@ -16,9 +15,12 @@ import mikroOrmConfig from './config/mikro-orm.config';
  *
  * Imports only the modules the worker needs:
  *   - GlobalConfigModule: env, config, SQS client, queue configs
- *   - ScheduleModule: consolidated @Cron tasks (DLQ poller, reminders, expiry, cleanup)
  *   - MikroORM: database access for job handlers
  *   - Feature modules that register @SqsJob handlers
+ *
+ * Note: @Cron tasks (DLQ poller, reminders, expiry, cleanup) no longer run
+ * here — they live in AppScheduleModule and run in their own process via
+ * `schedule.ts` (npm run start:schedule).
  *
  * Does NOT import HTTP-only modules (controllers, guards, throttling, etc.)
  * unless a handler depends on them.
@@ -31,7 +33,6 @@ import mikroOrmConfig from './config/mikro-orm.config';
     }),
     GlobalConfigModule,
     I18nModule,
-    I18nModule,
     SecurityModule,
     MikroOrmModule.forRootAsync({
       useFactory: () => ({
@@ -39,7 +40,6 @@ import mikroOrmConfig from './config/mikro-orm.config';
       }),
     }),
     FirebaseModule,
-    ScheduleModule,
     // JobModule — consolidated @SqsJob handlers (FCM push, etc.)
     JobModule,
   ],

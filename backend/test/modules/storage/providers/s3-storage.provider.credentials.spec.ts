@@ -2,6 +2,7 @@
 import 'reflect-metadata';
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
+import { mockPinoLoggers } from '../../../config/logger-stub';
 
 // ESM note: jest.mock hoisting is unavailable with --experimental-vm-modules +
 // useESM:true, so we mock @aws-sdk/client-s3 via jest.unstable_mockModule
@@ -28,7 +29,6 @@ describe('S3StorageProvider - credentials construction', () => {
   const baseConfig = {
     storage: {
       endpoint: 'http://localhost:9000',
-      region: 'us-east-1',
       bucket: 'genie-media',
       forcePathStyle: true,
       presignTtlSec: 3600,
@@ -42,14 +42,16 @@ describe('S3StorageProvider - credentials construction', () => {
         {
           provide: 'APP_CONFIG',
           useValue: {
-            storage: {
-              ...baseConfig.storage,
+            storage: baseConfig.storage,
+            aws: {
+              region: 'us-east-1',
               accessKey: 'minioadmin',
               secretKey: 'minioadmin',
             },
           },
         },
         { provide: S3_GET_SIGNED_URL, useValue: jest.fn() },
+        ...mockPinoLoggers('S3StorageProvider'),
       ],
     }).compile();
 
@@ -70,14 +72,16 @@ describe('S3StorageProvider - credentials construction', () => {
         {
           provide: 'APP_CONFIG',
           useValue: {
-            storage: {
-              ...baseConfig.storage,
+            storage: baseConfig.storage,
+            aws: {
+              region: 'us-east-1',
               accessKey: undefined,
               secretKey: undefined,
             },
           },
         },
         { provide: S3_GET_SIGNED_URL, useValue: jest.fn() },
+        ...mockPinoLoggers('S3StorageProvider'),
       ],
     }).compile();
 

@@ -5,7 +5,6 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import type { AppConfig } from '@/config/app.config';
 import { Subscription } from '@/modules/payment/entities/subscription.entity';
 import { SubscriptionStatus } from '@/modules/payment/enums';
-import { SCHEDULE_CONSTANTS } from '../schedule.constants';
 
 @Injectable()
 export class SubscriptionExpiryTask {
@@ -16,32 +15,12 @@ export class SubscriptionExpiryTask {
     @Inject('APP_CONFIG') private readonly config: AppConfig,
   ) {}
 
-  @Cron(SCHEDULE_CONSTANTS.EXPIRY_CRON)
+  @Cron('0 */6 * * *') // every 6 hours
   async handleExpiry(): Promise<void> {
-    await this.em.transactional(async (tx) => {
-      let locked = false;
-      try {
-        const lockRows = await tx
-          .getConnection()
-          .execute(
-            'SELECT pg_try_advisory_xact_lock(?, ?) AS locked',
-            [
-              SCHEDULE_CONSTANTS.EXPIRY_LOCK_KEY_1,
-              SCHEDULE_CONSTANTS.EXPIRY_LOCK_KEY_2,
-            ],
-            'all',
-            tx.getTransactionContext(),
-          );
-        locked = lockRows[0]?.locked ?? false;
-      } catch (err) {
-        this.logger.warn(`Expiry lock probe failed: ${String(err)}`);
-        locked = false;
-      }
-      if (!locked) {
-        this.logger.info('Expiry lock held by another pod — skipping');
-        return;
-      }
+    // Fork a contextual EM for this tick
+    const em = this.em.fork();
 
+    await em.transactional(async (tx) => {
       const now = new Date();
       const graceDate = new Date(
         now.getTime() -

@@ -6,23 +6,22 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
 import { User } from '@/modules/users/entities/user.entity';
 import { NotificationService } from '@/modules/notifications/services/notification.service';
-import { SCHEDULE_CONSTANTS } from '../schedule.constants';
 
 /**
- * Returns the current wall-clock HH:mm in the given IANA timezone.
+ * Returns the wall-clock HH:mm in the given IANA timezone for the given instant.
  * Falls back to UTC on invalid/missing timezone.
  *
  * NOTE: en-GB with hour12:false can emit "24:05" at midnight on some Node
  * versions. We normalise by replacing a leading "24" hour with "00".
  */
-function localHHmm(now: Date, timeZone: string): string {
+function localHHmm(at: Date, timeZone: string): string {
   const fmt = (tz: string) =>
     new Intl.DateTimeFormat('en-GB', {
       timeZone: tz,
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
-    }).format(now);
+    }).format(at);
 
   let result: string;
   try {
@@ -38,6 +37,25 @@ function localHHmm(now: Date, timeZone: string): string {
   return result;
 }
 
+/**
+ * Builds the set of HH:mm marks covered by the last `windowMinutes` one-minute
+ * ticks up to and including `now`, in the given timezone. Used to match a
+ * reminder's target time against a widened polling window (see tick() below)
+ * without special-casing hour/day/DST rollover — each mark is independently
+ * formatted from a real Date offset.
+ */
+function localHHmmWindow(
+  now: Date,
+  timeZone: string,
+  windowMinutes: number,
+): Set<string> {
+  const marks = new Set<string>();
+  for (let i = 0; i < windowMinutes; i++) {
+    marks.add(localHHmm(new Date(now.getTime() - i * 60_000), timeZone));
+  }
+  return marks;
+}
+
 @Injectable()
 export class ReminderTask {
   /**
@@ -46,6 +64,18 @@ export class ReminderTask {
    */
   private static readonly SETTINGS_PAGE_SIZE = 200;
 
+  /**
+   * Tick interval in minutes, mirrors the @Cron schedule below (every 5 min). Reminders
+   * are "golden hour" style (fixed HH:mm, not second-precision), so polling every
+   * 5 minutes instead of every 1 is fine — but a longer tick means a slow prior
+   * tick is far less likely to overlap the next one, which is the actual reason
+   * for widening it (a 1-minute tick risks two concurrent runs both matching the
+   * same setting.time and double-sending). We compensate by matching against the
+   * last WINDOW_MINUTES one-minute marks so no setting.time inside the window is
+   * missed, instead of requiring an exact match on the instant the tick fires.
+   */
+  private static readonly WINDOW_MINUTES = 5;
+
   constructor(
     @InjectPinoLogger(ReminderTask.name)
     private readonly logger: PinoLogger,
@@ -53,42 +83,13 @@ export class ReminderTask {
     private readonly notificationService: NotificationService,
   ) {}
 
-  @Cron(SCHEDULE_CONSTANTS.REMINDER_CRON) // every minute
+  @Cron('*/5 * * * *') // every 5 minutes
   async tick(now: Date = new Date()): Promise<void> {
-    // 0. Fork a contextual EM for this tick, exactly as the HTTP middleware does per request (RequestContext.create(orm.em)).
+    // Fork a contextual EM for this tick, exactly as the HTTP middleware does
+    // per request (see outbox-relay.service.ts) — this task runs in a bare
+    // ApplicationContext (schedule.ts) with no per-request context.
     const em = this.em.fork();
 
-    // Multi-pod safety: hold a cross-instance advisory lock for the WHOLE sweep so
-    // scaling to N replicas can't make each replica fire the same reminders.
-    // `pg_try_advisory_xact_lock` auto-releases at the end of this transaction, so a
-    // crashed worker can never strand it. The probe and the sweep share the SAME
-    // transaction/connection — running the probe in a bare (autocommit) execute would
-    // release the lock immediately and serialize nothing.
-    await em.transactional(async (tx) => {
-      const lockRows = await tx
-        .getConnection()
-        .execute(
-          'SELECT pg_try_advisory_xact_lock(?, ?) AS locked',
-          [
-            SCHEDULE_CONSTANTS.REMINDER_LOCK_KEY_1,
-            SCHEDULE_CONSTANTS.REMINDER_LOCK_KEY_2,
-          ],
-          'all',
-          tx.getTransactionContext(),
-        );
-      if (!lockRows[0]?.locked) {
-        this.logger.debug(
-          'Reminder lock held by another pod — skipping this tick',
-        );
-        return;
-      }
-
-      await this.runSweep(em, now);
-    });
-  }
-
-  /** The paginated reminder sweep. Factored out of tick() so the lock guards it as one unit. */
-  private async runSweep(em: EntityManager, now: Date): Promise<void> {
     // 1. Paginate through enabled notification settings so we never load the
     //    entire table into memory as the user base grows.
     let offset = 0;
@@ -110,15 +111,21 @@ export class ReminderTask {
       const users = await em.find(User, { id: { $in: userIds } });
       const userById = new Map(users.map((u) => [u.id, u]));
 
-      // 3. For each setting, compute the user's local HH:mm and compare
+      // 3. For each setting, check whether its target HH:mm falls inside the
+      //    last WINDOW_MINUTES marks in the user's local time (not an exact
+      //    match on this instant — see WINDOW_MINUTES doc above)
       for (const setting of settings) {
         const user = userById.get(setting.userId);
         if (!user) {
           continue;
         }
 
-        const localTime = localHHmm(now, user.timezone ?? 'UTC');
-        if (localTime !== setting.time) continue;
+        const localWindow = localHHmmWindow(
+          now,
+          user.timezone ?? 'UTC',
+          ReminderTask.WINDOW_MINUTES,
+        );
+        if (!localWindow.has(setting.time)) continue;
 
         // 4. Per-setting try/catch so one failure does not abort the whole tick
         try {

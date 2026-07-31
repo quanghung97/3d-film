@@ -37,9 +37,9 @@ const DISPATCH_CONCURRENCY = 10;
  * head-of-line blocking the original sequential dispatch had.
  */
 @Injectable()
-export class OutboxRelay {
+export class OutboxRelayTask {
   constructor(
-    @InjectPinoLogger(OutboxRelay.name) private readonly logger: PinoLogger,
+    @InjectPinoLogger(OutboxRelayTask.name) private readonly logger: PinoLogger,
     private readonly em: EntityManager,
     private readonly jobDispatcher: JobDispatcher,
   ) {}

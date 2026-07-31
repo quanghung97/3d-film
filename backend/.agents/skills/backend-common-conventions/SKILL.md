@@ -200,3 +200,4 @@ Entities, schema, and migrations inside these packages are still owned by
 - Layout/wiring rules for module-style `common/` packages → `backend-module-conventions`.
 - Aliases break under Jest without `moduleNameMapper` → `backend-testing-conventions`.
 - Auth/permission changes touching the public contract → `api-contract-management`.
+ 

@@ -11,7 +11,6 @@ import { SQS_CLIENT } from '@common/sqs/constants';
 import { SqsFailedJobService } from '@common/sqs/services/sqs-failed-job.service';
 import { JobDispatcher } from '@common/sqs/services/job-dispatcher.service';
 import { SqsQueueUrlResolver } from '@common/sqs/services/sqs-queue-url-resolver.service';
-import { SCHEDULE_CONSTANTS } from '../schedule.constants';
 
 /**
  * Periodically polls the shared dead-letter queue (`jobs-dlq`) and automatically
@@ -50,7 +49,7 @@ export class SqsDlqWorkerTask {
   /**
    * Poll the DLQ every 30 seconds and auto-retry any messages found.
    */
-  @Cron(SCHEDULE_CONSTANTS.DLQ_POLL_CRON)
+  @Cron('*/30 * * * * *')
   async pollDlq(): Promise<void> {
     const queueName = this.configService.get<string>('SQS_JOBS_DLQ_QUEUE_NAME');
     if (!queueName) {

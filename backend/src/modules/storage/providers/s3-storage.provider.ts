@@ -28,19 +28,19 @@ export class S3StorageProvider implements StorageProvider {
   ) {
     // Static credentials present → MinIO/path-style (dev). Otherwise → real S3
     // with ambient AWS credentials (IAM role) — no endpoint or path-style needed.
-    if (config.storage.accessKey && config.storage.secretKey) {
+    if (config.aws.accessKey && config.aws.secretKey) {
       this.client = new S3Client({
         endpoint: config.storage.endpoint,
-        region: config.storage.region,
+        region: config.aws.region,
         credentials: {
-          accessKeyId: config.storage.accessKey,
-          secretAccessKey: config.storage.secretKey,
+          accessKeyId: config.aws.accessKey,
+          secretAccessKey: config.aws.secretKey,
         },
         forcePathStyle: true,
       });
     } else {
       this.client = new S3Client({
-        region: config.storage.region,
+        region: config.aws.region,
       });
     }
   }

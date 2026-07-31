@@ -8,6 +8,7 @@ import {
   S3_GET_SIGNED_URL,
 } from '@/modules/storage/providers/s3-storage.provider';
 import { AppException } from '@common/exceptions';
+import { mockPinoLoggers } from '../../../config/logger-stub';
 
 // ESM note: jest.mock hoisting is unavailable with --experimental-vm-modules +
 // useESM:true (ReferenceError: jest is not defined at top-level). Instead we
@@ -19,12 +20,14 @@ import { AppException } from '@common/exceptions';
 const mockConfig = {
   storage: {
     endpoint: 'http://localhost:9000',
-    region: 'us-east-1',
-    accessKey: 'minioadmin',
-    secretKey: 'minioadmin',
     bucket: 'genie-media',
     forcePathStyle: true,
     presignTtlSec: 3600,
+  },
+  aws: {
+    region: 'us-east-1',
+    accessKey: 'minioadmin',
+    secretKey: 'minioadmin',
   },
 };
 
@@ -42,6 +45,7 @@ describe('S3StorageProvider', () => {
         S3StorageProvider,
         { provide: 'APP_CONFIG', useValue: mockConfig },
         { provide: S3_GET_SIGNED_URL, useValue: mockGetSignedUrl },
+        ...mockPinoLoggers('S3StorageProvider'),
       ],
     }).compile();
 

@@ -13,7 +13,7 @@ describe('appConfigFactory', () => {
     expect(config.port).toBe(3000);
     expect(config.host).toBe('0.0.0.0');
     expect(config.apiPrefix).toBe('/api/v1');
-    expect(config.appName).toBe('LifeLight');
+    expect(config.appName).toBe('life-light');
     expect(config.appVersion).toBe('1.5.0');
     expect(config.database.host).toBe('localhost');
     expect(config.database.port).toBe(5432);
@@ -22,7 +22,7 @@ describe('appConfigFactory', () => {
     expect(config.rateLimit.windowS).toBe(60);
     expect(config.rateLimit.maxRequests).toBe(100);
     expect(config.encryption.key).toBe('');
-    expect(config.storage.region).toBe('us-east-1');
+    expect(config.aws.region).toBe('');
     expect(config.storage.forcePathStyle).toBe(true);
     expect(config.storage.presignTtlSec).toBe(3600);
     expect(config.payment.environment).toBe('sandbox');
@@ -39,7 +39,7 @@ describe('appConfigFactory', () => {
         APP_PORT: 4000,
         DATABASE_HOST: 'db.example.com',
         JWT_SECRET: 'my-secret',
-        STORAGE_REGION: 'ap-southeast-1',
+        AWS_REGION: 'ap-southeast-1',
         PAYMENT_ENVIRONMENT: 'production',
         PAYMENT_GRACE_PERIOD_DAYS: 5,
       }),
@@ -48,7 +48,7 @@ describe('appConfigFactory', () => {
     expect(config.nodeEnv).toBe('production');
     expect(config.port).toBe(4000);
     expect(config.database.host).toBe('db.example.com');
-    expect(config.storage.region).toBe('ap-southeast-1');
+    expect(config.aws.region).toBe('ap-southeast-1');
     expect(config.payment.environment).toBe('production');
     expect(config.payment.gracePeriodDays).toBe(5);
   });
@@ -60,8 +60,8 @@ describe('appConfigFactory', () => {
     expect(config.google.serviceAccountJsonBase64).toBeUndefined();
     expect(config.stripe.secretKey).toBeUndefined();
     expect(config.stripe.webhookSecret).toBeUndefined();
-    expect(config.storage.accessKey).toBeUndefined();
-    expect(config.storage.secretKey).toBeUndefined();
+    expect(config.aws.accessKey).toBeUndefined();
+    expect(config.aws.secretKey).toBeUndefined();
   });
 
   it('coerces boolean config values', () => {

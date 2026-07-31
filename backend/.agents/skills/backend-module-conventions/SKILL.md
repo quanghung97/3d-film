@@ -45,11 +45,11 @@ src/modules/<feature>/
   interfaces/                  # optional — service result / shared shape types
     <name>.interface.ts
     index.ts                   # barrel
-  tasks/                       # optional — @Cron periodic sweeps (one class per schedule)
-    <feature>.task.ts           # class <Feature>Task, multi-instance safety via advisory lock
+  schedules/                   # optional — @Cron periodic sweeps (one class per schedule)
+    <feature>.task.ts           # class <Feature>Task — registered in AppScheduleModule (see below)
 ```
 
-- `constants/`, `enums/`, `interfaces/`, and `tasks/` are **optional** — add them only when
+- `constants/`, `enums/`, `interfaces/`, and `schedules/` are **optional** — add them only when
   the module has its own consts/enums/shared types. Keep a value module-local
   until a second module needs it; promote shared ones to `@common/constants` /
   `@common/enums`. See the scope decision and enum-vs-const rules in
@@ -229,6 +229,33 @@ export class CompanyModule {}
    `AppModule.imports` will not be routed (its endpoints 404). Add your module
    to that array.
 
+## Three processes — register in the right entry module
+
+This repo runs **three separate bootable processes**, each with its own entry
+module. A class is only instantiated in the process whose entry module imports
+its module (or lists it in `providers`). Get this wrong and the thing silently
+never runs:
+
+| Process | Entry | Entry module | Runs |
+| ------- | ----- | ------------ | ---- |
+| API     | `src/main.ts` (`npm run start` / `node dist/main`)            | `AppModule` (`src/app.module.ts`)        | HTTP controllers, HTTP-only services, `@OnEvent` reactions, `JobDispatcher.dispatch` (producer side) |
+| Worker  | `src/worker.ts` (`npm run start:worker` / `node dist/worker.js`) | `WorkerModule` (`src/worker.module.ts`) | `@SqsJob` handlers (via `src/worker/jobs/job.module.ts` → `JobModule`). No HTTP. |
+| Schedule | `src/schedule.ts` (`npm run start:schedule` / `node dist/schedule.js`) | `AppScheduleModule` (`src/schedule.module.ts`) | `@Cron` task classes (`*.task.ts`) |
+
+- **A `@Cron` task class does NOT run just because it lives under a feature
+  module.** `ScheduleModule.forRoot()` only discovers `@Cron` methods on
+  providers that are actually instantiated — so the task class must be listed in
+  `AppScheduleModule`'s `providers` (and the module holding its injected deps, e.g.
+  `NotificationsModule`, in its `imports`). `AppModule` does **not** import
+  `ScheduleModule` — so a task listed only in a feature module will never fire.
+- **A `@SqsJob` handler runs only in the worker**, not the API. Put it in
+  `JobModule` (`src/worker/jobs/`), which only `WorkerModule` imports.
+- A task/handler's injected deps may live in a module the entry module otherwise
+  doesn't import — register that module's schema with `MikroOrmModule.forFeature([...])`
+  in the entry module so the dep finds its entities (see `AppScheduleModule` for
+  the worked example: it registers `userSchema`, `notificationSettingSchema`,
+  `subscriptionSchema` that its tasks query directly).
+
 ## Imports & path alias
 
 - Use the `@common/*` alias for shared code. Prefer the alias over relative
@@ -258,3 +285,4 @@ export class CompanyModule {}
 - Any change to the HTTP contract consumed by frontend/mobile →
   `api-contract-management` + the root planning flow (per backend `AGENTS.md`).
 - Writing specs for the module → `backend-testing-conventions`.
+ 

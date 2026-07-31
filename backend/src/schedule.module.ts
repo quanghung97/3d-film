@@ -1,0 +1,72 @@
+import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { LoggerModule } from 'nestjs-pino';
+import { ConfigService } from '@nestjs/config';
+
+import { loggerConfigFactory } from './config/logger.config';
+import { GlobalConfigModule } from './config/global-config.module';
+import mikroOrmConfig from './config/mikro-orm.config';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { userSchema } from '@/modules/users/entities/user.entity';
+import { notificationSettingSchema } from '@/modules/users/entities/notification-setting.entity';
+import { subscriptionSchema } from '@/modules/payment/entities/subscription.entity';
+
+import { ReminderTask } from './modules/notifications/schedules/reminder.task';
+import { SqsDlqWorkerTask } from './common/sqs/schedules/sqs-dlq-worker.task';
+import { SubscriptionExpiryTask } from './modules/payment/schedules/subscription-expiry.task';
+import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
+// import { outboxMessageSchema } from './common/outbox/entities/outbox-message.entity';
+// import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
+
+/**
+ * AppScheduleModule — standalone ApplicationContext for consolidated @Cron tasks.
+ *
+ * Booted by `schedule.ts`. Centralises the periodic sweeps that previously lived
+ * as uninstantiated classes under each feature module's `schedules/` folder:
+ *   - ReminderTask             — per-minute notification reminder sweep
+ *   - SqsDlqWorkerTask         — 30s dead-letter queue auto-retry
+ *   - SubscriptionExpiryTask   — 6h subscription expiry transitions
+ *   - WebhookCleanupTask       — daily webhook/throttle/quota cleanup
+ *
+ * Imports only the infra each task injects:
+ *   - LoggerModule        — PinoLogger (all tasks use @InjectPinoLogger)
+ *   - GlobalConfigModule  — APP_CONFIG, ConfigService, and the @Global SqsModule
+ *                           (JobDispatcher, SqsFailedJobService, SqsQueueUrlResolver, SQS_CLIENT)
+ *   - MikroOrmModule      — EntityManager; entity schemas needed by tasks are
+ *                           registered via forFeature (autoLoadEntities is on)
+ *   - NotificationsModule — exports NotificationService (ReminderTask dep)
+ *   - ScheduleModule      — @Cron discovery/registration
+ */
+@Module({
+  imports: [
+    LoggerModule.forRootAsync({
+      useFactory: loggerConfigFactory,
+      inject: [ConfigService],
+    }),
+    GlobalConfigModule,
+    MikroOrmModule.forRootAsync({
+      useFactory: () => ({
+        ...mikroOrmConfig,
+      }),
+    }),
+    // Register the entity schemas tasks query directly — tables owned by
+    // modules that are otherwise only imported by AppModule (e.g. PaymentModule).
+    // autoLoadEntities is on, but forFeature makes the intent explicit here.
+    MikroOrmModule.forFeature([
+      userSchema,
+      notificationSettingSchema,
+      subscriptionSchema,
+    ]),
+    NotificationsModule,
+    ScheduleModule.forRoot(),
+  ],
+  providers: [
+    ReminderTask,
+    SqsDlqWorkerTask,
+    SubscriptionExpiryTask,
+    WebhookCleanupTask,
+    // OutboxRelayTask,
+  ],
+})
+export class AppScheduleModule {}

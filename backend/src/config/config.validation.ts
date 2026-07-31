@@ -32,7 +32,7 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsOptional()
-  APP_NAME: string = 'LifeLight';
+  APP_NAME: string = 'life-light';
 
   @IsString()
   @IsOptional()
@@ -82,15 +82,15 @@ export class EnvironmentVariables {
   // AWS / SQS
   @IsString()
   @IsOptional()
-  AWS_REGION: string = 'ap-southeast-1';
+  AWS_REGION: string = '';
 
   @IsString()
   @IsOptional()
-  AWS_ACCESS_KEY_ID: string = 'test';
+  AWS_ACCESS_KEY_ID: string = '';
 
   @IsString()
   @IsOptional()
-  AWS_SECRET_ACCESS_KEY: string = 'test';
+  AWS_SECRET_ACCESS_KEY: string = '';
 
   /** Priority lane QUEUE NAMES — every job type shares these 3 lanes (producer
    * picks the lane). Names only; URLs resolve via GetQueueUrl + SQS_ENDPOINT. */
@@ -164,10 +164,10 @@ export class EnvironmentVariables {
   LOG_LEVEL: string = 'info';
 
   // Encryption (Required — 64 hex chars = 32-byte AES-256 key)
-  // @IsString()
-  // @IsNotEmpty()
-  // @Length(64, 64)
-  // ENCRYPTION_KEY: string = '';
+  @IsString()
+  @IsNotEmpty()
+  @Length(64, 64)
+  ENCRYPTION_KEY: string = '';
 
   // ── Apple ──────────────────────────────────────────────────────────
   @IsString()
@@ -225,23 +225,15 @@ export class EnvironmentVariables {
   FIREBASE_CREDENTIALS_BASE64: string = '';
 
   // ── Storage (S3/MinIO) ─────────────────────────────────────────────
+  // Credentials/region are shared with SQS via AWS_* above — omit when the
+  // runtime has an IAM role (S3StorageProvider then lets the AWS SDK fall
+  // back to its default credential provider chain).
   @IsString()
   @IsNotEmpty()
   STORAGE_ENDPOINT: string = '';
-  // Optional — omit when the runtime has an IAM role (S3StorageProvider then
-  // lets the AWS SDK fall back to its default credential provider chain).
-  @IsString()
-  @IsOptional()
-  STORAGE_ACCESS_KEY?: string;
-  @IsString()
-  @IsOptional()
-  STORAGE_SECRET_KEY?: string;
   @IsString()
   @IsNotEmpty()
   STORAGE_BUCKET: string = '';
-  @IsString()
-  @IsOptional()
-  STORAGE_REGION: string = 'us-east-1';
   @IsBoolean()
   @IsOptional()
   STORAGE_FORCE_PATH_STYLE: boolean = true;

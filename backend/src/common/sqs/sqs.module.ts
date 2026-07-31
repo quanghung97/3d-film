@@ -72,31 +72,31 @@ export class SqsModule {
         {
           provide: SQS_CLIENT,
           useFactory: (configService: ConfigService) => {
-            const region = getEnvVar(
-              configService,
-              'AWS_REGION',
-              'ap-southeast-1',
-            );
+            const region = getEnvVar(configService, 'AWS_REGION', '');
             const endpoint = getEnvVar<string | undefined>(
               configService,
               'SQS_ENDPOINT',
               undefined,
             );
+            // Shared AWS credentials (SQS + S3). Only applied when both are
+            // set; when empty (real AWS with an IAM role), omit `credentials`
+            // so the SDK falls back to its default credential provider chain.
+            const accessKeyId = getEnvVar(
+              configService,
+              'AWS_ACCESS_KEY_ID',
+              '',
+            );
+            const secretAccessKey = getEnvVar(
+              configService,
+              'AWS_SECRET_ACCESS_KEY',
+              '',
+            );
             return new SQSClient({
               region,
               ...(endpoint ? { endpoint } : {}),
-              credentials: {
-                accessKeyId: getEnvVar(
-                  configService,
-                  'AWS_ACCESS_KEY_ID',
-                  'test',
-                ),
-                secretAccessKey: getEnvVar(
-                  configService,
-                  'AWS_SECRET_ACCESS_KEY',
-                  'test',
-                ),
-              },
+              ...(accessKeyId && secretAccessKey
+                ? { credentials: { accessKeyId, secretAccessKey } }
+                : {}),
             });
           },
           inject: [ConfigService],

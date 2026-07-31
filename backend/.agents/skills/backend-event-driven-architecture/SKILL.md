@@ -51,14 +51,19 @@ answer.
 > was intentionally removed (`infra: replace redis with localstack sqs`) — there is
 > **no `bullmq` / `bull` / `ioredis` / `redis` dependency, no `BullModule`, no
 > `@Processor`, and no `src/config/bull.config.ts`.** The SQS framework lives in
-> `src/common/sqs/`: the `@SqsJob({ type, queue, tries, backoff })` decorator on a
-> plain handler service, `JobDispatcher.dispatch(type, payload, { delaySeconds? })`
-> (dispatch by wire `type` + payload — the handler class never carries the payload),
-> auto-discovery of handlers at boot via `SqsBootstrap`/`DiscoveryService`, a standalone
-> worker (`src/worker.ts` → `WorkerModule`, `npm run start:worker`) that long-polls queues
-> in priority order, and DLQ + redrive (`maxReceiveCount=3` in `infra/localstack/init-sqs.sh`).
-> Failed jobs land in `worker_failed_jobs` (admin retry at `/admin/failed-jobs`).
-> Queue config: `SQS_QUEUES=type:batchSize` (batchSize clamped ≤10) + `SQS_QUEUE_URL_<TYPE>`.
+> `src/common/sqs/`: the `@SqsJob({ type, tries, backoff, timeout, ... })` decorator on a
+> plain handler service, `JobDispatcher.dispatch(type, payload, { delaySeconds?, lane? })`
+> (dispatch by wire `type` + payload + priority **lane**), auto-discovery of handlers at
+> boot via `SqsBootstrap`/`DiscoveryService`, a standalone worker (`src/worker.ts` →
+> `WorkerModule`, `npm run start:worker`) that polls the **priority lanes** in a single
+> loop (drain high → normal → low, one message per cycle), and DLQ + redrive
+> (`maxReceiveCount=3` in `infra/localstack/init-sqs.sh`). Failed jobs land in
+> `worker_failed_jobs` (admin retry at `/admin/failed-jobs`).
+> **Routing is by lane, not by `@SqsJob.queue`** — every job type shares the same three
+> lane queues; the `queue` field on the decorator is informational only. Queue config:
+> `SQS_JOBS_HIGH_QUEUE_NAME`, `SQS_JOBS_NORMAL_QUEUE_NAME`, `SQS_JOBS_LOW_QUEUE_NAME`
+> (queue NAMEs, not URLs — the URL is resolved at runtime), `SQS_JOBS_DLQ_QUEUE_NAME`,
+> shared `SQS_ENDPOINT`. NORMAL is required (dispatcher default lane); HIGH/LOW optional.
 > **No Kafka / RabbitMQ / NATS is installed.**
 
 So in this repo the _durable_ substrate already exists (SQS); the _in-process_ one
@@ -323,15 +328,27 @@ in `src/common/sqs/` — no new infra. Throw from the handler → message is not
 SQS visibility timeout → redrive retries → DLQ after `maxReceiveCount`.
 
 ```ts
-// 1) Ensure the queue exists in infra/localstack/init-sqs.sh (create_queue_pair "...")
-//    and configure it: SQS_QUEUES=order-events:5 plus SQS_QUEUE_URL_ORDER_EVENTS=...
+// 1) The three priority lanes + DLQ already exist (infra/localstack/init-sqs.sh
+//    create_queue_pair). Routing is by LANE, not per-type queue, so you do NOT
+//    add a queue per job type. Env (see .env.example): SQS_JOBS_HIGH_QUEUE_NAME,
+//    SQS_JOBS_NORMAL_QUEUE_NAME (required), SQS_JOBS_LOW_QUEUE_NAME, SQS_JOBS_DLQ_QUEUE_NAME.
 
 // 2) Define the handler — a plain DI service + @SqsJob metadata. Auto-discovered at
 //    boot (SqsBootstrap), so it only needs to be listed in its module's providers[].
 //    It carries injected deps only — the payload arrives as the handle() argument,
 //    never as instance state (NestJS idiom, like @nestjs/bull @Process).
+//    REQUIRED: `timeout` > 0 — SqsBootstrap rejects a handler without it at boot
+//    (an unbounded handler can outrun the SQS visibility lease). Set it to the
+//    handler's worst-case seconds, below the lane VisibilityTimeout (120s).
+//    `tries` MUST be ≤ infra RedrivePolicy.maxReceiveCount (SQS_MAX_RECEIVE_COUNT, 3)
+//    or boot also fails.
 @Injectable()
-@SqsJob({ type: 'order.placed', queue: 'order-events', tries: 3, backoff: 30 })
+@SqsJob({
+  type: 'order.placed',
+  tries: 3,
+  backoff: [10, 30, 60],
+  timeout: 60, // REQUIRED > 0, and < lane VisibilityTimeout
+})
 export class ReserveInventoryJob implements SqsJobHandler {
   constructor(private readonly inventory: InventoryService) {}
   // throw → not deleted → SQS redrive retries → DLQ. Make it idempotent.
@@ -341,14 +358,16 @@ export class ReserveInventoryJob implements SqsJobHandler {
 }
 
 // 3) Producer dispatches AFTER commit by wire `type` + payload (IDs/primitives only —
-//    never an entity). The dispatcher resolves the queue from @SqsJob via the registry.
+//    never an entity). The dispatcher routes to a priority LANE via the registry —
+//    it ignores @SqsJob.queue. Default lane is `normal`; pass `high`/`low` for QoS.
 @Injectable()
 export class CheckoutService {
   constructor(private readonly jobs: JobDispatcher) {}
   async place(order: Order) {
     // ...persist as PLACED (commit) ...
     await this.jobs.dispatch('order.placed', { orderId: order.id });
-    // optional delay: this.jobs.dispatch('order.placed', { orderId: order.id }, { delaySeconds: 30 })
+    // raise priority: this.jobs.dispatch('order.placed', { orderId: order.id }, { lane: 'high' })
+    // delay delivery:  this.jobs.dispatch('order.placed', { orderId: order.id }, { delaySeconds: 30 })
   }
 }
 ```
@@ -467,7 +486,7 @@ separate process against the **same queues** — same `{ type, payload }` wire f
 - Adding a service/entity/enum *inside* the `src/common/outbox/` or `src/common/sqs/`
   packages (they're complex module-style `common/` packages) → `backend-common-conventions`
   (Module-style common packages) for when/how, + `backend-module-conventions` for the layout.
-- Adding the SQS queue env vars (`SQS_QUEUES`, `SQS_QUEUE_URL_<TYPE>`) and reading them in a factory → `backend-config-conventions`.
+- Adding the SQS lane env vars (`SQS_JOBS_{HIGH,NORMAL,LOW,DLQ}_QUEUE_NAME`, `SQS_ENDPOINT`, `SQS_MAX_RECEIVE_COUNT`) and reading them in a factory → `backend-config-conventions`.
 - A heavy consumer module you want to load on first job only → `backend-lazy-loading-modules`.
 - If the event crosses the HTTP/transport contract to frontend/mobile or a real
   external broker topic → `api-contract-management` + the root planning flow (per backend `AGENTS.md`).

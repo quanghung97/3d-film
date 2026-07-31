@@ -3,7 +3,7 @@ import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { JobDispatcher } from '@common/sqs/services';
-import { OutboxRelay } from '@common/outbox/services/outbox-relay.service';
+import { OutboxRelayTask } from '@common/outbox/schedules/outbox-relay.task';
 import { OutboxStatus } from '@common/outbox/enums';
 import { OUTBOX_CONSTANTS } from '@common/outbox/constants';
 import { mockPinoLoggers } from '../../../config/logger-stub';
@@ -24,8 +24,8 @@ const makeRow = (over = {}) => ({
   ...over,
 });
 
-describe('OutboxRelay', () => {
-  let relay: OutboxRelay;
+describe('OutboxRelayTask', () => {
+  let relay: OutboxRelayTask;
   let dispatch: jest.Mock;
   let flush: jest.Mock;
   let rows: ReturnType<typeof makeRow>[];
@@ -40,14 +40,14 @@ describe('OutboxRelay', () => {
 
     const moduleRef = await Test.createTestingModule({
       providers: [
-        OutboxRelay,
+        OutboxRelayTask,
         { provide: EntityManager, useValue: { fork: () => forkedEm } },
         { provide: JobDispatcher, useValue: { dispatch } },
-        ...mockPinoLoggers('OutboxRelay'),
+        ...mockPinoLoggers('OutboxRelayTask'),
       ],
     }).compile();
 
-    relay = moduleRef.get(OutboxRelay);
+    relay = moduleRef.get(OutboxRelayTask);
   };
 
   it('marks a row SENT on successful dispatch', async () => {
