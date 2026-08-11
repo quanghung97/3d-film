@@ -171,6 +171,31 @@ describe('JyotishClient', () => {
     expect(events.map((e) => e.kind)).toEqual(['status', 'text_delta', 'done']);
   });
 
+  it('mundaneReading streams DeepDiveEvents (reuses the deep-dive mapping)', async () => {
+    server.setHandlerFor('MundaneReading', ({ request }) => {
+      expect(request.from).toBe('2026-07-01T00:00:00Z');
+      expect(request.to).toBe('2026-07-31T00:00:00Z');
+      expect(request.mode).toBe('vedic');
+      return {
+        events: [
+          { status: { label: 'synthesizing' } },
+          { textDelta: { content: 'The period ahead…' } },
+          { done: { sessionId: 'inline', tokenUsage: { prompt: 0, completion: 0, total: 0 } } },
+        ],
+      };
+    });
+
+    const events: DeepDiveEvent[] = [];
+    for await (const event of client.mundaneReading({
+      from: '2026-07-01T00:00:00Z',
+      to: '2026-07-31T00:00:00Z',
+      mode: 'vedic',
+    })) {
+      events.push(event);
+    }
+    expect(events.map((e) => e.kind)).toEqual(['status', 'text_delta', 'done']);
+  });
+
   it('compatibilityNarrative streams DeepDiveEvents', async () => {
     server.setHandlerFor('CompatibilityNarrative', ({ request }) => {
       expect(request.compatibilityId).toBe('comp-1');
@@ -187,6 +212,25 @@ describe('JyotishClient', () => {
       events.push(event);
     }
     expect(events.map((e) => e.kind)).toEqual(['text_delta', 'done']);
+  });
+
+  it('compatibilityNarrative carries windowPreset on the wire request when present', async () => {
+    let capturedWindowPreset: unknown;
+    server.setHandlerFor('CompatibilityNarrative', ({ request }) => {
+      capturedWindowPreset = request.windowPreset;
+      return {
+        events: [{ done: { sessionId: 'c-1', tokenUsage: { prompt: 0, completion: 0, total: 0 } } }],
+      };
+    });
+
+    for await (const _event of client.compatibilityNarrative({
+      compatibilityId: 'comp-1',
+      windowPreset: '3y',
+    })) {
+      // drain the stream
+    }
+
+    expect(capturedWindowPreset).toBe('3y');
   });
 
   it('listPersonas resolves with the persona catalog from a unary response', async () => {

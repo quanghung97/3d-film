@@ -38,7 +38,8 @@ export type PersonaId =
   | 'practical-coach'
   | 'poetic-storyteller'
   | 'warm-friend'
-  | 'beginner-friendly';
+  | 'beginner-friendly'
+  | 'astro-mentor';
 
 /** Mirrors proto `PersonaSummary` — one entry in the ListPersonas catalog. */
 export interface PersonaSummary {
@@ -164,6 +165,8 @@ export interface CompatibilityNarrativeRequest {
   customerId?: string;
   /** Personal-agent voice; unrecognized/empty -> "digital-soulmate". */
   personaId?: PersonaId;
+  /** When present, folds a condensed Dasha timeline summary into the narrative context. */
+  windowPreset?: '3y' | '7y' | '1y';
 }
 
 // --- Daily muhurta guidance -----------------------------------------------
@@ -179,6 +182,27 @@ export interface DailyGuidanceRequest {
   /** Optional IANA tz — the subject's current-living timezone; falls back to
    *  the birth timezone when absent. Single-shot, always read fresh. */
   currentTimezone?: string;
+}
+
+// --- Mundane (Medini Jyotish) period reading -------------------------------
+
+/** Mirrors proto `MundaneReadingRequest`. The response reuses `DeepDiveEvent`
+ *  (identical oneof shape), so no new event type is needed. One-shot — no
+ *  session_id (mirrors DailyGuidanceRequest/CompatibilityNarrativeRequest). */
+export interface MundaneReadingRequest {
+  /** ISO8601, local to `timezone`. */
+  from: string;
+  /** ISO8601, local to `timezone`. */
+  to: string;
+  /** IANA tz; server defaults to "UTC" when absent. */
+  timezone?: string;
+  mode?: ChatMode;
+  /** Whitelisted mundane topic; server defaults to "overview" when absent. */
+  topic?: string;
+  /** Personal-agent voice; unrecognized/empty -> "digital-soulmate". */
+  personaId?: PersonaId;
+  /** Server defaults to "en" when absent. */
+  language?: string;
 }
 
 // --- Persona catalog -------------------------------------------------------
@@ -236,6 +260,9 @@ export interface RectifyBirthTimeRequest {
   estimatedWindow?: TimeWindow;
   /** Client's answer on a follow-up turn. */
   message?: string;
+  /** Acting customer — persisted on the created session so admin stats can
+   *  attribute rectification turns. Absent on follow-up turns (session reused). */
+  customerId?: string;
 }
 
 export type ConfidenceTier = 'Very High' | 'High' | 'Moderate' | 'Low';

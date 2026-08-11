@@ -13,6 +13,7 @@ service InterpretationChatService {
   rpc RectifyBirthTime(RectifyBirthTimeRequest) returns (stream RectificationEvent);
   rpc CheckCusp(CheckCuspRequest) returns (CheckCuspResponse);
   rpc DailyGuidance(DailyGuidanceRequest) returns (stream DeepDiveEvent);
+  rpc MundaneReading(MundaneReadingRequest) returns (stream DeepDiveEvent);
 }
 
 // Daily muhurta guidance request — resolves the subject from a required
@@ -25,6 +26,20 @@ message DailyGuidanceRequest {
   string customer_id = 4; // resolve the latest chart for this customer (required)
   string persona_id = 5; // personal-agent voice; unrecognized/empty -> "digital-soulmate"
   string current_timezone = 6; // optional IANA tz (e.g. America/New_York) — the subject's current-living timezone, anchors "today"/"tomorrow" for timing/transit; falls back to the birth timezone when absent
+}
+
+// Mundane (Medini Jyotish) period reading request — one-shot, no session_id
+// (mirrors DailyGuidanceRequest/CompatibilityNarrativeRequest: no
+// continuation concept). Reuses DeepDiveEvent for the response stream (no
+// new event type needed).
+message MundaneReadingRequest {
+  string from = 1; // ISO8601, local to `timezone`
+  string to = 2; // ISO8601, local to `timezone`
+  string timezone = 3; // IANA tz; default "UTC" when empty
+  string mode = 4; // "vedic" | "western"; default "vedic"
+  string topic = 5; // whitelisted MundaneTopic; default "overview"
+  string persona_id = 6; // personal-agent voice; unrecognized/empty -> "digital-soulmate"
+  string language = 7; // default "en"
 }
 
 // Topic deep dive request — accepts a structured topic (career, finance, etc.)
@@ -48,6 +63,7 @@ message CompatibilityNarrativeRequest {
   string language = 5; // default "vi"
   string customer_id = 6; // link to an existing customer (optional)
   string persona_id = 7; // personal-agent voice; unrecognized/empty -> "digital-soulmate"
+  string window_preset = 8; // "3y" | "7y" | "1y"; optional — when present, folds a condensed Dasha timeline summary into the narrative context
 }
 
 // Static catalog listing — no request fields needed.
@@ -189,6 +205,7 @@ message RectifyBirthTimeRequest {
   string known_time = 11; // case A; HH:MM:SS. Mutually exclusive with estimated_window.
   TimeWindow estimated_window = 12; // case B; required when known_time is empty
   string message = 13; // client's answer on a follow-up turn
+  string customer_id = 14; // link to an existing customer (optional; resolved by the calling identity, persisted on the session for admin stats)
 }
 
 message RectificationEvent {

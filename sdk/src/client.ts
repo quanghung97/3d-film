@@ -14,6 +14,7 @@ import type {
   DeepDiveEvent,
   DeepDiveRequest,
   ListPersonasResponse,
+  MundaneReadingRequest,
   PersonaSummary,
   RectificationEvent,
   RectificationResultEvent,
@@ -120,9 +121,14 @@ export class JyotishClient {
           : grpc.credentials.createInsecure(),
       };
     }
+
+    const resolvedPort = port ? Number(port) : undefined;
+    // TỰ ĐỘNG BẬT TLS NẾU CỔNG LÀ 443 HOẶC useTls = true
+    const shouldForceTls = useTls || resolvedPort === 443;
+
     return {
       target: port ? `${host}:${port}` : host,
-      credentials: useTls
+      credentials: shouldForceTls
         ? grpc.credentials.createSsl()
         : grpc.credentials.createInsecure(),
     };
@@ -182,6 +188,7 @@ export class JyotishClient {
       language: request.language,
       customerId: request.customerId,
       personaId: request.personaId,
+      windowPreset: request.windowPreset,
     };
 
     const call = (this.stub as any).CompatibilityNarrative(
@@ -209,6 +216,33 @@ export class JyotishClient {
     };
 
     const call = (this.stub as any).DailyGuidance(
+      wireRequest,
+      metadata,
+    ) as grpc.ClientReadableStream<WireDeepDiveEvent>;
+
+    return toDeepDiveAsyncIterable(call);
+  }
+
+  /**
+   * Streams a one-shot mundane (Medini Jyotish) period reading. The response
+   * reuses `DeepDiveEvent`, so the wire→event mapping is identical to
+   * `deepDive()`/`dailyGuidance()`.
+   */
+  mundaneReading(request: MundaneReadingRequest): AsyncIterable<DeepDiveEvent> {
+    const metadata = new grpc.Metadata();
+    metadata.set('authorization', `Bearer ${this.apiKey}`);
+
+    const wireRequest: WireMundaneReadingRequest = {
+      from: request.from,
+      to: request.to,
+      timezone: request.timezone,
+      mode: request.mode,
+      topic: request.topic,
+      personaId: request.personaId,
+      language: request.language,
+    };
+
+    const call = (this.stub as any).MundaneReading(
       wireRequest,
       metadata,
     ) as grpc.ClientReadableStream<WireDeepDiveEvent>;
@@ -257,6 +291,7 @@ export class JyotishClient {
       knownTime: request.knownTime,
       estimatedWindow: request.estimatedWindow,
       message: request.message,
+      customerId: request.customerId,
     };
 
     const call = (this.stub as any).RectifyBirthTime(
@@ -323,6 +358,7 @@ interface WireRectifyBirthTimeRequest {
   knownTime?: string;
   estimatedWindow?: TimeWindow;
   message?: string;
+  customerId?: string;
 }
 
 /** Raw gRPC wire payload for `RectificationEvent` (oneof resolved to a single key). */
@@ -390,6 +426,7 @@ interface WireCompatibilityNarrativeRequest {
   language?: string;
   customerId?: string;
   personaId?: string;
+  windowPreset?: string;
 }
 
 /** Raw gRPC wire payload for `DailyGuidanceRequest`. */
@@ -399,6 +436,17 @@ interface WireDailyGuidanceRequest {
   language?: string;
   personaId?: string;
   currentTimezone?: string;
+}
+
+/** Raw gRPC wire payload for `MundaneReadingRequest`. */
+interface WireMundaneReadingRequest {
+  from: string;
+  to: string;
+  timezone?: string;
+  mode?: string;
+  topic?: string;
+  personaId?: string;
+  language?: string;
 }
 
 /** Raw gRPC wire payload for `PersonaSummary` (one ListPersonas catalog entry). */
