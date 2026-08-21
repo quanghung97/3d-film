@@ -15,11 +15,20 @@ import type {
   DeepDiveRequest,
   ListPersonasResponse,
   MundaneReadingRequest,
+  MuhurtaQuality,
+  MuhurtaRequest,
+  MuhurtaResponse,
+  NatalActivation,
   PersonaSummary,
+  PersonalizedCalendarRequest,
+  PersonalizedCalendarResponse,
+  PlanetTransitFact,
   RectificationEvent,
   RectificationResultEvent,
   RectifyBirthTimeRequest,
+  TaraBala,
   TimeWindow,
+  TransitAspectFact,
 } from './types';
 
 const DEFAULT_PROTO_PATH = join(__dirname, '..', 'proto', 'interpretation-chat.proto');
@@ -51,6 +60,8 @@ interface WireChatRequest {
   responseLength?: string;
   personaId?: string;
   currentTimezone?: string;
+  currentLatitude?: number;
+  currentLongitude?: number;
 }
 
 /** Raw gRPC wire payload for `ChatEvent` (oneof resolved to a single key). */
@@ -147,6 +158,8 @@ export class JyotishClient {
       responseLength: request.responseLength,
       personaId: request.personaId,
       currentTimezone: request.currentTimezone,
+      currentLatitude: request.currentLatitude,
+      currentLongitude: request.currentLongitude,
     };
 
     const call = (this.stub as any).Chat(wireRequest, metadata) as grpc.ClientReadableStream<WireChatEvent>;
@@ -341,6 +354,142 @@ export class JyotishClient {
       );
     });
   }
+
+  /**
+   * Unary call — resolves with one month of day-by-day personalized planet
+   * scores. Cheap, LLM-free computation (no LLM narrative, unlike the
+   * streaming methods); rejects with a typed `JyotishError` on gRPC failure.
+   */
+  personalizedCalendar(request: PersonalizedCalendarRequest): Promise<PersonalizedCalendarResponse> {
+    const metadata = new grpc.Metadata();
+    metadata.set('authorization', `Bearer ${this.apiKey}`);
+
+    const wireRequest: WirePersonalizedCalendarRequest = {
+      customerId: request.customerId,
+      from: request.from,
+      to: request.to,
+      mode: request.mode,
+      language: request.language,
+      currentTimezone: request.currentTimezone,
+    };
+
+    return new Promise((resolve, reject) => {
+      (this.stub as any).PersonalizedCalendar(
+        wireRequest,
+        metadata,
+        (err: grpc.ServiceError | null, response: WirePersonalizedCalendarResponse) => {
+          if (err) {
+            reject(mapGrpcError(err));
+            return;
+          }
+          resolve({
+            days: response.days.map((day) => ({
+              date: day.date,
+              panchanga: {
+                tithiName: day.panchanga.tithiName,
+                tithiIndex: day.panchanga.tithiIndex,
+                vara: day.panchanga.vara,
+                nakshatra: day.panchanga.nakshatra,
+                nakshatraLord: day.panchanga.nakshatraLord,
+                yoga: day.panchanga.yoga,
+                karana: day.panchanga.karana,
+              },
+              personal: {
+                taraBala: {
+                  taraName: day.personal.taraBala.taraName,
+                  nature: day.personal.taraBala.nature as TaraBala['nature'],
+                },
+                chandraBala: {
+                  houseFromNatalMoon: day.personal.chandraBala.houseFromNatalMoon,
+                  favorable: day.personal.chandraBala.favorable,
+                },
+                supportive: day.personal.supportive,
+                cautions: day.personal.cautions,
+                explanation: day.personal.explanation,
+              },
+              transits: day.transits.map((transit) => ({
+                planet: transit.planet,
+                sign: transit.sign,
+                degree: transit.degree,
+                nakshatra: transit.nakshatra,
+                nakshatraLord: transit.nakshatraLord,
+                houseFromLagna: transit.houseFromLagna,
+                houseType: transit.houseType as PlanetTransitFact['houseType'],
+                retrograde: transit.retrograde,
+              })),
+              natalActivations: day.natalActivations.map((activation) => ({
+                transitPlanet: activation.transitPlanet,
+                targetHouse: activation.targetHouse,
+                targetPlanet: activation.targetPlanet,
+                targetIsLagna: activation.targetIsLagna,
+                aspectStrength: activation.aspectStrength as NatalActivation['aspectStrength'],
+              })),
+              transitAspects: day.transitAspects.map((aspect) => ({
+                planetA: aspect.planetA,
+                planetB: aspect.planetB,
+                phase: aspect.phase as TransitAspectFact['phase'],
+                orb: aspect.orb,
+                strength: aspect.strength,
+              })),
+              dasha: {
+                mahadashaLord: day.dasha.mahadashaLord,
+                antardashaLord: day.dasha.antardashaLord,
+                pratyantardashaLord: day.dasha.pratyantardashaLord,
+              },
+            })),
+          });
+        },
+      );
+    });
+  }
+
+  /**
+   * Unary call — resolves with one day's good/bad time windows for a
+   * purpose, ranked by Tara Bala/Chandra Bala/purpose nature-group match.
+   * Cheap, LLM-free computation, like `personalizedCalendar()`; rejects with
+   * a typed `JyotishError` on gRPC failure.
+   */
+  muhurta(request: MuhurtaRequest): Promise<MuhurtaResponse> {
+    const metadata = new grpc.Metadata();
+    metadata.set('authorization', `Bearer ${this.apiKey}`);
+
+    const wireRequest: WireMuhurtaRequest = {
+      customerId: request.customerId,
+      date: request.date,
+      purpose: request.purpose,
+      mode: request.mode,
+      language: request.language,
+      currentTimezone: request.currentTimezone,
+      currentLatitude: request.currentLatitude,
+      currentLongitude: request.currentLongitude,
+    };
+
+    return new Promise((resolve, reject) => {
+      (this.stub as any).Muhurta(
+        wireRequest,
+        metadata,
+        (err: grpc.ServiceError | null, response: WireMuhurtaResponse) => {
+          if (err) {
+            reject(mapGrpcError(err));
+            return;
+          }
+          resolve({
+            available: response.available,
+            sunriseTime: response.sunriseTime,
+            sunsetTime: response.sunsetTime,
+            windows: response.windows.map((window) => ({
+              startTime: window.startTime,
+              endTime: window.endTime,
+              quality: window.quality as MuhurtaQuality,
+              supportiveReasons: window.supportiveReasons,
+              cautionReasons: window.cautionReasons,
+              infoTags: window.infoTags,
+            })),
+          });
+        },
+      );
+    });
+  }
 }
 
 /** Raw gRPC wire payload for `RectifyBirthTimeRequest` (camelCase, proto-loader default). */
@@ -406,6 +555,156 @@ interface WireCheckCuspResponse {
   needsQa: boolean;
   ascSign: string;
   confidenceTier: string;
+}
+
+/** Raw gRPC wire payload for `PersonalizedCalendarRequest` (camelCase, proto-loader default). */
+interface WirePersonalizedCalendarRequest {
+  customerId: string;
+  from: string;
+  to: string;
+  mode?: string;
+  language?: string;
+  currentTimezone?: string;
+}
+
+/** Raw gRPC wire payload for `PersonalizedCalendarResponse` (camelCase, proto-loader default). */
+interface WirePersonalizedCalendarResponse {
+  days: WirePersonalizedCalendarDay[];
+}
+
+/** Raw gRPC wire payload for one `PersonalizedCalendarDay`. */
+interface WirePersonalizedCalendarDay {
+  date: string;
+  panchanga: WirePanchangaFacts;
+  personal: WirePersonalPanchanga;
+  transits: WirePlanetTransitFact[];
+  natalActivations: WireNatalActivation[];
+  transitAspects: WireTransitAspectFact[];
+  dasha: WireDashaContext;
+}
+
+/** Raw gRPC wire payload for one `PanchangaFacts`. */
+interface WirePanchangaFacts {
+  tithiName: string;
+  tithiIndex: number;
+  vara: string;
+  nakshatra: string;
+  nakshatraLord: string;
+  yoga: string;
+  karana: string;
+}
+
+/**
+ * Raw gRPC wire payload for one `PersonalPanchanga`. `taraBala.nature` stays
+ * a plain wire string here — the public `TaraNature` union is applied during
+ * mapping.
+ */
+interface WirePersonalPanchanga {
+  taraBala: WireTaraBala;
+  chandraBala: WireChandraBala;
+  supportive: string[];
+  cautions: string[];
+  explanation: string;
+}
+
+/** Raw gRPC wire payload for one `TaraBala`. */
+interface WireTaraBala {
+  taraName: string;
+  nature: string;
+}
+
+/** Raw gRPC wire payload for one `ChandraBala`. */
+interface WireChandraBala {
+  houseFromNatalMoon: number;
+  favorable: boolean;
+}
+
+/**
+ * Raw gRPC wire payload for one `PlanetTransitFact`. `houseType` stays a
+ * plain wire string here — the public `HouseType` union is applied during
+ * mapping.
+ */
+interface WirePlanetTransitFact {
+  planet: string;
+  sign: string;
+  degree: string;
+  nakshatra: string;
+  nakshatraLord: string;
+  houseFromLagna: number;
+  houseType: string;
+  retrograde: boolean;
+}
+
+/**
+ * Raw gRPC wire payload for one `NatalActivation`. `aspectStrength` stays a
+ * plain wire string here — the public `NatalActivationAspectStrength` union
+ * is applied during mapping.
+ */
+interface WireNatalActivation {
+  transitPlanet: string;
+  targetHouse: number;
+  targetPlanet: string;
+  targetIsLagna: boolean;
+  aspectStrength: string;
+}
+
+/**
+ * Raw gRPC wire payload for one `TransitAspectFact`. `phase` stays a plain
+ * wire string here — the public `TransitAspectPhase` union is applied during
+ * mapping.
+ */
+interface WireTransitAspectFact {
+  planetA: string;
+  planetB: string;
+  phase: string;
+  orb: number;
+  strength: string;
+}
+
+/** Raw gRPC wire payload for one `DashaContext`. */
+interface WireDashaContext {
+  mahadashaLord: string;
+  antardashaLord: string;
+  pratyantardashaLord: string;
+}
+
+/**
+ * Raw gRPC wire payload for `MuhurtaRequest` (camelCase, proto-loader
+ * default). `currentLatitude`/`currentLongitude` stay `number | undefined`
+ * here — proto3 `optional double` surfaces as `undefined` when unset, never
+ * coerced to `0`.
+ */
+interface WireMuhurtaRequest {
+  customerId: string;
+  date: string;
+  purpose: string;
+  mode?: string;
+  language?: string;
+  currentTimezone?: string;
+  currentLatitude?: number;
+  currentLongitude?: number;
+}
+
+/** Raw gRPC wire payload for `MuhurtaResponse`. */
+interface WireMuhurtaResponse {
+  available: boolean;
+  windows: WireMuhurtaWindow[];
+  sunriseTime: string;
+  sunsetTime: string;
+}
+
+/**
+ * Raw gRPC wire payload for one `MuhurtaWindow`. `quality` stays a plain
+ * wire string here — the public `MuhurtaQuality` union is applied during
+ * mapping.
+ */
+interface WireMuhurtaWindow {
+  startTime: string;
+  endTime: string;
+  quality: string;
+  supportiveReasons: string[];
+  cautionReasons: string[];
+  infoTags: string[];
 }
 
 /** Raw gRPC wire payload for `DeepDiveRequest` (camelCase, proto-loader default). */

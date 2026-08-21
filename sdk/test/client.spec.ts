@@ -128,6 +128,25 @@ describe('JyotishClient', () => {
     }
   });
 
+  it('sends currentLatitude/currentLongitude on the wire for chat (first turn)', async () => {
+    server.setHandler(({ request }) => {
+      expect(request.currentLatitude).toBe(10.8231);
+      expect(request.currentLongitude).toBe(106.6297);
+      expect(request.currentTimezone).toBe('Asia/Ho_Chi_Minh');
+      return { events: [{ done: { sessionId: 's', tokenUsage: { prompt: 0, completion: 0, total: 0 } } }] };
+    });
+
+    for await (const _event of client.chat({
+      customerId: 'cust-1',
+      message: 'giờ tốt hôm nay?',
+      currentTimezone: 'Asia/Ho_Chi_Minh',
+      currentLatitude: 10.8231,
+      currentLongitude: 106.6297,
+    })) {
+      // drain
+    }
+  });
+
   it('streams DeepDiveEvents and sends personaId/currentTimezone on the wire', async () => {
     server.setHandlerFor('DeepDive', ({ request }) => {
       expect(request.topic).toBe('career');
@@ -261,5 +280,232 @@ describe('JyotishClient', () => {
   it('listPersonas resolves with an empty array when the response omits personas', async () => {
     server.setHandlerFor('ListPersonas', () => ({ response: {} }));
     expect(await client.listPersonas()).toEqual([]);
+  });
+
+  it('personalizedCalendar maps the unary response field-for-field to a plain object', async () => {
+    server.setHandlerFor('PersonalizedCalendar', ({ request }) => {
+      expect(request.customerId).toBe('cust-1');
+      expect(request.from).toBe('2026-08-01');
+      expect(request.to).toBe('2026-08-31');
+      expect(request.mode).toBe('vedic');
+      expect(request.language).toBe('vi');
+      expect(request.currentTimezone).toBe('Asia/Ho_Chi_Minh');
+      return {
+        response: {
+          days: [
+            {
+              date: '2026-08-01',
+              panchanga: {
+                tithiName: 'Shukla Panchami',
+                tithiIndex: 5,
+                vara: 'Thứ Bảy',
+                nakshatra: 'Rohini',
+                nakshatraLord: 'Moon',
+                yoga: 'Siddhi',
+                karana: 'Bava',
+              },
+              personal: {
+                taraBala: { taraName: 'Sampat', nature: 'favorable' },
+                chandraBala: { houseFromNatalMoon: 3, favorable: true },
+                supportive: ['Sampat Tara Bala is favorable today.'],
+                cautions: [],
+                explanation: 'Favorable Tara Bala and favorable Chandra Bala both support today.',
+              },
+              transits: [
+                {
+                  planet: 'Jupiter',
+                  sign: 'Taurus',
+                  degree: '14°22\'',
+                  nakshatra: 'Rohini',
+                  nakshatraLord: 'Moon',
+                  houseFromLagna: 5,
+                  houseType: 'Trikona',
+                  retrograde: false,
+                },
+              ],
+              natalActivations: [
+                {
+                  transitPlanet: 'Jupiter',
+                  targetHouse: 9,
+                  targetPlanet: 'Sun',
+                  targetIsLagna: false,
+                  aspectStrength: 'strong',
+                },
+              ],
+              transitAspects: [
+                {
+                  planetA: 'Jupiter',
+                  planetB: 'Saturn',
+                  phase: 'applying',
+                  orb: 2.5,
+                  strength: 'Strong',
+                },
+              ],
+              dasha: {
+                mahadashaLord: 'Venus',
+                antardashaLord: 'Jupiter',
+                pratyantardashaLord: 'Saturn',
+              },
+            },
+          ],
+        },
+      };
+    });
+
+    const result = await client.personalizedCalendar({
+      customerId: 'cust-1',
+      from: '2026-08-01',
+      to: '2026-08-31',
+      mode: 'vedic',
+      language: 'vi',
+      currentTimezone: 'Asia/Ho_Chi_Minh',
+    });
+
+    expect(result).toEqual({
+      days: [
+        {
+          date: '2026-08-01',
+          panchanga: {
+            tithiName: 'Shukla Panchami',
+            tithiIndex: 5,
+            vara: 'Thứ Bảy',
+            nakshatra: 'Rohini',
+            nakshatraLord: 'Moon',
+            yoga: 'Siddhi',
+            karana: 'Bava',
+          },
+          personal: {
+            taraBala: { taraName: 'Sampat', nature: 'favorable' },
+            chandraBala: { houseFromNatalMoon: 3, favorable: true },
+            supportive: ['Sampat Tara Bala is favorable today.'],
+            cautions: [],
+            explanation: 'Favorable Tara Bala and favorable Chandra Bala both support today.',
+          },
+          transits: [
+            {
+              planet: 'Jupiter',
+              sign: 'Taurus',
+              degree: '14°22\'',
+              nakshatra: 'Rohini',
+              nakshatraLord: 'Moon',
+              houseFromLagna: 5,
+              houseType: 'Trikona',
+              retrograde: false,
+            },
+          ],
+          natalActivations: [
+            {
+              transitPlanet: 'Jupiter',
+              targetHouse: 9,
+              targetPlanet: 'Sun',
+              targetIsLagna: false,
+              aspectStrength: 'strong',
+            },
+          ],
+          transitAspects: [
+            {
+              planetA: 'Jupiter',
+              planetB: 'Saturn',
+              phase: 'applying',
+              orb: 2.5,
+              strength: 'Strong',
+            },
+          ],
+          dasha: {
+            mahadashaLord: 'Venus',
+            antardashaLord: 'Jupiter',
+            pratyantardashaLord: 'Saturn',
+          },
+        },
+      ],
+    });
+  });
+
+  it('muhurta maps the public request to the wire snake_case shape, including currentLatitude/currentLongitude', async () => {
+    server.setHandlerFor('Muhurta', ({ request }) => {
+      expect(request.customerId).toBe('cust-1');
+      expect(request.date).toBe('2026-08-12');
+      expect(request.purpose).toBe('Business');
+      expect(request.mode).toBe('vedic');
+      expect(request.language).toBe('vi');
+      expect(request.currentTimezone).toBe('Asia/Ho_Chi_Minh');
+      expect(request.currentLatitude).toBe(10.7769);
+      expect(request.currentLongitude).toBe(106.7009);
+      return { response: { available: false, windows: [] } };
+    });
+
+    await client.muhurta({
+      customerId: 'cust-1',
+      date: '2026-08-12',
+      purpose: 'Business',
+      mode: 'vedic',
+      language: 'vi',
+      currentTimezone: 'Asia/Ho_Chi_Minh',
+      currentLatitude: 10.7769,
+      currentLongitude: 106.7009,
+    });
+  });
+
+  it('muhurta maps the unary response field-for-field to a plain object (round-trip)', async () => {
+    server.setHandlerFor('Muhurta', () => ({
+      response: {
+        available: true,
+        sunriseTime: '05:32',
+        sunsetTime: '18:32',
+        windows: [
+          {
+            startTime: '09:00',
+            endTime: '09:30',
+            quality: 'HighlySuitable',
+            supportiveReasons: ['Tara Bala: Sampat (favorable)', 'Chandra Bala: house 3 from natal Moon (favorable)'],
+            cautionReasons: [],
+            infoTags: ['Pradosh Kaal'],
+          },
+          {
+            startTime: '14:15',
+            endTime: '14:45',
+            quality: 'Caution',
+            supportiveReasons: [],
+            cautionReasons: ['Tara Bala: Vipat (unfavorable)'],
+            infoTags: [],
+          },
+        ],
+      },
+    }));
+
+    const result = await client.muhurta({
+      customerId: 'cust-1',
+      date: '2026-08-12',
+      purpose: 'Business',
+      mode: 'vedic',
+      language: 'vi',
+      currentTimezone: 'Asia/Ho_Chi_Minh',
+      currentLatitude: 10.7769,
+      currentLongitude: 106.7009,
+    });
+
+    expect(result).toEqual({
+      available: true,
+      sunriseTime: '05:32',
+      sunsetTime: '18:32',
+      windows: [
+        {
+          startTime: '09:00',
+          endTime: '09:30',
+          quality: 'HighlySuitable',
+          supportiveReasons: ['Tara Bala: Sampat (favorable)', 'Chandra Bala: house 3 from natal Moon (favorable)'],
+          cautionReasons: [],
+          infoTags: ['Pradosh Kaal'],
+        },
+        {
+          startTime: '14:15',
+          endTime: '14:45',
+          quality: 'Caution',
+          supportiveReasons: [],
+          cautionReasons: ['Tara Bala: Vipat (unfavorable)'],
+          infoTags: [],
+        },
+      ],
+    });
   });
 });
