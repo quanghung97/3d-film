@@ -21,7 +21,11 @@ import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators';
 
 import { RectificationService } from '../services/rectification.service';
-import { SSE_HEADERS, HEARTBEAT_INTERVAL_MS } from '../constants';
+import {
+  SSE_HEADERS,
+  HEARTBEAT_INTERVAL_MS,
+  SYNTHETIC_INTERNAL_ERROR_EVENT,
+} from '../constants';
 import {
   ApplyRectificationDto,
   ApplyRectificationResponseDto,
@@ -88,10 +92,7 @@ export class RectificationController {
           err instanceof Error ? err.message : String(err)
         }`,
       );
-      this.writeEvent(response, {
-        kind: 'error',
-        event: { code: 'INTERNAL', message: 'SRV-001' },
-      });
+      this.writeEvent(response, SYNTHETIC_INTERNAL_ERROR_EVENT);
     }
     response.end();
   }

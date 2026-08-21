@@ -4,6 +4,18 @@
 export const MIN_QUESTIONS = 3;
 export const MAX_QUESTIONS = 14;
 
+// Synthetic SSE error frame for the dual-failure-channel paths (a thrown
+// `JyotishError` in `runTurn`, and a mid-stream throw surfaced by the
+// controller's `streamWithHeartbeat`). 'INTERNAL' is the SDK's `ChatErrorCode`
+// value (NOT an i18n lookup key — see docs/vedic-sdk-integration.md §4/§6), so
+// both failure channels emit an identical frame from a single source.
+import type { RectificationEvent } from 'public-vedic-sdk';
+
+export const SYNTHETIC_INTERNAL_ERROR_EVENT: RectificationEvent = {
+  kind: 'error',
+  event: { code: 'INTERNAL', message: 'SRV-001' },
+};
+
 // Case A padding: knownTime ± KNOWN_TIME_PADDING_HOURS (documented choice,
 // docs/specs/planning/vedic-partner-architecture/2026-08-21-plan.md Task 4).
 export const KNOWN_TIME_PADDING_HOURS = 2;

@@ -213,9 +213,17 @@ describe('RectificationService', () => {
   });
 
   describe('runTurn / handleEvent', () => {
-    it('persists the proposal and moves the session to Proposed on a terminal result event (terminal-result-persists-proposal)', async () => {
-      mockFindOne();
-      count.mockResolvedValue(0);
+    it('persists the proposal and moves the session to Proposed on a terminal result event after MIN_QUESTIONS answers (terminal-result-persists-proposal)', async () => {
+      mockFindOne({
+        sessionResult: {
+          id: 's1',
+          userId: 'u1',
+          status: RectificationStatus.COLLECTING,
+          questionCount: 3,
+          engineSessionId: 'engine-1',
+          proposedTimes: [],
+        },
+      });
       const resultEvent = {
         kind: 'result',
         event: {
@@ -234,7 +242,8 @@ describe('RectificationService', () => {
       );
 
       const { session, stream } = await service.startOrContinueTurn('u1', {
-        knownTime: '21:30',
+        sessionId: 's1',
+        message: 'answer',
       });
       const events = await drain(stream);
 
@@ -245,6 +254,47 @@ describe('RectificationService', () => {
         finalTime: '21:15:00',
         ascSign: 'Leo',
       });
+    });
+
+    it('does not persist a proposal or move to Proposed when the result arrives before MIN_QUESTIONS answers (terminal-result-before-min-questions)', async () => {
+      mockFindOne({
+        sessionResult: {
+          id: 's1',
+          userId: 'u1',
+          status: RectificationStatus.COLLECTING,
+          questionCount: 1,
+          engineSessionId: 'engine-1',
+          proposedTimes: [],
+        },
+      });
+      const resultEvent = {
+        kind: 'result',
+        event: {
+          finalTime: '21:15:00',
+          ascSign: 'Leo',
+          confidenceTier: 'High',
+          remainingCandidateCount: 1,
+          rationale: 'r',
+          truncated: false,
+        },
+      };
+      rectifyBirthTime.mockReturnValue(
+        (async function* () {
+          yield resultEvent;
+        })(),
+      );
+
+      const { session, stream } = await service.startOrContinueTurn('u1', {
+        sessionId: 's1',
+        message: 'answer',
+      });
+      const events = await drain(stream);
+
+      // The frame is still relayed to the client...
+      expect(events).toEqual([resultEvent]);
+      // ...but it is not stored as a proposal (session stays Collecting).
+      expect(session.status).toBe(RectificationStatus.COLLECTING);
+      expect(session.proposedTimes).toHaveLength(0);
     });
 
     it('caches engineSessionId on session_started', async () => {

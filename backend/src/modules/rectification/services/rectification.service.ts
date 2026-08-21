@@ -26,6 +26,8 @@ import {
   FREE_SWAP_WINDOW_DAYS,
   KNOWN_TIME_PADDING_HOURS,
   MAX_QUESTIONS,
+  MIN_QUESTIONS,
+  SYNTHETIC_INTERNAL_ERROR_EVENT,
 } from '../constants';
 import type { ProposedTime, StartTurnResult, TimeWindow } from '../interfaces';
 import type {
@@ -284,7 +286,7 @@ export class RectificationService {
     } catch {
       session.status = RectificationStatus.ABANDONED;
       await this.em.flush();
-      yield { kind: 'error', event: { code: 'INTERNAL', message: 'SRV-001' } };
+      yield SYNTHETIC_INTERNAL_ERROR_EVENT;
     }
   }
 
@@ -300,6 +302,12 @@ export class RectificationService {
       return;
     }
     if (event.kind === 'result') {
+      // REQ-RECT-05: the engine sometimes emits `result` before the user has
+      // answered the minimum number of questions. Don't surface it as a stored
+      // proposal — keep the session Collecting (the client keeps answering).
+      if (session.questionCount < MIN_QUESTIONS) {
+        return;
+      }
       const result = event.event;
       const proposed: ProposedTime = {
         id: randomUUID(),
