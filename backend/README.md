@@ -134,6 +134,20 @@ Configured in `tsconfig.json` and mirrored in the Jest `moduleNameMapper`:
 - **Auth** — bearer JWT, wired into Swagger as `JWT-auth` so the UI can authorize requests.
   Hashing and token issuance live in `common/security/services`.
 
+## Vedic SDK Integration (Core Vedic)
+
+This backend acts as a **third-party partner backend** toward the separate
+`core-vedic` project — the same role core-vedic's own `backend_demo` reference
+app plays. It calls core-vedic's interpretation engine over gRPC via the
+`public-vedic-sdk` package (already in `package.json`), plus a few partner REST
+endpoints the SDK doesn't cover (customer/chart/compatibility/numerology
+bootstrap). See **[docs/vedic-sdk-integration.md](docs/vedic-sdk-integration.md)**
+for the architecture, a compatibility check of the pinned SDK version, required
+env vars, and a step-by-step wiring guide before adding any feature that talks
+to core-vedic — and **[docs/vedic-partner-rest-api.md](docs/vedic-partner-rest-api.md)**
+for the full partner REST endpoint reference (routes, request/response fields,
+auth, rate limiting, error shape).
+
 ## API Documentation
 
 Swagger UI is served at `/api/docs` with persisted authorization, filtering, and deep linking.
