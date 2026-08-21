@@ -1,9 +1,11 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { VedicRestClient } from '../../vedic/services/vedic-rest-client.service';
 import { BirthData } from '../entities/birth-data.entity';
@@ -90,7 +92,28 @@ export class CustomerChartResolverService {
       { partial: true },
     );
     this.em.persist(birthData);
-    await this.em.flush();
+
+    try {
+      await this.em.flush();
+    } catch (err) {
+      if (err instanceof UniqueConstraintViolationException) {
+        // Concurrent bootstrap() for the same user lost the race on
+        // birth_data's owner_user_id unique constraint. The REST calls above
+        // already ran twice (wasteful but harmless — core-vedic is
+        // idempotent on find-or-create), so return the winner's row instead
+        // of leaking the raw MikroORM exception.
+        const existing = await this.em.findOne(BirthData, {
+          ownerUserId: userId,
+        });
+        if (existing?.customerId && existing?.chartId) {
+          return { customerId: existing.customerId, chartId: existing.chartId };
+        }
+        throw new ConflictException(
+          `birth_data already exists for user ${userId}`,
+        );
+      }
+      throw err;
+    }
 
     return { customerId, chartId: chart.id };
   }
@@ -100,9 +123,10 @@ export class CustomerChartResolverService {
    * same fail-safe pattern as `backend_demo`'s
    * `CustomerChartResolverService.ensureCachedCustomerId`: verify existence
    * via `VedicRestClient.customerExists` before trusting a cached id,
-   * recreate if gone. Self-heals, never surfaces as an error (see
-   * docs/specs/planning/vedic-partner-architecture/2026-08-21-brainstorm.md
-   * §Error handling).
+   * recreate if gone. Self-heals a *missing* customer (404) without
+   * surfacing an error. A non-404 failure from `customerExists` (network
+   * error, 5xx, 429) is not swallowed — it propagates uncaught per
+   * `backend-error-handling` (service throws, filter formats).
    *
    * Only the customer side is healed here: `BirthData` carries no
    * name/gender/coordinates (see `BootstrapBirthInput`), so this method

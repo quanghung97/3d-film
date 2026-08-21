@@ -1,8 +1,9 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import {
   CustomerChartResolverService,
@@ -91,6 +92,19 @@ describe('CustomerChartResolverService', () => {
         NotFoundException,
       );
     });
+
+    it('propagates a non-404 customerExists failure (e.g. 5xx/network) instead of self-healing', async () => {
+      findOne.mockResolvedValue({
+        ownerUserId: 'u1',
+        customerId: 'cust-1',
+        chartId: 'chart-1',
+      });
+      const upstreamError = new Error('core-vedic 503');
+      customerExists.mockRejectedValue(upstreamError);
+
+      await expect(service.getOrHeal('u1')).rejects.toBe(upstreamError);
+      expect(findOrCreateCustomer).not.toHaveBeenCalled();
+    });
   });
 
   describe('assertExactlyOneOwner (XOR constraint)', () => {
@@ -151,6 +165,55 @@ describe('CustomerChartResolverService', () => {
       expect(persist).toHaveBeenCalledWith(created);
       expect(flush).toHaveBeenCalled();
       expect(result).toEqual({ customerId: 'cust-1', chartId: 'chart-1' });
+    });
+
+    it('returns the winning row instead of leaking UniqueConstraintViolationException on a concurrent double-insert', async () => {
+      findOrCreateCustomer.mockResolvedValue('cust-1');
+      createChart.mockResolvedValue({ id: 'chart-1', result: {} });
+      create.mockReturnValue({ id: 'bd-1' });
+      flush.mockRejectedValue(
+        new UniqueConstraintViolationException('duplicate'),
+      );
+      findOne.mockResolvedValue({
+        ownerUserId: 'u1',
+        customerId: 'winner-cust',
+        chartId: 'winner-chart',
+      });
+
+      const result = await service.bootstrap('u1', {
+        name: 'Alice',
+        gender: 'female',
+        birthDate: '1990-01-01',
+        birthTime: '10:00:00',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+      });
+
+      expect(result).toEqual({
+        customerId: 'winner-cust',
+        chartId: 'winner-chart',
+      });
+    });
+
+    it('throws ConflictException on a unique violation when the winning row cannot be found', async () => {
+      findOrCreateCustomer.mockResolvedValue('cust-1');
+      createChart.mockResolvedValue({ id: 'chart-1', result: {} });
+      create.mockReturnValue({ id: 'bd-1' });
+      flush.mockRejectedValue(
+        new UniqueConstraintViolationException('duplicate'),
+      );
+      findOne.mockResolvedValue(null);
+
+      await expect(
+        service.bootstrap('u1', {
+          name: 'Alice',
+          gender: 'female',
+          birthDate: '1990-01-01',
+          birthTime: '10:00:00',
+          birthCity: 'Hanoi',
+          timezone: 'Asia/Ho_Chi_Minh',
+        }),
+      ).rejects.toBeInstanceOf(ConflictException);
     });
   });
 
