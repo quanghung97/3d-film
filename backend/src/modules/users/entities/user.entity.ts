@@ -23,6 +23,11 @@ export class User extends BaseEntity {
   onboardingCompleted: boolean = false;
   journalAiOptin: boolean = false;
   journalPinHash?: string;
+  // F04 journal PIN lock (Task 5). Additive nullable timestamptz. Set when 3
+  // consecutive wrong unlock attempts trigger a 3h lock (REQ-JOUR-001
+  // pin-lockout); cleared on successful re-auth (AuthService.social/refresh) and
+  // on forgot-PIN reset. Known gap in 2026-08-21-database.md — doc owner to note.
+  journalPinLockedUntil?: Date;
   ahaConsumed: boolean = false;
   lastActiveAt?: Date;
 }
@@ -73,6 +78,11 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
     journalPinHash: {
       type: 'text',
       fieldName: 'journal_pin_hash',
+      nullable: true,
+    },
+    journalPinLockedUntil: {
+      type: 'Date',
+      fieldName: 'journal_pin_locked_until',
       nullable: true,
     },
     ahaConsumed: {

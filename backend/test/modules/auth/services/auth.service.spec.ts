@@ -44,6 +44,7 @@ function buildEm(findOneImpl: (entity: unknown, where: unknown) => unknown) {
   const em = {
     transactional: jest.fn((cb: (tx: typeof txEm) => unknown) => cb(txEm)),
     findOne: jest.fn(),
+    flush: jest.fn(() => Promise.resolve()),
   };
 
   return { em, txEm, persisted, created };
@@ -410,6 +411,31 @@ describe('AuthService.social', () => {
       const userCreate = created.find((c) => c.entity === User);
       expect(userCreate?.data).toMatchObject({ timezone: 'UTC' });
     });
+
+    it('REQ-JOUR-001 forgot-pin-reauth: a successful social re-auth clears an active journal PIN lock', async () => {
+      const existing = {
+        id: 'user-uuid',
+        authProvider: 'google',
+        providerUserId: 'g-123',
+        email: 'a@example.com',
+        language: 'vi',
+        timezone: 'UTC',
+        deletedAt: undefined,
+        journalPinLockedUntil: new Date(Date.now() + 3 * 60 * 60 * 1000),
+      };
+      const { em, txEm } = buildEm((entity, where) => {
+        const w = where as { providerUserId?: string };
+        return entity === User && w.providerUserId === 'g-123'
+          ? existing
+          : null;
+      });
+      const service = await buildService(em);
+
+      await service.social(baseDto);
+
+      expect(existing.journalPinLockedUntil).toBeUndefined();
+      expect(txEm.flush).toHaveBeenCalled();
+    });
   });
 
   describe('refresh()', () => {
@@ -473,6 +499,25 @@ describe('AuthService.social', () => {
       await expect(service.refresh('token')).rejects.toMatchObject({
         code: 'AUTH-006',
       });
+    });
+
+    it('REQ-JOUR-001 forgot-pin-reauth: a successful refresh re-auth clears an active journal PIN lock', async () => {
+      tokenService.verifyRefreshToken.mockReturnValue({ sub: 'user-uuid' });
+      const { em } = buildEm(() => null);
+      em.findOne.mockResolvedValue({
+        id: 'user-uuid',
+        email: 'a@example.com',
+        language: 'vi',
+        deletedAt: undefined,
+        journalPinLockedUntil: new Date(Date.now() + 3 * 60 * 60 * 1000),
+      });
+      const service = await buildService(em);
+
+      await service.refresh('old.refresh.token');
+
+      // The lock on the returned user object must have been cleared and flushed.
+      expect(em.findOne.mock.results[0].value.journalPinLockedUntil).toBeUndefined();
+      expect(em.flush).toHaveBeenCalled();
     });
   });
 });

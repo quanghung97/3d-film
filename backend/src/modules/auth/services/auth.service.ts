@@ -78,6 +78,13 @@ export class AuthService {
           shouldFlush = true;
         }
 
+        // REQ-JOUR-001 forgot-pin-reauth: a successful re-auth clears any active
+        // journal PIN lock so the user can set a new PIN via /journal/pin/reset.
+        if (existing.journalPinLockedUntil) {
+          existing.journalPinLockedUntil = undefined;
+          shouldFlush = true;
+        }
+
         if (shouldFlush) await tx.flush();
         return { user: existing, isNewUser: false };
       }
@@ -173,6 +180,13 @@ export class AuthService {
     );
     if (!user || user.deletedAt) {
       throw new AppException('AUTH-006', 401);
+    }
+
+    // REQ-JOUR-001 forgot-pin-reauth: a successful re-auth (refresh) clears any
+    // active journal PIN lock so the user can set a new PIN.
+    if (user.journalPinLockedUntil) {
+      user.journalPinLockedUntil = undefined;
+      await this.em.flush();
     }
 
     const hasCompletedOnboarding = user.onboardingCompleted;

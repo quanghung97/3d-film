@@ -1,0 +1,35 @@
+import { EntitySchema } from '@mikro-orm/core';
+import { BaseEntity, baseEntitySchema } from '@common/entities';
+import { EncryptedType } from '@common/database/encrypted.type';
+
+/**
+ * JOURNAL_ENTRY — a single private journal entry (F04, REQ-JOUR-002). `body` is
+ * encrypted at rest via EncryptedType (AES-256-GCM, PRIN-006 / NFR-01.1) and
+ * transparently decrypted on read. HARD DELETE only — no soft-delete column.
+ */
+export class JournalEntry extends BaseEntity {
+  userId!: string;
+  calendarDayId!: string;
+  /** Encrypted at rest via EncryptedType; never stored/returned as plaintext. */
+  body!: string;
+  /** Server-set timestamp of the entry (no backdate — REQ-JOUR-03). */
+  entryTimestamp!: Date;
+}
+
+export const journalEntrySchema = new EntitySchema<JournalEntry, BaseEntity>({
+  class: JournalEntry,
+  extends: baseEntitySchema,
+  tableName: 'journal_entries',
+  indexes: [
+    {
+      name: 'journal_entries_user_id_entry_timestamp_index',
+      properties: ['userId', 'entryTimestamp'],
+    },
+  ],
+  properties: {
+    userId: { type: 'uuid', fieldName: 'user_id' },
+    calendarDayId: { type: 'uuid', fieldName: 'calendar_day_id' },
+    body: { type: EncryptedType, fieldName: 'body' },
+    entryTimestamp: { type: 'Date', fieldName: 'entry_timestamp' },
+  },
+});
