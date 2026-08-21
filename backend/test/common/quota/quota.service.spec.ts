@@ -28,12 +28,14 @@ const makeStore = () => {
 
 const freeUser = { userId: 'u1' };
 const premiumUser = { userId: 'u2' };
+const SECONDS_PER_DAY = 24 * 60 * 60;
 
 describe('QuotaService', () => {
   const makeFreeService = () => {
     const store = makeStore();
     const entitlement: jest.Mocked<EntitlementReader> = {
       isPremium: jest.fn().mockResolvedValue(false),
+      getTier: jest.fn().mockResolvedValue('free'),
       invalidate: jest.fn(),
     };
     return { store, service: new QuotaService(store, entitlement) };
@@ -43,6 +45,17 @@ describe('QuotaService', () => {
     const store = makeStore();
     const entitlement: jest.Mocked<EntitlementReader> = {
       isPremium: jest.fn().mockResolvedValue(true),
+      getTier: jest.fn().mockResolvedValue('pro'),
+      invalidate: jest.fn(),
+    };
+    return { store, service: new QuotaService(store, entitlement) };
+  };
+
+  const makeLifetimeService = () => {
+    const store = makeStore();
+    const entitlement: jest.Mocked<EntitlementReader> = {
+      isPremium: jest.fn().mockResolvedValue(true),
+      getTier: jest.fn().mockResolvedValue('lifetime'),
       invalidate: jest.fn(),
     };
     return { store, service: new QuotaService(store, entitlement) };
@@ -158,6 +171,93 @@ describe('QuotaService', () => {
 
       const key = service.periodKey('u1', 'affirmation_regen', now, 'UTC');
       expect(store.counters.get(key) ?? 0).toBe(0);
+    });
+  });
+
+  describe('quota-monthly-bucket (rectification-monthly)', () => {
+    it('uses a YYYYMM key (not YYYYMMDD) for a monthly task type', () => {
+      const { service } = makeFreeService();
+      const now = new Date('2026-06-16T10:00:00.000Z');
+      const key = service.periodKey('u1', 'rectification-monthly', now, 'UTC');
+      expect(key).toBe('quota:u1:rectification-monthly:202606');
+    });
+
+    it('keeps the same key across different days within the same TZ-month', () => {
+      const { service } = makeFreeService();
+      const dayEarly = new Date('2026-06-01T10:00:00.000Z');
+      const dayLate = new Date('2026-06-30T10:00:00.000Z');
+      expect(
+        service.periodKey('u1', 'rectification-monthly', dayEarly, 'UTC'),
+      ).toBe(service.periodKey('u1', 'rectification-monthly', dayLate, 'UTC'));
+    });
+
+    it('changes the key across a TZ-month boundary', () => {
+      const { service } = makeFreeService();
+      const june = new Date('2026-06-30T10:00:00.000Z');
+      const july = new Date('2026-07-01T10:00:00.000Z');
+      expect(
+        service.periodKey('u1', 'rectification-monthly', june, 'UTC'),
+      ).not.toBe(service.periodKey('u1', 'rectification-monthly', july, 'UTC'));
+    });
+
+    it('throws QUOTA-001 (402) for a Free user (limit 0) and leaves the counter net-unchanged', async () => {
+      const { service, store } = makeFreeService();
+      const now = new Date('2026-06-16T10:00:00.000Z');
+
+      try {
+        await service.checkAndReserve(freeUser, 'rectification-monthly', now);
+        throw new Error('expected rejection');
+      } catch (err) {
+        expect(err).toBeInstanceOf(AppException);
+        expect((err as AppException).code).toBe('QUOTA-001');
+        expect((err as AppException).getStatus()).toBe(402);
+      }
+
+      const key = service.periodKey('u1', 'rectification-monthly', now, 'UTC');
+      expect(store.counters.get(key) ?? 0).toBe(0);
+    });
+
+    it('honors the Pro 1/month boundary (0→ok, 1→reject)', async () => {
+      const { service, store } = makePremiumService();
+      const now = new Date('2026-06-16T10:00:00.000Z');
+
+      await expect(
+        service.checkAndReserve(premiumUser, 'rectification-monthly', now),
+      ).resolves.toBeUndefined();
+      await expect(
+        service.checkAndReserve(premiumUser, 'rectification-monthly', now),
+      ).rejects.toBeInstanceOf(AppException);
+
+      const key = service.periodKey('u2', 'rectification-monthly', now, 'UTC');
+      expect(store.counters.get(key)).toBe(1);
+    });
+
+    it('honors the Lifetime 3/month boundary (0,1,2→ok, 3→reject)', async () => {
+      const { service, store } = makeLifetimeService();
+      const now = new Date('2026-06-16T10:00:00.000Z');
+      const lifetimeUser = { userId: 'u3' };
+
+      await service.checkAndReserve(lifetimeUser, 'rectification-monthly', now);
+      await service.checkAndReserve(lifetimeUser, 'rectification-monthly', now);
+      await service.checkAndReserve(lifetimeUser, 'rectification-monthly', now);
+      await expect(
+        service.checkAndReserve(lifetimeUser, 'rectification-monthly', now),
+      ).rejects.toBeInstanceOf(AppException);
+
+      const key = service.periodKey('u3', 'rectification-monthly', now, 'UTC');
+      expect(store.counters.get(key)).toBe(3);
+    });
+
+    it('sets a TTL (end-of-month) on the key when a reservation succeeds', async () => {
+      const { service, store } = makePremiumService();
+      const now = new Date('2026-06-16T10:00:00.000Z');
+      await service.checkAndReserve(premiumUser, 'rectification-monthly', now);
+      expect(store.expire).toHaveBeenCalled();
+      const [, ttlSeconds] = store.expire.mock.calls[0];
+      // Remaining days in June from the 16th (14 full days) up to 31 days total,
+      // so TTL must exceed 1 day but stay under 31 days.
+      expect(ttlSeconds).toBeGreaterThan(SECONDS_PER_DAY);
+      expect(ttlSeconds).toBeLessThan(31 * SECONDS_PER_DAY);
     });
   });
 

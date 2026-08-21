@@ -20,6 +20,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { OnboardingModule } from './modules/onboarding/onboarding.module';
+import { RectificationModule } from './modules/rectification/rectification.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { I18nModule } from './i18n/i18n.module';
 import { FirebaseModule } from './common/firebase/firebase.module';
@@ -57,6 +58,7 @@ import mikroOrmConfig from './config/mikro-orm.config';
     UsersModule,
     PaymentModule,
     OnboardingModule,
+    RectificationModule,
     NotificationsModule,
     FirebaseModule,
     AdminModule,

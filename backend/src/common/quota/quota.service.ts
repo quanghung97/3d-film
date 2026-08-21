@@ -5,6 +5,7 @@ import { QUOTA_STORE, type QuotaStore } from './quota-store';
 import {
   ENTITLEMENT_READER,
   type EntitlementReader,
+  type EntitlementTier,
 } from '@common/security/entitlement-reader';
 
 /**
@@ -32,24 +33,50 @@ import {
  * there is no separate `commit` because reserving == committing the counter.
  */
 
-export type QuotaTaskType = 'affirmation_regen' | 'story';
+export type QuotaTaskType =
+  | 'affirmation_regen'
+  | 'story'
+  | 'rectification-monthly';
+
+/** Which reset cadence a task type's counter uses (see `periodKey`/TTL). */
+type QuotaPeriod = 'daily' | 'monthly';
+
+const QUOTA_PERIOD: Record<QuotaTaskType, QuotaPeriod> = {
+  affirmation_regen: 'daily',
+  story: 'daily',
+  'rectification-monthly': 'monthly',
+};
 
 interface TierLimits {
   free: number;
   premium: number;
+  /** Only tasks with a distinct lifetime-tier limit set this; others fall
+   *  back to `premium` for lifetime users (see `limitFor`). */
+  lifetime?: number;
 }
 
 // Per permission-matrix.md §3/§9: affirmation regen Free 0 / Premium 2/day;
-// story Free 0 / Premium 1/day.
+// story Free 0 / Premium 1/day. rectification-monthly per
+// 04-database-spec.md §4.65/permission-matrix.md #8 (FR-03.6): re-rect
+// (2nd+ session) Free 0 / Pro 1 / Lifetime 3 per month — the first session
+// is always free and is never checked against this quota (see
+// RectificationService).
 const QUOTA_LIMITS: Record<QuotaTaskType, TierLimits> = {
   affirmation_regen: { free: 0, premium: 2 },
   story: { free: 0, premium: 1 },
+  'rectification-monthly': { free: 0, premium: 1, lifetime: 3 },
 };
 
-// Over-limit error code per taskType (08-error-catalog.md).
-const OVER_LIMIT_ERROR: Record<QuotaTaskType, { code: string }> = {
-  affirmation_regen: { code: 'PRAC-002' },
-  story: { code: 'QUOTA-002' },
+// Over-limit error per taskType — code + HTTP status (08-error-catalog.md).
+// affirmation_regen/story are 429 (rate-limit style); rectification-monthly
+// is QUOTA-001/402 (paywall — permission-matrix.md #8, 08-error-catalog.md).
+const OVER_LIMIT_ERROR: Record<
+  QuotaTaskType,
+  { code: string; status: number }
+> = {
+  affirmation_regen: { code: 'PRAC-002', status: 429 },
+  story: { code: 'QUOTA-002', status: 429 },
+  'rectification-monthly': { code: 'QUOTA-001', status: 402 },
 };
 
 const SECONDS_PER_DAY = 24 * 60 * 60;
@@ -68,10 +95,11 @@ export class QuotaService {
   ) {}
 
   /**
-   * Daily counter key: `quota:{userId}:{taskType}:{YYYYMMDD in user tz}`.
-   * `now` is passable so the period boundary is unit-testable without monkey-
-   * patching the global Date; `tz` is an IANA zone (defaults to UTC until the
-   * user profile / timezone lands).
+   * Counter key: `quota:{userId}:{taskType}:{period bucket in user tz}` — the
+   * bucket is `YYYYMMDD` for a `daily` task type, `YYYYMM` for a `monthly`
+   * one (see `QUOTA_PERIOD`). `now` is passable so the period boundary is
+   * unit-testable without monkey-patching the global Date; `tz` is an IANA
+   * zone (defaults to UTC until the user profile / timezone lands).
    */
   periodKey(
     userId: string,
@@ -79,14 +107,19 @@ export class QuotaService {
     now: Date = new Date(),
     tz = 'UTC',
   ): string {
-    return `quota:${userId}:${taskType}:${this.dateInTz(now, tz)}`;
+    const bucket =
+      QUOTA_PERIOD[taskType] === 'monthly'
+        ? this.monthInTz(now, tz)
+        : this.dateInTz(now, tz);
+    return `quota:${userId}:${taskType}:${bucket}`;
   }
 
   /**
    * Reserve one slot for `taskType`. Increments first, then checks against the
    * tier limit; if the reservation would exceed the limit it releases (DECR) the
    * slot and throws the catalog error, leaving the counter net-unchanged. On
-   * success refreshes the key TTL so it expires at end-of-day.
+   * success refreshes the key TTL so it expires at the end of the task type's
+   * period (end of day for `daily`, end of month for `monthly`).
    */
   async checkAndReserve(
     user: QuotaUser,
@@ -102,10 +135,15 @@ export class QuotaService {
     if (reserved > limit) {
       // Release the slot we just took so a rejected reservation leaves no trace.
       await this.store.decr(key);
-      throw new AppException(OVER_LIMIT_ERROR[taskType].code, 429);
+      const { code, status } = OVER_LIMIT_ERROR[taskType];
+      throw new AppException(code, status);
     }
 
-    await this.store.expire(key, this.secondsUntilEndOfDay(now, tz));
+    const ttl =
+      QUOTA_PERIOD[taskType] === 'monthly'
+        ? this.secondsUntilEndOfMonth(now, tz)
+        : this.secondsUntilEndOfDay(now, tz);
+    await this.store.expire(key, ttl);
   }
 
   /** Release a previously reserved slot (call when the wrapped work fails). */
@@ -134,8 +172,10 @@ export class QuotaService {
   ): Promise<number> {
     const limits = QUOTA_LIMITS[taskType];
     if (!this.entitlement) return limits.free;
-    const premium = await this.entitlement.isPremium(user.userId);
-    return premium ? limits.premium : limits.free;
+    const tier: EntitlementTier = await this.entitlement.getTier(user.userId);
+    if (tier === 'free') return limits.free;
+    if (tier === 'lifetime') return limits.lifetime ?? limits.premium;
+    return limits.premium;
   }
 
   // YYYYMMDD for `now` rendered in IANA `tz`.
@@ -149,10 +189,40 @@ export class QuotaService {
     return parts.replace(/-/g, '');
   }
 
+  // YYYYMM for `now` rendered in IANA `tz`.
+  private monthInTz(now: Date, tz: string): string {
+    return this.dateInTz(now, tz).slice(0, 6);
+  }
+
   // Seconds remaining until midnight in `tz` (TTL so the key clears on reset).
   private secondsUntilEndOfDay(now: Date, tz: string): number {
     const secondsIntoDay = this.secondsIntoDay(now, tz);
     return Math.max(1, SECONDS_PER_DAY - secondsIntoDay);
+  }
+
+  // Seconds remaining until the first moment of next month in `tz` (TTL so
+  // a monthly-bucket key clears on the monthly reset).
+  private secondsUntilEndOfMonth(now: Date, tz: string): number {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: tz,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(now);
+    const get = (type: string) =>
+      Number(parts.find((p) => p.type === type)?.value ?? '0');
+    const year = get('year');
+    const month = get('month'); // 1-12
+
+    // First moment of next month, expressed as a UTC instant of the wall-clock
+    // date/time in `tz`, then compared to the wall-clock "now in tz" — both
+    // sides go through the same Date-diff trick `secondsIntoDay` avoids
+    // needing (no IANA-aware Date arithmetic available in plain JS), so we
+    // instead compute via days-remaining-in-month + secondsUntilEndOfDay.
+    const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
+    const day = get('day');
+    const daysRemaining = daysInMonth - day;
+    return daysRemaining * SECONDS_PER_DAY + this.secondsUntilEndOfDay(now, tz);
   }
 
   private secondsIntoDay(now: Date, tz: string): number {

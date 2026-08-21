@@ -159,6 +159,13 @@ export class CustomerChartResolverService {
   /**
    * Re-creates the chart with a rectified birth time and caches the new
    * `chartId` (called by `rectification`, Task 4, on apply/swap).
+   *
+   * `customerId` is self-healed here when missing — same fallback shape as
+   * `getOrHeal`'s stale-id healing (`findOrCreateCustomer({ name: userId })`).
+   * A user who didn't know their birth time at onboarding (REQ-BIRTH-001)
+   * gets a `BirthData` row with no `customerId`/`chartId` yet (`bootstrap()`
+   * only runs when a real time was known, PRIN-004) — rectification is the
+   * first time such a user's customer/chart may need to be created.
    */
   async updateBirthTime(
     userId: string,
@@ -167,14 +174,20 @@ export class CustomerChartResolverService {
     const birthData = await this.em.findOne(BirthData, {
       ownerUserId: userId,
     });
-    if (!birthData || !birthData.customerId) {
+    if (!birthData) {
       throw new NotFoundException(
         `No bootstrapped chart found for user ${userId}`,
       );
     }
 
+    let customerId = birthData.customerId;
+    if (!customerId) {
+      customerId = await this.vedic.findOrCreateCustomer({ name: userId });
+      birthData.customerId = customerId;
+    }
+
     const chart = await this.vedic.createChart({
-      customerId: birthData.customerId,
+      customerId,
       date: birthData.birthDate,
       time: newTime.birthTime,
       place: birthData.birthCity,
@@ -190,6 +203,6 @@ export class CustomerChartResolverService {
     birthData.timeVerified = true;
     await this.em.flush();
 
-    return { customerId: birthData.customerId, chartId: chart.id };
+    return { customerId, chartId: chart.id };
   }
 }

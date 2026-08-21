@@ -3,6 +3,7 @@
   "AUTH-003": "Onboarding has already been completed for this account",
   "AUTH-005": "Your session is invalid or has expired. Please try again",
   "AUTH-006": "Your session has expired. Please sign in again",
+  "INTERNAL": "Internal server error",
   "PAY-001": "Payment flow not supported for this provider",
   "PAY-002": "Receipt verification failed — invalid or expired receipt",
   "PAY-003": "This receipt has already expired",

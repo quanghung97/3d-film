@@ -1,0 +1,454 @@
+// @ts-nocheck
+import { jest } from '@jest/globals';
+import { Test } from '@nestjs/testing';
+import { EntityManager } from '@mikro-orm/postgresql';
+
+import { RectificationService } from '@/modules/rectification/services/rectification.service';
+import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
+import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import { QuotaService } from '@common/quota';
+import { AppException } from '@common/exceptions';
+import { User } from '@/modules/users/entities/user.entity';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { RectificationSession } from '@/modules/rectification/entities/rectification-session.entity';
+import { RectificationStatus } from '@/modules/rectification/enums';
+
+function makeUser(overrides = {}) {
+  return {
+    id: 'u1',
+    timezone: 'Asia/Ho_Chi_Minh',
+    gender: 'female',
+    accessMode: 'journal',
+    ...overrides,
+  };
+}
+
+function makeBirthData(overrides = {}) {
+  return {
+    ownerUserId: 'u1',
+    birthDate: '1990-01-01',
+    birthCity: 'Hanoi',
+    timezone: 'Asia/Ho_Chi_Minh',
+    customerId: 'cust-1',
+    ...overrides,
+  };
+}
+
+async function drain(stream) {
+  const events = [];
+  for await (const e of stream) events.push(e);
+  return events;
+}
+
+describe('RectificationService', () => {
+  let service: RectificationService;
+  let findOne: jest.Mock;
+  let count: jest.Mock;
+  let create: jest.Mock;
+  let persist: jest.Mock;
+  let flush: jest.Mock;
+  let rectifyBirthTime: jest.Mock;
+  let updateBirthTime: jest.Mock;
+  let checkAndReserve: jest.Mock;
+  let rollback: jest.Mock;
+
+  beforeEach(async () => {
+    findOne = jest.fn();
+    count = jest.fn();
+    create = jest.fn((_entity, data) => ({ ...data }));
+    persist = jest.fn();
+    flush = jest.fn().mockResolvedValue(undefined);
+    rectifyBirthTime = jest.fn();
+    updateBirthTime = jest.fn();
+    checkAndReserve = jest.fn().mockResolvedValue(undefined);
+    rollback = jest.fn().mockResolvedValue(undefined);
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        RectificationService,
+        {
+          provide: EntityManager,
+          useValue: { findOne, count, create, persist, flush },
+        },
+        { provide: VedicGrpcClient, useValue: { rectifyBirthTime } },
+        {
+          provide: CustomerChartResolverService,
+          useValue: { updateBirthTime },
+        },
+        { provide: QuotaService, useValue: { checkAndReserve, rollback } },
+      ],
+    }).compile();
+
+    service = moduleRef.get(RectificationService);
+  });
+
+  function mockFindOne({
+    userResult = makeUser(),
+    birthDataResult = makeBirthData(),
+    sessionResult = null,
+  } = {}) {
+    findOne.mockImplementation(async (entity) => {
+      if (entity === User) return userResult;
+      if (entity === BirthData) return birthDataResult;
+      if (entity === RectificationSession) return sessionResult;
+      return null;
+    });
+    return { userResult, birthDataResult, sessionResult };
+  }
+
+  describe('startOrContinueTurn — startTurn (no sessionId)', () => {
+    it('does not reserve quota for the first session (first-session-free)', async () => {
+      mockFindOne();
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const result = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+
+      expect(checkAndReserve).not.toHaveBeenCalled();
+      expect(result.session.isFirst).toBe(true);
+      expect(result.session.reRectQuotaUsed).toBe(0);
+      expect(persist).toHaveBeenCalled();
+    });
+
+    it('reserves rectification-monthly quota for a 2nd+ session (repeat-session-quota-check)', async () => {
+      mockFindOne();
+      count.mockResolvedValue(1);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const result = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+
+      expect(checkAndReserve).toHaveBeenCalledWith(
+        { userId: 'u1' },
+        'rectification-monthly',
+        expect.any(Date),
+        'Asia/Ho_Chi_Minh',
+      );
+      expect(result.session.isFirst).toBe(false);
+      expect(result.session.reRectQuotaUsed).toBe(1);
+    });
+
+    it('propagates a quota rejection without persisting a session row (repeat-session-quota-check)', async () => {
+      mockFindOne();
+      count.mockResolvedValue(1);
+      checkAndReserve.mockRejectedValue(new AppException('QUOTA-001', 402));
+
+      await expect(
+        service.startOrContinueTurn('u1', { knownTime: '21:30' }),
+      ).rejects.toBeInstanceOf(AppException);
+      expect(persist).not.toHaveBeenCalled();
+    });
+
+    it('rejects when neither knownTime nor estimatedWindow is provided', async () => {
+      mockFindOne();
+      count.mockResolvedValue(0);
+
+      await expect(
+        service.startOrContinueTurn('u1', {}),
+      ).rejects.toBeInstanceOf(AppException);
+    });
+  });
+
+  describe('startOrContinueTurn — continueTurn (sessionId present)', () => {
+    it('resumes the engine session by forwarding session.engineSessionId (turn-resumes-engine-session)', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.COLLECTING,
+        questionCount: 0,
+        engineSessionId: 'engine-abc',
+        proposedTimes: [],
+      };
+      mockFindOne({ sessionResult: session });
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        sessionId: 's1',
+        message: 'Born around sunset',
+      });
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({
+          sessionId: 'engine-abc',
+          message: 'Born around sunset',
+        }),
+      );
+      expect(session.questionCount).toBe(1);
+    });
+
+    it('rejects a follow-up turn once questionCount >= MAX_QUESTIONS (question-count-bounds)', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.COLLECTING,
+        questionCount: 14,
+        engineSessionId: 'engine-abc',
+        proposedTimes: [],
+      };
+      mockFindOne({ sessionResult: session });
+
+      await expect(
+        service.startOrContinueTurn('u1', {
+          sessionId: 's1',
+          message: 'answer',
+        }),
+      ).rejects.toBeInstanceOf(AppException);
+      expect(rectifyBirthTime).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException when the session does not exist', async () => {
+      mockFindOne({ sessionResult: null });
+
+      await expect(
+        service.startOrContinueTurn('u1', {
+          sessionId: 'missing',
+          message: 'x',
+        }),
+      ).rejects.toThrow();
+    });
+  });
+
+  describe('runTurn / handleEvent', () => {
+    it('persists the proposal and moves the session to Proposed on a terminal result event (terminal-result-persists-proposal)', async () => {
+      mockFindOne();
+      count.mockResolvedValue(0);
+      const resultEvent = {
+        kind: 'result',
+        event: {
+          finalTime: '21:15:00',
+          ascSign: 'Leo',
+          confidenceTier: 'High',
+          remainingCandidateCount: 1,
+          rationale: 'r',
+          truncated: false,
+        },
+      };
+      rectifyBirthTime.mockReturnValue(
+        (async function* () {
+          yield resultEvent;
+        })(),
+      );
+
+      const { session, stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+      const events = await drain(stream);
+
+      expect(events).toEqual([resultEvent]);
+      expect(session.status).toBe(RectificationStatus.PROPOSED);
+      expect(session.proposedTimes).toHaveLength(1);
+      expect(session.proposedTimes[0]).toMatchObject({
+        finalTime: '21:15:00',
+        ascSign: 'Leo',
+      });
+    });
+
+    it('caches engineSessionId on session_started', async () => {
+      mockFindOne();
+      count.mockResolvedValue(0);
+      const startedEvent = {
+        kind: 'session_started',
+        event: { sessionId: 'engine-xyz' },
+      };
+      rectifyBirthTime.mockReturnValue(
+        (async function* () {
+          yield startedEvent;
+        })(),
+      );
+
+      const { session, stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+      await drain(stream);
+
+      expect(session.engineSessionId).toBe('engine-xyz');
+    });
+
+    it('abandons the session on an in-stream error event (grpc-error-event)', async () => {
+      mockFindOne();
+      count.mockResolvedValue(0);
+      const errorEvent = {
+        kind: 'error',
+        event: { code: 'ENGINE_ERR', message: 'bad' },
+      };
+      rectifyBirthTime.mockReturnValue(
+        (async function* () {
+          yield errorEvent;
+        })(),
+      );
+
+      const { session, stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+      const events = await drain(stream);
+
+      expect(events).toEqual([errorEvent]);
+      expect(session.status).toBe(RectificationStatus.ABANDONED);
+    });
+
+    it('abandons the session and yields a synthetic error event when the gRPC stream throws (grpc-error-thrown)', async () => {
+      mockFindOne();
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue(
+        // eslint-disable-next-line require-yield -- must stay an async generator (AsyncIterable) that throws before its first yield, to simulate a mid-stream gRPC failure
+        (async function* () {
+          throw new Error('JyotishError: upstream down');
+        })(),
+      );
+
+      const { session, stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+      const events = await drain(stream);
+
+      expect(events).toEqual([
+        { kind: 'error', event: { code: 'INTERNAL', message: 'SRV-001' } },
+      ]);
+      expect(session.status).toBe(RectificationStatus.ABANDONED);
+    });
+  });
+
+  describe('apply', () => {
+    it('unlocks the life map on apply (apply-unlocks-life-map)', async () => {
+      const user = makeUser();
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.PROPOSED,
+        proposedTimes: [{ id: 'p1', finalTime: '21:15:00' }],
+      };
+      mockFindOne({ userResult: user, sessionResult: session });
+      updateBirthTime.mockResolvedValue({
+        customerId: 'cust-1',
+        chartId: 'chart-2',
+      });
+
+      const result = await service.apply('u1', 's1', { selectedTimeId: 'p1' });
+
+      expect(updateBirthTime).toHaveBeenCalledWith('u1', {
+        birthTime: '21:15:00',
+        gender: 'female',
+      });
+      expect(session.status).toBe(RectificationStatus.APPLIED);
+      expect(session.selectedTimeId).toBe('p1');
+      expect(session.firstAppliedAt).toBeInstanceOf(Date);
+      expect(session.freeSwapUntil).toEqual(expect.any(String));
+      expect(user.accessMode).toBe('life_map');
+      expect(result).toMatchObject({
+        sessionId: 's1',
+        status: RectificationStatus.APPLIED,
+        appliedTime: '21:15:00',
+        accessMode: 'life_map',
+      });
+    });
+
+    it('keeps the session Proposed and maps to SRV-001/500 when identity.updateBirthTime fails', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.PROPOSED,
+        proposedTimes: [{ id: 'p1', finalTime: '21:15:00' }],
+      };
+      mockFindOne({ sessionResult: session });
+      updateBirthTime.mockRejectedValue(new Error('core-vedic down'));
+
+      await expect(
+        service.apply('u1', 's1', { selectedTimeId: 'p1' }),
+      ).rejects.toBeInstanceOf(AppException);
+      expect(session.status).toBe(RectificationStatus.PROPOSED);
+    });
+
+    it('rejects when the session is not Proposed', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.COLLECTING,
+      };
+      mockFindOne({ sessionResult: session });
+
+      await expect(
+        service.apply('u1', 's1', { selectedTimeId: 'p1' }),
+      ).rejects.toBeInstanceOf(AppException);
+    });
+
+    it('throws NotFoundException when the selected proposal id is unknown', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.PROPOSED,
+        proposedTimes: [{ id: 'p1', finalTime: '21:15:00' }],
+      };
+      mockFindOne({ sessionResult: session });
+
+      await expect(
+        service.apply('u1', 's1', { selectedTimeId: 'unknown' }),
+      ).rejects.toThrow();
+    });
+  });
+
+  describe('swap', () => {
+    it('swaps within the free-swap window without touching quota (swap-within-window)', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.APPLIED,
+        freeSwapUntil: '2099-01-01',
+        proposedTimes: [{ id: 'p2', finalTime: '22:00:00' }],
+      };
+      mockFindOne({ sessionResult: session });
+      updateBirthTime.mockResolvedValue({
+        customerId: 'cust-1',
+        chartId: 'chart-3',
+      });
+
+      const result = await service.swap('u1', 's1', { selectedTimeId: 'p2' });
+
+      expect(updateBirthTime).toHaveBeenCalledWith('u1', {
+        birthTime: '22:00:00',
+        gender: 'female',
+      });
+      expect(session.selectedTimeId).toBe('p2');
+      expect(session.status).toBe(RectificationStatus.APPLIED);
+      expect(checkAndReserve).not.toHaveBeenCalled();
+      expect(result).toMatchObject({
+        sessionId: 's1',
+        appliedTime: '22:00:00',
+      });
+    });
+
+    it('rejects outright with QUOTA-001/402 outside the free-swap window, with no mutation (swap-outside-window)', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.APPLIED,
+        freeSwapUntil: '2000-01-01',
+        proposedTimes: [{ id: 'p2', finalTime: '22:00:00' }],
+      };
+      mockFindOne({ sessionResult: session });
+
+      await expect(
+        service.swap('u1', 's1', { selectedTimeId: 'p2' }),
+      ).rejects.toMatchObject({ getStatus: expect.any(Function) });
+      expect(updateBirthTime).not.toHaveBeenCalled();
+      expect(session.selectedTimeId).toBeUndefined();
+      expect(flush).not.toHaveBeenCalled();
+    });
+
+    it('rejects when the session is not Applied', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.PROPOSED,
+      };
+      mockFindOne({ sessionResult: session });
+
+      await expect(
+        service.swap('u1', 's1', { selectedTimeId: 'p2' }),
+      ).rejects.toBeInstanceOf(AppException);
+    });
+  });
+});

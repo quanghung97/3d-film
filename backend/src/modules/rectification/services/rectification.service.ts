@@ -1,0 +1,458 @@
+import {
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { EntityManager } from '@mikro-orm/postgresql';
+import { randomUUID } from 'node:crypto';
+import type {
+  RectificationEvent as GrpcRectificationEvent,
+  RectifyBirthTimeRequest,
+} from 'public-vedic-sdk';
+
+import { AppException } from '@common/exceptions';
+import { QuotaService } from '@common/quota';
+import type { PartnerGender } from '@/modules/vedic/interfaces';
+import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
+import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { User } from '@/modules/users/entities/user.entity';
+
+import { RectificationSession } from '../entities/rectification-session.entity';
+import { RectificationEvent } from '../entities/rectification-event.entity';
+import { LifeEvent } from '../entities/life-event.entity';
+import { RectificationStatus, LifeEventSource } from '../enums';
+import {
+  FREE_SWAP_WINDOW_DAYS,
+  KNOWN_TIME_PADDING_HOURS,
+  MAX_QUESTIONS,
+} from '../constants';
+import type { ProposedTime, StartTurnResult, TimeWindow } from '../interfaces';
+import type {
+  ApplyRectificationDto,
+  ApplyRectificationResponseDto,
+  RectifyTurnDto,
+  SwapRectificationDto,
+  SwapRectificationResponseDto,
+} from '../dto';
+
+/**
+ * `USER.gender` (`male|female|other|prefer_not_to_say`) → the partner API's
+ * `PartnerGender` (`male|female|other`) — mirrors
+ * `onboarding.service.ts`'s `mapGender` exactly (no lossless mapping for the
+ * two extra values).
+ */
+function mapGender(gender?: string): PartnerGender {
+  return gender === 'male' || gender === 'female' ? gender : 'other';
+}
+
+/** Case A: `knownTime ± KNOWN_TIME_PADDING_HOURS`, wrapping across midnight. */
+function padKnownTime(knownTime: string): TimeWindow {
+  const [h, m] = knownTime.split(':').map(Number);
+  const totalMinutes = h * 60 + m;
+  const pad = KNOWN_TIME_PADDING_HOURS * 60;
+  const minutesPerDay = 24 * 60;
+  const wrap = (mins: number) =>
+    ((mins % minutesPerDay) + minutesPerDay) % minutesPerDay;
+  const toHHMM = (mins: number) =>
+    `${Math.floor(mins / 60)
+      .toString()
+      .padStart(2, '0')}:${(mins % 60).toString().padStart(2, '0')}`;
+  return {
+    start: toHHMM(wrap(totalMinutes - pad)),
+    end: toHHMM(wrap(totalMinutes + pad)),
+  };
+}
+
+// YYYY-MM-DD for `now` rendered in IANA `tz`. Deliberately duplicated from
+// QuotaService's private helper (not reused) to avoid an unrequested change
+// to that class — see backend-common-conventions (surgical changes).
+function dateInTz(now: Date, tz: string): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: tz,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now); // en-CA → "YYYY-MM-DD"
+}
+
+function addDaysToDateString(dateStr: string, days: number): string {
+  const [y, m, d] = dateStr.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+}
+
+/**
+ * F03 birth-time rectification — one SSE-streamed endpoint reused for every
+ * Q&A turn (`POST /rectification/sessions`), plus `apply`/`swap`. Mirrors
+ * `tmp/backend_demo/src/chat/chat.controller.ts`'s `rectify()` handler,
+ * adapted for lifelight's persisted `RectificationSession` + quota.
+ */
+@Injectable()
+export class RectificationService {
+  constructor(
+    private readonly em: EntityManager,
+    private readonly grpcClient: VedicGrpcClient,
+    private readonly identity: CustomerChartResolverService,
+    private readonly quota: QuotaService,
+  ) {}
+
+  /** Dispatches to `startTurn`/`continueTurn` by presence of `dto.sessionId`. */
+  async startOrContinueTurn(
+    userId: string,
+    dto: RectifyTurnDto,
+  ): Promise<StartTurnResult> {
+    return dto.sessionId
+      ? this.continueTurn(userId, dto)
+      : this.startTurn(userId, dto);
+  }
+
+  /**
+   * First turn: resolves `date`/`place`/`timezone`/`gender`/`customerId` from
+   * `identity`/`users` (never asks the client), reserves
+   * `rectification-monthly` quota for a 2nd+ session (`repeat-session-quota-check`
+   * — the first session is always free, `first-session-free`), then persists
+   * the session row before opening the gRPC stream.
+   */
+  private async startTurn(
+    userId: string,
+    dto: RectifyTurnDto,
+  ): Promise<StartTurnResult> {
+    const user = await this.em.findOne(User, { id: userId });
+    if (!user) {
+      throw new UnauthorizedException('No valid JWT token provided');
+    }
+    const birthData = await this.em.findOne(BirthData, {
+      ownerUserId: userId,
+    });
+    if (!birthData) {
+      throw new NotFoundException(`No birth data found for user ${userId}`);
+    }
+    if (!dto.knownTime && !dto.estimatedWindow) {
+      throw new AppException('VAL-001', 400);
+    }
+
+    const timeRangeLimit: TimeWindow = dto.knownTime
+      ? padKnownTime(dto.knownTime)
+      : (dto.estimatedWindow as TimeWindow);
+
+    const now = new Date();
+    const isFirst =
+      (await this.em.count(RectificationSession, { userId })) === 0;
+
+    if (!isFirst) {
+      // Reserve BEFORE creating the session row — a rejection then leaves no
+      // orphaned row (repeat-session-quota-check).
+      await this.quota.checkAndReserve(
+        { userId },
+        'rectification-monthly',
+        now,
+        user.timezone,
+      );
+    }
+
+    let session: RectificationSession;
+    try {
+      session = this.em.create(
+        RectificationSession,
+        {
+          userId,
+          status: RectificationStatus.COLLECTING,
+          isFirst,
+          reRectQuotaUsed: isFirst ? 0 : 1,
+          timeRangeLimit,
+          questionCount: 0,
+          proposedTimes: [],
+        },
+        { partial: true },
+      );
+      this.em.persist(session);
+      await this.em.flush();
+    } catch (err) {
+      if (!isFirst) {
+        await this.quota.rollback(
+          { userId },
+          'rectification-monthly',
+          now,
+          user.timezone,
+        );
+      }
+      throw err;
+    }
+
+    const grpcRequest: RectifyBirthTimeRequest = {
+      date: birthData.birthDate,
+      place: birthData.birthCity,
+      timezone: birthData.timezone,
+      gender: mapGender(user.gender),
+      mode: dto.mode as RectifyBirthTimeRequest['mode'],
+      language: dto.language,
+      knownTime: dto.knownTime,
+      estimatedWindow: dto.estimatedWindow,
+      customerId: birthData.customerId,
+    };
+
+    return { session, stream: this.runTurn(session, grpcRequest) };
+  }
+
+  /**
+   * Follow-up turn: resumes the engine's own session
+   * (`turn-resumes-engine-session`), rejects once `questionCount >=
+   * MAX_QUESTIONS` (`question-count-bounds`), and records the answer as both
+   * a `RectificationEvent` (Q&A history) and a `LifeEvent` row.
+   */
+  private async continueTurn(
+    userId: string,
+    dto: RectifyTurnDto,
+  ): Promise<StartTurnResult> {
+    const session = await this.em.findOne(RectificationSession, {
+      id: dto.sessionId,
+      userId,
+    });
+    if (!session) {
+      throw new NotFoundException(
+        `Rectification session ${dto.sessionId} not found`,
+      );
+    }
+    if (session.status !== RectificationStatus.COLLECTING) {
+      throw new AppException('VAL-001', 400);
+    }
+    if (session.questionCount >= MAX_QUESTIONS) {
+      throw new AppException('VAL-001', 400);
+    }
+    if (!dto.message) {
+      throw new AppException('VAL-001', 400);
+    }
+
+    const user = await this.em.findOne(User, { id: userId });
+    const eventDate = dateInTz(new Date(), user?.timezone ?? 'UTC');
+
+    this.em.persist(
+      this.em.create(
+        RectificationEvent,
+        { sessionId: session.id, eventText: dto.message, eventDate },
+        { partial: true },
+      ),
+    );
+    this.em.persist(
+      this.em.create(
+        LifeEvent,
+        {
+          userId,
+          source: LifeEventSource.RECTIFICATION,
+          description: dto.message,
+          eventDate,
+          aiMemoryEligible: true,
+        },
+        { partial: true },
+      ),
+    );
+    session.questionCount += 1;
+    await this.em.flush();
+
+    const grpcRequest: RectifyBirthTimeRequest = {
+      sessionId: session.engineSessionId,
+      message: dto.message,
+      mode: dto.mode as RectifyBirthTimeRequest['mode'],
+      language: dto.language,
+    };
+
+    return { session, stream: this.runTurn(session, grpcRequest) };
+  }
+
+  /**
+   * Relays the gRPC stream, persisting side effects per event
+   * (`handleEvent`). A thrown `JyotishError` (`grpc-error-thrown`) and an
+   * in-stream `kind:'error'` event (`grpc-error-event`) both abandon the
+   * session — the state-machine diagram
+   * (docs/biz-flow/07-state-machines.md §3) is silent on an error transition
+   * out of Collecting, so `Abandoned` (the closest terminal state) is used
+   * rather than leaving the session stuck in `collecting`.
+   */
+  private async *runTurn(
+    session: RectificationSession,
+    grpcRequest: RectifyBirthTimeRequest,
+  ): AsyncGenerator<GrpcRectificationEvent> {
+    try {
+      for await (const event of this.grpcClient.rectifyBirthTime(grpcRequest)) {
+        await this.handleEvent(session, event);
+        yield event;
+        if (event.kind === 'error') {
+          session.status = RectificationStatus.ABANDONED;
+          await this.em.flush();
+        }
+      }
+    } catch {
+      session.status = RectificationStatus.ABANDONED;
+      await this.em.flush();
+      yield { kind: 'error', event: { code: 'INTERNAL', message: 'SRV-001' } };
+    }
+  }
+
+  /** `session_started` caches the engine session id; `result` persists the
+   *  proposal and moves the session to Proposed (`terminal-result-persists-proposal`). */
+  private async handleEvent(
+    session: RectificationSession,
+    event: GrpcRectificationEvent,
+  ): Promise<void> {
+    if (event.kind === 'session_started') {
+      session.engineSessionId = event.event.sessionId;
+      await this.em.flush();
+      return;
+    }
+    if (event.kind === 'result') {
+      const result = event.event;
+      const proposed: ProposedTime = {
+        id: randomUUID(),
+        finalTime: result.finalTime,
+        ascSign: result.ascSign,
+        narrowedWindow: result.narrowedWindow,
+        confidenceTier: result.confidenceTier,
+        remainingCandidateCount: result.remainingCandidateCount,
+        rationale: result.rationale,
+        truncated: result.truncated,
+        ascendantPada: result.ascendantPada,
+        ascendantQuarter: result.ascendantQuarter,
+        ascendantNakshatra: result.ascendantNakshatra,
+        ascendantLunarMansion: result.ascendantLunarMansion,
+        ascendantResolutionPhase: result.ascendantResolutionPhase,
+        proposedAt: new Date().toISOString(),
+      };
+      session.proposedTimes = [...session.proposedTimes, proposed];
+      session.searchWindow = result.narrowedWindow;
+      session.status = RectificationStatus.PROPOSED;
+      await this.em.flush();
+    }
+  }
+
+  /**
+   * `apply-unlocks-life-map` — calls `identity.updateBirthTime` (sets
+   * `time_verified=true` internally), then `time_verified=true`,
+   * `access_mode='life_map'`, `first_applied_at`=now,
+   * `free_swap_until`=end of local day (`user.timezone`) + `FREE_SWAP_WINDOW_DAYS`.
+   * A failed `identity.updateBirthTime` call keeps the session `Proposed`
+   * ("giữ Proposed" — 08-error-catalog.md) and maps to SRV-001/500.
+   */
+  async apply(
+    userId: string,
+    sessionId: string,
+    dto: ApplyRectificationDto,
+  ): Promise<ApplyRectificationResponseDto> {
+    const session = await this.em.findOne(RectificationSession, {
+      id: sessionId,
+      userId,
+    });
+    if (!session) {
+      throw new NotFoundException(
+        `Rectification session ${sessionId} not found`,
+      );
+    }
+    if (session.status !== RectificationStatus.PROPOSED) {
+      throw new AppException('VAL-001', 400);
+    }
+    const proposal = session.proposedTimes.find(
+      (p) => p.id === dto.selectedTimeId,
+    );
+    if (!proposal) {
+      throw new NotFoundException(
+        `Proposed time ${dto.selectedTimeId} not found`,
+      );
+    }
+    const user = await this.em.findOne(User, { id: userId });
+    if (!user) {
+      throw new UnauthorizedException('No valid JWT token provided');
+    }
+
+    try {
+      await this.identity.updateBirthTime(userId, {
+        birthTime: proposal.finalTime,
+        gender: mapGender(user.gender),
+      });
+    } catch {
+      throw new AppException('SRV-001', 500);
+    }
+
+    const now = new Date();
+    session.status = RectificationStatus.APPLIED;
+    session.selectedTimeId = proposal.id;
+    session.firstAppliedAt = now;
+    session.freeSwapUntil = addDaysToDateString(
+      dateInTz(now, user.timezone),
+      FREE_SWAP_WINDOW_DAYS,
+    );
+    user.accessMode = 'life_map';
+    await this.em.flush();
+
+    return {
+      sessionId: session.id,
+      status: session.status,
+      appliedTime: proposal.finalTime,
+      accessMode: user.accessMode,
+      freeSwapUntil: session.freeSwapUntil,
+    };
+  }
+
+  /**
+   * `swap-within-window` — self-loop, stays Applied, no quota deduction.
+   * `swap-outside-window` — rejects outright with QUOTA-001/402, no session
+   * mutation and no quota interaction here; the client re-rectifies via a new
+   * (non-first) `POST /rectification/sessions` call, where quota is deducted
+   * through the existing repeat-session-quota-check path.
+   */
+  async swap(
+    userId: string,
+    sessionId: string,
+    dto: SwapRectificationDto,
+  ): Promise<SwapRectificationResponseDto> {
+    const session = await this.em.findOne(RectificationSession, {
+      id: sessionId,
+      userId,
+    });
+    if (!session) {
+      throw new NotFoundException(
+        `Rectification session ${sessionId} not found`,
+      );
+    }
+    if (session.status !== RectificationStatus.APPLIED) {
+      throw new AppException('VAL-001', 400);
+    }
+    const user = await this.em.findOne(User, { id: userId });
+    if (!user) {
+      throw new UnauthorizedException('No valid JWT token provided');
+    }
+
+    const todayInTz = dateInTz(new Date(), user.timezone);
+    const withinWindow =
+      !!session.freeSwapUntil && todayInTz <= session.freeSwapUntil;
+    if (!withinWindow) {
+      throw new AppException('QUOTA-001', 402);
+    }
+
+    const proposal = session.proposedTimes.find(
+      (p) => p.id === dto.selectedTimeId,
+    );
+    if (!proposal) {
+      throw new NotFoundException(
+        `Proposed time ${dto.selectedTimeId} not found`,
+      );
+    }
+
+    try {
+      await this.identity.updateBirthTime(userId, {
+        birthTime: proposal.finalTime,
+        gender: mapGender(user.gender),
+      });
+    } catch {
+      throw new AppException('SRV-001', 500);
+    }
+
+    session.selectedTimeId = proposal.id;
+    await this.em.flush();
+
+    return {
+      sessionId: session.id,
+      status: session.status,
+      appliedTime: proposal.finalTime,
+      freeSwapUntil: session.freeSwapUntil,
+    };
+  }
+}

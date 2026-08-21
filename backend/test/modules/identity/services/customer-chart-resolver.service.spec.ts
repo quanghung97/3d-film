@@ -261,5 +261,32 @@ describe('CustomerChartResolverService', () => {
         }),
       ).rejects.toBeInstanceOf(NotFoundException);
     });
+
+    it('self-heals a missing customerId (birth_time_known=false at onboarding) via findOrCreateCustomer before creating the chart', async () => {
+      const birthData = {
+        ownerUserId: 'u1',
+        customerId: undefined,
+        chartId: undefined,
+        birthDate: '1990-01-01',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+      };
+      findOne.mockResolvedValue(birthData);
+      findOrCreateCustomer.mockResolvedValue('cust-new');
+      createChart.mockResolvedValue({ id: 'new-chart', result: {} });
+      flush.mockResolvedValue(undefined);
+
+      const result = await service.updateBirthTime('u1', {
+        birthTime: '21:30:00',
+        gender: 'female',
+      });
+
+      expect(findOrCreateCustomer).toHaveBeenCalledWith({ name: 'u1' });
+      expect(createChart).toHaveBeenCalledWith(
+        expect.objectContaining({ customerId: 'cust-new', time: '21:30:00' }),
+      );
+      expect(birthData.customerId).toBe('cust-new');
+      expect(result).toEqual({ customerId: 'cust-new', chartId: 'new-chart' });
+    });
   });
 });

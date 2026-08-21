@@ -108,4 +108,51 @@ describe('EntitlementService', () => {
   it('invalidate is a no-op (does not throw)', async () => {
     await expect(service.invalidate('u1')).resolves.toBeUndefined();
   });
+
+  describe('getTier (entitlement-get-tier)', () => {
+    it('returns free for a user with no active subscription', async () => {
+      findOne.mockResolvedValueOnce(null);
+
+      await expect(service.getTier('u1')).resolves.toBe('free');
+    });
+
+    it('returns pro for an active subscription on a non-lifetime plan', async () => {
+      findOne
+        .mockResolvedValueOnce({
+          status: SubscriptionStatus.ACTIVE,
+          currentPeriodEnd: new Date(Date.now() + dayMs),
+          updatedAt: new Date(),
+          planId: 'plan-pro',
+        })
+        .mockResolvedValueOnce({ id: 'plan-pro', slug: 'pro_monthly' });
+
+      await expect(service.getTier('u1')).resolves.toBe('pro');
+    });
+
+    it('returns lifetime for an active subscription on the lifetime plan', async () => {
+      findOne
+        .mockResolvedValueOnce({
+          status: SubscriptionStatus.ACTIVE,
+          currentPeriodEnd: new Date(Date.now() + dayMs),
+          updatedAt: new Date(),
+          planId: 'plan-lifetime',
+        })
+        .mockResolvedValueOnce({ id: 'plan-lifetime', slug: 'lifetime' });
+
+      await expect(service.getTier('u1')).resolves.toBe('lifetime');
+    });
+
+    it('fails safe to pro when the subscription plan row is missing', async () => {
+      findOne
+        .mockResolvedValueOnce({
+          status: SubscriptionStatus.ACTIVE,
+          currentPeriodEnd: new Date(Date.now() + dayMs),
+          updatedAt: new Date(),
+          planId: 'plan-missing',
+        })
+        .mockResolvedValueOnce(null);
+
+      await expect(service.getTier('u1')).resolves.toBe('pro');
+    });
+  });
 });
