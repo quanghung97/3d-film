@@ -200,6 +200,21 @@ describe('JournalService', () => {
     });
   });
 
+  describe('reset-pin-while-locked', () => {
+    it('resetPin rejects with AUTH-004 (423) while inside the 3h lock window', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      // user is in the 3h lock (e.g. after 3 wrong unlock attempts)
+      state.user.journalPinLockedUntil = new Date(Date.now() + 3 * 60 * 60 * 1000);
+
+      await expect(
+        service.resetPin('user-uuid', { pin: '654321', confirmPin: '654321' }),
+      ).rejects.toMatchObject({ code: 'AUTH-004', status: 423 });
+
+      // PIN must NOT be overwritten while locked.
+      expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
+    });
+  });
+
   describe('forgot-pin-reauth', () => {
     it('resetPin overwrites the PIN and clears the lock, enabling a new PIN', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });

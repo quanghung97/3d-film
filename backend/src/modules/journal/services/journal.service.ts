@@ -65,6 +65,12 @@ export class JournalService {
    */
   async resetPin(userId: string, dto: ResetPinDto): Promise<{ reset: true }> {
     const user = await this.requireUser(userId);
+    // The lock is a real gate (REQ-JOUR-001 pin-lockout): resetPin must respect
+    // it. Only re-auth via AuthService.social()/refresh() clears the lock, so a
+    // user in the 3h lock cannot bypass it by resetting the PIN directly.
+    if (this.isLocked(user)) {
+      throw new AppException('AUTH-004', 423);
+    }
     if (dto.pin !== dto.confirmPin) {
       throw new AppException('VAL-001', 400, { reason: 'pin_mismatch' });
     }
