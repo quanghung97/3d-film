@@ -1,0 +1,208 @@
+import {
+  Inject,
+  Injectable,
+  Optional,
+  UnauthorizedException,
+} from '@nestjs/common';
+import { EntityManager } from '@mikro-orm/postgresql';
+
+import { AppException } from '@common/exceptions';
+import {
+  ENTITLEMENT_READER,
+  type EntitlementReader,
+} from '@common/security/entitlement-reader';
+import { User } from '@/modules/users/entities/user.entity';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import type { PartnerGender } from '@/modules/vedic/interfaces';
+import { UserOnboarding } from '../entities/user-onboarding.entity';
+import { Interest } from '../entities/interest.entity';
+import { Consent } from '../entities/consent.entity';
+import type {
+  CompleteOnboardingDto,
+  OnboardingResponseDto,
+  PreferencesResponseDto,
+  UpdatePreferencesDto,
+} from '../dto';
+
+/**
+ * `USER.gender` (`male|female|other|prefer_not_to_say`) → the partner API's
+ * `PartnerGender` (`male|female|other`) — no lossless mapping exists for the
+ * two extra values, so both collapse to `'other'`.
+ */
+function mapGender(gender?: string): PartnerGender {
+  return gender === 'male' || gender === 'female' ? gender : 'other';
+}
+
+/**
+ * OnboardingService (F02) — `POST /onboarding/complete` and
+ * `PATCH /users/me/preferences`.
+ */
+@Injectable()
+export class OnboardingService {
+  constructor(
+    private readonly em: EntityManager,
+    private readonly identity: CustomerChartResolverService,
+    @Optional()
+    @Inject(ENTITLEMENT_READER)
+    private readonly entitlement: EntitlementReader | null,
+  ) {}
+
+  /**
+   * Writes User's new columns + UserOnboarding + Interest + Consent (and
+   * BirthData, either directly or via `identity.bootstrap`) in one
+   * transaction. Guarded by `onboarding_completed` so a second call — the
+   * only way BIRTH_DATA could otherwise be re-written — is rejected with
+   * AUTH-003 before any write happens (REQ-BIRTH-001 birth-data-immutable).
+   */
+  async complete(
+    userId: string,
+    dto: CompleteOnboardingDto,
+  ): Promise<OnboardingResponseDto> {
+    const accessMode = dto.birth_time_known ? 'life_map' : 'journal';
+    const now = new Date();
+
+    await this.em.transactional(async (tx) => {
+      const user = await tx.findOne(User, { id: userId });
+      if (!user) {
+        throw new UnauthorizedException('No valid JWT token provided');
+      }
+      if (user.onboardingCompleted) {
+        throw new AppException('AUTH-003', 403);
+      }
+
+      const cappedLength = await this.capInterpretationLength(
+        userId,
+        dto.preferred_interpretation_length ?? 'brief',
+      );
+
+      user.gender = dto.gender;
+      user.sexualOrientation = dto.sexual_orientation;
+      user.preferredInterpretationStyle =
+        dto.preferred_interpretation_style ?? 'beginner_friendly';
+      user.preferredInterpretationLength = cappedLength;
+      user.accessMode = accessMode;
+      user.onboardingCompleted = true;
+
+      const onboarding = tx.create(
+        UserOnboarding,
+        {
+          userId,
+          entryMode: accessMode,
+          selectedInterest: dto.selected_interest,
+          birthTimeKnown: dto.birth_time_known,
+          tosAccepted: dto.tos_accepted,
+          financeDisclaimerShown: dto.finance_disclaimer_shown,
+          completedAt: now,
+        },
+        { partial: true },
+      );
+      tx.persist(onboarding);
+
+      const interest = tx.create(
+        Interest,
+        { userId, interestKey: dto.selected_interest },
+        { partial: true },
+      );
+      tx.persist(interest);
+
+      const consents = [
+        {
+          userId,
+          consentType: 'tos',
+          granted: dto.tos_accepted,
+          grantedAt: now,
+        },
+        {
+          userId,
+          consentType: 'finance_disclaimer',
+          granted: dto.finance_disclaimer_shown,
+          grantedAt: now,
+        },
+      ].map((c) => tx.create(Consent, c, { partial: true }));
+      tx.persist(consents);
+
+      await tx.flush();
+
+      // PRIN-004 — never fake a birth time. `bootstrap()` always creates a
+      // chart, so it's only called when a real time was collected; otherwise
+      // BirthData is written directly with birthTime left unset.
+      if (dto.birth_time_known) {
+        // Known latency tradeoff (Task 3 resolved decisions): the partner
+        // REST call happens inside this DB transaction — no saga/outbox for
+        // this path in the MVP. sexual_orientation is intentionally NOT
+        // forwarded (see mapGender's doc comment above).
+        await this.identity.bootstrap(userId, {
+          name: dto.name,
+          gender: mapGender(dto.gender),
+          birthDate: dto.birth_date,
+          birthTime: dto.birth_time!,
+          birthCity: dto.birth_city,
+          timezone: dto.timezone,
+        });
+      } else {
+        const birthData = tx.create(
+          BirthData,
+          {
+            ownerUserId: userId,
+            birthDate: dto.birth_date,
+            birthCity: dto.birth_city,
+            timezone: dto.timezone,
+          },
+          { partial: true },
+        );
+        tx.persist(birthData);
+        await tx.flush();
+      }
+    });
+
+    return { onboarding_completed: true, access_mode: accessMode };
+  }
+
+  /**
+   * Post-onboarding style/length change (REQ-ONBD-005
+   * change-preferences-in-settings). No IAP/entitlement purchase check — the
+   * only gating is the Free-tier length cap, same rule as `complete()`.
+   */
+  async updatePreferences(
+    userId: string,
+    dto: UpdatePreferencesDto,
+  ): Promise<PreferencesResponseDto> {
+    const user = await this.em.findOne(User, { id: userId });
+    if (!user) {
+      throw new UnauthorizedException('No valid JWT token provided');
+    }
+
+    if (dto.preferred_interpretation_style !== undefined) {
+      user.preferredInterpretationStyle = dto.preferred_interpretation_style;
+    }
+    if (dto.preferred_interpretation_length !== undefined) {
+      user.preferredInterpretationLength = await this.capInterpretationLength(
+        userId,
+        dto.preferred_interpretation_length,
+      );
+    }
+    await this.em.flush();
+
+    return {
+      preferred_interpretation_style: user.preferredInterpretationStyle,
+      preferred_interpretation_length: user.preferredInterpretationLength,
+    };
+  }
+
+  /**
+   * REQ-ONBD-005 — Free tier is capped to `brief` regardless of what was
+   * requested; Pro/Lifetime may pick any of the 3 lengths. No entitlement
+   * reader wired (e.g. a unit test without PaymentModule) fails safe to the
+   * cap, same as `QuotaService`'s `@Optional()` pattern.
+   */
+  private async capInterpretationLength(
+    userId: string,
+    requested: string,
+  ): Promise<string> {
+    if (requested !== 'brief' && !(await this.entitlement?.isPremium(userId))) {
+      return 'brief';
+    }
+    return requested;
+  }
+}

@@ -1,5 +1,6 @@
 {
   "AUTH-002": "Tài khoản đã đăng ký với phương thức khác, vui lòng đăng nhập đúng phương thức",
+  "AUTH-003": "Quá trình khởi tạo hồ sơ đã hoàn tất cho tài khoản này",
   "AUTH-005": "Phiên đăng nhập không hợp lệ hoặc đã hết hạn, vui lòng thử lại",
   "AUTH-006": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
   "PAY-001": "Phương thức thanh toán không được hỗ trợ cho nhà cung cấp này",

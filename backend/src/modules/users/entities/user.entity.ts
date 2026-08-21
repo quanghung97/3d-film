@@ -14,6 +14,17 @@ export class User extends BaseEntity {
   providerUserId!: string;
   language!: string;
   timezone!: string;
+  // ⬇ F02 onboarding columns (Task 3) — all additive/defaulted, safe on existing rows.
+  gender?: string;
+  sexualOrientation?: string;
+  preferredInterpretationStyle: string = 'beginner_friendly';
+  preferredInterpretationLength: string = 'brief';
+  accessMode: string = 'journal'; // 'journal' | 'life_map' — set by OnboardingService.complete()
+  onboardingCompleted: boolean = false;
+  journalAiOptin: boolean = false;
+  journalPinHash?: string;
+  ahaConsumed: boolean = false;
+  lastActiveAt?: Date;
 }
 
 export const userSchema = new EntitySchema<User, BaseEntity>({
@@ -28,5 +39,51 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
     providerUserId: { type: 'string', fieldName: 'provider_user_id' },
     language: { type: 'string' },
     timezone: { type: 'string', default: 'UTC' },
+    gender: { type: 'text', nullable: true },
+    sexualOrientation: {
+      type: 'text',
+      fieldName: 'sexual_orientation',
+      nullable: true,
+    },
+    preferredInterpretationStyle: {
+      type: 'text',
+      fieldName: 'preferred_interpretation_style',
+      default: 'beginner_friendly',
+    },
+    preferredInterpretationLength: {
+      type: 'text',
+      fieldName: 'preferred_interpretation_length',
+      default: 'brief',
+    },
+    accessMode: {
+      type: 'text',
+      fieldName: 'access_mode',
+      default: 'journal',
+    },
+    onboardingCompleted: {
+      type: 'boolean',
+      fieldName: 'onboarding_completed',
+      default: false,
+    },
+    journalAiOptin: {
+      type: 'boolean',
+      fieldName: 'journal_ai_optin',
+      default: false,
+    },
+    journalPinHash: {
+      type: 'text',
+      fieldName: 'journal_pin_hash',
+      nullable: true,
+    },
+    ahaConsumed: {
+      type: 'boolean',
+      fieldName: 'aha_consumed',
+      default: false,
+    },
+    lastActiveAt: {
+      type: 'Date',
+      fieldName: 'last_active_at',
+      nullable: true,
+    },
   },
 });
