@@ -9,6 +9,9 @@ const fullValidFixture = {
   STORAGE_ENDPOINT: 'http://localhost:9000',
   STORAGE_BUCKET: 'genie-media',
   FIREBASE_CREDENTIALS_BASE64: 'eyJ0ZXN0IjoidmFsdWUifQ==',
+  GRPC_TARGET_HOST: 'grpc.vedic.example.com',
+  PARTNER_API_KEY: 'test-partner-api-key',
+  REST_TARGET_BASE_URL: 'https://rest.vedic.example.com',
 };
 
 type FixtureKey = keyof typeof fullValidFixture;
