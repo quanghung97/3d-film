@@ -76,6 +76,26 @@ export class VedicRestClient {
     return { compatibilityId: json.id, result: json.result };
   }
 
+  /**
+   * GET /partner/customers/:id → true (200) / false (404) — used by
+   * `identity`'s `CustomerChartResolverService` to verify a cached
+   * `customerId` is still valid before trusting it (self-heal pattern, see
+   * backend/docs/vedic-partner-rest-api.md §4.1). A 404 here is an expected
+   * "gone" signal, not an error — only other non-2xx statuses throw.
+   */
+  async customerExists(customerId: string): Promise<boolean> {
+    const res = await fetch(`${this.baseUrl}/partner/customers/${customerId}`, {
+      headers: { Authorization: `Bearer ${this.apiKey}` },
+    });
+    if (res.status === 404) {
+      return false;
+    }
+    if (!res.ok) {
+      throw await this.toError(res);
+    }
+    return true;
+  }
+
   private async post<T>(path: string, body: unknown): Promise<T> {
     const res = await fetch(`${this.baseUrl}${path}`, {
       method: 'POST',

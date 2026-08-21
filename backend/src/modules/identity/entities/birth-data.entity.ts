@@ -1,0 +1,54 @@
+import { EntitySchema } from '@mikro-orm/core';
+import { BaseEntity, baseEntitySchema } from '@common/entities';
+
+/**
+ * BIRTH_DATA — the caller's own 1:1 chart-bearing birth record. Owned by
+ * exactly one of a User (`ownerUserId`) or, once a future feature needs it
+ * (F11 Synastry), a Profile (`ownerProfileId`) — never both, never neither
+ * (XOR). `ownerProfileId` is declared now (per
+ * docs/specs/planning/vedic-partner-architecture/2026-08-21-database.md
+ * Migration Plan item 1) but unused until that future feature — no
+ * `profiles` table exists yet.
+ *
+ * `customerId`/`chartId` cache core-vedic's partner-REST ids, resolved and
+ * self-healed by `CustomerChartResolverService`.
+ */
+export class BirthData extends BaseEntity {
+  ownerUserId?: string;
+  ownerProfileId?: string;
+  birthDate!: string; // YYYY-MM-DD
+  birthTime?: string; // HH:MM:SS — unknown when the user doesn't know their birth time
+  birthCity!: string;
+  timezone!: string;
+  timeVerified: boolean = false;
+  customerId?: string;
+  chartId?: string;
+}
+
+export const birthDataSchema = new EntitySchema<BirthData, BaseEntity>({
+  class: BirthData,
+  extends: baseEntitySchema,
+  tableName: 'birth_data',
+  uniques: [
+    { properties: ['ownerUserId'], name: 'birth_data_owner_user_id_unique' },
+  ],
+  properties: {
+    ownerUserId: { type: 'uuid', fieldName: 'owner_user_id', nullable: true },
+    ownerProfileId: {
+      type: 'uuid',
+      fieldName: 'owner_profile_id',
+      nullable: true,
+    },
+    birthDate: { type: 'date', fieldName: 'birth_date' },
+    birthTime: { type: 'time', fieldName: 'birth_time', nullable: true },
+    birthCity: { type: 'text', fieldName: 'birth_city' },
+    timezone: { type: 'string' },
+    timeVerified: {
+      type: 'boolean',
+      fieldName: 'time_verified',
+      default: false,
+    },
+    customerId: { type: 'text', fieldName: 'customer_id', nullable: true },
+    chartId: { type: 'text', fieldName: 'chart_id', nullable: true },
+  },
+});

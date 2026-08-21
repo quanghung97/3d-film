@@ -115,6 +115,37 @@ describe('VedicRestClient', () => {
     );
   });
 
+  it('customerExists() GETs /partner/customers/:id and returns true on 200', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      status: 200,
+    });
+
+    const exists = await service.customerExists('cust-1');
+
+    expect(exists).toBe(true);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/customers/cust-1',
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer sk_test_key',
+        }),
+      }),
+    );
+  });
+
+  it('customerExists() returns false on 404 (not a thrown error)', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: false,
+      status: 404,
+      text: async () => 'Not Found',
+    });
+
+    const exists = await service.customerExists('cust-missing');
+
+    expect(exists).toBe(false);
+  });
+
   it('throws when the partner API returns a non-2xx response', async () => {
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: false,
