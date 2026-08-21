@@ -7,7 +7,6 @@ import { NotificationType } from '@common/enums';
 import type { AppConfig } from '@/config/app.config';
 import { User } from '@/modules/users/entities/user.entity';
 import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
-import { UserProfile } from '@/modules/users/entities/user-profile.entity';
 import type { SocialAuthDto } from '../dto';
 import type { SocialAuthResult } from '../interfaces';
 import { SOFT_DELETE_WINDOW_MS } from '../constants';
@@ -130,11 +129,8 @@ export class AuthService {
       return { user: created, isNewUser: true };
     });
 
-    // Onboarding is complete iff a USER_PROFILE row exists (created only by
-    // POST /users/onboarding). A brand-new user can never have one.
-    const hasCompletedOnboarding = isNewUser
-      ? false
-      : (await this.em.count(UserProfile, { userId: user.id })) > 0;
+    // A brand-new user can never have completed onboarding.
+    const hasCompletedOnboarding = isNewUser ? false : user.onboardingCompleted;
 
     const access_token = this.tokenService.generateToken({
       sub: user.id,
@@ -179,8 +175,7 @@ export class AuthService {
       throw new AppException('AUTH-006', 401);
     }
 
-    const hasCompletedOnboarding =
-      (await this.em.count(UserProfile, { userId: user.id })) > 0;
+    const hasCompletedOnboarding = user.onboardingCompleted;
 
     const access_token = this.tokenService.generateToken({
       sub: user.id,

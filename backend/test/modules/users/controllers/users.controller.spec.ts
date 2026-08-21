@@ -7,7 +7,7 @@ import { UsersService } from '@/modules/users/services/users.service';
 
 describe('UsersController', () => {
   let controller: UsersController;
-  const usersService = { onboarding: jest.fn(), deleteAccount: jest.fn() };
+  const usersService = { deleteAccount: jest.fn() };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -16,19 +16,6 @@ describe('UsersController', () => {
       providers: [{ provide: UsersService, useValue: usersService }],
     }).compile();
     controller = moduleRef.get(UsersController);
-  });
-
-  describe('POST /users/onboarding', () => {
-    it('delegates to UsersService.onboarding', async () => {
-      const dto = { self_description: 'x'.repeat(60) };
-      const expected = { status: 'onboarding_saved', profile_id: 'p-1' };
-      usersService.onboarding.mockResolvedValue(expected);
-
-      const result = await controller.onboarding('user-1', dto);
-
-      expect(usersService.onboarding).toHaveBeenCalledWith('user-1', dto);
-      expect(result).toBe(expected);
-    });
   });
 
   describe('DELETE /users/me', () => {

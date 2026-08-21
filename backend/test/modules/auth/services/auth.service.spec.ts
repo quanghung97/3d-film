@@ -8,7 +8,6 @@ import { SocialVerifierService } from '@/modules/auth/services/social-verifier.s
 import { TokenService } from '@/common/security/services/token.service';
 import { User } from '@/modules/users/entities/user.entity';
 import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
-import { UserProfile } from '@/modules/users/entities/user-profile.entity';
 import { AppException } from '@/common/exceptions';
 import { Language } from '@/common/enums';
 import { SocialAuthDto } from '@/modules/auth/dto';
@@ -18,10 +17,7 @@ import { SocialAuthDto } from '@/modules/auth/dto';
  * transactional EM stub. `findOne` is the index lookup; `create`/`persist`
  * record inserts so the spec can assert the create-or-load branches.
  */
-function buildEm(
-  findOneImpl: (entity: unknown, where: unknown) => unknown,
-  profileCount = 0,
-) {
+function buildEm(findOneImpl: (entity: unknown, where: unknown) => unknown) {
   const persisted: unknown[] = [];
   const created: { entity: unknown; data: Record<string, unknown> }[] = [];
 
@@ -47,9 +43,6 @@ function buildEm(
 
   const em = {
     transactional: jest.fn((cb: (tx: typeof txEm) => unknown) => cb(txEm)),
-    count: jest.fn((entity: unknown) =>
-      Promise.resolve(entity === UserProfile ? profileCount : 0),
-    ),
     findOne: jest.fn(),
   };
 
@@ -98,7 +91,7 @@ describe('AuthService.social', () => {
 
   describe('social()', () => {
     it('creates a USER + 2 NOTIFICATION_SETTING rows for a new user and returns is_new_user=true', async () => {
-      const { em, txEm, created, persisted } = buildEm(() => null);
+      const { em, txEm, created } = buildEm(() => null);
       const service = await buildService(em);
 
       const result = await service.social(baseDto);
@@ -135,8 +128,6 @@ describe('AuthService.social', () => {
       expect(result.expires_in).toBe(3600);
 
       expect(result.user.has_completed_onboarding).toBe(false);
-      expect(created.filter((c) => c.entity === UserProfile)).toHaveLength(0);
-      expect(persisted.some((p) => p instanceof UserProfile)).toBe(false);
     });
 
     it('creates a Facebook user when the provider returns no email', async () => {
@@ -173,6 +164,7 @@ describe('AuthService.social', () => {
         email: 'a@example.com',
         language: 'vi',
         deletedAt: undefined,
+        onboardingCompleted: false,
       };
       const { em, created } = buildEm((entity, where) => {
         const w = where as { providerUserId?: string };
@@ -236,7 +228,7 @@ describe('AuthService.social', () => {
       expect(existing.timezone).toBe('Asia/Ho_Chi_Minh');
     });
 
-    it('returns has_completed_onboarding=true for a returning user WITH a USER_PROFILE', async () => {
+    it('returns has_completed_onboarding=true for a returning user with onboardingCompleted=true', async () => {
       const existing = {
         id: 'user-uuid',
         authProvider: 'google',
@@ -244,22 +236,20 @@ describe('AuthService.social', () => {
         email: 'a@example.com',
         language: 'vi',
         deletedAt: undefined,
+        onboardingCompleted: true,
       };
       const { em } = buildEm((entity, where) => {
         const w = where as { providerUserId?: string };
         return entity === User && w.providerUserId === 'g-123'
           ? existing
           : null;
-      }, 1);
+      });
       const service = await buildService(em);
 
       const result = await service.social(baseDto);
 
       expect(result.user.is_new_user).toBe(false);
       expect(result.user.has_completed_onboarding).toBe(true);
-      expect(em.count).toHaveBeenCalledWith(UserProfile, {
-        userId: 'user-uuid',
-      });
     });
 
     it('backfills email when an existing provider identity later returns one', async () => {
