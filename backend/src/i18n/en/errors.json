@@ -24,5 +24,7 @@
   "VAL-002": "You can select at most 3 goals",
   "VAL-003": "A goal must not exceed 100 characters",
   "VAL-004": "Please enter at least 50 characters",
-  "VB-005": "Upload failed, please try again"
+  "VB-005": "Upload failed, please try again",
+  "AI-001": "The Vedic assistant is temporarily unavailable, please try again later",
+  "JOB-001": "The request could not be processed, please try again later"
 }

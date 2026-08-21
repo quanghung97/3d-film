@@ -6,5 +6,9 @@
   "practice_reminder": {
     "title": "Nhắc nhở luyện tập",
     "body": "Đã đến giờ luyện tập hằng ngày của bạn."
+  },
+  "ask-answered": {
+    "title": "Câu trả lời từ Vedas",
+    "body": "Câu trả lời dành cho bạn đã sẵn sàng: {{preview}}…"
   }
 }

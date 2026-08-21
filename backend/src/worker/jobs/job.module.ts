@@ -4,6 +4,7 @@ import { I18nModule } from '@/i18n/i18n.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 
 import { SendNotificationJob } from './handlers/send-notification.job';
+import { AskReplyJob } from './ask-reply.job';
 
 /**
  * Consolidated module for all SQS worker job handlers (@SqsJob).
@@ -22,6 +23,6 @@ import { SendNotificationJob } from './handlers/send-notification.job';
     // I18nService — for localizing notification titles/bodies
     I18nModule,
   ],
-  providers: [SendNotificationJob],
+  providers: [SendNotificationJob, AskReplyJob],
 })
 export class JobModule {}

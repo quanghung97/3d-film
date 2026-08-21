@@ -24,5 +24,7 @@
   "VAL-002": "Bạn chỉ có thể chọn tối đa 3 mục tiêu",
   "VAL-003": "Mục tiêu không được vượt quá 500 ký tự",
   "VAL-004": "Vui lòng nhập ít nhất 50 ký tự",
-  "VB-005": "Tải lên thất bại, vui lòng thử lại"
+  "VB-005": "Tải lên thất bại, vui lòng thử lại",
+  "AI-001": "Trợ lý Vedas tạm thời không khả dụng, vui lòng thử lại sau",
+  "JOB-001": "Yêu cầu không thể xử lý, vui lòng thử lại sau"
 }

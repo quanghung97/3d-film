@@ -6,5 +6,9 @@
   "practice_reminder": {
     "title": "Practice Reminder",
     "body": "Time for your daily practice."
+  },
+  "ask-answered": {
+    "title": "Your Ask Answer",
+    "body": "Your answer from the Vedas is ready: {{preview}}…"
   }
 }

@@ -6,4 +6,5 @@
 export enum NotificationType {
   INSPIRATIONAL = 'inspirational',
   PRACTICE_REMINDER = 'practice_reminder',
+  ASK_ANSWERED = 'ask-answered',
 }

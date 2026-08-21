@@ -21,6 +21,7 @@ import { UsersModule } from './modules/users/users.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { RectificationModule } from './modules/rectification/rectification.module';
+import { AskModule } from './modules/ask/ask.module';
 import { JournalModule } from './modules/journal/journal.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { I18nModule } from './i18n/i18n.module';
@@ -60,6 +61,7 @@ import mikroOrmConfig from './config/mikro-orm.config';
     PaymentModule,
     OnboardingModule,
     RectificationModule,
+    AskModule,
     JournalModule,
     NotificationsModule,
     FirebaseModule,

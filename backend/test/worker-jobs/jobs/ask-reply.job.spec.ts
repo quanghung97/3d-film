@@ -1,0 +1,203 @@
+// @ts-nocheck
+import { jest } from '@jest/globals';
+
+import { AppException } from '@common/exceptions';
+import { AskReplyJob } from '@/worker/jobs/ask-reply.job';
+import { NotificationType } from '@common/enums/notification-type.enum';
+import { AskTurn } from '@/modules/ask/entities/ask-turn.entity';
+import { AskSession } from '@/modules/ask/entities/ask-session.entity';
+import { AskTurnStatus } from '@/modules/ask/enums';
+import { User } from '@/modules/users/entities/user.entity';
+import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { JournalEntry } from '@/modules/journal/entities/journal-entry.entity';
+
+function chatStream(events: object[]) {
+  return {
+    async *[Symbol.asyncIterator]() {
+      for (const e of events) yield e;
+    },
+  };
+}
+
+const SESSION = { id: 's1', userId: 'u1' } as AskSession;
+
+function makeEm(turn: any, user: any, birth: any, findImpl?: jest.Mock) {
+  return {
+    findOne: jest.fn().mockImplementation((entity: any) => {
+      if (entity === AskTurn) return Promise.resolve(turn);
+      if (entity === AskSession) return Promise.resolve(SESSION);
+      if (entity === User) return Promise.resolve(user);
+      if (entity === BirthData) return Promise.resolve(birth);
+      return Promise.resolve(null);
+    }),
+    find: findImpl ?? jest.fn().mockResolvedValue([]),
+    create: jest.fn((_e: any, d: any) => ({ ...d })),
+    persist: jest.fn(),
+    flush: jest.fn().mockResolvedValue(undefined),
+    remove: jest.fn(),
+  };
+}
+
+describe('AskReplyJob', () => {
+  let quota: any;
+  let notifications: any;
+  let logger: any;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    quota = {
+      checkAndReserve: jest.fn().mockResolvedValue(undefined),
+      rollback: jest.fn().mockResolvedValue(undefined),
+    };
+    notifications = { sendToUser: jest.fn().mockResolvedValue(undefined) };
+    logger = { warn: jest.fn(), error: jest.fn() };
+  });
+
+  function build(em: any, vedic: any) {
+    return new AskReplyJob(em, vedic, quota, notifications, logger as any);
+  }
+
+  it('ask-reply-job-success: streams chat, persists the answer, notifies, no rollback', async () => {
+    const turn: any = {
+      id: 't1',
+      sessionId: 's1',
+      status: AskTurnStatus.PENDING,
+      question: 'q',
+    };
+    const user: any = {
+      id: 'u1',
+      language: 'en',
+      timezone: 'UTC',
+      journalAiOptin: false,
+    };
+    const birth: any = { ownerUserId: 'u1', customerId: 'cust-1' };
+    const em = makeEm(turn, user, birth);
+    const vedic = { chat: jest.fn().mockReturnValue(chatStream([
+      { kind: 'text_delta', event: { content: 'Hello' } },
+      { kind: 'text_delta', event: { content: ' world' } },
+    ])) };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(vedic.chat).toHaveBeenCalledWith(
+      expect.objectContaining({
+        customerId: 'cust-1',
+        message: 'q',
+        language: 'en',
+        currentTimezone: 'UTC',
+      }),
+    );
+    expect(turn.answer).toBe('Hello world');
+    expect(turn.status).toBe(AskTurnStatus.ANSWERED);
+    expect(turn.answeredAt).toBeDefined();
+    expect(quota.rollback).not.toHaveBeenCalled();
+    expect(notifications.sendToUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'u1',
+        type: NotificationType.ASK_ANSWERED,
+        args: { preview: 'Hello world' },
+      }),
+    );
+  });
+
+  it('ask-reply-job-failure-refunds: chat error event rolls back quota, marks refunded, rethrows', async () => {
+    const turn: any = {
+      id: 't1',
+      sessionId: 's1',
+      status: AskTurnStatus.PENDING,
+      question: 'q',
+    };
+    const user: any = { id: 'u1', language: 'en', timezone: 'UTC', journalAiOptin: false };
+    const birth: any = { ownerUserId: 'u1', customerId: 'cust-1' };
+    const em = makeEm(turn, user, birth);
+    const vedic = {
+      chat: jest.fn().mockReturnValue(chatStream([
+        { kind: 'error', event: { code: 'X', message: 'boom' } },
+      ])),
+    };
+
+    await expect(build(em, vedic).handle({ turnId: 't1' })).rejects.toMatchObject({
+      code: 'AI-001',
+    });
+
+    expect(quota.rollback).toHaveBeenCalledWith(
+      { userId: 'u1' },
+      'ask-daily',
+      expect.any(Date),
+      'UTC',
+    );
+    expect(turn.status).toBe(AskTurnStatus.REFUNDED);
+    expect(notifications.sendToUser).not.toHaveBeenCalled();
+  });
+
+  it('ask-reply-job-failure-no-birthdata: missing customer refunds and rethrows', async () => {
+    const turn: any = {
+      id: 't1',
+      sessionId: 's1',
+      status: AskTurnStatus.PENDING,
+      question: 'q',
+    };
+    const user: any = { id: 'u1', language: 'en', timezone: 'UTC', journalAiOptin: false };
+    const em = makeEm(turn, user, undefined); // no BirthData
+    const vedic = { chat: jest.fn().mockReturnValue(chatStream([])) };
+
+    await expect(build(em, vedic).handle({ turnId: 't1' })).rejects.toMatchObject({
+      code: 'AI-001',
+    });
+    expect(quota.rollback).toHaveBeenCalled();
+    expect(turn.status).toBe(AskTurnStatus.REFUNDED);
+    expect(vedic.chat).not.toHaveBeenCalled();
+  });
+
+  it('idempotent: a non-pending turn is skipped (no chat, no notify, no rollback)', async () => {
+    const turn: any = { id: 't1', sessionId: 's1', status: AskTurnStatus.ANSWERED };
+    const em = makeEm(turn, null, undefined);
+    const vedic = { chat: jest.fn().mockReturnValue(chatStream([])) };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(vedic.chat).not.toHaveBeenCalled();
+    expect(notifications.sendToUser).not.toHaveBeenCalled();
+    expect(quota.rollback).not.toHaveBeenCalled();
+  });
+
+  it('missing turn returns without error (no chat)', async () => {
+    const em = makeEm(null, null, undefined);
+    const vedic = { chat: jest.fn().mockReturnValue(chatStream([])) };
+
+    await expect(build(em, vedic).handle({ turnId: 'ghost' })).resolves.toBeUndefined();
+    expect(vedic.chat).not.toHaveBeenCalled();
+    expect(logger.warn).toHaveBeenCalled();
+  });
+
+  it('builds a 30-day memory window when journalAiOptin is true', async () => {
+    const turn: any = {
+      id: 't1',
+      sessionId: 's1',
+      status: AskTurnStatus.PENDING,
+      question: 'q',
+    };
+    const user: any = {
+      id: 'u1',
+      language: 'en',
+      timezone: 'UTC',
+      journalAiOptin: true,
+    };
+    const birth: any = { ownerUserId: 'u1', customerId: 'cust-1' };
+    const em = makeEm(turn, user, birth, jest.fn().mockImplementation((entity: any) => {
+      if (entity === AskSession) return Promise.resolve([SESSION]);
+      if (entity === JournalEntry)
+        return Promise.resolve([{ id: 'j1', body: 'I felt lost this month' }]);
+      return Promise.resolve([]);
+    }));
+    const vedic = { chat: jest.fn().mockReturnValue(chatStream([
+      { kind: 'text_delta', event: { content: 'ok' } },
+    ])) };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(vedic.chat).toHaveBeenCalledWith(
+      expect.objectContaining({ message: expect.stringContaining('Context from the last 30 days') }),
+    );
+  });
+});

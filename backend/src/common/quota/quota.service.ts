@@ -36,7 +36,8 @@ import {
 export type QuotaTaskType =
   | 'affirmation_regen'
   | 'story'
-  | 'rectification-monthly';
+  | 'rectification-monthly'
+  | 'ask-daily';
 
 /** Which reset cadence a task type's counter uses (see `periodKey`/TTL). */
 type QuotaPeriod = 'daily' | 'monthly';
@@ -45,6 +46,7 @@ const QUOTA_PERIOD: Record<QuotaTaskType, QuotaPeriod> = {
   affirmation_regen: 'daily',
   story: 'daily',
   'rectification-monthly': 'monthly',
+  'ask-daily': 'daily',
 };
 
 interface TierLimits {
@@ -65,6 +67,7 @@ const QUOTA_LIMITS: Record<QuotaTaskType, TierLimits> = {
   affirmation_regen: { free: 0, premium: 2 },
   story: { free: 0, premium: 1 },
   'rectification-monthly': { free: 0, premium: 1, lifetime: 3 },
+  'ask-daily': { free: 1, premium: 3, lifetime: 10 },
 };
 
 // Over-limit error per taskType — code + HTTP status (08-error-catalog.md).
@@ -77,6 +80,7 @@ const OVER_LIMIT_ERROR: Record<
   affirmation_regen: { code: 'PRAC-002', status: 429 },
   story: { code: 'QUOTA-002', status: 429 },
   'rectification-monthly': { code: 'QUOTA-001', status: 402 },
+  'ask-daily': { code: 'QUOTA-001', status: 402 },
 };
 
 const SECONDS_PER_DAY = 24 * 60 * 60;

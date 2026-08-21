@@ -7,6 +7,8 @@ import { GlobalConfigModule } from './config/global-config.module';
 import { I18nModule } from './i18n/i18n.module';
 import { FirebaseModule } from './common/firebase/firebase.module';
 import { SecurityModule } from './common/security/security.module';
+import { VedicModule } from './modules/vedic/vedic.module';
+import { QuotaModule } from './common/quota/quota.module';
 import { JobModule } from './worker/jobs/job.module';
 import mikroOrmConfig from './config/mikro-orm.config';
 
@@ -40,6 +42,8 @@ import mikroOrmConfig from './config/mikro-orm.config';
       }),
     }),
     FirebaseModule,
+    VedicModule,
+    QuotaModule,
     // JobModule — consolidated @SqsJob handlers (FCM push, etc.)
     JobModule,
   ],
