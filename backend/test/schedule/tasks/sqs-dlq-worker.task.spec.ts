@@ -51,13 +51,18 @@ describe('SqsDlqWorkerTask', () => {
 
   it('resolves DLQ URL and processes messages', async () => {
     configService.get.mockReturnValue('jobs-dlq');
-    urlResolver.resolve.mockResolvedValue('http://sqs:4566/000000000000/jobs-dlq');
+    urlResolver.resolve.mockResolvedValue(
+      'http://sqs:4566/000000000000/jobs-dlq',
+    );
     sqsClient.send.mockResolvedValue({
       Messages: [
         {
           MessageId: 'msg-1',
           ReceiptHandle: 'rh-1',
-          Body: JSON.stringify({ type: 'order.placed', payload: { orderId: 'ord-1' } }),
+          Body: JSON.stringify({
+            type: 'order.placed',
+            payload: { orderId: 'ord-1' },
+          }),
         },
       ],
     });
@@ -77,7 +82,9 @@ describe('SqsDlqWorkerTask', () => {
 
   it('handles poison pill messages', async () => {
     configService.get.mockReturnValue('jobs-dlq');
-    urlResolver.resolve.mockResolvedValue('http://sqs:4566/000000000000/jobs-dlq');
+    urlResolver.resolve.mockResolvedValue(
+      'http://sqs:4566/000000000000/jobs-dlq',
+    );
     sqsClient.send.mockResolvedValue({
       Messages: [
         {
@@ -97,7 +104,9 @@ describe('SqsDlqWorkerTask', () => {
 
   it('handles empty messages result', async () => {
     configService.get.mockReturnValue('jobs-dlq');
-    urlResolver.resolve.mockResolvedValue('http://sqs:4566/000000000000/jobs-dlq');
+    urlResolver.resolve.mockResolvedValue(
+      'http://sqs:4566/000000000000/jobs-dlq',
+    );
     sqsClient.send.mockResolvedValue({ Messages: [] });
 
     await task.pollDlq();
