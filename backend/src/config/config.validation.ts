@@ -249,6 +249,25 @@ export class EnvironmentVariables {
   @IsNumber()
   @IsOptional()
   PAYMENT_GRACE_PERIOD_DAYS: number = 16;
+
+  // ── Vedic partner client (core-vedic/backend) ─────────────────────────
+  /** gRPC InterpretationChatService target host (public-vedic-sdk JyotishClient) */
+  @IsString()
+  @IsNotEmpty()
+  GRPC_TARGET_HOST: string = '';
+  @IsNumber()
+  @IsOptional()
+  GRPC_TARGET_PORT: number = 443;
+  @IsBoolean()
+  @IsOptional()
+  GRPC_USE_TLS: boolean = true;
+  /** Shared secret for both gRPC and REST /api/v1/partner/* */
+  @IsString()
+  @IsNotEmpty()
+  PARTNER_API_KEY: string = '';
+  @IsString()
+  @IsNotEmpty()
+  REST_TARGET_BASE_URL: string = '';
 }
 
 export function validate(

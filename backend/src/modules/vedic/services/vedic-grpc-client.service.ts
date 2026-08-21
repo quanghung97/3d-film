@@ -1,0 +1,39 @@
+import { Inject, Injectable } from '@nestjs/common';
+import type { JyotishClient } from 'public-vedic-sdk';
+import type {
+  ChatEvent,
+  ChatRequest,
+  RectificationEvent,
+  RectifyBirthTimeRequest,
+} from 'public-vedic-sdk';
+
+/** DI token for the constructed `JyotishClient` — bound in `VedicModule` from
+ *  config, so `VedicGrpcClient` can be unit-tested by swapping the client via
+ *  the DI token (same pattern as `S3_GET_SIGNED_URL` in the storage module). */
+export const JYOTISH_CLIENT = Symbol('JYOTISH_CLIENT');
+
+/**
+ * Thin wrapper around `JyotishClient` (public-vedic-sdk) — the gRPC side of
+ * the core-vedic partner integration (`InterpretationChatService`).
+ *
+ * Streaming RPCs are consumed server-side only (never passed through to a
+ * browser via SSE), so a transport/auth failure is left to **throw** the
+ * underlying `JyotishError` out of the `for await…of` loop rather than being
+ * converted into a synthetic in-stream error event — callers wrap in
+ * try/catch and map to SRV-001/AI-001 themselves.
+ * See backend/docs/vedic-sdk-integration.md §4/§6.
+ */
+@Injectable()
+export class VedicGrpcClient {
+  constructor(@Inject(JYOTISH_CLIENT) private readonly client: JyotishClient) {}
+
+  chat(request: ChatRequest): AsyncIterable<ChatEvent> {
+    return this.client.chat(request);
+  }
+
+  rectifyBirthTime(
+    request: RectifyBirthTimeRequest,
+  ): AsyncIterable<RectificationEvent> {
+    return this.client.rectifyBirthTime(request);
+  }
+}

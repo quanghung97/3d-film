@@ -13,6 +13,7 @@ import { FeatureFlagsModule } from './common/feature-flags/feature-flags.module'
 // directly after commit. Kept on disk for reversibility — uncomment to re-enable.
 // import { OutboxModule } from './common/outbox';
 import { QuotaModule } from './common/quota/quota.module';
+import { VedicModule } from './modules/vedic/vedic.module';
 import { HealthModule } from './modules/health/health.module';
 import { StorageModule } from './modules/storage/storage.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -48,6 +49,7 @@ import mikroOrmConfig from './config/mikro-orm.config';
     JwtConfigModule,
     FeatureFlagsModule.forRoot({ env: 'dev' }),
     QuotaModule,
+    VedicModule,
     HealthModule,
     StorageModule,
     AuthModule,

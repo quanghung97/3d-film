@@ -111,6 +111,15 @@ export interface AppConfig {
     activeKid: string;
     ticketTtlDays: number;
   };
+
+  // Vedic partner client (core-vedic/backend)
+  vedic: {
+    grpcHost: string;
+    grpcPort: number;
+    grpcUseTls: boolean;
+    partnerApiKey: string;
+    restBaseUrl: string;
+  };
 }
 
 const getEnvVar = <T = unknown>(
@@ -284,6 +293,14 @@ export const appConfigFactory = (
       })(),
       activeKid: getEnvVar(configService, 'ENTITLEMENT_ACTIVE_KID', ''),
       ticketTtlDays: getEnvVar(configService, 'ENTITLEMENT_TICKET_TTL_DAYS', 7),
+    },
+
+    vedic: {
+      grpcHost: getEnvVar(configService, 'GRPC_TARGET_HOST', ''),
+      grpcPort: getEnvVar(configService, 'GRPC_TARGET_PORT', 443),
+      grpcUseTls: getEnvVar(configService, 'GRPC_USE_TLS', true),
+      partnerApiKey: getEnvVar(configService, 'PARTNER_API_KEY', ''),
+      restBaseUrl: getEnvVar(configService, 'REST_TARGET_BASE_URL', ''),
     },
   };
 };
