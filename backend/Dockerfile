@@ -10,8 +10,6 @@ LABEL description="Builder stage for life light"
 
 WORKDIR /app
 
-ENV NODE_OPTIONS="--max-old-space-size=4096"
-
 # Copy everything
 COPY . .
 
@@ -43,7 +41,6 @@ RUN apk add --no-cache dumb-init
 
 # Set environment to production
 ENV NODE_ENV=production
-ENV NODE_OPTIONS="--max-old-space-size=512"
 
 # Copy built application from builder
 COPY --from=builder /app/dist ./dist
