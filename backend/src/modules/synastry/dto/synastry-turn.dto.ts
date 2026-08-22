@@ -1,0 +1,55 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { SynastryTurn } from '../entities/synastry-turn.entity';
+import { SynastryTurnStatus } from '../enums';
+import { SYNASTRY_TEASER_MAX } from '../constants';
+
+/**
+ * Turn representation. When `teaser` is true (free tier opening a sealed result)
+ * `resultText` is truncated to a preview — the full text is paid-only.
+ */
+export class SynastryTurnDto {
+  @ApiProperty()
+  id!: string;
+
+  @ApiProperty()
+  profileId!: string;
+
+  @ApiProperty()
+  compatibilityType!: string;
+
+  @ApiProperty({ enum: SynastryTurnStatus })
+  status!: SynastryTurnStatus;
+
+  @ApiPropertyOptional({
+    description: 'Null until answered; truncated for free teaser.',
+  })
+  resultText?: string;
+
+  @ApiPropertyOptional()
+  answeredAt?: Date;
+
+  @ApiProperty()
+  createdAt!: Date;
+
+  static fromEntity(
+    t: SynastryTurn,
+    opts?: { teaser?: boolean },
+  ): SynastryTurnDto {
+    const d = new SynastryTurnDto();
+    d.id = t.id;
+    d.profileId = t.profileId;
+    d.compatibilityType = t.compatibilityType;
+    d.status = t.status;
+    d.answeredAt = t.answeredAt;
+    d.createdAt = t.createdAt;
+    if (t.resultText) {
+      const text = t.resultText;
+      d.resultText = opts?.teaser
+        ? text.length > SYNASTRY_TEASER_MAX
+          ? text.slice(0, SYNASTRY_TEASER_MAX) + '…'
+          : text
+        : text;
+    }
+    return d;
+  }
+}

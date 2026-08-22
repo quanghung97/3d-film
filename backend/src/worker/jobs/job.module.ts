@@ -7,6 +7,9 @@ import { NotificationsModule } from '@/modules/notifications/notifications.modul
 import { SendNotificationJob } from './handlers/send-notification.job';
 import { AskReplyJob } from './ask-reply.job';
 import { AskReplyFailedJob } from './ask-reply-failed.job';
+import { SynastryReplyJob } from './synastry-reply.job';
+import { SynastryReplyFailedJob } from './synastry-reply-failed.job';
+import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module';
 
 /**
  * Consolidated module for all SQS worker job handlers (@SqsJob).
@@ -26,7 +29,15 @@ import { AskReplyFailedJob } from './ask-reply-failed.job';
     NotificationsModule,
     // I18nService — for localizing notification titles/bodies
     I18nModule,
+    // SynastryWalletService — refund a pool turn on reply failure
+    SynastryWalletModule,
   ],
-  providers: [SendNotificationJob, AskReplyJob, AskReplyFailedJob],
+  providers: [
+    SendNotificationJob,
+    AskReplyJob,
+    AskReplyFailedJob,
+    SynastryReplyJob,
+    SynastryReplyFailedJob,
+  ],
 })
 export class JobModule {}

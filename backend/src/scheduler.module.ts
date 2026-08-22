@@ -18,6 +18,9 @@ import { SubscriptionExpiryTask } from './modules/payment/schedules/subscription
 import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
 import { outboxMessageSchema } from './common/outbox/entities/outbox-message.entity';
 import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
+import { planSchema } from './modules/payment/entities/plan.entity';
+import { SynastryWalletModule } from './modules/synastry/synastry-wallet.module';
+import { SynastrySubscriptionSyncTask } from './schedules/synastry-subscription-sync.task';
 
 /**
  * AppScheduleModule — standalone ApplicationContext for consolidated @Cron tasks.
@@ -58,9 +61,11 @@ import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
       userSchema,
       notificationSettingSchema,
       subscriptionSchema,
+      planSchema,
       outboxMessageSchema,
     ]),
     NotificationsModule,
+    SynastryWalletModule,
     ScheduleModule.forRoot(),
   ],
   providers: [
@@ -69,6 +74,7 @@ import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
     SubscriptionExpiryTask,
     WebhookCleanupTask,
     OutboxRelayTask,
+    SynastrySubscriptionSyncTask,
   ],
 })
 export class AppScheduleModule {}

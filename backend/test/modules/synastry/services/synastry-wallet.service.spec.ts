@@ -1,0 +1,204 @@
+// @ts-nocheck
+import { jest } from '@jest/globals';
+
+import { AppException } from '@common/exceptions';
+import { SynastryWalletService } from '@/modules/synastry/services/synastry-wallet.service';
+import { SynastryWallet } from '@/modules/synastry/entities/synastry-wallet.entity';
+import { SynastryProfile } from '@/modules/synastry/entities/synastry-profile.entity';
+import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
+import {
+  SynastryTurnStatus,
+  SynastryProfileStatus,
+} from '@/modules/synastry/enums';
+import {
+  SYNASTRY_FREE_TURN_CAP,
+  SYNASTRY_PAID_TURN_CAP,
+  SYNASTRY_FREE_PROFILE_CAP,
+  SYNASTRY_PAID_PROFILE_CAP,
+  SYNASTRY_YEARLY_TOPUP,
+} from '@/modules/synastry/constants';
+
+function makeWallet(overrides: Record<string, any> = {}) {
+  return {
+    id: 'w1',
+    userId: 'u1',
+    turnsRemaining: 0,
+    profilesUsed: 0,
+    lastTopupAt: undefined,
+    contentLocked: false,
+    ...overrides,
+  };
+}
+
+function makeEm(overrides: Record<string, jest.Mock> = {}) {
+  return {
+    findOne: jest.fn().mockResolvedValue(null),
+    find: jest.fn().mockResolvedValue([]),
+    create: jest.fn((_e: any, d: any) => ({ id: 'new', ...d })),
+    persist: jest.fn(),
+    flush: jest.fn().mockResolvedValue(undefined),
+    remove: jest.fn(),
+    ...overrides,
+  };
+}
+
+const FREE_READER = { getTier: jest.fn().mockResolvedValue('free') };
+const PAID_READER = { getTier: jest.fn().mockResolvedValue('lifetime') };
+
+describe('SynastryWalletService', () => {
+  let em: any;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    em = makeEm();
+  });
+
+  describe('spend', () => {
+    it('QUOTA-001 when the pool is empty (free tier base = 1)', async () => {
+      const wallet = makeWallet({ turnsRemaining: 0 });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await expect(svc.spend('u1')).rejects.toMatchObject({
+        code: 'QUOTA-001',
+        status: 402,
+      });
+    });
+
+    it('AUTH-003 when content is locked', async () => {
+      const wallet = makeWallet({ turnsRemaining: 3, contentLocked: true });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await expect(svc.spend('u1')).rejects.toMatchObject({
+        code: 'AUTH-003',
+        status: 401,
+      });
+    });
+
+    it('decrements one turn for an active pool', async () => {
+      const wallet = makeWallet({ turnsRemaining: 2 });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+      const w = await svc.spend('u1');
+      expect(w.turnsRemaining).toBe(1);
+      expect(em.flush).toHaveBeenCalled();
+    });
+  });
+
+  describe('refund (idempotent, PRIN-007)', () => {
+    it('refunds +1 and marks FAILED only when still PENDING', async () => {
+      const wallet = makeWallet({ turnsRemaining: 0 });
+      const turn: any = { userId: 'u1', status: SynastryTurnStatus.PENDING };
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.refund(turn);
+      expect(wallet.turnsRemaining).toBe(1);
+      expect(turn.status).toBe(SynastryTurnStatus.FAILED);
+    });
+
+    it('does nothing when the turn is no longer PENDING', async () => {
+      const wallet = makeWallet({ turnsRemaining: 0 });
+      const turn: any = {
+        userId: 'u1',
+        status: SynastryTurnStatus.ANSWERED_SEALED,
+      };
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.refund(turn);
+      expect(wallet.turnsRemaining).toBe(0);
+      expect(turn.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+    });
+  });
+
+  describe('profile cap', () => {
+    it('QUOTA-001 when the saved-profile cap is reached (free = 1)', async () => {
+      const wallet = makeWallet({ profilesUsed: SYNASTRY_FREE_PROFILE_CAP });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await expect(svc.assertProfileCap('u1')).rejects.toMatchObject({
+        code: 'QUOTA-001',
+        status: 402,
+      });
+    });
+
+    it('allows a profile when under the paid cap (4)', async () => {
+      const wallet = makeWallet({
+        profilesUsed: SYNASTRY_PAID_PROFILE_CAP - 1,
+      });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+      await expect(svc.assertProfileCap('u1')).resolves.toBeUndefined();
+    });
+  });
+
+  describe('yearly top-up', () => {
+    it('adds +4 uncapped and stamps lastTopupAt', async () => {
+      const wallet = makeWallet({ turnsRemaining: 100 });
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.applyYearlyTopup('u1');
+      expect(wallet.turnsRemaining).toBe(100 + SYNASTRY_YEARLY_TOPUP);
+      expect(wallet.lastTopupAt).toBeInstanceOf(Date);
+    });
+  });
+
+  describe('drop lock / repurchase unlock', () => {
+    it('applyDropLock locks the wallet and the newest profiles first', async () => {
+      const wallet = makeWallet({ contentLocked: false });
+      const older: any = {
+        id: 'p1',
+        status: SynastryProfileStatus.ACTIVE,
+        createdAt: new Date('2024-01-01'),
+      };
+      const newer: any = {
+        id: 'p2',
+        status: SynastryProfileStatus.ACTIVE,
+        createdAt: new Date('2024-06-01'),
+      };
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      em.find.mockImplementation((e: any) =>
+        e === SynastryProfile
+          ? Promise.resolve([newer, older])
+          : Promise.resolve([]),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.applyDropLock('u1');
+      expect(wallet.contentLocked).toBe(true);
+      // newest first → newest locked first (both locked here)
+      expect(newer.status).toBe(SynastryProfileStatus.LOCKED);
+      expect(older.status).toBe(SynastryProfileStatus.LOCKED);
+    });
+
+    it('applyRepurchaseUnlock unlocks the wallet and all locked profiles', async () => {
+      const wallet = makeWallet({ contentLocked: true });
+      const locked: any = { id: 'p1', status: SynastryProfileStatus.LOCKED };
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      em.find.mockImplementation((e: any) =>
+        e === SynastryProfile ? Promise.resolve([locked]) : Promise.resolve([]),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.applyRepurchaseUnlock('u1');
+      expect(wallet.contentLocked).toBe(false);
+      expect(locked.status).toBe(SynastryProfileStatus.ACTIVE);
+    });
+  });
+});

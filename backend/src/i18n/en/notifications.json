@@ -14,5 +14,13 @@
   "ask-failed": {
     "title": "Your Ask Couldn't Be Answered",
     "body": "We couldn't generate an answer for \"{{preview}}\" this time. Your daily Ask quota has been returned."
+  },
+  "synastry-answered": {
+    "title": "Your Synastry Reading",
+    "body": "Your compatibility reading is ready: {{preview}}…"
+  },
+  "synastry-failed": {
+    "title": "Your Synastry Reading Couldn't Be Generated",
+    "body": "We couldn't generate your compatibility reading for \"{{preview}}\" this time. Your synastry turn has been returned to your pool."
   }
 }

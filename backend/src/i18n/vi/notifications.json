@@ -14,5 +14,13 @@
   "ask-failed": {
     "title": "Không thể trả lời câu hỏi của bạn",
     "body": "Lần này chúng tôi chưa tạo được câu trả lời cho \"{{preview}}\". Hạn mức Ask hằng ngày của bạn đã được hoàn lại."
+  },
+  "synastry-answered": {
+    "title": "Bài xem bói Cung hoàng đạo",
+    "body": "Bài xem bói cặp đôi của bạn đã sẵn sàng: {{preview}}…"
+  },
+  "synastry-failed": {
+    "title": "Không thể tạo bài xem bói Cung hoàng đạo",
+    "body": "Lần này chúng tôi chưa tạo được bài xem bói cặp đôi cho \"{{preview}}\". Lượt synastry của bạn đã được hoàn lại vào hồ bơi."
   }
 }

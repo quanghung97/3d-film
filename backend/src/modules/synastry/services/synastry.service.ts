@@ -1,0 +1,195 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { EntityManager } from '@mikro-orm/postgresql';
+
+import { JobDispatcher } from '@common/sqs/services';
+import { PaginatedResponseDto, PaginationMeta } from '@common/dto';
+import type { PaginationQueryDto } from '@common/dto';
+
+import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
+
+import { SynastryWalletService } from './synastry-wallet.service';
+import { SynastryProfile } from '../entities/synastry-profile.entity';
+import { SynastryTurn } from '../entities/synastry-turn.entity';
+import { SynastryTurnStatus, SynastryCompatibilityType } from '../enums';
+import {
+  CreateProfileDto,
+  CreateTurnDto,
+  SynastryProfileDto,
+  SynastryTurnDto,
+} from '../dto';
+
+/** Wire payload for the `synastry-reply` SQS job. */
+export type SynastryReplyCommand = { turnId: string };
+
+/**
+ * F11 "Vedic Partner" — owns the SYNASTRY_PROFILE / SYNASTRY_TURN lifecycle.
+ *
+ *   - `POST /synastry` spends a turn from the wallet pool, resolves the caller's
+ *     own chart via `identity.getOrHeal()`, computes a compatibility pairing with
+ *     the partner's inline birth data (F11), persists a `pending` turn, and
+ *     dispatches the async `synastry-reply` job. Returns 202 immediately.
+ *   - `POST /synastry/profiles` saves a partner profile (no edit/delete).
+ *   - `GET /synastry` / `GET /synastry/profiles` list owned rows.
+ *   - `POST /synastry/:id/open` reveals a sealed answer: paid tiers get the full
+ *     text (status → `answered_opened`); free tier gets a truncated teaser and
+ *     stays `answered_sealed` — never AUTH-003.
+ */
+@Injectable()
+export class SynastryService {
+  constructor(
+    private readonly em: EntityManager,
+    private readonly identity: CustomerChartResolverService,
+    private readonly vedic: VedicRestClient,
+    private readonly wallet: SynastryWalletService,
+    private readonly jobDispatcher: JobDispatcher,
+  ) {}
+
+  /**
+   * Spend a pooled turn, compute the compatibility pairing, persist a `pending`
+   * turn, dispatch the reply job. On a dispatch (infra) failure the turn is
+   * removed and the spent turn is refunded before rethrowing.
+   */
+  async sendTurn(userId: string, dto: CreateTurnDto): Promise<SynastryTurnDto> {
+    const profile = await this.em.findOne(SynastryProfile, {
+      id: dto.profileId,
+      userId,
+    });
+    if (!profile) {
+      throw new NotFoundException(`Synastry profile not found`);
+    }
+
+    // Spend first (AUTH-003 / QUOTA-001 thrown here before any external call).
+    const wallet = await this.wallet.spend(userId);
+
+    const ref = await this.identity.getOrHeal(userId);
+    const compatibilityType =
+      dto.compatibilityType ?? SynastryCompatibilityType.VEDIC;
+
+    const { compatibilityId } = await this.vedic.createCompatibility({
+      customerId: ref.customerId,
+      partnerA: { chartId: ref.chartId },
+      partnerB: {
+        birthDate: profile.birthDate,
+        birthTime: profile.birthTime,
+        birthCity: profile.birthCity,
+        timezone: profile.timezone,
+        gender: profile.gender as never,
+        sexualOrientation: profile.sexualOrientation as never,
+      },
+      mode: compatibilityType,
+    });
+
+    const turn = this.em.create(
+      SynastryTurn,
+      {
+        userId,
+        walletId: wallet.id,
+        profileId: profile.id,
+        compatibilityId,
+        compatibilityType,
+        status: SynastryTurnStatus.PENDING,
+      },
+      { partial: true },
+    );
+    this.em.persist(turn);
+
+    try {
+      await this.em.flush();
+      await this.jobDispatcher.dispatch('synastry-reply', { turnId: turn.id });
+    } catch (err) {
+      // Infra failure — refund the spent turn and drop the orphan row.
+      wallet.turnsRemaining += 1;
+      this.em.remove(turn);
+      await this.em.flush();
+      throw err;
+    }
+
+    return SynastryTurnDto.fromEntity(turn);
+  }
+
+  /** Save a partner profile (no edit/delete routes exist). */
+  async createProfile(
+    userId: string,
+    dto: CreateProfileDto,
+  ): Promise<SynastryProfileDto> {
+    await this.wallet.assertProfileCap(userId);
+
+    const profile = this.em.create(
+      SynastryProfile,
+      {
+        userId,
+        name: dto.name,
+        birthDate: dto.birthDate,
+        birthTime: dto.birthTime,
+        birthCity: dto.birthCity,
+        timezone: dto.timezone,
+        latitude: dto.latitude,
+        longitude: dto.longitude,
+        gender: dto.gender,
+        sexualOrientation: dto.sexualOrientation,
+      },
+      { partial: true },
+    );
+    this.em.persist(profile);
+    await this.wallet.bumpProfilesUsed(userId);
+    await this.em.flush();
+
+    return SynastryProfileDto.fromEntity(profile);
+  }
+
+  /** List the caller's saved partner profiles (newest first). */
+  async getProfiles(userId: string): Promise<SynastryProfileDto[]> {
+    const profiles = await this.em.find(
+      SynastryProfile,
+      { userId },
+      { orderBy: { createdAt: 'DESC' } },
+    );
+    return profiles.map((p) => SynastryProfileDto.fromEntity(p));
+  }
+
+  /** List the caller's turns (answer hidden until opened). */
+  async getTurns(
+    userId: string,
+    query: PaginationQueryDto,
+  ): Promise<PaginatedResponseDto<SynastryTurnDto>> {
+    const [turns, total] = await this.em.findAndCount(
+      SynastryTurn,
+      { userId },
+      {
+        limit: query.limit,
+        offset: query.offset,
+        orderBy: { createdAt: 'DESC', id: 'ASC' },
+      },
+    );
+    return new PaginatedResponseDto<SynastryTurnDto>(
+      turns.map((t) => SynastryTurnDto.fromEntity(t)),
+      new PaginationMeta(query.page, query.limit, total),
+    );
+  }
+
+  /**
+   * Reveal a sealed answer. Paid tiers get the full text (status →
+   * `answered_opened`); free tier gets a truncated teaser and stays
+   * `answered_sealed`. A non-sealed turn is returned as-is (no reveal).
+   */
+  async openTurn(userId: string, turnId: string): Promise<SynastryTurnDto> {
+    const turn = await this.em.findOne(SynastryTurn, { id: turnId, userId });
+    if (!turn) {
+      throw new NotFoundException(`Synastry turn not found`);
+    }
+
+    if (turn.status === SynastryTurnStatus.ANSWERED_SEALED) {
+      const paid = await this.wallet.isPremiumTier(userId);
+      if (paid) {
+        turn.status = SynastryTurnStatus.ANSWERED_OPENED;
+        await this.em.flush();
+        return SynastryTurnDto.fromEntity(turn);
+      }
+      // Free tier — teaser only, reveal status unchanged.
+      return SynastryTurnDto.fromEntity(turn, { teaser: true });
+    }
+
+    return SynastryTurnDto.fromEntity(turn);
+  }
+}

@@ -23,6 +23,7 @@ import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { RectificationModule } from './modules/rectification/rectification.module';
 import { AskModule } from './modules/ask/ask.module';
 import { LifeMapModule } from './modules/life-map/life-map.module';
+import { SynastryModule } from './modules/synastry/synastry.module';
 import { HomeModule } from './modules/home/home.module';
 import { JournalModule } from './modules/journal/journal.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
@@ -65,6 +66,7 @@ import mikroOrmConfig from './config/mikro-orm.config';
     RectificationModule,
     AskModule,
     LifeMapModule,
+    SynastryModule,
     HomeModule,
     JournalModule,
     NotificationsModule,

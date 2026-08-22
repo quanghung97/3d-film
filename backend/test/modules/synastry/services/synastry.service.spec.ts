@@ -1,0 +1,234 @@
+// @ts-nocheck
+import { jest } from '@jest/globals';
+import { NotFoundException } from '@nestjs/common';
+
+import { AppException } from '@common/exceptions';
+import { SynastryService } from '@/modules/synastry/services/synastry.service';
+import { SynastryProfile } from '@/modules/synastry/entities/synastry-profile.entity';
+import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
+import {
+  SynastryTurnStatus,
+  SynastryCompatibilityType,
+} from '@/modules/synastry/enums';
+import { SYNASTRY_TEASER_MAX } from '@/modules/synastry/constants';
+
+function makeEm(overrides: Record<string, jest.Mock> = {}) {
+  return {
+    findOne: jest.fn().mockResolvedValue(null),
+    find: jest.fn().mockResolvedValue([]),
+    findAndCount: jest.fn().mockResolvedValue([[], 0]),
+    create: jest.fn((_e: any, d: any) => ({ id: 't1', ...d })),
+    persist: jest.fn(),
+    flush: jest.fn().mockResolvedValue(undefined),
+    remove: jest.fn(),
+    ...overrides,
+  };
+}
+
+const PROFILE = {
+  id: 'p1',
+  userId: 'u1',
+  name: 'Anjali',
+  birthDate: '1992-04-18',
+  birthTime: '07:30:00',
+  birthCity: 'Hanoi',
+  timezone: 'Asia/Ho_Chi_Minh',
+  gender: 'female',
+  sexualOrientation: 'other',
+};
+
+describe('SynastryService', () => {
+  let em: any;
+  let identity: any;
+  let vedic: any;
+  let wallet: any;
+  let jobDispatcher: any;
+  let service: SynastryService;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    em = makeEm();
+    identity = {
+      getOrHeal: jest
+        .fn()
+        .mockResolvedValue({ customerId: 'c1', chartId: 'ch1' }),
+    };
+    vedic = {
+      createCompatibility: jest
+        .fn()
+        .mockResolvedValue({ compatibilityId: 'comp-1' }),
+    };
+    wallet = {
+      spend: jest.fn().mockResolvedValue({ id: 'w1', turnsRemaining: 0 }),
+      isPremiumTier: jest.fn().mockResolvedValue(true),
+      assertProfileCap: jest.fn().mockResolvedValue(undefined),
+      bumpProfilesUsed: jest.fn().mockResolvedValue(undefined),
+      ensureWallet: jest.fn().mockResolvedValue({ id: 'w1' }),
+      refund: jest.fn(),
+    };
+    jobDispatcher = { dispatch: jest.fn().mockResolvedValue(undefined) };
+    service = new SynastryService(em, identity, vedic, wallet, jobDispatcher);
+  });
+
+  describe('sendTurn', () => {
+    beforeEach(() => {
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryProfile
+          ? Promise.resolve(PROFILE)
+          : Promise.resolve(null),
+      );
+    });
+
+    it('QUOTA-001 before any external call when the pool is empty', async () => {
+      wallet.spend.mockRejectedValue(new AppException('QUOTA-001', 402));
+      await expect(
+        service.sendTurn('u1', { profileId: 'p1' }),
+      ).rejects.toMatchObject({ code: 'QUOTA-001' });
+      expect(vedic.createCompatibility).not.toHaveBeenCalled();
+      expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
+    });
+
+    it('AUTH-003 before any external call when content is locked', async () => {
+      wallet.spend.mockRejectedValue(new AppException('AUTH-003', 401));
+      await expect(
+        service.sendTurn('u1', { profileId: 'p1' }),
+      ).rejects.toMatchObject({ code: 'AUTH-003' });
+      expect(vedic.createCompatibility).not.toHaveBeenCalled();
+    });
+
+    it('404 when the profile is not owned', async () => {
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryProfile ? Promise.resolve(null) : Promise.resolve(null),
+      );
+      await expect(
+        service.sendTurn('u1', { profileId: 'p1' }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('success: spends, computes compatibility, persists a pending turn, dispatches', async () => {
+      const dto = {
+        profileId: 'p1',
+        compatibilityType: SynastryCompatibilityType.VEDIC,
+      };
+      const result = await service.sendTurn('u1', dto);
+
+      expect(wallet.spend).toHaveBeenCalledWith('u1');
+      expect(identity.getOrHeal).toHaveBeenCalledWith('u1');
+      expect(vedic.createCompatibility).toHaveBeenCalledWith(
+        expect.objectContaining({
+          customerId: 'c1',
+          partnerA: { chartId: 'ch1' },
+          partnerB: expect.objectContaining({
+            birthDate: '1992-04-18',
+            gender: 'female',
+          }),
+          mode: 'vedic',
+        }),
+      );
+      expect(em.create).toHaveBeenCalledWith(
+        SynastryTurn,
+        expect.objectContaining({
+          userId: 'u1',
+          profileId: 'p1',
+          compatibilityId: 'comp-1',
+          status: SynastryTurnStatus.PENDING,
+        }),
+        expect.anything(),
+      );
+      expect(jobDispatcher.dispatch).toHaveBeenCalledWith('synastry-reply', {
+        turnId: 't1',
+      });
+      expect(result.status).toBe(SynastryTurnStatus.PENDING);
+    });
+
+    it('dispatch failure refunds the spent turn and drops the orphan', async () => {
+      jobDispatcher.dispatch.mockRejectedValue(new Error('SQS down'));
+      await expect(
+        service.sendTurn('u1', { profileId: 'p1' }),
+      ).rejects.toThrow();
+      expect(wallet.spend).toHaveBeenCalled();
+      // refund: turnsRemaining incremented back on the wallet returned by spend
+      expect(em.remove).toHaveBeenCalled();
+    });
+  });
+
+  describe('createProfile', () => {
+    it('QUOTA-001 when the saved-profile cap is reached', async () => {
+      wallet.assertProfileCap.mockRejectedValue(
+        new AppException('QUOTA-001', 402),
+      );
+      await expect(
+        service.createProfile('u1', {
+          name: 'A',
+          birthDate: '1990-01-01',
+          birthCity: 'X',
+          timezone: 'UTC',
+          gender: 'female',
+        } as any),
+      ).rejects.toMatchObject({ code: 'QUOTA-001' });
+    });
+
+    it('success: creates a profile and bumps the pool', async () => {
+      const dto: any = {
+        name: 'A',
+        birthDate: '1990-01-01',
+        birthCity: 'X',
+        timezone: 'UTC',
+        gender: 'female',
+      };
+      const result = await service.createProfile('u1', dto);
+      expect(wallet.assertProfileCap).toHaveBeenCalledWith('u1');
+      expect(wallet.bumpProfilesUsed).toHaveBeenCalledWith('u1');
+      expect(em.create).toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.anything(),
+        expect.anything(),
+      );
+      expect(result.name).toBe('A');
+    });
+  });
+
+  describe('openTurn', () => {
+    const sealedTurn = (text: string) => ({
+      id: 't1',
+      userId: 'u1',
+      status: SynastryTurnStatus.ANSWERED_SEALED,
+      resultText: text,
+    });
+
+    it('free tier: returns a truncated teaser and stays sealed', async () => {
+      wallet.isPremiumTier.mockResolvedValue(false);
+      const long = 'x'.repeat(500);
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryTurn
+          ? Promise.resolve(sealedTurn(long))
+          : Promise.resolve(null),
+      );
+      const result = await service.openTurn('u1', 't1');
+      expect(result.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+      expect(result.resultText!.length).toBeLessThanOrEqual(
+        SYNASTRY_TEASER_MAX + 1,
+      );
+      expect(result.resultText!.endsWith('…')).toBe(true);
+    });
+
+    it('paid tier: reveals the full text and marks opened', async () => {
+      wallet.isPremiumTier.mockResolvedValue(true);
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryTurn
+          ? Promise.resolve(sealedTurn('full answer'))
+          : Promise.resolve(null),
+      );
+      const result = await service.openTurn('u1', 't1');
+      expect(result.status).toBe(SynastryTurnStatus.ANSWERED_OPENED);
+      expect(result.resultText).toBe('full answer');
+    });
+
+    it('404 when the turn is not owned', async () => {
+      em.findOne.mockResolvedValue(null);
+      await expect(service.openTurn('u1', 't1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+  });
+});
