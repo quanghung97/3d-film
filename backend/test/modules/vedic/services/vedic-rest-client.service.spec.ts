@@ -181,4 +181,126 @@ describe('VedicRestClient', () => {
     expect(caught?.code).toBe('QUOTA-001');
     expect(caught?.message).toBe('Rate limit exceeded');
   });
+
+  it('getPanchangaEvents() GETs /partner/panchanga/events?from&to&timezone and maps JSON → PanchangaEvent[]', async () => {
+    const transits = [
+      {
+        planet: 'Jupiter',
+        sign: 'Taurus',
+        degree: '12.50',
+        nakshatra: 'Rohini',
+        nakshatraLord: 'Moon',
+        houseFromLagna: 11,
+        houseType: 'whole-sign',
+        retrograde: false,
+      },
+    ];
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => ({ transits }),
+    });
+
+    const from = '2026-08-01T00:00:00Z';
+    const to = '2026-08-15T00:00:00Z';
+    const events = await service.getPanchangaEvents({
+      from,
+      to,
+      timezone: 'Asia/Ho_Chi_Minh',
+    });
+
+    expect(events).toEqual(transits);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/panchanga/events?from=2026-08-01T00%3A00%3A00Z&to=2026-08-15T00%3A00%3A00Z&timezone=Asia%2FHo_Chi_Minh&page=1&limit=100',
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer sk_test_key',
+        }),
+      }),
+    );
+  });
+
+  it('getPanchangaAspects() GETs /partner/panchanga/aspects?from&to and maps JSON → PanchangaAspect[]', async () => {
+    const transitAspects = [
+      {
+        planetA: 'Jupiter',
+        planetB: 'Saturn',
+        phase: 'exact',
+        orb: 0.4,
+        strength: 'strong',
+      },
+    ];
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => ({ transitAspects }),
+    });
+
+    const aspects = await service.getPanchangaAspects({
+      from: '2026-08-01T00:00:00Z',
+      to: '2026-08-15T00:00:00Z',
+    });
+
+    expect(aspects).toEqual(transitAspects);
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/partner/panchanga/aspects?from=2026-08-01T00%3A00%3A00Z&to=2026-08-15T00%3A00%3A00Z&page=1&limit=100',
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          Authorization: 'Bearer sk_test_key',
+        }),
+      }),
+    );
+  });
+
+  it('getPanchangaEvents() throws a VedicRestError on non-2xx', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: false,
+      status: 500,
+      text: async () => 'internal error',
+    });
+
+    let caught: VedicRestError | undefined;
+    try {
+      await service.getPanchangaEvents({
+        from: '2026-08-01T00:00:00Z',
+        to: '2026-08-15T00:00:00Z',
+      });
+    } catch (err) {
+      caught = err as VedicRestError;
+    }
+
+    expect(caught).toBeInstanceOf(VedicRestError);
+    expect(caught?.status).toBe(500);
+  });
+
+  it('createCompatibility() sends inline partnerB birth data (not chartId)', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => ({ id: 'compat-2', result: { score: 90 } }),
+    });
+
+    const result = await service.createCompatibility({
+      customerId: 'cust-1',
+      partnerA: { chartId: 'chart-a' },
+      partnerB: {
+        birthDate: '1990-05-10',
+        birthTime: '08:30:00',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+        gender: 'female',
+      },
+    });
+
+    expect(result).toEqual({ compatibilityId: 'compat-2', result: { score: 90 } });
+
+    const sentBody = (global.fetch as jest.Mock).mock.calls[0][1].body;
+    const parsed = JSON.parse(sentBody);
+    expect(parsed.partnerA).toEqual({ chartId: 'chart-a' });
+    expect(parsed.partnerB).toEqual({
+      birthDate: '1990-05-10',
+      birthTime: '08:30:00',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      gender: 'female',
+    });
+    expect(parsed.partnerB).not.toHaveProperty('chartId');
+  });
 });

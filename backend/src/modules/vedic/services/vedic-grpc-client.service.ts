@@ -3,6 +3,9 @@ import type { JyotishClient } from 'public-vedic-sdk';
 import type {
   ChatEvent,
   ChatRequest,
+  CompatibilityNarrativeRequest,
+  DeepDiveEvent,
+  DeepDiveRequest,
   RectificationEvent,
   RectifyBirthTimeRequest,
 } from 'public-vedic-sdk';
@@ -35,5 +38,21 @@ export class VedicGrpcClient {
     request: RectifyBirthTimeRequest,
   ): AsyncIterable<RectificationEvent> {
     return this.client.rectifyBirthTime(request);
+  }
+
+  /** Stream a deep-dive (life-map) interpretation. Same throw-on-error
+   *  contract as `chat` — a transport/auth failure surfaces as a `JyotishError`
+   *  out of the `for await…of` loop, not a synthetic in-stream event. */
+  deepDive(request: DeepDiveRequest): AsyncIterable<DeepDiveEvent> {
+    return this.client.deepDive(request);
+  }
+
+  /** Stream a couple-compatibility narrative. Reuses `DeepDiveEvent`; same
+   *  throw-on-error contract as `chat`/`deepDive`. Gated to a saved
+   *  `compatibilityId` (gRPC-only — no REST narrative route exists). */
+  compatibilityNarrative(
+    request: CompatibilityNarrativeRequest,
+  ): AsyncIterable<DeepDiveEvent> {
+    return this.client.compatibilityNarrative(request);
   }
 }

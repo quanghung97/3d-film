@@ -9,12 +9,19 @@ import {
 
 describe('VedicGrpcClient', () => {
   let service: VedicGrpcClient;
-  let mockClient: { chat: jest.Mock; rectifyBirthTime: jest.Mock };
+  let mockClient: {
+    chat: jest.Mock;
+    rectifyBirthTime: jest.Mock;
+    deepDive: jest.Mock;
+    compatibilityNarrative: jest.Mock;
+  };
 
   beforeEach(async () => {
     mockClient = {
       chat: jest.fn(),
       rectifyBirthTime: jest.fn(),
+      deepDive: jest.fn(),
+      compatibilityNarrative: jest.fn(),
     };
 
     const moduleRef = await Test.createTestingModule({
@@ -84,5 +91,74 @@ describe('VedicGrpcClient', () => {
 
     expect(caught).toBeInstanceOf(JyotishError);
     expect((caught as Error).message).toBe('internal failure');
+  });
+
+  it('deepDive() returns the client deepDive result unchanged', async () => {
+    async function* fakeStream() {
+      yield { kind: 'session_started', event: { sessionId: 's2' } };
+      yield { kind: 'text_delta', event: { content: 'hello' } };
+      yield { kind: 'done', event: { sessionId: 's2' } };
+    }
+    mockClient.deepDive.mockImplementation(fakeStream);
+
+    const req = { customerId: 'cust-2', topic: 'career' };
+    const events: unknown[] = [];
+    for await (const ev of service.deepDive(req)) {
+      events.push(ev);
+    }
+
+    expect(events).toEqual([
+      { kind: 'session_started', event: { sessionId: 's2' } },
+      { kind: 'text_delta', event: { content: 'hello' } },
+      { kind: 'done', event: { sessionId: 's2' } },
+    ]);
+    expect(mockClient.deepDive).toHaveBeenCalledWith(req);
+  });
+
+  it('compatibilityNarrative() returns the client compatibilityNarrative result unchanged', async () => {
+    async function* fakeStream() {
+      yield { kind: 'session_started', event: { sessionId: 's3' } };
+      yield { kind: 'done', event: { sessionId: 's3' } };
+    }
+    mockClient.compatibilityNarrative.mockImplementation(fakeStream);
+
+    const req = { compatibilityId: 'compat-1', windowPreset: '1y' as const };
+    const events: unknown[] = [];
+    for await (const ev of service.compatibilityNarrative(req)) {
+      events.push(ev);
+    }
+
+    expect(events).toEqual([
+      { kind: 'session_started', event: { sessionId: 's3' } },
+      { kind: 'done', event: { sessionId: 's3' } },
+    ]);
+    expect(mockClient.compatibilityNarrative).toHaveBeenCalledWith(req);
+  });
+
+  it('deepDive() lets the underlying JyotishError throw out of the for-await…of loop', async () => {
+    async function* fakeStream() {
+      yield { kind: 'session_started', event: { sessionId: 's2' } };
+      throw new JyotishError(14, 'deep dive transport failure');
+    }
+    mockClient.deepDive.mockImplementation(fakeStream);
+
+    const drain = async () => {
+      for await (const _event of service.deepDive({
+        customerId: 'cust-2',
+        topic: 'career',
+      })) {
+        // drain the stream
+      }
+    };
+
+    let caught: unknown;
+    try {
+      await drain();
+    } catch (err) {
+      caught = err;
+    }
+
+    expect(caught).toBeInstanceOf(JyotishError);
+    expect((caught as Error).message).toBe('deep dive transport failure');
   });
 });
