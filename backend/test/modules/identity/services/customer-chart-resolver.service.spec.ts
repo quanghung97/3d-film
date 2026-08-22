@@ -128,7 +128,10 @@ describe('CustomerChartResolverService', () => {
   describe('bootstrap', () => {
     it('creates the customer + chart via VedicRestClient and persists BirthData with both ids cached', async () => {
       findOrCreateCustomer.mockResolvedValue('cust-1');
-      createChart.mockResolvedValue({ id: 'chart-1', result: {} });
+      createChart.mockResolvedValue({
+        id: 'chart-1',
+        result: { planets: ['Sun', 'Moon'] },
+      });
       const created = { id: 'bd-1' };
       create.mockReturnValue(created);
       flush.mockResolvedValue(undefined);
@@ -159,12 +162,17 @@ describe('CustomerChartResolverService', () => {
           ownerUserId: 'u1',
           customerId: 'cust-1',
           chartId: 'chart-1',
+          chartResult: { planets: ['Sun', 'Moon'] },
         }),
         { partial: true },
       );
       expect(persist).toHaveBeenCalledWith(created);
       expect(flush).toHaveBeenCalled();
-      expect(result).toEqual({ customerId: 'cust-1', chartId: 'chart-1' });
+      expect(result).toEqual({
+        customerId: 'cust-1',
+        chartId: 'chart-1',
+        chartResult: { planets: ['Sun', 'Moon'] },
+      });
     });
 
     it('returns the winning row instead of leaking UniqueConstraintViolationException on a concurrent double-insert', async () => {
@@ -228,7 +236,10 @@ describe('CustomerChartResolverService', () => {
         timezone: 'Asia/Ho_Chi_Minh',
       };
       findOne.mockResolvedValue(birthData);
-      createChart.mockResolvedValue({ id: 'new-chart', result: {} });
+      createChart.mockResolvedValue({
+        id: 'new-chart',
+        result: { planets: ['Mars'] },
+      });
       flush.mockResolvedValue(undefined);
 
       const result = await service.updateBirthTime('u1', {
@@ -245,10 +256,15 @@ describe('CustomerChartResolverService', () => {
         }),
       );
       expect(birthData.chartId).toBe('new-chart');
+      expect(birthData.chartResult).toEqual({ planets: ['Mars'] });
       expect(birthData.birthTime).toBe('11:30:00');
       expect(birthData.timeVerified).toBe(true);
       expect(flush).toHaveBeenCalled();
-      expect(result).toEqual({ customerId: 'cust-1', chartId: 'new-chart' });
+      expect(result).toEqual({
+        customerId: 'cust-1',
+        chartId: 'new-chart',
+        chartResult: { planets: ['Mars'] },
+      });
     });
 
     it('throws NotFoundException when no BirthData row exists for the user', async () => {
@@ -286,7 +302,11 @@ describe('CustomerChartResolverService', () => {
         expect.objectContaining({ customerId: 'cust-new', time: '21:30:00' }),
       );
       expect(birthData.customerId).toBe('cust-new');
-      expect(result).toEqual({ customerId: 'cust-new', chartId: 'new-chart' });
+      expect(result).toEqual({
+        customerId: 'cust-new',
+        chartId: 'new-chart',
+        chartResult: {},
+      });
     });
   });
 });

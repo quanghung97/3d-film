@@ -13,6 +13,7 @@ import {
 } from '@common/security/entitlement-reader';
 import { User } from '@/modules/users/entities/user.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { BirthDataDto } from '../dto/birth-data.dto';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import type { PartnerGender } from '@/modules/vedic/interfaces';
 import { UserOnboarding } from '../entities/user-onboarding.entity';
@@ -165,7 +166,32 @@ export class OnboardingService {
     // onboarding transaction commits.
     void this.lifeMap.generateAhaMoment(userId).catch(() => undefined);
 
-    return { onboarding_completed: true, access_mode: accessMode };
+    // Surface the caller's birth-data snapshot (F02). `bootstrap()` persisted
+    // the full native `chartResult`; the unknown-time path persisted a chart-less
+    // BirthData (chartId/chartResult remain undefined — handled below).
+    const birthData = await this.em.findOne(BirthData, { ownerUserId: userId });
+    const birthDataDto: BirthDataDto | undefined = birthData
+      ? this.toBirthDataDto(birthData)
+      : undefined;
+
+    return {
+      onboarding_completed: true,
+      access_mode: accessMode,
+      birthData: birthDataDto,
+    };
+  }
+
+  private toBirthDataDto(b: BirthData): BirthDataDto {
+    const d = new BirthDataDto();
+    d.birthDate = b.birthDate;
+    d.birthTime = b.birthTime;
+    d.birthCity = b.birthCity;
+    d.timezone = b.timezone;
+    d.timeVerified = b.timeVerified;
+    d.chartId = b.chartId;
+    d.customerId = b.customerId;
+    d.chartResult = b.chartResult;
+    return d;
   }
 
   /**

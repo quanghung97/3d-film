@@ -6,6 +6,8 @@ import type {
   CreateCompatibilityDto,
   CreateCompatibilityResult,
   FindOrCreateCustomerDto,
+  GetDashaTimelineDto,
+  DashaTimelineResult,
   PanchangaAspect,
   PanchangaAspectsQuery,
   PanchangaEvent,
@@ -78,6 +80,21 @@ export class VedicRestClient {
       dto,
     );
     return { compatibilityId: json.id, result: json.result };
+  }
+
+  /**
+   * POST /partner/compatibility/dasha-timeline → ephemeral merged A/B dasha
+   * timeline (chart-id-only, no inline birth). Both chart ids must be
+   * pre-persisted — caller passes the `partnerB` inline birth through
+   * `createChart` first to obtain a chart id.
+   */
+  async getDashaTimeline(
+    dto: GetDashaTimelineDto,
+  ): Promise<DashaTimelineResult> {
+    return this.post<DashaTimelineResult>(
+      '/partner/compatibility/dasha-timeline',
+      dto,
+    );
   }
 
   /**

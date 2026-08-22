@@ -2,6 +2,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { SynastryTurn } from '../entities/synastry-turn.entity';
 import { SynastryTurnStatus } from '../enums';
 import { SYNASTRY_TEASER_MAX } from '../constants';
+import {
+  SynastryCompatibilityResultDto,
+  DashaTimelineResultDto,
+} from './synastry-compatibility-result.dto';
 
 /**
  * Turn representation. When `teaser` is true (free tier opening a sealed result)
@@ -34,6 +38,17 @@ export class SynastryTurnDto {
   @ApiProperty()
   createdAt!: Date;
 
+  /**
+   * Structured compatibility result (ashtaKoota + synastry) from core-vedic.
+   * NOT a secret — always returned (unlike the encrypted `resultText`).
+   */
+  @ApiPropertyOptional({ type: SynastryCompatibilityResultDto })
+  result?: SynastryCompatibilityResultDto;
+
+  /** Best-effort dasha timeline between the two charts. */
+  @ApiPropertyOptional({ type: DashaTimelineResultDto })
+  dashaTimeline?: DashaTimelineResultDto;
+
   static fromEntity(
     t: SynastryTurn,
     opts?: { teaser?: boolean; hideResultText?: boolean },
@@ -53,6 +68,13 @@ export class SynastryTurnDto {
           : text
         : text;
     }
+    // Scores are not secret — pass through as-is (cast; jsonb stored verbatim).
+    d.result = t.result
+      ? (t.result as SynastryCompatibilityResultDto)
+      : undefined;
+    d.dashaTimeline = t.dashaTimeline
+      ? (t.dashaTimeline as DashaTimelineResultDto)
+      : undefined;
     return d;
   }
 }

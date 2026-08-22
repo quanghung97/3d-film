@@ -37,6 +37,8 @@ describe('Synastry (e2e, F11)', () => {
   let grpcMock: { deepDive: jest.Mock; compatibilityNarrative: jest.Mock };
   let restMock: {
     createCompatibility: jest.Mock;
+    createChart: jest.Mock;
+    getDashaTimeline: jest.Mock;
     getPanchangaEvents: jest.Mock;
     getPanchangaAspects: jest.Mock;
   };
@@ -107,7 +109,59 @@ describe('Synastry (e2e, F11)', () => {
     };
     restMock = {
       createCompatibility: jest.fn(() =>
-        Promise.resolve({ compatibilityId: 'comp-e2e-1' }),
+        Promise.resolve({
+          compatibilityId: 'comp-e2e-1',
+          result: {
+            mode: 'vedic',
+            ashtaKoota: {
+              scores: Array.from({ length: 8 }, (_, i) => ({
+                factor: `K${i}`,
+                score: i + 1,
+                maxScore: i + 1,
+                detail: 'x',
+              })),
+              total: 36,
+              maxTotal: 36,
+            },
+            synastry: {
+              lagnaComparison: {
+                signA: 'Leo',
+                signB: 'Scorpio',
+                sameSign: false,
+                lordRelationship: 'friend',
+              },
+              houseOverlay: [],
+              crossAspects: [],
+              tightConjunctions: [],
+            },
+          },
+        }),
+      ),
+      createChart: jest.fn(() => Promise.resolve({ id: 'chart-b-e2e-1' })),
+      getDashaTimeline: jest.fn(() =>
+        Promise.resolve({
+          windowPreset: '3y',
+          granularity: 'month',
+          anchorDate: '2026-08-22',
+          from: '2026-01-01',
+          to: '2028-12-31',
+          points: [
+            {
+              startDate: '2026-01-01',
+              endDate: '2026-04-01',
+              representativeDate: '2026-02-15',
+              mahaLordA: 'Mars',
+              antarLordA: 'Rahu',
+              pratyantarLordA: 'Jupiter',
+              mahaLordB: 'Venus',
+              antarLordB: 'Saturn',
+              pratyantarLordB: 'Mercury',
+              tag: 'supportive',
+              score: 72,
+              signals: { relationship: 'supportive', strength: 'strong', varga: 'D9' },
+            },
+          ],
+        }),
       ),
       getPanchangaEvents: jest.fn(() => Promise.resolve([])),
       getPanchangaAspects: jest.fn(() => Promise.resolve([])),
@@ -267,6 +321,14 @@ describe('Synastry (e2e, F11)', () => {
       .send({ profileId: profileIds.free })
       .expect(202);
     const turnId = res.body.id;
+
+    // Structured compatibility result (ashtaKoota) captured and returned.
+    expect(res.body.result).toBeDefined();
+    expect(res.body.result.ashtaKoota.scores).toHaveLength(8);
+    expect(res.body.result.ashtaKoota.maxTotal).toBe(36);
+    // Best-effort dasha timeline returned alongside.
+    expect(Array.isArray(res.body.dashaTimeline.points)).toBe(true);
+    expect(res.body.dashaTimeline.points.length).toBeGreaterThan(0);
 
     // Dispatched the reply job with the turn id.
     expect(capturedDispatch.type).toBe('synastry-reply');

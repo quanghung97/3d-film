@@ -80,6 +80,56 @@ export interface CreateCompatibilityResult {
   result: unknown;
 }
 
+/** One dasha period in a synastry dasha-timeline (between two charts). */
+export interface DashaTimelineEvent {
+  kind: 'aspect' | 'station' | 'ingress' | 'nakshatra_change' | 'pada_change';
+  planet: string;
+  occursAtUtc: string;
+  detail: string;
+}
+
+/** One point on the merged A/B dasha timeline. */
+export interface DashaTimelinePoint {
+  startDate: string;
+  endDate: string;
+  representativeDate: string;
+  mahaLordA: string;
+  antarLordA: string;
+  pratyantarLordA: string;
+  mahaLordB: string;
+  antarLordB: string;
+  pratyantarLordB: string;
+  tag: 'supportive' | 'neutral' | 'caution';
+  score: number;
+  signals: {
+    relationship: string;
+    strength: string;
+    varga: string;
+    eventDensity?: number;
+  };
+  events?: DashaTimelineEvent[];
+}
+
+/** POST /partner/compatibility/dasha-timeline response. */
+export interface DashaTimelineResult {
+  windowPreset: '1y' | '3y' | '7y';
+  granularity: 'year' | 'month';
+  anchorDate: string;
+  from: string;
+  to: string;
+  points: DashaTimelinePoint[];
+  mergedCount?: number;
+}
+
+/** POST /partner/compatibility/dasha-timeline body. */
+export interface GetDashaTimelineDto {
+  partnerAChartId: string;
+  partnerBChartId: string;
+  mode?: 'vedic' | 'western';
+  windowPreset: '1y' | '3y' | '7y';
+  anchorDate?: string;
+}
+
 /**
  * GET /partner/panchanga/events query. `from`/`to` are ISO8601, `timezone` an
  * IANA tz. `timezone`/`page`/`limit` are filled in by the client wrapper; callers

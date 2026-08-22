@@ -12,6 +12,11 @@ import { SynastryTurnStatus } from '../enums';
  *
  * No DB-level FK — `wallet_id`/`profile_id` are uuid columns with indexes only
  * (FK convention). `compatibility_id` is core-vedic's saved pairing id.
+ *
+ * `result` (structured ashtaKoota + synastry from `/partner/compatibility`) and
+ * `dashaTimeline` (best-effort) are stored as plaintext jsonb — they are
+ * compatibility scores, not PII, and are safe to return (unlike the encrypted
+ * `resultText` narrative).
  */
 export class SynastryTurn extends BaseEntity {
   userId!: string;
@@ -22,6 +27,10 @@ export class SynastryTurn extends BaseEntity {
   status: SynastryTurnStatus = SynastryTurnStatus.PENDING;
   /** Encrypted at rest (PRIN-006) — never returned as plaintext to a client. */
   resultText?: string;
+  /** Structured compatibility result (ashtaKoota + synastry) from core-vedic. */
+  result?: unknown;
+  /** Best-effort dasha timeline between the two charts. */
+  dashaTimeline?: unknown;
   answeredAt?: Date;
 }
 
@@ -52,6 +61,16 @@ export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
       columnType: 'text',
       nullable: true,
       fieldName: 'result_text',
+    },
+    result: {
+      type: 'jsonb',
+      nullable: true,
+      fieldName: 'result',
+    },
+    dashaTimeline: {
+      type: 'jsonb',
+      nullable: true,
+      fieldName: 'dasha_timeline',
     },
     answeredAt: {
       type: 'Date',

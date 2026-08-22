@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { JobDispatcher } from '@common/sqs/services';
@@ -38,6 +38,8 @@ import {
  */
 @Injectable()
 export class SynastryService {
+  private readonly logger = new Logger(SynastryService.name);
+
   constructor(
     private readonly em: EntityManager,
     private readonly identity: CustomerChartResolverService,
@@ -67,7 +69,7 @@ export class SynastryService {
     const compatibilityType =
       dto.compatibilityType ?? SynastryCompatibilityType.VEDIC;
 
-    const { compatibilityId } = await this.vedic.createCompatibility({
+    const { compatibilityId, result } = await this.vedic.createCompatibility({
       customerId: ref.customerId,
       partnerA: { chartId: ref.chartId },
       partnerB: {
@@ -84,6 +86,34 @@ export class SynastryService {
       mode: compatibilityType,
     });
 
+    // Best-effort dasha timeline: partner B is inline birth (no saved chart),
+    // so persist a chart for B first, then request the merged timeline. Any
+    // failure here must NOT strand the turn or trigger a wallet refund — the
+    // compatibility scores above are the primary payload.
+    let dashaTimeline: unknown;
+    try {
+      const bChart = await this.vedic.createChart({
+        customerId: ref.customerId,
+        date: profile.birthDate,
+        time: profile.birthTime!,
+        place: profile.birthCity,
+        latitude: profile.latitude!,
+        longitude: profile.longitude!,
+        timezone: profile.timezone,
+        gender: profile.gender as PartnerGender,
+        sexualOrientation:
+          profile.sexualOrientation as PartnerSexualOrientation,
+      });
+      dashaTimeline = await this.vedic.getDashaTimeline({
+        partnerAChartId: ref.chartId,
+        partnerBChartId: bChart.id,
+        mode: compatibilityType,
+        windowPreset: '3y',
+      });
+    } catch (e) {
+      this.logger.warn(`synastry dasha timeline skipped: ${e}`);
+    }
+
     const turn = this.em.create(
       SynastryTurn,
       {
@@ -93,6 +123,8 @@ export class SynastryService {
         compatibilityId,
         compatibilityType,
         status: SynastryTurnStatus.PENDING,
+        result,
+        dashaTimeline,
       },
       { partial: true },
     );

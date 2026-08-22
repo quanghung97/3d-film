@@ -96,6 +96,9 @@ export class CustomerChartResolverService {
         longitude: birth.longitude,
         customerId,
         chartId: chart.id,
+        // Persist the full native chart verbatim (mirrors SynastryTurn.result).
+        // NOT a secret, unlike the sealed narrative text — surfaced on demand.
+        chartResult: chart.result,
       },
       { partial: true },
     );
@@ -123,7 +126,11 @@ export class CustomerChartResolverService {
       throw err;
     }
 
-    return { customerId, chartId: chart.id };
+    return {
+      customerId,
+      chartId: chart.id,
+      chartResult: chart.result,
+    };
   }
 
   /**
@@ -210,9 +217,10 @@ export class CustomerChartResolverService {
 
     birthData.birthTime = newTime.birthTime;
     birthData.chartId = chart.id;
+    birthData.chartResult = chart.result;
     birthData.timeVerified = true;
     await this.em.flush();
 
-    return { customerId, chartId: chart.id };
+    return { customerId, chartId: chart.id, chartResult: chart.result };
   }
 }

@@ -65,7 +65,11 @@ describe('Onboarding (e2e)', () => {
   beforeAll(async () => {
     identityMock = {
       bootstrap: jest.fn(() =>
-        Promise.resolve({ customerId: 'cust-1', chartId: 'chart-1' }),
+        Promise.resolve({
+          customerId: 'cust-1',
+          chartId: 'chart-1',
+          chartResult: { planets: ['Sun'] },
+        }),
       ),
     };
 
@@ -179,9 +183,17 @@ describe('Onboarding (e2e)', () => {
       .send({ ...validBody, birth_time_known: false, birth_time: undefined })
       .expect(200);
 
-    expect(res.body).toEqual({
+    expect(res.body).toMatchObject({
       onboarding_completed: true,
       access_mode: 'journal',
+    });
+    // The unknown-time path writes BirthData directly, then `complete()`
+    // re-reads and surfaces it (no chartId/chartResult yet).
+    expect(res.body.birthData).toMatchObject({
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      timeVerified: false,
     });
     expect(identityMock.bootstrap).not.toHaveBeenCalled();
 

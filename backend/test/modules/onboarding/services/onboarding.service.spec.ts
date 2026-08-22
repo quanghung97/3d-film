@@ -131,6 +131,40 @@ describe('OnboardingService.complete', () => {
     expect(created.find((c) => c.entity === BirthData)).toBeUndefined();
   });
 
+  it('complete (birth_time_known=true): surfaces the caller birth-data snapshot incl. chartResult from core-vedic', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      onboardingCompleted: false,
+    };
+    const { em } = buildEm(user);
+    const birthDataRow = {
+      ownerUserId: USER_ID,
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      timeVerified: true,
+      chartId: 'chart-1',
+      customerId: 'cust-1',
+      chartResult: { planets: ['Sun'] },
+    };
+    // After the transaction `complete()` re-reads BirthData to build the response.
+    em.findOne.mockImplementation((entity: unknown) =>
+      Promise.resolve(
+        entity === User ? user : entity === BirthData ? birthDataRow : null,
+      ),
+    );
+    const service = await buildService(em);
+
+    const result = await service.complete(USER_ID, validDto);
+
+    expect(result.birthData).toMatchObject({
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      chartId: 'chart-1',
+      chartResult: { planets: ['Sun'] },
+    });
+  });
+
   it('birth_time_known=false: skips identity.bootstrap and writes BirthData directly with no birthTime, access_mode=journal', async () => {
     const user: Record<string, unknown> = {
       id: USER_ID,

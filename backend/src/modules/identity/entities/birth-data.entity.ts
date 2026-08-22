@@ -31,6 +31,13 @@ export class BirthData extends BaseEntity {
   timeVerified: boolean = false;
   customerId?: string;
   chartId?: string;
+  /**
+   * The full native chart the partner REST `createChart` returns alongside
+   * `chartId`. Persisted verbatim (mirrors `SynastryTurn.result`). NOT a secret
+   * — unlike the sealed narrative text — but a large blob, so it's only read
+   * back when an endpoint explicitly chooses to surface it.
+   */
+  chartResult?: unknown;
 }
 
 export const birthDataSchema = new EntitySchema<BirthData, BaseEntity>({
@@ -60,5 +67,6 @@ export const birthDataSchema = new EntitySchema<BirthData, BaseEntity>({
     },
     customerId: { type: 'text', fieldName: 'customer_id', nullable: true },
     chartId: { type: 'text', fieldName: 'chart_id', nullable: true },
+    chartResult: { type: 'jsonb', fieldName: 'chart_result', nullable: true },
   },
 });

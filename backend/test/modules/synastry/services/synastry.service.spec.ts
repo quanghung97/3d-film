@@ -62,6 +62,15 @@ describe('SynastryService', () => {
       createCompatibility: jest
         .fn()
         .mockResolvedValue({ compatibilityId: 'comp-1' }),
+      createChart: jest.fn().mockResolvedValue({ id: 'ch-b-1' }),
+      getDashaTimeline: jest.fn().mockResolvedValue({
+        windowPreset: '3y',
+        granularity: 'month',
+        anchorDate: '2026-08-22',
+        from: '2026-01-01',
+        to: '2028-12-31',
+        points: [{ startDate: '2026-01-01' }],
+      }),
     };
     wallet = {
       spend: jest.fn().mockResolvedValue({ id: 'w1', turnsRemaining: 0 }),
@@ -159,6 +168,62 @@ describe('SynastryService', () => {
       expect(wallet.spend).toHaveBeenCalled();
       // refund: turnsRemaining incremented back on the wallet returned by spend
       expect(em.remove).toHaveBeenCalled();
+    });
+
+    it('captures the ashtaKoota result + best-effort dasha timeline and returns them', async () => {
+      const ashtaKoota = {
+        scores: Array.from({ length: 8 }, (_, i) => ({
+          factor: `K${i}`,
+          score: i + 1,
+          maxScore: i + 1,
+          detail: 'x',
+        })),
+        total: 36,
+        maxTotal: 36,
+      };
+      vedic.createCompatibility.mockResolvedValue({
+        compatibilityId: 'comp-1',
+        result: {
+          mode: 'vedic',
+          ashtaKoota,
+          synastry: { lagnaComparison: {}, crossAspects: [], tightConjunctions: [] },
+        },
+      });
+
+      const result = await service.sendTurn('u1', { profileId: 'p1' });
+
+      // createChart (partner B) then getDashaTimeline were both called.
+      expect(vedic.createChart).toHaveBeenCalledWith(
+        expect.objectContaining({ customerId: 'c1', date: '1992-04-18' }),
+      );
+      expect(vedic.getDashaTimeline).toHaveBeenCalledWith(
+        expect.objectContaining({
+          partnerAChartId: 'ch1',
+          partnerBChartId: 'ch-b-1',
+          windowPreset: '3y',
+        }),
+      );
+      // Persisted + returned.
+      expect(em.create).toHaveBeenCalledWith(
+        SynastryTurn,
+        expect.objectContaining({
+          compatibilityId: 'comp-1',
+          result: expect.objectContaining({ ashtaKoota }),
+        }),
+        expect.anything(),
+      );
+      expect(result.result?.ashtaKoota.scores).toHaveLength(8);
+      expect(result.result?.ashtaKoota.maxTotal).toBe(36);
+      expect(result.dashaTimeline).toBeDefined();
+    });
+
+    it('keeps the turn valid when dasha timeline fails (best-effort)', async () => {
+      vedic.getDashaTimeline.mockRejectedValue(new Error('dasha down'));
+      const result = await service.sendTurn('u1', { profileId: 'p1' });
+      // Turn still created and dispatched despite the dasha failure.
+      expect(em.create).toHaveBeenCalled();
+      expect(jobDispatcher.dispatch).toHaveBeenCalled();
+      expect(result.dashaTimeline).toBeUndefined();
     });
   });
 
