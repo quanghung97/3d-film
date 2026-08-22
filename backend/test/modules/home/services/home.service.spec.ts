@@ -1,0 +1,170 @@
+// @ts-nocheck
+import { jest } from '@jest/globals';
+import { Test } from '@nestjs/testing';
+import { NotFoundException } from '@nestjs/common';
+import { EntityManager } from '@mikro-orm/postgresql';
+
+import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
+import { HomeService } from '@/modules/home/services/home.service';
+import { LifeMapService } from '@/modules/life-map/services/life-map.service';
+import { TransitNewsService } from '@/modules/home/services/transit-news.service';
+import { InterpretationDomain } from '@/modules/life-map/enums';
+
+function makeUser(overrides: Record<string, unknown> = {}) {
+  return {
+    id: 'u1',
+    lifeMapHomeVisited: false,
+    timezone: 'Asia/Ho_Chi_Minh',
+    ...overrides,
+  };
+}
+
+describe('HomeService.getHero', () => {
+  let service: HomeService;
+  let em: any;
+  let lifeMap: any;
+  let transitNews: any;
+
+  async function setup(user: any, entitlementTier = 'free') {
+    em = {
+      findOne: jest.fn().mockResolvedValue(user),
+      flush: jest.fn().mockResolvedValue(undefined),
+      persist: jest.fn(),
+      create: jest.fn((_c: any, data: any) => data),
+    };
+    lifeMap = {
+      getOrGenerate: jest
+        .fn()
+        .mockResolvedValue({ id: 'i1', content: 'summary text' }),
+    };
+    transitNews = {
+      getLatest: jest.fn().mockResolvedValue({
+        events: [{ id: 'e1' }],
+        aspects: [],
+        asOf: 't',
+        empty: false,
+      }),
+    };
+    const entitlement = {
+      getTier: jest.fn().mockResolvedValue(entitlementTier),
+    };
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        HomeService,
+        { provide: EntityManager, useValue: em },
+        { provide: LifeMapService, useValue: lifeMap },
+        { provide: TransitNewsService, useValue: transitNews },
+        { provide: ENTITLEMENT_READER, useValue: entitlement },
+      ],
+    }).compile();
+    service = moduleRef.get(HomeService);
+    return entitlement;
+  }
+
+  it('first visit returns summary and flips life_map_home_visited', async () => {
+    const user = makeUser();
+    await setup(user);
+
+    const res = await service.getHero('u1');
+
+    expect(res.hero).toBe('summary');
+    expect(lifeMap.getOrGenerate).toHaveBeenCalledWith('u1', {
+      domain: InterpretationDomain.SUMMARY,
+      scope: 'day',
+      date: expect.any(Date),
+    });
+    expect(user.lifeMapHomeVisited).toBe(true);
+    expect(em.flush).toHaveBeenCalled();
+  });
+
+  it('second visit returns transit-news with panchanga data', async () => {
+    const user = makeUser({ lifeMapHomeVisited: true });
+    await setup(user);
+
+    const res = await service.getHero('u1');
+
+    expect(res.hero).toBe('transit-news');
+    expect(transitNews.getLatest).toHaveBeenCalledWith('u1');
+    expect(res.news).toBeDefined();
+  });
+
+  it('throws NotFoundException when the user is missing', async () => {
+    await setup(null);
+    await expect(service.getHero('u1')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+});
+
+describe('HomeService.getTabs', () => {
+  let service: HomeService;
+  let em: any;
+  let entitlement: any;
+
+  async function setup(
+    user: any,
+    selectedInterest: string | null,
+    tier: string,
+  ) {
+    em = {
+      findOne: jest.fn((cls: any, where: any) => {
+        if (cls?.name === 'User') return Promise.resolve(user);
+        // UserOnboarding
+        return Promise.resolve(selectedInterest ? { selectedInterest } : null);
+      }),
+    };
+    entitlement = { getTier: jest.fn().mockResolvedValue(tier) };
+    const lifeMap = { getOrGenerate: jest.fn() };
+    const transitNews = { getLatest: jest.fn() };
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        HomeService,
+        { provide: EntityManager, useValue: em },
+        { provide: LifeMapService, useValue: lifeMap },
+        { provide: TransitNewsService, useValue: transitNews },
+        { provide: ENTITLEMENT_READER, useValue: entitlement },
+      ],
+    }).compile();
+    service = moduleRef.get(HomeService);
+  }
+
+  it('Free tier locks all but summary + selected_interest (4 locked)', async () => {
+    const user = makeUser();
+    await setup(user, 'love', 'free');
+
+    const tabs = await service.getTabs('u1');
+    expect(tabs).toHaveLength(6);
+    const locked = tabs.filter((t: any) => t.locked);
+    expect(locked).toHaveLength(4);
+    expect(tabs.find((t: any) => t.key === 'love')?.locked).toBe(false);
+    expect(tabs.find((t: any) => t.key === 'summary')?.locked).toBe(false);
+  });
+
+  it('Free tier with no selected_interest locks exactly 5 (only summary open)', async () => {
+    const user = makeUser();
+    await setup(user, null, 'free');
+
+    const tabs = await service.getTabs('u1');
+    expect(tabs.filter((t: any) => t.locked)).toHaveLength(5);
+    expect(tabs.find((t: any) => t.key === 'summary')?.locked).toBe(false);
+  });
+
+  it('Pro tier locks nothing', async () => {
+    const user = makeUser();
+    await setup(user, 'love', 'pro');
+
+    const tabs = await service.getTabs('u1');
+    expect(tabs).toHaveLength(6);
+    expect(tabs.filter((t: any) => t.locked)).toHaveLength(0);
+  });
+
+  it('Lifetime tier locks nothing', async () => {
+    const user = makeUser();
+    await setup(user, 'love', 'lifetime');
+
+    const tabs = await service.getTabs('u1');
+    expect(tabs.filter((t: any) => t.locked)).toHaveLength(0);
+  });
+});

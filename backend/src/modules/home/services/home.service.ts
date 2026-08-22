@@ -1,0 +1,118 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { EntityManager } from '@mikro-orm/postgresql';
+
+import {
+  ENTITLEMENT_READER,
+  type EntitlementReader,
+  type EntitlementTier,
+} from '@common/security/entitlement-reader';
+import { User } from '@/modules/users/entities/user.entity';
+import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
+import { LifeMapService } from '@/modules/life-map/services/life-map.service';
+import { TransitNewsService } from './transit-news.service';
+import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
+
+export type HeroKind = 'summary' | 'transit-news';
+
+/** Shape returned by `getHero` — switches once the user has visited home. */
+export interface HeroResponse {
+  hero: HeroKind;
+  content?: unknown;
+  news?: unknown;
+}
+
+/** One tab entry in `getTabs` — `locked` reflects the user's tier gate. */
+export interface HomeTab {
+  key: string;
+  locked: boolean;
+}
+
+/**
+ * F10 home hero (Wave-2). First visit returns the life-map `summary`
+ * interpretation for `today` and flips `USER.life_map_home_visited = true`. Every
+ * later visit returns transit-news instead (no re-flip). The flag is the only
+ * persistent state the home module owns — written here, not in a table of its own.
+ */
+@Injectable()
+export class HomeService {
+  constructor(
+    private readonly em: EntityManager,
+    private readonly lifeMap: LifeMapService,
+    private readonly transitNews: TransitNewsService,
+    @Inject(ENTITLEMENT_READER)
+    private readonly entitlement: EntitlementReader,
+  ) {}
+
+  /**
+   * First visit → summary interpretation (sets `life_map_home_visited`); later
+   * visits → transit-news. Journal-mode users hit the `transit-news` branch
+   * (life-map is gated inside `LifeMapService`, so we never even call it).
+   */
+  async getHero(userId: string): Promise<HeroResponse> {
+    const user = await this.em.findOne(User, { id: userId });
+    if (!user) {
+      throw new NotFoundException(`User ${userId} not found`);
+    }
+
+    if (!user.lifeMapHomeVisited) {
+      const interpretation = await this.lifeMap.getOrGenerate(userId, {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.DAY,
+        date: new Date(),
+      });
+      user.lifeMapHomeVisited = true;
+      await this.em.flush();
+      return { hero: 'summary', content: interpretation };
+    }
+
+    const news = await this.transitNews.getLatest(userId);
+    return { hero: 'transit-news', news };
+  }
+
+  /** Direct transit-news passthrough (same shape for all users; empty is OK). */
+  getTransitNewsLatest(userId: string) {
+    return this.transitNews.getLatest(userId);
+  }
+
+  /**
+   * Gate-only tab gating. Free tier locks every tab except `summary` + the
+   * user's `selected_interest`; Pro/Lifetime unlock all six. No spend — just
+   * reads the tier. Returns the six life-map domains with a `locked` flag.
+   */
+  async getTabs(userId: string): Promise<HomeTab[]> {
+    const user = await this.em.findOne(User, { id: userId });
+    if (!user) {
+      throw new NotFoundException(`User ${userId} not found`);
+    }
+
+    const tier = await this.resolveTier(userId);
+    const isFree = tier !== 'pro' && tier !== 'lifetime';
+
+    const selectedInterest = await this.resolveSelectedInterest(userId);
+
+    // Free may open only `summary` + exactly one `selected_interest`. Pro/Lifetime
+    // open everything, so the allow-set is irrelevant when not free.
+    const allowed = new Set<string>([InterpretationDomain.SUMMARY]);
+    if (selectedInterest) {
+      allowed.add(selectedInterest);
+    }
+
+    return Object.values(InterpretationDomain).map((key) => ({
+      key,
+      locked: isFree ? !allowed.has(key) : false,
+    }));
+  }
+
+  /** Resolve the tier through the entitlement reader (fails safe to 'free'). */
+  private async resolveTier(userId: string): Promise<EntitlementTier> {
+    return this.entitlement.getTier(userId);
+  }
+
+  /** Loads the user's `selected_interest` (lives on the onboarding row). */
+  private async resolveSelectedInterest(
+    userId: string,
+  ): Promise<string | null> {
+    const onboarding = await this.em.findOne(UserOnboarding, { userId });
+    return onboarding?.selectedInterest ?? null;
+  }
+}
