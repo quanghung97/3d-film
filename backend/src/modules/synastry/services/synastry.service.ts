@@ -7,6 +7,10 @@ import type { PaginationQueryDto } from '@common/dto';
 
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
+import type {
+  PartnerGender,
+  PartnerSexualOrientation,
+} from '@/modules/vedic/interfaces/vedic-rest.interface';
 
 import { SynastryWalletService } from './synastry-wallet.service';
 import { SynastryProfile } from '../entities/synastry-profile.entity';
@@ -18,9 +22,6 @@ import {
   SynastryProfileDto,
   SynastryTurnDto,
 } from '../dto';
-
-/** Wire payload for the `synastry-reply` SQS job. */
-export type SynastryReplyCommand = { turnId: string };
 
 /**
  * F11 "Vedic Partner" — owns the SYNASTRY_PROFILE / SYNASTRY_TURN lifecycle.
@@ -74,8 +75,9 @@ export class SynastryService {
         birthTime: profile.birthTime,
         birthCity: profile.birthCity,
         timezone: profile.timezone,
-        gender: profile.gender as never,
-        sexualOrientation: profile.sexualOrientation as never,
+        gender: profile.gender as PartnerGender,
+        sexualOrientation:
+          profile.sexualOrientation as PartnerSexualOrientation,
       },
       mode: compatibilityType,
     });
@@ -138,7 +140,12 @@ export class SynastryService {
     return SynastryProfileDto.fromEntity(profile);
   }
 
-  /** List the caller's saved partner profiles (newest first). */
+  /**
+   * List the caller's saved partner profiles (newest first). Intentionally a
+   * bare array rather than a paginated response: the pool is capped by
+   * `SYNASTRY_FREE_PROFILE_CAP` / `SYNASTRY_PAID_PROFILE_CAP` (1 / 4), so the
+   * collection is always tiny and pagination would be noise.
+   */
   async getProfiles(userId: string): Promise<SynastryProfileDto[]> {
     const profiles = await this.em.find(
       SynastryProfile,

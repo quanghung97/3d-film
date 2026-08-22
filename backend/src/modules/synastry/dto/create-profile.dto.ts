@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
-  IsIn,
+  IsEnum,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -54,7 +54,7 @@ export class CreateProfileDto {
     enum: SynastryProfileGender,
     example: SynastryProfileGender.FEMALE,
   })
-  @IsIn(Object.values(SynastryProfileGender))
+  @IsEnum(SynastryProfileGender)
   gender!: SynastryProfileGender;
 
   @ApiPropertyOptional({
@@ -62,6 +62,6 @@ export class CreateProfileDto {
     example: SynastryProfileOrientation.OTHER,
   })
   @IsOptional()
-  @IsIn(Object.values(SynastryProfileOrientation))
+  @IsEnum(SynastryProfileOrientation)
   sexualOrientation?: SynastryProfileOrientation;
 }

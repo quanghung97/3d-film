@@ -11,8 +11,7 @@ import {
 import { SynastryWallet } from '../entities/synastry-wallet.entity';
 import { SynastryProfile } from '../entities/synastry-profile.entity';
 import { SynastryTurn } from '../entities/synastry-turn.entity';
-import { SynastryTurnStatus } from '../enums';
-import { SynastryProfileStatus } from '../enums';
+import { SynastryTurnStatus, SynastryProfileStatus } from '../enums';
 import {
   SYNASTRY_FREE_PROFILE_CAP,
   SYNASTRY_FREE_TURN_CAP,
