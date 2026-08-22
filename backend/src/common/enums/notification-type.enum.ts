@@ -8,4 +8,7 @@ export enum NotificationType {
   PRACTICE_REMINDER = 'practice_reminder',
   ASK_ANSWERED = 'ask-answered',
   ASK_FAILED = 'ask-failed',
+  AHA_MOMENT_READY = 'aha-moment-ready',
+  SYNASTRY_ANSWERED = 'synastry-answered',
+  SYNASTRY_FAILED = 'synastry-failed',
 }

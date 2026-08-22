@@ -30,6 +30,9 @@ export class User extends BaseEntity {
   journalPinLockedUntil?: Date;
   ahaConsumed: boolean = false;
   lastActiveAt?: Date;
+  // ⬇ Wave-2 (F06 home) — additive flag set to true on first GET /home.
+  // Additive, default false; safe on existing rows (immutable-additive rule).
+  lifeMapHomeVisited: boolean = false;
 }
 
 export const userSchema = new EntitySchema<User, BaseEntity>({
@@ -94,6 +97,11 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
       type: 'Date',
       fieldName: 'last_active_at',
       nullable: true,
+    },
+    lifeMapHomeVisited: {
+      type: 'boolean',
+      fieldName: 'life_map_home_visited',
+      default: false,
     },
   },
 });
