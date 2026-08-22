@@ -5,6 +5,7 @@ import { SecurityModule } from '@common/security/security.module';
 import { userSchema } from '@/modules/users/entities/user.entity';
 import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
 import { IdentityModule } from '@/modules/identity/identity.module';
+import { LifeMapModule } from '@/modules/life-map/life-map.module';
 
 import { rectificationSessionSchema } from './entities/rectification-session.entity';
 import { rectificationEventSchema } from './entities/rectification-event.entity';
@@ -33,6 +34,7 @@ import { RectificationService } from './services/rectification.service';
       birthDataSchema,
     ]),
     IdentityModule,
+    LifeMapModule,
     SecurityModule,
   ],
   controllers: [RectificationController],

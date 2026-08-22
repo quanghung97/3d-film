@@ -6,6 +6,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 
 import { OnboardingService } from '@/modules/onboarding/services/onboarding.service';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { ENTITLEMENT_READER } from '@/common/security/entitlement-reader';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
@@ -15,6 +16,8 @@ import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { AppException } from '@/common/exceptions';
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
+
+const lifeMapMock = { generateAhaMoment: jest.fn(() => Promise.resolve(null)) };
 
 function buildEm(user: Record<string, unknown> | null) {
   const created: { entity: unknown; data: Record<string, unknown> }[] = [];
@@ -72,6 +75,7 @@ describe('OnboardingService.complete', () => {
         { provide: EntityManager, useValue: em },
         { provide: CustomerChartResolverService, useValue: identity },
         { provide: ENTITLEMENT_READER, useValue: entitlement },
+        { provide: LifeMapService, useValue: lifeMapMock },
       ],
     }).compile();
     return moduleRef.get(OnboardingService);
@@ -234,6 +238,7 @@ describe('OnboardingService.complete', () => {
         OnboardingService,
         { provide: EntityManager, useValue: em },
         { provide: CustomerChartResolverService, useValue: identity },
+        { provide: LifeMapService, useValue: lifeMapMock },
       ],
     }).compile();
     const service = moduleRef.get(OnboardingService);
@@ -257,6 +262,7 @@ describe('OnboardingService.updatePreferences', () => {
         { provide: EntityManager, useValue: em },
         { provide: CustomerChartResolverService, useValue: {} },
         { provide: ENTITLEMENT_READER, useValue: entitlement },
+        { provide: LifeMapService, useValue: lifeMapMock },
       ],
     }).compile();
     return moduleRef.get(OnboardingService);

@@ -22,6 +22,7 @@ import { RectificationSession } from '../entities/rectification-session.entity';
 import { RectificationEvent } from '../entities/rectification-event.entity';
 import { LifeEvent } from '../entities/life-event.entity';
 import { RectificationStatus, LifeEventSource } from '../enums';
+import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import {
   FREE_SWAP_WINDOW_DAYS,
   KNOWN_TIME_PADDING_HOURS,
@@ -96,6 +97,7 @@ export class RectificationService {
     private readonly grpcClient: VedicGrpcClient,
     private readonly identity: CustomerChartResolverService,
     private readonly quota: QuotaService,
+    private readonly lifeMap: LifeMapService,
   ) {}
 
   /** Dispatches to `startTurn`/`continueTurn` by presence of `dto.sessionId`. */
@@ -432,6 +434,10 @@ export class RectificationService {
     );
     user.accessMode = 'life_map';
     await this.em.flush();
+
+    // Fire-and-forget AHA_MOMENT generation (F05). Isolated: any failure must
+    // NOT roll back or fail rectification-apply, so swallow errors here.
+    void this.lifeMap.generateAhaMoment(userId).catch(() => undefined);
 
     return {
       sessionId: session.id,

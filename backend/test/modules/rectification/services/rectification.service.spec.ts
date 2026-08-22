@@ -5,6 +5,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 
 import { RectificationService } from '@/modules/rectification/services/rectification.service';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
+import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { QuotaService } from '@common/quota';
 import { AppException } from '@common/exceptions';
@@ -76,6 +77,10 @@ describe('RectificationService', () => {
           useValue: { updateBirthTime },
         },
         { provide: QuotaService, useValue: { checkAndReserve, rollback } },
+        {
+          provide: LifeMapService,
+          useValue: { generateAhaMoment: jest.fn(() => Promise.resolve(null)) },
+        },
       ],
     }).compile();
 

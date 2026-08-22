@@ -18,6 +18,7 @@ import type { PartnerGender } from '@/modules/vedic/interfaces';
 import { UserOnboarding } from '../entities/user-onboarding.entity';
 import { Interest } from '../entities/interest.entity';
 import { Consent } from '../entities/consent.entity';
+import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import type {
   CompleteOnboardingDto,
   OnboardingResponseDto,
@@ -46,6 +47,7 @@ export class OnboardingService {
     @Optional()
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement: EntitlementReader | null,
+    private readonly lifeMap: LifeMapService,
   ) {}
 
   /**
@@ -157,6 +159,11 @@ export class OnboardingService {
         await tx.flush();
       }
     });
+
+    // Fire-and-forget AHA_MOMENT generation (F05). Isolated: any failure must
+    // NOT roll back or fail onboarding, so swallow errors here. Runs after the
+    // onboarding transaction commits.
+    void this.lifeMap.generateAhaMoment(userId).catch(() => undefined);
 
     return { onboarding_completed: true, access_mode: accessMode };
   }

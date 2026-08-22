@@ -1,0 +1,272 @@
+import {
+  Injectable,
+  Inject,
+  Optional,
+  NotFoundException,
+} from '@nestjs/common';
+import { EntityManager } from '@mikro-orm/postgresql';
+import type { DeepDiveEvent, DeepDiveRequest } from 'public-vedic-sdk';
+
+import { AppException } from '@common/exceptions';
+import {
+  ENTITLEMENT_READER,
+  type EntitlementReader,
+  type EntitlementTier,
+} from '@common/security/entitlement-reader';
+import { NotificationType } from '@common/enums';
+import { User } from '@/modules/users/entities/user.entity';
+import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
+import { NotificationService } from '@/modules/notifications/services/notification.service';
+import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
+
+import { Interpretation } from '../entities/interpretation.entity';
+import { AhaMoment } from '../entities/aha-moment.entity';
+import { InterpretationDomain, TimeScope } from '../enums';
+import {
+  DEFAULT_INTERPRETATION_MODE,
+  DOMAIN_TOPIC_MAP,
+  INTERPRETATION_STYLE_MODE,
+  LIFE_MAP_PERSONA_ID,
+} from '../constants';
+
+/** Arguments for a cached-or-generated interpretation lookup. */
+export interface GetInterpretationArgs {
+  domain: InterpretationDomain;
+  scope: TimeScope;
+  date: Date;
+}
+
+/**
+ * F05 life-map interpretations + AHA_MOMENT (Wave-2).
+ *
+ *   - `getOrGenerate` — returns the cached interpretation when present, else
+ *     generates one via the core-vedic deep-dive stream, persists it
+ *     (encrypted), and returns it. Gated by access mode + entitlement tier
+ *     (gate only — no spend). A engine failure surfaces AI-001 and writes no row.
+ *   - `generateAhaMoment` — idempotent one-shot issued on onboarding-complete /
+ *     rectification-apply. Never throws to its caller (the trigger swallows
+ *     errors) but is itself isolated here.
+ */
+@Injectable()
+export class LifeMapService {
+  constructor(
+    private readonly em: EntityManager,
+    private readonly vedic: VedicGrpcClient,
+    private readonly identity: CustomerChartResolverService,
+    private readonly notifications: NotificationService,
+    @Optional()
+    @Inject(ENTITLEMENT_READER)
+    private readonly entitlement: EntitlementReader | null,
+  ) {}
+
+  /**
+   * Cached-or-generate. Throws AUTH-003 for journal-mode / out-of-scope Free
+   * requests. Returns the (decrypted) interpretation content.
+   */
+  async getOrGenerate(
+    userId: string,
+    args: GetInterpretationArgs,
+  ): Promise<Interpretation> {
+    const user = await this.em.findOne(User, { id: userId });
+    if (!user) {
+      throw new NotFoundException(`User ${userId} not found`);
+    }
+
+    // Gate only — no spend. Used purely to decide Free-tier domain scope below.
+    const tier = await this.resolveTier(userId);
+
+    // REQ-INTP-001 — journal-mode (no verified birth time) cannot read the
+    // life map at all.
+    if (user.accessMode === 'journal') {
+      throw new AppException('AUTH-003', 401);
+    }
+
+    // REQ-INTP-002 — Free sees only `summary` + exactly one `selected_interest`.
+    // selected_interest lives on the UserOnboarding row (loaded once here).
+    if (tier === 'free') {
+      const onboarding = await this.em.findOne(UserOnboarding, { userId });
+      const selectedInterest = onboarding?.selectedInterest;
+      const allowed =
+        args.domain === InterpretationDomain.SUMMARY ||
+        selectedInterest === args.domain;
+      if (!allowed) {
+        throw new AppException('AUTH-003', 401);
+      }
+    }
+
+    const style = user.preferredInterpretationStyle;
+    const length = user.preferredInterpretationLength;
+
+    // Cache hit — deterministic unique key covers (user,domain,scope,date,style,length).
+    const cached = await this.em.findOne(Interpretation, {
+      userId,
+      domain: args.domain,
+      timeScope: args.scope,
+      scopeDate: args.date,
+      interpretationStyle: style,
+      interpretationLength: length,
+    });
+    if (cached) {
+      return cached;
+    }
+
+    const content = await this.generateDeepDive({
+      userId,
+      user,
+      topic: DOMAIN_TOPIC_MAP[args.domain],
+      style,
+      length,
+      scopeContext: this.buildScopeContext(args.domain, args.scope, args.date),
+    });
+
+    const now = new Date();
+    const interpretation = this.em.create(
+      Interpretation,
+      {
+        userId,
+        domain: args.domain,
+        timeScope: args.scope,
+        scopeDate: args.date,
+        interpretationStyle: style,
+        interpretationLength: length,
+        content,
+        sourceCycle: null,
+        generatedAt: now,
+      },
+      { partial: true },
+    );
+    this.em.persist(interpretation);
+    await this.em.flush();
+    return interpretation;
+  }
+
+  /**
+   * Idempotent AHA_MOMENT generation. Returns early (no-op) when
+   * `users.aha_consumed` is already true. Otherwise generates a beginner-friendly
+   * brief deep-dive on the user's selected interest, persists the (encrypted)
+   * `AhaMoment`, flags the user, and notifies `AHA_MOMENT_READY`.
+   *
+   * Does NOT swallow its own errors — the fire-and-forget caller (onboarding /
+   * rectification) is responsible for that isolation.
+   */
+  async generateAhaMoment(userId: string): Promise<AhaMoment | null> {
+    const user = await this.em.findOne(User, { id: userId });
+    if (!user) {
+      throw new NotFoundException(`User ${userId} not found`);
+    }
+
+    // Idempotency guard — second call is a no-op.
+    if (user.ahaConsumed) {
+      return null;
+    }
+
+    const onboarding = await this.em.findOne(UserOnboarding, { userId });
+    const selectedInterest = onboarding?.selectedInterest;
+    const topic =
+      selectedInterest != null
+        ? (DOMAIN_TOPIC_MAP[selectedInterest as InterpretationDomain] ??
+          DOMAIN_TOPIC_MAP[InterpretationDomain.SUMMARY])
+        : DOMAIN_TOPIC_MAP[InterpretationDomain.SUMMARY];
+
+    const content = await this.generateDeepDive({
+      userId,
+      user,
+      topic,
+      style: 'beginner_friendly',
+      length: 'brief',
+    });
+
+    const now = new Date();
+    const aha = this.em.create(
+      AhaMoment,
+      { userId, content, issuedAt: now },
+      { partial: true },
+    );
+    this.em.persist(aha);
+
+    user.ahaConsumed = true;
+    await this.em.flush();
+
+    await this.notifications.sendToUser({
+      userId,
+      type: NotificationType.AHA_MOMENT_READY,
+      titleKey: 'notification.aha.title',
+      bodyKey: 'notification.aha.body',
+    });
+
+    return aha;
+  }
+
+  // --- helpers ---------------------------------------------------------------
+
+  /** Resolve the tier through the optional entitlement reader (fails safe to 'free'). */
+  private async resolveTier(userId: string): Promise<EntitlementTier> {
+    return (await this.entitlement?.getTier(userId)) ?? 'free';
+  }
+
+  /** Folds the requested date + scope into the prompt context (the SDK has NO
+   *  date param — REQ-INTP scope handling). Prepended instruction text only. */
+  private buildScopeContext(
+    domain: InterpretationDomain,
+    scope: TimeScope,
+    date: Date,
+  ): string {
+    const iso = date.toISOString().slice(0, 10);
+    return `Focus this ${scope} interpretation for the ${domain} domain on the period beginning ${iso}.`;
+  }
+
+  /**
+   * Streams a deep-dive from the engine, accumulating `text_delta` events into
+   * the full text. A transport/auth failure throws `JyotishError` out of the
+   * `for await…of` loop — mapped to AI-001 here; the caller writes NO row.
+   */
+  private async generateDeepDive(params: {
+    userId: string;
+    user: User;
+    topic: string;
+    style: string;
+    length: string;
+    scopeContext?: string;
+  }): Promise<string> {
+    const { userId, user, topic, style, scopeContext } = params;
+
+    const ref = await this.identity.getOrHeal(userId);
+    // The engine's `DeepDiveRequest.mode` accepts the style-derived value
+    // ('simple' | 'detailed') per the F05 resolved mapping; the SDK's TS type
+    // still declares it as ChatMode, so cast to satisfy the compiler.
+    const mode = (INTERPRETATION_STYLE_MODE[style] ??
+      DEFAULT_INTERPRETATION_MODE) as DeepDiveRequest['mode'];
+
+    const request: DeepDiveRequest = {
+      topic,
+      // `customerId` resolves the subject's chart in the engine; `getOrHeal`
+      // returns `{customerId, chartId}` — use the customer id, not the chart id.
+      customerId: ref.customerId,
+      mode,
+      personaId: LIFE_MAP_PERSONA_ID,
+      currentTimezone: user.timezone,
+    };
+
+    let fullText = '';
+    try {
+      const stream: AsyncIterable<DeepDiveEvent> = this.vedic.deepDive(request);
+      for await (const ev of stream) {
+        if (ev.kind === 'text_delta') {
+          fullText += ev.event.content;
+        }
+      }
+    } catch {
+      // grpc-error-thrown — engine transport/auth failure. Map to AI-001 and
+      // leave the caller to surface it (no row written).
+      throw new AppException('AI-001', 503);
+    }
+
+    // If a scope context was supplied (interpretation path), fold it in as a
+    // leading instruction. AHA moments omit it (no date framing).
+    if (scopeContext) {
+      fullText = `${scopeContext}\n\n${fullText}`;
+    }
+    return fullText;
+  }
+}
