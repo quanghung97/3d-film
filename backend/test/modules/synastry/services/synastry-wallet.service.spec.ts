@@ -201,4 +201,40 @@ describe('SynastryWalletService', () => {
       expect(locked.status).toBe(SynastryProfileStatus.ACTIVE);
     });
   });
+
+  describe('ensureWallet base seeding (B1)', () => {
+    it('seeds a fresh FREE wallet to the base turn cap (1)', async () => {
+      em.findOne.mockResolvedValue(null);
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      const wallet = await svc.ensureWallet('u1');
+      expect(wallet.turnsRemaining).toBe(SYNASTRY_FREE_TURN_CAP);
+      expect(wallet.profilesUsed).toBe(0);
+      expect(em.persist).toHaveBeenCalled();
+      expect(em.flush).toHaveBeenCalled();
+    });
+
+    it('seeds a fresh PRO/LIFETIME wallet to the paid base turn cap (4)', async () => {
+      em.findOne.mockResolvedValue(null);
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+      const wallet = await svc.ensureWallet('u1');
+      expect(wallet.turnsRemaining).toBe(SYNASTRY_PAID_TURN_CAP);
+    });
+
+    it('fails safe to free base when ENTITLEMENT_READER is unbound', async () => {
+      em.findOne.mockResolvedValue(null);
+      const svc = new SynastryWalletService(em, undefined);
+      const wallet = await svc.ensureWallet('u1');
+      expect(wallet.turnsRemaining).toBe(SYNASTRY_FREE_TURN_CAP);
+    });
+
+    it('returns the existing wallet without re-seeding', async () => {
+      const existing = makeWallet({ turnsRemaining: 2 });
+      em.findOne.mockResolvedValue(existing);
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+      const wallet = await svc.ensureWallet('u1');
+      expect(wallet).toBe(existing);
+      expect(wallet.turnsRemaining).toBe(2);
+      expect(em.persist).not.toHaveBeenCalled();
+    });
+  });
 });

@@ -10,7 +10,10 @@ import {
   SynastryTurnStatus,
   SynastryCompatibilityType,
 } from '@/modules/synastry/enums';
-import { SYNASTRY_TEASER_MAX } from '@/modules/synastry/constants';
+import {
+  SYNASTRY_TEASER_MAX,
+  SYNASTRY_FREE_TURN_CAP,
+} from '@/modules/synastry/constants';
 
 function makeEm(overrides: Record<string, jest.Mock> = {}) {
   return {
@@ -229,6 +232,70 @@ describe('SynastryService', () => {
       await expect(service.openTurn('u1', 't1')).rejects.toBeInstanceOf(
         NotFoundException,
       );
+    });
+  });
+
+  describe('sendTurn base allowance (B1 regression)', () => {
+    beforeEach(() => {
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryProfile
+          ? Promise.resolve(PROFILE)
+          : Promise.resolve(null),
+      );
+      // Fresh free user → base of exactly 1 turn; spend decrements, then QUOTA-001.
+      let remaining = SYNASTRY_FREE_TURN_CAP;
+      wallet.spend = jest.fn(async () => {
+        if (remaining <= 0) {
+          throw new AppException('QUOTA-001', 402);
+        }
+        remaining -= 1;
+        return { id: 'w1', turnsRemaining: remaining };
+      });
+    });
+
+    it('succeeds for a fresh free user (exactly 1 turn)', async () => {
+      const result = await service.sendTurn('u1', { profileId: 'p1' });
+      expect(result.status).toBe(SynastryTurnStatus.PENDING);
+      expect(wallet.spend).toHaveBeenCalledWith('u1');
+    });
+
+    it('fails with QUOTA-001 once the single free turn is exhausted', async () => {
+      await service.sendTurn('u1', { profileId: 'p1' });
+      await expect(
+        service.sendTurn('u1', { profileId: 'p1' }),
+      ).rejects.toMatchObject({ code: 'QUOTA-001' });
+      expect(vedic.createCompatibility).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('getTurns hides resultText for sealed turns (B2)', () => {
+    const sealed = {
+      id: 't1',
+      userId: 'u1',
+      profileId: 'p1',
+      compatibilityType: 'vedic',
+      status: SynastryTurnStatus.ANSWERED_SEALED,
+      resultText: 'secret full answer for the sealed turn',
+      createdAt: new Date('2024-01-01'),
+    };
+    const opened = {
+      id: 't2',
+      userId: 'u1',
+      profileId: 'p1',
+      compatibilityType: 'vedic',
+      status: SynastryTurnStatus.ANSWERED_OPENED,
+      resultText: 'revealed answer',
+      createdAt: new Date('2024-01-02'),
+    };
+
+    it('omits resultText for an answered_sealed turn but keeps it for opened ones', async () => {
+      em.findAndCount.mockResolvedValue([[sealed, opened], 2]);
+      const page = { page: 1, limit: 20, offset: 0 } as any;
+      const result = await service.getTurns('u1', page);
+      const sealedDto = result.data.find((d) => d.id === 't1');
+      const openedDto = result.data.find((d) => d.id === 't2');
+      expect(sealedDto!.resultText).toBeUndefined();
+      expect(openedDto!.resultText).toBe('revealed answer');
     });
   });
 });

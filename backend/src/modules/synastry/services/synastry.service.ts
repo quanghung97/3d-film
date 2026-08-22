@@ -163,7 +163,14 @@ export class SynastryService {
       },
     );
     return new PaginatedResponseDto<SynastryTurnDto>(
-      turns.map((t) => SynastryTurnDto.fromEntity(t)),
+      turns.map((t) =>
+        SynastryTurnDto.fromEntity(t, {
+          // Answer stays hidden in the list until explicitly opened.
+          hideResultText:
+            t.status === SynastryTurnStatus.ANSWERED_SEALED ||
+            t.status === SynastryTurnStatus.ANSWERED_LOCKED,
+        }),
+      ),
       new PaginationMeta(query.page, query.limit, total),
     );
   }

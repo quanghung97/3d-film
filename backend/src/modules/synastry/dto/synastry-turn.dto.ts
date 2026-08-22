@@ -5,7 +5,9 @@ import { SYNASTRY_TEASER_MAX } from '../constants';
 
 /**
  * Turn representation. When `teaser` is true (free tier opening a sealed result)
- * `resultText` is truncated to a preview — the full text is paid-only.
+ * `resultText` is truncated to a preview — the full text is paid-only. When
+ * `hideResultText` is true (sealed/locked turn in a list) the answer is omitted
+ * entirely — revealing is what `openTurn` does.
  */
 export class SynastryTurnDto {
   @ApiProperty()
@@ -21,7 +23,8 @@ export class SynastryTurnDto {
   status!: SynastryTurnStatus;
 
   @ApiPropertyOptional({
-    description: 'Null until answered; truncated for free teaser.',
+    description:
+      'Null until answered; truncated for free teaser; hidden when sealed/locked.',
   })
   resultText?: string;
 
@@ -33,7 +36,7 @@ export class SynastryTurnDto {
 
   static fromEntity(
     t: SynastryTurn,
-    opts?: { teaser?: boolean },
+    opts?: { teaser?: boolean; hideResultText?: boolean },
   ): SynastryTurnDto {
     const d = new SynastryTurnDto();
     d.id = t.id;
@@ -42,7 +45,7 @@ export class SynastryTurnDto {
     d.status = t.status;
     d.answeredAt = t.answeredAt;
     d.createdAt = t.createdAt;
-    if (t.resultText) {
+    if (t.resultText && !opts?.hideResultText) {
       const text = t.resultText;
       d.resultText = opts?.teaser
         ? text.length > SYNASTRY_TEASER_MAX

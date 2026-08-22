@@ -44,13 +44,17 @@ export class SynastryWalletService {
     private readonly entitlement?: EntitlementReader,
   ) {}
 
-  /** Get-or-create the wallet for a user (idempotent). */
+  /** Get-or-create the wallet for a user (idempotent). Seeded to the tier's base turn allowance. */
   async ensureWallet(userId: string): Promise<SynastryWallet> {
     const existing = await this.em.findOne(SynastryWallet, { userId });
     if (existing) return existing;
     const wallet = this.em.create(
       SynastryWallet,
-      { userId, turnsRemaining: 0, profilesUsed: 0 },
+      {
+        userId,
+        turnsRemaining: await this.turnCap(userId),
+        profilesUsed: 0,
+      },
       { partial: true },
     );
     this.em.persist(wallet);
