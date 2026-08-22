@@ -30,6 +30,8 @@ function makeBirthData(overrides = {}) {
     birthDate: '1990-01-01',
     birthCity: 'Hanoi',
     timezone: 'Asia/Ho_Chi_Minh',
+    latitude: 21.0285,
+    longitude: 105.8542,
     customerId: 'cust-1',
     ...overrides,
   };
@@ -252,7 +254,9 @@ describe('RectificationService', () => {
       });
       const events = await drain(stream);
 
-      expect(events).toEqual([resultEvent]);
+      expect(events).toHaveLength(1);
+      expect(events[0]).toMatchObject(resultEvent);
+      expect(events[0].proposedTimeId).toBeDefined();
       expect(session.status).toBe(RectificationStatus.PROPOSED);
       expect(session.proposedTimes).toHaveLength(1);
       expect(session.proposedTimes[0]).toMatchObject({

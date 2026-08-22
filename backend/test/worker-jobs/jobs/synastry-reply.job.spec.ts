@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 
-import { SynastryReplyJob } from '@/worker/jobs/synastry-reply.job';
+import { SynastryReplyJob } from '@/worker/jobs/handlers/synastry-reply.job';
 import { NotificationType } from '@common/enums/notification-type.enum';
 import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
 import { SynastryTurnStatus } from '@/modules/synastry/enums';

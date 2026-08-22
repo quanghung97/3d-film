@@ -183,21 +183,26 @@ describe('VedicRestClient', () => {
   });
 
   it('getPanchangaEvents() GETs /partner/panchanga/events?from&to&timezone and maps JSON → PanchangaEvent[]', async () => {
-    const transits = [
+    const eventsExpected = [
       {
-        planet: 'Jupiter',
-        sign: 'Taurus',
-        degree: '12.50',
-        nakshatra: 'Rohini',
-        nakshatraLord: 'Moon',
-        houseFromLagna: 11,
-        houseType: 'whole-sign',
-        retrograde: false,
+        id: '71d480e5-a067-493a-a7ab-4499824daaa9',
+        planet: 'Moon',
+        eventType: 'Pada_Change',
+        occursAtUtc: '2026-08-21T19:52:00.000Z',
+        occursAtLocal: '2026-08-22T02:52:00.000+07:00',
+        timezone: 'Asia/Ho_Chi_Minh',
+        from: '2',
+        to: '3',
+        longitude: 233.41025866731496,
+        sign: 'Scorpio',
+        nakshatra: 'Jyeshtha',
+        nakshatraLord: 'Mercury',
+        pada: 3,
       },
     ];
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
-      json: async () => ({ transits }),
+      json: async () => ({ data: eventsExpected }),
     });
 
     const from = '2026-08-01T00:00:00Z';
@@ -208,7 +213,7 @@ describe('VedicRestClient', () => {
       timezone: 'Asia/Ho_Chi_Minh',
     });
 
-    expect(events).toEqual(transits);
+    expect(events).toEqual(eventsExpected);
     expect(global.fetch).toHaveBeenCalledWith(
       'http://localhost:3000/api/v1/partner/panchanga/events?from=2026-08-01T00%3A00%3A00Z&to=2026-08-15T00%3A00%3A00Z&timezone=Asia%2FHo_Chi_Minh&page=1&limit=100',
       expect.objectContaining({
@@ -220,18 +225,30 @@ describe('VedicRestClient', () => {
   });
 
   it('getPanchangaAspects() GETs /partner/panchanga/aspects?from&to and maps JSON → PanchangaAspect[]', async () => {
-    const transitAspects = [
+    const aspectsExpected = [
       {
-        planetA: 'Jupiter',
-        planetB: 'Saturn',
-        phase: 'exact',
-        orb: 0.4,
-        strength: 'strong',
+        pairKey: 'Saturn:Venus:7th House',
+        aspectingPlanet: 'Saturn',
+        aspectedPlanet: 'Venus',
+        aspectType: '7th House',
+        aspectHouse: 7,
+        entryAtUtc: '2026-08-20T11:37:00.000Z',
+        entryAtLocal: '2026-08-20T18:37:00.000+07:00',
+        exactAtUtc: '2026-08-21T12:43:00.000Z',
+        exactAtLocal: '2026-08-21T19:43:00.000+07:00',
+        exitAtUtc: '2026-08-22T14:04:00.000Z',
+        exitAtLocal: '2026-08-22T21:04:00.000+07:00',
+        timezone: 'Asia/Ho_Chi_Minh',
+        orb: 0.00005670961417081344,
+        aspectingRetrograde: true,
+        aspectedRetrograde: false,
+        aspectingSign: 'Pisces',
+        aspectedSign: 'Virgo',
       },
     ];
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
-      json: async () => ({ transitAspects }),
+      json: async () => ({ data: aspectsExpected }),
     });
 
     const aspects = await service.getPanchangaAspects({
@@ -239,7 +256,7 @@ describe('VedicRestClient', () => {
       to: '2026-08-15T00:00:00Z',
     });
 
-    expect(aspects).toEqual(transitAspects);
+    expect(aspects).toEqual(aspectsExpected);
     expect(global.fetch).toHaveBeenCalledWith(
       'http://localhost:3000/api/v1/partner/panchanga/aspects?from=2026-08-01T00%3A00%3A00Z&to=2026-08-15T00%3A00%3A00Z&page=1&limit=100',
       expect.objectContaining({
@@ -281,9 +298,11 @@ describe('VedicRestClient', () => {
       customerId: 'cust-1',
       partnerA: { chartId: 'chart-a' },
       partnerB: {
-        birthDate: '1990-05-10',
-        birthTime: '08:30:00',
-        birthCity: 'Hanoi',
+        date: '1990-05-10',
+        time: '08:30:00',
+        place: 'Hanoi',
+        latitude: 21.0285,
+        longitude: 105.8542,
         timezone: 'Asia/Ho_Chi_Minh',
         gender: 'female',
       },
@@ -295,9 +314,11 @@ describe('VedicRestClient', () => {
     const parsed = JSON.parse(sentBody);
     expect(parsed.partnerA).toEqual({ chartId: 'chart-a' });
     expect(parsed.partnerB).toEqual({
-      birthDate: '1990-05-10',
-      birthTime: '08:30:00',
-      birthCity: 'Hanoi',
+      date: '1990-05-10',
+      time: '08:30:00',
+      place: 'Hanoi',
+      latitude: 21.0285,
+      longitude: 105.8542,
       timezone: 'Asia/Ho_Chi_Minh',
       gender: 'female',
     });

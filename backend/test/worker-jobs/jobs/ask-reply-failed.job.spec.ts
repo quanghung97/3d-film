@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 
-import { AskReplyFailedJob } from '@/worker/jobs/ask-reply-failed.job';
+import { AskReplyFailedJob } from '@/worker/jobs/handlers/ask-reply-failed.job';
 import { NotificationType } from '@common/enums/notification-type.enum';
 import { AskTurn } from '@/modules/ask/entities/ask-turn.entity';
 

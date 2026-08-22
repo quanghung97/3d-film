@@ -36,6 +36,8 @@ const PROFILE = {
   birthTime: '07:30:00',
   birthCity: 'Hanoi',
   timezone: 'Asia/Ho_Chi_Minh',
+  latitude: 21.0285,
+  longitude: 105.8542,
   gender: 'female',
   sexualOrientation: 'other',
 };
@@ -122,7 +124,12 @@ describe('SynastryService', () => {
           customerId: 'c1',
           partnerA: { chartId: 'ch1' },
           partnerB: expect.objectContaining({
-            birthDate: '1992-04-18',
+            date: '1992-04-18',
+            time: '07:30:00',
+            place: 'Hanoi',
+            latitude: 21.0285,
+            longitude: 105.8542,
+            timezone: 'Asia/Ho_Chi_Minh',
             gender: 'female',
           }),
           mode: 'vedic',
@@ -166,6 +173,8 @@ describe('SynastryService', () => {
           birthDate: '1990-01-01',
           birthCity: 'X',
           timezone: 'UTC',
+          latitude: 21.0285,
+          longitude: 105.8542,
           gender: 'female',
         } as any),
       ).rejects.toMatchObject({ code: 'QUOTA-001' });
@@ -177,6 +186,8 @@ describe('SynastryService', () => {
         birthDate: '1990-01-01',
         birthCity: 'X',
         timezone: 'UTC',
+        latitude: 21.0285,
+        longitude: 105.8542,
         gender: 'female',
       };
       const result = await service.createProfile('u1', dto);

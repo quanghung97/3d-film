@@ -40,15 +40,15 @@ export class CreateProfileDto {
   @IsNotEmpty()
   timezone!: string;
 
-  @ApiPropertyOptional({ example: 21.0285 })
-  @IsOptional()
+  @ApiProperty({ example: 21.0285 })
+  @IsNotEmpty()
   @IsNumber()
-  latitude?: number;
+  latitude!: number;
 
-  @ApiPropertyOptional({ example: 105.8542 })
-  @IsOptional()
+  @ApiProperty({ example: 105.8542 })
+  @IsNotEmpty()
   @IsNumber()
-  longitude?: number;
+  longitude!: number;
 
   @ApiProperty({
     enum: SynastryProfileGender,

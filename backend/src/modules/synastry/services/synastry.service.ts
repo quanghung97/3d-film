@@ -71,9 +71,11 @@ export class SynastryService {
       customerId: ref.customerId,
       partnerA: { chartId: ref.chartId },
       partnerB: {
-        birthDate: profile.birthDate,
-        birthTime: profile.birthTime,
-        birthCity: profile.birthCity,
+        date: profile.birthDate,
+        time: profile.birthTime,
+        place: profile.birthCity,
+        latitude: profile.latitude!,
+        longitude: profile.longitude!,
         timezone: profile.timezone,
         gender: profile.gender as PartnerGender,
         sexualOrientation:

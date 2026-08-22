@@ -1,7 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 
-import { SynastrySubscriptionSyncTask } from '@/schedules/synastry-subscription-sync.task';
+import { SynastrySubscriptionSyncTask } from '@/modules/synastry/schedules/synastry-subscription-sync.task';
 import { SubscriptionStatus } from '@/modules/payment/enums';
 import { Subscription } from '@/modules/payment/entities/subscription.entity';
 import { Plan } from '@/modules/payment/entities/plan.entity';

@@ -15,7 +15,7 @@ import { VedicRestClient } from '../../../src/modules/vedic/services/vedic-rest-
 import { CustomerChartResolverService } from '../../../src/modules/identity/services/customer-chart-resolver.service';
 import { NotificationService } from '../../../src/modules/notifications/services/notification.service';
 import { JobDispatcher } from '../../../src/common/sqs/services';
-import { SynastryReplyJob } from '../../../src/worker/jobs/synastry-reply.job';
+import { SynastryReplyJob } from '../../../src/worker/jobs/handlers/synastry-reply.job';
 import { SynastryWalletService } from '../../../src/modules/synastry/services/synastry-wallet.service';
 import {
   type EntitlementReader,
@@ -86,6 +86,8 @@ describe('Synastry (e2e, F11)', () => {
         birthTime: '07:30:00',
         birthCity: 'Hanoi',
         timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21.0285,
+        longitude: 105.8542,
         gender: SynastryProfileGender.FEMALE,
       })
       .expect(201);
@@ -237,6 +239,8 @@ describe('Synastry (e2e, F11)', () => {
         birthDate: '1990-01-01',
         birthCity: 'Hanoi',
         timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21.0285,
+        longitude: 105.8542,
         gender: SynastryProfileGender.OTHER,
       })
       .expect(402);

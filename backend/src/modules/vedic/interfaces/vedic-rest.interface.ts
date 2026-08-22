@@ -48,15 +48,20 @@ export interface PartnerChartRef {
  * `PartnerChartRef` for `partnerB` (Wave-2 synastry). partnerA keeps the
  * persisted-chart shape only (F11). The two are mutually exclusive per partner
  * on the core-vedic side, so a caller picks one form or the other.
- * Field names mirror the SDK/gRPC birth shape (birthDate/birthTime/birthCity),
- * not the REST `CreateChartDto` (date/time/place), so synastry can forward
- * `partnerB` straight into the narrative/compute path.
+ *
+ * Field names match the core-vedic `partnerB` inline contract (date/time/place
+ * + lat/long), verified against the live dev server — NOT the SDK/gRPC birth
+ * shape or the REST `CreateChartDto`. `latitude`/`longitude` are REQUIRED by
+ * core-vedic (a 400 "Invalid data" is returned without them), so synastry must
+ * store and forward coordinates from the saved profile.
  */
 export interface PartnerBirthData {
-  birthDate: string;
-  birthTime?: string;
-  birthCity: string;
-  timezone: string;
+  date: string;
+  time?: string;
+  place: string;
+  latitude: number;
+  longitude: number;
+  timezone?: string;
   gender: PartnerGender;
   sexualOrientation?: PartnerSexualOrientation;
 }
@@ -106,28 +111,47 @@ export interface PanchangaAspectsQuery {
 }
 
 /**
- * Thin mirror of the SDK `PlanetTransitFact` — one transiting planet's daily
- * Gochara position. Mirrors the documented fields only (no over-modeling).
+ * One transiting planet's Gochara event, as returned in the
+ * `GET /partner/panchanga/events` response `data[]` (verified against the live
+ * dev server — the envelope is `{ data, meta }`, not `{ transits }`).
  */
 export interface PanchangaEvent {
+  id: string;
   planet: string;
+  eventType: string;
+  occursAtUtc: string;
+  occursAtLocal: string;
+  timezone: string;
+  from: string;
+  to: string;
+  longitude: number;
   sign: string;
-  degree: string;
   nakshatra: string;
   nakshatraLord: string;
-  houseFromLagna: number;
-  houseType: string;
-  retrograde: boolean;
+  pada: number;
 }
 
 /**
- * Thin mirror of the SDK `TransitAspectFact` — one transit-transit Parashara
- * Drishti aspect active on a day. Mirrors the documented fields only.
+ * One transit-transit Parashara Drishti aspect active in the window, as
+ * returned in the `GET /partner/panchanga/aspects` response `data[]` (verified
+ * against the live dev server).
  */
 export interface PanchangaAspect {
-  planetA: string;
-  planetB: string;
-  phase: string;
+  pairKey: string;
+  aspectingPlanet: string;
+  aspectedPlanet: string;
+  aspectType: string;
+  aspectHouse: number;
+  entryAtUtc: string;
+  entryAtLocal: string;
+  exactAtUtc: string;
+  exactAtLocal: string;
+  exitAtUtc: string;
+  exitAtLocal: string;
+  timezone: string;
   orb: number;
-  strength: string;
+  aspectingRetrograde: boolean;
+  aspectedRetrograde: boolean;
+  aspectingSign: string;
+  aspectedSign: string;
 }

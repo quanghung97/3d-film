@@ -104,13 +104,13 @@ export class VedicRestClient {
    * GET /partner/panchanga/events — daily Gochara transit facts for a
    * time-range. `limit` defaults to 100 (max) for news fetching; a 14-day
    * window can't trip the server's 180-day `VAL-005` cap, so it isn't
-   * special-cased. Non-2xx → `VedicRestError`. Returns the `transits` array
-   * from the paginated JSON envelope.
+   * special-cased. Non-2xx → `VedicRestError`. Returns the `data` array
+   * from the `{ data, meta }` JSON envelope.
    */
   async getPanchangaEvents(
     q: PanchangaEventsQuery,
   ): Promise<PanchangaEvent[]> {
-    const json = await this.get<{ transits: PanchangaEvent[] }>(
+    const json = await this.get<{ data: PanchangaEvent[] }>(
       '/partner/panchanga/events',
       {
         from: q.from,
@@ -123,18 +123,18 @@ export class VedicRestClient {
         limit: q.limit ?? 100,
       },
     );
-    return json.transits;
+    return json.data;
   }
 
   /**
    * GET /partner/panchanga/aspects — transit-transit Drishti aspect cycles for
    * a time-range. Same query/contract as `getPanchangaEvents`; returns the
-   * `transitAspects` array from the paginated JSON envelope.
+   * `data` array from the `{ data, meta }` JSON envelope.
    */
   async getPanchangaAspects(
     q: PanchangaAspectsQuery,
   ): Promise<PanchangaAspect[]> {
-    const json = await this.get<{ transitAspects: PanchangaAspect[] }>(
+    const json = await this.get<{ data: PanchangaAspect[] }>(
       '/partner/panchanga/aspects',
       {
         from: q.from,
@@ -147,7 +147,7 @@ export class VedicRestClient {
         limit: q.limit ?? 100,
       },
     );
-    return json.transitAspects;
+    return json.data;
   }
 
   /** GET with query-string building + the shared 2xx/`VedicRestError` contract. */

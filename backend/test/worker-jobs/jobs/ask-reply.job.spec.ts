@@ -2,7 +2,7 @@
 import { jest } from '@jest/globals';
 
 import { AppException } from '@common/exceptions';
-import { AskReplyJob } from '@/worker/jobs/ask-reply.job';
+import { AskReplyJob } from '@/worker/jobs/handlers/ask-reply.job';
 import { NotificationType } from '@common/enums/notification-type.enum';
 import { AskTurn } from '@/modules/ask/entities/ask-turn.entity';
 import { AskSession } from '@/modules/ask/entities/ask-session.entity';

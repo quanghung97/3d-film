@@ -5,10 +5,10 @@ import { I18nModule } from '@/i18n/i18n.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 
 import { SendNotificationJob } from './handlers/send-notification.job';
-import { AskReplyJob } from './ask-reply.job';
-import { AskReplyFailedJob } from './ask-reply-failed.job';
-import { SynastryReplyJob } from './synastry-reply.job';
-import { SynastryReplyFailedJob } from './synastry-reply-failed.job';
+import { AskReplyJob } from './handlers/ask-reply.job';
+import { AskReplyFailedJob } from './handlers/ask-reply-failed.job';
+import { SynastryReplyJob } from './handlers/synastry-reply.job';
+import { SynastryReplyFailedJob } from './handlers/synastry-reply-failed.job';
 import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module';
 
 /**

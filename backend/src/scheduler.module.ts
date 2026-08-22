@@ -20,7 +20,7 @@ import { outboxMessageSchema } from './common/outbox/entities/outbox-message.ent
 import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
 import { planSchema } from './modules/payment/entities/plan.entity';
 import { SynastryWalletModule } from './modules/synastry/synastry-wallet.module';
-import { SynastrySubscriptionSyncTask } from './schedules/synastry-subscription-sync.task';
+import { SynastrySubscriptionSyncTask } from './modules/synastry/schedules/synastry-subscription-sync.task';
 
 /**
  * AppScheduleModule — standalone ApplicationContext for consolidated @Cron tasks.
