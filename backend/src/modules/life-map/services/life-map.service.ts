@@ -26,12 +26,7 @@ import { Interpretation } from '../entities/interpretation.entity';
 import { AhaMoment } from '../entities/aha-moment.entity';
 import { InterpretationDomain, TimeScope } from '../enums';
 import { InterpretationSummaryDto } from '../dto';
-import {
-  DEFAULT_INTERPRETATION_MODE,
-  DOMAIN_TOPIC_MAP,
-  INTERPRETATION_STYLE_MODE,
-  LIFE_MAP_PERSONA_ID,
-} from '../constants';
+import { DOMAIN_TOPIC_MAP, LIFE_MAP_PERSONA_ID } from '../constants';
 
 /** Arguments for a cached-or-generated interpretation lookup. */
 export interface GetInterpretationArgs {
@@ -252,14 +247,15 @@ export class LifeMapService {
     length: string;
     scopeContext?: string;
   }): Promise<string> {
-    const { userId, user, topic, style, scopeContext } = params;
+    const { userId, user, topic, scopeContext } = params;
 
     const ref = await this.identity.getOrHeal(userId);
-    // The engine's `DeepDiveRequest.mode` accepts the style-derived value
-    // ('simple' | 'detailed') per the F05 resolved mapping; the SDK's TS type
-    // still declares it as ChatMode, so cast to satisfy the compiler.
-    const mode = (INTERPRETATION_STYLE_MODE[style] ??
-      DEFAULT_INTERPRETATION_MODE) as DeepDiveRequest['mode'];
+    // The engine's `DeepDiveRequest.mode` is the astrology-system axis
+    // ('vedic' | 'western') — it has NO prose-style concept, so the user's
+    // `preferredInterpretationStyle`/`length` stay lifelight-side caching
+    // metadata (persisted on Interpretation) and must NOT be forwarded as
+    // `mode`. Send the documented default, matching the app-wide default.
+    const mode: DeepDiveRequest['mode'] = 'vedic';
 
     const request: DeepDiveRequest = {
       topic,

@@ -1,7 +1,5 @@
-// REQ-RECT-05 (question-count-bounds): the Q&A conversation runs the engine
-// after at least MIN_QUESTIONS answers, and never forwards more than
-// MAX_QUESTIONS follow-up turns.
-export const MIN_QUESTIONS = 3;
+// REQ-RECT-05 (question-count-bounds): the Q&A conversation never forwards
+// more than MAX_QUESTIONS follow-up turns to the engine.
 export const MAX_QUESTIONS = 14;
 
 // Synthetic SSE error frame for the dual-failure-channel paths (a thrown

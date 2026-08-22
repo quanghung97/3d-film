@@ -235,4 +235,21 @@ describe('Rectification (e2e)', () => {
       .send({ selectedTimeId: proposedTimeId })
       .expect(402);
   });
+
+  it('GET /api/v1/rectification/sessions: returns the caller\'s history (list-sessions-history)', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/rectification/sessions')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body.length).toBeGreaterThan(0);
+    const session = res.body[0];
+    expect(session).toHaveProperty('id');
+    expect(session).toHaveProperty('status');
+    expect(session).toHaveProperty('proposedTimes');
+    expect(session).toHaveProperty('events');
+    expect(Array.isArray(session.proposedTimes)).toBe(true);
+    expect(Array.isArray(session.events)).toBe(true);
+  });
 });

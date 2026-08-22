@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Logger,
@@ -30,6 +31,7 @@ import {
   ApplyRectificationDto,
   ApplyRectificationResponseDto,
   RectificationIdParamDto,
+  RectificationSessionDto,
   RectifyTurnDto,
   SwapRectificationDto,
   SwapRectificationResponseDto,
@@ -95,6 +97,22 @@ export class RectificationController {
       this.writeEvent(response, SYNTHETIC_INTERNAL_ERROR_EVENT);
     }
     response.end();
+  }
+
+  @Get('sessions')
+  @ApiOperation({
+    summary: "List the caller's rectification sessions (history, newest-first)",
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      'array of RectificationSessionDto — each session with its Q&A events',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  listSessions(
+    @CurrentUserId() userId: string,
+  ): Promise<RectificationSessionDto[]> {
+    return this.rectificationService.listSessions(userId);
   }
 
   @Post(':id/apply')

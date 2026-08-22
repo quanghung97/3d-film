@@ -46,6 +46,7 @@ async function drain(stream) {
 describe('RectificationService', () => {
   let service: RectificationService;
   let findOne: jest.Mock;
+  let find: jest.Mock;
   let count: jest.Mock;
   let create: jest.Mock;
   let persist: jest.Mock;
@@ -57,6 +58,7 @@ describe('RectificationService', () => {
 
   beforeEach(async () => {
     findOne = jest.fn();
+    find = jest.fn();
     count = jest.fn();
     create = jest.fn((_entity, data) => ({ ...data }));
     persist = jest.fn();
@@ -71,7 +73,7 @@ describe('RectificationService', () => {
         RectificationService,
         {
           provide: EntityManager,
-          useValue: { findOne, count, create, persist, flush },
+          useValue: { findOne, find, count, create, persist, flush },
         },
         { provide: VedicGrpcClient, useValue: { rectifyBirthTime } },
         {
@@ -220,7 +222,7 @@ describe('RectificationService', () => {
   });
 
   describe('runTurn / handleEvent', () => {
-    it('persists the proposal and moves the session to Proposed on a terminal result event after MIN_QUESTIONS answers (terminal-result-persists-proposal)', async () => {
+    it('persists the proposal and moves the session to Proposed on a terminal result event (terminal-result-persists-proposal)', async () => {
       mockFindOne({
         sessionResult: {
           id: 's1',
@@ -265,7 +267,7 @@ describe('RectificationService', () => {
       });
     });
 
-    it('does not persist a proposal or move to Proposed when the result arrives before MIN_QUESTIONS answers (terminal-result-before-min-questions)', async () => {
+    it('persists the proposal and moves to Proposed when the result arrives on an early turn (terminal-result-at-any-question-count)', async () => {
       mockFindOne({
         sessionResult: {
           id: 's1',
@@ -299,11 +301,18 @@ describe('RectificationService', () => {
       });
       const events = await drain(stream);
 
-      // The frame is still relayed to the client...
-      expect(events).toEqual([resultEvent]);
-      // ...but it is not stored as a proposal (session stays Collecting).
-      expect(session.status).toBe(RectificationStatus.COLLECTING);
-      expect(session.proposedTimes).toHaveLength(0);
+      // The frame is relayed to the client, with the stored proposal id attached.
+      expect(events).toHaveLength(1);
+      expect(events[0]).toMatchObject(resultEvent);
+      expect(events[0].proposedTimeId).toBeDefined();
+      // ...and stored as the proposal — `result` is terminal/authoritative in
+      // core-vedic, even on an early turn (e.g. a Case A known-time short-circuit).
+      expect(session.status).toBe(RectificationStatus.PROPOSED);
+      expect(session.proposedTimes).toHaveLength(1);
+      expect(session.proposedTimes[0]).toMatchObject({
+        finalTime: '21:15:00',
+        ascSign: 'Leo',
+      });
     });
 
     it('caches engineSessionId on session_started', async () => {
@@ -508,6 +517,55 @@ describe('RectificationService', () => {
       await expect(
         service.swap('u1', 's1', { selectedTimeId: 'p2' }),
       ).rejects.toBeInstanceOf(AppException);
+    });
+  });
+
+  describe('listSessions', () => {
+    it('returns an empty array when the user has no sessions (list-sessions-empty)', async () => {
+      find.mockResolvedValue([]);
+      const result = await service.listSessions('u1');
+      expect(result).toEqual([]);
+    });
+
+    it('returns sessions newest-first, each with its Q&A events (list-sessions-with-events)', async () => {
+      const s1 = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.PROPOSED,
+        isFirst: false,
+        reRectQuotaUsed: 1,
+        timeRangeLimit: { start: '19:30', end: '23:30' },
+        searchWindow: undefined,
+        questionCount: 3,
+        proposedTimes: [{ id: 'p1', finalTime: '21:15:00' }],
+        selectedTimeId: 'p1',
+        firstAppliedAt: undefined,
+        freeSwapUntil: undefined,
+        createdAt: new Date('2026-08-22T10:00:00Z'),
+        updatedAt: new Date('2026-08-22T10:05:00Z'),
+      };
+      find
+        .mockResolvedValueOnce([s1])
+        .mockResolvedValueOnce([
+          {
+            id: 'e1',
+            sessionId: 's1',
+            eventText: 'Born around sunset',
+            eventDate: '2026-08-22',
+            createdAt: new Date('2026-08-22T10:01:00Z'),
+          },
+        ]);
+
+      const result = await service.listSessions('u1');
+
+      expect(find).toHaveBeenCalledTimes(2);
+      expect(result).toHaveLength(1);
+      expect(result[0].id).toBe('s1');
+      expect(result[0].proposedTimes).toEqual([
+        { id: 'p1', finalTime: '21:15:00' },
+      ]);
+      expect(result[0].events).toHaveLength(1);
+      expect(result[0].events[0].eventText).toBe('Born around sunset');
     });
   });
 });

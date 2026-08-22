@@ -27,10 +27,10 @@ import {
   FREE_SWAP_WINDOW_DAYS,
   KNOWN_TIME_PADDING_HOURS,
   MAX_QUESTIONS,
-  MIN_QUESTIONS,
   SYNTHETIC_INTERNAL_ERROR_EVENT,
 } from '../constants';
 import type { ProposedTime, StartTurnResult, TimeWindow } from '../interfaces';
+import { RectificationSessionDto } from '../dto';
 import type {
   ApplyRectificationDto,
   ApplyRectificationResponseDto,
@@ -345,12 +345,11 @@ export class RectificationService {
       return null;
     }
     if (event.kind === 'result') {
-      // REQ-RECT-05: the engine sometimes emits `result` before the user has
-      // answered the minimum number of questions. Don't surface it as a stored
-      // proposal — keep the session Collecting (the client keeps answering).
-      if (session.questionCount < MIN_QUESTIONS) {
-        return null;
-      }
+      // In core-vedic, `result` is always terminal/authoritative — it is emitted
+      // only by the terminal submitRectificationResult tool or the Case A
+      // cusp-buffer short-circuit, never prematurely. Persist it as the proposal
+      // at any question count (a Case A known-time user may get a result on
+      // turn 1), and move the session to PROPOSED.
       const result = event.event;
       const proposed: ProposedTime = {
         id: randomUUID(),
@@ -375,6 +374,37 @@ export class RectificationService {
       return proposed;
     }
     return null;
+  }
+
+  /**
+   * `GET /rectification/sessions` — returns the caller's rectification history
+   * (all sessions, newest-first), each with its Q&A `events`. No pagination:
+   * a user has few rectification sessions, and the user directed that
+   * rectification not be paginated.
+   */
+  async listSessions(userId: string): Promise<RectificationSessionDto[]> {
+    const sessions = await this.em.find(
+      RectificationSession,
+      { userId },
+      { orderBy: { createdAt: 'DESC', id: 'ASC' } },
+    );
+    if (sessions.length === 0) {
+      return [];
+    }
+    const events = await this.em.find(
+      RectificationEvent,
+      { sessionId: { $in: sessions.map((s) => s.id) } },
+      { orderBy: { createdAt: 'ASC', id: 'ASC' } },
+    );
+    const bySession = new Map<string, RectificationEvent[]>();
+    for (const e of events) {
+      const arr = bySession.get(e.sessionId);
+      if (arr) arr.push(e);
+      else bySession.set(e.sessionId, [e]);
+    }
+    return sessions.map((s) =>
+      RectificationSessionDto.fromEntity(s, bySession.get(s.id) ?? []),
+    );
   }
 
   /**
