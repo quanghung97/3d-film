@@ -14,18 +14,18 @@ import { HomeService } from '../services/home.service';
 /**
  * F10 home routes (owner-only, JWT-protected).
  *
- *   GET /home              → hero (summary on 1st visit, transit-news after)
- *   GET /transit-news/latest → panchanga news (same shape for all users; empty OK)
- *   GET /home/tabs         → 6 tab gating flags for the user's tier
+ *   GET /home                 → hero (summary on 1st visit, transit-news after)
+ *   GET /transit-news/latest  → panchanga news (same shape for all users; empty OK)
+ *   GET /home/tabs            → 6 tab gating flags for the user's tier
  */
 @ApiTags('Home')
 @ApiBearerAuth()
-@Controller('home')
+@Controller()
 @UseGuards(JwtAuthGuard)
 export class HomeController {
   constructor(private readonly homeService: HomeService) {}
 
-  @Get()
+  @Get('home')
   @ApiOperation({
     summary:
       'Home hero — life-map summary on first visit, transit-news afterwards',
@@ -52,7 +52,7 @@ export class HomeController {
     return this.homeService.getTransitNewsLatest(userId);
   }
 
-  @Get('tabs')
+  @Get('home/tabs')
   @ApiOperation({
     summary:
       'Tab gating for the user tier (Free locks all but summary + interest)',
