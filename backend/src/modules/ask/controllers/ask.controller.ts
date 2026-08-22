@@ -43,11 +43,19 @@ export class AskController {
 
   @Post('turns')
   @HttpCode(HttpStatus.ACCEPTED)
-  @ApiOperation({ summary: 'Ask a question (reserves ask-daily quota, queues reply)' })
+  @ApiOperation({
+    summary: 'Ask a question (reserves ask-daily quota, queues reply)',
+  })
   @ApiResponse({ status: 202, description: 'accepted — turn queued for reply' })
-  @ApiResponse({ status: 400, description: 'VAL-001 — empty or >500-char question' })
+  @ApiResponse({
+    status: 400,
+    description: 'VAL-001 — empty or >500-char question',
+  })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
-  @ApiResponse({ status: 402, description: 'QUOTA-001 — ask-daily quota exhausted' })
+  @ApiResponse({
+    status: 402,
+    description: 'QUOTA-001 — ask-daily quota exhausted',
+  })
   async sendAsk(
     @CurrentUserId() userId: string,
     @Body() dto: CreateTurnDto,

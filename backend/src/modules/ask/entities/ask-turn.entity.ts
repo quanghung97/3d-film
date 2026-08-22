@@ -31,9 +31,7 @@ export const askTurnSchema = new EntitySchema<AskTurn, BaseEntity>({
   class: AskTurn,
   extends: baseEntitySchema,
   tableName: 'ask_turns',
-  indexes: [
-    { properties: ['sessionId'], name: 'ask_turns_session_id_index' },
-  ],
+  indexes: [{ properties: ['sessionId'], name: 'ask_turns_session_id_index' }],
   properties: {
     sessionId: { type: 'uuid', fieldName: 'session_id' },
     question: { type: 'text' },

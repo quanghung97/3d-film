@@ -72,7 +72,12 @@ export class AskService {
 
     // Crisis topic — generic safe answer, revealed at once, quota still deducted.
     if (isCrisisTopic(dto.question)) {
-      await this.quota.checkAndReserve({ userId }, 'ask-daily', now, user.timezone);
+      await this.quota.checkAndReserve(
+        { userId },
+        'ask-daily',
+        now,
+        user.timezone,
+      );
       const turn = this.em.create(
         AskTurn,
         {
@@ -95,7 +100,12 @@ export class AskService {
     }
 
     // Normal question — reserve, persist pending, dispatch.
-    await this.quota.checkAndReserve({ userId }, 'ask-daily', now, user.timezone);
+    await this.quota.checkAndReserve(
+      { userId },
+      'ask-daily',
+      now,
+      user.timezone,
+    );
     const turn = this.em.create(
       AskTurn,
       {
@@ -204,7 +214,10 @@ export class AskService {
       await this.em.flush();
     } catch (err) {
       if (err instanceof UniqueConstraintViolationException) {
-        const again = await this.em.findOne(AskSession, { userId, sessionDate });
+        const again = await this.em.findOne(AskSession, {
+          userId,
+          sessionDate,
+        });
         if (again) return again;
       }
       throw err;

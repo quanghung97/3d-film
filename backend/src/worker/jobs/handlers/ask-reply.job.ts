@@ -130,7 +130,7 @@ export class AskReplyJob implements SqsJobHandler {
         // `mode` is chosen by the mobile client and persisted on the turn
         // (defaults to `vedic`). core-vedic's ChatRequest accepts only
         // `vedic` | `western`, so we cast the stored string.
-        mode: (turn.mode ?? 'vedic') as ChatRequest['mode'],
+        mode: turn.mode ?? 'vedic',
         personaId: 'digital-soulmate',
       };
       for await (const ev of this.vedic.chat(request)) {

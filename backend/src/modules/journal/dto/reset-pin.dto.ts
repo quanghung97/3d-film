@@ -8,7 +8,10 @@ import { JOURNAL_PIN_REGEX } from '../constants';
  * a fresh one. Never leaks or recovers the old PIN.
  */
 export class ResetPinDto {
-  @ApiProperty({ example: '654321', description: 'New 6-digit numeric journal PIN' })
+  @ApiProperty({
+    example: '654321',
+    description: 'New 6-digit numeric journal PIN',
+  })
   @IsNotEmpty()
   @Matches(JOURNAL_PIN_REGEX, { message: 'pin must be exactly 6 digits' })
   pin!: string;
@@ -18,6 +21,8 @@ export class ResetPinDto {
     description: 'Re-entered new PIN — must match `pin`',
   })
   @IsNotEmpty()
-  @Matches(JOURNAL_PIN_REGEX, { message: 'confirmPin must be exactly 6 digits' })
+  @Matches(JOURNAL_PIN_REGEX, {
+    message: 'confirmPin must be exactly 6 digits',
+  })
   confirmPin!: string;
 }

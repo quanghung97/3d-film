@@ -8,10 +8,12 @@ import {
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators';
+import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
 
 import { LifeMapService } from '../services/life-map.service';
 import { InterpretationQueryDto } from '../dto/interpretation-query.dto';
 import { InterpretationDto } from '../dto/interpretation.dto';
+import { InterpretationSummaryDto } from '../dto/interpretation-summary.dto';
 import { InterpretationDomain, TimeScope } from '../enums';
 
 /**
@@ -47,5 +49,22 @@ export class InterpretationController {
       date: query.date ? new Date(query.date) : new Date(),
     });
     return InterpretationDto.fromEntity(interpretation);
+  }
+
+  @Get('history')
+  @ApiOperation({
+    summary:
+      'List your cached interpretations (history, paginated) — `content` omitted',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'paginated list of interpretation summaries (no `content`)',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-001' })
+  async listInterpretations(
+    @CurrentUserId() userId: string,
+    @Query() query: PaginationQueryDto,
+  ): Promise<PaginatedResponseDto<InterpretationSummaryDto>> {
+    return this.lifeMapService.listInterpretations(userId, query);
   }
 }

@@ -6,7 +6,7 @@ import { ReportTurnDto } from '@/modules/ask/dto/report-turn.dto';
 import { ASK_QUESTION_MAX } from '@/modules/ask/constants';
 
 async function errorsFor(dto: object): Promise<string[]> {
-  const errs = await validate(dto as any);
+  const errs = await validate(dto);
   return errs.flatMap((e: any) => Object.keys(e.constraints ?? {}));
 }
 

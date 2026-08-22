@@ -308,7 +308,10 @@ describe('VedicRestClient', () => {
       },
     });
 
-    expect(result).toEqual({ compatibilityId: 'compat-2', result: { score: 90 } });
+    expect(result).toEqual({
+      compatibilityId: 'compat-2',
+      result: { score: 90 },
+    });
 
     const sentBody = (global.fetch as jest.Mock).mock.calls[0][1].body;
     const parsed = JSON.parse(sentBody);

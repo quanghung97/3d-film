@@ -18,7 +18,11 @@ import { AskController } from './controllers/ask.controller';
  */
 @Module({
   imports: [
-    MikroOrmModule.forFeature([askSessionSchema, askTurnSchema, askReportSchema]),
+    MikroOrmModule.forFeature([
+      askSessionSchema,
+      askTurnSchema,
+      askReportSchema,
+    ]),
     SecurityModule,
   ],
   providers: [AskService],

@@ -56,7 +56,7 @@ describe('AskReplyJob', () => {
   });
 
   function build(em: any, vedic: any) {
-    return new AskReplyJob(em, vedic, quota, notifications, outbox, logger as any);
+    return new AskReplyJob(em, vedic, quota, notifications, outbox, logger);
   }
 
   it('ask-reply-job-success: streams chat, persists the answer, notifies, no rollback', async () => {
@@ -74,10 +74,14 @@ describe('AskReplyJob', () => {
     };
     const birth: any = { ownerUserId: 'u1', customerId: 'cust-1' };
     const em = makeEm(turn, user, birth);
-    const vedic = { chat: jest.fn().mockReturnValue(chatStream([
-      { kind: 'text_delta', event: { content: 'Hello' } },
-      { kind: 'text_delta', event: { content: ' world' } },
-    ])) };
+    const vedic = {
+      chat: jest.fn().mockReturnValue(
+        chatStream([
+          { kind: 'text_delta', event: { content: 'Hello' } },
+          { kind: 'text_delta', event: { content: ' world' } },
+        ]),
+      ),
+    };
 
     await build(em, vedic).handle({ turnId: 't1' });
 
@@ -109,19 +113,30 @@ describe('AskReplyJob', () => {
       status: AskTurnStatus.PENDING,
       question: 'q',
     };
-    const user: any = { id: 'u1', language: 'en', timezone: 'UTC', journalAiOptin: false };
+    const user: any = {
+      id: 'u1',
+      language: 'en',
+      timezone: 'UTC',
+      journalAiOptin: false,
+    };
     const birth: any = { ownerUserId: 'u1', customerId: 'cust-1' };
     const em = makeEm(turn, user, birth);
     const vedic = {
-      chat: jest.fn().mockReturnValue(chatStream([
-        { kind: 'error', event: { code: 'X', message: 'boom' } },
-      ])),
+      chat: jest
+        .fn()
+        .mockReturnValue(
+          chatStream([
+            { kind: 'error', event: { code: 'X', message: 'boom' } },
+          ]),
+        ),
     };
 
     // The handler COMMITS the refund (no throw) so the worker's surrounding
     // em.transactional does NOT roll it back — that is the bug we fixed. A
     // throw would have leaked the ask-daily quota.
-    await expect(build(em, vedic).handle({ turnId: 't1' })).resolves.toBeUndefined();
+    await expect(
+      build(em, vedic).handle({ turnId: 't1' }),
+    ).resolves.toBeUndefined();
 
     expect(quota.rollback).toHaveBeenCalledWith(
       { userId: 'u1' },
@@ -146,11 +161,18 @@ describe('AskReplyJob', () => {
       status: AskTurnStatus.PENDING,
       question: 'q',
     };
-    const user: any = { id: 'u1', language: 'en', timezone: 'UTC', journalAiOptin: false };
+    const user: any = {
+      id: 'u1',
+      language: 'en',
+      timezone: 'UTC',
+      journalAiOptin: false,
+    };
     const em = makeEm(turn, user, undefined); // no BirthData
     const vedic = { chat: jest.fn().mockReturnValue(chatStream([])) };
 
-    await expect(build(em, vedic).handle({ turnId: 't1' })).resolves.toBeUndefined();
+    await expect(
+      build(em, vedic).handle({ turnId: 't1' }),
+    ).resolves.toBeUndefined();
     expect(quota.rollback).toHaveBeenCalled();
     expect(turn.status).toBe(AskTurnStatus.REFUNDED);
     expect(outbox.enqueue).toHaveBeenCalledWith(
@@ -162,7 +184,11 @@ describe('AskReplyJob', () => {
   });
 
   it('idempotent: a non-pending turn is skipped (no chat, no notify, no rollback)', async () => {
-    const turn: any = { id: 't1', sessionId: 's1', status: AskTurnStatus.ANSWERED };
+    const turn: any = {
+      id: 't1',
+      sessionId: 's1',
+      status: AskTurnStatus.ANSWERED,
+    };
     const em = makeEm(turn, null, undefined);
     const vedic = { chat: jest.fn().mockReturnValue(chatStream([])) };
 
@@ -177,7 +203,9 @@ describe('AskReplyJob', () => {
     const em = makeEm(null, null, undefined);
     const vedic = { chat: jest.fn().mockReturnValue(chatStream([])) };
 
-    await expect(build(em, vedic).handle({ turnId: 'ghost' })).resolves.toBeUndefined();
+    await expect(
+      build(em, vedic).handle({ turnId: 'ghost' }),
+    ).resolves.toBeUndefined();
     expect(vedic.chat).not.toHaveBeenCalled();
     expect(logger.warn).toHaveBeenCalled();
   });
@@ -196,20 +224,33 @@ describe('AskReplyJob', () => {
       journalAiOptin: true,
     };
     const birth: any = { ownerUserId: 'u1', customerId: 'cust-1' };
-    const em = makeEm(turn, user, birth, jest.fn().mockImplementation((entity: any) => {
-      if (entity === AskSession) return Promise.resolve([SESSION]);
-      if (entity === JournalEntry)
-        return Promise.resolve([{ id: 'j1', body: 'I felt lost this month' }]);
-      return Promise.resolve([]);
-    }));
-    const vedic = { chat: jest.fn().mockReturnValue(chatStream([
-      { kind: 'text_delta', event: { content: 'ok' } },
-    ])) };
+    const em = makeEm(
+      turn,
+      user,
+      birth,
+      jest.fn().mockImplementation((entity: any) => {
+        if (entity === AskSession) return Promise.resolve([SESSION]);
+        if (entity === JournalEntry)
+          return Promise.resolve([
+            { id: 'j1', body: 'I felt lost this month' },
+          ]);
+        return Promise.resolve([]);
+      }),
+    );
+    const vedic = {
+      chat: jest
+        .fn()
+        .mockReturnValue(
+          chatStream([{ kind: 'text_delta', event: { content: 'ok' } }]),
+        ),
+    };
 
     await build(em, vedic).handle({ turnId: 't1' });
 
     expect(vedic.chat).toHaveBeenCalledWith(
-      expect.objectContaining({ message: expect.stringContaining('Context from the last 30 days') }),
+      expect.objectContaining({
+        message: expect.stringContaining('Context from the last 30 days'),
+      }),
     );
   });
 });

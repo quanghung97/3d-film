@@ -107,9 +107,7 @@ export class VedicRestClient {
    * special-cased. Non-2xx → `VedicRestError`. Returns the `data` array
    * from the `{ data, meta }` JSON envelope.
    */
-  async getPanchangaEvents(
-    q: PanchangaEventsQuery,
-  ): Promise<PanchangaEvent[]> {
+  async getPanchangaEvents(q: PanchangaEventsQuery): Promise<PanchangaEvent[]> {
     const json = await this.get<{ data: PanchangaEvent[] }>(
       '/partner/panchanga/events',
       {

@@ -17,9 +17,7 @@ import { NotificationService } from '../../../src/modules/notifications/services
 import { JobDispatcher } from '../../../src/common/sqs/services';
 import { SynastryReplyJob } from '../../../src/worker/jobs/handlers/synastry-reply.job';
 import { SynastryWalletService } from '../../../src/modules/synastry/services/synastry-wallet.service';
-import {
-  type EntitlementReader,
-} from '../../../src/common/security/entitlement-reader';
+import { type EntitlementReader } from '../../../src/common/security/entitlement-reader';
 import { SynastryWallet } from '../../../src/modules/synastry/entities/synastry-wallet.entity';
 import { SynastryProfile } from '../../../src/modules/synastry/entities/synastry-profile.entity';
 import { SynastryTurn } from '../../../src/modules/synastry/entities/synastry-turn.entity';
@@ -47,7 +45,10 @@ describe('Synastry (e2e, F11)', () => {
   let entitlementMock: EntitlementReader;
   let outboxStub: { enqueue: jest.Mock };
   let replyJob: SynastryReplyJob;
-  const capturedDispatch = { type: undefined as string | undefined, payload: undefined as any };
+  const capturedDispatch = {
+    type: undefined as string | undefined,
+    payload: undefined as any,
+  };
 
   const seededUserIds: string[] = [];
   const tokens: Record<string, string> = {};
@@ -76,7 +77,10 @@ describe('Synastry (e2e, F11)', () => {
     return user.id;
   }
 
-  async function createProfileFor(userId: string, token: string): Promise<string> {
+  async function createProfileFor(
+    userId: string,
+    token: string,
+  ): Promise<string> {
     const res = await request(app.getHttpServer())
       .post('/api/v1/synastry/profiles')
       .set('Authorization', `Bearer ${token}`)
@@ -203,13 +207,13 @@ describe('Synastry (e2e, F11)', () => {
       outboxStub,
       { error: () => {}, warn: () => {}, info: () => {}, debug: () => {} },
     );
-    jest.spyOn(jobDispatcher, 'dispatch').mockImplementation(
-      async (type: string, payload: any) => {
+    jest
+      .spyOn(jobDispatcher, 'dispatch')
+      .mockImplementation(async (type: string, payload: any) => {
         capturedDispatch.type = type;
         capturedDispatch.payload = payload;
         await replyJob.handle(payload);
-      },
-    );
+      });
   });
 
   afterAll(async () => {
@@ -330,9 +334,7 @@ describe('Synastry (e2e, F11)', () => {
 
   it('worker refund path: engine error → turn failed, wallet refunded, outbox enqueued', async () => {
     grpcMock.compatibilityNarrative.mockReturnValue(
-      asyncGen([
-        { kind: 'error', event: { message: 'engine boom' } },
-      ]),
+      asyncGen([{ kind: 'error', event: { message: 'engine boom' } }]),
     );
 
     const walletBefore = await request(app.getHttpServer())

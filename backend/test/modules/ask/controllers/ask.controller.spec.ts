@@ -16,7 +16,9 @@ describe('AskController', () => {
     jest.clearAllMocks();
     service = {
       sendAsk: jest.fn().mockResolvedValue({ id: 't1', status: 'pending' }),
-      listTurns: jest.fn().mockResolvedValue({ items: [], total: 0, page: 1, limit: 20 }),
+      listTurns: jest
+        .fn()
+        .mockResolvedValue({ items: [], total: 0, page: 1, limit: 20 }),
       openEnvelope: jest.fn().mockResolvedValue({ id: 't1' }),
       report: jest.fn().mockResolvedValue({ id: 'r1', reason: 'x' }),
     };

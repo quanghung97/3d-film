@@ -13,6 +13,8 @@ import {
   type EntitlementReader,
   type EntitlementTier,
 } from '@common/security/entitlement-reader';
+import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
+import { paginate } from '@common/helpers';
 import { NotificationType } from '@common/enums';
 import { User } from '@/modules/users/entities/user.entity';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
@@ -23,6 +25,7 @@ import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.en
 import { Interpretation } from '../entities/interpretation.entity';
 import { AhaMoment } from '../entities/aha-moment.entity';
 import { InterpretationDomain, TimeScope } from '../enums';
+import { InterpretationSummaryDto } from '../dto';
 import {
   DEFAULT_INTERPRETATION_MODE,
   DOMAIN_TOPIC_MAP,
@@ -139,6 +142,26 @@ export class LifeMapService {
     this.em.persist(interpretation);
     await this.em.flush();
     return interpretation;
+  }
+
+  /**
+   * GET /interpretations/history — paginated list of the caller's cached
+   * interpretations (history). Newest `scopeDate` first. `content` is omitted
+   * (see InterpretationSummaryDto) — fetch the full row via `GET /interpretations`
+   * by key when needed. The list reflects whatever was already generated, so
+   * Free/journal gating doesn't need re-applying here.
+   */
+  async listInterpretations(
+    userId: string,
+    query: PaginationQueryDto,
+  ): Promise<PaginatedResponseDto<InterpretationSummaryDto>> {
+    const result = await paginate(this.em, Interpretation, { userId }, query, {
+      orderBy: { scopeDate: 'DESC', id: 'ASC' },
+    });
+    return new PaginatedResponseDto<InterpretationSummaryDto>(
+      result.data.map((i) => InterpretationSummaryDto.fromEntity(i)),
+      result.meta,
+    );
   }
 
   /**

@@ -13,9 +13,11 @@ function makeEm(turn: any, existingCount = 0) {
     getCount: jest.fn().mockResolvedValue(existingCount),
   };
   return {
-    findOne: jest.fn().mockImplementation((entity: any) =>
-      entity === AskTurn ? Promise.resolve(turn) : Promise.resolve(null),
-    ),
+    findOne: jest
+      .fn()
+      .mockImplementation((entity: any) =>
+        entity === AskTurn ? Promise.resolve(turn) : Promise.resolve(null),
+      ),
     qb: jest.fn().mockReturnValue(qb),
   };
 }
@@ -31,11 +33,14 @@ describe('AskReplyFailedJob', () => {
   });
 
   function build(em: any) {
-    return new AskReplyFailedJob(em, notifications, logger as any);
+    return new AskReplyFailedJob(em, notifications, logger);
   }
 
   it('notifies the user with the failed question preview', async () => {
-    const em = makeEm({ id: 't1', question: 'What does my chart say about career?' });
+    const em = makeEm({
+      id: 't1',
+      question: 'What does my chart say about career?',
+    });
     await build(em).handle({ turnId: 't1', userId: 'u1' });
 
     expect(notifications.sendToUser).toHaveBeenCalledWith(
@@ -54,7 +59,10 @@ describe('AskReplyFailedJob', () => {
     await build(em).handle({ turnId: 'ghost', userId: 'u1' });
 
     expect(notifications.sendToUser).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: 'u1', type: NotificationType.ASK_FAILED }),
+      expect.objectContaining({
+        userId: 'u1',
+        type: NotificationType.ASK_FAILED,
+      }),
     );
   });
 

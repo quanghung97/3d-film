@@ -23,6 +23,7 @@ function makeEm(overrides: Record<string, jest.Mock> = {}) {
   return {
     findOne: jest.fn().mockResolvedValue(null),
     find: jest.fn().mockResolvedValue([]),
+    findAndCount: jest.fn().mockResolvedValue([[], 0]),
     create: jest.fn().mockImplementation((Entity: any, data: any) =>
       Object.assign(Object.create(Entity?.prototype ?? Object.prototype), {
         id: 'gen-' + Math.random().toString(36).slice(2),
@@ -308,6 +309,56 @@ describe('LifeMapService', () => {
           userId: 'u1',
         }),
       );
+    });
+  });
+
+  describe('listInterpretations — pagination', () => {
+    it('returns a paginated list mapped to InterpretationSummaryDto (no content)', async () => {
+      const interpretations = [
+        {
+          id: 'i1',
+          userId: 'u1',
+          domain: InterpretationDomain.CAREER,
+          timeScope: TimeScope.WEEK,
+          scopeDate: new Date('2026-08-22'),
+          interpretationStyle: 'beginner_friendly',
+          interpretationLength: 'brief',
+          content: 'secret-encrypted-content',
+          generatedAt: new Date('2026-08-22'),
+          createdAt: new Date('2026-08-22'),
+          updatedAt: new Date('2026-08-22'),
+        },
+      ];
+      em.findAndCount.mockResolvedValue([interpretations, 1]);
+
+      const res = await service.listInterpretations('u1', {
+        page: 1,
+        limit: 20,
+        offset: 0,
+      });
+
+      expect(em.findAndCount).toHaveBeenCalledWith(
+        Interpretation,
+        { userId: 'u1' },
+        expect.objectContaining({ limit: 20, offset: 0 }),
+      );
+      expect(res.meta.total).toBe(1);
+      expect(res.data[0].id).toBe('i1');
+      // content is omitted from the summary DTO
+      expect(res.data[0]).not.toHaveProperty('content');
+    });
+
+    it('returns empty meta when the user has no interpretations', async () => {
+      em.findAndCount.mockResolvedValue([[], 0]);
+
+      const res = await service.listInterpretations('u1', {
+        page: 1,
+        limit: 20,
+        offset: 0,
+      });
+
+      expect(res.data).toHaveLength(0);
+      expect(res.meta.total).toBe(0);
     });
   });
 });

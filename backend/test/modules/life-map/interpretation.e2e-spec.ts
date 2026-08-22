@@ -61,7 +61,11 @@ describe('Life Map — interpretations (e2e, F05)', () => {
     return user.id;
   }
 
-  async function createOnboarding(em, userId: string, selectedInterest: string) {
+  async function createOnboarding(
+    em,
+    userId: string,
+    selectedInterest: string,
+  ) {
     const onboarding = em.create(
       UserOnboarding,
       {
@@ -225,5 +229,32 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       domain: 'spiritual',
     });
     expect(rows).toHaveLength(0);
+  });
+
+  it('GET /api/v1/interpretations/history lists cached interpretations (no content), paginated', async () => {
+    grpcMock.deepDive.mockReturnValue(
+      asyncGen([{ kind: 'text_delta', event: { content: 'history reading' } }]),
+    );
+    entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
+
+    // Generate one interpretation so the history has a row (cache miss → persist).
+    await request(app.getHttpServer())
+      .get('/api/v1/interpretations?domain=health&scope=month&date=2026-08-22')
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(200);
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/interpretations/history')
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(200);
+
+    expect(res.body.meta).toHaveProperty('total');
+    expect(res.body.meta).toHaveProperty('totalPages');
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.data.length).toBeGreaterThanOrEqual(1);
+    // The summary DTO must NOT leak the (encrypted) content.
+    expect(res.body.data[0]).not.toHaveProperty('content');
+    // history reflects already-generated domains (health was just generated).
+    expect(res.body.data.some((d: any) => d.domain === 'health')).toBe(true);
   });
 });

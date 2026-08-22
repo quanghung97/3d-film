@@ -516,7 +516,9 @@ describe('AuthService.social', () => {
       await service.refresh('old.refresh.token');
 
       // The lock on the returned user object must have been cleared and flushed.
-      expect(em.findOne.mock.results[0].value.journalPinLockedUntil).toBeUndefined();
+      expect(
+        em.findOne.mock.results[0].value.journalPinLockedUntil,
+      ).toBeUndefined();
       expect(em.flush).toHaveBeenCalled();
     });
   });

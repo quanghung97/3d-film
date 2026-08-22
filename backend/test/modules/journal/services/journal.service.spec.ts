@@ -204,7 +204,9 @@ describe('JournalService', () => {
     it('resetPin rejects with AUTH-004 (423) while inside the 3h lock window', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
       // user is in the 3h lock (e.g. after 3 wrong unlock attempts)
-      state.user.journalPinLockedUntil = new Date(Date.now() + 3 * 60 * 60 * 1000);
+      state.user.journalPinLockedUntil = new Date(
+        Date.now() + 3 * 60 * 60 * 1000,
+      );
 
       await expect(
         service.resetPin('user-uuid', { pin: '654321', confirmPin: '654321' }),
@@ -254,9 +256,9 @@ describe('JournalService', () => {
       const dto = await service.createEntry('user-uuid', { body: 'hello' });
       expect(dto.body).toBe('hello'); // decrypted transparently
       expect(dto.entryTimestamp).toBeInstanceOf(Date);
-      expect(
-        Math.abs(dto.entryTimestamp.getTime() - Date.now()),
-      ).toBeLessThan(5_000);
+      expect(Math.abs(dto.entryTimestamp.getTime() - Date.now())).toBeLessThan(
+        5_000,
+      );
       expect(dto.calendarDayId).toBeDefined();
     });
   });
@@ -283,9 +285,7 @@ describe('JournalService', () => {
       const res = await service.deleteEntry('user-uuid', created.id);
       expect(res).toEqual({ deleted: true });
       expect(em.flush).toHaveBeenCalled();
-      expect(
-        state.entries.find((e) => e.id === created.id),
-      ).toBeUndefined();
+      expect(state.entries.find((e) => e.id === created.id)).toBeUndefined();
 
       // no entries remain for the day → has_journal cleared
       const cd = state.calendarDays.find((c) => c.id === calendarDayId);

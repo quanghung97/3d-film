@@ -59,6 +59,8 @@ describe('Rectification (e2e)', () => {
         birthDate: '1990-01-01',
         birthCity: 'Hanoi',
         timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21.0285,
+        longitude: 105.8542,
         customerId: 'cust-e2e-1',
       },
       { partial: true },

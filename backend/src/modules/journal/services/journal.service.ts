@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { HashService } from '@common/security/services/hash.service';
 import { AppException } from '@common/exceptions';
@@ -87,7 +91,9 @@ export class JournalService {
   async unlock(userId: string, dto: UnlockDto): Promise<{ unlocked: true }> {
     const user = await this.requireUser(userId);
     if (!user.journalPinHash) {
-      throw new AppException('VAL-001', 400, { reason: 'journal_pin_required' });
+      throw new AppException('VAL-001', 400, {
+        reason: 'journal_pin_required',
+      });
     }
     if (this.isLocked(user)) {
       throw new AppException('AUTH-004', 423);
@@ -159,13 +165,9 @@ export class JournalService {
     const user = await this.requireUser(userId);
     this.assertPinSet(user);
 
-    const result = await paginate(
-      this.em,
-      JournalEntry,
-      { userId },
-      query,
-      { orderBy: { entryTimestamp: 'DESC', id: 'ASC' } },
-    );
+    const result = await paginate(this.em, JournalEntry, { userId }, query, {
+      orderBy: { entryTimestamp: 'DESC', id: 'ASC' },
+    });
 
     return new PaginatedResponseDto<JournalEntryDto>(
       result.data.map((entry) => this.toDto(entry)),

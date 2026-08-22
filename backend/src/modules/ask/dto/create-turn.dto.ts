@@ -20,12 +20,18 @@ export class CreateTurnDto {
   // core-vedic's Chat requires these on the first turn (explicit-presence);
   // they are persisted on the turn and passed to the partner chat. When the
   // client omits them, the job falls back to the birth coordinates.
-  @ApiPropertyOptional({ example: 21.0285, description: 'current latitude (mobile-supplied)' })
+  @ApiPropertyOptional({
+    example: 21.0285,
+    description: 'current latitude (mobile-supplied)',
+  })
   @IsOptional()
   @IsNumber()
   currentLatitude?: number;
 
-  @ApiPropertyOptional({ example: 105.8542, description: 'current longitude (mobile-supplied)' })
+  @ApiPropertyOptional({
+    example: 105.8542,
+    description: 'current longitude (mobile-supplied)',
+  })
   @IsOptional()
   @IsNumber()
   currentLongitude?: number;

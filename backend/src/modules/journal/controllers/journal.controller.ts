@@ -60,7 +60,10 @@ export class JournalController {
   @Post('unlock')
   @ApiOperation({ summary: 'Unlock the journal session with the PIN' })
   @ApiResponse({ status: 200, description: 'Unlocked' })
-  @ApiResponse({ status: 401, description: 'VAL-001 — wrong PIN (attempts left)' })
+  @ApiResponse({
+    status: 401,
+    description: 'VAL-001 — wrong PIN (attempts left)',
+  })
   @ApiResponse({
     status: 423,
     description: 'AUTH-004 — 3 wrong attempts → journal locked 3h',

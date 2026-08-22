@@ -16,12 +16,10 @@ function makeEm(overrides: Record<string, jest.Mock> = {}) {
     findOne: jest.fn().mockResolvedValue(null),
     find: jest.fn().mockResolvedValue([]),
     findAndCount: jest.fn().mockResolvedValue([[], 0]),
-    create: jest
-      .fn()
-      .mockImplementation((_Entity: unknown, data: any) => ({
-        id: 'gen-' + Math.random().toString(36).slice(2),
-        ...data,
-      })),
+    create: jest.fn().mockImplementation((_Entity: unknown, data: any) => ({
+      id: 'gen-' + Math.random().toString(36).slice(2),
+      ...data,
+    })),
     persist: jest.fn(),
     flush: jest.fn().mockResolvedValue(undefined),
     remove: jest.fn(),
@@ -56,7 +54,9 @@ describe('AskService', () => {
         return Promise.resolve(null); // no session yet
       });
 
-      const result = await service.sendAsk('u1', { question: 'Will I travel?' });
+      const result = await service.sendAsk('u1', {
+        question: 'Will I travel?',
+      });
 
       expect(quota.checkAndReserve).toHaveBeenCalledWith(
         { userId: 'u1' },
@@ -76,11 +76,13 @@ describe('AskService', () => {
 
     it('quota-exhausted: over-limit throws QUOTA-001/402 and never persists or dispatches', async () => {
       em.findOne.mockResolvedValue(USER);
-      quota.checkAndReserve.mockRejectedValue(new AppException('QUOTA-001', 402));
-
-      await expect(service.sendAsk('u1', { question: 'Hi' })).rejects.toMatchObject(
-        { code: 'QUOTA-001', status: 402 },
+      quota.checkAndReserve.mockRejectedValue(
+        new AppException('QUOTA-001', 402),
       );
+
+      await expect(
+        service.sendAsk('u1', { question: 'Hi' }),
+      ).rejects.toMatchObject({ code: 'QUOTA-001', status: 402 });
       expect(em.persist).not.toHaveBeenCalled();
       expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
       expect(quota.rollback).not.toHaveBeenCalled();
@@ -92,7 +94,9 @@ describe('AskService', () => {
         return Promise.resolve(null);
       });
 
-      const result = await service.sendAsk('u1', { question: 'I want to suicide' });
+      const result = await service.sendAsk('u1', {
+        question: 'I want to suicide',
+      });
 
       expect(quota.checkAndReserve).toHaveBeenCalled();
       expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
@@ -109,9 +113,9 @@ describe('AskService', () => {
       });
       jobDispatcher.dispatch.mockRejectedValue(new Error('SQS down'));
 
-      await expect(service.sendAsk('u1', { question: 'Hello' })).rejects.toMatchObject(
-        { code: 'JOB-001', status: 500 },
-      );
+      await expect(
+        service.sendAsk('u1', { question: 'Hello' }),
+      ).rejects.toMatchObject({ code: 'JOB-001', status: 500 });
       expect(quota.rollback).toHaveBeenCalledWith(
         { userId: 'u1' },
         'ask-daily',
@@ -140,7 +144,11 @@ describe('AskService', () => {
       em.find.mockResolvedValue([session]);
       em.findAndCount.mockResolvedValue([[turn], 1]);
 
-      const res = await service.listTurns('u1', { page: 1, limit: 20, offset: 0 });
+      const res = await service.listTurns('u1', {
+        page: 1,
+        limit: 20,
+        offset: 0,
+      });
 
       expect(em.find).toHaveBeenCalledWith(AskSession, { userId: 'u1' });
       expect(em.findAndCount).toHaveBeenCalledWith(
@@ -155,7 +163,11 @@ describe('AskService', () => {
 
     it('returns an empty page when the user has no sessions', async () => {
       em.find.mockResolvedValue([]);
-      const res = await service.listTurns('u1', { page: 1, limit: 20, offset: 0 });
+      const res = await service.listTurns('u1', {
+        page: 1,
+        limit: 20,
+        offset: 0,
+      });
       expect(res.data).toEqual([]);
       expect(res.meta.total).toBe(0);
       expect(em.findAndCount).not.toHaveBeenCalled();
