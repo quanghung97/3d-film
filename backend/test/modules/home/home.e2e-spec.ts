@@ -1,0 +1,238 @@
+// @ts-nocheck
+import { jest } from '@jest/globals';
+import { Test, TestingModule } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import { MikroORM } from '@mikro-orm/postgresql';
+import request from 'supertest';
+import { App } from 'supertest/types';
+
+import { AppModule } from '../../../src/app.module';
+import { configureApp } from '../../../src/app.setup';
+import { TokenService } from '../../../src/common/security/services/token.service';
+import { User } from '../../../src/modules/users/entities/user.entity';
+import { UserOnboarding } from '../../../src/modules/onboarding/entities/user-onboarding.entity';
+import { VedicGrpcClient } from '../../../src/modules/vedic/services/vedic-grpc-client.service';
+import { CustomerChartResolverService } from '../../../src/modules/identity/services/customer-chart-resolver.service';
+import { NotificationService } from '../../../src/modules/notifications/services/notification.service';
+import { VedicRestClient } from '../../../src/modules/vedic/services/vedic-rest-client.service';
+import {
+  ENTITLEMENT_READER,
+  type EntitlementReader,
+} from '../../../src/common/security/entitlement-reader';
+import { Interpretation } from '../../../src/modules/life-map/entities/interpretation.entity';
+
+const STAMP = Date.now();
+
+async function* asyncGen(events: unknown[]) {
+  for (const e of events) yield e;
+}
+
+describe('Home (e2e, F10)', () => {
+  let app: INestApplication<App>;
+  let orm: MikroORM;
+  let grpcMock: { deepDive: jest.Mock };
+  let identityMock: { getOrHeal: jest.Mock };
+  let notifMock: { sendToUser: jest.Mock };
+  let restMock: {
+    createCompatibility: jest.Mock;
+    getPanchangaEvents: jest.Mock;
+    getPanchangaAspects: jest.Mock;
+  };
+  let entitlementMock: EntitlementReader;
+
+  const seededUserIds: string[] = [];
+  let token: string;
+
+  async function createUser(em, suffix: string) {
+    const user = em.create(
+      User,
+      {
+        email: `e2e-home-${suffix}-${STAMP}@example.com`,
+        authProvider: 'google',
+        providerUserId: `google-home-${suffix}-${STAMP}`,
+        language: 'en',
+        timezone: 'Asia/Ho_Chi_Minh',
+        accessMode: 'life_map',
+        lifeMapHomeVisited: false,
+        ahaConsumed: false,
+        preferredInterpretationStyle: 'beginner_friendly',
+        preferredInterpretationLength: 'brief',
+      },
+      { partial: true },
+    );
+    em.persist(user);
+    await em.flush();
+    seededUserIds.push(user.id);
+    return user.id;
+  }
+
+  async function createOnboarding(em, userId: string, selectedInterest: string) {
+    const onboarding = em.create(
+      UserOnboarding,
+      {
+        userId,
+        entryMode: 'life_map',
+        selectedInterest,
+        birthTimeKnown: true,
+        tosAccepted: true,
+        financeDisclaimerShown: true,
+        completedAt: new Date(),
+      },
+      { partial: true },
+    );
+    em.persist(onboarding);
+    await em.flush();
+  }
+
+  beforeAll(async () => {
+    grpcMock = { deepDive: jest.fn() };
+    identityMock = {
+      getOrHeal: jest.fn(() =>
+        Promise.resolve({ customerId: 'cust-e2e-1', chartId: 'chart-e2e-1' }),
+      ),
+    };
+    notifMock = { sendToUser: jest.fn(() => Promise.resolve()) };
+    restMock = {
+      createCompatibility: jest.fn(() =>
+        Promise.resolve({ compatibilityId: 'comp-e2e-1' }),
+      ),
+      getPanchangaEvents: jest.fn(() => Promise.resolve([])),
+      getPanchangaAspects: jest.fn(() => Promise.resolve([])),
+    };
+    entitlementMock = {
+      getTier: jest.fn(() => Promise.resolve('pro')),
+      isPremium: jest.fn(() => Promise.resolve(true)),
+      invalidate: jest.fn(() => Promise.resolve()),
+    };
+
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    })
+      .overrideProvider(VedicGrpcClient)
+      .useValue(grpcMock)
+      .overrideProvider(CustomerChartResolverService)
+      .useValue(identityMock)
+      .overrideProvider(NotificationService)
+      .useValue(notifMock)
+      .overrideProvider(VedicRestClient)
+      .useValue(restMock)
+      .overrideProvider(ENTITLEMENT_READER)
+      .useValue(entitlementMock)
+      .compile();
+
+    app = moduleFixture.createNestApplication();
+    configureApp(app);
+    await app.init();
+
+    orm = app.get(MikroORM);
+    await orm.schema.update();
+
+    const em = orm.em.fork();
+    const userId = await createUser(em, 'main');
+    await createOnboarding(em, userId, 'career');
+
+    const tokenService = app.get(TokenService);
+    token = tokenService.generateToken({
+      sub: userId,
+      email: `e2e-home-main-${STAMP}@example.com`,
+      type: 'employee',
+      is_premium: false,
+      trial_ends_at: null,
+    });
+  });
+
+  afterAll(async () => {
+    const em = orm.em.fork();
+    await em.nativeDelete(Interpretation, { userId: { $in: seededUserIds } });
+    await em.nativeDelete(UserOnboarding, { userId: { $in: seededUserIds } });
+    await em.nativeDelete(User, { id: { $in: seededUserIds } });
+    await app.close();
+  });
+
+  it('GET /api/v1/home first visit -> hero summary (generated), flips visited flag', async () => {
+    grpcMock.deepDive.mockReturnValue(
+      asyncGen([{ kind: 'text_delta', event: { content: 'home summary' } }]),
+    );
+    entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/home')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(res.body.hero).toBe('summary');
+    expect(res.body.content).toBeTruthy();
+    expect(res.body.content.content).toContain('home summary');
+  });
+
+  it('GET /api/v1/home second visit -> hero transit-news (not re-flipped)', async () => {
+    restMock.getPanchangaEvents.mockReturnValue(
+      Promise.resolve([{ id: 'evt-1', title: 'Mars enters Leo' }]),
+    );
+    restMock.getPanchangaAspects.mockReturnValue(Promise.resolve([]));
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/home')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(res.body.hero).toBe('transit-news');
+    expect(res.body.news).toBeTruthy();
+    expect(res.body.news.events).toHaveLength(1);
+  });
+
+  it('GET /api/v1/transit-news/latest (empty panchanga) -> 200, empty:true (not 5xx)', async () => {
+    restMock.getPanchangaEvents.mockReturnValue(Promise.resolve([]));
+    restMock.getPanchangaAspects.mockReturnValue(Promise.resolve([]));
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/transit-news/latest')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(res.body.empty).toBe(true);
+    expect(res.body.events).toHaveLength(0);
+  });
+
+  it('GET /api/v1/transit-news/latest (mocked panchanga) -> 200, events returned', async () => {
+    restMock.getPanchangaEvents.mockReturnValue(
+      Promise.resolve([{ id: 'evt-2', title: 'Venus retrograde' }]),
+    );
+    restMock.getPanchangaAspects.mockReturnValue(
+      Promise.resolve([{ id: 'asp-1', bodies: ['Sun', 'Moon'] }]),
+    );
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/transit-news/latest')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(res.body.empty).toBe(false);
+    expect(res.body.events).toHaveLength(1);
+    expect(res.body.aspects).toHaveLength(1);
+  });
+
+  it('GET /api/v1/home/tabs (free) locks all but summary + selected_interest', async () => {
+    entitlementMock.getTier.mockImplementation(() => Promise.resolve('free'));
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/home/tabs')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    const byKey = Object.fromEntries(res.body.map((t) => [t.key, t.locked]));
+    expect(byKey.summary).toBe(false);
+    expect(byKey.career).toBe(false);
+    expect(byKey.finance).toBe(true);
+    expect(byKey.love).toBe(true);
+  });
+
+  it('GET /api/v1/home/tabs (pro) unlocks every tab', async () => {
+    entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/home/tabs')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    res.body.forEach((t) => expect(t.locked).toBe(false));
+  });
+});

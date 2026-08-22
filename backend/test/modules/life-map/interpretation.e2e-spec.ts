@@ -1,0 +1,229 @@
+// @ts-nocheck
+import { jest } from '@jest/globals';
+import { Test, TestingModule } from '@nestjs/testing';
+import { INestApplication } from '@nestjs/common';
+import { MikroORM } from '@mikro-orm/postgresql';
+import request from 'supertest';
+import { App } from 'supertest/types';
+
+import { AppModule } from '../../../src/app.module';
+import { configureApp } from '../../../src/app.setup';
+import { TokenService } from '../../../src/common/security/services/token.service';
+import { User } from '../../../src/modules/users/entities/user.entity';
+import { UserOnboarding } from '../../../src/modules/onboarding/entities/user-onboarding.entity';
+import { VedicGrpcClient } from '../../../src/modules/vedic/services/vedic-grpc-client.service';
+import { CustomerChartResolverService } from '../../../src/modules/identity/services/customer-chart-resolver.service';
+import { NotificationService } from '../../../src/modules/notifications/services/notification.service';
+import {
+  ENTITLEMENT_READER,
+  type EntitlementReader,
+} from '../../../src/common/security/entitlement-reader';
+import { Interpretation } from '../../../src/modules/life-map/entities/interpretation.entity';
+import { AhaMoment } from '../../../src/modules/life-map/entities/aha-moment.entity';
+
+const STAMP = Date.now();
+
+async function* asyncGen(events: unknown[]) {
+  for (const e of events) yield e;
+}
+
+describe('Life Map — interpretations (e2e, F05)', () => {
+  let app: INestApplication<App>;
+  let orm: MikroORM;
+  let grpcMock: { deepDive: jest.Mock };
+  let identityMock: { getOrHeal: jest.Mock };
+  let notifMock: { sendToUser: jest.Mock };
+  let entitlementMock: EntitlementReader;
+
+  const seededUserIds: string[] = [];
+  const tokens: Record<string, string> = {};
+
+  async function createUser(em, suffix: string, accessMode: string) {
+    const user = em.create(
+      User,
+      {
+        email: `e2e-lifemap-${suffix}-${STAMP}@example.com`,
+        authProvider: 'google',
+        providerUserId: `google-lifemap-${suffix}-${STAMP}`,
+        language: 'en',
+        timezone: 'Asia/Ho_Chi_Minh',
+        accessMode,
+        lifeMapHomeVisited: false,
+        ahaConsumed: false,
+        preferredInterpretationStyle: 'beginner_friendly',
+        preferredInterpretationLength: 'brief',
+      },
+      { partial: true },
+    );
+    em.persist(user);
+    await em.flush();
+    seededUserIds.push(user.id);
+    return user.id;
+  }
+
+  async function createOnboarding(em, userId: string, selectedInterest: string) {
+    const onboarding = em.create(
+      UserOnboarding,
+      {
+        userId,
+        entryMode: 'life_map',
+        selectedInterest,
+        birthTimeKnown: true,
+        tosAccepted: true,
+        financeDisclaimerShown: true,
+        completedAt: new Date(),
+      },
+      { partial: true },
+    );
+    em.persist(onboarding);
+    await em.flush();
+  }
+
+  beforeAll(async () => {
+    grpcMock = { deepDive: jest.fn() };
+    identityMock = {
+      getOrHeal: jest.fn(() =>
+        Promise.resolve({ customerId: 'cust-e2e-1', chartId: 'chart-e2e-1' }),
+      ),
+    };
+    notifMock = { sendToUser: jest.fn(() => Promise.resolve()) };
+    entitlementMock = {
+      getTier: jest.fn(() => Promise.resolve('pro')),
+      isPremium: jest.fn(() => Promise.resolve(true)),
+      invalidate: jest.fn(() => Promise.resolve()),
+    };
+
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    })
+      .overrideProvider(VedicGrpcClient)
+      .useValue(grpcMock)
+      .overrideProvider(CustomerChartResolverService)
+      .useValue(identityMock)
+      .overrideProvider(NotificationService)
+      .useValue(notifMock)
+      .overrideProvider(ENTITLEMENT_READER)
+      .useValue(entitlementMock)
+      .compile();
+
+    app = moduleFixture.createNestApplication();
+    configureApp(app);
+    await app.init();
+
+    orm = app.get(MikroORM);
+    await orm.schema.update();
+
+    const em = orm.em.fork();
+    const lifeMapUserId = await createUser(em, 'main', 'life_map');
+    const journalUserId = await createUser(em, 'journal', 'journal');
+    const freeUserId = await createUser(em, 'free', 'life_map');
+    await createOnboarding(em, freeUserId, 'career');
+
+    const tokenService = app.get(TokenService);
+    const make = (id: string, email: string) =>
+      tokenService.generateToken({
+        sub: id,
+        email,
+        type: 'employee',
+        is_premium: false,
+        trial_ends_at: null,
+      });
+    tokens.main = make(lifeMapUserId, `e2e-lifemap-main-${STAMP}@example.com`);
+    tokens.journal = make(
+      journalUserId,
+      `e2e-lifemap-journal-${STAMP}@example.com`,
+    );
+    tokens.free = make(freeUserId, `e2e-lifemap-free-${STAMP}@example.com`);
+  });
+
+  afterAll(async () => {
+    const em = orm.em.fork();
+    await em.nativeDelete(Interpretation, { userId: { $in: seededUserIds } });
+    await em.nativeDelete(AhaMoment, { userId: { $in: seededUserIds } });
+    await em.nativeDelete(UserOnboarding, { userId: { $in: seededUserIds } });
+    await em.nativeDelete(User, { id: { $in: seededUserIds } });
+    await app.close();
+  });
+
+  it('GET /api/v1/interpretations (pro, health) generates + caches (happy)', async () => {
+    grpcMock.deepDive.mockReturnValue(
+      asyncGen([{ kind: 'text_delta', event: { content: 'health reading' } }]),
+    );
+    entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/interpretations?domain=health&scope=week&date=2026-08-22')
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(200);
+
+    expect(res.body.domain).toBe('health');
+    expect(res.body.content).toContain('health reading');
+
+    // Second call with the same (user,domain,scope,date,style,length) hits the
+    // cache — same content, no regeneration.
+    const cached = await request(app.getHttpServer())
+      .get('/api/v1/interpretations?domain=health&scope=week&date=2026-08-22')
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(200);
+    expect(cached.body.content).toBe(res.body.content);
+  });
+
+  it('GET /api/v1/interpretations (journal-mode user) -> 401 AUTH-003', async () => {
+    entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/interpretations?domain=summary')
+      .set('Authorization', `Bearer ${tokens.journal}`)
+      .expect(401);
+    expect(res.body.code).toBe('AUTH-003');
+  });
+
+  it('GET /api/v1/interpretations (free gate) allows summary + selected_interest only', async () => {
+    entitlementMock.getTier.mockImplementation(() => Promise.resolve('free'));
+
+    // Disallowed domain → 401 AUTH-003.
+    const blocked = await request(app.getHttpServer())
+      .get('/api/v1/interpretations?domain=finance')
+      .set('Authorization', `Bearer ${tokens.free}`)
+      .expect(401);
+    expect(blocked.body.code).toBe('AUTH-003');
+
+    // summary is always allowed for free.
+    grpcMock.deepDive.mockReturnValue(
+      asyncGen([{ kind: 'text_delta', event: { content: 'free summary' } }]),
+    );
+    await request(app.getHttpServer())
+      .get('/api/v1/interpretations?domain=summary')
+      .set('Authorization', `Bearer ${tokens.free}`)
+      .expect(200);
+
+    // selected_interest (career) is allowed for free.
+    grpcMock.deepDive.mockReturnValue(
+      asyncGen([{ kind: 'text_delta', event: { content: 'career reading' } }]),
+    );
+    const allowed = await request(app.getHttpServer())
+      .get('/api/v1/interpretations?domain=career')
+      .set('Authorization', `Bearer ${tokens.free}`)
+      .expect(200);
+    expect(allowed.body.content).toContain('career reading');
+  });
+
+  it('GET /api/v1/interpretations (engine failure) -> 503 AI-001, no row written', async () => {
+    entitlementMock.getTier.mockImplementation(() => Promise.resolve('pro'));
+    grpcMock.deepDive.mockImplementation(() => {
+      throw new Error('JyotishError: UNAVAILABLE');
+    });
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/interpretations?domain=spiritual')
+      .set('Authorization', `Bearer ${tokens.main}`)
+      .expect(503);
+    expect(res.body.code).toBe('AI-001');
+
+    const em = orm.em.fork();
+    const rows = await em.find(Interpretation, {
+      userId: seededUserIds[0],
+      domain: 'spiritual',
+    });
+    expect(rows).toHaveLength(0);
+  });
+});

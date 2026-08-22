@@ -29,6 +29,6 @@ import { SynastryController } from './controllers/synastry.controller';
   ],
   controllers: [SynastryController],
   providers: [SynastryService],
-  exports: [SynastryService, SynastryWalletService],
+  exports: [SynastryService, SynastryWalletModule],
 })
 export class SynastryModule {}
