@@ -1,4 +1,9 @@
-import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  NotFoundException,
+  Optional,
+} from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import {
@@ -39,8 +44,9 @@ export class HomeService {
     private readonly em: EntityManager,
     private readonly lifeMap: LifeMapService,
     private readonly transitNews: TransitNewsService,
+    @Optional()
     @Inject(ENTITLEMENT_READER)
-    private readonly entitlement: EntitlementReader,
+    private readonly entitlement: EntitlementReader | null,
   ) {}
 
   /**
@@ -103,9 +109,10 @@ export class HomeService {
     }));
   }
 
-  /** Resolve the tier through the entitlement reader (fails safe to 'free'). */
+  /** Resolve the tier through the entitlement reader; fails safe to 'free' when
+   *  the reader is unbound or throws (mirrors life-map.service.ts). */
   private async resolveTier(userId: string): Promise<EntitlementTier> {
-    return this.entitlement.getTier(userId);
+    return (await this.entitlement?.getTier(userId)) ?? 'free';
   }
 
   /** Loads the user's `selected_interest` (lives on the onboarding row). */

@@ -27,6 +27,6 @@ import { HomeController } from './controllers/home.controller';
   ],
   controllers: [HomeController],
   providers: [HomeService, TransitNewsService],
-  exports: [HomeService, TransitNewsService],
+  exports: [HomeService],
 })
 export class HomeModule {}

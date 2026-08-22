@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
-import { NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { TransitNewsService } from '@/modules/home/services/transit-news.service';
