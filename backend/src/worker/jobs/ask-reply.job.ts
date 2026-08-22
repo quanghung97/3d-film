@@ -7,6 +7,7 @@ import { SqsJob } from '@common/sqs/decorators';
 import { SqsJobHandler } from '@common/sqs/interfaces';
 import { AppException } from '@common/exceptions';
 import { QuotaService } from '@common/quota';
+import { OutboxService } from '@common/outbox';
 import { NotificationType } from '@common/enums/notification-type.enum';
 
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
@@ -19,12 +20,18 @@ import { LifeEvent } from '@/modules/rectification/entities/life-event.entity';
 import { AskTurn } from '@/modules/ask/entities/ask-turn.entity';
 import { AskSession } from '@/modules/ask/entities/ask-session.entity';
 import { AskTurnStatus } from '@/modules/ask/enums';
-import { ASK_MEMORY_WINDOW_DAYS, ASK_PREVIEW_MAX } from '@/modules/ask/constants';
+import {
+  ASK_MEMORY_WINDOW_DAYS,
+  ASK_PREVIEW_MAX,
+} from '@/modules/ask/constants';
 
 /** Wire payload for the `ask-reply` SQS job. */
 export type AskReplyCommand = { turnId: string };
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+/** Outbox `type` the relay dispatches when an ask-reply turn is refunded. */
+const ASK_REPLY_FAILED_TYPE = 'ask-reply-failed';
 
 /**
  * Answers a queued ASK_TURN via the partner chat, then notifies the user.
@@ -58,6 +65,7 @@ export class AskReplyJob implements SqsJobHandler {
     private readonly vedic: VedicGrpcClient,
     private readonly quota: QuotaService,
     private readonly notifications: NotificationService,
+    private readonly outbox: OutboxService,
     @InjectPinoLogger(AskReplyJob.name) private readonly logger: PinoLogger,
   ) {}
 
@@ -66,7 +74,9 @@ export class AskReplyJob implements SqsJobHandler {
 
     const turn = await this.em.findOne(AskTurn, { id: payload.turnId });
     if (!turn) {
-      this.logger.warn(`ask-reply: turn ${payload.turnId} not found — skipping`);
+      this.logger.warn(
+        `ask-reply: turn ${payload.turnId} not found — skipping`,
+      );
       return;
     }
     // Idempotency guard: only process turns still pending (quota reserved).
@@ -85,9 +95,18 @@ export class AskReplyJob implements SqsJobHandler {
 
     const birth = await this.em.findOne(BirthData, { ownerUserId: userId });
     if (!user || !birth?.customerId) {
-      // No customer/chart to chat against — refund and route to DLQ.
+      // No customer/chart to chat against — refund and record the failure via
+      // the outbox. We COMMIT (return, not throw): the handler runs inside the
+      // worker's em.transactional, so a throw would roll back the refund and
+      // leak the ask-daily quota (the bug we are fixing). A returned handler
+      // commits the refund + outbox row atomically; the relay later notifies
+      // the user of the failure.
       await this.refund(turn, userId, tz, now);
-      throw new AppException('AI-001', 500);
+      this.outbox.enqueue(this.em, ASK_REPLY_FAILED_TYPE, {
+        turnId: turn.id,
+        userId,
+      });
+      return;
     }
 
     const memory = await this.buildMemoryContext(user, now);
@@ -100,17 +119,52 @@ export class AskReplyJob implements SqsJobHandler {
         message,
         language: user.language,
         currentTimezone: user.timezone,
+        // Required on the chat's first turn (per the core-vedic ChatRequest
+        // contract): the subject's CURRENT location, supplied by the mobile
+        // device and persisted on the turn. Omitting them makes core-vedic
+        // reject the call (observed as UNAUTHENTICATED) before the session is
+        // created. Fall back to birth coordinates only when the client omits
+        // them (mobile not yet sending current location).
+        currentLatitude: turn.currentLatitude ?? birth.latitude,
+        currentLongitude: turn.currentLongitude ?? birth.longitude,
+        // `mode` is chosen by the mobile client and persisted on the turn
+        // (defaults to `vedic`). core-vedic's ChatRequest accepts only
+        // `vedic` | `western`, so we cast the stored string.
+        mode: (turn.mode ?? 'vedic') as ChatRequest['mode'],
+        personaId: 'digital-soulmate',
       };
       for await (const ev of this.vedic.chat(request)) {
         if (ev.kind === 'text_delta') {
           answer += ev.event.content;
         } else if (ev.kind === 'error') {
+          // The engine's own in-stream error carries the real failure reason
+          // (e.g. upstream code/message). Surface it before normalizing so the
+          // worker log is diagnosable — AI-001 alone hides partner-side causes.
+          this.logger.error(
+            `ask-reply: chat stream error for turn ${turn.id}: ${JSON.stringify(ev.event)}`,
+          );
           throw new AppException('AI-001', 500);
         }
       }
     } catch (err) {
+      // Preserve the upstream cause (transport/auth JyotishError, etc.) in the
+      // log — normalizing to AI-001 would otherwise swallow it, leaving only a
+      // generic "App Exception" in the worker and no way to diagnose Ask failures.
+      this.logger.error(
+        `ask-reply: chat failed for turn ${turn.id}: ${
+          err instanceof Error ? `${err.name} (${err.message})` : String(err)
+        }`,
+      );
+      // Refund + record the failure, then COMMIT (return, no throw). Same reason
+      // as the no-customer branch: a throw rolls back the refund inside the
+      // worker's em.transactional, leaking the ask-daily quota. The outbox row
+      // lets the relay tell the user the answer failed.
       await this.refund(turn, userId, tz, now);
-      throw err instanceof AppException ? err : new AppException('AI-001', 500);
+      this.outbox.enqueue(this.em, ASK_REPLY_FAILED_TYPE, {
+        turnId: turn.id,
+        userId,
+      });
+      return;
     }
 
     // Success — persist the answer.

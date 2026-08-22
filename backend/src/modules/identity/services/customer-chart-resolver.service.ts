@@ -61,10 +61,15 @@ export class CustomerChartResolverService {
   ): Promise<CustomerChartRef> {
     assertExactlyOneOwner(userId, undefined);
 
+    // NB: `sexualOrientation` is intentionally NOT forwarded to core-vedic —
+    // the partner API only accepts it when `gender === 'other'`, and our
+    // onboarding enum (heterosexual/homosexual/queer/…) has no lossless
+    // mapping onto its accepted set (gay/lesbian/bisexual/…). It is still
+    // persisted locally on the User row. See
+    // CompleteOnboardingDto's documented contract.
     const customerId = await this.vedic.findOrCreateCustomer({
       name: birth.name,
       gender: birth.gender,
-      sexualOrientation: birth.sexualOrientation,
     });
     const chart = await this.vedic.createChart({
       customerId,
@@ -75,7 +80,6 @@ export class CustomerChartResolverService {
       longitude: birth.longitude,
       timezone: birth.timezone,
       gender: birth.gender,
-      sexualOrientation: birth.sexualOrientation,
     });
 
     const birthData = this.em.create(
@@ -86,6 +90,10 @@ export class CustomerChartResolverService {
         birthTime: birth.birthTime,
         birthCity: birth.birthCity,
         timezone: birth.timezone,
+        // Persist coordinates core-vedic requires at every chart/rectify call
+        // (it does no geocoding). Read back in rectify turns and apply().
+        latitude: birth.latitude,
+        longitude: birth.longitude,
         customerId,
         chartId: chart.id,
       },
@@ -191,11 +199,13 @@ export class CustomerChartResolverService {
       date: birthData.birthDate,
       time: newTime.birthTime,
       place: birthData.birthCity,
-      latitude: newTime.latitude,
-      longitude: newTime.longitude,
+      // Coordinates are the persisted source of truth on BirthData (written by
+      // bootstrap / the first rectify turn), since core-vedic requires them and
+      // does no geocoding.
+      latitude: birthData.latitude,
+      longitude: birthData.longitude,
       timezone: birthData.timezone,
       gender: newTime.gender,
-      sexualOrientation: newTime.sexualOrientation,
     });
 
     birthData.birthTime = newTime.birthTime;

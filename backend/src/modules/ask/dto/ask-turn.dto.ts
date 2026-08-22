@@ -13,6 +13,7 @@ export class AskTurnDto {
   @ApiProperty({ required: false }) answer?: string;
   @ApiProperty({ enum: AskTurnStatus }) status!: AskTurnStatus;
   @ApiProperty() crisisSafeMode!: boolean;
+  @ApiProperty({ enum: ['vedic', 'western'] }) mode!: 'vedic' | 'western';
   @ApiProperty({ required: false }) envelopeOpenedAt?: Date;
   @ApiProperty({ required: false }) answeredAt?: Date;
   @ApiProperty() createdAt!: Date;
@@ -24,6 +25,7 @@ export class AskTurnDto {
     answer?: string;
     status: AskTurnStatus;
     crisisSafeMode: boolean;
+    mode: 'vedic' | 'western';
     envelopeOpenedAt?: Date;
     answeredAt?: Date;
     createdAt: Date;
@@ -36,6 +38,7 @@ export class AskTurnDto {
       answer: opened ? turn.answer : undefined,
       status: turn.status,
       crisisSafeMode: turn.crisisSafeMode,
+      mode: turn.mode,
       envelopeOpenedAt: turn.envelopeOpenedAt,
       answeredAt: turn.answeredAt,
       createdAt: turn.createdAt,

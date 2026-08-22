@@ -15,8 +15,16 @@ export class AskTurn extends BaseEntity {
   answer?: string;
   status: AskTurnStatus = AskTurnStatus.PENDING;
   crisisSafeMode: boolean = false;
+  // Astrology system used for the answer (`vedic` | `western`), defaulting to
+  // `vedic` when the client omits it. Mirrors core-vedic's ChatRequest `mode`.
+  mode: 'vedic' | 'western' = 'vedic';
   envelopeOpenedAt?: Date;
   answeredAt?: Date;
+  // Subject's CURRENT location at ask time, supplied by the mobile device.
+  // Passed to core-vedic's Chat (required on the first turn). Nullable: the
+  // job falls back to birth coordinates when the client omits them.
+  currentLatitude?: number;
+  currentLongitude?: number;
 }
 
 export const askTurnSchema = new EntitySchema<AskTurn, BaseEntity>({
@@ -36,6 +44,11 @@ export const askTurnSchema = new EntitySchema<AskTurn, BaseEntity>({
       default: false,
       fieldName: 'crisis_safe_mode',
     },
+    mode: {
+      type: 'string',
+      default: 'vedic',
+      fieldName: 'mode',
+    },
     envelopeOpenedAt: {
       type: 'Date',
       nullable: true,
@@ -45,6 +58,16 @@ export const askTurnSchema = new EntitySchema<AskTurn, BaseEntity>({
       type: 'Date',
       nullable: true,
       fieldName: 'answered_at',
+    },
+    currentLatitude: {
+      type: 'float',
+      nullable: true,
+      fieldName: 'current_latitude',
+    },
+    currentLongitude: {
+      type: 'float',
+      nullable: true,
+      fieldName: 'current_longitude',
     },
   },
 });

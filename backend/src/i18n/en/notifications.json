@@ -10,5 +10,9 @@
   "ask-answered": {
     "title": "Your Ask Answer",
     "body": "Your answer from the Vedas is ready: {{preview}}…"
+  },
+  "ask-failed": {
+    "title": "Your Ask Couldn't Be Answered",
+    "body": "We couldn't generate an answer for \"{{preview}}\" this time. Your daily Ask quota has been returned."
   }
 }

@@ -20,6 +20,14 @@ export class BirthData extends BaseEntity {
   birthTime?: string; // HH:MM:SS — unknown when the user doesn't know their birth time
   birthCity!: string;
   timezone!: string;
+  // core-vedic's /partner/charts AND its rectifyBirthTime gRPC both REQUIRE
+  // latitude/longitude (it does not geocode from birthCity/timezone — confirmed
+  // by live integration). These are persisted here so every downstream partner
+  // call (createChart on bootstrap/apply, rectifyBirthTime on a rectify turn)
+  // has them without re-collecting from the client. Nullable: a user who
+  // doesn't know their birth time won't have coordinates until rectification.
+  latitude?: number;
+  longitude?: number;
   timeVerified: boolean = false;
   customerId?: string;
   chartId?: string;
@@ -43,6 +51,8 @@ export const birthDataSchema = new EntitySchema<BirthData, BaseEntity>({
     birthTime: { type: 'time', fieldName: 'birth_time', nullable: true },
     birthCity: { type: 'text', fieldName: 'birth_city' },
     timezone: { type: 'string' },
+    latitude: { type: 'float', fieldName: 'latitude', nullable: true },
+    longitude: { type: 'float', fieldName: 'longitude', nullable: true },
     timeVerified: {
       type: 'boolean',
       fieldName: 'time_verified',

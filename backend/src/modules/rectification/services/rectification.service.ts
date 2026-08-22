@@ -133,6 +133,19 @@ export class RectificationService {
       throw new AppException('VAL-001', 400);
     }
 
+    // Resolve coordinates for core-vedic (it requires lat/long, no geocoding).
+    // A journal-mode user rectifying for the first time has none on BirthData
+    // yet, so they come from the first-turn DTO; a life_map user already has
+    // them persisted from onboarding's bootstrap. Persist whichever we get so
+    // apply()'s updateBirthTime can read them without re-collecting.
+    const latitude = dto.birth_latitude ?? birthData.latitude;
+    const longitude = dto.birth_longitude ?? birthData.longitude;
+    if (latitude == null || longitude == null) {
+      throw new AppException('VAL-001', 400);
+    }
+    birthData.latitude = latitude;
+    birthData.longitude = longitude;
+
     const timeRangeLimit: TimeWindow = dto.knownTime
       ? padKnownTime(dto.knownTime)
       : (dto.estimatedWindow as TimeWindow);
@@ -186,6 +199,11 @@ export class RectificationService {
       place: birthData.birthCity,
       timezone: birthData.timezone,
       gender: mapGender(user.gender),
+      // core-vedic's rectifyBirthTime REQUIRES latitude/longitude — persisted on
+      // BirthData (confirmed by live integration: it returns INVALID_ARGUMENT
+      // "latitude and longitude are required." without them).
+      latitude: birthData.latitude,
+      longitude: birthData.longitude,
       mode: dto.mode as RectifyBirthTimeRequest['mode'],
       language: dto.language,
       knownTime: dto.knownTime,
@@ -273,11 +291,32 @@ export class RectificationService {
   private async *runTurn(
     session: RectificationSession,
     grpcRequest: RectifyBirthTimeRequest,
-  ): AsyncGenerator<GrpcRectificationEvent> {
+  ): AsyncGenerator<
+    | GrpcRectificationEvent
+    | (Extract<GrpcRectificationEvent, { kind: 'result' }> & {
+        proposedTimeId: string;
+      })
+  > {
     try {
       for await (const event of this.grpcClient.rectifyBirthTime(grpcRequest)) {
-        await this.handleEvent(session, event);
-        yield event;
+        // The engine's `result` event carries no id of its own; the proposal
+        // `id` is server-generated when we persist it. Surface it on the
+        // streamed event so the client can call `apply`/`swap` with the right
+        // `selectedTimeId` (there is no GET-session endpoint to fetch it from).
+        const proposal = await this.handleEvent(session, event);
+        // The engine's `result` event carries no id of its own; the proposal
+        // `id` is server-generated when we persist it. Surface it on the
+        // streamed event so the client can call `apply`/`swap` with the right
+        // `selectedTimeId` (there is no GET-session endpoint to fetch it from).
+        if (proposal && event.kind === 'result') {
+          yield {
+            kind: 'result',
+            event: event.event,
+            proposedTimeId: proposal.id,
+          };
+        } else {
+          yield event;
+        }
         if (event.kind === 'error') {
           session.status = RectificationStatus.ABANDONED;
           await this.em.flush();
@@ -291,22 +330,24 @@ export class RectificationService {
   }
 
   /** `session_started` caches the engine session id; `result` persists the
-   *  proposal and moves the session to Proposed (`terminal-result-persists-proposal`). */
+   *  proposal and moves the session to Proposed (`terminal-result-persists-proposal`).
+   *  Returns the persisted proposal (so `runTurn` can attach its id to the
+   *  streamed `result` event) or `null` when nothing was stored. */
   private async handleEvent(
     session: RectificationSession,
     event: GrpcRectificationEvent,
-  ): Promise<void> {
+  ): Promise<ProposedTime | null> {
     if (event.kind === 'session_started') {
       session.engineSessionId = event.event.sessionId;
       await this.em.flush();
-      return;
+      return null;
     }
     if (event.kind === 'result') {
       // REQ-RECT-05: the engine sometimes emits `result` before the user has
       // answered the minimum number of questions. Don't surface it as a stored
       // proposal — keep the session Collecting (the client keeps answering).
       if (session.questionCount < MIN_QUESTIONS) {
-        return;
+        return null;
       }
       const result = event.event;
       const proposed: ProposedTime = {
@@ -329,7 +370,9 @@ export class RectificationService {
       session.searchWindow = result.narrowedWindow;
       session.status = RectificationStatus.PROPOSED;
       await this.em.flush();
+      return proposed;
     }
+    return null;
   }
 
   /**

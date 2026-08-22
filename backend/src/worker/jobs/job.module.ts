@@ -1,10 +1,12 @@
 import { Module } from '@nestjs/common';
 
+import { OutboxModule } from '@common/outbox';
 import { I18nModule } from '@/i18n/i18n.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
 
 import { SendNotificationJob } from './handlers/send-notification.job';
 import { AskReplyJob } from './ask-reply.job';
+import { AskReplyFailedJob } from './ask-reply-failed.job';
 
 /**
  * Consolidated module for all SQS worker job handlers (@SqsJob).
@@ -18,11 +20,13 @@ import { AskReplyJob } from './ask-reply.job';
  */
 @Module({
   imports: [
+    // OutboxService — AskReplyJob writes a failure outbox row (enqueue)
+    OutboxModule,
     // DeviceTokenService — for FCM push delivery
     NotificationsModule,
     // I18nService — for localizing notification titles/bodies
     I18nModule,
   ],
-  providers: [SendNotificationJob, AskReplyJob],
+  providers: [SendNotificationJob, AskReplyJob, AskReplyFailedJob],
 })
 export class JobModule {}

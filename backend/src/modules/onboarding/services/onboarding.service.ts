@@ -139,6 +139,8 @@ export class OnboardingService {
           birthTime: dto.birth_time!,
           birthCity: dto.birth_city,
           timezone: dto.timezone,
+          latitude: dto.birth_latitude,
+          longitude: dto.birth_longitude,
         });
       } else {
         const birthData = tx.create(

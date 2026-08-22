@@ -10,5 +10,9 @@
   "ask-answered": {
     "title": "Câu trả lời từ Vedas",
     "body": "Câu trả lời dành cho bạn đã sẵn sàng: {{preview}}…"
+  },
+  "ask-failed": {
+    "title": "Không thể trả lời câu hỏi của bạn",
+    "body": "Lần này chúng tôi chưa tạo được câu trả lời cho \"{{preview}}\". Hạn mức Ask hằng ngày của bạn đã được hoàn lại."
   }
 }

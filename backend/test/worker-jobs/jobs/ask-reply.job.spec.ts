@@ -41,6 +41,7 @@ function makeEm(turn: any, user: any, birth: any, findImpl?: jest.Mock) {
 describe('AskReplyJob', () => {
   let quota: any;
   let notifications: any;
+  let outbox: any;
   let logger: any;
 
   beforeEach(() => {
@@ -50,11 +51,12 @@ describe('AskReplyJob', () => {
       rollback: jest.fn().mockResolvedValue(undefined),
     };
     notifications = { sendToUser: jest.fn().mockResolvedValue(undefined) };
+    outbox = { enqueue: jest.fn() };
     logger = { warn: jest.fn(), error: jest.fn() };
   });
 
   function build(em: any, vedic: any) {
-    return new AskReplyJob(em, vedic, quota, notifications, logger as any);
+    return new AskReplyJob(em, vedic, quota, notifications, outbox, logger as any);
   }
 
   it('ask-reply-job-success: streams chat, persists the answer, notifies, no rollback', async () => {
@@ -100,7 +102,7 @@ describe('AskReplyJob', () => {
     );
   });
 
-  it('ask-reply-job-failure-refunds: chat error event rolls back quota, marks refunded, rethrows', async () => {
+  it('ask-reply-job-failure-refunds: chat error event rolls back quota, marks refunded, records outbox, returns (no throw)', async () => {
     const turn: any = {
       id: 't1',
       sessionId: 's1',
@@ -116,9 +118,10 @@ describe('AskReplyJob', () => {
       ])),
     };
 
-    await expect(build(em, vedic).handle({ turnId: 't1' })).rejects.toMatchObject({
-      code: 'AI-001',
-    });
+    // The handler COMMITS the refund (no throw) so the worker's surrounding
+    // em.transactional does NOT roll it back — that is the bug we fixed. A
+    // throw would have leaked the ask-daily quota.
+    await expect(build(em, vedic).handle({ turnId: 't1' })).resolves.toBeUndefined();
 
     expect(quota.rollback).toHaveBeenCalledWith(
       { userId: 'u1' },
@@ -127,10 +130,16 @@ describe('AskReplyJob', () => {
       'UTC',
     );
     expect(turn.status).toBe(AskTurnStatus.REFUNDED);
+    // The failure is recorded via the outbox (relay → AskReplyFailedJob later
+    // notifies the user); the handler itself does NOT push the notification.
+    expect(outbox.enqueue).toHaveBeenCalled();
+    const [, typeArg, payloadArg] = outbox.enqueue.mock.calls[0];
+    expect(typeArg).toBe('ask-reply-failed');
+    expect(payloadArg).toEqual({ turnId: 't1', userId: 'u1' });
     expect(notifications.sendToUser).not.toHaveBeenCalled();
   });
 
-  it('ask-reply-job-failure-no-birthdata: missing customer refunds and rethrows', async () => {
+  it('ask-reply-job-failure-no-birthdata: missing customer refunds, records outbox, returns (no throw)', async () => {
     const turn: any = {
       id: 't1',
       sessionId: 's1',
@@ -141,11 +150,14 @@ describe('AskReplyJob', () => {
     const em = makeEm(turn, user, undefined); // no BirthData
     const vedic = { chat: jest.fn().mockReturnValue(chatStream([])) };
 
-    await expect(build(em, vedic).handle({ turnId: 't1' })).rejects.toMatchObject({
-      code: 'AI-001',
-    });
+    await expect(build(em, vedic).handle({ turnId: 't1' })).resolves.toBeUndefined();
     expect(quota.rollback).toHaveBeenCalled();
     expect(turn.status).toBe(AskTurnStatus.REFUNDED);
+    expect(outbox.enqueue).toHaveBeenCalledWith(
+      expect.anything(),
+      'ask-reply-failed',
+      { turnId: 't1', userId: 'u1' },
+    );
     expect(vedic.chat).not.toHaveBeenCalled();
   });
 

@@ -83,6 +83,9 @@ export class AskService {
           crisisSafeMode: true,
           envelopeOpenedAt: now,
           answeredAt: now,
+          currentLatitude: dto.currentLatitude,
+          currentLongitude: dto.currentLongitude,
+          mode: dto.mode ?? 'vedic',
         },
         { partial: true },
       );
@@ -95,7 +98,14 @@ export class AskService {
     await this.quota.checkAndReserve({ userId }, 'ask-daily', now, user.timezone);
     const turn = this.em.create(
       AskTurn,
-      { sessionId: session.id, question: dto.question, status: AskTurnStatus.PENDING },
+      {
+        sessionId: session.id,
+        question: dto.question,
+        status: AskTurnStatus.PENDING,
+        currentLatitude: dto.currentLatitude,
+        currentLongitude: dto.currentLongitude,
+        mode: dto.mode ?? 'vedic',
+      },
       { partial: true },
     );
     this.em.persist(turn);

@@ -2,6 +2,7 @@ import {
   IsBoolean,
   IsIn,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   ValidateIf,
@@ -39,6 +40,8 @@ const SEXUAL_ORIENTATION_VALUES = [
  * approved `users` ALTER; see docs/specs/planning/vedic-partner-architecture/2026-08-21-database.md).
  * `sexual_orientation` is stored on `User` as-is but never forwarded to the
  * partner API — `PartnerSexualOrientation` has no lossless mapping for it.
+ * `birth_latitude`/`birth_longitude` are forwarded to core-vedic's
+ * `/partner/charts` (it requires coordinates and does not geocode `birth_city`).
  */
 export class CompleteOnboardingDto {
   @ApiProperty({
@@ -112,6 +115,24 @@ export class CompleteOnboardingDto {
   @IsString()
   @IsValidTimezone()
   timezone!: string;
+
+  // core-vedic's /partner/charts REQUIRES latitude/longitude — it does NOT
+  // geocode from `birth_city`/`timezone` (confirmed against the live API:
+  // VAL-001 "latitude must be a latitude ... longitude must be a longitude").
+  // Only needed when a chart is created (birth_time_known=true).
+  @ApiProperty({
+    example: 21.0285,
+    description:
+      'Required when birth_time_known=true — core-vedic createChart needs coordinates',
+  })
+  @ValidateIf((dto: CompleteOnboardingDto) => dto.birth_time_known === true)
+  @IsNumber()
+  birth_latitude?: number;
+
+  @ApiProperty({ example: 105.8542 })
+  @ValidateIf((dto: CompleteOnboardingDto) => dto.birth_time_known === true)
+  @IsNumber()
+  birth_longitude?: number;
 
   @ApiProperty({
     description: 'Must be true — T&C acceptance is mandatory (REQ-ONBD-002)',

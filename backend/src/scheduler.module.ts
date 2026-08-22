@@ -16,8 +16,8 @@ import { ReminderTask } from './modules/notifications/schedules/reminder.task';
 import { SqsDlqWorkerTask } from './common/sqs/schedules/sqs-dlq-worker.task';
 import { SubscriptionExpiryTask } from './modules/payment/schedules/subscription-expiry.task';
 import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
-// import { outboxMessageSchema } from './common/outbox/entities/outbox-message.entity';
-// import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
+import { outboxMessageSchema } from './common/outbox/entities/outbox-message.entity';
+import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
 
 /**
  * AppScheduleModule — standalone ApplicationContext for consolidated @Cron tasks.
@@ -28,6 +28,7 @@ import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.
  *   - SqsDlqWorkerTask         — 30s dead-letter queue auto-retry
  *   - SubscriptionExpiryTask   — 6h subscription expiry transitions
  *   - WebhookCleanupTask       — daily webhook/throttle/quota cleanup
+ *   - OutboxRelayTask          — publishes PENDING transactional-outbox rows to SQS
  *
  * Imports only the infra each task injects:
  *   - LoggerModule        — PinoLogger (all tasks use @InjectPinoLogger)
@@ -57,6 +58,7 @@ import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.
       userSchema,
       notificationSettingSchema,
       subscriptionSchema,
+      outboxMessageSchema,
     ]),
     NotificationsModule,
     ScheduleModule.forRoot(),
@@ -66,7 +68,7 @@ import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.
     SqsDlqWorkerTask,
     SubscriptionExpiryTask,
     WebhookCleanupTask,
-    // OutboxRelayTask,
+    OutboxRelayTask,
   ],
 })
 export class AppScheduleModule {}

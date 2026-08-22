@@ -1,6 +1,7 @@
 import {
   IsIn,
   IsNotEmpty,
+  IsNumber,
   IsOptional,
   IsString,
   ValidateIf,
@@ -29,6 +30,11 @@ export class TimeWindowDto {
  * `date`/`place`/`timezone`/`gender`/`sexualOrientation`/`customerId` are
  * NOT accepted from the client — the service resolves them from
  * `identity`/`users` (onboarding already collected them).
+ *
+ * core-vedic's `rectifyBirthTime` gRPC REQUIRES latitude/longitude (it does
+ * not geocode from `place`/`timezone`). A user who knew their time at
+ * onboarding already has them persisted on `BirthData`; a `journal`-mode user
+ * rectifying for the first time must supply them here (first turn only).
  */
 export class RectifyTurnDto {
   @ApiPropertyOptional({
@@ -64,6 +70,24 @@ export class RectifyTurnDto {
   @ValidateNested()
   @Type(() => TimeWindowDto)
   estimatedWindow?: TimeWindowDto;
+
+  @ApiPropertyOptional({
+    example: 21.0285,
+    description:
+      'Required on a first turn when BirthData has no coordinates yet (e.g. a journal-mode user rectifying for the first time). Ignored on follow-up turns.',
+  })
+  @IsOptional()
+  @IsNumber()
+  birth_latitude?: number;
+
+  @ApiPropertyOptional({
+    example: 105.8542,
+    description:
+      'Required on a first turn when BirthData has no coordinates yet. Ignored on follow-up turns.',
+  })
+  @IsOptional()
+  @IsNumber()
+  birth_longitude?: number;
 
   @ApiPropertyOptional({ enum: ['vedic', 'western'] })
   @IsOptional()
