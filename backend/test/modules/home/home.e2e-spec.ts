@@ -66,7 +66,11 @@ describe('Home (e2e, F10)', () => {
     return user.id;
   }
 
-  async function createOnboarding(em, userId: string, selectedInterest: string) {
+  async function createOnboarding(
+    em,
+    userId: string,
+    selectedInterest: string,
+  ) {
     const onboarding = em.create(
       UserOnboarding,
       {
@@ -234,5 +238,87 @@ describe('Home (e2e, F10)', () => {
       .expect(200);
 
     res.body.forEach((t) => expect(t.locked).toBe(false));
+  });
+
+  it('GET /api/v1/transit-news/events -> 200, event-only shape, aspects NOT queried', async () => {
+    restMock.getPanchangaEvents.mockReturnValue(
+      Promise.resolve([{ id: 'evt-e', title: 'Mars enters Leo' }]),
+    );
+    restMock.getPanchangaAspects.mockReturnValue(Promise.resolve([]));
+    restMock.getPanchangaEvents.mockClear();
+    restMock.getPanchangaAspects.mockClear();
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/transit-news/events')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(res.body.events).toHaveLength(1);
+    expect(res.body.aspects).toBeUndefined();
+    expect(typeof res.body.asOf).toBe('string');
+    expect(res.body.empty).toBe(false);
+    expect(restMock.getPanchangaEvents).toHaveBeenCalledTimes(1);
+    expect(restMock.getPanchangaAspects).not.toHaveBeenCalled();
+  });
+
+  it('GET /api/v1/transit-news/events forwards comma-separated filters', async () => {
+    restMock.getPanchangaEvents.mockReturnValue(Promise.resolve([]));
+    restMock.getPanchangaEvents.mockClear();
+    restMock.getPanchangaAspects.mockClear();
+
+    await request(app.getHttpServer())
+      .get('/api/v1/transit-news/events')
+      .query({ planets: 'sun,moon', eventTypes: 'sunrise' })
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    const arg = restMock.getPanchangaEvents.mock.calls[0][0];
+    expect(arg.planets).toEqual(['sun', 'moon']);
+    expect(arg.eventTypes).toEqual(['sunrise']);
+  });
+
+  it('GET /api/v1/transit-news/events rejects an invalid `from` (400)', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/transit-news/events')
+      .query({ from: 'not-a-date' })
+      .set('Authorization', `Bearer ${token}`)
+      .expect(400);
+  });
+
+  it('GET /api/v1/transit-news/aspects -> 200, aspect-only shape, events NOT queried', async () => {
+    restMock.getPanchangaAspects.mockReturnValue(
+      Promise.resolve([{ id: 'asp-e', bodies: ['Sun', 'Moon'] }]),
+    );
+    restMock.getPanchangaEvents.mockReturnValue(Promise.resolve([]));
+    restMock.getPanchangaEvents.mockClear();
+    restMock.getPanchangaAspects.mockClear();
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/transit-news/aspects')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(res.body.aspects).toHaveLength(1);
+    expect(res.body.events).toBeUndefined();
+    expect(typeof res.body.asOf).toBe('string');
+    expect(res.body.empty).toBe(false);
+    expect(restMock.getPanchangaAspects).toHaveBeenCalledTimes(1);
+    expect(restMock.getPanchangaEvents).not.toHaveBeenCalled();
+  });
+
+  it('GET /api/v1/transit-news/aspects forwards aspect filters', async () => {
+    restMock.getPanchangaAspects.mockReturnValue(Promise.resolve([]));
+    restMock.getPanchangaEvents.mockClear();
+    restMock.getPanchangaAspects.mockClear();
+
+    await request(app.getHttpServer())
+      .get('/api/v1/transit-news/aspects')
+      .query({ aspectingPlanets: 'jupiter', aspectTypes: 'Trine' })
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    const arg = restMock.getPanchangaAspects.mock.calls[0][0];
+    expect(arg.aspectingPlanets).toEqual(['jupiter']);
+    expect(arg.aspectTypes).toEqual(['Trine']);
   });
 });

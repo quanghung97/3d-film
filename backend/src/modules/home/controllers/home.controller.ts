@@ -1,4 +1,4 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Controller, Get, Query, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -10,6 +10,7 @@ import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators';
 
 import { HomeService } from '../services/home.service';
+import { TransitNewsEventsQueryDto, TransitNewsAspectsQueryDto } from '../dto';
 
 /**
  * F10 home routes (owner-only, JWT-protected).
@@ -50,6 +51,38 @@ export class HomeController {
   })
   async getTransitNewsLatest(@CurrentUserId() userId: string) {
     return this.homeService.getTransitNewsLatest(userId);
+  }
+
+  @Get('transit-news/events')
+  @ApiOperation({
+    summary:
+      'Panchanga transit-news EVENTS for the user (event-scoped filters)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: '{ events, asOf, empty } — empty → {empty:true}',
+  })
+  async getTransitNewsEvents(
+    @CurrentUserId() userId: string,
+    @Query() query: TransitNewsEventsQueryDto,
+  ) {
+    return this.homeService.getTransitNewsEvents(userId, query);
+  }
+
+  @Get('transit-news/aspects')
+  @ApiOperation({
+    summary:
+      'Panchanga transit-news ASPECTS for the user (aspect-scoped filters)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: '{ aspects, asOf, empty } — empty → {empty:true}',
+  })
+  async getTransitNewsAspects(
+    @CurrentUserId() userId: string,
+    @Query() query: TransitNewsAspectsQueryDto,
+  ) {
+    return this.homeService.getTransitNewsAspects(userId, query);
   }
 
   @Get('home/tabs')

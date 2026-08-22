@@ -81,3 +81,78 @@ describe('TransitNewsService.getLatest', () => {
     expect(vedicRest.getPanchangaEvents.mock.calls[0][0].timezone).toBe('UTC');
   });
 });
+
+describe('TransitNewsService.getEvents', () => {
+  it('returns { events, asOf, empty } and forwards event filters', async () => {
+    const { service, vedicRest } = await setup(makeUser());
+    const res = await service.getEvents('u1', {
+      planets: ['sun', 'moon'],
+      excludePlanets: ['saturn'],
+      eventTypes: ['sunrise'],
+    });
+
+    expect(res.empty).toBe(false);
+    expect(res.events).toHaveLength(1);
+    expect(typeof res.asOf).toBe('string');
+
+    const arg = vedicRest.getPanchangaEvents.mock.calls[0][0];
+    expect(arg.planets).toEqual(['sun', 'moon']);
+    expect(arg.excludePlanets).toEqual(['saturn']);
+    expect(arg.eventTypes).toEqual(['sunrise']);
+    // aspects endpoint must NOT be called by the events-only read.
+    expect(vedicRest.getPanchangaAspects).not.toHaveBeenCalled();
+  });
+
+  it('uses from/to/timezone overrides instead of the 14-day window', async () => {
+    const { service, vedicRest } = await setup(makeUser());
+    await service.getEvents('u1', {
+      from: '2026-08-01T00:00:00Z',
+      to: '2026-08-31T00:00:00Z',
+      timezone: 'America/New_York',
+    });
+
+    const arg = vedicRest.getPanchangaEvents.mock.calls[0][0];
+    expect(arg.from).toBe('2026-08-01T00:00:00Z');
+    expect(arg.to).toBe('2026-08-31T00:00:00Z');
+    expect(arg.timezone).toBe('America/New_York');
+  });
+
+  it('empty events yield {empty:true}, no throw', async () => {
+    const { service } = await setup(makeUser(), {
+      getPanchangaEvents: jest.fn().mockResolvedValue([]),
+    });
+    const res = await service.getEvents('u1');
+    expect(res.empty).toBe(true);
+    expect(res.events).toEqual([]);
+  });
+});
+
+describe('TransitNewsService.getAspects', () => {
+  it('returns { aspects, asOf, empty } and forwards aspect filters', async () => {
+    const { service, vedicRest } = await setup(makeUser());
+    const res = await service.getAspects('u1', {
+      aspectingPlanets: ['jupiter'],
+      aspectedPlanets: ['saturn'],
+      aspectTypes: ['Trine'],
+    });
+
+    expect(res.empty).toBe(false);
+    expect(res.aspects).toHaveLength(1);
+    expect(typeof res.asOf).toBe('string');
+
+    const arg = vedicRest.getPanchangaAspects.mock.calls[0][0];
+    expect(arg.aspectingPlanets).toEqual(['jupiter']);
+    expect(arg.aspectedPlanets).toEqual(['saturn']);
+    expect(arg.aspectTypes).toEqual(['Trine']);
+    expect(vedicRest.getPanchangaEvents).not.toHaveBeenCalled();
+  });
+
+  it('empty aspects yield {empty:true}, no throw', async () => {
+    const { service } = await setup(makeUser(), {
+      getPanchangaAspects: jest.fn().mockResolvedValue([]),
+    });
+    const res = await service.getAspects('u1');
+    expect(res.empty).toBe(true);
+    expect(res.aspects).toEqual([]);
+  });
+});

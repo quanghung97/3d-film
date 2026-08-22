@@ -8,7 +8,7 @@ import type {
 import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
 import { User } from '@/modules/users/entities/user.entity';
 
-/** Shape returned by `getLatest` — same for every user; empty is OK (not 5xx). */
+/** Combined shape returned by `getLatest` for the home hero. */
 export interface TransitNewsResponse {
   events: PanchangaEvent[];
   aspects: PanchangaAspect[];
@@ -16,12 +16,57 @@ export interface TransitNewsResponse {
   empty: boolean;
 }
 
+/** Event-only filter set for `GET /transit-news/events`. */
+export interface TransitNewsEventFilters {
+  planets?: string[];
+  excludePlanets?: string[];
+  eventTypes?: string[];
+  from?: string;
+  to?: string;
+  timezone?: string;
+  page?: number;
+  limit?: number;
+}
+
+/** Aspect-only filter set for `GET /transit-news/aspects`. */
+export interface TransitNewsAspectFilters {
+  aspectingPlanets?: string[];
+  aspectedPlanets?: string[];
+  aspectTypes?: string[];
+  from?: string;
+  to?: string;
+  timezone?: string;
+  page?: number;
+  limit?: number;
+}
+
+/** Shape returned by `getEvents`. */
+export interface TransitNewsEventsResponse {
+  events: PanchangaEvent[];
+  asOf: string;
+  empty: boolean;
+}
+
+/** Shape returned by `getAspects`. */
+export interface TransitNewsAspectsResponse {
+  aspects: PanchangaAspect[];
+  asOf: string;
+  empty: boolean;
+}
+
+const DEFAULT_LIMIT = 100;
+
 /**
  * F10 transit-news (Wave-2). Reads panchanga Gochara facts DIRECTLY from the
  * vedic partner REST surface on every view — deliberately NO `transit_news`
- * table (no cache, no migration). The 14-day window `[today-7d, today+7d]` is
- * built in the user's own timezone so news lines up with their local day. A
- * fully empty result is a valid state (`empty: true`), never a thrown error.
+ * table (no cache, no migration). Exposes two independently-callable reads —
+ * `getEvents` (planet Gochara events) and `getAspects` (transit-transit
+ * Drishti cycles) — so the mobile client can hit the partner's split
+ * `/partner/panchanga/{events,aspects}` surfaces with their own filter sets.
+ * `getLatest` composes both for the home hero. The 14-day window
+ * `[today-7d, today+7d]` is built in the user's own timezone (unless `from`/`to`
+ * are supplied) so news lines up with their local day. A fully empty result is a
+ * valid state (`empty: true`), never a thrown error.
  */
 @Injectable()
 export class TransitNewsService {
@@ -31,23 +76,96 @@ export class TransitNewsService {
   ) {}
 
   /**
-   * Fetches panchanga events + aspects for the user's 14-day window. Journal-mode
-   * users still see news (no AUTH gate here). Never throws on an empty payload.
+   * Combined read for the home hero: events + aspects in one payload. Journal
+   * mode users still see news (no AUTH gate here). Never throws on an empty payload.
    */
   async getLatest(userId: string): Promise<TransitNewsResponse> {
-    const user = await this.em.findOne(User, { id: userId });
-    const timezone = user?.timezone ?? 'UTC';
+    const [events, aspects] = await Promise.all([
+      this.getEvents(userId),
+      this.getAspects(userId),
+    ]);
+    return {
+      events: events.events,
+      aspects: aspects.aspects,
+      asOf: events.asOf,
+      empty: events.empty && aspects.empty,
+    };
+  }
 
-    const { from, to } = this.buildWindow(timezone);
+  /**
+   * Event-only read. Forwards the event filter set (`planets` / `excludePlanets`
+   * / `eventTypes`) plus optional window overrides to the partner's `events`
+   * endpoint. Empty is a valid state. Journal-mode users still see news.
+   */
+  async getEvents(
+    userId: string,
+    filters: TransitNewsEventFilters = {},
+  ): Promise<TransitNewsEventsResponse> {
+    const userTz = await this.resolveTimezone(userId);
+    const { from, to, timezone } = this.resolveRange(filters, userTz);
     const asOf = new Date().toISOString();
 
-    const [events, aspects] = await Promise.all([
-      this.vedicRest.getPanchangaEvents({ from, to, timezone }),
-      this.vedicRest.getPanchangaAspects({ from, to, timezone }),
-    ]);
+    const events = await this.vedicRest.getPanchangaEvents({
+      from,
+      to,
+      timezone,
+      planets: filters.planets,
+      excludePlanets: filters.excludePlanets,
+      eventTypes: filters.eventTypes,
+      page: filters.page,
+      limit: filters.limit ?? DEFAULT_LIMIT,
+    });
+    return { events, asOf, empty: events.length === 0 };
+  }
 
-    const empty = events.length === 0 && aspects.length === 0;
-    return { events, aspects, asOf, empty };
+  /**
+   * Aspect-only read. Forwards the aspect filter set (`aspectingPlanets` /
+   * `aspectedPlanets` / `aspectTypes`) plus optional window overrides to the
+   * partner's `aspects` endpoint. Empty is a valid state. Journal-mode users
+   * still see news.
+   */
+  async getAspects(
+    userId: string,
+    filters: TransitNewsAspectFilters = {},
+  ): Promise<TransitNewsAspectsResponse> {
+    const userTz = await this.resolveTimezone(userId);
+    const { from, to, timezone } = this.resolveRange(filters, userTz);
+    const asOf = new Date().toISOString();
+
+    const aspects = await this.vedicRest.getPanchangaAspects({
+      from,
+      to,
+      timezone,
+      aspectingPlanets: filters.aspectingPlanets,
+      aspectedPlanets: filters.aspectedPlanets,
+      aspectTypes: filters.aspectTypes,
+      page: filters.page,
+      limit: filters.limit ?? DEFAULT_LIMIT,
+    });
+    return { aspects, asOf, empty: aspects.length === 0 };
+  }
+
+  /** User's IANA timezone, falling back to UTC when the user is missing. */
+  private async resolveTimezone(userId: string): Promise<string> {
+    const user = await this.em.findOne(User, { id: userId });
+    return user?.timezone ?? 'UTC';
+  }
+
+  /**
+   * Resolves the `[from, to)` window + timezone. When `from`/`to` are both
+   * supplied they win (mobile-driven custom range, in `timezone` when given);
+   * otherwise the 14-day window is built in `timezone` (override or user's).
+   */
+  private resolveRange(
+    filters: { from?: string; to?: string; timezone?: string },
+    userTz: string,
+  ): { from: string; to: string; timezone: string } {
+    const timezone = filters.timezone ?? userTz;
+    if (filters.from && filters.to) {
+      return { from: filters.from, to: filters.to, timezone };
+    }
+    const { from, to } = this.buildWindow(timezone);
+    return { from, to, timezone };
   }
 
   /**
