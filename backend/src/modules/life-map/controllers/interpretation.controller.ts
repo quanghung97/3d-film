@@ -14,7 +14,7 @@ import { LifeMapService } from '../services/life-map.service';
 import { InterpretationQueryDto } from '../dto/interpretation-query.dto';
 import { InterpretationDto } from '../dto/interpretation.dto';
 import { InterpretationSummaryDto } from '../dto/interpretation-summary.dto';
-import { InterpretationDomain, TimeScope } from '../enums';
+import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
 
 /**
  * F05 life-map interpretations routes (owner-only, JWT-protected).
@@ -47,6 +47,7 @@ export class InterpretationController {
       domain: query.domain ?? InterpretationDomain.SUMMARY,
       scope: query.scope ?? TimeScope.WEEK,
       date: query.date ? new Date(query.date) : new Date(),
+      mode: query.mode ?? LifeMapMode.VEDIC,
     });
     return InterpretationDto.fromEntity(interpretation);
   }

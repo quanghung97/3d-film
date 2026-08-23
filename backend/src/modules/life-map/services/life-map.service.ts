@@ -24,7 +24,7 @@ import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.en
 
 import { Interpretation } from '../entities/interpretation.entity';
 import { AhaMoment } from '../entities/aha-moment.entity';
-import { InterpretationDomain, TimeScope } from '../enums';
+import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
 import { InterpretationSummaryDto } from '../dto';
 import { DOMAIN_TOPIC_MAP, LIFE_MAP_PERSONA_ID } from '../constants';
 
@@ -33,6 +33,8 @@ export interface GetInterpretationArgs {
   domain: InterpretationDomain;
   scope: TimeScope;
   date: Date;
+  /** Astrology-system axis; defaults to VEDIC when omitted (backward compatible). */
+  mode?: LifeMapMode;
 }
 
 /**
@@ -95,13 +97,16 @@ export class LifeMapService {
 
     const style = user.preferredInterpretationStyle;
     const length = user.preferredInterpretationLength;
+    // Defaults to VEDIC when the client omits `mode` (backward compatible).
+    const mode = args.mode ?? LifeMapMode.VEDIC;
 
-    // Cache hit — deterministic unique key covers (user,domain,scope,date,style,length).
+    // Cache hit — deterministic unique key covers (user,domain,scope,date,mode,style,length).
     const cached = await this.em.findOne(Interpretation, {
       userId,
       domain: args.domain,
       timeScope: args.scope,
       scopeDate: args.date,
+      mode,
       interpretationStyle: style,
       interpretationLength: length,
     });
@@ -115,6 +120,7 @@ export class LifeMapService {
       topic: DOMAIN_TOPIC_MAP[args.domain],
       style,
       length,
+      mode,
       scopeContext: this.buildScopeContext(args.domain, args.scope, args.date),
     });
 
@@ -126,6 +132,7 @@ export class LifeMapService {
         domain: args.domain,
         timeScope: args.scope,
         scopeDate: args.date,
+        mode,
         interpretationStyle: style,
         interpretationLength: length,
         content,
@@ -193,6 +200,7 @@ export class LifeMapService {
       topic,
       style: 'beginner_friendly',
       length: 'brief',
+      mode: LifeMapMode.VEDIC,
     });
 
     const now = new Date();
@@ -245,24 +253,25 @@ export class LifeMapService {
     topic: string;
     style: string;
     length: string;
+    mode: LifeMapMode;
     scopeContext?: string;
   }): Promise<string> {
-    const { userId, user, topic, scopeContext } = params;
+    const { userId, user, topic, mode, scopeContext } = params;
 
     const ref = await this.identity.getOrHeal(userId);
     // The engine's `DeepDiveRequest.mode` is the astrology-system axis
     // ('vedic' | 'western') — it has NO prose-style concept, so the user's
     // `preferredInterpretationStyle`/`length` stay lifelight-side caching
     // metadata (persisted on Interpretation) and must NOT be forwarded as
-    // `mode`. Send the documented default, matching the app-wide default.
-    const mode: DeepDiveRequest['mode'] = 'vedic';
+    // `mode`. `mode` is now user-selectable (default VEDIC) per the DTO.
+    const engineMode: DeepDiveRequest['mode'] = mode;
 
     const request: DeepDiveRequest = {
       topic,
       // `customerId` resolves the subject's chart in the engine; `getOrHeal`
       // returns `{customerId, chartId}` — use the customer id, not the chart id.
       customerId: ref.customerId,
-      mode,
+      mode: engineMode,
       personaId: LIFE_MAP_PERSONA_ID,
       currentTimezone: user.timezone,
     };

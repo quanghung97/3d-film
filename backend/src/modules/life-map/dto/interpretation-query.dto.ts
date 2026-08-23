@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsDateString, IsEnum, IsOptional } from 'class-validator';
-import { InterpretationDomain, TimeScope } from '../enums';
+import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
 
 /** Query for `GET /interpretations` — domain + scope + the scope date. */
 export class InterpretationQueryDto {
@@ -27,4 +27,13 @@ export class InterpretationQueryDto {
   @IsDateString()
   @IsOptional()
   date?: string;
+
+  @ApiPropertyOptional({
+    enum: LifeMapMode,
+    description:
+      'astrology-system axis the deep-dive runs under (vedic|western)',
+  })
+  @IsEnum(LifeMapMode)
+  @IsOptional()
+  mode?: LifeMapMode;
 }

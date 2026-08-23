@@ -16,3 +16,10 @@ export enum TimeScope {
   MONTH = 'month',
   YEAR = 'year',
 }
+
+/** Astrology-system axis the deep-dive engine runs under (mirrors F03/F11).
+ *  F05 previously hardcoded 'vedic'; it is now user-selectable via the DTO. */
+export enum LifeMapMode {
+  VEDIC = 'vedic',
+  WESTERN = 'western',
+}

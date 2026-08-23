@@ -1,12 +1,13 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
 import { EncryptedType } from '@common/database/encrypted.type';
-import { InterpretationDomain, TimeScope } from '../enums';
+import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
 
 /**
  * INTERPRETATION — a cached life-map deep-dive (F05, REQ-INTP-003). One row per
- * (user, domain, time_scope, scope_date, style, length) — the unique constraint
- * makes the cache lookup deterministic. `content` is encrypted at rest
+ * (user, domain, time_scope, scope_date, style, length, mode) — the unique
+ * constraint makes the cache lookup deterministic. `mode` is the astrology-system
+ * axis (vedic|western) the engine ran under. `content` is encrypted at rest
  * (PRIN-006). `source_cycle` snapshots the Dasha/cycle context the engine used.
  *
  * Free-tier callers are gated by `LifeMapService` (only `summary` +
@@ -18,6 +19,8 @@ export class Interpretation extends BaseEntity {
   timeScope!: TimeScope;
   /** The local day/period the interpretation applies to (the cache key axis). */
   scopeDate!: Date;
+  /** Astrology-system axis the engine ran under (vedic|western). */
+  mode!: LifeMapMode;
   /** Mirror of the user's preferred style at generation time (denormalized). */
   interpretationStyle!: string;
   /** Mirror of the user's preferred length at generation time. */
@@ -53,6 +56,7 @@ export const interpretationSchema = new EntitySchema<
         'domain',
         'timeScope',
         'scopeDate',
+        'mode',
         'interpretationStyle',
         'interpretationLength',
       ],
@@ -63,6 +67,7 @@ export const interpretationSchema = new EntitySchema<
     domain: { type: 'string', fieldName: 'domain' },
     timeScope: { type: 'string', fieldName: 'time_scope' },
     scopeDate: { type: 'Date', fieldName: 'scope_date' },
+    mode: { type: 'string', fieldName: 'mode' },
     interpretationStyle: {
       type: 'text',
       fieldName: 'interpretation_style',

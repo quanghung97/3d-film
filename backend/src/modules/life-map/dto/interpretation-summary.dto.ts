@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { InterpretationDomain, TimeScope } from '../enums';
+import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
 
 /**
  * Lightweight list-view of an INTERPRETATION — deliberately omits `content`
@@ -17,6 +17,9 @@ export class InterpretationSummaryDto {
 
   @ApiProperty({ example: '2026-08-22' })
   scopeDate!: string;
+
+  @ApiProperty({ enum: LifeMapMode })
+  mode!: LifeMapMode;
 
   @ApiProperty({ example: 'beginner_friendly' })
   interpretationStyle!: string;
@@ -36,6 +39,7 @@ export class InterpretationSummaryDto {
     domain: InterpretationDomain;
     timeScope: TimeScope;
     scopeDate: Date;
+    mode: LifeMapMode;
     interpretationStyle: string;
     interpretationLength: string;
     generatedAt: Date;
@@ -47,6 +51,7 @@ export class InterpretationSummaryDto {
     dto.domain = e.domain;
     dto.timeScope = e.timeScope;
     dto.scopeDate = e.scopeDate.toISOString().slice(0, 10);
+    dto.mode = e.mode;
     dto.interpretationStyle = e.interpretationStyle;
     dto.interpretationLength = e.interpretationLength;
     dto.generatedAt = e.generatedAt.toISOString();
