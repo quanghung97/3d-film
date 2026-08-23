@@ -16,6 +16,7 @@ import { SynastryWalletService } from './synastry-wallet.service';
 import { SynastryProfile } from '../entities/synastry-profile.entity';
 import { SynastryTurn } from '../entities/synastry-turn.entity';
 import { SynastryTurnStatus, SynastryCompatibilityType } from '../enums';
+import { SynastryProfileGender } from '../enums';
 import {
   CreateProfileDto,
   CreateTurnDto,
@@ -50,8 +51,9 @@ export class SynastryService {
 
   /**
    * Spend a pooled turn, compute the compatibility pairing, persist a `pending`
-   * turn, dispatch the reply job. On a dispatch (infra) failure the turn is
-   * removed and the spent turn is refunded before rethrowing.
+   * turn, dispatch the reply job. If the core-vedic `createCompatibility` call
+   * fails (no turn persisted yet) the spent turn is refunded before rethrowing;
+   * the same happens on a dispatch (infra) failure.
    */
   async sendTurn(userId: string, dto: CreateTurnDto): Promise<SynastryTurnDto> {
     const profile = await this.em.findOne(SynastryProfile, {
@@ -69,22 +71,44 @@ export class SynastryService {
     const compatibilityType =
       dto.compatibilityType ?? SynastryCompatibilityType.VEDIC;
 
-    const { compatibilityId, result } = await this.vedic.createCompatibility({
-      customerId: ref.customerId,
-      partnerA: { chartId: ref.chartId },
-      partnerB: {
-        date: profile.birthDate,
-        time: profile.birthTime,
-        place: profile.birthCity,
-        latitude: profile.latitude!,
-        longitude: profile.longitude!,
-        timezone: profile.timezone,
-        gender: profile.gender as PartnerGender,
-        sexualOrientation:
-          profile.sexualOrientation as PartnerSexualOrientation,
-      },
-      mode: compatibilityType,
-    });
+    // core-vedic only accepts `sexualOrientation` when `gender === 'other'`
+    // (vedic-partner-rest-api.md §3 / SDK proto); forwarding it for any other
+    // gender makes the request fail with 400 "Invalid data".
+    const wantsOrientation =
+      (profile.gender as SynastryProfileGender) ===
+        SynastryProfileGender.OTHER && !!profile.sexualOrientation;
+    const orientation = wantsOrientation
+      ? {
+          sexualOrientation:
+            profile.sexualOrientation as PartnerSexualOrientation,
+        }
+      : {};
+
+    let compatibilityId: string;
+    let result: unknown;
+    try {
+      ({ compatibilityId, result } = await this.vedic.createCompatibility({
+        customerId: ref.customerId,
+        partnerA: { chartId: ref.chartId },
+        partnerB: {
+          date: profile.birthDate,
+          time: profile.birthTime,
+          place: profile.birthCity,
+          latitude: profile.latitude!,
+          longitude: profile.longitude!,
+          timezone: profile.timezone,
+          gender: profile.gender as PartnerGender,
+          ...orientation,
+        },
+        mode: compatibilityType,
+      }));
+    } catch (e) {
+      // Compatibility is the primary payload; the external call failed before
+      // the turn was persisted, so refund the spent turn and rethrow.
+      wallet.turnsRemaining += 1;
+      await this.em.flush();
+      throw e;
+    }
 
     // Best-effort dasha timeline: partner B is inline birth (no saved chart),
     // so persist a chart for B first, then request the merged timeline. Any
@@ -101,8 +125,7 @@ export class SynastryService {
         longitude: profile.longitude!,
         timezone: profile.timezone,
         gender: profile.gender as PartnerGender,
-        sexualOrientation:
-          profile.sexualOrientation as PartnerSexualOrientation,
+        ...orientation,
       });
       dashaTimeline = await this.vedic.getDashaTimeline({
         partnerAChartId: ref.chartId,
