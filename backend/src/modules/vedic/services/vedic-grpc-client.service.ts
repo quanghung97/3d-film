@@ -8,7 +8,11 @@ import type {
   CompatibilityNarrativeRequest,
   DeepDiveEvent,
   DeepDiveRequest,
+  MuhurtaRequest,
+  MuhurtaResponse,
   PersonaSummary,
+  PersonalizedCalendarRequest,
+  PersonalizedCalendarResponse,
   RectificationEvent,
   RectifyBirthTimeRequest,
 } from 'public-vedic-sdk';
@@ -70,5 +74,27 @@ export class VedicGrpcClient {
    *  Throws the underlying `JyotishError` on transport/auth failure. */
   checkCusp(request: CheckCuspRequest): Promise<CheckCuspResponse> {
     return this.client.checkCusp(request);
+  }
+
+  /**
+   * Unary — LLM-free day-by-day personalized planet/timing facts for a date
+   * range. Resolves the subject's latest chart from `customerId`, so the
+   * caller only forwards the resolved id (never raw birth data). Same
+   * throw-on-error contract as `checkCusp`: a transport/auth failure surfaces
+   * as a `JyotishError`, propagated to the global filter as a scrubbed 500.
+   */
+  personalizedCalendar(
+    request: PersonalizedCalendarRequest,
+  ): Promise<PersonalizedCalendarResponse> {
+    return this.client.personalizedCalendar(request);
+  }
+
+  /**
+   * Unary — LLM-free good/bad timing windows for a single purpose/day
+   * (`MuhurtaRequest.purpose` keys the engine's purpose matrix). Same
+   * throw-on-error contract as `checkCusp`/`personalizedCalendar`.
+   */
+  muhurta(request: MuhurtaRequest): Promise<MuhurtaResponse> {
+    return this.client.muhurta(request);
   }
 }

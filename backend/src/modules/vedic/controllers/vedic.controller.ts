@@ -15,22 +15,36 @@ import {
 } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
+import { CurrentUserId } from '@common/decorators';
+import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 
 import { VedicGrpcClient } from '../services/vedic-grpc-client.service';
-import { CheckCuspDto, CheckCuspResponseDto, PersonaSummaryDto } from '../dto';
+import {
+  CheckCuspDto,
+  CheckCuspResponseDto,
+  MuhurtaDto,
+  MuhurtaResponseDto,
+  PersonaSummaryDto,
+  PersonalizedCalendarDto,
+  PersonalizedCalendarResponseDto,
+} from '../dto';
 
 /**
- * Raw core-vedic capability pass-throughs (no lifelight business logic —
- * these proxy the engine 1:1). Home for the `listPersonas` catalog and the
- * `checkCusp` birth-time probe today; future unary vedic RPCs
- * (dailyGuidance, muhurta, personalizedCalendar, …) join here when wired.
+ * Raw core-vedic capability pass-throughs (no lifelight business logic — these
+ * proxy the engine 1:1). Home for the `listPersonas` catalog, the `checkCusp`
+ * birth-time probe, and the LLM-free unary RPCs `personalizedCalendar` /
+ * `muhurta` (the latter two resolve the subject's `customerId` from the
+ * authenticated user via `CustomerChartResolverService`).
  */
 @ApiTags('Vedic')
 @ApiBearerAuth()
 @Controller('vedic')
 @UseGuards(JwtAuthGuard)
 export class VedicController {
-  constructor(private readonly vedic: VedicGrpcClient) {}
+  constructor(
+    private readonly vedic: VedicGrpcClient,
+    private readonly identity: CustomerChartResolverService,
+  ) {}
 
   @Get('personas')
   @ApiOperation({ summary: 'List the available core-vedic personas' })
@@ -65,6 +79,60 @@ export class VedicController {
       gender: dto.gender,
       sexualOrientation: dto.sexualOrientation,
       mode: dto.mode,
+    });
+  }
+
+  @Post('personalized-calendar')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Day-by-day personalized planet/timing facts for a date range (LLM-free)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'personalized calendar',
+    type: PersonalizedCalendarResponseDto,
+  })
+  async personalizedCalendar(
+    @CurrentUserId() userId: string,
+    @Body() dto: PersonalizedCalendarDto,
+  ): Promise<PersonalizedCalendarResponseDto> {
+    const { customerId } = await this.identity.getOrHeal(userId);
+    return this.vedic.personalizedCalendar({
+      customerId,
+      from: dto.from,
+      to: dto.to,
+      mode: dto.mode ?? 'vedic',
+      language: dto.language ?? 'vi',
+      currentTimezone: dto.currentTimezone,
+    });
+  }
+
+  @Post('muhurta')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Good/bad timing windows for a single purpose on one day (LLM-free)',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'muhurta windows',
+    type: MuhurtaResponseDto,
+  })
+  async muhurta(
+    @CurrentUserId() userId: string,
+    @Body() dto: MuhurtaDto,
+  ): Promise<MuhurtaResponseDto> {
+    const { customerId } = await this.identity.getOrHeal(userId);
+    return this.vedic.muhurta({
+      customerId,
+      date: dto.date,
+      purpose: dto.purpose,
+      mode: dto.mode ?? 'vedic',
+      language: dto.language ?? 'vi',
+      currentTimezone: dto.currentTimezone,
+      currentLatitude: dto.currentLatitude,
+      currentLongitude: dto.currentLongitude,
     });
   }
 }

@@ -14,6 +14,8 @@ describe('VedicGrpcClient', () => {
     rectifyBirthTime: jest.Mock;
     deepDive: jest.Mock;
     compatibilityNarrative: jest.Mock;
+    personalizedCalendar: jest.Mock;
+    muhurta: jest.Mock;
   };
 
   beforeEach(async () => {
@@ -22,6 +24,8 @@ describe('VedicGrpcClient', () => {
       rectifyBirthTime: jest.fn(),
       deepDive: jest.fn(),
       compatibilityNarrative: jest.fn(),
+      personalizedCalendar: jest.fn(),
+      muhurta: jest.fn(),
     };
 
     const moduleRef = await Test.createTestingModule({
@@ -133,6 +137,59 @@ describe('VedicGrpcClient', () => {
       { kind: 'done', event: { sessionId: 's3' } },
     ]);
     expect(mockClient.compatibilityNarrative).toHaveBeenCalledWith(req);
+  });
+
+  it('personalizedCalendar() returns the client result unchanged', async () => {
+    const result = {
+      days: [
+        {
+          date: '2026-08-01',
+          panchanga: {} as never,
+          personal: {} as never,
+          transits: [],
+          natalActivations: [],
+          transitAspects: [],
+          dasha: {} as never,
+        },
+      ],
+    };
+    mockClient.personalizedCalendar.mockResolvedValue(result);
+
+    const req = {
+      customerId: 'cust-4',
+      from: '2026-08-01',
+      to: '2026-08-31',
+      mode: 'vedic' as const,
+      language: 'vi',
+    };
+    const out = await service.personalizedCalendar(req);
+
+    expect(out).toEqual(result);
+    expect(mockClient.personalizedCalendar).toHaveBeenCalledWith(req);
+  });
+
+  it('muhurta() returns the client result unchanged', async () => {
+    const result = {
+      available: true,
+      windows: [],
+      sunriseTime: '05:30',
+      sunsetTime: '18:45',
+    };
+    mockClient.muhurta.mockResolvedValue(result);
+
+    const req = {
+      customerId: 'cust-5',
+      date: '2026-08-15',
+      purpose: 'marriage',
+      mode: 'vedic' as const,
+      language: 'vi',
+      currentLatitude: 21.0285,
+      currentLongitude: 105.8542,
+    };
+    const out = await service.muhurta(req);
+
+    expect(out).toEqual(result);
+    expect(mockClient.muhurta).toHaveBeenCalledWith(req);
   });
 
   it('deepDive() lets the underlying JyotishError throw out of the for-await…of loop', async () => {

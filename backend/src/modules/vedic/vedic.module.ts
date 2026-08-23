@@ -1,6 +1,7 @@
 import { Global, Module } from '@nestjs/common';
 import { JyotishClient } from 'public-vedic-sdk';
 import { GlobalConfigModule } from '../../config/global-config.module';
+import { IdentityModule } from '../identity/identity.module';
 import type { AppConfig } from '../../config/app.config';
 import {
   VedicGrpcClient,
@@ -19,7 +20,7 @@ import { VedicController } from './controllers/vedic.controller';
  */
 @Global()
 @Module({
-  imports: [GlobalConfigModule],
+  imports: [GlobalConfigModule, IdentityModule],
   providers: [
     {
       provide: JYOTISH_CLIENT,
