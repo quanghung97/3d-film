@@ -186,7 +186,11 @@ describe('SynastryService', () => {
         result: {
           mode: 'vedic',
           ashtaKoota,
-          synastry: { lagnaComparison: {}, crossAspects: [], tightConjunctions: [] },
+          synastry: {
+            lagnaComparison: {},
+            crossAspects: [],
+            tightConjunctions: [],
+          },
         },
       });
 

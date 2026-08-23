@@ -158,7 +158,11 @@ describe('Synastry (e2e, F11)', () => {
               pratyantarLordB: 'Mercury',
               tag: 'supportive',
               score: 72,
-              signals: { relationship: 'supportive', strength: 'strong', varga: 'D9' },
+              signals: {
+                relationship: 'supportive',
+                strength: 'strong',
+                varga: 'D9',
+              },
             },
           ],
         }),

@@ -236,7 +236,7 @@ describe('Rectification (e2e)', () => {
       .expect(402);
   });
 
-  it('GET /api/v1/rectification/sessions: returns the caller\'s history (list-sessions-history)', async () => {
+  it("GET /api/v1/rectification/sessions: returns the caller's history (list-sessions-history)", async () => {
     const res = await request(app.getHttpServer())
       .get('/api/v1/rectification/sessions')
       .set('Authorization', `Bearer ${token}`)

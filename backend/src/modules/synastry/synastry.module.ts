@@ -7,7 +7,6 @@ import { synastryWalletSchema } from './entities/synastry-wallet.entity';
 import { synastryProfileSchema } from './entities/synastry-profile.entity';
 import { synastryTurnSchema } from './entities/synastry-turn.entity';
 import { SynastryWalletModule } from './synastry-wallet.module';
-import { SynastryWalletService } from './services/synastry-wallet.service';
 import { SynastryService } from './services/synastry.service';
 import { SynastryController } from './controllers/synastry.controller';
 

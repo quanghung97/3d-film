@@ -123,7 +123,7 @@ export class AskService {
 
     try {
       await this.jobDispatcher.dispatch('ask-reply', { turnId: turn.id });
-    } catch (err) {
+    } catch {
       // Infra failure dispatching — release quota and drop the orphan turn.
       await this.quota.rollback({ userId }, 'ask-daily', now, user.timezone);
       this.em.remove(turn);

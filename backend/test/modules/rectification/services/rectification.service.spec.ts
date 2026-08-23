@@ -544,17 +544,15 @@ describe('RectificationService', () => {
         createdAt: new Date('2026-08-22T10:00:00Z'),
         updatedAt: new Date('2026-08-22T10:05:00Z'),
       };
-      find
-        .mockResolvedValueOnce([s1])
-        .mockResolvedValueOnce([
-          {
-            id: 'e1',
-            sessionId: 's1',
-            eventText: 'Born around sunset',
-            eventDate: '2026-08-22',
-            createdAt: new Date('2026-08-22T10:01:00Z'),
-          },
-        ]);
+      find.mockResolvedValueOnce([s1]).mockResolvedValueOnce([
+        {
+          id: 'e1',
+          sessionId: 's1',
+          eventText: 'Born around sunset',
+          eventDate: '2026-08-22',
+          createdAt: new Date('2026-08-22T10:01:00Z'),
+        },
+      ]);
 
       const result = await service.listSessions('u1');
 
