@@ -48,6 +48,8 @@ export class InterpretationController {
       scope: query.scope ?? TimeScope.WEEK,
       date: query.date ? new Date(query.date) : new Date(),
       mode: query.mode ?? LifeMapMode.VEDIC,
+      personaId: query.personaId,
+      language: query.language,
     });
     return InterpretationDto.fromEntity(interpretation);
   }

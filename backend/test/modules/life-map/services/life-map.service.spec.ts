@@ -53,6 +53,7 @@ describe('LifeMapService', () => {
     ({
       id: 'u1',
       accessMode: 'life_map',
+      language: 'vi',
       preferredInterpretationStyle: 'beginner_friendly',
       preferredInterpretationLength: 'brief',
       timezone: 'UTC',
@@ -201,6 +202,126 @@ describe('LifeMapService', () => {
       });
       expect(second).toBe(first);
       expect(vedic.deepDive).toHaveBeenCalledTimes(1);
+    });
+
+    it('user-selected persona: forwarded to the engine, folded into the cache key + persisted row', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      const capturedWhere: any[] = [];
+      em.findOne.mockImplementation((entity: any, where: any) => {
+        capturedWhere.push({ entity, where });
+        if (entity === User)
+          return Promise.resolve(user({ accessMode: 'life_map' }));
+        if (entity === UserOnboarding)
+          return Promise.resolve({
+            selectedInterest: InterpretationDomain.CAREER,
+          });
+        if (entity === Interpretation) return Promise.resolve(null); // miss
+        return Promise.resolve(null);
+      });
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+      );
+
+      const res = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.HEALTH,
+        scope: TimeScope.WEEK,
+        date: new Date('2026-08-22'),
+        personaId: 'classical-jyotishi',
+      });
+
+      // The engine call carries the user's chosen persona (not the default).
+      expect(vedic.deepDive.mock.calls[0][0].personaId).toBe(
+        'classical-jyotishi',
+      );
+      // The cache lookup keyed the row by personaId so a different voice won't
+      // be served a cached interpretation generated under another persona.
+      const interpLookup = capturedWhere.find(
+        (c) => c.entity === Interpretation,
+      );
+      expect(interpLookup.where).toMatchObject({
+        personaId: 'classical-jyotishi',
+      });
+      // The generated row persists the persona.
+      expect(em.create).toHaveBeenCalledWith(
+        Interpretation,
+        expect.objectContaining({ personaId: 'classical-jyotishi' }),
+        expect.any(Object),
+      );
+      expect(res.personaId).toBe('classical-jyotishi');
+    });
+
+    it('user-selected language: forwarded to the engine, folded into the cache key + persisted row', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      const capturedWhere: any[] = [];
+      em.findOne.mockImplementation((entity: any, where: any) => {
+        capturedWhere.push({ entity, where });
+        if (entity === User)
+          return Promise.resolve(user({ accessMode: 'life_map' }));
+        if (entity === UserOnboarding)
+          return Promise.resolve({
+            selectedInterest: InterpretationDomain.CAREER,
+          });
+        if (entity === Interpretation) return Promise.resolve(null); // miss
+        return Promise.resolve(null);
+      });
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+      );
+
+      const res = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.HEALTH,
+        scope: TimeScope.WEEK,
+        date: new Date('2026-08-22'),
+        language: 'ja',
+      });
+
+      // The engine call carries the user's chosen language (not the profile one).
+      expect(vedic.deepDive.mock.calls[0][0].language).toBe('ja');
+      // The cache lookup keyed the row by language so a different language won't
+      // be served a cached interpretation generated under another language.
+      const interpLookup = capturedWhere.find(
+        (c) => c.entity === Interpretation,
+      );
+      expect(interpLookup.where).toMatchObject({ language: 'ja' });
+      // The generated row persists the language.
+      expect(em.create).toHaveBeenCalledWith(
+        Interpretation,
+        expect.objectContaining({ language: 'ja' }),
+        expect.any(Object),
+      );
+      expect(res.language).toBe('ja');
+    });
+
+    it('default language: falls back to user.language when the client omits it', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      const capturedWhere: any[] = [];
+      em.findOne.mockImplementation((entity: any, where: any) => {
+        capturedWhere.push({ entity, where });
+        if (entity === User)
+          return Promise.resolve(user({ accessMode: 'life_map' }));
+        if (entity === UserOnboarding)
+          return Promise.resolve({
+            selectedInterest: InterpretationDomain.CAREER,
+          });
+        if (entity === Interpretation) return Promise.resolve(null); // miss
+        return Promise.resolve(null);
+      });
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+      );
+
+      await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.HEALTH,
+        scope: TimeScope.WEEK,
+        date: new Date('2026-08-22'),
+      });
+
+      // No language supplied → the engine gets the profile language.
+      expect(vedic.deepDive.mock.calls[0][0].language).toBe('vi');
+      const interpLookup = capturedWhere.find(
+        (c) => c.entity === Interpretation,
+      );
+      expect(interpLookup.where).toMatchObject({ language: 'vi' });
     });
 
     it('folds scope/date into the prompt context (no SDK date param)', async () => {

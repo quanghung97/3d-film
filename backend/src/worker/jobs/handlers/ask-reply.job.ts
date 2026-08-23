@@ -117,7 +117,10 @@ export class AskReplyJob implements SqsJobHandler {
       const request: ChatRequest = {
         customerId: birth.customerId,
         message,
-        language: user.language,
+        // Response language: the user's selected language (from the LLM language
+        // catalog) if the client sent one, else the profile language. core-vedic's
+        // ChatRequest resolves the ISO code to a full name via `resolveLanguageName`.
+        language: turn.language ?? user.language,
         currentTimezone: user.timezone,
         // Required on the chat's first turn (per the core-vedic ChatRequest
         // contract): the subject's CURRENT location, supplied by the mobile
@@ -131,7 +134,9 @@ export class AskReplyJob implements SqsJobHandler {
         // (defaults to `vedic`). core-vedic's ChatRequest accepts only
         // `vedic` | `western`, so we cast the stored string.
         mode: turn.mode ?? 'vedic',
-        personaId: 'digital-soulmate',
+        // Personal-agent voice: the user's selected persona (from the
+        // listPersonas catalog) if the client sent one, else the default.
+        personaId: turn.personaId ?? 'digital-soulmate',
       };
       for await (const ev of this.vedic.chat(request)) {
         if (ev.kind === 'text_delta') {

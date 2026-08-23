@@ -3,9 +3,12 @@ import type { JyotishClient } from 'public-vedic-sdk';
 import type {
   ChatEvent,
   ChatRequest,
+  CheckCuspRequest,
+  CheckCuspResponse,
   CompatibilityNarrativeRequest,
   DeepDiveEvent,
   DeepDiveRequest,
+  PersonaSummary,
   RectificationEvent,
   RectifyBirthTimeRequest,
 } from 'public-vedic-sdk';
@@ -54,5 +57,18 @@ export class VedicGrpcClient {
     request: CompatibilityNarrativeRequest,
   ): AsyncIterable<DeepDiveEvent> {
     return this.client.compatibilityNarrative(request);
+  }
+
+  /** Unary — returns the catalog of available personas (`PersonaSummary[]`).
+   *  No request args; the engine serves the full catalog. */
+  listPersonas(): Promise<PersonaSummary[]> {
+    return this.client.listPersonas();
+  }
+
+  /** Unary — decides whether a given known birth time is ambiguous enough to
+   *  warrant rectification QA. Returns `{ needsQa, ascSign, confidenceTier }`.
+   *  Throws the underlying `JyotishError` on transport/auth failure. */
+  checkCusp(request: CheckCuspRequest): Promise<CheckCuspResponse> {
+    return this.client.checkCusp(request);
   }
 }

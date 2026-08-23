@@ -5,7 +5,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
-import type { DeepDiveEvent, DeepDiveRequest } from 'public-vedic-sdk';
+import type {
+  DeepDiveEvent,
+  DeepDiveRequest,
+  PersonaId,
+} from 'public-vedic-sdk';
 
 import { AppException } from '@common/exceptions';
 import {
@@ -35,6 +39,10 @@ export interface GetInterpretationArgs {
   date: Date;
   /** Astrology-system axis; defaults to VEDIC when omitted (backward compatible). */
   mode?: LifeMapMode;
+  /** Personal-agent voice; defaults to LIFE_MAP_PERSONA_ID when omitted. */
+  personaId?: PersonaId;
+  /** LLM response language; defaults to the user profile language when omitted. */
+  language?: string;
 }
 
 /**
@@ -99,8 +107,17 @@ export class LifeMapService {
     const length = user.preferredInterpretationLength;
     // Defaults to VEDIC when the client omits `mode` (backward compatible).
     const mode = args.mode ?? LifeMapMode.VEDIC;
+    // Personal-agent voice; defaults to LIFE_MAP_PERSONA_ID when the client
+    // omits it (backward compatible). Normalized up-front so the cache key and
+    // the engine call agree on one concrete value per request.
+    const personaId = args.personaId ?? LIFE_MAP_PERSONA_ID;
+    // LLM response language; defaults to the profile language when the client
+    // omits it (backward compatible). Normalized up-front so the cache key and
+    // the engine call agree on one concrete value per request.
+    const language = args.language ?? user.language;
 
-    // Cache hit — deterministic unique key covers (user,domain,scope,date,mode,style,length).
+    // Cache hit — deterministic unique key covers
+    // (user,domain,scope,date,mode,style,length,personaId,language).
     const cached = await this.em.findOne(Interpretation, {
       userId,
       domain: args.domain,
@@ -109,6 +126,8 @@ export class LifeMapService {
       mode,
       interpretationStyle: style,
       interpretationLength: length,
+      personaId,
+      language,
     });
     if (cached) {
       return cached;
@@ -121,6 +140,8 @@ export class LifeMapService {
       style,
       length,
       mode,
+      personaId,
+      language,
       scopeContext: this.buildScopeContext(args.domain, args.scope, args.date),
     });
 
@@ -135,6 +156,8 @@ export class LifeMapService {
         mode,
         interpretationStyle: style,
         interpretationLength: length,
+        personaId,
+        language,
         content,
         sourceCycle: null,
         generatedAt: now,
@@ -254,9 +277,14 @@ export class LifeMapService {
     style: string;
     length: string;
     mode: LifeMapMode;
+    /** Personal-agent voice; defaults to LIFE_MAP_PERSONA_ID. */
+    personaId?: PersonaId;
+    /** LLM response language; defaults to the user profile language. */
+    language?: string;
     scopeContext?: string;
   }): Promise<string> {
-    const { userId, user, topic, mode, scopeContext } = params;
+    const { userId, user, topic, mode, personaId, language, scopeContext } =
+      params;
 
     const ref = await this.identity.getOrHeal(userId);
     // The engine's `DeepDiveRequest.mode` is the astrology-system axis
@@ -272,8 +300,15 @@ export class LifeMapService {
       // returns `{customerId, chartId}` — use the customer id, not the chart id.
       customerId: ref.customerId,
       mode: engineMode,
-      personaId: LIFE_MAP_PERSONA_ID,
+      // User-selected persona (from the listPersonas catalog) when supplied,
+      // else the life-map default voice. The AHA path omits it → default.
+      personaId: personaId ?? LIFE_MAP_PERSONA_ID,
       currentTimezone: user.timezone,
+      // Forward the user's chosen language (or, absent that, the profile
+      // language) so the engine replies in-language. The engine resolves the
+      // ISO code to a full name via `resolveLanguageName`. The AHA path omits
+      // it → falls back to the profile language here.
+      language: language ?? user.language,
     };
 
     let fullText = '';

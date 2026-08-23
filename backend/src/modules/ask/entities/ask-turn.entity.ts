@@ -1,4 +1,5 @@
 import { EntitySchema } from '@mikro-orm/core';
+import type { PersonaId } from 'public-vedic-sdk';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
 import { AskTurnStatus } from '../enums';
 
@@ -25,6 +26,14 @@ export class AskTurn extends BaseEntity {
   // job falls back to birth coordinates when the client omits them.
   currentLatitude?: number;
   currentLongitude?: number;
+  // Personal-agent voice for the answer. Nullable: the reply job falls back to
+  // 'digital-soulmate' when the client omits it. Validated against the catalog
+  // (PERSONA_IDS) at the DTO boundary before persistence.
+  personaId?: PersonaId;
+  // Optional response language for the answer. Nullable: the reply job falls back
+  // to `user.language` when the client omits it. Validated against LLM_LANGUAGE_CODES
+  // at the DTO boundary before persistence.
+  language?: string;
 }
 
 export const askTurnSchema = new EntitySchema<AskTurn, BaseEntity>({
@@ -66,6 +75,16 @@ export const askTurnSchema = new EntitySchema<AskTurn, BaseEntity>({
       type: 'float',
       nullable: true,
       fieldName: 'current_longitude',
+    },
+    personaId: {
+      type: 'string',
+      nullable: true,
+      fieldName: 'persona_id',
+    },
+    language: {
+      type: 'string',
+      nullable: true,
+      fieldName: 'language',
     },
   },
 });

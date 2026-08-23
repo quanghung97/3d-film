@@ -106,6 +106,128 @@ describe('AskReplyJob', () => {
     );
   });
 
+  it('ask-reply-forwards-persona: sends the turn personaId to the engine chat call', async () => {
+    const turn: any = {
+      id: 't1',
+      sessionId: 's1',
+      status: AskTurnStatus.PENDING,
+      question: 'q',
+      personaId: 'classical-jyotishi',
+    };
+    const user: any = {
+      id: 'u1',
+      language: 'en',
+      timezone: 'UTC',
+      journalAiOptin: false,
+    };
+    const birth: any = { ownerUserId: 'u1', customerId: 'cust-1' };
+    const em = makeEm(turn, user, birth);
+    const vedic = {
+      chat: jest
+        .fn()
+        .mockReturnValue(
+          chatStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+        ),
+    };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(vedic.chat).toHaveBeenCalledWith(
+      expect.objectContaining({ personaId: 'classical-jyotishi' }),
+    );
+  });
+
+  it('ask-reply-default-persona: falls back to digital-soulmate when the turn has no personaId', async () => {
+    const turn: any = {
+      id: 't1',
+      sessionId: 's1',
+      status: AskTurnStatus.PENDING,
+      question: 'q',
+    };
+    const user: any = {
+      id: 'u1',
+      language: 'en',
+      timezone: 'UTC',
+      journalAiOptin: false,
+    };
+    const birth: any = { ownerUserId: 'u1', customerId: 'cust-1' };
+    const em = makeEm(turn, user, birth);
+    const vedic = {
+      chat: jest
+        .fn()
+        .mockReturnValue(
+          chatStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+        ),
+    };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(vedic.chat).toHaveBeenCalledWith(
+      expect.objectContaining({ personaId: 'digital-soulmate' }),
+    );
+  });
+
+  it('ask-reply-forwards-language: sends the turn language to the engine chat call', async () => {
+    const turn: any = {
+      id: 't1',
+      sessionId: 's1',
+      status: AskTurnStatus.PENDING,
+      question: 'q',
+      language: 'es',
+    };
+    const user: any = {
+      id: 'u1',
+      language: 'en',
+      timezone: 'UTC',
+      journalAiOptin: false,
+    };
+    const birth: any = { ownerUserId: 'u1', customerId: 'cust-1' };
+    const em = makeEm(turn, user, birth);
+    const vedic = {
+      chat: jest
+        .fn()
+        .mockReturnValue(
+          chatStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+        ),
+    };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(vedic.chat).toHaveBeenCalledWith(
+      expect.objectContaining({ language: 'es' }),
+    );
+  });
+
+  it('ask-reply-default-language: falls back to user.language when the turn has no language', async () => {
+    const turn: any = {
+      id: 't1',
+      sessionId: 's1',
+      status: AskTurnStatus.PENDING,
+      question: 'q',
+    };
+    const user: any = {
+      id: 'u1',
+      language: 'en',
+      timezone: 'UTC',
+      journalAiOptin: false,
+    };
+    const birth: any = { ownerUserId: 'u1', customerId: 'cust-1' };
+    const em = makeEm(turn, user, birth);
+    const vedic = {
+      chat: jest
+        .fn()
+        .mockReturnValue(
+          chatStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+        ),
+    };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(vedic.chat).toHaveBeenCalledWith(
+      expect.objectContaining({ language: 'en' }),
+    );
+  });
+
   it('ask-reply-job-failure-refunds: chat error event rolls back quota, marks refunded, records outbox, returns (no throw)', async () => {
     const turn: any = {
       id: 't1',

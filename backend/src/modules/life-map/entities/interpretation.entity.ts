@@ -1,4 +1,5 @@
 import { EntitySchema } from '@mikro-orm/core';
+import type { PersonaId } from 'public-vedic-sdk';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
 import { EncryptedType } from '@common/database/encrypted.type';
 import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
@@ -21,6 +22,13 @@ export class Interpretation extends BaseEntity {
   scopeDate!: Date;
   /** Astrology-system axis the engine ran under (vedic|western). */
   mode!: LifeMapMode;
+  /** Persona voice the deep-dive ran under (default digital-soulmate). Part of
+   *  the cache key — a different persona yields a different cached interpretation. */
+  personaId?: PersonaId;
+  /** LLM response language the deep-dive ran under (defaults to the user profile
+   *  language). Part of the cache key — a different language yields a different
+   *  cached interpretation. */
+  language?: string;
   /** Mirror of the user's preferred style at generation time (denormalized). */
   interpretationStyle!: string;
   /** Mirror of the user's preferred length at generation time. */
@@ -59,6 +67,8 @@ export const interpretationSchema = new EntitySchema<
         'mode',
         'interpretationStyle',
         'interpretationLength',
+        'personaId',
+        'language',
       ],
     },
   ],
@@ -68,6 +78,16 @@ export const interpretationSchema = new EntitySchema<
     timeScope: { type: 'string', fieldName: 'time_scope' },
     scopeDate: { type: 'Date', fieldName: 'scope_date' },
     mode: { type: 'string', fieldName: 'mode' },
+    personaId: {
+      type: 'string',
+      nullable: true,
+      fieldName: 'persona_id',
+    },
+    language: {
+      type: 'string',
+      nullable: true,
+      fieldName: 'language',
+    },
     interpretationStyle: {
       type: 'text',
       fieldName: 'interpretation_style',

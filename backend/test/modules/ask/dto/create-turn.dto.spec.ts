@@ -36,4 +36,42 @@ describe('Ask DTO validation', () => {
     dto.reason = '';
     expect((await errorsFor(dto)).length).toBeGreaterThan(0);
   });
+
+  it('send-ask-persona: accepts a catalog personaId and rejects an unknown one (VAL-001)', async () => {
+    const valid = new CreateTurnDto();
+    valid.question = 'What does my chart say about career?';
+    valid.personaId = 'classical-jyotishi';
+    expect(await errorsFor(valid)).toEqual([]);
+
+    const invalid = new CreateTurnDto();
+    invalid.question = 'What does my chart say about career?';
+    invalid.personaId = 'unknown-voice';
+    const codes = await errorsFor(invalid);
+    expect(codes).toContain('isIn');
+  });
+
+  it('send-ask-persona: personaId is optional (omitted → valid)', async () => {
+    const dto = new CreateTurnDto();
+    dto.question = 'What does my chart say about career?';
+    expect(await errorsFor(dto)).toEqual([]);
+  });
+
+  it('send-ask-language: accepts a catalog language and rejects an unknown one (VAL-001)', async () => {
+    const valid = new CreateTurnDto();
+    valid.question = 'What does my chart say about career?';
+    valid.language = 'es';
+    expect(await errorsFor(valid)).toEqual([]);
+
+    const invalid = new CreateTurnDto();
+    invalid.question = 'What does my chart say about career?';
+    invalid.language = 'xx';
+    const codes = await errorsFor(invalid);
+    expect(codes).toContain('isIn');
+  });
+
+  it('send-ask-language: language is optional (omitted → valid)', async () => {
+    const dto = new CreateTurnDto();
+    dto.question = 'What does my chart say about career?';
+    expect(await errorsFor(dto)).toEqual([]);
+  });
 });

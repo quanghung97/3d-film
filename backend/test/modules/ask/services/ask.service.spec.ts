@@ -106,6 +106,78 @@ describe('AskService', () => {
       expect(result.envelopeOpenedAt).toBeDefined();
     });
 
+    it('send-ask-persona: persists the caller-chosen personaId on the pending turn (normal branch)', async () => {
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User) return Promise.resolve(USER);
+        return Promise.resolve(null);
+      });
+
+      await service.sendAsk('u1', {
+        question: 'Will I travel?',
+        personaId: 'classical-jyotishi',
+      });
+
+      expect(em.create).toHaveBeenCalledWith(
+        AskTurn,
+        expect.objectContaining({ personaId: 'classical-jyotishi' }),
+        expect.any(Object),
+      );
+    });
+
+    it('send-ask-persona-crisis: persists the personaId on the inline crisis turn too', async () => {
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User) return Promise.resolve(USER);
+        return Promise.resolve(null);
+      });
+
+      await service.sendAsk('u1', {
+        question: 'I want to suicide',
+        personaId: 'warm-friend',
+      });
+
+      expect(em.create).toHaveBeenCalledWith(
+        AskTurn,
+        expect.objectContaining({ personaId: 'warm-friend' }),
+        expect.any(Object),
+      );
+    });
+
+    it('send-ask-language: persists the caller-chosen language on the pending turn (normal branch)', async () => {
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User) return Promise.resolve(USER);
+        return Promise.resolve(null);
+      });
+
+      await service.sendAsk('u1', {
+        question: 'Will I travel?',
+        language: 'es',
+      });
+
+      expect(em.create).toHaveBeenCalledWith(
+        AskTurn,
+        expect.objectContaining({ language: 'es' }),
+        expect.any(Object),
+      );
+    });
+
+    it('send-ask-language-crisis: persists the language on the inline crisis turn too', async () => {
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User) return Promise.resolve(USER);
+        return Promise.resolve(null);
+      });
+
+      await service.sendAsk('u1', {
+        question: 'I want to suicide',
+        language: 'fr',
+      });
+
+      expect(em.create).toHaveBeenCalledWith(
+        AskTurn,
+        expect.objectContaining({ language: 'fr' }),
+        expect.any(Object),
+      );
+    });
+
     it('dispatches JOB-001 when the SQS dispatch fails (rolls back quota, drops the turn)', async () => {
       em.findOne.mockImplementation((entity: any) => {
         if (entity === User) return Promise.resolve(USER);

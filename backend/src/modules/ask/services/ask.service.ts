@@ -91,6 +91,8 @@ export class AskService {
           currentLatitude: dto.currentLatitude,
           currentLongitude: dto.currentLongitude,
           mode: dto.mode ?? 'vedic',
+          personaId: dto.personaId,
+          language: dto.language,
         },
         { partial: true },
       );
@@ -115,6 +117,8 @@ export class AskService {
         currentLatitude: dto.currentLatitude,
         currentLongitude: dto.currentLongitude,
         mode: dto.mode ?? 'vedic',
+        personaId: dto.personaId,
+        language: dto.language,
       },
       { partial: true },
     );
