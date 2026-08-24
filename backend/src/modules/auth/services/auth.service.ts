@@ -136,6 +136,12 @@ export class AuthService {
       return { user: created, isNewUser: true };
     });
 
+    // A soft-deleted account past the undelete window cannot sign in (its
+    // provider identity is scheduled for anonymization). Mirrors refresh().
+    if (user.deletedAt) {
+      throw new AppException('AUTH-006', 401);
+    }
+
     // A brand-new user can never have completed onboarding.
     const hasCompletedOnboarding = isNewUser ? false : user.onboardingCompleted;
 

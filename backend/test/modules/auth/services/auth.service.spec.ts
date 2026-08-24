@@ -308,6 +308,35 @@ describe('AuthService.social', () => {
       expect(result.user.user_id).toBe('user-uuid');
     });
 
+    it('throws AUTH-006 when a soft-deleted user is past the 30-day undelete window', async () => {
+      // deletedAt ~166 days before `now` → well outside SOFT_DELETE_WINDOW_MS (30 days),
+      // so the account is NOT undeleted and sign-in is refused.
+      const deletedAt = new Date('2026-01-01T00:00:00Z');
+      const existing = {
+        id: 'user-uuid',
+        authProvider: 'google',
+        providerUserId: 'g-123',
+        email: 'a@example.com',
+        language: 'vi',
+        deletedAt,
+      };
+      const { em } = buildEm((entity, where) => {
+        const w = where as { providerUserId?: string };
+        return entity === User && w.providerUserId === 'g-123'
+          ? existing
+          : null;
+      });
+      const service = await buildService(em);
+
+      const now = new Date('2026-06-16T00:00:00Z');
+
+      await expect(service.social(baseDto, now)).rejects.toMatchObject({
+        code: 'AUTH-006',
+      });
+      // The deletion must remain intact — not undeleted, not re-activated.
+      expect(existing.deletedAt).toBe(deletedAt);
+    });
+
     it('throws AppException AUTH-005 (401) when the provider verifier rejects', async () => {
       verifier.verify = jest.fn(() =>
         Promise.reject(new AppException('AUTH-005', 401)),

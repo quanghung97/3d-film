@@ -9,6 +9,7 @@ import { SecurityModule } from '@common/security/security.module';
 import { userSchema } from '@/modules/users/entities/user.entity';
 import { deviceTokenSchema } from './entities/device-token.entity';
 import { notificationSchema } from './entities/notification.entity';
+import { reminderSendSchema } from './entities/reminder-send.entity';
 import { DeviceTokenService } from './services/device-token.service';
 import { NotificationService } from './services/notification.service';
 import { NotificationsController } from './controllers/notifications.controller';
@@ -22,6 +23,7 @@ import { NotificationsController } from './controllers/notifications.controller'
       deviceTokenSchema,
       notificationSchema,
       userSchema,
+      reminderSendSchema,
     ]),
     SecurityModule,
     // OutboxModule,

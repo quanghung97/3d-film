@@ -18,8 +18,7 @@ describe('PaymentWebhookController', () => {
   let controller: PaymentWebhookController;
   const registry = { resolve: jest.fn() };
   const subscriptionService = {
-    claimWebhookEvent: jest.fn(),
-    applyWebhookEvent: jest.fn(),
+    processWebhook: jest.fn(),
   };
   const entitlement = { invalidate: jest.fn() };
 
@@ -37,30 +36,21 @@ describe('PaymentWebhookController', () => {
     controller = moduleRef.get(PaymentWebhookController);
   });
 
-  it('parses webhook, claims event, applies and invalidates cache', async () => {
+  it('parses webhook, atomically claims+applies, and invalidates cache on ok', async () => {
+    const parsedEvent = {
+      provider: 'stripe',
+      eventId: 'evt_1',
+      eventType: 'renewed',
+      providerSubscriptionId: 'sub_1',
+      userId: 'u1',
+      productRef: 'price_1',
+      occurredAt: new Date(),
+    };
     const adapter = {
-      parseWebhook: jest.fn().mockResolvedValue({
-        provider: 'stripe',
-        eventId: 'evt_1',
-        eventType: 'renewed',
-        providerSubscriptionId: 'sub_1',
-        occurredAt: new Date(),
-      }),
+      parseWebhook: jest.fn().mockResolvedValue(parsedEvent),
     };
     registry.resolve.mockReturnValue(adapter);
-    subscriptionService.claimWebhookEvent.mockResolvedValue(true);
-    subscriptionService.applyWebhookEvent.mockResolvedValue({
-      id: 'sub_1',
-      userId: 'u1',
-      status: 'active',
-      planId: 'p1',
-      provider: 'stripe',
-      providerSubscriptionId: 'sub_1',
-      currentPeriodStart: new Date(),
-      currentPeriodEnd: new Date(Date.now() + 86400000),
-      autoRenewing: true,
-      productRef: 'price_1',
-    });
+    subscriptionService.processWebhook.mockResolvedValue({ status: 'ok' });
     entitlement.invalidate.mockResolvedValue(undefined);
 
     const result = await controller.handleWebhook(
@@ -71,26 +61,54 @@ describe('PaymentWebhookController', () => {
 
     expect(result).toEqual({ status: 'ok' });
     expect(adapter.parseWebhook).toHaveBeenCalled();
-    expect(subscriptionService.claimWebhookEvent).toHaveBeenCalledWith(
+    // Atomic: the whole claim+apply happens inside processWebhook (no separate
+    // claim/apply calls), and the user id recovered from the event drives cache
+    // invalidation.
+    expect(subscriptionService.processWebhook).toHaveBeenCalledWith(
       'stripe',
-      'evt_1',
+      parsedEvent,
     );
-    expect(subscriptionService.applyWebhookEvent).toHaveBeenCalled();
     expect(entitlement.invalidate).toHaveBeenCalledWith('u1');
   });
 
-  it('returns already_processed when event was previously claimed', async () => {
+  it('does NOT invalidate cache when the event has no userId', async () => {
+    const adapter = {
+      parseWebhook: jest.fn().mockResolvedValue({
+        provider: 'google',
+        eventId: 'evt_2',
+        eventType: 'renewed',
+        providerSubscriptionId: 'tok_1',
+        occurredAt: new Date(),
+      }),
+    };
+    registry.resolve.mockReturnValue(adapter);
+    subscriptionService.processWebhook.mockResolvedValue({ status: 'ok' });
+
+    const result = await controller.handleWebhook(
+      'google',
+      mockReq({}, Buffer.from('{}')),
+      { authorization: 'Bearer x' },
+    );
+
+    expect(result).toEqual({ status: 'ok' });
+    expect(entitlement.invalidate).not.toHaveBeenCalled();
+  });
+
+  it('returns already_processed and skips cache invalidation when already handled', async () => {
     const adapter = {
       parseWebhook: jest.fn().mockResolvedValue({
         provider: 'stripe',
         eventId: 'evt_dup',
         eventType: 'canceled',
         providerSubscriptionId: 'sub_1',
+        userId: 'u1',
         occurredAt: new Date(),
       }),
     };
     registry.resolve.mockReturnValue(adapter);
-    subscriptionService.claimWebhookEvent.mockResolvedValue(false);
+    subscriptionService.processWebhook.mockResolvedValue({
+      status: 'already_processed',
+    });
 
     const result = await controller.handleWebhook(
       'stripe',
@@ -99,7 +117,7 @@ describe('PaymentWebhookController', () => {
     );
 
     expect(result).toEqual({ status: 'already_processed' });
-    expect(subscriptionService.applyWebhookEvent).not.toHaveBeenCalled();
+    expect(entitlement.invalidate).not.toHaveBeenCalled();
   });
 
   it('re-throws AppException from parseWebhook', async () => {

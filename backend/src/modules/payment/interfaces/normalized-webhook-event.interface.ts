@@ -26,4 +26,8 @@ export interface NormalizedWebhookEvent {
   refund?: { reason: string; at: Date };
   /** Price change detail */
   newPrice?: string;
+  /** Owning user id, when recoverable from the provider event */
+  userId?: string;
+  /** Product (price) ref the subscription is for, when recoverable */
+  productRef?: string;
 }

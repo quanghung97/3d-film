@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { NotificationType } from '@common/enums';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { ReminderTask } from '@/modules/notifications/schedules/reminder.task';
 import { pinoLoggerStub } from '../../config/logger-stub';
 
@@ -11,17 +12,36 @@ const FIXED_NOW = new Date('2026-06-29T13:00:00Z');
 // UTC local at 13:00Z = "13:00"
 const FIXED_NOW_UTC_HHMM = '13:00';
 
-function makeEm(settingsList: object[], usersList: object[]) {
-  let callCount = 0;
+function makeEm(
+  settingsList: object[],
+  usersList: object[],
+  flushError?: Error,
+) {
+  let findCount = 0;
   const find = jest.fn().mockImplementation(() => {
-    callCount++;
-    if (callCount === 1) return Promise.resolve(settingsList);
-    if (callCount === 2) return Promise.resolve(usersList);
+    findCount++;
+    // Call 1: settings page (non-empty). Call 2: owning users. Call 3+: empty
+    // page → loop breaks. The entity arg is ignored by the mock.
+    if (findCount === 1) return Promise.resolve(settingsList);
+    if (findCount === 2) return Promise.resolve(usersList);
     return Promise.resolve([]);
   });
 
-  const em = { find };
-  em.fork = jest.fn().mockReturnValue(em);
+  const tx = {
+    execute: jest.fn().mockResolvedValue(undefined),
+    find,
+    persist: jest.fn(),
+    flush: flushError
+      ? jest.fn().mockRejectedValue(flushError)
+      : jest.fn().mockResolvedValue(undefined),
+  };
+
+  const em = {
+    fork: jest.fn().mockImplementation(() => em),
+    // The sweep runs the whole body inside a transactional callback that uses
+    // `tx` (not the outer em) for every query/persist/flush.
+    transactional: jest.fn().mockImplementation((cb: any) => cb(tx)),
+  };
   return em;
 }
 
@@ -48,7 +68,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em as any,
+      em,
       notificationService as any,
     );
 
@@ -81,7 +101,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em as any,
+      em,
       notificationService as any,
     );
 
@@ -106,7 +126,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em as any,
+      em,
       notificationService as any,
     );
 
@@ -131,7 +151,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em as any,
+      em,
       notificationService as any,
     );
 
@@ -172,7 +192,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em as any,
+      em,
       notificationService as any,
     );
 
@@ -209,7 +229,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em as any,
+      em,
       notificationService as any,
     );
 
@@ -234,7 +254,36 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em as any,
+      em,
+      notificationService as any,
+    );
+
+    await expect(task.tick(FIXED_NOW)).resolves.toBeUndefined();
+    expect(notificationService.sendToUser).not.toHaveBeenCalled();
+  });
+
+  it('skips sending when the ReminderSend row already exists (idempotency)', async () => {
+    const userId = 'user-idem';
+    const settings = [
+      {
+        userId,
+        type: NotificationType.PRACTICE_REMINDER,
+        time: '20:00',
+        enabled: true,
+      },
+    ];
+    const users = [{ id: userId, timezone: 'Asia/Ho_Chi_Minh' }];
+
+    // Flush fails as if the (user_id, type, local_date) unique row already exists.
+    const em = makeEm(
+      settings,
+      users,
+      new UniqueConstraintViolationException('duplicate'),
+    );
+    const notificationService = makeNotificationService();
+    const task = new ReminderTask(
+      pinoLoggerStub(),
+      em,
       notificationService as any,
     );
 

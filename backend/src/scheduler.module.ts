@@ -11,6 +11,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { userSchema } from '@/modules/users/entities/user.entity';
 import { notificationSettingSchema } from '@/modules/users/entities/notification-setting.entity';
 import { subscriptionSchema } from '@/modules/payment/entities/subscription.entity';
+import { reminderSendSchema } from '@/modules/notifications/entities/reminder-send.entity';
 
 import { ReminderTask } from './modules/notifications/schedules/reminder.task';
 import { SqsDlqWorkerTask } from './common/sqs/schedules/sqs-dlq-worker.task';
@@ -21,6 +22,7 @@ import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
 import { planSchema } from './modules/payment/entities/plan.entity';
 import { SynastryWalletModule } from './modules/synastry/synastry-wallet.module';
 import { SynastrySubscriptionSyncTask } from './modules/synastry/schedules/synastry-subscription-sync.task';
+import { AccountAnonymizeTask } from './modules/users/schedules/account-anonymize.task';
 
 /**
  * AppScheduleModule — standalone ApplicationContext for consolidated @Cron tasks.
@@ -32,6 +34,7 @@ import { SynastrySubscriptionSyncTask } from './modules/synastry/schedules/synas
  *   - SubscriptionExpiryTask   — 6h subscription expiry transitions
  *   - WebhookCleanupTask       — daily webhook/throttle/quota cleanup
  *   - OutboxRelayTask          — publishes PENDING transactional-outbox rows to SQS
+ *   - AccountAnonymizeTask     — daily anonymization of soft-deleted accounts past window
  *
  * Imports only the infra each task injects:
  *   - LoggerModule        — PinoLogger (all tasks use @InjectPinoLogger)
@@ -63,6 +66,7 @@ import { SynastrySubscriptionSyncTask } from './modules/synastry/schedules/synas
       subscriptionSchema,
       planSchema,
       outboxMessageSchema,
+      reminderSendSchema,
     ]),
     NotificationsModule,
     SynastryWalletModule,
@@ -75,6 +79,7 @@ import { SynastrySubscriptionSyncTask } from './modules/synastry/schedules/synas
     WebhookCleanupTask,
     OutboxRelayTask,
     SynastrySubscriptionSyncTask,
+    AccountAnonymizeTask,
   ],
 })
 export class AppScheduleModule {}

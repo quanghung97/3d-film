@@ -82,6 +82,16 @@ describe('EntitlementService', () => {
     await expect(service.isPremium('u1')).resolves.toBe(false);
   });
 
+  it('keeps a canceled subscription premium while its paid period is still running', async () => {
+    findOne.mockResolvedValue({
+      status: SubscriptionStatus.CANCELED,
+      currentPeriodEnd: new Date(Date.now() + dayMs),
+      updatedAt: new Date(),
+    });
+
+    await expect(service.isPremium('u1')).resolves.toBe(true);
+  });
+
   it('returns false for expired subscription even if currentPeriodEnd is in future', async () => {
     findOne.mockResolvedValue({
       status: SubscriptionStatus.EXPIRED,

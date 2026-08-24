@@ -166,7 +166,10 @@ describe('Language feature — REAL core-vedic smoke', () => {
     const res = await request(app.getHttpServer())
       .post('/api/v1/ask/turns')
       .set('Authorization', `Bearer ${token}`)
-      .send({ question: 'What does my chart say about my career this month?', language: 'es' });
+      .send({
+        question: 'What does my chart say about my career this month?',
+        language: 'es',
+      });
 
     expect([201, 202]).toContain(res.status);
     console.log('[REAL ask es] status =', res.status);

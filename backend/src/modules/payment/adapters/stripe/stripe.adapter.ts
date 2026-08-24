@@ -59,6 +59,11 @@ export class StripeAdapter implements PaymentGatewayAdapter {
       success_url: input.successUrl ?? 'https://example.com/success',
       cancel_url: input.cancelUrl ?? 'https://example.com/cancel',
       metadata: input.metadata,
+      // Propagate the user id onto the subscription so webhooks can be tied
+      // back to a user without a prior subscription row.
+      ...(input.userId
+        ? { subscription_data: { metadata: { userId: input.userId } } }
+        : {}),
     });
 
     return {
@@ -99,24 +104,67 @@ export class StripeAdapter implements PaymentGatewayAdapter {
       throw new AppException('PAY-008', 400);
     }
 
-    const subscription = event.data.object as
-      | Stripe.Subscription
-      | Stripe.Charge;
-    const providerSubscriptionId = 'id' in subscription ? subscription.id : '';
-
     const eventType = this.mapStripeEvent(event.type);
+    const { providerSubscriptionId, userId, productRef } =
+      this.extractEventMeta(event);
 
     return {
       provider: PaymentProvider.STRIPE,
       eventId: event.id,
       eventType,
       providerSubscriptionId,
+      userId,
+      productRef,
       occurredAt: new Date(event.created * 1000),
       refund:
         eventType === 'refunded'
           ? { reason: 'refund', at: new Date(event.created * 1000) }
           : undefined,
     };
+  }
+
+  /**
+   * Recover the provider subscription id, the owning user id, and the product
+   * (price) ref from a Stripe event. The user id is carried on the
+   * subscription's metadata (set in createCheckout); fall back to the
+   * customer-subscription object when the event is an invoice.
+   */
+  private extractEventMeta(event: Stripe.Event): {
+    providerSubscriptionId: string;
+    userId?: string;
+    productRef?: string;
+  } {
+    const obj = event.data.object as Record<string, any>;
+
+    if (event.type.startsWith('invoice.')) {
+      const subscriptionId =
+        typeof obj.subscription === 'string' ? obj.subscription : '';
+      const userId =
+        obj.metadata?.userId ??
+        (obj.subscription && typeof obj.subscription === 'object'
+          ? obj.subscription.metadata?.userId
+          : undefined);
+      return {
+        providerSubscriptionId: subscriptionId,
+        userId,
+      };
+    }
+
+    if (event.type.startsWith('customer.subscription.')) {
+      return {
+        providerSubscriptionId: obj.id ?? '',
+        userId: obj.metadata?.userId,
+        productRef: obj.items?.data?.[0]?.price?.id,
+      };
+    }
+
+    if (event.type.startsWith('charge.')) {
+      return {
+        providerSubscriptionId: obj.id ?? '',
+      };
+    }
+
+    return { providerSubscriptionId: obj.id ?? '' };
   }
 
   private mapStripeEvent(

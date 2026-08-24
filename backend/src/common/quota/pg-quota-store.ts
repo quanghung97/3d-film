@@ -47,7 +47,7 @@ export class PgQuotaStore implements QuotaStore {
     const [row] = await this.em.getConnection().execute<{ count: number }[]>(
       `
       SELECT count
-      FROM quota_counter
+      FROM quota_counters
       WHERE key = ?
       `,
       [key],

@@ -18,6 +18,7 @@ export interface VerifyPurchaseInput {
  */
 export interface CreateCheckoutInput {
   productRef: string;
+  userId?: string;
   successUrl?: string;
   cancelUrl?: string;
   metadata?: Record<string, string>;

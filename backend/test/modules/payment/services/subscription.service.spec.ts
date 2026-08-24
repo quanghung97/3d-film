@@ -53,6 +53,18 @@ const planService = {
   mapProductToPlan: jest.fn(),
 };
 
+async function buildService(em: any) {
+  const moduleRef = await Test.createTestingModule({
+    providers: [
+      SubscriptionService,
+      { provide: EntityManager, useValue: em },
+      { provide: PlanService, useValue: planService },
+      ...mockPinoLoggers('SubscriptionService'),
+    ],
+  }).compile();
+  return moduleRef.get(SubscriptionService);
+}
+
 describe('SubscriptionService', () => {
   let service: SubscriptionService;
 
@@ -538,6 +550,115 @@ describe('SubscriptionService', () => {
       });
 
       expect(result).toBeDefined();
+    });
+  });
+
+  describe('processWebhook (atomic claim + apply)', () => {
+    it('returns ok and applies the event when the claim is new', async () => {
+      const { em, txEm } = buildEm();
+      const svc = await buildService(em);
+
+      const existingSub = {
+        id: 'sub_1',
+        userId: 'u1',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodStart: new Date(Date.now() - 86400000),
+        currentPeriodEnd: new Date(Date.now() + 86400000),
+        autoRenewing: true,
+        provider: PaymentProvider.STRIPE,
+        providerSubscriptionId: 'sub_1',
+        productRef: 'price_1',
+      } as Subscription;
+
+      // processWebhook runs the whole body in a tx: claim persist+flush, then
+      // applyWebhookEvent(event, tx) queries tx.findOne.
+      txEm.findOne.mockResolvedValue(existingSub);
+      txEm.flush.mockResolvedValue(undefined);
+
+      const result = await svc.processWebhook(PaymentProvider.STRIPE, {
+        provider: PaymentProvider.STRIPE,
+        eventId: 'evt_1',
+        eventType: 'renewed',
+        providerSubscriptionId: 'sub_1',
+        occurredAt: new Date(),
+      });
+
+      expect(result).toEqual({ status: 'ok' });
+      // claim row was persisted and flushed, then the apply flushed too.
+      expect(txEm.persist).toHaveBeenCalled();
+      expect(txEm.flush).toHaveBeenCalled();
+    });
+
+    it('returns already_processed on a duplicate claim (unique violation)', async () => {
+      const { em, txEm } = buildEm();
+      const svc = await buildService(em);
+      txEm.flush.mockRejectedValue(
+        new UniqueConstraintViolationException('duplicate'),
+      );
+
+      const result = await svc.processWebhook(PaymentProvider.STRIPE, {
+        provider: PaymentProvider.STRIPE,
+        eventId: 'evt_dup',
+        eventType: 'renewed',
+        providerSubscriptionId: 'sub_1',
+        occurredAt: new Date(),
+      });
+
+      expect(result).toEqual({ status: 'already_processed' });
+    });
+
+    it('creates a subscription from a purchased event carrying userId + productRef', async () => {
+      const { em, txEm } = buildEm();
+      const svc = await buildService(em);
+      txEm.findOne.mockResolvedValue(null); // no existing subscription
+      txEm.flush.mockResolvedValue(undefined);
+      planService.mapProductToPlan.mockResolvedValue({ id: 'p1' });
+      txEm.create.mockReturnValue({
+        id: 'sub_new',
+        userId: 'u1',
+        planId: 'p1',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodStart: new Date(),
+        currentPeriodEnd: new Date(Date.now() + 86400000),
+        autoRenewing: true,
+        provider: PaymentProvider.STRIPE,
+        providerSubscriptionId: 'sub_new',
+        productRef: 'price_1',
+      });
+
+      const result = await svc.processWebhook(PaymentProvider.STRIPE, {
+        provider: PaymentProvider.STRIPE,
+        eventId: 'evt_new',
+        eventType: 'purchased',
+        providerSubscriptionId: 'sub_new',
+        userId: 'u1',
+        productRef: 'price_1',
+        occurredAt: new Date(),
+      });
+
+      expect(result).toEqual({ status: 'ok' });
+      expect(planService.mapProductToPlan).toHaveBeenCalledWith(
+        PaymentProvider.STRIPE,
+        'price_1',
+      );
+      expect(txEm.create).toHaveBeenCalled();
+    });
+
+    it('throws PAY-009 for a purchased event with no userId/productRef (no row)', async () => {
+      const { em, txEm } = buildEm();
+      const svc = await buildService(em);
+      txEm.findOne.mockResolvedValue(null);
+      txEm.flush.mockResolvedValue(undefined);
+
+      await expect(
+        svc.processWebhook(PaymentProvider.STRIPE, {
+          provider: PaymentProvider.STRIPE,
+          eventId: 'evt_orphan',
+          eventType: 'purchased',
+          providerSubscriptionId: 'sub_orphan',
+          occurredAt: new Date(),
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-009' });
     });
   });
 

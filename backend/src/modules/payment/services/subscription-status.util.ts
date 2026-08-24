@@ -27,5 +27,15 @@ export function isSubscriptionActive(
     if (graceEnd > now) return true;
   }
 
+  // A canceled subscription still grants premium until its paid period ends.
+  if (sub.status === SubscriptionStatus.CANCELED) {
+    if (
+      sub.currentPeriodEnd &&
+      sub.currentPeriodEnd.getTime() > now.getTime()
+    ) {
+      return true;
+    }
+  }
+
   return false;
 }

@@ -7,7 +7,7 @@ import type {
 import type { AppConfig } from '@/config/app.config';
 import { Subscription } from '../entities/subscription.entity';
 import { Plan } from '../entities/plan.entity';
-import { SubscriptionStatus } from '../enums';
+import { isSubscriptionActive } from './subscription-status.util';
 
 /** Catalog convention: the `Plan.slug` that marks the lifetime tier. */
 const LIFETIME_PLAN_SLUG = 'lifetime';
@@ -65,23 +65,11 @@ export class EntitlementService implements EntitlementReader {
 
     if (!sub) return null;
 
-    // Active or trialing → premium
-    if (
-      sub.status === SubscriptionStatus.ACTIVE ||
-      sub.status === SubscriptionStatus.TRIALING
-    ) {
-      return sub;
-    }
-
-    // Past_due within grace period → still premium
-    if (sub.status === SubscriptionStatus.PAST_DUE) {
-      const graceEnd = new Date(
-        sub.updatedAt.getTime() +
-          this.config.payment.gracePeriodDays * 24 * 60 * 60 * 1000,
-      );
-      if (graceEnd > now) return sub;
-    }
-
-    return null;
+    // Single source of truth for premium status, shared with the expiry
+    // scheduler: active/trialing, past_due in grace, or canceled while its
+    // paid period is still running.
+    return isSubscriptionActive(sub, now, this.config.payment.gracePeriodDays)
+      ? sub
+      : null;
   }
 }

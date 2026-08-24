@@ -195,6 +195,14 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   GOOGLE_SERVICE_ACCOUNT_JSON_BASE64?: string;
+  /** Expected `aud` of the Pub/Sub RTDN OIDC push token. Required — fail-closed. */
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_RTDN_AUDIENCE: string = '';
+  /** Email of the service account Google uses to sign the RTDN OIDC push token. Required — fail-closed. */
+  @IsString()
+  @IsNotEmpty()
+  GOOGLE_RTDN_SERVICE_ACCOUNT_EMAIL: string = '';
 
   // ── Facebook ───────────────────────────────────────────────────────
   @IsString()

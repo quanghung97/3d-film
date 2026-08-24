@@ -67,21 +67,99 @@ export class SubscriptionService {
    */
   async applyWebhookEvent(
     event: NormalizedWebhookEvent,
+    em: EntityManager = this.em,
   ): Promise<SubscriptionDto | null> {
     // Lock subscription row
-    const existing = await this.em.findOne(Subscription, {
+    const existing = await em.findOne(Subscription, {
       provider: event.provider,
       providerSubscriptionId: event.providerSubscriptionId,
     });
 
     if (!existing) {
+      if (event.eventType === 'purchased' && event.userId && event.productRef) {
+        return this.createFromWebhook(event, em);
+      }
       if (event.eventType === 'purchased') {
         throw new AppException('PAY-009', 503);
       }
       return null;
     }
 
-    return this.applyEventToSubscription(existing, event);
+    return this.applyEventToSubscription(existing, event, em);
+  }
+
+  /**
+   * Atomic claim + apply. Inserts a webhook_event row (the claim) inside a
+   * transaction; a unique violation means the event was already processed, so
+   * we return early without applying. Otherwise the apply runs in the same
+   * transaction, so a failed apply rolls back the claim and the provider
+   * retries. Replaces the old claim-then-apply split that double-applied on
+   * partial failure.
+   */
+  async processWebhook(
+    provider: PaymentProvider,
+    event: NormalizedWebhookEvent,
+  ): Promise<{ status: 'ok' | 'already_processed' }> {
+    try {
+      await this.em.transactional(async (tx) => {
+        const claim = Object.assign(new WebhookEvent(), {
+          provider,
+          eventId: event.eventId,
+          eventType: event.eventType,
+          receivedAt: new Date(),
+        });
+        tx.persist(claim);
+        await tx.flush();
+        await this.applyWebhookEvent(event, tx);
+      });
+      return { status: 'ok' };
+    } catch (err) {
+      if (err instanceof UniqueConstraintViolationException) {
+        return { status: 'already_processed' };
+      }
+      throw err; // surface real DB errors so the provider retries
+    }
+  }
+
+  /**
+   * Create a subscription for a `purchased` event whose user/product were not
+   * yet known to us (e.g. a Stripe checkout webhook that carries userId +
+   * productRef on the subscription metadata).
+   */
+  private async createFromWebhook(
+    event: NormalizedWebhookEvent,
+    em: EntityManager,
+  ): Promise<SubscriptionDto> {
+    const userId = event.userId as string;
+    const plan = await this.planService.mapProductToPlan(
+      event.provider,
+      event.productRef as string,
+    );
+
+    const now = new Date();
+    const sub = em.create<Subscription>(subscriptionSchema, {
+      userId,
+      planId: plan.id,
+      provider: event.provider,
+      providerSubscriptionId: event.providerSubscriptionId,
+      status: SubscriptionStatus.ACTIVE,
+      currentPeriodStart: now,
+      currentPeriodEnd: this.addPeriod(now, now),
+      productRef: event.productRef,
+      autoRenewing: true,
+    } as any);
+    em.persist(sub);
+    await em.flush();
+
+    await this.insertOwnershipLog(em, {
+      subscriptionId: sub.id,
+      provider: event.provider,
+      providerSubscriptionId: event.providerSubscriptionId,
+      toUserId: userId,
+      reason: 'initial',
+    });
+
+    return this.toDto(sub);
   }
 
   /**
@@ -251,6 +329,7 @@ export class SubscriptionService {
   private async applyEventToSubscription(
     sub: Subscription,
     event: NormalizedWebhookEvent,
+    em: EntityManager = this.em,
   ): Promise<SubscriptionDto> {
     const eventType = event.eventType;
 
@@ -286,7 +365,7 @@ export class SubscriptionService {
         break;
     }
 
-    await this.em.flush();
+    await em.flush();
     return this.toDto(sub);
   }
 

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { google, type androidpublisher_v3 } from 'googleapis';
-import { OAuth2Client } from 'google-auth-library';
+import { OAuth2Client, type TokenPayload } from 'google-auth-library';
 
 import { AppException } from '@common/exceptions';
 import type { AppConfig } from '@/config/app.config';
@@ -113,17 +113,18 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
     // Verify the Pub/Sub push OIDC token BEFORE trusting any body content.
     await this.verifyPushToken(raw.headers);
 
-    const payload = this.decodeRtdnPayload(raw.body);
-    if (!payload) {
+    const decoded = this.decodeRtdnPayload(raw.body);
+    if (!decoded) {
       throw new AppException('PAY-008', 400);
     }
+    const { payload, messageId } = decoded;
 
     const notif = payload.subscriptionNotification;
     if (!notif) {
       // Test notification or non-subscription RTDN — acknowledge as a no-op.
       return {
         provider: PaymentProvider.GOOGLE,
-        eventId: `test_${payload.eventTimeMillis ?? ''}`,
+        eventId: messageId || `test_${payload.eventTimeMillis ?? ''}`,
         eventType: 'renewed',
         providerSubscriptionId: '',
         occurredAt: this.eventTime(payload),
@@ -133,7 +134,7 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
     const eventType = this.mapNotificationType(notif.notificationType);
     return {
       provider: PaymentProvider.GOOGLE,
-      eventId: `${notif.purchaseToken}_${notif.notificationType}`,
+      eventId: `${notif.purchaseToken}_${notif.notificationType}_${messageId}`,
       eventType,
       providerSubscriptionId: notif.purchaseToken,
       occurredAt: this.eventTime(payload),
@@ -147,22 +148,51 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
   private async verifyPushToken(
     headers: Record<string, string | string[] | undefined>,
   ): Promise<void> {
+    const audience = this.config.google.rtdnAudience;
+    const serviceAccountEmail = this.config.google.rtdnServiceAccountEmail;
+    // Fail-closed: if either required RTDN identity is unset, reject every push.
+    if (!audience || !serviceAccountEmail) {
+      this.logger.warn(
+        'Google RTDN identity not configured (GOOGLE_RTDN_AUDIENCE / GOOGLE_RTDN_SERVICE_ACCOUNT_EMAIL)',
+      );
+      throw new AppException('PAY-008', 401);
+    }
+
     const authHeader = headers['authorization'] ?? headers['Authorization'];
     const header = Array.isArray(authHeader) ? authHeader[0] : authHeader;
     const token = header?.startsWith('Bearer ')
       ? header.slice('Bearer '.length)
       : undefined;
     if (!token) {
-      throw new AppException('PAY-008', 400);
+      throw new AppException('PAY-008', 401);
     }
 
+    let payload: TokenPayload | null;
     try {
-      await this.getOAuthClient().verifyIdToken({ idToken: token });
+      const ticket = await this.getOAuthClient().verifyIdToken({
+        idToken: token,
+        audience,
+      });
+      payload = ticket.getPayload() ?? null;
     } catch (err) {
       this.logger.warn(
         `Google RTDN token verification failed: ${this.errMsg(err)}`,
       );
-      throw new AppException('PAY-008', 400);
+      throw new AppException('PAY-008', 401);
+    }
+
+    // Bind the token to this app and to the Google-signed RTDN service account.
+    if (payload?.aud !== audience) {
+      throw new AppException('PAY-008', 401);
+    }
+    if (!payload.iss?.endsWith('accounts.google.com')) {
+      throw new AppException('PAY-008', 401);
+    }
+    if (
+      payload.email !== serviceAccountEmail ||
+      payload.email_verified !== true
+    ) {
+      throw new AppException('PAY-008', 401);
     }
   }
 
@@ -212,14 +242,21 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
     }
   }
 
-  private decodeRtdnPayload(body: string | Buffer): GoogleRtdnPayload | null {
+  private decodeRtdnPayload(
+    body: string | Buffer,
+  ): { payload: GoogleRtdnPayload; messageId: string } | null {
     try {
       const str = typeof body === 'string' ? body : body.toString('utf-8');
-      const envelope = JSON.parse(str) as { message?: { data?: string } };
+      const envelope = JSON.parse(str) as {
+        message?: { data?: string; messageId?: string; message_id?: string };
+      };
       const dataB64 = envelope.message?.data;
       if (!dataB64) return null;
       const decoded = Buffer.from(dataB64, 'base64').toString('utf-8');
-      return JSON.parse(decoded) as GoogleRtdnPayload;
+      const payload = JSON.parse(decoded) as GoogleRtdnPayload;
+      const messageId =
+        envelope.message?.messageId ?? envelope.message?.message_id ?? '';
+      return { payload, messageId };
     } catch (err) {
       this.logger.warn(
         `Google RTDN payload could not be decoded: ${this.errMsg(err)}`,

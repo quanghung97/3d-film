@@ -12,6 +12,8 @@ const fullValidFixture = {
   GRPC_TARGET_HOST: 'grpc.vedic.example.com',
   PARTNER_API_KEY: 'test-partner-api-key',
   REST_TARGET_BASE_URL: 'https://rest.vedic.example.com',
+  GOOGLE_RTDN_AUDIENCE: 'https://example.com/api/v1/payments/webhooks/google',
+  GOOGLE_RTDN_SERVICE_ACCOUNT_EMAIL: 'rtdn-push@proj.iam.gserviceaccount.com',
 };
 
 type FixtureKey = keyof typeof fullValidFixture;
@@ -46,6 +48,16 @@ describe('config.validation - validate()', () => {
   it('throws when ENCRYPTION_KEY is too short (not 64 hex chars)', () => {
     expect(() =>
       validate({ ...fullValidFixture, ENCRYPTION_KEY: 'tooshort' }),
+    ).toThrow();
+  });
+
+  it('throws when GOOGLE_RTDN_AUDIENCE is missing (fail-closed)', () => {
+    expect(() => validate(fixtureWithout('GOOGLE_RTDN_AUDIENCE'))).toThrow();
+  });
+
+  it('throws when GOOGLE_RTDN_SERVICE_ACCOUNT_EMAIL is missing (fail-closed)', () => {
+    expect(() =>
+      validate(fixtureWithout('GOOGLE_RTDN_SERVICE_ACCOUNT_EMAIL')),
     ).toThrow();
   });
 });

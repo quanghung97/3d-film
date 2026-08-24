@@ -65,22 +65,16 @@ export class PaymentWebhookController {
       throw new AppException('PAY-008', 400);
     }
 
-    // Idempotent claim: if already processed, return 200 silently
-    const claimed = await this.subscriptionService.claimWebhookEvent(
+    // Atomic claim + apply: a unique violation (already processed) returns 200
+    // silently; a failed apply rolls back the claim so the provider retries.
+    const result = await this.subscriptionService.processWebhook(
       provider,
-      event.eventId,
+      event,
     );
-    if (!claimed) {
-      return { status: 'already_processed' };
+    if (result.status === 'ok' && event.userId) {
+      await this.entitlement.invalidate(event.userId);
     }
 
-    // Apply webhook event
-    const subscription =
-      await this.subscriptionService.applyWebhookEvent(event);
-    if (subscription) {
-      await this.entitlement.invalidate(subscription.userId);
-    }
-
-    return { status: 'ok' };
+    return { status: result.status };
   }
 }
