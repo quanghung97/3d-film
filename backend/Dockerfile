@@ -8,6 +8,8 @@ FROM node:24-alpine AS builder
 LABEL maintainer="life light <kaopiz-solutions@kaopiz.com>"
 LABEL description="Builder stage for life light"
 
+ENV NODE_OPTIONS="--max-old-space-size=4096"
+
 WORKDIR /app
 
 # Copy everything
@@ -33,6 +35,8 @@ FROM node:24-alpine
 LABEL maintainer="life light <kaopiz-solutions@kaopiz.com>"
 LABEL description="life light"
 LABEL version="1.0.0"
+
+ENV NODE_OPTIONS="--max-old-space-size=512"
 
 WORKDIR /app
 
