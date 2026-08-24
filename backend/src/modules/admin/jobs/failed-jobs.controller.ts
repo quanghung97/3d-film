@@ -1,5 +1,4 @@
 import {
-  Controller,
   Get,
   Post,
   Param,
@@ -22,7 +21,10 @@ import { WorkerFailedJob } from '@common/sqs/entities';
 /** Max failed jobs re-dispatched per retry-all call — bounds the request's work. */
 const RETRY_ALL_BATCH = 100;
 
-@Controller('admin/failed-jobs')
+// Disabled: there is no admin management/guard yet, so these endpoints must not
+// be exposed. The controller is also unregistered in AdminModule. Re-enable both
+// (this decorator + the AdminModule `controllers` entry) once admin auth exists.
+// @Controller('admin/failed-jobs')
 export class FailedJobsController {
   constructor(
     @InjectPinoLogger(FailedJobsController.name)

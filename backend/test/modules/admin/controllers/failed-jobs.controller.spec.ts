@@ -9,7 +9,10 @@ import { JobDispatcher } from '@common/sqs/services';
 import { WorkerFailedJob } from '@common/sqs/entities';
 import { mockPinoLoggers } from '../../../config/logger-stub';
 
-describe('FailedJobsController', () => {
+// Skipped: the FailedJobsController is disabled (not registered in AdminModule)
+// because there is no admin management/guard yet. Re-enable both when admin
+// auth is in place.
+describe.skip('FailedJobsController', () => {
   let controller: FailedJobsController;
   let findOne: jest.Mock;
   let find: jest.Mock;
