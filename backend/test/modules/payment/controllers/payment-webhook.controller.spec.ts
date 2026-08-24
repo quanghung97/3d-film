@@ -11,7 +11,13 @@ import { AppException } from '@common/exceptions';
 import { mockPinoLoggers } from '../../../config/logger-stub';
 
 function mockReq(body: unknown, rawBody?: Buffer): Request {
-  return { body, rawBody } as unknown as Request;
+  return {
+    body,
+    rawBody,
+    protocol: 'http',
+    originalUrl: '/api/v1/payments/webhooks/stripe',
+    get: () => 'localhost',
+  } as unknown as Request;
 }
 
 describe('PaymentWebhookController', () => {

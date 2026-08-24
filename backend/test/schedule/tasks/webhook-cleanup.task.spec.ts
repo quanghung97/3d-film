@@ -28,21 +28,20 @@ describe('WebhookCleanupTask', () => {
     task = moduleRef.get(WebhookCleanupTask);
   });
 
-  it('deletes old webhook events and logs count', async () => {
+  it('retains webhook_events as the dedup log (cleanup is a deliberate no-op)', async () => {
     execute.mockResolvedValue({ affectedRows: 5 });
 
     await expect(task.handleCleanup()).resolves.toBeUndefined();
 
-    // At least one call should be a DELETE against webhook_events, run in 'run' mode
-    // so affectedRows reflects the real deleted count (not RETURNING rows).
+    // webhook_events enforces UNIQUE (provider, event_id) and must NOT be purged;
+    // cleanupWebhookEvents is intentionally a no-op, so no DELETE is issued.
     const deleteWebhookCall = execute.mock.calls.find(
       ([sql]) =>
         typeof sql === 'string' &&
         sql.toLowerCase().includes('delete') &&
         sql.toLowerCase().includes('webhook_events'),
     );
-    expect(deleteWebhookCall).toBeDefined();
-    expect(deleteWebhookCall?.[2]).toBe('run');
+    expect(deleteWebhookCall).toBeUndefined();
   });
 
   it('handles empty result gracefully', async () => {

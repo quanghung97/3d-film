@@ -1,7 +1,6 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { NotificationType } from '@common/enums';
-import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { ReminderTask } from '@/modules/notifications/schedules/reminder.task';
 import { pinoLoggerStub } from '../../config/logger-stub';
 
@@ -12,36 +11,49 @@ const FIXED_NOW = new Date('2026-06-29T13:00:00Z');
 // UTC local at 13:00Z = "13:00"
 const FIXED_NOW_UTC_HHMM = '13:00';
 
-function makeEm(
-  settingsList: object[],
-  usersList: object[],
-  flushError?: Error,
-) {
-  let findCount = 0;
+function makeEm(settingsList: object[], usersList: object[]) {
+  let callCount = 0;
   const find = jest.fn().mockImplementation(() => {
-    findCount++;
-    // Call 1: settings page (non-empty). Call 2: owning users. Call 3+: empty
-    // page → loop breaks. The entity arg is ignored by the mock.
-    if (findCount === 1) return Promise.resolve(settingsList);
-    if (findCount === 2) return Promise.resolve(usersList);
+    callCount++;
+    if (callCount === 1) return Promise.resolve(settingsList);
+    if (callCount === 2) return Promise.resolve(usersList);
     return Promise.resolve([]);
   });
+  // INSERT ... RETURNING echoes the inserted (user_id, notification_type,
+  // scheduled_local_date) triples so the sweep dispatches exactly the rows it
+  // recorded; the advisory-lock SELECT returns nothing.
+  const execute = jest
+    .fn()
+    .mockImplementation((sql: string, params: unknown[]) => {
+      if (
+        typeof sql === 'string' &&
+        sql.includes('INSERT INTO reminder_sends')
+      ) {
+        const rows: Array<{
+          user_id: string;
+          notification_type: string;
+          scheduled_local_date: string;
+        }> = [];
+        for (let i = 0; i + 2 < params.length; i += 3) {
+          rows.push({
+            user_id: params[i] as string,
+            notification_type: params[i + 1] as string,
+            scheduled_local_date: params[i + 2] as string,
+          });
+        }
+        return Promise.resolve(rows);
+      }
+      return Promise.resolve(undefined);
+    });
 
-  const tx = {
-    execute: jest.fn().mockResolvedValue(undefined),
-    find,
-    persist: jest.fn(),
-    flush: flushError
-      ? jest.fn().mockRejectedValue(flushError)
-      : jest.fn().mockResolvedValue(undefined),
-  };
+  // The task wraps the sweep in em.transactional(cb), calls tx.execute(...) for
+  // the advisory lock, tx.find(...) for pagination + users, then the batch
+  // tx.execute(INSERT ... RETURNING) to record dispatch intent before pushing.
+  const tx = { find, execute };
+  const transactional = jest.fn((cb: (tx: unknown) => unknown) => cb(tx));
 
-  const em = {
-    fork: jest.fn().mockImplementation(() => em),
-    // The sweep runs the whole body inside a transactional callback that uses
-    // `tx` (not the outer em) for every query/persist/flush.
-    transactional: jest.fn().mockImplementation((cb: any) => cb(tx)),
-  };
+  const em = { find, execute, transactional };
+  em.fork = jest.fn().mockReturnValue(em);
   return em;
 }
 
@@ -68,7 +80,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em,
+      em as any,
       notificationService as any,
     );
 
@@ -80,6 +92,7 @@ describe('ReminderTask', () => {
       type: NotificationType.PRACTICE_REMINDER,
       titleKey: 'notifications.practice_reminder.title',
       bodyKey: 'notifications.practice_reminder.body',
+      lang: 'en',
     });
   });
 
@@ -101,7 +114,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em,
+      em as any,
       notificationService as any,
     );
 
@@ -126,7 +139,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em,
+      em as any,
       notificationService as any,
     );
 
@@ -151,7 +164,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em,
+      em as any,
       notificationService as any,
     );
 
@@ -163,6 +176,7 @@ describe('ReminderTask', () => {
       type: NotificationType.INSPIRATIONAL,
       titleKey: 'notifications.inspirational.title',
       bodyKey: 'notifications.inspirational.body',
+      lang: 'en',
     });
   });
 
@@ -192,7 +206,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em,
+      em as any,
       notificationService as any,
     );
 
@@ -204,12 +218,14 @@ describe('ReminderTask', () => {
       type: NotificationType.INSPIRATIONAL,
       titleKey: 'notifications.inspirational.title',
       bodyKey: 'notifications.inspirational.body',
+      lang: 'en',
     });
     expect(notificationService.sendToUser).toHaveBeenCalledWith({
       userId: userId2,
       type: NotificationType.PRACTICE_REMINDER,
       titleKey: 'notifications.practice_reminder.title',
       bodyKey: 'notifications.practice_reminder.body',
+      lang: 'en',
     });
   });
 
@@ -229,7 +245,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em,
+      em as any,
       notificationService as any,
     );
 
@@ -254,7 +270,7 @@ describe('ReminderTask', () => {
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em,
+      em as any,
       notificationService as any,
     );
 
@@ -262,7 +278,41 @@ describe('ReminderTask', () => {
     expect(notificationService.sendToUser).not.toHaveBeenCalled();
   });
 
-  it('skips sending when the ReminderSend row already exists (idempotency)', async () => {
+  it('acquires a PostgreSQL advisory lock before sweeping (single-replica guard)', async () => {
+    const userId = 'user-lock';
+    const settings = [
+      {
+        userId,
+        type: NotificationType.PRACTICE_REMINDER,
+        time: '20:00',
+        enabled: true,
+      },
+    ];
+    const users = [{ id: userId, timezone: 'Asia/Ho_Chi_Minh' }];
+
+    const em = makeEm(settings, users);
+    const notificationService = makeNotificationService();
+    const task = new ReminderTask(
+      pinoLoggerStub(),
+      em as any,
+      notificationService as any,
+    );
+
+    await task.tick(FIXED_NOW);
+
+    // The whole sweep runs inside one transaction-scoped advisory lock so a
+    // concurrent replica cannot double-send.
+    expect(em.transactional).toHaveBeenCalledTimes(1);
+    expect(em.execute).toHaveBeenCalledWith(
+      expect.stringContaining('pg_advisory_xact_lock'),
+    );
+  });
+
+  it('skips dispatch when the (user,type,local-date) idempotency row already exists', async () => {
+    // Simulates a second scheduler replica (or a retry after a crashed peer)
+    // sweeping the same (user, type, local-day): ON CONFLICT DO NOTHING makes the
+    // INSERT ... RETURNING yield 0 rows, so nothing is dispatched. The task must
+    // NOT push a duplicate reminder.
     const userId = 'user-idem';
     const settings = [
       {
@@ -274,20 +324,24 @@ describe('ReminderTask', () => {
     ];
     const users = [{ id: userId, timezone: 'Asia/Ho_Chi_Minh' }];
 
-    // Flush fails as if the (user_id, type, local_date) unique row already exists.
-    const em = makeEm(
-      settings,
-      users,
-      new UniqueConstraintViolationException('duplicate'),
+    const em = makeEm(settings, users);
+    // The INSERT RETURNING returns nothing when the (user, type, local-day) row
+    // already exists (the unique conflict is absorbed by DO NOTHING).
+    em.execute.mockImplementation((sql: string) =>
+      typeof sql === 'string' && sql.includes('INSERT INTO reminder_sends')
+        ? Promise.resolve([])
+        : Promise.resolve(undefined),
     );
+
     const notificationService = makeNotificationService();
     const task = new ReminderTask(
       pinoLoggerStub(),
-      em,
+      em as any,
       notificationService as any,
     );
 
     await expect(task.tick(FIXED_NOW)).resolves.toBeUndefined();
+    // The conflict is absorbed by ON CONFLICT DO NOTHING — no reminder is sent.
     expect(notificationService.sendToUser).not.toHaveBeenCalled();
   });
 });

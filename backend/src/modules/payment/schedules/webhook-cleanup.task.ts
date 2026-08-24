@@ -1,8 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { Cron } from '@nestjs/schedule';
-import { EntityManager, QueryResult } from '@mikro-orm/postgresql';
-import { PAYMENT_CONSTANTS } from '@/modules/payment/constants';
+import { EntityManager } from '@mikro-orm/postgresql';
 
 @Injectable()
 export class WebhookCleanupTask {
@@ -26,29 +25,22 @@ export class WebhookCleanupTask {
     ]);
   }
 
-  /** Delete webhook_events older than retention days. */
-  private async cleanupWebhookEvents(em: EntityManager): Promise<void> {
-    try {
-      const cutoff = new Date(
-        Date.now() -
-          PAYMENT_CONSTANTS.WEBHOOK_RETENTION_DAYS * 24 * 60 * 60 * 1000,
-      );
-
-      const result = await em
-        .getConnection()
-        .execute<QueryResult>(
-          `DELETE FROM "webhook_events" WHERE "received_at" < ?`,
-          [cutoff],
-          'run',
-        );
-
-      const affected = result.affectedRows;
-      if (affected > 0) {
-        this.logger.info(`Cleaned up ${affected} old webhook events`);
-      }
-    } catch (err) {
-      this.logger.error('Webhook cleanup failed', err);
-    }
+  /**
+   * Intentionally a no-op — webhook_events is the idempotency/dedup table and
+   * must NOT be purged.
+   *
+   * webhook_events enforces UNIQUE (provider, event_id) and is the dedup log for
+   * SubscriptionService.processWebhook(): an old event re-applied would otherwise
+   * fail the unique violation and be skipped. Deleting rows older than N days
+   * drops that protection, so a provider replaying an old event (e.g. after 60
+   * days) would no longer hit the unique violation, get re-applied, and could
+   * re-grant premium. Retain it permanently as the dedup log.
+   *
+   * Any future volume-based cleanup must only target already-settled rows and
+   * must never touch the (provider, event_id) dedup key.
+   */
+  private async cleanupWebhookEvents(_em: EntityManager): Promise<void> {
+    return;
   }
 
   // /** Delete expired throttle_hits and zero-count quota_counters. */

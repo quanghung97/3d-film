@@ -21,7 +21,7 @@ describe('TokenService', () => {
   beforeEach(async () => {
     jwtService = {
       sign: jest.fn().mockReturnValue('signed-token'),
-      verify: jest.fn().mockReturnValue({ sub: 'u1', type: 'employee' }),
+      verify: jest.fn().mockReturnValue({ sub: 'u1', type: 'user' }),
       decode: jest.fn().mockReturnValue({ sub: 'u1' }),
     };
 
@@ -38,11 +38,11 @@ describe('TokenService', () => {
 
   describe('generateToken', () => {
     it('signs a payload with default JwtService options', () => {
-      const result = service.generateToken({ sub: 'u1', type: 'employee' });
+      const result = service.generateToken({ sub: 'u1', type: 'user' });
       expect(result).toBe('signed-token');
       expect(jwtService.sign).toHaveBeenCalledWith({
         sub: 'u1',
-        type: 'employee',
+        type: 'user',
       });
     });
   });
@@ -64,7 +64,7 @@ describe('TokenService', () => {
   describe('verifyToken', () => {
     it('returns payload on valid token', () => {
       const result = service.verifyToken('good-token');
-      expect(result).toEqual({ sub: 'u1', type: 'employee' });
+      expect(result).toEqual({ sub: 'u1', type: 'user' });
     });
 
     it('returns null on invalid token', () => {
@@ -79,7 +79,7 @@ describe('TokenService', () => {
   describe('verifyRefreshToken', () => {
     it('returns payload on valid refresh token', () => {
       const result = service.verifyRefreshToken('good-refresh-token');
-      expect(result).toEqual({ sub: 'u1', type: 'employee' });
+      expect(result).toEqual({ sub: 'u1', type: 'user' });
     });
 
     it('verifies with refresh secret', () => {

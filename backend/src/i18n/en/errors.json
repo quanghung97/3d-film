@@ -15,6 +15,7 @@
   "PAY-008": "Webhook signature verification failed",
   "PAY-009": "Purchase event received before subscription row — retry",
   "PAY-010": "Entitlement signing is temporarily unavailable. Please try again later",
+  "PAY-011": "This subscription already belongs to another account",
   "PRAC-002": "You have no affirmation regenerations left today",
   "PREMIUM_REQUIRED": "This feature is for Premium members",
   "QUOTA-001": "Too many attempts, please try again later",

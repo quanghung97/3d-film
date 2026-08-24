@@ -48,6 +48,9 @@ export class PaymentWebhookController {
     const raw: RawWebhook = {
       body: rawBody ?? (req.body as string | Buffer),
       headers,
+      // Full request URL — Google RTDN's OIDC `aud` claim is the push endpoint
+      // URL, so we verify the token against the URL it was actually posted to.
+      url: `${req.protocol}://${req.get('host')}${req.originalUrl.split('?')[0]}`,
     };
 
     let event;

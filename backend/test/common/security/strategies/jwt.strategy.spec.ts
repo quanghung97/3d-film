@@ -23,14 +23,14 @@ describe('JwtStrategy', () => {
     const result = await strategy.validate({
       sub: 'user-uuid',
       email: 'test@example.com',
-      type: 'employee',
+      type: 'user',
       language: 'en',
     });
 
     expect(result).toEqual({
       userId: 'user-uuid',
       email: 'test@example.com',
-      type: 'employee',
+      type: 'user',
       language: 'en',
     });
   });
@@ -41,7 +41,7 @@ describe('JwtStrategy', () => {
 
     const result = await strategy.validate({
       sub: 'user-uuid',
-      type: 'employee',
+      type: 'user',
     });
 
     expect(result.email).toBeNull();

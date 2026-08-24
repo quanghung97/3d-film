@@ -1,68 +1,131 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
+import { Test } from '@nestjs/testing';
+import { EntityManager } from '@mikro-orm/postgresql';
+
 import { AccountAnonymizeTask } from '@/modules/users/schedules/account-anonymize.task';
+import { getLoggerToken } from 'nestjs-pino';
+import { pinoLoggerStub } from '../../../config/logger-stub';
 import { SOFT_DELETE_WINDOW_MS } from '@/modules/auth/constants';
 
 describe('AccountAnonymizeTask', () => {
-  function buildTask(
-    executeImpl?: (
-      sql: string,
-      params: unknown[],
-      method: string,
-    ) => Promise<unknown>,
-  ) {
-    const execute = jest.fn((sql: string, params: unknown[], method: string) =>
-      executeImpl
-        ? executeImpl(sql, params, method)
-        : Promise.resolve({ affectedRows: 3 }),
-    );
-    const forked = { getConnection: () => ({ execute }) };
-    const em = { fork: jest.fn().mockReturnValue(forked) };
-    const logger = { info: jest.fn(), error: jest.fn(), warn: jest.fn() };
-    const task = new AccountAnonymizeTask(logger as any, em as any);
-    return { task, execute, logger, em };
-  }
+  let task: AccountAnonymizeTask;
+  let execute: jest.Mock;
+  let nativeUpdate: jest.Mock;
+  let logger: ReturnType<typeof pinoLoggerStub>;
 
-  it('runs the anonymize UPDATE with the past-window cutoff and logs affected rows', async () => {
-    const { task, execute, logger } = buildTask();
+  beforeEach(async () => {
+    execute = jest.fn().mockResolvedValue({ affectedRows: 0 });
+    nativeUpdate = jest.fn().mockResolvedValue(1);
+    logger = pinoLoggerStub();
+
+    const conn = { execute };
+    // Production wraps the writes in em.transactional(cb => cb(tx)); the tx
+    // exposes getConnection().execute() and nativeUpdate (subscription flip).
+    // fork() returns this em.
+    const forkedEm = {
+      getConnection: () => conn,
+      transactional: jest.fn(async (cb: (tx: unknown) => Promise<unknown>) =>
+        cb({ getConnection: () => conn, nativeUpdate }),
+      ),
+    };
+    const em = { fork: () => forkedEm };
+
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        AccountAnonymizeTask,
+        { provide: EntityManager, useValue: em },
+        { provide: getLoggerToken('AccountAnonymizeTask'), useValue: logger },
+      ],
+    }).compile();
+
+    task = moduleRef.get(AccountAnonymizeTask);
+  });
+
+  it('anonymizes expired accounts and flips their live subscriptions to EXPIRED', async () => {
+    // Order: device_tokens DELETE, SELECT ids, users UPDATE.
+    execute
+      .mockResolvedValueOnce({ affectedRows: 0 }) // device_tokens
+      .mockResolvedValueOnce([
+        { id: 'u1' },
+        { id: 'u2' },
+        { id: 'u3' },
+        { id: 'u4' },
+        { id: 'u5' },
+      ]) // SELECT ids
+      .mockResolvedValueOnce({ affectedRows: 5 }); // users UPDATE
 
     await task.handleAnonymize();
 
-    expect(execute).toHaveBeenCalledTimes(1);
-    const [sql, params, method] = execute.mock.calls[0];
-    expect(method).toBe('run');
-    expect(sql).toContain('UPDATE "users"');
-    expect(sql).toContain(`SET "provider_user_id" = 'del_' || "id"::text`);
-    expect(sql).toContain('"email" = NULL');
-    expect(sql).toContain('WHERE "deleted_at" IS NOT NULL');
-    expect(sql).toContain('AND "deleted_at" < ?');
-    expect(sql).toContain('AND "provider_user_id" NOT LIKE \'del_%\'');
-    expect(params[0]).toBeInstanceOf(Date);
-    const expected = new Date(Date.now() - SOFT_DELETE_WINDOW_MS);
-    expect(
-      Math.abs((params[0] as Date).getTime() - expected.getTime()),
-    ).toBeLessThan(5000);
-    expect(logger.info).toHaveBeenCalledWith('Anonymized 3 deleted accounts');
-  });
+    // device_tokens DELETE + SELECT ids + users UPDATE.
+    expect(execute).toHaveBeenCalledTimes(3);
+    // BEH-8: the anonymized users' still-live subscriptions are flipped to EXPIRED.
+    expect(nativeUpdate).toHaveBeenCalledTimes(1);
+    expect(nativeUpdate.mock.calls[0][2]).toEqual({
+      status: 'expired',
+    });
 
-  it('skips logging when no rows are affected', async () => {
-    const { task, logger } = buildTask(() =>
-      Promise.resolve({ affectedRows: 0 }),
+    const calls = execute.mock.calls.map(([sql, params]) => ({ sql, params }));
+
+    const usersUpdate = calls.find((c) => c.sql.includes('UPDATE "users"'));
+    expect(usersUpdate).toBeDefined();
+    expect(usersUpdate.sql).toContain(
+      'SET "provider_user_id" = \'del_\' || "id"::text',
     );
+    expect(usersUpdate.sql).toContain('"email" = NULL');
+    // Idempotency: already-anonymized rows (provider_user_id starts with del_)
+    // are excluded so the task is safe to run repeatedly.
+    expect(usersUpdate.sql).toContain(
+      'AND "provider_user_id" NOT LIKE \'del_%\'',
+    );
+    expect(usersUpdate.sql).toContain('"deleted_at" < ?');
 
-    await expect(task.handleAnonymize()).resolves.toBeUndefined();
+    const cutoff = usersUpdate.params[0];
+    expect(cutoff).toBeInstanceOf(Date);
+    const drift = Math.abs(
+      Date.now() - cutoff.getTime() - SOFT_DELETE_WINDOW_MS,
+    );
+    expect(drift).toBeLessThan(2000); // tolerant of test execution time
 
-    expect(logger.info).not.toHaveBeenCalled();
+    const tokenDelete = calls.find((c) =>
+      c.sql.includes('DELETE FROM "device_tokens"'),
+    );
+    expect(tokenDelete).toBeDefined();
+    expect(tokenDelete.sql).toContain('"user_id" IN');
+    expect(tokenDelete.sql).toContain('SELECT "id" FROM "users"');
+
+    expect(logger.info).toHaveBeenCalledWith('Anonymized 5 deleted accounts');
   });
 
-  it('swallows and logs errors instead of throwing', async () => {
-    const { task, logger } = buildTask(() => Promise.reject(new Error('boom')));
+  it('is idempotent: re-running only re-issues the same guarded statements', async () => {
+    execute
+      .mockResolvedValueOnce({ affectedRows: 0 }) // run1: device_tokens
+      .mockResolvedValueOnce([{ id: 'u1' }, { id: 'u2' }]) // run1: SELECT ids
+      .mockResolvedValueOnce({ affectedRows: 2 }) // run1: users UPDATE
+      .mockResolvedValueOnce({ affectedRows: 0 }) // run2: device_tokens
+      .mockResolvedValueOnce([]) // run2: SELECT ids (already anonymized → none)
+      .mockResolvedValueOnce({ affectedRows: 0 }); // run2: users UPDATE
+
+    await task.handleAnonymize();
+    await task.handleAnonymize();
+
+    // 3 writes per run × 2 runs.
+    expect(execute).toHaveBeenCalledTimes(6);
+    for (const [sql] of execute.mock.calls) {
+      expect(sql).toContain('AND "provider_user_id" NOT LIKE \'del_%\'');
+    }
+    // Second run matches 0 rows (already anonymized) — no double logging.
+    expect(logger.info).toHaveBeenCalledTimes(1);
+  });
+
+  it('swallows errors and logs without throwing', async () => {
+    execute.mockRejectedValueOnce(new Error('connection lost'));
 
     await expect(task.handleAnonymize()).resolves.toBeUndefined();
 
     expect(logger.error).toHaveBeenCalledWith(
-      'Account anonymize sweep failed',
-      expect.any(Error),
+      'Account anonymize failed',
+      expect.anything(),
     );
   });
 });

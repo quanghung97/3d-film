@@ -45,7 +45,11 @@ export class SubscriptionService {
       normalized.provider,
     );
     if (consumedTrial && normalized.isTrial) {
+      // BEH-7: downgrading a consumed-trial purchase to a paid 'active'
+      // subscription must also clear the trial flag, otherwise trialStart/
+      // trialEnd get populated on the downgraded row.
       normalized.status = 'active';
+      normalized.isTrial = false;
     }
 
     // Anti-replay: if currentPeriodEnd is already in the past, reject
@@ -69,23 +73,46 @@ export class SubscriptionService {
     event: NormalizedWebhookEvent,
     em: EntityManager = this.em,
   ): Promise<SubscriptionDto | null> {
+    // BEH-2/BEH-6: a no-op event type (provider test/ping or an unrecognized
+    // notification) must not touch subscriptions and must not throw PAY-009. Skip
+    // immediately — this also bypasses the "missing providerSubscriptionId +
+    // no userId/productRef" branch so test notifications don't 503-loop.
+    if (event.eventType === 'unknown') {
+      return null;
+    }
+
     // Lock subscription row
     const existing = await em.findOne(Subscription, {
       provider: event.provider,
       providerSubscriptionId: event.providerSubscriptionId,
     });
 
-    if (!existing) {
-      if (event.eventType === 'purchased' && event.userId && event.productRef) {
-        return this.createFromWebhook(event, em);
-      }
-      if (event.eventType === 'purchased') {
-        throw new AppException('PAY-009', 503);
-      }
-      return null;
+    if (existing) {
+      return this.applyEventToSubscription(existing, event, em);
     }
 
-    return this.applyEventToSubscription(existing, event, em);
+    if (event.eventType === 'purchased') {
+      // Stripe propagates userId via subscription metadata; create the local
+      // subscription so subsequent renewal/cancel webhooks can find it.
+      if (event.userId && event.productRef) {
+        return this.toDto(await this.createFromWebhook(event, em));
+      }
+      // Apple/Google initial purchases flow through /verify, not here.
+      throw new AppException('PAY-009', 503);
+    }
+
+    // F5: a transition event (renewed/canceled/refunded/expired/grace_period)
+    // arrived before 'purchased'. Synthesize the subscription from the event so
+    // the transition isn't silently dropped (the webhook event would otherwise
+    // be committed as "processed"). Only synthesize when the event carries
+    // enough data (userId + productRef); otherwise throw so the webhook event
+    // rolls back and the provider retries later.
+    if (event.userId && event.productRef) {
+      const created = await this.createFromWebhook(event, em);
+      return this.applyEventToSubscription(created, event, em);
+    }
+
+    throw new AppException('PAY-009', 503);
   }
 
   /**
@@ -129,24 +156,28 @@ export class SubscriptionService {
   private async createFromWebhook(
     event: NormalizedWebhookEvent,
     em: EntityManager,
-  ): Promise<SubscriptionDto> {
-    const userId = event.userId as string;
+  ): Promise<Subscription> {
     const plan = await this.planService.mapProductToPlan(
       event.provider,
-      event.productRef as string,
+      event.productRef!,
     );
 
-    const now = new Date();
+    const now = event.occurredAt;
+    // Prefer the period the provider actually supplied (Stripe subscription
+    // events) so we don't always fall back to 30 days.
+    const periodStart = event.currentPeriodStart ?? now;
+    const periodEnd =
+      event.currentPeriodEnd ?? this.addPeriod(now, 30 * 24 * 60 * 60 * 1000);
     const sub = em.create<Subscription>(subscriptionSchema, {
-      userId,
+      userId: event.userId!,
       planId: plan.id,
       provider: event.provider,
       providerSubscriptionId: event.providerSubscriptionId,
       status: SubscriptionStatus.ACTIVE,
-      currentPeriodStart: now,
-      currentPeriodEnd: this.addPeriod(now, now),
-      productRef: event.productRef,
+      currentPeriodStart: periodStart,
+      currentPeriodEnd: periodEnd,
       autoRenewing: true,
+      productRef: event.productRef,
     } as any);
     em.persist(sub);
     await em.flush();
@@ -155,11 +186,11 @@ export class SubscriptionService {
       subscriptionId: sub.id,
       provider: event.provider,
       providerSubscriptionId: event.providerSubscriptionId,
-      toUserId: userId,
+      toUserId: event.userId!,
       reason: 'initial',
-    });
+    }).catch((err) => this.logger.warn('Ownership log (initial) failed', err)); // non-fatal
 
-    return this.toDto(sub);
+    return sub;
   }
 
   /**
@@ -227,6 +258,14 @@ export class SubscriptionService {
       const prevUserId = existing?.userId;
 
       if (existing) {
+        // SEC-6: a subscription keyed by providerSubscriptionId already belongs
+        // to a different user — reject the reassign rather than silently
+        // transferring ownership. The original owner's re-verification (same
+        // userId) is still allowed (idempotent).
+        if (prevUserId && prevUserId !== userId) {
+          throw new AppException('PAY-011', 409);
+        }
+
         // Update in place — preserve trial start/end
         existing.status = normalized.status as SubscriptionStatus;
         existing.currentPeriodStart = normalized.currentPeriodStart;
@@ -235,26 +274,9 @@ export class SubscriptionService {
         existing.productRef = normalized.productRef;
         existing.planId = plan.id;
         if (normalized.rawReceipt) existing.rawReceipt = normalized.rawReceipt;
-        if (prevUserId !== userId) {
-          existing.userId = userId;
-        }
 
         tx.persist(existing);
         await tx.flush();
-
-        // Ownership transfer log
-        if (prevUserId && prevUserId !== userId) {
-          this.insertOwnershipLog(tx, {
-            subscriptionId: existing.id,
-            provider: normalized.provider,
-            providerSubscriptionId: normalized.providerSubscriptionId,
-            fromUserId: prevUserId,
-            toUserId: userId,
-            reason: 'transfer',
-          }).catch((err) =>
-            this.logger.warn('Ownership log (transfer) failed', err),
-          ); // non-fatal
-        }
       } else {
         const sub = tx.create<Subscription>(subscriptionSchema, {
           userId,
@@ -334,15 +356,17 @@ export class SubscriptionService {
     const eventType = event.eventType;
 
     switch (eventType) {
-      case 'renewed':
+      case 'renewed': {
+        // Compute the period length from the OLD subscription BEFORE overwriting
+        // currentPeriodStart, otherwise ms collapses to ~0 for an on-time renewal
+        // (occurredAt ≈ currentPeriodEnd) and the plan would expire immediately.
+        const periodMs = this.subscriptionPeriodMs(sub);
         sub.status = SubscriptionStatus.ACTIVE;
         sub.currentPeriodStart = event.occurredAt;
-        sub.currentPeriodEnd = this.addPeriod(
-          sub.currentPeriodEnd,
-          sub.currentPeriodStart,
-        );
+        sub.currentPeriodEnd = this.addPeriod(event.occurredAt, periodMs);
         sub.autoRenewing = true;
         break;
+      }
 
       case 'canceled':
         sub.autoRenewing = false;
@@ -363,32 +387,58 @@ export class SubscriptionService {
       case 'grace_period':
         sub.status = SubscriptionStatus.PAST_DUE;
         break;
+
+      case 'unknown':
+        // No-op: do not mutate the subscription (provider test/ping or an
+        // unrecognized notification type). Flushed unchanged below.
+        break;
     }
 
     await em.flush();
     return this.toDto(sub);
   }
 
-  private addPeriod(currentEnd: Date, newStart: Date): Date {
-    const ms = currentEnd.getTime() - newStart.getTime();
-    return new Date(Date.now() + (ms > 0 ? ms : 30 * 24 * 60 * 60 * 1000));
+  private addPeriod(start: Date, periodMs: number): Date {
+    return new Date(start.getTime() + periodMs);
   }
 
   /**
-   * Get active subscription for a user (null if none).
+   * Period length derived from the subscription's own (currentPeriodEnd -
+   * currentPeriodStart). Avoids adding a field to the Plan entity / a migration.
+   * Falls back to 30 days only when the stored span is invalid (<0).
+   */
+  private subscriptionPeriodMs(sub: Subscription): number {
+    const ms =
+      sub.currentPeriodEnd.getTime() - sub.currentPeriodStart.getTime();
+    return ms > 0 ? ms : 30 * 24 * 60 * 60 * 1000;
+  }
+
+  /**
+   * Get active subscription for a user (null if none). Consistent with
+   * `isSubscriptionActive`: a CANCELED subscription still inside its paid period
+   * counts as active (premium until the period ends).
    */
   async getActiveSubscription(userId: string): Promise<SubscriptionDto | null> {
+    const now = new Date();
     const sub = await this.em.findOne(
       Subscription,
       {
         userId,
-        status: {
-          $in: [
-            SubscriptionStatus.ACTIVE,
-            SubscriptionStatus.TRIALING,
-            SubscriptionStatus.PAST_DUE,
-          ],
-        },
+        $or: [
+          {
+            status: {
+              $in: [
+                SubscriptionStatus.ACTIVE,
+                SubscriptionStatus.TRIALING,
+                SubscriptionStatus.PAST_DUE,
+              ],
+            },
+          },
+          {
+            status: SubscriptionStatus.CANCELED,
+            currentPeriodEnd: { $gt: now },
+          },
+        ],
       },
       { orderBy: { currentPeriodEnd: 'DESC' } },
     );
@@ -396,7 +446,16 @@ export class SubscriptionService {
   }
 
   async findAll(): Promise<SubscriptionDto[]> {
-    const subs = await this.em.find(Subscription, {});
+    // PERF-10: bound the load so this method can never scan the whole table if
+    // it is ever wired to a caller. No current callers today.
+    const subs = await this.em.find(
+      Subscription,
+      {},
+      {
+        limit: 100,
+        orderBy: { id: 'DESC' },
+      },
+    );
     return subs.map((s) => this.toDto(s));
   }
 

@@ -36,6 +36,11 @@ describe('OutboxRelayTask', () => {
     const forkedEm = {
       find: jest.fn().mockResolvedValue(rows),
       flush,
+      transactional: jest.fn((cb) => cb(forkedEm)),
+      getConnection: () => ({
+        execute: jest.fn().mockResolvedValue(undefined),
+      }),
+      getTransactionContext: jest.fn(),
     };
 
     const moduleRef = await Test.createTestingModule({

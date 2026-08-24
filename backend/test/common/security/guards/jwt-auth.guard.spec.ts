@@ -3,10 +3,7 @@ import { jest } from '@jest/globals';
 import { UnauthorizedException, ForbiddenException } from '@nestjs/common';
 import type { ExecutionContext } from '@nestjs/common';
 
-import {
-  AdminGuard,
-  EmployeeGuard,
-} from '@/common/security/guards/jwt-auth.guard';
+import { AdminGuard, UserGuard } from '@/common/security/guards/jwt-auth.guard';
 
 const ctxWithUser = (user: unknown): ExecutionContext =>
   ({
@@ -33,21 +30,21 @@ describe('AdminGuard', () => {
   });
 
   it('throws ForbiddenException for non-admin users', () => {
-    expect(() => guard.canActivate(ctxWithUser({ type: 'employee' }))).toThrow(
+    expect(() => guard.canActivate(ctxWithUser({ type: 'user' }))).toThrow(
       ForbiddenException,
     );
   });
 });
 
-describe('EmployeeGuard', () => {
-  let guard: EmployeeGuard;
+describe('UserGuard', () => {
+  let guard: UserGuard;
 
   beforeEach(() => {
-    guard = new EmployeeGuard();
+    guard = new UserGuard();
   });
 
-  it('returns true for employee users', () => {
-    expect(guard.canActivate(ctxWithUser({ type: 'employee' }))).toBe(true);
+  it('returns true for regular users', () => {
+    expect(guard.canActivate(ctxWithUser({ type: 'user' }))).toBe(true);
   });
 
   it('throws UnauthorizedException when there is no user', () => {
@@ -56,7 +53,7 @@ describe('EmployeeGuard', () => {
     );
   });
 
-  it('throws ForbiddenException for non-employee users', () => {
+  it('throws ForbiddenException for admin users', () => {
     expect(() => guard.canActivate(ctxWithUser({ type: 'admin' }))).toThrow(
       ForbiddenException,
     );

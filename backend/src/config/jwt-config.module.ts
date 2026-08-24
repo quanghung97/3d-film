@@ -8,9 +8,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       imports: [ConfigModule],
       useFactory: (configService: ConfigService): JwtModuleOptions => {
         return {
-          secret:
-            configService.get<string>('JWT_SECRET') ||
-            'your-secret-key-change-in-production',
+          secret: configService.get<string>('JWT_SECRET'),
           signOptions: {
             expiresIn: 86400, // 24 hours in seconds, or use ConfigService for flexibility
           },

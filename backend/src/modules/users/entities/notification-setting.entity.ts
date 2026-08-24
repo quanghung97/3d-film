@@ -21,6 +21,12 @@ export const notificationSettingSchema = new EntitySchema<
   class: NotificationSetting,
   extends: baseEntitySchema,
   tableName: 'notification_settings',
+  indexes: [
+    {
+      properties: ['enabled', 'userId', 'type'],
+      name: 'notification_settings_enabled_user_id_type_index',
+    },
+  ],
   properties: {
     userId: { type: 'uuid', fieldName: 'user_id' },
     type: { type: 'string' },

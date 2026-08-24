@@ -116,10 +116,10 @@ describe('QuotaService', () => {
         expect((err as AppException).getStatus()).toBe(429);
       }
 
-      // INCR-then-check then DECR on rejection → net counter unchanged (0).
+      // limit 0 → rejected before any counter write, so the counter stays 0.
       const key = service.periodKey('u1', 'affirmation_regen', now, 'UTC');
       expect(store.counters.get(key) ?? 0).toBe(0);
-      expect(store.decr).toHaveBeenCalled();
+      expect(store.decr).not.toHaveBeenCalled();
     });
 
     it('honors the Premium 2/day boundary for affirmation_regen (0→ok, 1→ok, 2→reject)', async () => {
@@ -200,7 +200,7 @@ describe('QuotaService', () => {
       ).not.toBe(service.periodKey('u1', 'rectification-monthly', july, 'UTC'));
     });
 
-    it('throws QUOTA-001 (402) for a Free user (limit 0) and leaves the counter net-unchanged', async () => {
+    it('throws QUOTA-001 (429) for a Free user (limit 0) and leaves the counter net-unchanged', async () => {
       const { service, store } = makeFreeService();
       const now = new Date('2026-06-16T10:00:00.000Z');
 
@@ -210,7 +210,7 @@ describe('QuotaService', () => {
       } catch (err) {
         expect(err).toBeInstanceOf(AppException);
         expect((err as AppException).code).toBe('QUOTA-001');
-        expect((err as AppException).getStatus()).toBe(402);
+        expect((err as AppException).getStatus()).toBe(429);
       }
 
       const key = service.periodKey('u1', 'rectification-monthly', now, 'UTC');

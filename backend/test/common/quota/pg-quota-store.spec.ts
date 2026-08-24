@@ -2,59 +2,80 @@
 import { jest } from '@jest/globals';
 import { PgQuotaStore } from '@/common/quota/pg-quota-store';
 
+function makeExecute(rowsBySql) {
+  return jest.fn((sql: string) => {
+    if (sql.includes('INSERT INTO quota_counters'))
+      return Promise.resolve(rowsBySql.insert ?? []);
+    if (sql.includes('FROM quota_counters'))
+      return Promise.resolve(rowsBySql.select ?? []);
+    if (sql.includes('UPDATE quota_counters'))
+      return Promise.resolve(rowsBySql.update ?? []);
+    return Promise.resolve([]);
+  });
+}
+
+function makeEm(rowsBySql) {
+  const execute = makeExecute(rowsBySql);
+  const em: any = {
+    getConnection: () => ({ execute }),
+  };
+  return { em, execute };
+}
+
 describe('PgQuotaStore', () => {
-  function buildStore(
-    executeImpl?: (sql: string, params?: unknown[]) => Promise<unknown[]>,
-  ) {
-    const execute = jest.fn((sql: string, params?: unknown[]) =>
-      executeImpl ? executeImpl(sql, params) : Promise.resolve([]),
-    );
-    const em = { getConnection: () => ({ execute }) };
-    const store = new PgQuotaStore(em as any);
-    return { store, execute };
-  }
+  it('incr purges older-day rows for the same prefix, then upserts and returns the count', async () => {
+    const { em, execute } = makeEm({ insert: [{ count: 1 }] });
+    const store = new PgQuotaStore(em);
 
-  it('get() reads from the quota_counters table (plural)', async () => {
-    const { store, execute } = buildStore(() =>
-      Promise.resolve([{ count: 3 }]),
-    );
-
-    const result = await store.get('rate:user-1');
-
-    expect(result).toBe(3);
-    expect(execute).toHaveBeenCalledTimes(1);
-    const [sql, params] = execute.mock.calls[0];
-    expect(sql).toContain('quota_counters');
-    expect(params).toEqual(['rate:user-1']);
-  });
-
-  it('get() returns 0 when no row exists', async () => {
-    const { store } = buildStore(() => Promise.resolve([]));
-
-    await expect(store.get('missing')).resolves.toBe(0);
-  });
-
-  it('incr() upserts into quota_counters and returns the new count', async () => {
-    const { store, execute } = buildStore(() =>
-      Promise.resolve([{ count: 1 }]),
-    );
-
-    const result = await store.incr('rate:user-1');
+    const result = await store.incr('quota:u1:story:20260616');
 
     expect(result).toBe(1);
-    const [sql] = execute.mock.calls[0];
-    expect(sql).toContain('INSERT INTO quota_counters');
+    // DELETE (purge expired) + INSERT (upsert current day) = two statements.
+    expect(execute).toHaveBeenCalledTimes(2);
+    expect(execute.mock.calls[0][0]).toContain('DELETE FROM quota_counters');
+    // Only rows sharing `quota:u1:story:` with a day older than 20260616 are deleted.
+    expect(execute.mock.calls[0][1]).toEqual([
+      'quota:u1:story:%',
+      'quota:u1:story:20260616',
+    ]);
+    expect(execute.mock.calls[1][0]).toContain('INSERT INTO quota_counters');
+    expect(execute.mock.calls[1][0]).toContain('ON CONFLICT (key)');
   });
 
-  it('decr() upserts into quota_counters and returns the new count', async () => {
-    const { store, execute } = buildStore(() =>
-      Promise.resolve([{ count: -1 }]),
-    );
+  it('decr returns the decremented count', async () => {
+    const { em, execute } = makeEm({ insert: [{ count: -1 }] });
+    const store = new PgQuotaStore(em);
 
-    const result = await store.decr('rate:user-1');
+    const result = await store.decr('k');
 
     expect(result).toBe(-1);
-    const [sql] = execute.mock.calls[0];
-    expect(sql).toContain('INSERT INTO quota_counters');
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(execute.mock.calls[0][0]).toContain('INSERT INTO quota_counters');
+    expect(execute.mock.calls[0][0]).toContain('VALUES (?, -1)');
+  });
+
+  it('get returns the count when a row exists', async () => {
+    const { em, execute } = makeEm({ select: [{ count: 5 }] });
+    const store = new PgQuotaStore(em);
+
+    const result = await store.get('k');
+
+    expect(result).toBe(5);
+    const sql = execute.mock.calls[0][0];
+    expect(sql).toContain('SELECT count');
+    expect(sql).toContain('FROM quota_counters');
+    expect(sql).not.toContain('FROM quota_counter\n');
+    expect(sql).not.toContain('FROM quota_counter WHERE');
+  });
+
+  it('get returns 0 when no row exists', async () => {
+    const { em, execute } = makeEm({ select: [] });
+    const store = new PgQuotaStore(em);
+
+    const result = await store.get('k');
+
+    expect(result).toBe(0);
+    const sql = execute.mock.calls[0][0];
+    expect(sql).toContain('FROM quota_counters');
   });
 });

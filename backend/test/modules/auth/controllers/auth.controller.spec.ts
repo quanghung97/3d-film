@@ -42,7 +42,9 @@ describe('AuthController', () => {
       const expected = { access_token: 'new-jwt' };
       authService.refresh.mockResolvedValue(expected as never);
 
-      const result = await controller.refresh('old-refresh-token');
+      const result = await controller.refresh({
+        refresh_token: 'old-refresh-token',
+      });
 
       expect(authService.refresh).toHaveBeenCalledWith('old-refresh-token');
       expect(result).toBe(expected);

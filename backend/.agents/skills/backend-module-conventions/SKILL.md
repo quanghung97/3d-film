@@ -221,7 +221,7 @@ export class CompanyController {
   Order matters: the auth guard populates `request.user`, later guards read it.
 - **`@CheckAbilities` is optional** — a custom ABAC/RBAC decorator paired with a
   policies guard for fine-grained, per-subject permissions beyond the coarse
-  `AdminGuard`/`EmployeeGuard`. Use it only where a module needs attribute- or
+  `AdminGuard`/`UserGuard`. Use it only where a module needs attribute- or
   resource-level authorization; many routes won't. If the abilities
   infrastructure isn't present, flag that you're introducing it rather than
   assuming it exists.

@@ -23,28 +23,38 @@ export class NotificationService {
 
   /**
    * Fire-and-forget push (laravel/lumina priority-lane model): persist the
-   * notification PENDING in a transaction, commit, dispatch it to SQS on the
-   * `normal` lane, then mark it SENT immediately. The row becomes SENT as soon
-   * as it is dispatched — NOT after FCM delivers — so a later FCM failure leaves
-   * the row SENT. That tradeoff is accepted (matches lumina, where enqueueing is
-   * the end of the producer's responsibility).
+   * notification SENT in a single transactional insert, commit, then dispatch it
+   * to SQS on the `normal` lane. The row becomes SENT as soon as it is
+   * dispatched — NOT after FCM delivers — so a later FCM failure leaves the row
+   * SENT. That tradeoff is accepted (matches lumina, where enqueueing is the end
+   * of the producer's responsibility).
    *
    * Command-bus style: the dispatched {@link SendNotificationCommand} carries
    * everything the worker needs (userId, lang, i18n keys/args) so the handler
    * never reads the notification/user rows. `lang` is resolved here from
    * `User.language`.
    *
-   * Ordering matters: commit before dispatch (dispatching inside the tx would
-   * publish a ghost job on rollback), and dispatch before marking SENT (the
-   * worker relies on the job being queued; it does not touch status).
+   * Ordering matters: commit the SENT row before dispatch (dispatching inside
+   * the tx would publish a ghost job on rollback). The worker relies on the job
+   * being queued; it does not touch status, so setting SENT up front is correct.
    */
   async sendToUser(payload: NotifyUserPayload): Promise<void> {
+    // Fork so this method is safe to call outside an HTTP request context
+    // (e.g. from the @Cron reminder sweep), where using the global EM for
+    // context-specific actions is disallowed.
+    const em = this.em.fork();
+
     // Resolve the recipient's language up front so the worker handler never has
     // to read the User row — the command carries everything needed to send.
-    const user = await this.em.findOne(User, { id: payload.userId });
-    const lang = user?.language ?? 'en';
+    // Callers that already loaded the User (the reminder sweep) pass `lang`
+    // directly to skip a redundant lookup.
+    const lang =
+      payload.lang ??
+      (await em.findOne(User, { id: payload.userId }))?.language ??
+      'en';
 
-    const { id } = await this.em.transactional(async (tx) => {
+    const sentAt = new Date();
+    const { id } = await em.transactional(async (tx) => {
       const notification = tx.create(
         Notification,
         {
@@ -58,7 +68,8 @@ export class NotificationService {
             bodyKey: payload.bodyKey,
             args: payload.args ?? {},
           },
-          status: NotificationStatus.PENDING,
+          status: NotificationStatus.SENT,
+          sentAt,
         },
         { partial: true },
       );
@@ -69,7 +80,7 @@ export class NotificationService {
       return { id: notification.id };
     });
 
-    // After commit: dispatch the command (full data, not just the id), then mark SENT.
+    // After commit: dispatch the command (full data, not just the id).
     const command: SendNotificationCommand = {
       notificationId: id,
       userId: payload.userId,
@@ -81,11 +92,6 @@ export class NotificationService {
     await this.jobDispatcher.dispatch('notification', command, {
       lane: 'normal',
     });
-    await this.em.nativeUpdate(
-      Notification,
-      { id },
-      { status: NotificationStatus.SENT, sentAt: new Date() },
-    );
   }
 
   async listFeed(

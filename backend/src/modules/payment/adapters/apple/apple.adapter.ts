@@ -165,11 +165,22 @@ export class AppleAdapter implements PaymentGatewayAdapter {
     const now = Date.now();
     const expiresMs = tx.expiresDate ?? 0;
 
+    // BEH-4: honor Apple's transaction `status` when present so grace/on-hold/
+    // revoked states survive normalization (1 active, 2 expired, 3 past_due/
+    // grace, 4 past_due/revoked). The decoded JWS transaction does not always
+    // carry `status`, so fall back to the expiresDate heuristic when absent.
+    const appleStatus = (tx as { status?: number }).status;
+    let status: NormalizedSubscription['status'];
+    if (appleStatus === 1) status = 'active';
+    else if (appleStatus === 2) status = 'expired';
+    else if (appleStatus === 3 || appleStatus === 4) status = 'past_due';
+    else status = expiresMs > now ? 'active' : 'expired';
+
     return {
       provider: PaymentProvider.APPLE,
       providerSubscriptionId: tx.originalTransactionId ?? '',
       productRef: tx.productId ?? '',
-      status: expiresMs > now ? 'active' : 'expired',
+      status,
       currentPeriodStart: new Date(tx.purchaseDate ?? now),
       currentPeriodEnd: new Date(expiresMs),
       autoRenewing: true,
@@ -219,7 +230,9 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       case 'DID_CHANGE_RENEWAL_STATUS':
         return 'canceled';
       default:
-        return 'renewed';
+        // BEH-2: an unrecognized notification type must NOT grant/extend
+        // premium. Return the no-op sentinel instead of 'renewed'.
+        return 'unknown';
     }
   }
 }

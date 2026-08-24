@@ -28,12 +28,13 @@ export class EntitlementTicketService {
   async mintTicket(userId: string): Promise<string> {
     const now = new Date();
 
+    // BEH-1: drop the currentPeriodEnd > now gate so a PAST_DUE subscription
+    // still inside its grace window is not excluded. Mirrors EntitlementService
+    // (computeIsPremium does not filter by currentPeriodEnd); isSubscriptionActive
+    // decides premium from the loaded row.
     const sub = await this.em.findOne(
       Subscription,
-      {
-        userId,
-        currentPeriodEnd: { $gt: now },
-      },
+      { userId },
       { orderBy: { currentPeriodEnd: 'DESC' } },
     );
 

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { User } from '@/modules/users/entities/user.entity';
@@ -19,10 +19,11 @@ export class UsersService {
    */
   async deleteAccount(userId: string): Promise<DeleteAccountResult> {
     const user = await this.em.findOne(User, { id: userId });
-    if (user) {
-      user.deletedAt = new Date();
-      await this.em.flush();
+    if (!user) {
+      throw new NotFoundException('User not found');
     }
+    user.deletedAt = new Date();
+    await this.em.flush();
     return { status: UserActionStatus.ACCOUNT_DELETED };
   }
 

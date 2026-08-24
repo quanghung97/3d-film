@@ -40,6 +40,9 @@ export interface RawWebhook {
   body: string | Buffer;
   signature?: string;
   headers: Record<string, string | string[] | undefined>;
+  /** Full request URL. Used by the Google adapter as the expected RTDN OIDC
+   * token `aud` (the Pub/Sub push endpoint). Optional — Set by the controller. */
+  url?: string;
 }
 
 /**

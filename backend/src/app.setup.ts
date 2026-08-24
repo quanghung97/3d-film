@@ -12,6 +12,12 @@ import { Environment } from '@common/enums';
 export function configureApp(app: INestApplication): void {
   const configService = app.get(ConfigService);
 
+  // Trust the upstream proxy/LB so req.protocol / req.get('host') reflect the
+  // real scheme+host of the public request. Required to verify the Google RTDN
+  // OIDC `aud` (the push-endpoint URL is https). Safe: the reconstructed URL is
+  // only compared against Google's signed token, never trusted as input.
+  app.getHttpAdapter().getInstance().set('trust proxy', true);
+
   // Set global API prefix — health check stays unprefixed at bare /health
   // (used by the Docker healthcheck and infra probes without the API prefix).
   const apiPrefix = configService.get<string>('API_PREFIX', '/api/v1');

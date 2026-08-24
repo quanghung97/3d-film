@@ -13,6 +13,9 @@ export const deviceTokenSchema = new EntitySchema<DeviceToken, BaseEntity>({
   class: DeviceToken,
   extends: baseEntitySchema,
   tableName: 'device_tokens',
+  // DB migration created a single-column unique on `token` (+ index on userId);
+  // keep the entity in sync so findOne({ token }) / nativeDelete({ token: { $in } })
+  // stay index-backed and the schema matches what's deployed.
   uniques: [{ properties: ['token'] }],
   indexes: [{ properties: ['userId'] }],
   properties: {

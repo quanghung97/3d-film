@@ -16,9 +16,9 @@ import { TierGuard } from './guards/tier.guard';
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: (configService: ConfigService) => ({
-        secret:
-          configService.get<string>('JWT_SECRET') ||
-          'your-secret-key-change-in-production',
+        // SEC-2: rely ONLY on the validated JWT_SECRET env var. No fallback
+        // secret — a missing/weak secret must fail at boot, never silently default.
+        secret: configService.get<string>('JWT_SECRET'),
         signOptions: {
           // Match the advertised expires_in (AuthService config.jwt.expiresIn):
           // both driven by JWT_ACCESS_EXPIRATION (default 3600).

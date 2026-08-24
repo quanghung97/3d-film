@@ -91,6 +91,7 @@ Key variables (full list in `.env.example`):
 | `JWT_SECRET` / `JWT_REFRESH_SECRET` | — (**required**)                            | No default; must be set  |
 | `JWT_ACCESS_EXPIRATION`             | `3600` (s)                                  | Access token TTL         |
 | `JWT_REFRESH_EXPIRATION`            | `604800` (s)                                | Refresh token TTL        |
+| `GOOGLE_SERVICE_ACCOUNT_JSON_BASE64` | —                                         | Google Play Billing SA JSON (base64); its `client_email` verifies the RTDN OIDC push token, and the token `aud` is the live webhook URL (no separate RTDN vars) |
 
 ## Project Structure
 

@@ -254,7 +254,7 @@ describe('AppleAdapter', () => {
       ['GRACE_PERIOD_EXPIRED', 'grace_period'],
       ['DID_FAIL_TO_RENEW', 'grace_period'],
       ['PRICE_INCREASE', 'price_changed'],
-      ['UNKNOWN_TYPE', 'renewed'],
+      ['UNKNOWN_TYPE', 'unknown'],
     ])('maps notification %s → %s', async (notificationType, expected) => {
       verifyAndDecodeNotification.mockResolvedValue({
         notificationType,

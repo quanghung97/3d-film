@@ -1,5 +1,6 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
+import { UserRole } from '../enums/user-role.enum';
 
 /**
  * USER — account created/loaded via social OAuth (docs/design/database/user.md).
@@ -14,6 +15,7 @@ export class User extends BaseEntity {
   providerUserId!: string;
   language!: string;
   timezone!: string;
+  role: UserRole = UserRole.USER;
   // ⬇ F02 onboarding columns (Task 3) — all additive/defaulted, safe on existing rows.
   gender?: string;
   sexualOrientation?: string;
@@ -39,7 +41,10 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
   class: User,
   extends: baseEntitySchema,
   tableName: 'users',
-  indexes: [{ properties: ['email'] }],
+  indexes: [
+    { properties: ['email'] },
+    { properties: ['deletedAt'], name: 'users_deleted_at_index' },
+  ],
   uniques: [{ properties: ['authProvider', 'providerUserId'] }],
   properties: {
     email: { type: 'string', nullable: true },
@@ -47,6 +52,7 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
     providerUserId: { type: 'string', fieldName: 'provider_user_id' },
     language: { type: 'string' },
     timezone: { type: 'string', default: 'UTC' },
+    role: { type: 'string', default: UserRole.USER, nullable: false },
     gender: { type: 'text', nullable: true },
     sexualOrientation: {
       type: 'text',

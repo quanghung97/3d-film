@@ -4,7 +4,7 @@ import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import type { SocialAuthResult } from '../interfaces';
 import { AuthService } from '../services/auth.service';
-import { SocialAuthDto } from '../dto';
+import { SocialAuthDto, RefreshDto } from '../dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -43,9 +43,7 @@ export class AuthController {
     status: 401,
     description: 'AUTH-006 — invalid/expired refresh token',
   })
-  refresh(
-    @Body('refresh_token') refreshToken: string,
-  ): Promise<SocialAuthResult> {
-    return this.authService.refresh(refreshToken);
+  refresh(@Body() dto: RefreshDto): Promise<SocialAuthResult> {
+    return this.authService.refresh(dto.refresh_token);
   }
 }

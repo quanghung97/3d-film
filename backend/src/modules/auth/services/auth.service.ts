@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { TokenService } from '@common/security/services/token.service';
 import { AppException } from '@common/exceptions';
@@ -7,6 +8,7 @@ import { NotificationType } from '@common/enums';
 import type { AppConfig } from '@/config/app.config';
 import { User } from '@/modules/users/entities/user.entity';
 import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
+import { UserRole } from '@/modules/users/enums/user-role.enum';
 import type { SocialAuthDto } from '../dto';
 import type { SocialAuthResult } from '../interfaces';
 import { SOFT_DELETE_WINDOW_MS } from '../constants';
@@ -102,38 +104,57 @@ export class AuthService {
         }
       }
 
-      const created = tx.create(
-        User,
-        {
-          email,
-          authProvider: dto.provider,
-          providerUserId,
-          language: dto.language,
-          timezone: dto.timezone ?? 'UTC',
-        },
-        { partial: true },
-      );
-
-      // Flush the USER first so the DB-generated uuid PK is populated before the
-      // NOTIFICATION_SETTING FKs reference it. Still one transaction → atomic.
-      tx.persist(created);
-      await tx.flush();
-
-      const settings = [
-        { type: NotificationType.INSPIRATIONAL, time: '07:00' },
-        { type: NotificationType.PRACTICE_REMINDER, time: '20:00' },
-      ].map((s) =>
-        tx.create(
-          NotificationSetting,
-          { userId: created.id, type: s.type, time: s.time, enabled: true },
+      // BEH-9: a first-login race (two concurrent requests for the same social
+      // identity) can both pass the `existing` check above, then both try to
+      // insert the same (authProvider, providerUserId) unique key. The loser
+      // throws UniqueConstraintViolationException on flush — recover idempotently
+      // by loading the now-existing row instead of surfacing a 500.
+      try {
+        const created = tx.create(
+          User,
+          {
+            email,
+            authProvider: dto.provider,
+            providerUserId,
+            language: dto.language,
+            timezone: dto.timezone ?? 'UTC',
+          },
           { partial: true },
-        ),
-      );
+        );
 
-      tx.persist(settings);
-      await tx.flush();
+        // Flush the USER first so the DB-generated uuid PK is populated before the
+        // NOTIFICATION_SETTING FKs reference it. Still one transaction → atomic.
+        tx.persist(created);
+        await tx.flush();
 
-      return { user: created, isNewUser: true };
+        const settings = [
+          { type: NotificationType.INSPIRATIONAL, time: '07:00' },
+          { type: NotificationType.PRACTICE_REMINDER, time: '20:00' },
+        ].map((s) =>
+          tx.create(
+            NotificationSetting,
+            { userId: created.id, type: s.type, time: s.time, enabled: true },
+            { partial: true },
+          ),
+        );
+
+        tx.persist(settings);
+        await tx.flush();
+
+        return { user: created, isNewUser: true };
+      } catch (error) {
+        if (error instanceof UniqueConstraintViolationException) {
+          const loaded = await tx.findOne(
+            User,
+            { authProvider: dto.provider, providerUserId },
+            { filters: { softDelete: false } },
+          );
+          if (loaded) {
+            return { user: loaded, isNewUser: false };
+          }
+        }
+        throw error;
+      }
     });
 
     // A soft-deleted account past the undelete window cannot sign in (its
@@ -148,7 +169,7 @@ export class AuthService {
     const access_token = this.tokenService.generateToken({
       sub: user.id,
       email: user.email ?? null,
-      type: 'employee',
+      type: this.deriveTokenType(user),
       language: user.language,
     });
 
@@ -200,7 +221,7 @@ export class AuthService {
     const access_token = this.tokenService.generateToken({
       sub: user.id,
       email: user.email ?? null,
-      type: 'employee',
+      type: this.deriveTokenType(user),
       language: user.language,
     });
 
@@ -220,6 +241,14 @@ export class AuthService {
         language: user.language,
       },
     };
+  }
+
+  /**
+   * Derive the JWT `type` from the persisted `role`. Fail-closed: only an
+   * explicit `admin` role yields `'admin'`; everything else is `'user'`.
+   */
+  private deriveTokenType(user: User): 'admin' | 'user' {
+    return user.role === UserRole.ADMIN ? 'admin' : 'user';
   }
 
   private normalizeEmail(email?: string): string | null {

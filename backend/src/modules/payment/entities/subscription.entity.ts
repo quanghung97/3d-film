@@ -32,7 +32,17 @@ export const subscriptionSchema = new EntitySchema<Subscription, BaseEntity>({
   class: Subscription,
   extends: baseEntitySchema,
   tableName: 'subscriptions',
-  indexes: [{ properties: ['userId', 'status'] }],
+  indexes: [
+    { properties: ['userId', 'status'] },
+    {
+      properties: ['status', 'currentPeriodEnd'],
+      name: 'subscriptions_status_current_period_end_index',
+    },
+    {
+      properties: ['status', 'updatedAt'],
+      name: 'subscriptions_status_updated_at_index',
+    },
+  ],
   uniques: [
     {
       properties: ['provider', 'providerSubscriptionId'],

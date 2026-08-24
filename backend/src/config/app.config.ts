@@ -63,8 +63,6 @@ export interface AppConfig {
     clientId: string;
     packageName: string;
     serviceAccountJsonBase64: string | undefined;
-    rtdnAudience: string;
-    rtdnServiceAccountEmail: string;
   };
 
   // Facebook
@@ -204,12 +202,6 @@ export const appConfigFactory = (
         configService,
         'GOOGLE_SERVICE_ACCOUNT_JSON_BASE64',
         undefined,
-      ),
-      rtdnAudience: getEnvVar(configService, 'GOOGLE_RTDN_AUDIENCE', ''),
-      rtdnServiceAccountEmail: getEnvVar(
-        configService,
-        'GOOGLE_RTDN_SERVICE_ACCOUNT_EMAIL',
-        '',
       ),
     },
 

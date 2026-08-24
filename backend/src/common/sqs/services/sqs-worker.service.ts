@@ -39,15 +39,22 @@ type MessageOutcome =
   | { action: 'keep' };
 
 /**
+ * Max messages pulled per poll. Kept at 1 so the worker processes one message
+ * per cycle (sequential), matching the original design — horizontal scale is
+ * "more worker processes", not bigger batches.
+ */
+const MAX_RECEIVE_BATCH = 1;
+
+/**
  * Polls the configured SQS **priority lanes** in a single sequential loop and
  * processes the highest-priority lane that has messages first (Laravel/lumina
- * `poll()` semantics). One message per cycle; horizontal scale = more worker
- * processes competing on the same lane URLs.
+ * `poll()` semantics). One message per poll, processed sequentially; horizontal
+ * scale = more worker processes competing on the same lane URLs.
  *
  * Lanes are drained in order high → normal → low. All lanes except the last are
  * short-polled (`WaitTimeSeconds=1`) so a busy higher lane is re-hit quickly;
  * the last lane long-polls (`WaitTimeSeconds=20`) so an idle worker parks on
- * SQS instead of hot-looping. After handling one message the cycle restarts
+ * SQS instead of hot-looping. After the polled batch settles the cycle restarts
  * from the top, so a steady stream of high work starves lower lanes — by design.
  *
  * - On success: acks the message with a single DeleteMessage.
@@ -120,8 +127,9 @@ export class SqsWorkerService implements OnModuleDestroy {
 
   /**
    * The single priority loop: drain lanes high → normal → low, one message per
-   * cycle. Ordering matters — high must be checked before lower lanes so a busy
-   * high lane always preempts them (Laravel priority).
+   * poll (processed sequentially). Ordering matters — high must be checked
+   * before lower lanes so a busy high lane always preempts them (Laravel
+   * priority).
    */
   private async runPriorityLoop(): Promise<void> {
     while (!this.stopSignal) {
@@ -135,9 +143,15 @@ export class SqsWorkerService implements OnModuleDestroy {
           const wait = i === this.lanes.length - 1 ? 20 : 1;
           const messages = await this.receive(lane, wait);
           if (messages.length > 0) {
-            // Process exactly one message, then restart the cycle from the top
+            // Process sequentially, one message per cycle. Each message is
+            // tracked in the inFlight Set so shutdown can drain it, and each
+            // unique job still takes its pg_try_advisory_xact_lock inside
+            // runHandler so the same logical job can't double-run across
+            // workers. After the message settles, restart the cycle from the top
             // so a newly-arrived high message preempts any lower-lane work.
-            await this.trackMessage(this.processOne(lane, messages[0]));
+            for (const msg of messages) {
+              await this.trackMessage(this.processOne(lane, msg));
+            }
             break;
           }
         }
@@ -152,7 +166,7 @@ export class SqsWorkerService implements OnModuleDestroy {
     }
   }
 
-  /** Track the single in-flight message promise so shutdown can drain it. */
+  /** Track an in-flight message promise so shutdown can drain it. */
   private async trackMessage(msg: Promise<unknown>): Promise<void> {
     const wrapped = msg.then(
       () => undefined,
@@ -167,9 +181,9 @@ export class SqsWorkerService implements OnModuleDestroy {
   }
 
   /**
-   * Public for testing. Always pulls ONE message (sequential model). Throws on
-   * an SQS error so runPriorityLoop's catch can back off — swallowing here would
-   * hide a transient failure and silently skip the lane for a cycle.
+   * Public for testing. Pulls up to `MAX_RECEIVE_BATCH` messages in one call.
+   * Throws on an SQS error so runPriorityLoop's catch can back off — swallowing
+   * here would hide a transient failure and silently skip the lane for a cycle.
    *
    * The lane carries a queue NAME; the URL is resolved via GetQueueUrl (cached).
    */
@@ -178,7 +192,7 @@ export class SqsWorkerService implements OnModuleDestroy {
     const result = await this.sqs.send(
       new ReceiveMessageCommand({
         QueueUrl: queueUrl,
-        MaxNumberOfMessages: 1,
+        MaxNumberOfMessages: MAX_RECEIVE_BATCH,
         WaitTimeSeconds: waitSeconds,
         // ApproximateReceiveCount lets processOne detect the terminal attempt.
         MessageSystemAttributeNames: ['ApproximateReceiveCount'],

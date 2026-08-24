@@ -2,12 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { Cron } from '@nestjs/schedule';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import { FilterQuery } from '@mikro-orm/core';
 
+import { NotificationType } from '@common/enums';
 import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
 import { User } from '@/modules/users/entities/user.entity';
 import { NotificationService } from '@/modules/notifications/services/notification.service';
-import { ReminderSend } from '@/modules/notifications/entities/reminder-send.entity';
 
 /**
  * Returns the wall-clock HH:mm in the given IANA timezone for the given instant.
@@ -50,11 +50,20 @@ function localHHmmWindow(
   now: Date,
   timeZone: string,
   windowMinutes: number,
+  windowCache?: Map<string, Set<string>>,
 ): Set<string> {
+  // The window depends only on (now, timeZone), so memoize it per timezone for
+  // the duration of a single tick (PERF-2) — construction drops to O(distinct
+  // timezones) per page instead of N+1 Intl.DateTimeFormat builds per setting.
+  if (windowCache) {
+    const cached = windowCache.get(timeZone);
+    if (cached) return cached;
+  }
   const marks = new Set<string>();
   for (let i = 0; i < windowMinutes; i++) {
     marks.add(localHHmm(new Date(now.getTime() - i * 60_000), timeZone));
   }
+  if (windowCache) windowCache.set(timeZone, marks);
   return marks;
 }
 
@@ -130,19 +139,29 @@ export class ReminderTask {
         `SELECT pg_advisory_xact_lock(${ReminderTask.SWEEP_LOCK_KEY})`,
       );
 
-      // 1. Paginate through enabled notification settings so we never load the
-      //    entire table into memory as the user base grows.
-      let offset = 0;
+      // 1. Paginate through enabled notification settings with keyset pagination
+      //    (composite (user_id, type) cursor) so we never re-scan rows as the
+      //    table grows and never load the whole table into memory. The
+      //    (enabled, user_id, type) index backs both the filter and the
+      //    deterministic orderBy (userId, type).
+      const windowCache = new Map<string, Set<string>>();
+      let cursor: { userId: string; type: NotificationType } | null = null;
+
       while (true) {
-        const settings = await tx.find(
-          NotificationSetting,
-          { enabled: true },
-          {
-            limit: ReminderTask.SETTINGS_PAGE_SIZE,
-            offset,
-            orderBy: { userId: 'ASC', type: 'ASC' },
-          },
-        );
+        const where: FilterQuery<NotificationSetting> = { enabled: true };
+        if (cursor) {
+          // (user_id, type) > (cursor.userId, cursor.type): continue from the
+          // last processed row of the previous page. Matches the orderBy below.
+          where.$or = [
+            { userId: { $gt: cursor.userId } },
+            { userId: cursor.userId, type: { $gt: cursor.type } },
+          ];
+        }
+
+        const settings = await tx.find(NotificationSetting, where, {
+          limit: ReminderTask.SETTINGS_PAGE_SIZE,
+          orderBy: { userId: 'ASC', type: 'ASC' },
+        });
 
         if (settings.length === 0) break;
 
@@ -151,69 +170,93 @@ export class ReminderTask {
         const users = await tx.find(User, { id: { $in: userIds } });
         const userById = new Map(users.map((u) => [u.id, u]));
 
-        // 3. For each setting, check whether its target HH:mm falls inside the
-        //    last WINDOW_MINUTES marks in the user's local time (not an exact
-        //    match on this instant — see WINDOW_MINUTES doc above)
+        // 3. Collect dispatch candidates: for each setting whose target HH:mm
+        //    falls inside the last WINDOW_MINUTES marks in the user's local time
+        //    (not an exact match on this instant — see WINDOW_MINUTES doc above).
+        const candidates: Array<{
+          userId: string;
+          type: NotificationType;
+          scheduledLocalDate: string;
+        }> = [];
+
         for (const setting of settings) {
           const user = userById.get(setting.userId);
-          if (!user) {
-            continue;
-          }
+          if (!user) continue;
 
+          const tz = user.timezone ?? 'UTC';
           const localWindow = localHHmmWindow(
             now,
-            user.timezone ?? 'UTC',
+            tz,
             ReminderTask.WINDOW_MINUTES,
+            windowCache,
           );
           if (!localWindow.has(setting.time)) continue;
 
-          // Idempotency guard: record the dispatch intent BEFORE pushing. A
-          // (user_id, notification_type, scheduled_local_date) row already present
-          // means this reminder already went out for the user's local day — skip
-          // it instead of duplicating. This covers the case the advisory lock
-          // alone cannot: a replica that crashed mid-send (releasing the lock) and
-          // then another replica — or a later retry of the same replica — sweeping
-          // the same (user, type, local-day).
-          const localDate = localDateString(now, user.timezone ?? 'UTC');
-          let alreadySent = false;
-          try {
-            tx.persist(
-              Object.assign(new ReminderSend(), {
-                userId: setting.userId,
-                notificationType: setting.type,
-                scheduledLocalDate: localDate,
-              }),
-            );
-            await tx.flush();
-          } catch (err) {
-            if (err instanceof UniqueConstraintViolationException) {
-              alreadySent = true;
-            } else {
-              throw err;
-            }
-          }
-          if (alreadySent) continue;
+          candidates.push({
+            userId: setting.userId,
+            type: setting.type,
+            scheduledLocalDate: localDateString(now, tz),
+          });
+        }
 
-          // 4. Per-setting try/catch so one failure does not abort the whole tick
-          try {
-            await this.notificationService.sendToUser({
-              userId: setting.userId,
-              type: setting.type,
-              titleKey: `notifications.${setting.type}.title`,
-              bodyKey: `notifications.${setting.type}.body`,
-            });
-          } catch (err) {
-            const stack =
-              err instanceof Error ? (err.stack ?? err.message) : String(err);
-            this.logger.error(
-              `Failed to send reminder for userId=${setting.userId} type=${setting.type}`,
-              stack,
-            );
+        // 4. ONE batch insert with ON CONFLICT DO NOTHING records every dispatch
+        //    intent BEFORE any push goes out. Rows that already exist — a prior
+        //    send for this (user, type, local-day) — conflict and are skipped,
+        //    so idempotency is preserved by the unique constraint. RETURNING
+        //    yields the rows actually inserted: exactly the ones we still need to
+        //    dispatch. This collapses the old per-setting flush (up to 200
+        //    round-trips/page every 5 min) into a single statement.
+        if (candidates.length > 0) {
+          const placeholders: string[] = [];
+          const params: any[] = [];
+          for (const c of candidates) {
+            placeholders.push('(?, ?, ?)');
+            params.push(c.userId, c.type, c.scheduledLocalDate);
+          }
+
+          const inserted = await tx.execute(
+            `INSERT INTO reminder_sends (user_id, notification_type, scheduled_local_date)
+             VALUES ${placeholders.join(', ')}
+             ON CONFLICT (user_id, notification_type, scheduled_local_date) DO NOTHING
+             RETURNING user_id, notification_type, scheduled_local_date`,
+            params,
+            'all',
+          );
+
+          const insertedKeys = new Set(
+            inserted.map(
+              (r) =>
+                `${r.user_id}|${r.notification_type}|${r.scheduled_local_date}`,
+            ),
+          );
+
+          // 5. Dispatch each newly-recorded reminder (per-setting try/catch so one
+          //    failure does not abort the rest of the tick).
+          for (const c of candidates) {
+            const key = `${c.userId}|${c.type}|${c.scheduledLocalDate}`;
+            if (!insertedKeys.has(key)) continue; // already sent (conflict) — skip
+            try {
+              await this.notificationService.sendToUser({
+                userId: c.userId,
+                type: c.type,
+                titleKey: `notifications.${c.type}.title`,
+                bodyKey: `notifications.${c.type}.body`,
+                lang: userById.get(c.userId)?.language ?? 'en',
+              });
+            } catch (err) {
+              const stack =
+                err instanceof Error ? (err.stack ?? err.message) : String(err);
+              this.logger.error(
+                `Failed to send reminder for userId=${c.userId} type=${c.type}`,
+                stack,
+              );
+            }
           }
         }
 
-        // 5. Advance page offset for the next iteration
-        offset += settings.length;
+        // 6. Advance the keyset cursor to the last processed row of this page.
+        const last = settings[settings.length - 1];
+        cursor = { userId: last.userId, type: last.type };
       }
     });
   }

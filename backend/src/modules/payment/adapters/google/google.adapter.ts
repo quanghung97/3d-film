@@ -88,6 +88,25 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
     return this.oauthClient;
   }
 
+  /**
+   * The service-account email Google signs the RTDN OIDC push token with —
+   * taken from `client_email` inside GOOGLE_SERVICE_ACCOUNT_JSON_BASE64.
+   * Returns '' (fail-closed) when the JSON is unset or unparseable so the
+   * caller rejects the webhook with PAY-008 rather than booting a 502 path.
+   */
+  private getRtdnServiceAccountEmail(): string {
+    const b64 = this.config.google.serviceAccountJsonBase64;
+    if (!b64) return '';
+    try {
+      const parsed = JSON.parse(
+        Buffer.from(b64, 'base64').toString('utf-8'),
+      ) as { client_email?: string };
+      return parsed.client_email ?? '';
+    } catch {
+      return '';
+    }
+  }
+
   async verifyPurchase(
     input: VerifyPurchaseInput,
   ): Promise<NormalizedSubscription> {
@@ -111,7 +130,7 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
 
   async parseWebhook(raw: RawWebhook): Promise<NormalizedWebhookEvent> {
     // Verify the Pub/Sub push OIDC token BEFORE trusting any body content.
-    await this.verifyPushToken(raw.headers);
+    await this.verifyPushToken(raw);
 
     const decoded = this.decodeRtdnPayload(raw.body);
     if (!decoded) {
@@ -121,11 +140,14 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
 
     const notif = payload.subscriptionNotification;
     if (!notif) {
-      // Test notification or non-subscription RTDN — acknowledge as a no-op.
+      // BEH-6: test notification or non-subscription RTDN — return a no-op event
+      // type the subscription state machine ignores (no create/transition,
+      // no PAY-009). Use the unique Pub/Sub message id so test notifications
+      // can't collide.
       return {
         provider: PaymentProvider.GOOGLE,
         eventId: messageId || `test_${payload.eventTimeMillis ?? ''}`,
-        eventType: 'renewed',
+        eventType: 'unknown',
         providerSubscriptionId: '',
         occurredAt: this.eventTime(payload),
       };
@@ -145,20 +167,20 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
     };
   }
 
-  private async verifyPushToken(
-    headers: Record<string, string | string[] | undefined>,
-  ): Promise<void> {
-    const audience = this.config.google.rtdnAudience;
-    const serviceAccountEmail = this.config.google.rtdnServiceAccountEmail;
-    // Fail-closed: if either required RTDN identity is unset, reject every push.
+  private async verifyPushToken(raw: RawWebhook): Promise<void> {
+    // RTDN hardening: the expected `aud` is the live webhook request URL (passed
+    // in by the controller), and the expected `email` is the service account's
+    // `client_email` from GOOGLE_SERVICE_ACCOUNT_JSON_BASE64 — both are derived,
+    // no separate env vars.
+    const audience = raw.url;
+    const serviceAccountEmail = this.getRtdnServiceAccountEmail();
     if (!audience || !serviceAccountEmail) {
-      this.logger.warn(
-        'Google RTDN identity not configured (GOOGLE_RTDN_AUDIENCE / GOOGLE_RTDN_SERVICE_ACCOUNT_EMAIL)',
-      );
+      // Fail closed: never trust a webhook whose expected identity is unset.
       throw new AppException('PAY-008', 401);
     }
 
-    const authHeader = headers['authorization'] ?? headers['Authorization'];
+    const authHeader =
+      raw.headers['authorization'] ?? raw.headers['Authorization'];
     const header = Array.isArray(authHeader) ? authHeader[0] : authHeader;
     const token = header?.startsWith('Bearer ')
       ? header.slice('Bearer '.length)
@@ -297,7 +319,9 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       case 20: // SUBSCRIPTION_PRICE_CHANGE_CONFIRMED
         return 'price_changed';
       default:
-        return 'renewed';
+        // BEH-2: an unrecognized notification type must NOT grant/extend
+        // premium. Return the no-op sentinel instead of 'renewed'.
+        return 'unknown';
     }
   }
 }

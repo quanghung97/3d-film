@@ -13,7 +13,11 @@ export type NormalizedEventType =
   | 'expired'
   | 'price_changed'
   | 'purchased'
-  | 'trial_started';
+  | 'trial_started'
+  // No-op sentinel (BEH-2/BEH-6): a provider test/ping or an unrecognized
+  // notification. The subscription state machine treats it as a NO-OP — it must
+  // never extend or grant premium and must not throw PAY-009.
+  | 'unknown';
 
 export interface NormalizedWebhookEvent {
   provider: PaymentProvider;
@@ -30,4 +34,11 @@ export interface NormalizedWebhookEvent {
   userId?: string;
   /** Product (price) ref the subscription is for, when recoverable */
   productRef?: string;
+  /**
+   * Subscription period, when the provider supplies it (Stripe subscription
+   * events). Used to seed currentPeriodStart/End on first creation instead of
+   * always falling back to 30 days.
+   */
+  currentPeriodStart?: Date;
+  currentPeriodEnd?: Date;
 }

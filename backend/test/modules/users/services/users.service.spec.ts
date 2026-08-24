@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
+import { NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { UsersService } from '@/modules/users/services/users.service';
@@ -54,13 +55,13 @@ describe('UsersService.deleteAccount', () => {
     expect(user.deletedAt).toBeInstanceOf(Date);
   });
 
-  it('is a no-op when the user is already gone (soft-delete filter hides it)', async () => {
+  it('throws NotFoundException when the user does not exist', async () => {
     const { em } = buildEm();
     const service = await buildService(em);
 
-    const result = await service.deleteAccount(USER_ID);
-
-    expect(result).toEqual({ status: 'account_deleted' });
+    await expect(service.deleteAccount(USER_ID)).rejects.toThrow(
+      NotFoundException,
+    );
   });
 });
 

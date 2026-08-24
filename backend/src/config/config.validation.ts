@@ -191,18 +191,12 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   GOOGLE_PACKAGE_NAME?: string;
-  /** Google service-account JSON base64-encoded (.json → b64) */
+  /** Google service-account JSON base64-encoded (.json → b64). Its `client_email`
+   * is used to verify the Pub/Sub RTDN OIDC push token — no separate email/audience
+   * var is needed (the audience is the live webhook request URL). */
   @IsString()
   @IsOptional()
   GOOGLE_SERVICE_ACCOUNT_JSON_BASE64?: string;
-  /** Expected `aud` of the Pub/Sub RTDN OIDC push token. Required — fail-closed. */
-  @IsString()
-  @IsNotEmpty()
-  GOOGLE_RTDN_AUDIENCE: string = '';
-  /** Email of the service account Google uses to sign the RTDN OIDC push token. Required — fail-closed. */
-  @IsString()
-  @IsNotEmpty()
-  GOOGLE_RTDN_SERVICE_ACCOUNT_EMAIL: string = '';
 
   // ── Facebook ───────────────────────────────────────────────────────
   @IsString()

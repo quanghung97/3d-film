@@ -53,37 +53,29 @@ const enumsModule: typeof import('@/modules/payment/enums') =
   await import('@/modules/payment/enums');
 const { PaymentProvider } = enumsModule;
 
-// RTDN identity (fail-closed push-token verification). Mirrors the production
-// wiring — the adapter rejects every push unless the OIDC token binds to BOTH
-// this `aud` and this service-account `email`.
 const RTDN_AUDIENCE = 'https://example.com/api/v1/payments/webhooks/google';
-const RTDN_SA_EMAIL = 'rtdn-push@proj.iam.gserviceaccount.com';
+const RTDN_SA_EMAIL = 'rtdn-push@harness.iam.gserviceaccount.com';
 
 const config = {
   google: {
     clientId: 'g.client',
     packageName: 'com.example.harness',
+    // `client_email` here is what the RTDN OIDC `email` claim is verified against.
     serviceAccountJsonBase64: Buffer.from(
-      JSON.stringify({ client_email: 'svc@example.iam', private_key: 'KEY' }),
+      JSON.stringify({ client_email: RTDN_SA_EMAIL, private_key: 'KEY' }),
     ).toString('base64'),
-    rtdnAudience: RTDN_AUDIENCE,
-    rtdnServiceAccountEmail: RTDN_SA_EMAIL,
   },
   payment: { environment: PaymentEnvironment.SANDBOX, gracePeriodDays: 16 },
 } as unknown as AppConfig;
 
-// A valid Pub/Sub OIDC push token: binds to our `aud`, signed by the Google
-// RTDN service account, and email-verified.
-const validToken = () =>
-  verifyIdToken.mockResolvedValue({
-    getPayload: () => ({
-      aud: RTDN_AUDIENCE,
-      iss: 'https://accounts.google.com',
-      email: RTDN_SA_EMAIL,
-      email_verified: true,
-      sub: 'g',
-    }),
-  });
+// A fully valid RTDN OIDC payload (correct audience, Google issuer, SA email).
+const validRtdnPayload = () => ({
+  sub: 'g',
+  aud: RTDN_AUDIENCE,
+  iss: 'accounts.google.com',
+  email: RTDN_SA_EMAIL,
+  email_verified: true,
+});
 
 describe('GoogleAdapter', () => {
   let adapter: InstanceType<typeof GoogleAdapter>;
@@ -170,7 +162,7 @@ describe('GoogleAdapter', () => {
       });
 
     it('verifies the OIDC token then maps a renewal RTDN to a renewed event', async () => {
-      validToken();
+      verifyIdToken.mockResolvedValue({ getPayload: () => validRtdnPayload() });
 
       const event = await adapter.parseWebhook({
         body: rtdnBody({
@@ -181,9 +173,13 @@ describe('GoogleAdapter', () => {
           },
         }),
         headers: { authorization: 'Bearer signed.oidc.jwt' },
+        url: RTDN_AUDIENCE,
       });
 
-      expect(verifyIdToken).toHaveBeenCalled();
+      expect(verifyIdToken).toHaveBeenCalledWith({
+        idToken: 'signed.oidc.jwt',
+        audience: RTDN_AUDIENCE,
+      });
       expect(event).toMatchObject({
         provider: PaymentProvider.GOOGLE,
         eventType: 'renewed',
@@ -204,6 +200,7 @@ describe('GoogleAdapter', () => {
             },
           }),
           headers: { authorization: 'Bearer forged' },
+          url: RTDN_AUDIENCE,
         }),
       ).rejects.toMatchObject({ code: 'PAY-008' });
     });
@@ -219,66 +216,18 @@ describe('GoogleAdapter', () => {
             },
           }),
           headers: {},
-        }),
-      ).rejects.toMatchObject({ code: 'PAY-008' });
-    });
-
-    it('throws PAY-008 when the verified token is not signed by the RTDN service account (email mismatch)', async () => {
-      verifyIdToken.mockResolvedValue({
-        getPayload: () => ({
-          aud: RTDN_AUDIENCE,
-          iss: 'https://accounts.google.com',
-          email: 'impostor@evil.iam.gserviceaccount.com',
-          email_verified: true,
-          sub: 'g',
-        }),
-      });
-
-      await expect(
-        adapter.parseWebhook({
-          body: rtdnBody({
-            subscriptionNotification: {
-              notificationType: 2,
-              purchaseToken: 'tok-1',
-              subscriptionId: 'premium_monthly',
-            },
-          }),
-          headers: { authorization: 'Bearer signed.oidc.jwt' },
-        }),
-      ).rejects.toMatchObject({ code: 'PAY-008' });
-    });
-
-    it('throws PAY-008 when the verified token audience does not match our RTDN audience', async () => {
-      verifyIdToken.mockResolvedValue({
-        getPayload: () => ({
-          aud: 'https://other-domain.com/webhook',
-          iss: 'https://accounts.google.com',
-          email: RTDN_SA_EMAIL,
-          email_verified: true,
-          sub: 'g',
-        }),
-      });
-
-      await expect(
-        adapter.parseWebhook({
-          body: rtdnBody({
-            subscriptionNotification: {
-              notificationType: 2,
-              purchaseToken: 'tok-1',
-              subscriptionId: 'premium_monthly',
-            },
-          }),
-          headers: { authorization: 'Bearer signed.oidc.jwt' },
+          url: RTDN_AUDIENCE,
         }),
       ).rejects.toMatchObject({ code: 'PAY-008' });
     });
 
     it('acknowledges a test notification (no subscriptionNotification) as a no-op', async () => {
-      validToken();
+      verifyIdToken.mockResolvedValue({ getPayload: () => validRtdnPayload() });
 
       const event = await adapter.parseWebhook({
         body: rtdnBody({ testNotification: { version: '1.0' } }),
         headers: { authorization: 'Bearer signed.oidc.jwt' },
+        url: RTDN_AUDIENCE,
       });
 
       expect(event.providerSubscriptionId).toBe('');
@@ -286,12 +235,13 @@ describe('GoogleAdapter', () => {
     });
 
     it('throws PAY-008 when the RTDN envelope cannot be decoded', async () => {
-      validToken();
+      verifyIdToken.mockResolvedValue({ getPayload: () => validRtdnPayload() });
 
       await expect(
         adapter.parseWebhook({
           body: 'not-json',
           headers: { authorization: 'Bearer signed.oidc.jwt' },
+          url: RTDN_AUDIENCE,
         }),
       ).rejects.toMatchObject({ code: 'PAY-008' });
     });
@@ -306,9 +256,9 @@ describe('GoogleAdapter', () => {
       [12, 'refunded'],
       [13, 'expired'],
       [20, 'price_changed'],
-      [99, 'renewed'],
+      [99, 'unknown'],
     ])('maps notificationType %s → %s', async (notificationType, expected) => {
-      validToken();
+      verifyIdToken.mockResolvedValue({ getPayload: () => validRtdnPayload() });
 
       const event = await adapter.parseWebhook({
         body: rtdnBody({
@@ -319,6 +269,7 @@ describe('GoogleAdapter', () => {
           },
         }),
         headers: { authorization: 'Bearer signed.oidc.jwt' },
+        url: RTDN_AUDIENCE,
       });
 
       expect(event.eventType).toBe(expected);
@@ -412,6 +363,140 @@ describe('GoogleAdapter', () => {
       });
 
       expect(result.isTrial).toBe(false);
+    });
+  });
+
+  describe('verifyPushToken (RTDN OIDC hardening)', () => {
+    const signedBody = (data: object) =>
+      JSON.stringify({
+        message: {
+          data: Buffer.from(JSON.stringify(data)).toString('base64'),
+        },
+      });
+
+    const parseWith = (
+      adapter: InstanceType<typeof GoogleAdapter>,
+      payload: object,
+    ) =>
+      adapter.parseWebhook({
+        body: signedBody({
+          subscriptionNotification: {
+            notificationType: 2, // SUBSCRIPTION_RENEWED
+            purchaseToken: 'tok-1',
+            subscriptionId: 'premium_monthly',
+          },
+        }),
+        headers: { authorization: 'Bearer signed.oidc.jwt' },
+        url: RTDN_AUDIENCE,
+      });
+
+    it('throws PAY-008 when the service-account JSON is missing (email cannot be derived, fail-closed)', async () => {
+      const noConfig = {
+        ...config,
+        google: {
+          ...config.google,
+          serviceAccountJsonBase64: undefined,
+        },
+      } as unknown as AppConfig;
+      const a = new GoogleAdapter(pinoLoggerStub(), noConfig);
+
+      await expect(parseWith(a, validRtdnPayload())).rejects.toMatchObject({
+        code: 'PAY-008',
+        status: 401,
+      });
+    });
+
+    it('throws PAY-008 when the webhook request URL is missing (fail-closed)', async () => {
+      const a = new GoogleAdapter(pinoLoggerStub(), config);
+
+      await expect(
+        a.parseWebhook({
+          body: signedBody({
+            subscriptionNotification: {
+              notificationType: 2, // SUBSCRIPTION_RENEWED
+              purchaseToken: 'tok-1',
+              subscriptionId: 'premium_monthly',
+            },
+          }),
+          headers: { authorization: 'Bearer signed.oidc.jwt' },
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-008', status: 401 });
+    });
+
+    it('throws PAY-008 when the audience does not match', async () => {
+      verifyIdToken.mockResolvedValue({
+        getPayload: () => ({
+          ...validRtdnPayload(),
+          aud: 'https://evil.example.com/webhook',
+        }),
+      });
+
+      await expect(
+        parseWith(adapter, validRtdnPayload()),
+      ).rejects.toMatchObject({
+        code: 'PAY-008',
+        status: 401,
+      });
+    });
+
+    it('throws PAY-008 when the service-account email does not match', async () => {
+      verifyIdToken.mockResolvedValue({
+        getPayload: () => ({
+          ...validRtdnPayload(),
+          email: 'other-sa@evil.iam.gserviceaccount.com',
+        }),
+      });
+
+      await expect(
+        parseWith(adapter, validRtdnPayload()),
+      ).rejects.toMatchObject({
+        code: 'PAY-008',
+        status: 401,
+      });
+    });
+
+    it('throws PAY-008 when the email is missing or not verified', async () => {
+      verifyIdToken.mockResolvedValue({
+        getPayload: () => ({
+          ...validRtdnPayload(),
+          email: undefined,
+          email_verified: false,
+        }),
+      });
+
+      await expect(
+        parseWith(adapter, validRtdnPayload()),
+      ).rejects.toMatchObject({
+        code: 'PAY-008',
+        status: 401,
+      });
+
+      verifyIdToken.mockResolvedValue({
+        getPayload: () => ({ ...validRtdnPayload(), email_verified: false }),
+      });
+
+      await expect(
+        parseWith(adapter, validRtdnPayload()),
+      ).rejects.toMatchObject({
+        code: 'PAY-008',
+        status: 401,
+      });
+    });
+
+    it('accepts a valid token (correct audience, issuer, email, verified)', async () => {
+      verifyIdToken.mockResolvedValue({ getPayload: () => validRtdnPayload() });
+
+      const event = await parseWith(adapter, validRtdnPayload());
+
+      expect(verifyIdToken).toHaveBeenCalledWith({
+        idToken: 'signed.oidc.jwt',
+        audience: RTDN_AUDIENCE,
+      });
+      expect(event).toMatchObject({
+        provider: PaymentProvider.GOOGLE,
+        eventType: 'renewed',
+        providerSubscriptionId: 'tok-1',
+      });
     });
   });
 });

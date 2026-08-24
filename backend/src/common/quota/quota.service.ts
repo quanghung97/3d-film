@@ -132,6 +132,14 @@ export class QuotaService {
     tz = 'UTC',
   ): Promise<void> {
     const limit = await this.limitFor(user, taskType);
+
+    // A hard limit of 0 means the tier is blocked outright (Free for every
+    // quota'd task type). Reject before touching the counter so a blocked
+    // request costs zero DB writes — no INCR/DECR round-trip just to refuse.
+    if (limit === 0) {
+      throw new AppException(OVER_LIMIT_ERROR[taskType].code, 429);
+    }
+
     const key = this.periodKey(user.userId, taskType, now, tz);
 
     const reserved = await this.store.incr(key);
@@ -239,6 +247,11 @@ export class QuotaService {
     }).formatToParts(now);
     const get = (type: string) =>
       Number(parts.find((p) => p.type === type)?.value ?? '0');
-    return get('hour') * 3600 + get('minute') * 60 + get('second');
+    // en-GB + hour12:false can emit an hour of "24" at local midnight on some
+    // Node versions, making the end-of-day TTL collapse to 1 second. Normalise to
+    // "00" to mirror localHHmm() in reminder.task.ts.
+    const hourPart = parts.find((p) => p.type === 'hour')?.value;
+    const hour = hourPart === '24' ? '00' : (hourPart ?? '0');
+    return Number(hour) * 3600 + get('minute') * 60 + get('second');
   }
 }

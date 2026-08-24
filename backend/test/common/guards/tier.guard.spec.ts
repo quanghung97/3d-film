@@ -60,7 +60,6 @@ describe('TierGuard', () => {
 
     await guard.canActivate(ctxWithUser({ userId: 'u1' }));
 
-    // eslint-disable-next-line @typescript-eslint/unbound-method
     expect(entitlement.isPremium).toHaveBeenCalledWith('u1');
   });
 

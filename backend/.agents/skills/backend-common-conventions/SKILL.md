@@ -61,7 +61,7 @@ silently mix conventions.
 ## Guards & how to register a new one
 
 Existing guards live in `security/guards/` (`JwtAuthGuard`, `AdminGuard`,
-`EmployeeGuard`). They authorize on **`user.type`** (`'admin'` / `'employee'`),
+`UserGuard`). They authorize on **`user.type`** (`'admin'` / `'user'`),
 set by the JWT strategy. Guards are applied **per-route** with `@UseGuards(...)`.
 
 To add a reusable guard (e.g. `RolesGuard` + `@Roles()`):
@@ -122,11 +122,11 @@ deps. See module-local layout in `backend-module-conventions`.
   Preferred here because it plugs straight into `@IsEnum()` (class-validator DTOs),
   MikroORM native enum columns, and Swagger `@ApiProperty({ enum: ... })`.
   Member names `UPPER_SNAKE_CASE`, string values `lowercase`:
-  `enum UserType { ADMIN = 'admin', EMPLOYEE = 'employee' }`.
+  `enum UserType { ADMIN = 'admin', USER = 'user' }`.
 - **`const`** (`UPPER_SNAKE`) for a **single scalar** — a threshold, default, or
   limit (`MAX_GOALS = 3`, `DEFAULT_PAGE_SIZE = 20`).
 - Avoid `as const` + union for business value-sets — `enum` fits the Nest/ORM/Swagger
-  stack better. Replace magic string literals (e.g. `'admin'`/`'employee'`) with the
+  stack better. Replace magic string literals (e.g. `'admin'`/`'user'`) with the
   shared enum rather than repeating the raw string in guards and services.
 
 ## SecurityModule

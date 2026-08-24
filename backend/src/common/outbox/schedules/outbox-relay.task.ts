@@ -4,6 +4,7 @@ import { Cron } from '@nestjs/schedule';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { JobDispatcher } from '@common/sqs/services';
+import { advisoryLockKeys } from '@common/sqs/helpers';
 import { OutboxMessage } from '../entities';
 import { OutboxStatus } from '../enums';
 import { OUTBOX_CONSTANTS } from '../constants';
@@ -13,6 +14,16 @@ import { OUTBOX_CONSTANTS } from '../constants';
  * Prevents overwhelming Redis/network while still getting parallelism.
  */
 const DISPATCH_CONCURRENCY = 10;
+
+/**
+ * Fixed advisory-lock key that serializes the relay across API replicas. Only
+ * one replica may relay at a time; the rest block on `pg_advisory_xact_lock`
+ * until the winner commits (then find nothing PENDING and return). The lock is
+ * transactional and auto-releases on commit/rollback, so a crashed relay can
+ * never strand it. This is the single-flight guard that stops duplicate SQS
+ * publishes across replicas; handler idempotency still absorbs any straggler.
+ */
+const OUTBOX_RELAY_LOCK_KEY = 'outbox-relay:single-flight';
 
 /**
  * Publishes PENDING transactional-outbox rows to SQS.
@@ -27,10 +38,11 @@ const DISPATCH_CONCURRENCY = 10;
  * already at-least-once and every @SqsJob handler is idempotent, so a duplicate
  * publish is a no-op — the same guarantee the worker relies on.
  *
- * Multi-instance note: like the other @Cron tasks in this repo (ReminderScheduler,
- * payment tasks), the relay is not instance-locked. Two API replicas may publish
- * the same row concurrently; handler idempotency absorbs it. Add an advisory lock
- * only if duplicate SQS sends become a measured cost.
+ * Multi-instance note: the relay is instance-locked with a transactional
+ * `pg_advisory_xact_lock` (OUTBOX_RELAY_LOCK_KEY) acquired at the start of each
+ * tick's transaction, so only one API replica relays at a time and duplicate SQS
+ * publishes across replicas are avoided. The lock auto-releases on commit/rollback,
+ * and handler idempotency still absorbs any straggler.
  *
  * Dispatch concurrency: rows are dispatched in parallel (up to 10 at a time) so
  * a single slow/failing row no longer blocks the entire batch — avoiding the
@@ -49,66 +61,85 @@ export class OutboxRelayTask {
     // Fork a contextual EM for this tick, exactly as the HTTP middleware does per request.
     const em = this.em.fork();
 
-    // Bounded sweep: oldest PENDING first, capped at RELAY_BATCH_SIZE.
-    const pending = await em.find(
-      OutboxMessage,
-      { status: OutboxStatus.PENDING },
-      {
-        limit: OUTBOX_CONSTANTS.RELAY_BATCH_SIZE,
-        orderBy: { createdAt: 'ASC' },
-      },
-    );
+    // Single-flight across replicas: only one relay runs at a time. The advisory
+    // xact lock is acquired inside the transaction below and auto-releases on
+    // commit/rollback, so a crashed relay can't strand it. A losing replica
+    // blocks here until the winner finishes, then finds nothing PENDING and
+    // returns — eliminating the duplicate SQS publishes the unlocked sweep had.
+    await em.transactional(async (tx) => {
+      const [lockA, lockB] = advisoryLockKeys(OUTBOX_RELAY_LOCK_KEY);
+      await tx
+        .getConnection()
+        .execute(
+          'select pg_advisory_xact_lock(?, ?)',
+          [lockA, lockB],
+          'all',
+          tx.getTransactionContext(),
+        );
 
-    if (pending.length === 0) return;
-
-    // Dispatch in concurrent batches so a slow/failing row does not block the
-    // entire batch (avoids head-of-line blocking the sequential loop had).
-    let sent = 0;
-    for (let i = 0; i < pending.length; i += DISPATCH_CONCURRENCY) {
-      const batch = pending.slice(i, i + DISPATCH_CONCURRENCY);
-      const results = await Promise.allSettled(
-        batch.map((row) => this.jobDispatcher.dispatch(row.type, row.payload)),
+      // Bounded sweep: oldest PENDING first, capped at RELAY_BATCH_SIZE.
+      const pending = await tx.find(
+        OutboxMessage,
+        { status: OutboxStatus.PENDING },
+        {
+          limit: OUTBOX_CONSTANTS.RELAY_BATCH_SIZE,
+          orderBy: { createdAt: 'ASC' },
+        },
       );
 
-      for (let j = 0; j < batch.length; j++) {
-        const row = batch[j];
-        const result = results[j];
+      if (pending.length === 0) return;
 
-        if (result.status === 'fulfilled') {
-          row.status = OutboxStatus.SENT;
-          row.sentAt = new Date();
-          sent++;
-        } else {
-          const err = result.reason;
-          row.attempts += 1;
-          row.lastError = (
-            err instanceof Error ? err.message : String(err)
-          ).slice(0, OUTBOX_CONSTANTS.ERROR_MAX_LENGTH);
+      // Dispatch in concurrent batches so a slow/failing row does not block the
+      // entire batch (avoids head-of-line blocking the sequential loop had).
+      let sent = 0;
+      for (let i = 0; i < pending.length; i += DISPATCH_CONCURRENCY) {
+        const batch = pending.slice(i, i + DISPATCH_CONCURRENCY);
+        const results = await Promise.allSettled(
+          batch.map((row) =>
+            this.jobDispatcher.dispatch(row.type, row.payload),
+          ),
+        );
 
-          if (row.attempts >= OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS) {
-            // Poison row: park as FAILED so it stops being re-swept. Left PENDING it
-            // would retry every tick forever and, being oldest-first, block newer
-            // rows from publishing (head-of-line). Inspect/replay manually.
-            row.status = OutboxStatus.FAILED;
-            this.logger.error(
-              `Outbox row id=${row.id} type="${row.type}" parked as FAILED after ${row.attempts} attempts: ${row.lastError}`,
-            );
+        for (let j = 0; j < batch.length; j++) {
+          const row = batch[j];
+          const result = results[j];
+
+          if (result.status === 'fulfilled') {
+            row.status = OutboxStatus.SENT;
+            row.sentAt = new Date();
+            sent++;
           } else {
-            // Leave PENDING for the next sweep.
-            this.logger.error(
-              `Outbox publish failed for id=${row.id} type="${row.type}" (attempt ${row.attempts})`,
-              err instanceof Error ? err.stack : undefined,
-            );
+            const err = result.reason;
+            row.attempts += 1;
+            row.lastError = (
+              err instanceof Error ? err.message : String(err)
+            ).slice(0, OUTBOX_CONSTANTS.ERROR_MAX_LENGTH);
+
+            if (row.attempts >= OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS) {
+              // Poison row: park as FAILED so it stops being re-swept. Left PENDING it
+              // would retry every tick forever and, being oldest-first, block newer
+              // rows from publishing (head-of-line). Inspect/replay manually.
+              row.status = OutboxStatus.FAILED;
+              this.logger.error(
+                `Outbox row id=${row.id} type="${row.type}" parked as FAILED after ${row.attempts} attempts: ${row.lastError}`,
+              );
+            } else {
+              // Leave PENDING for the next sweep.
+              this.logger.error(
+                `Outbox publish failed for id=${row.id} type="${row.type}" (attempt ${row.attempts})`,
+                err instanceof Error ? err.stack : undefined,
+              );
+            }
           }
         }
       }
-    }
 
-    // One flush for the whole batch — status/attempts updates persist together.
-    await em.flush();
+      // One flush for the whole batch — status/attempts updates persist together.
+      await tx.flush();
 
-    this.logger.debug(
-      `Outbox relay published ${sent}/${pending.length} row(s)`,
-    );
+      this.logger.debug(
+        `Outbox relay published ${sent}/${pending.length} row(s)`,
+      );
+    });
   }
 }

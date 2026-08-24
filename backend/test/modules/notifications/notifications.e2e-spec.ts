@@ -149,7 +149,7 @@ describe('Notifications (e2e)', () => {
     token = tokenService.generateToken({
       sub: userId,
       email: TEST_EMAIL,
-      type: 'employee',
+      type: 'user',
       is_premium: false,
       trial_ends_at: null,
     });

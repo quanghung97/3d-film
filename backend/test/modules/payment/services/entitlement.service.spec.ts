@@ -11,7 +11,7 @@ import type { AppConfig } from '@/config/app.config';
 describe('EntitlementService', () => {
   const GRACE_DAYS = 5;
   let service: EntitlementService;
-  let findOne: jest.Mock;
+  let find: jest.Mock;
 
   const config = {
     payment: {
@@ -23,12 +23,12 @@ describe('EntitlementService', () => {
   const dayMs = 24 * 60 * 60 * 1000;
 
   beforeEach(async () => {
-    findOne = jest.fn();
+    find = jest.fn();
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         EntitlementService,
-        { provide: EntityManager, useValue: { findOne } },
+        { provide: EntityManager, useValue: { find } },
         { provide: 'APP_CONFIG', useValue: config },
       ],
     }).compile();
@@ -37,132 +37,124 @@ describe('EntitlementService', () => {
   });
 
   it('returns false for user with no subscription', async () => {
-    findOne.mockResolvedValue(null);
+    find.mockResolvedValue([]);
 
     await expect(service.isPremium('u1')).resolves.toBe(false);
   });
 
   it('returns true for active subscription within period', async () => {
-    findOne.mockResolvedValue({
-      status: SubscriptionStatus.ACTIVE,
-      currentPeriodEnd: new Date(Date.now() + dayMs),
-      updatedAt: new Date(),
-    });
+    find.mockResolvedValue([
+      {
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      },
+    ]);
 
     await expect(service.isPremium('u1')).resolves.toBe(true);
   });
 
   it('returns true for trialing subscription', async () => {
-    findOne.mockResolvedValue({
-      status: SubscriptionStatus.TRIALING,
-      currentPeriodEnd: new Date(Date.now() + dayMs),
-      updatedAt: new Date(),
-    });
+    find.mockResolvedValue([
+      {
+        status: SubscriptionStatus.TRIALING,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      },
+    ]);
 
     await expect(service.isPremium('u1')).resolves.toBe(true);
   });
 
   it('keeps a past_due subscription premium INSIDE the configured grace window', async () => {
-    findOne.mockResolvedValue({
-      status: SubscriptionStatus.PAST_DUE,
-      currentPeriodEnd: new Date(Date.now() + dayMs),
-      updatedAt: new Date(Date.now() - 4 * dayMs),
-    });
+    find.mockResolvedValue([
+      {
+        status: SubscriptionStatus.PAST_DUE,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(Date.now() - 4 * dayMs),
+      },
+    ]);
 
     await expect(service.isPremium('u1')).resolves.toBe(true);
   });
 
   it('drops premium once past the configured grace window', async () => {
-    findOne.mockResolvedValue({
-      status: SubscriptionStatus.PAST_DUE,
-      currentPeriodEnd: new Date(Date.now() + dayMs),
-      updatedAt: new Date(Date.now() - 6 * dayMs),
-    });
+    find.mockResolvedValue([
+      {
+        status: SubscriptionStatus.PAST_DUE,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(Date.now() - 6 * dayMs),
+      },
+    ]);
 
     await expect(service.isPremium('u1')).resolves.toBe(false);
   });
 
-  it('keeps a canceled subscription premium while its paid period is still running', async () => {
-    findOne.mockResolvedValue({
-      status: SubscriptionStatus.CANCELED,
-      currentPeriodEnd: new Date(Date.now() + dayMs),
-      updatedAt: new Date(),
-    });
+  it('returns false for expired subscription even if currentPeriodEnd is in future', async () => {
+    find.mockResolvedValue([
+      {
+        status: SubscriptionStatus.EXPIRED,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      },
+    ]);
+
+    await expect(service.isPremium('u1')).resolves.toBe(false);
+  });
+
+  it('keeps a canceled subscription premium while still inside the paid period', async () => {
+    find.mockResolvedValue([
+      {
+        status: SubscriptionStatus.CANCELED,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      },
+    ]);
 
     await expect(service.isPremium('u1')).resolves.toBe(true);
   });
 
-  it('returns false for expired subscription even if currentPeriodEnd is in future', async () => {
-    findOne.mockResolvedValue({
-      status: SubscriptionStatus.EXPIRED,
-      currentPeriodEnd: new Date(Date.now() + dayMs),
-      updatedAt: new Date(),
-    });
+  it('caches isPremium within the TTL and only queries DB on a miss', async () => {
+    find.mockResolvedValue([
+      {
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      },
+    ]);
 
-    await expect(service.isPremium('u1')).resolves.toBe(false);
+    await service.isPremium('u1'); // DB hit
+    await service.isPremium('u1'); // cache hit
+
+    expect(find).toHaveBeenCalledTimes(1);
   });
 
-  it('queries DB on every isPremium call (no cache)', async () => {
-    findOne.mockResolvedValue({
-      status: SubscriptionStatus.ACTIVE,
-      currentPeriodEnd: new Date(Date.now() + dayMs),
-      updatedAt: new Date(),
-    });
+  it('invalidate clears the cache so the next call re-queries the DB', async () => {
+    find.mockResolvedValue([
+      {
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      },
+    ]);
 
-    await service.isPremium('u1');
-    await service.isPremium('u1');
+    await service.isPremium('u1'); // DB hit (1)
+    await service.invalidate('u1');
+    await service.isPremium('u1'); // re-query after invalidation (2)
 
-    expect(findOne).toHaveBeenCalledTimes(2);
+    expect(find).toHaveBeenCalledTimes(2);
   });
 
-  it('invalidate is a no-op (does not throw)', async () => {
-    await expect(service.invalidate('u1')).resolves.toBeUndefined();
-  });
+  it('F3: keeps a past_due subscription premium past currentPeriodEnd but inside grace', async () => {
+    find.mockResolvedValue([
+      {
+        status: SubscriptionStatus.PAST_DUE,
+        // currentPeriodEnd already in the past — was previously filtered out
+        currentPeriodEnd: new Date(Date.now() - dayMs),
+        updatedAt: new Date(Date.now() - 4 * dayMs),
+      },
+    ]);
 
-  describe('getTier (entitlement-get-tier)', () => {
-    it('returns free for a user with no active subscription', async () => {
-      findOne.mockResolvedValueOnce(null);
-
-      await expect(service.getTier('u1')).resolves.toBe('free');
-    });
-
-    it('returns pro for an active subscription on a non-lifetime plan', async () => {
-      findOne
-        .mockResolvedValueOnce({
-          status: SubscriptionStatus.ACTIVE,
-          currentPeriodEnd: new Date(Date.now() + dayMs),
-          updatedAt: new Date(),
-          planId: 'plan-pro',
-        })
-        .mockResolvedValueOnce({ id: 'plan-pro', slug: 'pro_monthly' });
-
-      await expect(service.getTier('u1')).resolves.toBe('pro');
-    });
-
-    it('returns lifetime for an active subscription on the lifetime plan', async () => {
-      findOne
-        .mockResolvedValueOnce({
-          status: SubscriptionStatus.ACTIVE,
-          currentPeriodEnd: new Date(Date.now() + dayMs),
-          updatedAt: new Date(),
-          planId: 'plan-lifetime',
-        })
-        .mockResolvedValueOnce({ id: 'plan-lifetime', slug: 'lifetime' });
-
-      await expect(service.getTier('u1')).resolves.toBe('lifetime');
-    });
-
-    it('fails safe to pro when the subscription plan row is missing', async () => {
-      findOne
-        .mockResolvedValueOnce({
-          status: SubscriptionStatus.ACTIVE,
-          currentPeriodEnd: new Date(Date.now() + dayMs),
-          updatedAt: new Date(),
-          planId: 'plan-missing',
-        })
-        .mockResolvedValueOnce(null);
-
-      await expect(service.getTier('u1')).resolves.toBe('pro');
-    });
+    await expect(service.isPremium('u1')).resolves.toBe(true);
   });
 });

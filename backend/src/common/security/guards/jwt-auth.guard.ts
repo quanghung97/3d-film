@@ -67,11 +67,11 @@ export class AdminGuard {
 }
 
 /**
- * Employee Guard - Only employees can access
- * Usage: @UseGuards(JwtAuthGuard, EmployeeGuard)
+ * User Guard - Only regular (non-admin) users can access
+ * Usage: @UseGuards(JwtAuthGuard, UserGuard)
  */
 @Injectable()
-export class EmployeeGuard {
+export class UserGuard {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest<RequestWithUser>();
     const user = request.user;
@@ -80,8 +80,8 @@ export class EmployeeGuard {
       throw new UnauthorizedException('No user found');
     }
 
-    if (user.type !== 'employee') {
-      throw new ForbiddenException('Only employees can access this resource');
+    if (user.type !== 'user') {
+      throw new ForbiddenException('Only users can access this resource');
     }
 
     return true;

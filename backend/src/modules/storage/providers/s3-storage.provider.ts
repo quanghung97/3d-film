@@ -45,11 +45,28 @@ export class S3StorageProvider implements StorageProvider {
     }
   }
 
+  /**
+   * SEC-4 (defensive) — reject keys that could escape the intended object
+   * namespace: path traversal (`..` segments) or an absolute/leading `/`.
+   * StorageService is currently unwired, but validate every key before it builds
+   * a command so callers can't inject cross-bucket/relative paths.
+   */
+  private validateKey(key: string): void {
+    if (
+      !key ||
+      key.startsWith('/') ||
+      key.split('/').some((segment) => segment === '..')
+    ) {
+      throw new AppException('VAL-001', 400);
+    }
+  }
+
   async putObject(
     key: string,
     body: Buffer,
     contentType: string,
   ): Promise<{ key: string }> {
+    this.validateKey(key);
     try {
       await this.client.send(
         new PutObjectCommand({
@@ -70,6 +87,7 @@ export class S3StorageProvider implements StorageProvider {
   }
 
   async getPresignedUrl(key: string, expiresInSec?: number): Promise<string> {
+    this.validateKey(key);
     try {
       const command = new GetObjectCommand({
         Bucket: this.config.storage.bucket,

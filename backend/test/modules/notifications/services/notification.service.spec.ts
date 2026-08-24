@@ -21,7 +21,6 @@ describe('NotificationService', () => {
   let create: jest.Mock;
   let persist: jest.Mock;
   let flush: jest.Mock;
-  let nativeUpdate: jest.Mock;
   let transactional: jest.Mock;
   let dispatch: jest.Mock;
 
@@ -31,7 +30,6 @@ describe('NotificationService', () => {
     create = jest.fn();
     persist = jest.fn();
     flush = jest.fn().mockResolvedValue(undefined);
-    nativeUpdate = jest.fn().mockResolvedValue(1);
     dispatch = jest.fn().mockResolvedValue(undefined);
 
     // Run the transactional callback with a tx that exposes create/persist/flush.
@@ -40,18 +38,23 @@ describe('NotificationService', () => {
       cb(tx),
     );
 
+    // sendToUser forks the EM; the fork returns the same mock so the ambient
+    // findOne/transactional/nativeUpdate calls still resolve against this stub.
+    const emValue = {
+      transactional,
+      flush,
+      findOne,
+      findAndCount,
+      fork: jest.fn(),
+    };
+    emValue.fork.mockReturnValue(emValue);
+
     const moduleRef = await Test.createTestingModule({
       providers: [
         NotificationService,
         {
           provide: EntityManager,
-          useValue: {
-            transactional,
-            flush,
-            nativeUpdate,
-            findOne,
-            findAndCount,
-          },
+          useValue: emValue,
         },
         {
           provide: JobDispatcher,
@@ -90,14 +93,14 @@ describe('NotificationService', () => {
       expect(createdData).not.toHaveProperty('deepLink');
     });
 
-    it('persists PENDING in a tx, dispatches the command, then sets SENT', async () => {
+    it('persists SENT in a tx and dispatches the command (fire-and-forget)', async () => {
       const fakeNotification = { id: 'notif-1' };
       create.mockReturnValue(fakeNotification);
       findOne.mockResolvedValue({ id: 'user-1', language: 'vi' }); // User read for lang
 
       await service.sendToUser(payload);
 
-      // PENDING row created inside the transaction.
+      // SENT row created inside the transaction.
       expect(transactional).toHaveBeenCalledTimes(1);
       expect(create).toHaveBeenCalledWith(
         Notification,
@@ -106,7 +109,7 @@ describe('NotificationService', () => {
           type: NotificationType.PRACTICE_REMINDER,
           title: payload.titleKey,
           body: payload.bodyKey,
-          status: NotificationStatus.PENDING,
+          status: NotificationStatus.SENT,
           data: expect.objectContaining({
             titleKey: payload.titleKey,
             bodyKey: payload.bodyKey,
@@ -132,13 +135,6 @@ describe('NotificationService', () => {
           args: payload.args,
         }),
         { lane: 'normal' },
-      );
-
-      // Status set to SENT immediately (fire-and-forget).
-      expect(nativeUpdate).toHaveBeenCalledWith(
-        Notification,
-        { id: 'notif-1' },
-        expect.objectContaining({ status: NotificationStatus.SENT }),
       );
     });
 

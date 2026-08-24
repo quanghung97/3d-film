@@ -105,8 +105,13 @@ export class StripeAdapter implements PaymentGatewayAdapter {
     }
 
     const eventType = this.mapStripeEvent(event.type);
-    const { providerSubscriptionId, userId, productRef } =
-      this.extractEventMeta(event);
+    const {
+      providerSubscriptionId,
+      userId,
+      productRef,
+      currentPeriodStart,
+      currentPeriodEnd,
+    } = this.extractEventMeta(event);
 
     return {
       provider: PaymentProvider.STRIPE,
@@ -115,6 +120,8 @@ export class StripeAdapter implements PaymentGatewayAdapter {
       providerSubscriptionId,
       userId,
       productRef,
+      currentPeriodStart,
+      currentPeriodEnd,
       occurredAt: new Date(event.created * 1000),
       refund:
         eventType === 'refunded'
@@ -133,6 +140,8 @@ export class StripeAdapter implements PaymentGatewayAdapter {
     providerSubscriptionId: string;
     userId?: string;
     productRef?: string;
+    currentPeriodStart?: Date;
+    currentPeriodEnd?: Date;
   } {
     const obj = event.data.object as Record<string, any>;
 
@@ -151,10 +160,24 @@ export class StripeAdapter implements PaymentGatewayAdapter {
     }
 
     if (event.type.startsWith('customer.subscription.')) {
+      // Carry the actual period so createFromWebhook doesn't always fall back
+      // to 30 days on first subscription creation. The field shape differs by
+      // Stripe API version (nested `current_period` vs `current_period_start`),
+      // so read defensively off the already-`any` payload.
+      const periodStart = obj.current_period?.start ?? obj.current_period_start;
+      const periodEnd = obj.current_period?.end ?? obj.current_period_end;
       return {
         providerSubscriptionId: obj.id ?? '',
         userId: obj.metadata?.userId,
         productRef: obj.items?.data?.[0]?.price?.id,
+        currentPeriodStart:
+          typeof periodStart === 'number'
+            ? new Date(periodStart * 1000)
+            : undefined,
+        currentPeriodEnd:
+          typeof periodEnd === 'number'
+            ? new Date(periodEnd * 1000)
+            : undefined,
       };
     }
 

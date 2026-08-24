@@ -31,6 +31,7 @@ export const webhookEventSchema = new EntitySchema<WebhookEvent>({
       type: 'Date',
       fieldName: 'received_at',
       defaultRaw: 'now()',
+      index: true,
     },
   },
 });
