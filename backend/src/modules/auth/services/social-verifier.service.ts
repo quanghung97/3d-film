@@ -26,6 +26,22 @@ import {
  * without touching the others. This service is mocked in tests (no real
  * network).
  */
+
+interface AppleClaims {
+  sub: string;
+  email?: string;
+  email_verified?: boolean | string;
+  is_private_email?: boolean | string;
+}
+
+interface FacebookLimitedClaims {
+  sub: string;
+  email?: string;
+  email_verified?: boolean;
+  name?: string;
+  picture?: { data?: { url?: string } };
+}
+
 @Injectable()
 export class SocialVerifierService {
   private readonly appleJwks: JwksClient;
@@ -87,9 +103,20 @@ export class SocialVerifierService {
       issuer: APPLE_ISSUER,
     }) as jwt.JwtPayload;
 
+    const claims = payload as unknown as AppleClaims;
+    const isRelay =
+      claims.is_private_email === true || claims.is_private_email === 'true';
+
     return {
       providerUserId: String(payload.sub),
-      email: typeof payload.email === 'string' ? payload.email : undefined,
+      email: typeof claims.email === 'string' ? claims.email : undefined,
+      emailVerified:
+        claims.email_verified === true || claims.email_verified === 'true'
+          ? true
+          : undefined,
+      // Apple only exposes name/email on the FIRST authorization, so they are
+      // normally absent here; the mobile may supply them out-of-band later.
+      metadata: isRelay ? { isRelay: true } : undefined,
     };
   }
 
@@ -104,7 +131,20 @@ export class SocialVerifierService {
     if (!payload?.sub) {
       throw new AppException('AUTH-005', 401);
     }
-    return { providerUserId: payload.sub, email: payload.email };
+    return {
+      providerUserId: payload.sub,
+      email: payload.email,
+      emailVerified:
+        typeof payload.email_verified === 'boolean'
+          ? payload.email_verified
+          : undefined,
+      displayName: payload.name,
+      firstName: payload.given_name,
+      lastName: payload.family_name,
+      avatarUrl: payload.picture,
+      locale: payload.locale,
+      metadata: payload.hd ? { hostedDomain: payload.hd } : undefined,
+    };
   }
 
   private async verifyFacebook(token: string): Promise<SocialIdentity> {
@@ -132,9 +172,14 @@ export class SocialVerifierService {
       issuer: FACEBOOK_ISSUER,
     }) as jwt.JwtPayload;
 
+    const claims = payload as unknown as FacebookLimitedClaims;
+
     return {
       providerUserId: String(payload.sub),
-      email: typeof payload.email === 'string' ? payload.email : undefined,
+      email: typeof claims.email === 'string' ? claims.email : undefined,
+      emailVerified: claims.email_verified === true ? true : undefined,
+      displayName: claims.name,
+      avatarUrl: claims.picture?.data?.url,
     };
   }
 
@@ -169,10 +214,20 @@ export class SocialVerifierService {
     if (!res.ok) {
       throw new AppException('AUTH-005', 401);
     }
-    const data = (await res.json()) as { id?: string; email?: string };
+    const data = (await res.json()) as {
+      id?: string;
+      email?: string;
+      name?: string;
+      picture?: { data?: { url?: string } };
+    };
     if (!data.id) {
       throw new AppException('AUTH-005', 401);
     }
-    return { providerUserId: data.id, email: data.email };
+    return {
+      providerUserId: data.id,
+      email: data.email,
+      displayName: data.name,
+      avatarUrl: data.picture?.data?.url,
+    };
   }
 }

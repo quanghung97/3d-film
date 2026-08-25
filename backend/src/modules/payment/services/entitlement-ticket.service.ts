@@ -28,23 +28,30 @@ export class EntitlementTicketService {
   async mintTicket(userId: string): Promise<string> {
     const now = new Date();
 
-    // BEH-1: drop the currentPeriodEnd > now gate so a PAST_DUE subscription
-    // still inside its grace window is not excluded. Mirrors EntitlementService
-    // (computeIsPremium does not filter by currentPeriodEnd); isSubscriptionActive
-    // decides premium from the loaded row.
-    const sub = await this.em.findOne(
-      Subscription,
-      { userId },
-      { orderBy: { currentPeriodEnd: 'DESC' } },
-    );
+    // BEH-3: evaluate ALL of the user's subscriptions, mirroring
+    // EntitlementService.isPremium (computeIsPremium / resolveActiveSubscription),
+    // so the ticket tier can never disagree with isPremium. A PAST_DUE-in-grace
+    // row whose currentPeriodEnd is in the past must still grant premium even
+    // when a separate EXPIRED row carries a future currentPeriodEnd (MAX
+    // currentPeriodEnd would otherwise pick the wrong row). Premium is granted
+    // if ANY row is active; paidUntil is taken from the active row with the
+    // latest currentPeriodEnd.
+    const subs = await this.em.find(Subscription, { userId });
 
-    const isPremium = isSubscriptionActive(
-      sub,
-      now,
-      this.config.payment.gracePeriodDays,
+    const isPremium = subs.some((sub) =>
+      isSubscriptionActive(sub, now, this.config.payment.gracePeriodDays),
     );
     const tier: 'pro' | 'free' = isPremium ? 'pro' : 'free';
-    const paidUntil = isPremium && sub ? sub.currentPeriodEnd.getTime() : 0;
+
+    const activeSub = subs
+      .filter((sub) =>
+        isSubscriptionActive(sub, now, this.config.payment.gracePeriodDays),
+      )
+      .sort(
+        (a, b) => b.currentPeriodEnd.getTime() - a.currentPeriodEnd.getTime(),
+      )[0];
+    const paidUntil =
+      isPremium && activeSub ? activeSub.currentPeriodEnd.getTime() : 0;
 
     const issuedAt = Date.now();
     const ticketExp =

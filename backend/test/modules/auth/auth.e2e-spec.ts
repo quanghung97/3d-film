@@ -12,6 +12,7 @@ import { configureApp } from '../../../src/app.setup';
 import { SocialVerifierService } from '../../../src/modules/auth/services/social-verifier.service';
 import { AppException } from '../../../src/common/exceptions';
 import { User } from '../../../src/modules/users/entities/user.entity';
+import { UserOAuthIdentity } from '../../../src/modules/users/entities/user-oauth-identity.entity';
 import { NotificationSetting } from '../../../src/modules/users/entities/notification-setting.entity';
 
 // Unique email per run so reruns against the real DB stay green.
@@ -43,26 +44,10 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
     configureApp(app);
     await app.init();
 
-    // Ensure the USER / NOTIFICATION_SETTING tables exist (no migrations wired
-    // in the foundation). update() is idempotent — safe to run every boot.
+    // Ensure tables exist (idempotent). Social identity lives in
+    // user_oauth_identities, not on User — the schema is sourced from the
+    // entity metadata, no legacy column shim required.
     orm = app.get(MikroORM);
-    await orm.em.getConnection().execute(`
-      do $$
-      begin
-        if to_regclass('public.user') is not null then
-          alter table "user" add column if not exists "provider_user_id" varchar(255) null;
-          update "user" set "provider_user_id" = 'legacy:' || "id"::text where "provider_user_id" is null;
-          alter table "user" alter column "provider_user_id" set not null;
-          alter table "user" alter column "email" drop not null;
-          create index if not exists "user_email_index" on "user" ("email");
-          if not exists (
-            select 1 from pg_constraint where conname = 'user_auth_provider_provider_user_id_unique'
-          ) then
-            alter table "user" add constraint "user_auth_provider_provider_user_id_unique" unique ("auth_provider", "provider_user_id");
-          end if;
-        end if;
-      end $$;
-    `);
     await orm.schema.update();
   });
 
@@ -74,34 +59,26 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
   });
 
   afterAll(async () => {
-    // Clean up rows created by these cases so reruns stay deterministic. Delete
-    // NOTIFICATION_SETTING rows first (avoid orphan accumulation), then USER rows.
+    // Clean up rows created by these cases so reruns stay deterministic.
+    // Social identity lives in user_oauth_identities, so resolve the fixed
+    // subs to their USER ids via the identity table, then delete identities,
+    // NOTIFICATION_SETTINGs, and USER rows.
     const em = orm.em.fork();
-    const created = await em.find(
-      User,
+    const identities = await em.find(
+      UserOAuthIdentity,
       {
-        $or: [
-          { email: TEST_EMAIL },
-          {
-            providerUserId: {
-              $in: ['fixed-fb-no-email', 'fixed-fb-no-email-2'],
-            },
-          },
-        ],
+        providerUserId: {
+          $in: ['fixed-google-sub', 'fixed-fb-no-email', 'fixed-fb-no-email-2'],
+        },
       },
       { filters: { softDelete: false } },
     );
-    for (const user of created) {
-      await em.nativeDelete(NotificationSetting, { userId: user.id });
+    const userIds = identities.map((i) => i.userId);
+    for (const id of userIds) {
+      await em.nativeDelete(NotificationSetting, { userId: id });
+      await em.nativeDelete(UserOAuthIdentity, { userId: id });
     }
-    await em.nativeDelete(User, {
-      $or: [
-        { email: TEST_EMAIL },
-        {
-          providerUserId: { $in: ['fixed-fb-no-email', 'fixed-fb-no-email-2'] },
-        },
-      ],
-    });
+    await em.nativeDelete(User, { id: { $in: userIds } });
     await app.close();
   });
 

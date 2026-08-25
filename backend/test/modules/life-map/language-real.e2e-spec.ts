@@ -86,8 +86,6 @@ describe('Language feature — REAL core-vedic smoke', () => {
       User,
       {
         email: `real-lang-${STAMP}@example.com`,
-        authProvider: 'google',
-        providerUserId: `google-real-lang-${STAMP}`,
         language: 'vi', // default path differs from 'ja' to prove override
         timezone: 'Asia/Ho_Chi_Minh',
         accessMode: 'life_map',

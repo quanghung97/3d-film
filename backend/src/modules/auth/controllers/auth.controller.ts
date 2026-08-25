@@ -1,10 +1,36 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import { Throttle, seconds } from '@nestjs/throttler';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
+import type { Request } from 'express';
 
-import type { SocialAuthResult } from '../interfaces';
+import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
+import type {
+  SocialAuthResult,
+  LinkProviderResult,
+  UnlinkProviderResult,
+} from '../interfaces';
 import { AuthService } from '../services/auth.service';
-import { SocialAuthDto, RefreshDto } from '../dto';
+import {
+  SocialAuthDto,
+  RefreshDto,
+  LinkProviderDto,
+  ProviderParamDto,
+} from '../dto';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -45,5 +71,60 @@ export class AuthController {
   })
   refresh(@Body() dto: RefreshDto): Promise<SocialAuthResult> {
     return this.authService.refresh(dto.refresh_token);
+  }
+
+  // Authenticated route — requires a valid JWT (JwtAuthGuard). Links an extra
+  // provider to the signed-in account; the server verifies the id_token.
+  @Post('link')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: seconds(60) } })
+  @ApiOperation({
+    summary: 'Link an additional social provider to the signed-in account',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Provider linked (or already linked)',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'AUTH-005 — invalid/expired token; or no valid JWT',
+  })
+  @ApiResponse({
+    status: 409,
+    description:
+      'AUTH-007 — provider already linked to another account; or AUTH-002 — provider email already used by another account',
+  })
+  link(
+    @Req() req: Request,
+    @Body() dto: LinkProviderDto,
+  ): Promise<LinkProviderResult> {
+    const userId = (req as Request & { user: { userId: string } }).user.userId;
+    return this.authService.link(userId, dto);
+  }
+
+  // Authenticated route — requires a valid JWT. Unlinks one provider; refuses
+  // to remove the account's last sign-in method.
+  @Delete('link/:provider')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 5, ttl: seconds(60) } })
+  @ApiOperation({
+    summary: 'Unlink a social provider from the signed-in account',
+  })
+  @ApiResponse({ status: 200, description: 'Provider unlinked' })
+  @ApiResponse({ status: 401, description: 'No valid JWT' })
+  @ApiResponse({
+    status: 409,
+    description: 'AUTH-008 — cannot unlink the last sign-in method',
+  })
+  unlink(
+    @Req() req: Request,
+    @Param() { provider }: ProviderParamDto,
+  ): Promise<UnlinkProviderResult> {
+    const userId = (req as Request & { user: { userId: string } }).user.userId;
+    return this.authService.unlink(userId, provider);
   }
 }

@@ -46,9 +46,10 @@ function makeEm(settingsList: object[], usersList: object[]) {
       return Promise.resolve(undefined);
     });
 
-  // The task wraps the sweep in em.transactional(cb), calls tx.execute(...) for
-  // the advisory lock, tx.find(...) for pagination + users, then the batch
-  // tx.execute(INSERT ... RETURNING) to record dispatch intent before pushing.
+  // The task acquires the advisory lock + records the idempotency rows inside
+  // ONE per-page em.transactional(cb); the callback uses tx.execute(...) for the
+  // lock SELECT and the INSERT ... RETURNING, and returns the rows to dispatch.
+  // Reads (settings + users) run OUTSIDE the transaction, on em directly.
   const tx = { find, execute };
   const transactional = jest.fn((cb: (tx: unknown) => unknown) => cb(tx));
 
@@ -58,7 +59,7 @@ function makeEm(settingsList: object[], usersList: object[]) {
 }
 
 function makeNotificationService() {
-  return { sendToUser: jest.fn().mockResolvedValue(undefined) };
+  return { sendBatchToUsers: jest.fn().mockResolvedValue(undefined) };
 }
 
 describe('ReminderTask', () => {
@@ -86,14 +87,16 @@ describe('ReminderTask', () => {
 
     await task.tick(FIXED_NOW);
 
-    expect(notificationService.sendToUser).toHaveBeenCalledTimes(1);
-    expect(notificationService.sendToUser).toHaveBeenCalledWith({
-      userId,
-      type: NotificationType.PRACTICE_REMINDER,
-      titleKey: 'notifications.practice_reminder.title',
-      bodyKey: 'notifications.practice_reminder.body',
-      lang: 'en',
-    });
+    expect(notificationService.sendBatchToUsers).toHaveBeenCalledTimes(1);
+    expect(notificationService.sendBatchToUsers).toHaveBeenCalledWith([
+      {
+        userId,
+        type: NotificationType.PRACTICE_REMINDER,
+        titleKey: 'notifications.practice_reminder.title',
+        bodyKey: 'notifications.practice_reminder.body',
+        lang: 'en',
+      },
+    ]);
   });
 
   it('fires when setting.time falls inside the trailing window (not just the exact minute)', async () => {
@@ -120,7 +123,7 @@ describe('ReminderTask', () => {
 
     await task.tick(FIXED_NOW);
 
-    expect(notificationService.sendToUser).toHaveBeenCalledTimes(1);
+    expect(notificationService.sendBatchToUsers).toHaveBeenCalledTimes(1);
   });
 
   it('does not fire when target time is outside the trailing window', async () => {
@@ -145,7 +148,7 @@ describe('ReminderTask', () => {
 
     await task.tick(FIXED_NOW);
 
-    expect(notificationService.sendToUser).not.toHaveBeenCalled();
+    expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
   });
 
   it('uses UTC fallback when timezone is missing/invalid', async () => {
@@ -170,14 +173,16 @@ describe('ReminderTask', () => {
 
     await task.tick(FIXED_NOW);
 
-    expect(notificationService.sendToUser).toHaveBeenCalledTimes(1);
-    expect(notificationService.sendToUser).toHaveBeenCalledWith({
-      userId,
-      type: NotificationType.INSPIRATIONAL,
-      titleKey: 'notifications.inspirational.title',
-      bodyKey: 'notifications.inspirational.body',
-      lang: 'en',
-    });
+    expect(notificationService.sendBatchToUsers).toHaveBeenCalledTimes(1);
+    expect(notificationService.sendBatchToUsers).toHaveBeenCalledWith([
+      {
+        userId,
+        type: NotificationType.INSPIRATIONAL,
+        titleKey: 'notifications.inspirational.title',
+        bodyKey: 'notifications.inspirational.body',
+        lang: 'en',
+      },
+    ]);
   });
 
   it('maps inspirational and practice_reminder to correct keys', async () => {
@@ -212,21 +217,23 @@ describe('ReminderTask', () => {
 
     await task.tick(FIXED_NOW);
 
-    expect(notificationService.sendToUser).toHaveBeenCalledTimes(2);
-    expect(notificationService.sendToUser).toHaveBeenCalledWith({
-      userId: userId1,
-      type: NotificationType.INSPIRATIONAL,
-      titleKey: 'notifications.inspirational.title',
-      bodyKey: 'notifications.inspirational.body',
-      lang: 'en',
-    });
-    expect(notificationService.sendToUser).toHaveBeenCalledWith({
-      userId: userId2,
-      type: NotificationType.PRACTICE_REMINDER,
-      titleKey: 'notifications.practice_reminder.title',
-      bodyKey: 'notifications.practice_reminder.body',
-      lang: 'en',
-    });
+    expect(notificationService.sendBatchToUsers).toHaveBeenCalledTimes(1);
+    expect(notificationService.sendBatchToUsers).toHaveBeenCalledWith([
+      {
+        userId: userId1,
+        type: NotificationType.INSPIRATIONAL,
+        titleKey: 'notifications.inspirational.title',
+        bodyKey: 'notifications.inspirational.body',
+        lang: 'en',
+      },
+      {
+        userId: userId2,
+        type: NotificationType.PRACTICE_REMINDER,
+        titleKey: 'notifications.practice_reminder.title',
+        bodyKey: 'notifications.practice_reminder.body',
+        lang: 'en',
+      },
+    ]);
   });
 
   it('uses UTC fallback for missing timezone', async () => {
@@ -251,7 +258,7 @@ describe('ReminderTask', () => {
 
     await task.tick(FIXED_NOW);
 
-    expect(notificationService.sendToUser).not.toHaveBeenCalled();
+    expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
   });
 
   it('skips a setting whose user is not found', async () => {
@@ -275,10 +282,10 @@ describe('ReminderTask', () => {
     );
 
     await expect(task.tick(FIXED_NOW)).resolves.toBeUndefined();
-    expect(notificationService.sendToUser).not.toHaveBeenCalled();
+    expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
   });
 
-  it('acquires a PostgreSQL advisory lock before sweeping (single-replica guard)', async () => {
+  it('acquires a PostgreSQL advisory lock before recording dispatch intent (single-replica guard)', async () => {
     const userId = 'user-lock';
     const settings = [
       {
@@ -300,8 +307,9 @@ describe('ReminderTask', () => {
 
     await task.tick(FIXED_NOW);
 
-    // The whole sweep runs inside one transaction-scoped advisory lock so a
-    // concurrent replica cannot double-send.
+    // The idempotent reminder_sends insert runs inside one transaction-scoped
+    // advisory lock so a concurrent replica cannot double-send. The lock is
+    // released before the (now batched, parallel) dispatch — the slow part.
     expect(em.transactional).toHaveBeenCalledTimes(1);
     expect(em.execute).toHaveBeenCalledWith(
       expect.stringContaining('pg_advisory_xact_lock'),
@@ -342,6 +350,6 @@ describe('ReminderTask', () => {
 
     await expect(task.tick(FIXED_NOW)).resolves.toBeUndefined();
     // The conflict is absorbed by ON CONFLICT DO NOTHING — no reminder is sent.
-    expect(notificationService.sendToUser).not.toHaveBeenCalled();
+    expect(notificationService.sendBatchToUsers).not.toHaveBeenCalled();
   });
 });

@@ -43,8 +43,6 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       User,
       {
         email: `e2e-lifemap-${suffix}-${STAMP}@example.com`,
-        authProvider: 'google',
-        providerUserId: `google-lifemap-${suffix}-${STAMP}`,
         language: 'en',
         timezone: 'Asia/Ho_Chi_Minh',
         accessMode,

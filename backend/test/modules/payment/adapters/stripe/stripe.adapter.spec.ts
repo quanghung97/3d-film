@@ -133,6 +133,7 @@ describe('StripeAdapter', () => {
           data: {
             object: {
               subscription: 'sub_inv',
+              billing_reason: 'subscription_cycle',
               metadata: { userId: 'inv-user' },
             },
           },

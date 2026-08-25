@@ -50,8 +50,6 @@ describe('Onboarding (e2e)', () => {
       User,
       {
         email: `e2e-onboarding-${suffix}-${STAMP}@example.com`,
-        authProvider: 'google',
-        providerUserId: `google-onboarding-${suffix}-${STAMP}`,
         language: 'en',
       },
       { partial: true },

@@ -7,6 +7,7 @@ import { AuthService } from '@/modules/auth/services/auth.service';
 import { SocialVerifierService } from '@/modules/auth/services/social-verifier.service';
 import { TokenService } from '@/common/security/services/token.service';
 import { User } from '@/modules/users/entities/user.entity';
+import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
 import { Language } from '@/common/enums';
 import { SocialAuthDto } from '@/modules/auth/dto';
 
@@ -27,11 +28,26 @@ import { SocialAuthDto } from '@/modules/auth/dto';
  * returning null → new user path; returning a row → returning-user path.
  */
 function buildEm(existingUser: Partial<User> | null) {
+  const identity = existingUser
+    ? { userId: existingUser.id, provider: 'google', providerUserId: 'g-123' }
+    : null;
   const txEm = {
     findOne: jest.fn((entity: unknown, where: unknown) => {
-      if (entity !== User) return Promise.resolve(null);
-      const w = where as { providerUserId?: string; email?: string };
-      if (w.providerUserId) return Promise.resolve(existingUser);
+      const w = where as {
+        providerUserId?: string;
+        id?: string;
+        email?: string;
+      };
+      if (entity === UserOAuthIdentity && w.providerUserId) {
+        return Promise.resolve(identity);
+      }
+      if (entity === User && w.id) {
+        return Promise.resolve(w.id === existingUser?.id ? existingUser : null);
+      }
+      if (entity === User && w.email) {
+        // No conflicting email on the returning/register path in this contract spec.
+        return Promise.resolve(null);
+      }
       return Promise.resolve(null);
     }),
     create: jest.fn((_entity: unknown, data: Record<string, unknown>) => ({
@@ -114,8 +130,6 @@ describe('POST /auth/social contract — user.is_new_user', () => {
   it('returns is_new_user=false for returning sign-in', async () => {
     const existing: Partial<User> = {
       id: 'user-uuid',
-      authProvider: 'google',
-      providerUserId: 'g-123',
       email: 'a@example.com',
       language: 'vi',
       deletedAt: undefined,

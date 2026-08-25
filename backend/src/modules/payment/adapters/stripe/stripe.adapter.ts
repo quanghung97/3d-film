@@ -104,7 +104,7 @@ export class StripeAdapter implements PaymentGatewayAdapter {
       throw new AppException('PAY-008', 400);
     }
 
-    const eventType = this.mapStripeEvent(event.type);
+    const eventType = this.mapStripeEvent(event);
     const {
       providerSubscriptionId,
       userId,
@@ -182,22 +182,49 @@ export class StripeAdapter implements PaymentGatewayAdapter {
     }
 
     if (event.type.startsWith('charge.')) {
-      return {
-        providerSubscriptionId: obj.id ?? '',
-      };
+      // A charge.refunded/refund.updated event only carries the charge id
+      // (ch_…), not the subscription id the local row is keyed by. Recover the
+      // subscription id (charge.invoice.subscription) and the user id
+      // (subscription/charge metadata) so applyWebhookEvent can find the
+      // subscription and mark it refunded. Without this, lookup-by-charge-id
+      // fails, userId stays undefined, and PAY-009 (503) loops forever while the
+      // user keeps premium.
+      // `obj` is already `any` (the installed @types/stripe Charge has no
+      // `invoice` field), so read it off the payload directly.
+      const invoiceRef = obj.invoice;
+      const invoice =
+        typeof invoiceRef === 'string' ? { id: invoiceRef } : invoiceRef;
+      const subRef = (invoice as Record<string, any>)?.subscription;
+      const subscription = typeof subRef === 'string' ? { id: subRef } : subRef;
+      const providerSubscriptionId = subscription?.id ?? '';
+      const userId =
+        (subscription as Record<string, any>)?.metadata?.userId ??
+        obj.metadata?.userId;
+      return { providerSubscriptionId, userId };
     }
 
     return { providerSubscriptionId: obj.id ?? '' };
   }
 
   private mapStripeEvent(
-    eventType: string,
+    event: Stripe.Event,
   ): NormalizedWebhookEvent['eventType'] {
-    switch (eventType) {
+    // The event OBJECT (not just its type string) is needed to distinguish
+    // intent: a portal cancellation sets cancel_at_period_end, and a real
+    // renewal is marked by the invoice's billing_reason.
+    const object = event.data.object as any;
+    switch (event.type) {
       case 'customer.subscription.created':
         return 'purchased';
       case 'customer.subscription.updated':
-        return 'renewed';
+        // Stripe fires `updated` for EVERY subscription change — including the
+        // user turning OFF auto-renew in the portal. If they did, signal the
+        // cancellation. Otherwise stay neutral: a non-cancel update is either
+        // noise (metadata/price edits) or a redundant echo of the renewal that
+        // the `invoice.payment_succeeded` (subscription_cycle) event covers.
+        // Mapping it blindly to `renewed` would force autoRenewing=true and
+        // silently UN-CANCEL a portal cancellation.
+        return object?.cancel_at_period_end === true ? 'canceled' : 'unknown';
       case 'customer.subscription.deleted':
         return 'canceled';
       case 'charge.refunded':
@@ -208,13 +235,22 @@ export class StripeAdapter implements PaymentGatewayAdapter {
       case 'customer.subscription.pending_update_expired':
         return 'expired';
       case 'customer.subscription.trial_will_end':
-        return 'purchased';
+        // A trial-about-to-end WARNING, not a payment. Mapping to `purchased`
+        // would create a brand-new ACTIVE subscription for a still-trialing user
+        // and silently grant premium if the `created` webhook was missed/deduped.
+        return 'unknown';
       case 'invoice.payment_succeeded':
-        return 'renewed';
+        // Only the periodic cycle charge is a renewal. A one-off/manual payment
+        // or a setup invoice must not grant premium or reset the period.
+        return object?.billing_reason === 'subscription_cycle'
+          ? 'renewed'
+          : 'unknown';
       case 'invoice.payment_failed':
         return 'grace_period';
       default:
-        return 'renewed';
+        // Any unmapped Stripe event is a no-op: it must never extend or grant
+        // premium. Mirrors the Apple/Google adapters' default of 'unknown'.
+        return 'unknown';
     }
   }
 }

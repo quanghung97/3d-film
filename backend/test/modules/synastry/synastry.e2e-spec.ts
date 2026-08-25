@@ -61,8 +61,6 @@ describe('Synastry (e2e, F11)', () => {
       User,
       {
         email: `e2e-syn-${suffix}-${STAMP}@example.com`,
-        authProvider: 'google',
-        providerUserId: `google-syn-${suffix}-${STAMP}`,
         language: 'en',
         timezone: 'Asia/Ho_Chi_Minh',
         accessMode: 'life_map',

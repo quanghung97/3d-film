@@ -9,11 +9,10 @@ import {
   Subscription,
   subscriptionSchema,
 } from '../entities/subscription.entity';
-import { Plan } from '../entities/plan.entity';
 import { PaymentProvider, SubscriptionStatus } from '../enums';
 import type { NormalizedSubscription } from '../interfaces';
 import { PlanService } from './plan.service';
-import type { SubscriptionDto } from '../dto';
+import type { SubscriptionDto, PlanDto } from '../dto';
 import type { NormalizedWebhookEvent } from '../interfaces';
 
 @Injectable()
@@ -103,16 +102,19 @@ export class SubscriptionService {
 
     // F5: a transition event (renewed/canceled/refunded/expired/grace_period)
     // arrived before 'purchased'. Synthesize the subscription from the event so
-    // the transition isn't silently dropped (the webhook event would otherwise
-    // be committed as "processed"). Only synthesize when the event carries
-    // enough data (userId + productRef); otherwise throw so the webhook event
-    // rolls back and the provider retries later.
+    // the transition isn't silently dropped. Only synthesize when the event
+    // carries enough data (userId + productRef). Otherwise the event has neither
+    // a local subscription nor the data to build one (e.g. an Apple/Google
+    // transition webhook — those don't carry userId/productRef, which are
+    // recovered instead via /verify). Returning null lets the dedup claim commit
+    // as 'already_processed' instead of throwing PAY-009, which would roll back
+    // the claim and make the provider retry → 503 forever.
     if (event.userId && event.productRef) {
       const created = await this.createFromWebhook(event, em);
       return this.applyEventToSubscription(created, event, em);
     }
 
-    throw new AppException('PAY-009', 503);
+    return null;
   }
 
   /**
@@ -247,7 +249,7 @@ export class SubscriptionService {
   private async upsertFromNormalized(
     userId: string,
     normalized: NormalizedSubscription,
-    plan: Plan,
+    plan: PlanDto,
   ): Promise<SubscriptionDto> {
     return this.em.transactional(async (tx) => {
       const existing = await tx.findOne(Subscription, {
@@ -369,8 +371,32 @@ export class SubscriptionService {
       }
 
       case 'canceled':
-        sub.autoRenewing = false;
+        if (event.endedAt) {
+          // Immediate cancellation (Stripe `customer.subscription.deleted`,
+          // possibly prorated): the subscription is gone, so entitlement ends
+          // now. `endedAt` is absent for a graceful `cancel_at_period_end`,
+          // which keeps premium until the original period end.
+          sub.status = SubscriptionStatus.EXPIRED;
+          sub.currentPeriodEnd = event.endedAt;
+        } else {
+          // Graceful cancel_at_period_end: keep premium until period end.
+          sub.autoRenewing = false;
+        }
         break;
+
+      case 'price_changed': {
+        // Upgrade/downgrade: Stripe sends the new price id as `productRef`.
+        // Re-map to the plan and persist so /subscription reflects the new tier.
+        if (event.productRef) {
+          const plan = await this.planService.mapProductToPlan(
+            event.provider,
+            event.productRef,
+          );
+          sub.planId = plan.id;
+          sub.productRef = event.productRef;
+        }
+        break;
+      }
 
       case 'refunded': {
         sub.status = SubscriptionStatus.EXPIRED;

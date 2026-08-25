@@ -8,5 +8,7 @@ export interface SocialAuthResult {
     is_new_user: boolean;
     has_completed_onboarding: boolean;
     language: string;
+    name: string | null;
+    avatar_url: string | null;
   };
 }

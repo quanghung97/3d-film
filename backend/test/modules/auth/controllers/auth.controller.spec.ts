@@ -5,11 +5,20 @@ import { Test } from '@nestjs/testing';
 import { AuthController } from '@/modules/auth/controllers/auth.controller';
 import { AuthService } from '@/modules/auth/services/auth.service';
 import { Language } from '@/common/enums';
-import { SocialAuthDto } from '@/modules/auth/dto';
+import {
+  SocialAuthDto,
+  LinkProviderDto,
+  ProviderParamDto,
+} from '@/modules/auth/dto';
 
 describe('AuthController', () => {
   let controller: AuthController;
-  const authService = { social: jest.fn(), refresh: jest.fn() };
+  const authService = {
+    social: jest.fn(),
+    refresh: jest.fn(),
+    link: jest.fn(),
+    unlink: jest.fn(),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -47,6 +56,42 @@ describe('AuthController', () => {
       });
 
       expect(authService.refresh).toHaveBeenCalledWith('old-refresh-token');
+      expect(result).toBe(expected);
+    });
+  });
+
+  describe('POST /auth/link', () => {
+    it('delegates to AuthService.link with the authenticated user id and dto', async () => {
+      const dto: LinkProviderDto = { provider: 'google', id_token: 'tok' };
+      const expected = {
+        provider: 'google',
+        provider_user_id: 'sub',
+        already_linked: false,
+      };
+      authService.link.mockResolvedValue(expected as never);
+
+      const result = await controller.link(
+        { user: { userId: 'user-1' } } as never,
+        dto,
+      );
+
+      expect(authService.link).toHaveBeenCalledWith('user-1', dto);
+      expect(result).toBe(expected);
+    });
+  });
+
+  describe('DELETE /auth/link/:provider', () => {
+    it('delegates to AuthService.unlink with the authenticated user id and provider', async () => {
+      const param: ProviderParamDto = { provider: 'google' };
+      const expected = { provider: 'google', unlinked: true };
+      authService.unlink.mockResolvedValue(expected as never);
+
+      const result = await controller.unlink(
+        { user: { userId: 'user-1' } } as never,
+        param,
+      );
+
+      expect(authService.unlink).toHaveBeenCalledWith('user-1', 'google');
       expect(result).toBe(expected);
     });
   });

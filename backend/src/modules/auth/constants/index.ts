@@ -15,5 +15,5 @@ export const FACEBOOK_ISSUER = 'https://www.facebook.com';
 export const FACEBOOK_JWKS_URI =
   'https://www.facebook.com/.well-known/oauth/openid/jwks/';
 export const FACEBOOK_GRAPH_ME =
-  'https://graph.facebook.com/me?fields=id,email&access_token=';
+  'https://graph.facebook.com/me?fields=id,email,name,picture.type(large)&access_token=';
 export const FACEBOOK_DEBUG_TOKEN = 'https://graph.facebook.com/debug_token';

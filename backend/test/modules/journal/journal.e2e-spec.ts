@@ -27,8 +27,6 @@ describe('Journal (e2e)', () => {
       User,
       {
         email: `e2e-journal-${suffix}-${STAMP}@example.com`,
-        authProvider: 'google',
-        providerUserId: `google-journal-${suffix}-${STAMP}`,
         language: 'en',
         timezone: 'Asia/Ho_Chi_Minh',
       },

@@ -41,4 +41,11 @@ export interface NormalizedWebhookEvent {
    */
   currentPeriodStart?: Date;
   currentPeriodEnd?: Date;
+  /**
+   * When the subscription actually ended, when the provider supplies it
+   * (Stripe `customer.subscription.deleted` carries `ended_at`). Lets the
+   * `canceled` handler distinguish an IMMEDIATE cancellation (entitlement ends
+   * now) from a graceful `cancel_at_period_end` (premium kept until period end).
+   */
+  endedAt?: Date;
 }

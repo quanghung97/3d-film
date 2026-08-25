@@ -302,7 +302,7 @@ describe('SubscriptionService', () => {
   });
 
   describe('applyWebhookEvent', () => {
-    it('throws PAY-009 for a transition event with no sub and insufficient data to synthesize', async () => {
+    it('returns null for a transition event with no sub and insufficient data to synthesize', async () => {
       const { em } = buildEm();
       const moduleRef = await Test.createTestingModule({
         providers: [
@@ -315,15 +315,22 @@ describe('SubscriptionService', () => {
       const svc = moduleRef.get(SubscriptionService);
       em.findOne.mockResolvedValue(null);
 
-      await expect(
-        svc.applyWebhookEvent({
-          provider: PaymentProvider.STRIPE,
-          eventId: 'evt_1',
-          eventType: 'renewed',
-          providerSubscriptionId: 'sub_1',
-          occurredAt: new Date(),
-        }),
-      ).rejects.toMatchObject({ code: 'PAY-009' });
+      const result = await svc.applyWebhookEvent({
+        provider: PaymentProvider.STRIPE,
+        eventId: 'evt_1',
+        eventType: 'renewed',
+        providerSubscriptionId: 'sub_1',
+        occurredAt: new Date(),
+      });
+
+      // No local subscription and the event carries neither userId nor
+      // productRef (e.g. an Apple/Google transition webhook resolved via
+      // /verify). Returning null lets the dedup claim commit as
+      // 'already_processed' instead of throwing PAY-009, which would roll back
+      // the claim and make the provider retry → 503 forever (see F5 in
+      // subscription.service.ts). PAY-009 is reserved for `purchased` events
+      // that arrive via the webhook path without userId/productRef.
+      expect(result).toBeNull();
     });
 
     it('F5: synthesizes a subscription for a transition event arriving before purchased', async () => {

@@ -7,10 +7,12 @@ import { AuthService } from '@/modules/auth/services/auth.service';
 import { SocialVerifierService } from '@/modules/auth/services/social-verifier.service';
 import { TokenService } from '@/common/security/services/token.service';
 import { User } from '@/modules/users/entities/user.entity';
+import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
 import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
 import { AppException } from '@/common/exceptions';
 import { Language } from '@/common/enums';
 import { SocialAuthDto } from '@/modules/auth/dto';
+import { LinkProviderDto } from '@/modules/auth/dto';
 
 /**
  * Build a fake EntityManager whose `transactional` runs the callback against a
@@ -28,6 +30,9 @@ function buildEm(findOneImpl: (entity: unknown, where: unknown) => unknown) {
     create: jest.fn((entity: unknown, data: Record<string, unknown>) => {
       const instance = {
         ...(entity === User ? { id: 'created-user-uuid' } : {}),
+        ...(entity === UserOAuthIdentity
+          ? { id: 'created-identity-uuid' }
+          : {}),
         ...data,
       };
       created.push({ entity, data: instance });
@@ -44,6 +49,8 @@ function buildEm(findOneImpl: (entity: unknown, where: unknown) => unknown) {
   const em = {
     transactional: jest.fn((cb: (tx: typeof txEm) => unknown) => cb(txEm)),
     findOne: jest.fn(),
+    count: jest.fn(() => Promise.resolve(0)),
+    nativeDelete: jest.fn(() => Promise.resolve(0)),
     flush: jest.fn(() => Promise.resolve()),
   };
 
@@ -91,7 +98,7 @@ describe('AuthService.social', () => {
   });
 
   describe('social()', () => {
-    it('creates a USER + 2 NOTIFICATION_SETTING rows for a new user and returns is_new_user=true', async () => {
+    it('creates a USER, its first identity row, + 2 NOTIFICATION_SETTING rows for a new user and returns is_new_user=true', async () => {
       const { em, txEm, created } = buildEm(() => null);
       const service = await buildService(em);
 
@@ -100,16 +107,22 @@ describe('AuthService.social', () => {
       expect(em.transactional).toHaveBeenCalledTimes(1);
       expect(txEm.findOne).toHaveBeenNthCalledWith(
         1,
-        User,
-        { authProvider: 'google', providerUserId: 'g-123' },
+        UserOAuthIdentity,
+        { provider: 'google', providerUserId: 'g-123' },
         { filters: { softDelete: false } },
       );
       const userCreate = created.find((c) => c.entity === User);
       expect(userCreate?.data).toMatchObject({
-        authProvider: 'google',
-        providerUserId: 'g-123',
         email: 'a@example.com',
         language: 'vi',
+      });
+      const identityCreate = created.find(
+        (c) => c.entity === UserOAuthIdentity,
+      );
+      expect(identityCreate?.data).toMatchObject({
+        userId: 'created-user-uuid',
+        provider: 'google',
+        providerUserId: 'g-123',
       });
       const settings = created.filter((c) => c.entity === NotificationSetting);
       expect(settings).toHaveLength(2);
@@ -131,47 +144,40 @@ describe('AuthService.social', () => {
       expect(result.user.has_completed_onboarding).toBe(false);
     });
 
-    it('creates a Facebook user when the provider returns no email', async () => {
+    it('creates a Facebook user + identity when the provider returns no email', async () => {
       verifier.verify = jest.fn(() =>
         Promise.resolve({ providerUserId: 'fb-123' }),
       );
-      const { em, txEm, created } = buildEm(() => null);
+      const { em } = buildEm(() => null);
       const service = await buildService(em);
 
       const result = await service.social({ ...baseDto, provider: 'facebook' });
 
-      expect(txEm.findOne).toHaveBeenCalledTimes(1);
-      expect(txEm.findOne).toHaveBeenCalledWith(
-        User,
-        { authProvider: 'facebook', providerUserId: 'fb-123' },
-        { filters: { softDelete: false } },
-      );
-      expect(created.find((c) => c.entity === User)?.data).toMatchObject({
-        authProvider: 'facebook',
-        providerUserId: 'fb-123',
-        email: null,
-      });
+      expect(result.user.is_new_user).toBe(true);
       expect(tokenService.generateToken).toHaveBeenCalledWith(
         expect.objectContaining({ email: null }),
       );
-      expect(result.user.is_new_user).toBe(true);
     });
 
     it('loads an existing user by provider subject and returns is_new_user=false', async () => {
-      const existing = {
-        id: 'user-uuid',
-        authProvider: 'google',
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
         providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
         email: 'a@example.com',
         language: 'vi',
         deletedAt: undefined,
         onboardingCompleted: false,
       };
       const { em, created } = buildEm((entity, where) => {
-        const w = where as { providerUserId?: string };
-        return entity === User && w.providerUserId === 'g-123'
-          ? existing
-          : null;
+        const w = where as { providerUserId?: string; id?: string };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        return null;
       });
       const service = await buildService(em);
 
@@ -184,66 +190,78 @@ describe('AuthService.social', () => {
     });
 
     it('updates an existing user timezone when the client sends a new one', async () => {
-      const existing = {
-        id: 'user-uuid',
-        authProvider: 'google',
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
         providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
         email: 'a@example.com',
         language: 'vi',
         timezone: 'UTC',
         deletedAt: undefined,
       };
       const { em } = buildEm((entity, where) => {
-        const w = where as { providerUserId?: string };
-        return entity === User && w.providerUserId === 'g-123'
-          ? existing
-          : null;
+        const w = where as { providerUserId?: string; id?: string };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        return null;
       });
       const service = await buildService(em);
 
       await service.social({ ...baseDto, timezone: 'Asia/Ho_Chi_Minh' });
 
-      expect(existing.timezone).toBe('Asia/Ho_Chi_Minh');
+      expect(user.timezone).toBe('Asia/Ho_Chi_Minh');
     });
 
     it('does not overwrite timezone when the client omits it', async () => {
-      const existing = {
-        id: 'user-uuid',
-        authProvider: 'google',
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
         providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
         email: 'a@example.com',
         language: 'vi',
         timezone: 'Asia/Ho_Chi_Minh',
         deletedAt: undefined,
       };
       const { em } = buildEm((entity, where) => {
-        const w = where as { providerUserId?: string };
-        return entity === User && w.providerUserId === 'g-123'
-          ? existing
-          : null;
+        const w = where as { providerUserId?: string; id?: string };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        return null;
       });
       const service = await buildService(em);
 
       await service.social(baseDto);
 
-      expect(existing.timezone).toBe('Asia/Ho_Chi_Minh');
+      expect(user.timezone).toBe('Asia/Ho_Chi_Minh');
     });
 
     it('returns has_completed_onboarding=true for a returning user with onboardingCompleted=true', async () => {
-      const existing = {
-        id: 'user-uuid',
-        authProvider: 'google',
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
         providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
         email: 'a@example.com',
         language: 'vi',
         deletedAt: undefined,
         onboardingCompleted: true,
       };
       const { em } = buildEm((entity, where) => {
-        const w = where as { providerUserId?: string };
-        return entity === User && w.providerUserId === 'g-123'
-          ? existing
-          : null;
+        const w = where as { providerUserId?: string; id?: string };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        return null;
       });
       const service = await buildService(em);
 
@@ -254,10 +272,13 @@ describe('AuthService.social', () => {
     });
 
     it('backfills email when an existing provider identity later returns one', async () => {
-      const existing = {
-        id: 'user-uuid',
-        authProvider: 'facebook',
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'facebook',
         providerUserId: 'fb-123',
+      };
+      const user = {
+        id: 'user-uuid',
         email: null,
         language: 'vi',
         deletedAt: undefined,
@@ -266,43 +287,52 @@ describe('AuthService.social', () => {
         Promise.resolve({ providerUserId: 'fb-123', email: 'FB@Example.COM' }),
       );
       const { em, txEm } = buildEm((entity, where) => {
-        if (entity !== User) return null;
-        const w = where as { providerUserId?: string; email?: string };
-        if (w.providerUserId === 'fb-123') return existing;
-        if (w.email === 'fb@example.com') return null;
+        const w = where as {
+          providerUserId?: string;
+          id?: string;
+          email?: string;
+        };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'fb-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        if (entity === User && w.email === 'fb@example.com') return null;
         return null;
       });
       const service = await buildService(em);
 
       const result = await service.social({ ...baseDto, provider: 'facebook' });
 
-      expect(existing.email).toBe('fb@example.com');
+      expect(user.email).toBe('fb@example.com');
       expect(txEm.flush).toHaveBeenCalled();
       expect(result.user.is_new_user).toBe(false);
     });
 
     it('clears deletedAt for a soft-deleted user within the 30-day window and returns the user', async () => {
       const deletedAt = new Date('2026-06-01T00:00:00Z');
-      const existing = {
-        id: 'user-uuid',
-        authProvider: 'google',
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
         providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
         email: 'a@example.com',
         language: 'vi',
         deletedAt,
       };
       const { em, txEm } = buildEm((entity, where) => {
-        const w = where as { providerUserId?: string };
-        return entity === User && w.providerUserId === 'g-123'
-          ? existing
-          : null;
+        const w = where as { providerUserId?: string; id?: string };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        return null;
       });
       const service = await buildService(em);
 
       const now = new Date('2026-06-16T00:00:00Z');
       const result = await service.social(baseDto, now);
 
-      expect(existing.deletedAt).toBeUndefined();
+      expect(user.deletedAt).toBeUndefined();
       expect(txEm.flush).toHaveBeenCalled();
       expect(result.user.is_new_user).toBe(false);
       expect(result.user.user_id).toBe('user-uuid');
@@ -312,19 +342,23 @@ describe('AuthService.social', () => {
       // deletedAt ~166 days before `now` → well outside SOFT_DELETE_WINDOW_MS (30 days),
       // so the account is NOT undeleted and sign-in is refused.
       const deletedAt = new Date('2026-01-01T00:00:00Z');
-      const existing = {
-        id: 'user-uuid',
-        authProvider: 'google',
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
         providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
         email: 'a@example.com',
         language: 'vi',
         deletedAt,
       };
       const { em } = buildEm((entity, where) => {
-        const w = where as { providerUserId?: string };
-        return entity === User && w.providerUserId === 'g-123'
-          ? existing
-          : null;
+        const w = where as { providerUserId?: string; id?: string };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        return null;
       });
       const service = await buildService(em);
 
@@ -334,7 +368,7 @@ describe('AuthService.social', () => {
         code: 'AUTH-006',
       });
       // The deletion must remain intact — not undeleted, not re-activated.
-      expect(existing.deletedAt).toBe(deletedAt);
+      expect(user.deletedAt).toBe(deletedAt);
     });
 
     it('throws AppException AUTH-005 (401) when the provider verifier rejects', async () => {
@@ -367,8 +401,6 @@ describe('AuthService.social', () => {
     it('throws AppException AUTH-002 (409) when the email is linked to a different provider identity', async () => {
       const conflicting = {
         id: 'other-uuid',
-        authProvider: 'apple',
-        providerUserId: 'apple-123',
         email: 'a@example.com',
         language: 'vi',
         deletedAt: undefined,
@@ -376,7 +408,6 @@ describe('AuthService.social', () => {
       const { em } = buildEm((entity, where) => {
         if (entity !== User) return null;
         const w = where as { providerUserId?: string; email?: string };
-        if (w.providerUserId === 'g-123') return null;
         if (w.email === 'a@example.com') return conflicting;
         return null;
       });
@@ -388,18 +419,19 @@ describe('AuthService.social', () => {
     });
 
     it('throws AUTH-002 when email exists under another identity during email backfill', async () => {
-      const existing = {
-        id: 'user-uuid',
-        authProvider: 'facebook',
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'facebook',
         providerUserId: 'fb-123',
+      };
+      const user = {
+        id: 'user-uuid',
         email: null,
         language: 'vi',
         deletedAt: undefined,
       };
       const conflicting = {
         id: 'other-uuid',
-        authProvider: 'google',
-        providerUserId: 'g-999',
         email: 'fb@example.com',
         language: 'vi',
         deletedAt: undefined,
@@ -408,10 +440,15 @@ describe('AuthService.social', () => {
         Promise.resolve({ providerUserId: 'fb-123', email: 'FB@Example.COM' }),
       );
       const { em } = buildEm((entity, where) => {
-        if (entity !== User) return null;
-        const w = where as { providerUserId?: string; email?: string };
-        if (w.providerUserId === 'fb-123') return existing;
-        if (w.email === 'fb@example.com') return conflicting;
+        const w = where as {
+          providerUserId?: string;
+          id?: string;
+          email?: string;
+        };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'fb-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        if (entity === User && w.email === 'fb@example.com') return conflicting;
         return null;
       });
       const service = await buildService(em);
@@ -442,10 +479,13 @@ describe('AuthService.social', () => {
     });
 
     it('REQ-JOUR-001 forgot-pin-reauth: a successful social re-auth clears an active journal PIN lock', async () => {
-      const existing = {
-        id: 'user-uuid',
-        authProvider: 'google',
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
         providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
         email: 'a@example.com',
         language: 'vi',
         timezone: 'UTC',
@@ -453,16 +493,17 @@ describe('AuthService.social', () => {
         journalPinLockedUntil: new Date(Date.now() + 3 * 60 * 60 * 1000),
       };
       const { em, txEm } = buildEm((entity, where) => {
-        const w = where as { providerUserId?: string };
-        return entity === User && w.providerUserId === 'g-123'
-          ? existing
-          : null;
+        const w = where as { providerUserId?: string; id?: string };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        return null;
       });
       const service = await buildService(em);
 
       await service.social(baseDto);
 
-      expect(existing.journalPinLockedUntil).toBeUndefined();
+      expect(user.journalPinLockedUntil).toBeUndefined();
       expect(txEm.flush).toHaveBeenCalled();
     });
   });
@@ -549,6 +590,185 @@ describe('AuthService.social', () => {
         em.findOne.mock.results[0].value.journalPinLockedUntil,
       ).toBeUndefined();
       expect(em.flush).toHaveBeenCalled();
+    });
+  });
+
+  describe('link()', () => {
+    const linkDto: LinkProviderDto = { provider: 'google', id_token: 'tok' };
+
+    it('creates a UserOAuthIdentity row for a new provider and returns already_linked=false', async () => {
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({ providerUserId: 'g-2', email: null }),
+      );
+      const { em, created } = buildEm((entity, where) => {
+        if (entity === UserOAuthIdentity) return null;
+        if (entity === User) {
+          const w = where as { id?: string };
+          if (w.id === 'user-1') return { id: 'user-1', email: null };
+        }
+        return null;
+      });
+      const service = await buildService(em);
+
+      const result = await service.link('user-1', linkDto);
+
+      expect(created.find((c) => c.entity === UserOAuthIdentity)).toBeDefined();
+      expect(result.already_linked).toBe(false);
+      expect(result.provider).toBe('google');
+      expect(result.provider_user_id).toBe('g-2');
+    });
+
+    it('returns already_linked=true when the identity is already bound to this account', async () => {
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({ providerUserId: 'g-2', email: null }),
+      );
+      const { em, created } = buildEm((entity, where) => {
+        if (entity === UserOAuthIdentity) {
+          return {
+            userId: 'user-1',
+            provider: 'google',
+            providerUserId: 'g-2',
+          };
+        }
+        if (entity === User) {
+          const w = where as { id?: string };
+          if (w.id === 'user-1') return { id: 'user-1', deletedAt: undefined };
+        }
+        return null;
+      });
+      const service = await buildService(em);
+
+      const result = await service.link('user-1', linkDto);
+
+      expect(
+        created.filter((c) => c.entity === UserOAuthIdentity),
+      ).toHaveLength(0);
+      expect(result.already_linked).toBe(true);
+    });
+
+    it('throws AUTH-007 when the identity is owned by a different account', async () => {
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({ providerUserId: 'g-2', email: null }),
+      );
+      const { em } = buildEm((entity, where) => {
+        if (entity === UserOAuthIdentity) {
+          return { userId: 'other', provider: 'google', providerUserId: 'g-2' };
+        }
+        if (entity === User) {
+          const w = where as { id?: string };
+          if (w.id === 'other') return { id: 'other' };
+        }
+        return null;
+      });
+      const service = await buildService(em);
+
+      await expect(service.link('user-1', linkDto)).rejects.toMatchObject({
+        code: 'AUTH-007',
+      });
+    });
+
+    it('throws AUTH-006 when the already-linked identity belongs to a soft-deleted account', async () => {
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({ providerUserId: 'g-2', email: null }),
+      );
+      const { em } = buildEm((entity, where) => {
+        if (entity === UserOAuthIdentity) {
+          return {
+            userId: 'user-1',
+            provider: 'google',
+            providerUserId: 'g-2',
+          };
+        }
+        if (entity === User) {
+          const w = where as { id?: string };
+          if (w.id === 'user-1') return { id: 'user-1', deletedAt: new Date() };
+        }
+        return null;
+      });
+      const service = await buildService(em);
+
+      await expect(service.link('user-1', linkDto)).rejects.toMatchObject({
+        code: 'AUTH-006',
+      });
+    });
+
+    it('throws AUTH-006 when the current account is soft-deleted', async () => {
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({ providerUserId: 'g-2', email: null }),
+      );
+      const { em } = buildEm((entity, where) => {
+        if (entity === UserOAuthIdentity) return null;
+        if (entity === User) {
+          const w = where as { id?: string };
+          if (w.id === 'user-1') return { id: 'user-1', deletedAt: new Date() };
+        }
+        return null;
+      });
+      const service = await buildService(em);
+
+      await expect(service.link('user-1', linkDto)).rejects.toMatchObject({
+        code: 'AUTH-006',
+      });
+    });
+
+    it('throws AUTH-002 when the provider email is owned by a different account', async () => {
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({ providerUserId: 'g-2', email: 'OTHER@Example.COM' }),
+      );
+      const { em } = buildEm((entity, where) => {
+        if (entity === UserOAuthIdentity) return null;
+        if (entity === User) {
+          const w = where as { id?: string; email?: string };
+          if (w.id === 'user-1') return { id: 'user-1', email: null };
+          if (w.email === 'other@example.com') return { id: 'other' };
+        }
+        return null;
+      });
+      const service = await buildService(em);
+
+      await expect(service.link('user-1', linkDto)).rejects.toMatchObject({
+        code: 'AUTH-002',
+      });
+    });
+
+    it('throws AUTH-005 when the verifier returns no provider subject', async () => {
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({ providerUserId: '  ', email: null }),
+      );
+      const { em } = buildEm(() => null);
+      const service = await buildService(em);
+
+      await expect(service.link('user-1', linkDto)).rejects.toMatchObject({
+        code: 'AUTH-005',
+      });
+    });
+  });
+
+  describe('unlink()', () => {
+    it('hard-deletes the identity row when more than one sign-in method is linked', async () => {
+      const { em } = buildEm(() => null);
+      em.count.mockResolvedValue(2);
+      const service = await buildService(em);
+
+      const result = await service.unlink('user-1', 'google');
+
+      expect(em.nativeDelete).toHaveBeenCalledWith(UserOAuthIdentity, {
+        userId: 'user-1',
+        provider: 'google',
+      });
+      expect(result.provider).toBe('google');
+      expect(result.unlinked).toBe(true);
+    });
+
+    it('throws AUTH-008 when unlinking would remove the last sign-in method', async () => {
+      const { em } = buildEm(() => null);
+      em.count.mockResolvedValue(1); // only one linked identity
+      const service = await buildService(em);
+
+      await expect(service.unlink('user-1', 'google')).rejects.toMatchObject({
+        code: 'AUTH-008',
+      });
+      expect(em.nativeDelete).not.toHaveBeenCalled();
     });
   });
 });

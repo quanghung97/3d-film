@@ -4,6 +4,8 @@
   "AUTH-004": "Nhập sai mã PIN quá nhiều lần — nhật ký bị khóa trong 3 giờ",
   "AUTH-005": "Phiên đăng nhập không hợp lệ hoặc đã hết hạn, vui lòng thử lại",
   "AUTH-006": "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại",
+  "AUTH-007": "Tài khoản nhà cung cấp này đã được liên kết với người dùng khác",
+  "AUTH-008": "Bạn không thể gỡ liên kết phương thức đăng nhập cuối cùng",
   "INTERNAL": "Đã có lỗi xảy ra, vui lòng thử lại",
   "PAY-001": "Phương thức thanh toán không được hỗ trợ cho nhà cung cấp này",
   "PAY-002": "Xác minh hóa đơn thất bại — hóa đơn không hợp lệ hoặc đã hết hạn",

@@ -11,9 +11,11 @@ import { UserRole } from '../enums/user-role.enum';
  */
 export class User extends BaseEntity {
   email?: string | null;
-  authProvider!: string;
-  providerUserId!: string;
   language!: string;
+  /** Display name, seeded from the first social provider that supplies one. */
+  name?: string | null;
+  /** Avatar URL, seeded from the first social provider that supplies one. */
+  avatarUrl?: string | null;
   timezone!: string;
   role: UserRole = UserRole.USER;
   // ⬇ F02 onboarding columns (Task 3) — all additive/defaulted, safe on existing rows.
@@ -45,12 +47,11 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
     { properties: ['email'] },
     { properties: ['deletedAt'], name: 'users_deleted_at_index' },
   ],
-  uniques: [{ properties: ['authProvider', 'providerUserId'] }],
   properties: {
     email: { type: 'string', nullable: true },
-    authProvider: { type: 'string', fieldName: 'auth_provider' },
-    providerUserId: { type: 'string', fieldName: 'provider_user_id' },
     language: { type: 'string' },
+    name: { type: 'string', fieldName: 'name', nullable: true },
+    avatarUrl: { type: 'string', fieldName: 'avatar_url', nullable: true },
     timezone: { type: 'string', default: 'UTC' },
     role: { type: 'string', default: UserRole.USER, nullable: false },
     gender: { type: 'text', nullable: true },

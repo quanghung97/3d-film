@@ -48,8 +48,6 @@ describe('Home (e2e, F10)', () => {
       User,
       {
         email: `e2e-home-${suffix}-${STAMP}@example.com`,
-        authProvider: 'google',
-        providerUserId: `google-home-${suffix}-${STAMP}`,
         language: 'en',
         timezone: 'Asia/Ho_Chi_Minh',
         accessMode: 'life_map',

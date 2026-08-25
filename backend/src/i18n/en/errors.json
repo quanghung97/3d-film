@@ -4,6 +4,8 @@
   "AUTH-004": "Too many incorrect PIN attempts — the journal is locked for 3 hours",
   "AUTH-005": "Your session is invalid or has expired. Please try again",
   "AUTH-006": "Your session has expired. Please sign in again",
+  "AUTH-007": "This provider account is already linked to another user",
+  "AUTH-008": "You cannot unlink your last sign-in method",
   "INTERNAL": "Internal server error",
   "PAY-001": "Payment flow not supported for this provider",
   "PAY-002": "Receipt verification failed — invalid or expired receipt",

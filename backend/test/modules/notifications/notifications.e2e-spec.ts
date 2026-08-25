@@ -53,8 +53,6 @@ describe('Notifications (e2e)', () => {
       User,
       {
         email: TEST_EMAIL,
-        authProvider: 'google',
-        providerUserId: `google-notif-${STAMP}`,
         language: 'en',
       },
       { partial: true },
@@ -64,8 +62,6 @@ describe('Notifications (e2e)', () => {
       User,
       {
         email: OTHER_EMAIL,
-        authProvider: 'google',
-        providerUserId: `google-notif-other-${STAMP}`,
         language: 'en',
       },
       { partial: true },

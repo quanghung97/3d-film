@@ -131,82 +131,89 @@ export class ReminderTask {
     // Distributed single-flight guard: the sweep must not run concurrently on
     // more than one scheduler replica (rolling deploy, scale-out, or clock skew).
     // Two replicas both matching the same settings would double-send reminders.
-    // A transaction-scoped advisory lock blocks the second replica until this
-    // tick commits, and is auto-released on rollback/crash, so a dead replica
-    // cannot wedge the sweep.
-    await em.transactional(async (tx) => {
-      await tx.execute(
-        `SELECT pg_advisory_xact_lock(${ReminderTask.SWEEP_LOCK_KEY})`,
-      );
+    // We acquire the transaction-scoped advisory lock ONLY around the idempotent
+    // `reminder_sends` insert (the actual double-send guard) and release it
+    // before dispatching — so the lock (and the DB connection behind it) is
+    // never held during the slow, network-bound SQS fan-out. The lock is
+    // auto-released on commit/rollback, so a dead replica cannot wedge the sweep.
+    const windowCache = new Map<string, Set<string>>();
+    let cursor: { userId: string; type: NotificationType } | null = null;
 
+    while (true) {
       // 1. Paginate through enabled notification settings with keyset pagination
       //    (composite (user_id, type) cursor) so we never re-scan rows as the
       //    table grows and never load the whole table into memory. The
       //    (enabled, user_id, type) index backs both the filter and the
-      //    deterministic orderBy (userId, type).
-      const windowCache = new Map<string, Set<string>>();
-      let cursor: { userId: string; type: NotificationType } | null = null;
+      //    deterministic orderBy (userId, type). Reads are cheap and run outside
+      //    the lock.
+      const where: FilterQuery<NotificationSetting> = { enabled: true };
+      if (cursor) {
+        // (user_id, type) > (cursor.userId, cursor.type): continue from the
+        // last processed row of the previous page. Matches the orderBy below.
+        where.$or = [
+          { userId: { $gt: cursor.userId } },
+          { userId: cursor.userId, type: { $gt: cursor.type } },
+        ];
+      }
 
-      while (true) {
-        const where: FilterQuery<NotificationSetting> = { enabled: true };
-        if (cursor) {
-          // (user_id, type) > (cursor.userId, cursor.type): continue from the
-          // last processed row of the previous page. Matches the orderBy below.
-          where.$or = [
-            { userId: { $gt: cursor.userId } },
-            { userId: cursor.userId, type: { $gt: cursor.type } },
-          ];
-        }
+      const settings = await em.find(NotificationSetting, where, {
+        limit: ReminderTask.SETTINGS_PAGE_SIZE,
+        orderBy: { userId: 'ASC', type: 'ASC' },
+      });
 
-        const settings = await tx.find(NotificationSetting, where, {
-          limit: ReminderTask.SETTINGS_PAGE_SIZE,
-          orderBy: { userId: 'ASC', type: 'ASC' },
+      if (settings.length === 0) break;
+
+      // 2. Batch-load owning users in ONE query (N+1 safe)
+      const userIds = [...new Set(settings.map((s) => s.userId))];
+      const users = await em.find(User, { id: { $in: userIds } });
+      const userById = new Map(users.map((u) => [u.id, u]));
+
+      // 3. Collect dispatch candidates: for each setting whose target HH:mm
+      //    falls inside the last WINDOW_MINUTES marks in the user's local time
+      //    (not an exact match on this instant — see WINDOW_MINUTES doc above).
+      //    We also snapshot each candidate's resolved language so dispatch never
+      //    has to re-read the User row.
+      const candidates: Array<{
+        userId: string;
+        type: NotificationType;
+        scheduledLocalDate: string;
+        lang: string;
+      }> = [];
+
+      for (const setting of settings) {
+        const user = userById.get(setting.userId);
+        if (!user) continue;
+
+        const tz = user.timezone ?? 'UTC';
+        const localWindow = localHHmmWindow(
+          now,
+          tz,
+          ReminderTask.WINDOW_MINUTES,
+          windowCache,
+        );
+        if (!localWindow.has(setting.time)) continue;
+
+        candidates.push({
+          userId: setting.userId,
+          type: setting.type,
+          scheduledLocalDate: localDateString(now, tz),
+          lang: user.language ?? 'en',
         });
+      }
 
-        if (settings.length === 0) break;
-
-        // 2. Batch-load owning users in ONE query (N+1 safe)
-        const userIds = [...new Set(settings.map((s) => s.userId))];
-        const users = await tx.find(User, { id: { $in: userIds } });
-        const userById = new Map(users.map((u) => [u.id, u]));
-
-        // 3. Collect dispatch candidates: for each setting whose target HH:mm
-        //    falls inside the last WINDOW_MINUTES marks in the user's local time
-        //    (not an exact match on this instant — see WINDOW_MINUTES doc above).
-        const candidates: Array<{
-          userId: string;
-          type: NotificationType;
-          scheduledLocalDate: string;
-        }> = [];
-
-        for (const setting of settings) {
-          const user = userById.get(setting.userId);
-          if (!user) continue;
-
-          const tz = user.timezone ?? 'UTC';
-          const localWindow = localHHmmWindow(
-            now,
-            tz,
-            ReminderTask.WINDOW_MINUTES,
-            windowCache,
-          );
-          if (!localWindow.has(setting.time)) continue;
-
-          candidates.push({
-            userId: setting.userId,
-            type: setting.type,
-            scheduledLocalDate: localDateString(now, tz),
-          });
-        }
-
+      if (candidates.length > 0) {
         // 4. ONE batch insert with ON CONFLICT DO NOTHING records every dispatch
-        //    intent BEFORE any push goes out. Rows that already exist — a prior
-        //    send for this (user, type, local-day) — conflict and are skipped,
-        //    so idempotency is preserved by the unique constraint. RETURNING
-        //    yields the rows actually inserted: exactly the ones we still need to
-        //    dispatch. This collapses the old per-setting flush (up to 200
-        //    round-trips/page every 5 min) into a single statement.
-        if (candidates.length > 0) {
+        //    intent. Rows that already exist — a prior send for this (user, type,
+        //    local-day) — conflict and are skipped, so idempotency is preserved
+        //    by the unique constraint. RETURNING yields exactly the rows we still
+        //    need to dispatch. This runs INSIDE the advisory-lock transaction
+        //    (the lock is the single-flight guard), then commits and RELEASES
+        //    the lock.
+        const toDispatch = await em.transactional(async (tx) => {
+          await tx.execute(
+            `SELECT pg_advisory_xact_lock(${ReminderTask.SWEEP_LOCK_KEY})`,
+          );
+
           const placeholders: string[] = [];
           const params: any[] = [];
           for (const c of candidates) {
@@ -230,34 +237,43 @@ export class ReminderTask {
             ),
           );
 
-          // 5. Dispatch each newly-recorded reminder (per-setting try/catch so one
-          //    failure does not abort the rest of the tick).
-          for (const c of candidates) {
-            const key = `${c.userId}|${c.type}|${c.scheduledLocalDate}`;
-            if (!insertedKeys.has(key)) continue; // already sent (conflict) — skip
-            try {
-              await this.notificationService.sendToUser({
+          // Keep only the candidates the insert actually recorded (the rest
+          // already conflicted with an earlier send).
+          return candidates.filter((c) =>
+            insertedKeys.has(`${c.userId}|${c.type}|${c.scheduledLocalDate}`),
+          );
+        });
+
+        // 5. Dispatch OUTSIDE the lock. sendBatchToUsers batches the Notification
+        //    rows into a single INSERT and fans the SQS dispatch out in parallel
+        //    (bounded concurrency), so a single slow/failing send doesn't block
+        //    the rest of the tick and the advisory lock is long released. The
+        //    per-batch try/catch keeps one dispatch failure from aborting the tick.
+        if (toDispatch.length > 0) {
+          try {
+            await this.notificationService.sendBatchToUsers(
+              toDispatch.map((c) => ({
                 userId: c.userId,
                 type: c.type,
                 titleKey: `notifications.${c.type}.title`,
                 bodyKey: `notifications.${c.type}.body`,
-                lang: userById.get(c.userId)?.language ?? 'en',
-              });
-            } catch (err) {
-              const stack =
-                err instanceof Error ? (err.stack ?? err.message) : String(err);
-              this.logger.error(
-                `Failed to send reminder for userId=${c.userId} type=${c.type}`,
-                stack,
-              );
-            }
+                lang: c.lang,
+              })),
+            );
+          } catch (err) {
+            const stack =
+              err instanceof Error ? (err.stack ?? err.message) : String(err);
+            this.logger.error(
+              `Failed to dispatch ${toDispatch.length} reminder(s) outside the lock`,
+              stack,
+            );
           }
         }
-
-        // 6. Advance the keyset cursor to the last processed row of this page.
-        const last = settings[settings.length - 1];
-        cursor = { userId: last.userId, type: last.type };
       }
-    });
+
+      // 6. Advance the keyset cursor to the last processed row of this page.
+      const last = settings[settings.length - 1];
+      cursor = { userId: last.userId, type: last.type };
+    }
   }
 }

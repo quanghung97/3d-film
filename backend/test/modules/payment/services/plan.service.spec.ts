@@ -14,12 +14,20 @@ describe('PlanService', () => {
   const plansFixture: Plan[] = [
     {
       id: 'p1',
+      name: 'Monthly',
+      priceMonthly: 9,
+      priceYearly: 90,
+      features: { core: true },
       slug: 'monthly',
       sortOrder: 1,
       productRefs: { stripe: ['price_monthly'] },
     } as Plan,
     {
       id: 'p2',
+      name: 'Yearly',
+      priceMonthly: 90,
+      priceYearly: 900,
+      features: { core: true, save: true },
       slug: 'yearly',
       sortOrder: 2,
       productRefs: { stripe: ['price_yearly'], apple: ['com.app.yearly'] },
@@ -42,7 +50,7 @@ describe('PlanService', () => {
 
       const result = await service.findAll();
 
-      expect(result).toBe(plansFixture);
+      expect(result).toEqual(plansFixture);
       expect(find).toHaveBeenCalledWith(
         Plan,
         {},
@@ -58,7 +66,7 @@ describe('PlanService', () => {
 
       const result = await service.findAll();
 
-      expect(result).toBe(plansFixture);
+      expect(result).toEqual(plansFixture);
       expect(find).not.toHaveBeenCalled();
     });
   });
@@ -69,7 +77,7 @@ describe('PlanService', () => {
 
       const result = await service.mapProductToPlan('apple', 'com.app.yearly');
 
-      expect(result).toBe(plansFixture[1]);
+      expect(result).toEqual(plansFixture[1]);
     });
 
     it('throws PAY-005 when no plan matches', async () => {

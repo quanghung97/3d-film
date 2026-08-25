@@ -38,8 +38,6 @@ describe('Rectification (e2e)', () => {
       User,
       {
         email: `e2e-rect-${suffix}-${STAMP}@example.com`,
-        authProvider: 'google',
-        providerUserId: `google-rect-${suffix}-${STAMP}`,
         language: 'en',
         timezone: 'Asia/Ho_Chi_Minh',
       },
