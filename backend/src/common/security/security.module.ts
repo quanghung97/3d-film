@@ -2,7 +2,6 @@ import { Module, Global } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { GlobalConfigModule } from '@/config/global-config.module';
 import { HashService } from './services/hash.service';
 import { TokenService } from './services/token.service';
 import { JwtStrategy } from './strategies/jwt.strategy';
@@ -11,7 +10,6 @@ import { TierGuard } from './guards/tier.guard';
 @Global()
 @Module({
   imports: [
-    GlobalConfigModule,
     PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],

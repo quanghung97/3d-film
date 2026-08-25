@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ThrottlerModule, ThrottlerStorage } from '@nestjs/throttler';
@@ -9,6 +9,7 @@ import { AppThrottlerGuard } from '../common/security/guards';
 import { SqsModule } from '../common/sqs/sqs.module';
 import { PgThrottlerStorage } from '../common/throttler/pg-throttler.storage';
 
+@Global()
 @Module({
   imports: [
     ConfigModule.forRoot({

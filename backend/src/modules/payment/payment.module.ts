@@ -3,7 +3,6 @@ import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { SecurityModule } from '@common/security/security.module';
 import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 
-import { GlobalConfigModule } from '@/config/global-config.module';
 import { subscriptionSchema } from './entities/subscription.entity';
 import { planSchema } from './entities/plan.entity';
 import { webhookEventSchema } from './entities/webhook-event.entity';
@@ -43,8 +42,6 @@ const adapterClasses = [AppleAdapter, GoogleAdapter, StripeAdapter];
       subscriptionOwnershipLogSchema,
     ]),
     SecurityModule,
-    // Adapters + EntitlementService inject APP_CONFIG (not @Global).
-    GlobalConfigModule,
   ],
   controllers: [
     PaymentController,
