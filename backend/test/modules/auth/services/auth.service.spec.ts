@@ -571,25 +571,29 @@ describe('AuthService.social', () => {
       });
     });
 
-    it('REQ-JOUR-001 forgot-pin-reauth: a successful refresh re-auth clears an active journal PIN lock', async () => {
+    it('SEC Vuln1: a bare refresh() does NOT clear an active journal PIN lock', async () => {
+      // refresh() only proves possession of a long-lived (30d) refresh token,
+      // sent silently by the client — not a genuine re-authentication. If it
+      // cleared the lock, a stolen refresh token could repeatedly reset the
+      // 3-hour journal PIN lockout and brute-force the PIN. Only a fresh IdP
+      // re-verification (social()) may clear it.
       tokenService.verifyRefreshToken.mockReturnValue({ sub: 'user-uuid' });
-      const { em } = buildEm(() => null);
-      em.findOne.mockResolvedValue({
+      const lockedUntil = new Date(Date.now() + 3 * 60 * 60 * 1000);
+      const mockUser = {
         id: 'user-uuid',
         email: 'a@example.com',
         language: 'vi',
         deletedAt: undefined,
-        journalPinLockedUntil: new Date(Date.now() + 3 * 60 * 60 * 1000),
-      });
+        journalPinLockedUntil: lockedUntil,
+      };
+      const { em } = buildEm(() => null);
+      em.findOne.mockResolvedValue(mockUser);
       const service = await buildService(em);
 
       await service.refresh('old.refresh.token');
 
-      // The lock on the returned user object must have been cleared and flushed.
-      expect(
-        em.findOne.mock.results[0].value.journalPinLockedUntil,
-      ).toBeUndefined();
-      expect(em.flush).toHaveBeenCalled();
+      expect(mockUser.journalPinLockedUntil).toBe(lockedUntil);
+      expect(em.flush).not.toHaveBeenCalled();
     });
   });
 

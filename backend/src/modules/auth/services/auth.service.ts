@@ -307,12 +307,13 @@ export class AuthService {
       throw new AppException('AUTH-006', 401);
     }
 
-    // REQ-JOUR-001 forgot-pin-reauth: a successful re-auth (refresh) clears any
-    // active journal PIN lock so the user can set a new PIN.
-    if (user.journalPinLockedUntil) {
-      user.journalPinLockedUntil = undefined;
-      await this.em.flush();
-    }
+    // SEC: do NOT clear journalPinLockedUntil here. refresh() only proves
+    // possession of a long-lived (30d) refresh token — sent silently by the
+    // mobile client on every app launch — not a genuine re-authentication.
+    // Clearing the lock on a bare refresh would let an attacker holding a
+    // stolen refresh token repeatedly reset the 3-hour journal PIN lockout and
+    // brute-force the PIN. Only social() (which re-verifies a fresh IdP
+    // id_token) may clear this lock — see REQ-JOUR-001 there.
 
     const hasCompletedOnboarding = user.onboardingCompleted;
 

@@ -111,6 +111,7 @@ export class StripeAdapter implements PaymentGatewayAdapter {
       productRef,
       currentPeriodStart,
       currentPeriodEnd,
+      endedAt,
     } = this.extractEventMeta(event);
 
     return {
@@ -122,6 +123,7 @@ export class StripeAdapter implements PaymentGatewayAdapter {
       productRef,
       currentPeriodStart,
       currentPeriodEnd,
+      endedAt,
       occurredAt: new Date(event.created * 1000),
       refund:
         eventType === 'refunded'
@@ -142,6 +144,7 @@ export class StripeAdapter implements PaymentGatewayAdapter {
     productRef?: string;
     currentPeriodStart?: Date;
     currentPeriodEnd?: Date;
+    endedAt?: Date;
   } {
     const obj = event.data.object as Record<string, any>;
 
@@ -166,6 +169,12 @@ export class StripeAdapter implements PaymentGatewayAdapter {
       // so read defensively off the already-`any` payload.
       const periodStart = obj.current_period?.start ?? obj.current_period_start;
       const periodEnd = obj.current_period?.end ?? obj.current_period_end;
+      // SEC Vuln4: Stripe only sets ended_at once the subscription has actually
+      // ended (customer.subscription.deleted). A cancel_at_period_end update
+      // leaves it null, so this naturally stays undefined there — preserving
+      // the graceful-cancel vs immediate-revoke distinction that
+      // subscription.service.ts's `canceled` branch relies on.
+      const endedAt = obj.ended_at;
       return {
         providerSubscriptionId: obj.id ?? '',
         userId: obj.metadata?.userId,
@@ -178,6 +187,8 @@ export class StripeAdapter implements PaymentGatewayAdapter {
           typeof periodEnd === 'number'
             ? new Date(periodEnd * 1000)
             : undefined,
+        endedAt:
+          typeof endedAt === 'number' ? new Date(endedAt * 1000) : undefined,
       };
     }
 

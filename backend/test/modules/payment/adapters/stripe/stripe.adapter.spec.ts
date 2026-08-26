@@ -147,6 +147,51 @@ describe('StripeAdapter', () => {
       expect(event.userId).toBe('inv-user');
     });
 
+    it('SEC Vuln4: populates endedAt from a customer.subscription.deleted event so immediate revocation fires', async () => {
+      fakeStripe.webhooks.constructEvent.mockReturnValue(
+        buildEvent({
+          type: 'customer.subscription.deleted',
+          data: {
+            object: {
+              id: 'sub_1',
+              metadata: { userId: 'user-xyz' },
+              ended_at: 1_700_500_000,
+            },
+          },
+        }),
+      );
+
+      const event = await adapter.parseWebhook(mockRaw({}));
+
+      expect(event.eventType).toBe('canceled');
+      expect(event.endedAt).toEqual(new Date(1_700_500_000 * 1000));
+    });
+
+    it('SEC Vuln4: leaves endedAt undefined for a cancel_at_period_end update (not yet ended)', async () => {
+      // A portal "cancel at period end" fires customer.subscription.updated with
+      // ended_at still null — premium must be kept until the period actually
+      // ends, so endedAt must stay undefined here (see subscription.service.ts
+      // applyEventToSubscription's `canceled` branch).
+      fakeStripe.webhooks.constructEvent.mockReturnValue(
+        buildEvent({
+          type: 'customer.subscription.updated',
+          data: {
+            object: {
+              id: 'sub_1',
+              metadata: { userId: 'user-xyz' },
+              cancel_at_period_end: true,
+              ended_at: null,
+            },
+          },
+        }),
+      );
+
+      const event = await adapter.parseWebhook(mockRaw({}));
+
+      expect(event.eventType).toBe('canceled');
+      expect(event.endedAt).toBeUndefined();
+    });
+
     it('throws PAY-008 when the signature is missing', async () => {
       await expect(
         adapter.parseWebhook({ headers: {}, body: '{}' }),
