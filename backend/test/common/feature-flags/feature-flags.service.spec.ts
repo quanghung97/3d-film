@@ -2,6 +2,7 @@
 import 'reflect-metadata';
 import { Test } from '@nestjs/testing';
 import { FeatureFlagsService } from '@/common/feature-flags/feature-flags.service';
+import { mapNodeEnvToFeatureFlagsEnv } from '@/common/feature-flags/feature-flags.module';
 
 describe('FeatureFlagsService', () => {
   let service: FeatureFlagsService;
@@ -32,5 +33,23 @@ describe('FeatureFlagsService', () => {
 
   it('returns false for a missing flag', () => {
     expect(service.getFlag('nonexistent')).toBe(false);
+  });
+});
+
+describe('mapNodeEnvToFeatureFlagsEnv', () => {
+  it('maps production -> prod', () => {
+    expect(mapNodeEnvToFeatureFlagsEnv('production')).toBe('prod');
+  });
+
+  it('maps staging -> staging', () => {
+    expect(mapNodeEnvToFeatureFlagsEnv('staging')).toBe('staging');
+  });
+
+  it('maps development -> dev', () => {
+    expect(mapNodeEnvToFeatureFlagsEnv('development')).toBe('dev');
+  });
+
+  it('falls back to dev for an unrecognized value (e.g. test)', () => {
+    expect(mapNodeEnvToFeatureFlagsEnv('test')).toBe('dev');
   });
 });

@@ -6,7 +6,8 @@ export class SubscriptionDto {
   providerSubscriptionId!: string;
   status!: string;
   currentPeriodStart!: Date;
-  currentPeriodEnd!: Date;
+  // HIGH-26: null = never expires (Lifetime one-time purchase).
+  currentPeriodEnd!: Date | null;
   autoRenewing!: boolean;
   productRef?: string;
 }

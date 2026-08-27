@@ -95,6 +95,19 @@ describe('HomeService.getHero', () => {
       NotFoundException,
     );
   });
+
+  it('routes journal-mode users straight to transit-news, even on first visit (HIGH-15)', async () => {
+    const user = makeUser({ accessMode: 'journal', lifeMapHomeVisited: false });
+    await setup(user);
+
+    const res = await service.getHero('u1');
+
+    expect(res.hero).toBe('transit-news');
+    expect(transitNews.getLatest).toHaveBeenCalledWith('u1');
+    expect(lifeMap.getOrGenerate).not.toHaveBeenCalled();
+    expect(user.lifeMapHomeVisited).toBe(false);
+    expect(em.flush).not.toHaveBeenCalled();
+  });
 });
 
 describe('HomeService.getTabs', () => {

@@ -18,13 +18,14 @@ import {
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators';
-import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
+import { PaginatedResponseDto } from '@common/dto';
 
 import { AskService } from '../services/ask.service';
 import { AskTurnDto } from '../dto/ask-turn.dto';
 import { AskTurnIdParamDto } from '../dto/ask-turn-id-param.dto';
 import { CreateTurnDto } from '../dto/create-turn.dto';
 import { ReportTurnDto } from '../dto/report-turn.dto';
+import { ListTurnsQueryDto } from '../dto/list-turns-query.dto';
 
 /**
  * F06 "Ask the Vedas" routes (owner-only, JWT-protected).
@@ -64,12 +65,15 @@ export class AskController {
   }
 
   @Get('turns')
-  @ApiOperation({ summary: 'List your ask turns (answer hidden until opened)' })
+  @ApiOperation({
+    summary:
+      'List your ask turns from the last 30 days (answer hidden until opened)',
+  })
   @ApiResponse({ status: 200, description: 'paginated list of ask turns' })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   async listTurns(
     @CurrentUserId() userId: string,
-    @Query() query: PaginationQueryDto,
+    @Query() query: ListTurnsQueryDto,
   ): Promise<PaginatedResponseDto<AskTurnDto>> {
     return this.askService.listTurns(userId, query);
   }

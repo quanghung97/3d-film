@@ -75,8 +75,7 @@ describe('SynastryService', () => {
     wallet = {
       spend: jest.fn().mockResolvedValue({ id: 'w1', turnsRemaining: 0 }),
       isPremiumTier: jest.fn().mockResolvedValue(true),
-      assertProfileCap: jest.fn().mockResolvedValue(undefined),
-      bumpProfilesUsed: jest.fn().mockResolvedValue(undefined),
+      reserveProfileSlot: jest.fn().mockResolvedValue(undefined),
       ensureWallet: jest.fn().mockResolvedValue({ id: 'w1' }),
       refund: jest.fn(),
     };
@@ -154,9 +153,13 @@ describe('SynastryService', () => {
         }),
         expect.anything(),
       );
-      expect(jobDispatcher.dispatch).toHaveBeenCalledWith('synastry-reply', {
-        turnId: 't1',
-      });
+      // HIGH-24: dispatched on the 'low' lane so this LLM-generation job
+      // never head-of-line-blocks the 'notification' push job's 'normal' lane.
+      expect(jobDispatcher.dispatch).toHaveBeenCalledWith(
+        'synastry-reply',
+        { turnId: 't1' },
+        { lane: 'low' },
+      );
       expect(result.status).toBe(SynastryTurnStatus.PENDING);
     });
 
@@ -168,6 +171,23 @@ describe('SynastryService', () => {
       expect(wallet.spend).toHaveBeenCalled();
       // refund: turnsRemaining incremented back on the wallet returned by spend
       expect(em.remove).toHaveBeenCalled();
+    });
+
+    it('HIGH-20: refunds the spent turn when getOrHeal (chart resolution) fails', async () => {
+      const spentWallet = { id: 'w1', turnsRemaining: 0 };
+      wallet.spend.mockResolvedValue(spentWallet);
+      identity.getOrHeal.mockRejectedValue(new Error('chart resolution down'));
+
+      await expect(service.sendTurn('u1', { profileId: 'p1' })).rejects.toThrow(
+        'chart resolution down',
+      );
+
+      expect(wallet.spend).toHaveBeenCalledWith('u1');
+      expect(spentWallet.turnsRemaining).toBe(1);
+      expect(em.flush).toHaveBeenCalled();
+      // No turn was ever persisted for the failed attempt.
+      expect(em.create).not.toHaveBeenCalled();
+      expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
     });
 
     it('captures the ashtaKoota result + best-effort dasha timeline and returns them', async () => {
@@ -233,7 +253,7 @@ describe('SynastryService', () => {
 
   describe('createProfile', () => {
     it('QUOTA-001 when the saved-profile cap is reached', async () => {
-      wallet.assertProfileCap.mockRejectedValue(
+      wallet.reserveProfileSlot.mockRejectedValue(
         new AppException('QUOTA-001', 402),
       );
       await expect(
@@ -260,8 +280,7 @@ describe('SynastryService', () => {
         gender: 'female',
       };
       const result = await service.createProfile('u1', dto);
-      expect(wallet.assertProfileCap).toHaveBeenCalledWith('u1');
-      expect(wallet.bumpProfilesUsed).toHaveBeenCalledWith('u1');
+      expect(wallet.reserveProfileSlot).toHaveBeenCalledWith('u1');
       expect(em.create).toHaveBeenCalledWith(
         SynastryProfile,
         expect.anything(),

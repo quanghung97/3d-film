@@ -1,12 +1,13 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { AppException } from '@common/exceptions';
 
 import { SubscriptionService } from '@/modules/payment/services/subscription.service';
 import { PlanService } from '@/modules/payment/services/plan.service';
+import { EntitlementService } from '@/modules/payment/services/entitlement.service';
 import { WebhookEvent } from '@/modules/payment/entities/webhook-event.entity';
 import {
   Subscription,
@@ -57,6 +58,14 @@ const planService = {
   mapProductToPlan: jest.fn(),
 };
 
+// HIGH-28: SubscriptionService.getActiveSubscription() now delegates to
+// EntitlementService.resolveActiveSubscription() instead of querying
+// EntityManager directly — shared across every Test.createTestingModule
+// block below, mirroring how `planService` is already reused.
+const entitlementService = {
+  resolveActiveSubscription: jest.fn(),
+};
+
 describe('SubscriptionService', () => {
   let service: SubscriptionService;
 
@@ -68,6 +77,7 @@ describe('SubscriptionService', () => {
         SubscriptionService,
         { provide: EntityManager, useValue: em },
         { provide: PlanService, useValue: planService },
+        { provide: EntitlementService, useValue: entitlementService },
         ...mockPinoLoggers('SubscriptionService'),
       ],
     }).compile();
@@ -119,6 +129,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: emReal },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -202,6 +213,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -219,6 +231,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -238,6 +251,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -265,6 +279,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -288,6 +303,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -309,6 +325,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -340,6 +357,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -387,6 +405,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -411,6 +430,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -444,6 +464,52 @@ describe('SubscriptionService', () => {
       expect(em.flush).toHaveBeenCalled();
     });
 
+    it('#50: re-fetches the subscription row under PESSIMISTIC_WRITE before applying the event', async () => {
+      const { em } = buildEm();
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          SubscriptionService,
+          { provide: EntityManager, useValue: em },
+          { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
+          ...mockPinoLoggers('SubscriptionService'),
+        ],
+      }).compile();
+      const svc = moduleRef.get(SubscriptionService);
+
+      const existingSub = {
+        id: 'sub_lock',
+        userId: 'u1',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodStart: new Date(Date.now() - 86400000),
+        currentPeriodEnd: new Date(Date.now() + 86400000),
+        autoRenewing: true,
+        provider: PaymentProvider.STRIPE,
+        providerSubscriptionId: 'sub_lock',
+        productRef: 'price_1',
+      } as Subscription;
+
+      em.findOne.mockResolvedValue(existingSub);
+      em.flush.mockResolvedValue(undefined);
+
+      await svc.applyWebhookEvent({
+        provider: PaymentProvider.STRIPE,
+        eventId: 'evt_lock',
+        eventType: 'renewed',
+        providerSubscriptionId: 'sub_lock',
+        occurredAt: new Date('2026-07-01'),
+      });
+
+      expect(em.findOne).toHaveBeenCalledWith(
+        Subscription,
+        {
+          provider: PaymentProvider.STRIPE,
+          providerSubscriptionId: 'sub_lock',
+        },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      );
+    });
+
     it('F1: renewal extends by the prior period length, not collapsed to occurredAt', async () => {
       const { em } = buildEm();
       const moduleRef = await Test.createTestingModule({
@@ -451,6 +517,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -498,6 +565,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -537,6 +605,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -575,6 +644,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -614,6 +684,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -654,6 +725,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -672,11 +744,14 @@ describe('SubscriptionService', () => {
         productRef: 'price_1',
       } as Subscription;
 
-      em.findOne.mockResolvedValue(sub);
+      entitlementService.resolveActiveSubscription.mockResolvedValue(sub);
 
       const result = await svc.getActiveSubscription('u1');
       expect(result).not.toBeNull();
       expect(result.status).toBe(SubscriptionStatus.ACTIVE);
+      expect(entitlementService.resolveActiveSubscription).toHaveBeenCalledWith(
+        'u1',
+      );
     });
 
     it('returns null when no active sub', async () => {
@@ -686,11 +761,12 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
       const svc = moduleRef.get(SubscriptionService);
-      em.findOne.mockResolvedValue(null);
+      entitlementService.resolveActiveSubscription.mockResolvedValue(null);
 
       const result = await svc.getActiveSubscription('u1');
       expect(result).toBeNull();
@@ -703,6 +779,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -721,7 +798,7 @@ describe('SubscriptionService', () => {
         productRef: 'price_1',
       } as Subscription;
 
-      em.findOne.mockResolvedValue(sub);
+      entitlementService.resolveActiveSubscription.mockResolvedValue(sub);
 
       const result = await svc.getActiveSubscription('u1');
       expect(result).not.toBeNull();
@@ -737,6 +814,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -786,6 +864,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -836,6 +915,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -868,6 +948,7 @@ describe('SubscriptionService', () => {
           SubscriptionService,
           { provide: EntityManager, useValue: em },
           { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
           ...mockPinoLoggers('SubscriptionService'),
         ],
       }).compile();
@@ -899,6 +980,108 @@ describe('SubscriptionService', () => {
       expect(result).toEqual({ status: 'ok' });
       expect(txEm.persist).toHaveBeenCalled();
       expect(txEm.flush).toHaveBeenCalled();
+    });
+  });
+
+  describe('verifyAndActivate — concurrent duplicate receipt (#51)', () => {
+    it('retries once on a UniqueConstraintViolationException and returns the row idempotently', async () => {
+      const { em, txEm } = buildEm();
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          SubscriptionService,
+          { provide: EntityManager, useValue: em },
+          { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
+          ...mockPinoLoggers('SubscriptionService'),
+        ],
+      }).compile();
+      const svc = moduleRef.get(SubscriptionService);
+
+      planService.mapProductToPlan.mockResolvedValue({ id: 'p1' });
+
+      // Simulates the row a concurrent verify call already committed.
+      const committedByOtherCall = {
+        id: 'sub_race',
+        userId: 'u1',
+        planId: 'p1',
+        provider: PaymentProvider.APPLE,
+        providerSubscriptionId: 'prov-sub-race',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodStart: new Date(),
+        currentPeriodEnd: new Date(Date.now() + 86400000),
+        productRef: 'ref_a',
+        autoRenewing: true,
+      } as Subscription;
+
+      // First attempt: reads no existing row (races with the concurrent
+      // call), takes the insert branch, then the unique constraint fires on
+      // flush — exactly the race the report describes.
+      txEm.findOne.mockResolvedValueOnce(null);
+      txEm.flush.mockRejectedValueOnce(
+        new UniqueConstraintViolationException('duplicate'),
+      );
+
+      // Retry: the concurrent call's row is now visible — takes the
+      // update-in-place branch instead of inserting again.
+      txEm.findOne.mockResolvedValueOnce(committedByOtherCall);
+      txEm.flush.mockResolvedValueOnce(undefined);
+
+      const result = await svc.verifyAndActivate(
+        'u1',
+        {
+          productRef: 'ref_a',
+          provider: 'apple',
+          status: 'active',
+          currentPeriodEnd: new Date(Date.now() + 86400000),
+          currentPeriodStart: new Date(),
+          autoRenewing: true,
+          isTrial: false,
+        },
+        'ref_a',
+      );
+
+      expect(em.transactional).toHaveBeenCalledTimes(2);
+      expect(result.id).toBe('sub_race');
+      expect(result.status).toBe(SubscriptionStatus.ACTIVE);
+    });
+
+    it('rethrows a UniqueConstraintViolationException that persists after the single retry', async () => {
+      const { em, txEm } = buildEm();
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          SubscriptionService,
+          { provide: EntityManager, useValue: em },
+          { provide: PlanService, useValue: planService },
+          { provide: EntitlementService, useValue: entitlementService },
+          ...mockPinoLoggers('SubscriptionService'),
+        ],
+      }).compile();
+      const svc = moduleRef.get(SubscriptionService);
+
+      planService.mapProductToPlan.mockResolvedValue({ id: 'p1' });
+      txEm.findOne.mockResolvedValue(null);
+      txEm.flush.mockRejectedValue(
+        new UniqueConstraintViolationException('duplicate'),
+      );
+
+      await expect(
+        svc.verifyAndActivate(
+          'u1',
+          {
+            productRef: 'ref_a',
+            provider: 'apple',
+            status: 'active',
+            currentPeriodEnd: new Date(Date.now() + 86400000),
+            currentPeriodStart: new Date(),
+            autoRenewing: true,
+            isTrial: false,
+          },
+          'ref_a',
+        ),
+      ).rejects.toBeInstanceOf(UniqueConstraintViolationException);
+
+      // Bounded to a single retry — not an infinite loop.
+      expect(em.transactional).toHaveBeenCalledTimes(2);
     });
   });
 });

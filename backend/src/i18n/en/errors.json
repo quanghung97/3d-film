@@ -1,4 +1,5 @@
 {
+  "AUTH-001": "Your session has expired. Please sign in again",
   "AUTH-002": "This account is registered with a different sign-in method. Please use the correct one",
   "AUTH-003": "Onboarding has already been completed for this account",
   "AUTH-004": "Too many incorrect PIN attempts — the journal is locked for 3 hours",
@@ -7,6 +8,7 @@
   "AUTH-007": "This provider account is already linked to another user",
   "AUTH-008": "You cannot unlink your last sign-in method",
   "INTERNAL": "Internal server error",
+  "MODEL_UNAVAILABLE": "The Vedic assistant is temporarily unavailable, please try again later",
   "PAY-001": "Payment flow not supported for this provider",
   "PAY-002": "Receipt verification failed — invalid or expired receipt",
   "PAY-003": "This receipt has already expired",
@@ -22,6 +24,8 @@
   "PREMIUM_REQUIRED": "This feature is for Premium members",
   "QUOTA-001": "Too many attempts, please try again later",
   "QUOTA-002": "You have reached your limit",
+  "RES-001": "The requested content could not be found",
+  "RES-002": "This action isn't available in the current state",
   "SRV-001": "Internal server error",
   "VAL-001": "Invalid data",
   "VAL-002": "You can select at most 3 goals",

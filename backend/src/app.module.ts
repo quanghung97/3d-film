@@ -8,7 +8,11 @@ import { loggerConfigFactory } from './config/logger.config';
 import { GlobalConfigModule } from './config/global-config.module';
 import { JwtConfigModule } from './config/jwt-config.module';
 import { SecurityModule } from './common/security/security.module';
-import { FeatureFlagsModule } from './common/feature-flags/feature-flags.module';
+import {
+  FeatureFlagsModule,
+  mapNodeEnvToFeatureFlagsEnv,
+} from './common/feature-flags/feature-flags.module';
+import type { AppConfig } from './config/app.config';
 // Outbox disabled (laravel/lumina priority-lane model): producers dispatch to SQS
 // directly after commit. Kept on disk for reversibility — uncomment to re-enable.
 // import { OutboxModule } from './common/outbox';
@@ -54,7 +58,12 @@ import mikroOrmConfig from './config/mikro-orm.config';
     }),
     // OutboxModule, // disabled — see top of file
     JwtConfigModule,
-    FeatureFlagsModule.forRoot({ env: 'dev' }),
+    FeatureFlagsModule.forRootAsync({
+      useFactory: (config: AppConfig) => ({
+        env: mapNodeEnvToFeatureFlagsEnv(config.nodeEnv),
+      }),
+      inject: ['APP_CONFIG'],
+    }),
     QuotaModule,
     VedicModule,
     HealthModule,

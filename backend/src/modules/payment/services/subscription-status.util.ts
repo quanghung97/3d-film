@@ -17,6 +17,18 @@ export function isSubscriptionActive(
     sub.status === SubscriptionStatus.ACTIVE ||
     sub.status === SubscriptionStatus.TRIALING
   ) {
+    // #53: an ACTIVE/TRIALING row past its own currentPeriodEnd must not
+    // read as active at READ time — previously only the 6-hourly
+    // SubscriptionExpiryTask cron flipped the stored status, so a user could
+    // still be evaluated as premium for up to ~6h after their period
+    // actually ended. currentPeriodEnd is null only for a Lifetime
+    // (never-expiring) row, which is always still active.
+    if (
+      sub.currentPeriodEnd &&
+      sub.currentPeriodEnd.getTime() <= now.getTime()
+    ) {
+      return false;
+    }
     return true;
   }
 

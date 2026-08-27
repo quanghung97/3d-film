@@ -1,8 +1,9 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
-import { UnauthorizedException } from '@nestjs/common';
+import { Logger, UnauthorizedException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { OnboardingService } from '@/modules/onboarding/services/onboarding.service';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
@@ -19,22 +20,36 @@ const USER_ID = '11111111-1111-1111-1111-111111111111';
 
 const lifeMapMock = { generateAhaMoment: jest.fn(() => Promise.resolve(null)) };
 
+// `create`/`persist`/`flush` on the top-level `em` back the (now
+// out-of-transaction) BirthData direct-create path (#9); `txEm`'s copies back
+// the fast DB-only transaction. Both push into the same `created`/`persisted`
+// arrays so assertions don't need to know which EM object a given entity was
+// written through.
 function buildEm(user: Record<string, unknown> | null) {
   const created: { entity: unknown; data: Record<string, unknown> }[] = [];
   const persisted: unknown[] = [];
+  let birthDataByOwner: Record<string, unknown> | null = null;
+
+  const create = jest.fn((entity: unknown, data: Record<string, unknown>) => {
+    const instance = { ...data };
+    created.push({ entity, data: instance });
+    if (entity === BirthData) {
+      birthDataByOwner = instance;
+    }
+    return instance;
+  });
+  const persist = jest.fn((e: unknown) => {
+    if (Array.isArray(e)) persisted.push(...e);
+    else persisted.push(e);
+  });
 
   const txEm = {
     findOne: jest.fn((entity: unknown) =>
       Promise.resolve(entity === User ? user : null),
     ),
-    create: jest.fn((entity: unknown, data: Record<string, unknown>) => {
-      const instance = { ...data };
-      created.push({ entity, data: instance });
-      return instance;
-    }),
+    create,
     persist: jest.fn((e: unknown) => {
-      if (Array.isArray(e)) persisted.push(...e);
-      else persisted.push(e);
+      persist(e);
       return txEm;
     }),
     flush: jest.fn(() => Promise.resolve()),
@@ -43,8 +58,12 @@ function buildEm(user: Record<string, unknown> | null) {
   const em = {
     transactional: jest.fn((cb: (tx: typeof txEm) => unknown) => cb(txEm)),
     findOne: jest.fn((entity: unknown) =>
-      Promise.resolve(entity === User ? user : null),
+      Promise.resolve(
+        entity === User ? user : entity === BirthData ? birthDataByOwner : null,
+      ),
     ),
+    create,
+    persist,
     flush: jest.fn(() => Promise.resolve()),
   };
 
@@ -100,7 +119,7 @@ describe('OnboardingService.complete', () => {
 
     const result = await service.complete(USER_ID, validDto);
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       onboarding_completed: true,
       access_mode: 'life_map',
     });
@@ -137,21 +156,14 @@ describe('OnboardingService.complete', () => {
       onboardingCompleted: false,
     };
     const { em } = buildEm(user);
-    const birthDataRow = {
-      ownerUserId: USER_ID,
-      birthDate: '1990-01-01',
-      birthCity: 'Hanoi',
-      timezone: 'Asia/Ho_Chi_Minh',
-      timeVerified: true,
-      chartId: 'chart-1',
-      customerId: 'cust-1',
-      chartResult: { planets: ['Sun'] },
-    };
-    // After the transaction `complete()` re-reads BirthData to build the response.
-    em.findOne.mockImplementation((entity: unknown) =>
-      Promise.resolve(
-        entity === User ? user : entity === BirthData ? birthDataRow : null,
-      ),
+    // #10 — birthData is now built from identity.bootstrap()'s own in-memory
+    // return value, not a redundant post-transaction BirthData re-query.
+    identity.bootstrap = jest.fn(() =>
+      Promise.resolve({
+        customerId: 'cust-1',
+        chartId: 'chart-1',
+        chartResult: { planets: ['Sun'] },
+      }),
     );
     const service = await buildService(em);
 
@@ -161,8 +173,12 @@ describe('OnboardingService.complete', () => {
       birthDate: '1990-01-01',
       birthCity: 'Hanoi',
       chartId: 'chart-1',
+      customerId: 'cust-1',
       chartResult: { planets: ['Sun'] },
+      timeVerified: true, // #4 — bootstrap() always represents a real, known time
     });
+    // #10 — no redundant post-transaction BirthData re-query.
+    expect(em.findOne).not.toHaveBeenCalledWith(BirthData, expect.anything());
   });
 
   it('birth_time_known=false: skips identity.bootstrap and writes BirthData directly with no birthTime, access_mode=journal', async () => {
@@ -181,7 +197,7 @@ describe('OnboardingService.complete', () => {
 
     const result = await service.complete(USER_ID, dto);
 
-    expect(result).toEqual({
+    expect(result).toMatchObject({
       onboarding_completed: true,
       access_mode: 'journal',
     });
@@ -197,6 +213,44 @@ describe('OnboardingService.complete', () => {
       timezone: 'Asia/Ho_Chi_Minh',
     });
     expect(birthData?.data.birthTime).toBeUndefined();
+    // #10 — response snapshot built from the just-created in-memory BirthData
+    // entity, not a redundant re-query.
+    expect(result.birthData).toMatchObject({
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+    });
+  });
+
+  it('#9: birth_time_known=false self-heals (returns the winning row) instead of leaking UniqueConstraintViolationException when the direct BirthData create races a concurrent complete() call', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      onboardingCompleted: false,
+    };
+    const { em } = buildEm(user);
+    const winningRow = {
+      ownerUserId: USER_ID,
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+    };
+    em.flush.mockImplementationOnce(() =>
+      Promise.reject(new UniqueConstraintViolationException('duplicate')),
+    );
+    em.findOne.mockImplementation((entity: unknown) =>
+      Promise.resolve(
+        entity === User ? user : entity === BirthData ? winningRow : null,
+      ),
+    );
+    const service = await buildService(em);
+
+    const dto = { ...validDto, birth_time_known: false, birth_time: undefined };
+    const result = await service.complete(USER_ID, dto);
+
+    expect(result.birthData).toMatchObject({
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+    });
   });
 
   it('birth-data-immutable: a second complete() call is rejected with AUTH-003 (403) and performs no write', async () => {
@@ -216,6 +270,52 @@ describe('OnboardingService.complete', () => {
     );
     expect(created).toHaveLength(0);
     expect(identity.bootstrap).not.toHaveBeenCalled();
+  });
+
+  it('#6: double-submit racing itself surfaces AUTH-003 (403) instead of a raw 500 when the transaction hits user_onboardings_user_id_unique', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      onboardingCompleted: false,
+    };
+    const { em, txEm } = buildEm(user);
+    // The pre-check passes (still false — the concurrent winner hasn't
+    // committed yet from this request's point of view), but the transaction's
+    // own UserOnboarding insert loses the race on flush.
+    txEm.flush.mockImplementationOnce(() =>
+      Promise.reject(new UniqueConstraintViolationException('duplicate')),
+    );
+    const service = await buildService(em);
+
+    await expect(service.complete(USER_ID, validDto)).rejects.toMatchObject({
+      code: 'AUTH-003',
+      status: 403,
+    });
+    await expect(service.complete(USER_ID, validDto)).rejects.toBeInstanceOf(
+      AppException,
+    );
+  });
+
+  it('#8: logs (but does not throw or fail onboarding) when the fire-and-forget generateAhaMoment call rejects', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      onboardingCompleted: false,
+    };
+    const { em } = buildEm(user);
+    const service = await buildService(em);
+    lifeMapMock.generateAhaMoment.mockImplementationOnce(() =>
+      Promise.reject(new Error('boom')),
+    );
+    const warnSpy = jest
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+
+    const result = await service.complete(USER_ID, validDto);
+    // fire-and-forget — let the .catch() handler's microtask run.
+    await new Promise((resolve) => setImmediate(resolve));
+
+    expect(result.onboarding_completed).toBe(true);
+    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining(USER_ID));
+    warnSpy.mockRestore();
   });
 
   it('throws UnauthorizedException when the JWT subject has no matching User row', async () => {

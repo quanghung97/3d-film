@@ -111,6 +111,19 @@ describe('JobDispatcher', () => {
       );
     });
 
+    it('stamps sourceQueueUrl as a message attribute (LOW-45)', async () => {
+      await dispatcher.dispatch(
+        'email',
+        { to: 'e@test.com' },
+        { lane: 'high' },
+      );
+      const cmd = sendMock.mock.calls[0][0] as SendMessageCommand;
+      expect(cmd.input.MessageAttributes?.sourceQueueUrl).toEqual({
+        DataType: 'String',
+        StringValue: 'https://sqs.test/jobs-high',
+      });
+    });
+
     it('throws when the normal lane (fallback) is not configured', async () => {
       await buildDispatcher([{ lane: 'high', queueName: 'jobs-high' }]);
       await expect(dispatcher.dispatch('email', {})).rejects.toThrow(/normal/i);

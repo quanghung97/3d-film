@@ -14,7 +14,7 @@ import { AppException } from '@common/exceptions';
 describe('PaymentController', () => {
   let controller: PaymentController;
   const registry = { resolve: jest.fn() };
-  const planService = { findAll: jest.fn() };
+  const planService = { findAll: jest.fn(), findPlanForProduct: jest.fn() };
   const subscriptionService = {
     getActiveSubscription: jest.fn(),
     verifyAndActivate: jest.fn(),
@@ -52,6 +52,10 @@ describe('PaymentController', () => {
         }),
       };
       registry.resolve.mockReturnValue(adapter);
+      planService.findPlanForProduct.mockResolvedValue({
+        id: 'p1',
+        slug: 'monthly',
+      });
       subscriptionService.verifyAndActivate.mockResolvedValue({ id: 'sub_1' });
       entitlement.invalidate.mockResolvedValue(undefined);
 
@@ -63,10 +67,15 @@ describe('PaymentController', () => {
       });
 
       expect(registry.resolve).toHaveBeenCalledWith('apple');
+      expect(planService.findPlanForProduct).toHaveBeenCalledWith(
+        'apple',
+        'price_1',
+      );
       expect(adapter.verifyPurchase).toHaveBeenCalledWith({
         receiptData: 'base64...',
         productRef: 'price_1',
         orderId: 'ord_1',
+        isLifetime: false,
       });
       expect(subscriptionService.verifyAndActivate).toHaveBeenCalled();
       expect(entitlement.invalidate).toHaveBeenCalledWith('user-1');
@@ -95,6 +104,10 @@ describe('PaymentController', () => {
         }),
       };
       registry.resolve.mockReturnValue(adapter);
+      planService.findPlanForProduct.mockResolvedValue({
+        id: 'p1',
+        slug: 'monthly',
+      });
 
       const result = await controller.checkout('user-1', {
         provider: 'stripe',
@@ -103,11 +116,16 @@ describe('PaymentController', () => {
         cancelUrl: 'https://app.com/cancel',
       });
 
+      expect(planService.findPlanForProduct).toHaveBeenCalledWith(
+        'stripe',
+        'price_1',
+      );
       expect(adapter.createCheckout).toHaveBeenCalledWith({
         productRef: 'price_1',
         successUrl: 'https://app.com/success',
         cancelUrl: 'https://app.com/cancel',
         metadata: { userId: 'user-1' },
+        isLifetime: false,
       });
       expect(result.url).toBe('https://checkout.stripe.com/cs_test_123');
     });

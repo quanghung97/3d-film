@@ -163,6 +163,9 @@ describe('CustomerChartResolverService', () => {
           customerId: 'cust-1',
           chartId: 'chart-1',
           chartResult: { planets: ['Sun', 'Moon'] },
+          // bootstrap() always represents a real, known birth time (PRIN-004),
+          // so it must set timeVerified same as updateBirthTime() does.
+          timeVerified: true,
         }),
         { partial: true },
       );

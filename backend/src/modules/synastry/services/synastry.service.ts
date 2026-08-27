@@ -6,6 +6,7 @@ import { PaginatedResponseDto, PaginationMeta } from '@common/dto';
 import type { PaginationQueryDto } from '@common/dto';
 
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import type { CustomerChartRef } from '@/modules/identity/interfaces';
 import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
 import type {
   PartnerGender,
@@ -51,9 +52,12 @@ export class SynastryService {
 
   /**
    * Spend a pooled turn, compute the compatibility pairing, persist a `pending`
-   * turn, dispatch the reply job. If the core-vedic `createCompatibility` call
-   * fails (no turn persisted yet) the spent turn is refunded before rethrowing;
-   * the same happens on a dispatch (infra) failure.
+   * turn, dispatch the reply job. If resolving the caller's own chart
+   * (`getOrHeal`) or the core-vedic `createCompatibility` call fails (no turn
+   * persisted yet) the spent turn is refunded before rethrowing (HIGH-20 —
+   * `getOrHeal` previously ran ungated between spend and the refund-guarded
+   * block, leaking a spent turn whenever chart resolution failed); the same
+   * happens on a dispatch (infra) failure.
    */
   async sendTurn(userId: string, dto: CreateTurnDto): Promise<SynastryTurnDto> {
     const profile = await this.em.findOne(SynastryProfile, {
@@ -67,7 +71,6 @@ export class SynastryService {
     // Spend first (AUTH-003 / QUOTA-001 thrown here before any external call).
     const wallet = await this.wallet.spend(userId);
 
-    const ref = await this.identity.getOrHeal(userId);
     const compatibilityType =
       dto.compatibilityType ?? SynastryCompatibilityType.VEDIC;
 
@@ -84,9 +87,11 @@ export class SynastryService {
         }
       : {};
 
+    let ref: CustomerChartRef;
     let compatibilityId: string;
     let result: unknown;
     try {
+      ref = await this.identity.getOrHeal(userId);
       ({ compatibilityId, result } = await this.vedic.createCompatibility({
         customerId: ref.customerId,
         partnerA: { chartId: ref.chartId },
@@ -103,8 +108,9 @@ export class SynastryService {
         mode: compatibilityType,
       }));
     } catch (e) {
-      // Compatibility is the primary payload; the external call failed before
-      // the turn was persisted, so refund the spent turn and rethrow.
+      // Compatibility is the primary payload; chart resolution or the external
+      // call failed before the turn was persisted, so refund the spent turn
+      // and rethrow.
       wallet.turnsRemaining += 1;
       await this.em.flush();
       throw e;
@@ -155,7 +161,17 @@ export class SynastryService {
 
     try {
       await this.em.flush();
-      await this.jobDispatcher.dispatch('synastry-reply', { turnId: turn.id });
+      // HIGH-24: synastry-reply is a long-running LLM/core-vedic generation
+      // job (@SqsJob timeout: 120s) — route it to the 'low' lane so it can
+      // never head-of-line-block the latency-sensitive 'notification' push
+      // job, which shares the default 'normal' lane. The worker's priority
+      // loop still drains 'low' whenever 'high'/'normal' are empty, so this
+      // only deprioritizes AI generation behind notification delivery.
+      await this.jobDispatcher.dispatch(
+        'synastry-reply',
+        { turnId: turn.id },
+        { lane: 'low' },
+      );
     } catch (err) {
       // Infra failure — refund the spent turn and drop the orphan row.
       wallet.turnsRemaining += 1;
@@ -167,12 +183,17 @@ export class SynastryService {
     return SynastryTurnDto.fromEntity(turn);
   }
 
-  /** Save a partner profile (no edit/delete routes exist). */
+  /**
+   * Save a partner profile (no edit/delete routes exist). The cap check and
+   * the pool increment happen atomically in `reserveProfileSlot` (HIGH-17) —
+   * previously a separate check-then-increment let two concurrent requests
+   * both pass the cap check and both create a profile.
+   */
   async createProfile(
     userId: string,
     dto: CreateProfileDto,
   ): Promise<SynastryProfileDto> {
-    await this.wallet.assertProfileCap(userId);
+    await this.wallet.reserveProfileSlot(userId);
 
     const profile = this.em.create(
       SynastryProfile,
@@ -191,7 +212,6 @@ export class SynastryService {
       { partial: true },
     );
     this.em.persist(profile);
-    await this.wallet.bumpProfilesUsed(userId);
     await this.em.flush();
 
     return SynastryProfileDto.fromEntity(profile);

@@ -1,10 +1,15 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { TokenService } from '@common/security/services/token.service';
 import { AppException } from '@common/exceptions';
 import { NotificationType } from '@common/enums';
+import { advisoryLockKeys } from '@common/sqs/helpers';
+import {
+  ENTITLEMENT_READER,
+  type EntitlementReader,
+} from '@common/security/entitlement-reader';
 import type { AppConfig } from '@/config/app.config';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
@@ -17,6 +22,7 @@ import type {
   UnlinkProviderResult,
   SocialProvider,
   SocialIdentity,
+  EntitlementSnapshot,
 } from '../interfaces';
 import { SOFT_DELETE_WINDOW_MS } from '../constants';
 import { SocialVerifierService } from './social-verifier.service';
@@ -47,6 +53,12 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly em: EntityManager,
     @Inject('APP_CONFIG') private readonly config: AppConfig,
+    // REQ-AUTH-02: resolves the entitlement snapshot's `plan`. @Optional() —
+    // same house pattern as OnboardingService/HomeService — so a test module
+    // that omits ENTITLEMENT_READER still resolves (fails closed to 'free').
+    @Optional()
+    @Inject(ENTITLEMENT_READER)
+    private readonly entitlement: EntitlementReader | null,
   ) {}
 
   async social(
@@ -198,10 +210,15 @@ export class AuthService {
         );
 
         // Flush the USER first so the DB-generated uuid PK is populated before the
-        // NOTIFICATION_SETTING FKs reference it. Still one transaction → atomic.
+        // NOTIFICATION_SETTING/UserOAuthIdentity FKs reference it. Still one
+        // transaction → atomic.
         tx.persist(created);
         await tx.flush();
 
+        // MED/perf: NOTIFICATION_SETTING rows and the identity row both only
+        // need `created.id` (already in memory after the flush above) — no
+        // later insert needs a DB-generated value from the other, so they
+        // persist + flush together as a single second write instead of two.
         const settings = [
           { type: NotificationType.INSPIRATIONAL, time: '07:00' },
           { type: NotificationType.PRACTICE_REMINDER, time: '20:00' },
@@ -213,9 +230,6 @@ export class AuthService {
           ),
         );
 
-        tx.persist(settings);
-        await tx.flush();
-
         const identityRow = tx.create(
           UserOAuthIdentity,
           {
@@ -226,7 +240,8 @@ export class AuthService {
           },
           { partial: true },
         );
-        tx.persist(identityRow);
+
+        tx.persist([...settings, identityRow]);
         await tx.flush();
 
         return { user: created, isNewUser: true };
@@ -285,7 +300,9 @@ export class AuthService {
         language: user.language,
         name: user.name ?? null,
         avatar_url: user.avatarUrl ?? null,
+        access_mode: user.accessMode ?? null,
       },
+      entitlement: await this.buildEntitlementSnapshot(user),
     };
   }
 
@@ -340,7 +357,9 @@ export class AuthService {
         language: user.language,
         name: user.name ?? null,
         avatar_url: user.avatarUrl ?? null,
+        access_mode: user.accessMode ?? null,
       },
+      entitlement: await this.buildEntitlementSnapshot(user),
     };
   }
 
@@ -466,19 +485,37 @@ export class AuthService {
     currentUserId: string,
     provider: SocialProvider,
   ): Promise<UnlinkProviderResult> {
-    const linkedCount = await this.em.count(
-      UserOAuthIdentity,
-      { userId: currentUserId },
-      { filters: { softDelete: false } },
-    );
-    // Refuse to remove the account's last sign-in method.
-    if (linkedCount <= 1) {
-      throw new AppException('AUTH-008', 409);
-    }
-    // Hard delete — physically remove the identity row (not a soft delete).
-    await this.em.nativeDelete(UserOAuthIdentity, {
-      userId: currentUserId,
-      provider,
+    // HIGH-02: the count-check and the delete used to run outside any lock, so
+    // two concurrent unlink() calls for different providers could both read
+    // "≥2 identities left" before either delete landed, then both proceed —
+    // orphaning the account. Serialize per-user with a transactional advisory
+    // lock so a losing concurrent call re-counts AFTER the winner's delete
+    // has committed, not before.
+    await this.em.transactional(async (tx) => {
+      const [lockA, lockB] = advisoryLockKeys(`auth-unlink:${currentUserId}`);
+      await tx
+        .getConnection()
+        .execute(
+          'select pg_advisory_xact_lock(?, ?)',
+          [lockA, lockB],
+          'all',
+          tx.getTransactionContext(),
+        );
+
+      const linkedCount = await tx.count(
+        UserOAuthIdentity,
+        { userId: currentUserId },
+        { filters: { softDelete: false } },
+      );
+      // Refuse to remove the account's last sign-in method.
+      if (linkedCount <= 1) {
+        throw new AppException('AUTH-008', 409);
+      }
+      // Hard delete — physically remove the identity row (not a soft delete).
+      await tx.nativeDelete(UserOAuthIdentity, {
+        userId: currentUserId,
+        provider,
+      });
     });
     return { provider, unlinked: true };
   }
@@ -494,6 +531,25 @@ export class AuthService {
   private normalizeEmail(email?: string): string | null {
     const normalized = email?.trim().toLowerCase();
     return normalized ? normalized : null;
+  }
+
+  /**
+   * REQ-AUTH-02 — the entitlement snapshot returned alongside social()/
+   * refresh()'s auth envelope. `plan` is resolved via the same
+   * `EntitlementReader` port used by every other quota/tier check
+   * (HIGH-28's canonical resolver); falls back to 'free' when the reader is
+   * absent (@Optional()) or resolution fails closed.
+   */
+  private async buildEntitlementSnapshot(
+    user: User,
+  ): Promise<EntitlementSnapshot> {
+    const plan = (await this.entitlement?.getTier(user.id)) ?? 'free';
+    return {
+      plan,
+      preferred_interpretation_style: user.preferredInterpretationStyle,
+      preferred_interpretation_length: user.preferredInterpretationLength,
+      aha_consumed: user.ahaConsumed,
+    };
   }
 
   /**

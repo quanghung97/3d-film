@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { AppException } from '@common/exceptions';
 import { SynastryWalletService } from '@/modules/synastry/services/synastry-wallet.service';
@@ -31,7 +32,7 @@ function makeWallet(overrides: Record<string, any> = {}) {
 }
 
 function makeEm(overrides: Record<string, jest.Mock> = {}) {
-  return {
+  const em: any = {
     findOne: jest.fn().mockResolvedValue(null),
     find: jest.fn().mockResolvedValue([]),
     create: jest.fn((_e: any, d: any) => ({ id: 'new', ...d })),
@@ -40,6 +41,14 @@ function makeEm(overrides: Record<string, jest.Mock> = {}) {
     remove: jest.fn(),
     ...overrides,
   };
+  // HIGH-16: spend/refund/applyYearlyTopup/reserveProfileSlot run inside
+  // `em.transactional`, locking the wallet via the callback's `tx` — the mock
+  // just re-enters with the same `em`, so existing `expect(em.flush)`-style
+  // assertions keep working unchanged (`tx` IS `em` here).
+  if (!em.transactional) {
+    em.transactional = jest.fn((cb: any) => cb(em));
+  }
+  return em;
 }
 
 const FREE_READER = { getTier: jest.fn().mockResolvedValue('free') };
@@ -119,20 +128,21 @@ describe('SynastryWalletService', () => {
     });
   });
 
-  describe('profile cap', () => {
+  describe('reserveProfileSlot (HIGH-17 — atomic cap check + increment)', () => {
     it('QUOTA-001 when the saved-profile cap is reached (free = 1)', async () => {
       const wallet = makeWallet({ profilesUsed: SYNASTRY_FREE_PROFILE_CAP });
       em.findOne.mockImplementation((e: any) =>
         e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
       );
       const svc = new SynastryWalletService(em, FREE_READER as any);
-      await expect(svc.assertProfileCap('u1')).rejects.toMatchObject({
+      await expect(svc.reserveProfileSlot('u1')).rejects.toMatchObject({
         code: 'QUOTA-001',
         status: 402,
       });
+      expect(wallet.profilesUsed).toBe(SYNASTRY_FREE_PROFILE_CAP);
     });
 
-    it('allows a profile when under the paid cap (4)', async () => {
+    it('reserves a slot when under the paid cap (4)', async () => {
       const wallet = makeWallet({
         profilesUsed: SYNASTRY_PAID_PROFILE_CAP - 1,
       });
@@ -140,7 +150,8 @@ describe('SynastryWalletService', () => {
         e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
       );
       const svc = new SynastryWalletService(em, PAID_READER as any);
-      await expect(svc.assertProfileCap('u1')).resolves.toBeUndefined();
+      await expect(svc.reserveProfileSlot('u1')).resolves.toBeUndefined();
+      expect(wallet.profilesUsed).toBe(SYNASTRY_PAID_PROFILE_CAP);
     });
   });
 
@@ -158,7 +169,7 @@ describe('SynastryWalletService', () => {
   });
 
   describe('drop lock / repurchase unlock', () => {
-    it('applyDropLock locks the wallet and the newest profiles first', async () => {
+    it('applyDropLock (HIGH-19) keeps the newest `cap` profiles active and locks only the overflow', async () => {
       const wallet = makeWallet({ contentLocked: false });
       const older: any = {
         id: 'p1',
@@ -175,15 +186,35 @@ describe('SynastryWalletService', () => {
       );
       em.find.mockImplementation((e: any) =>
         e === SynastryProfile
-          ? Promise.resolve([newer, older])
+          ? // find() is called ordered newest-first
+            Promise.resolve([newer, older])
           : Promise.resolve([]),
+      );
+      // Free tier caps at 1 saved profile — only the newest may stay active.
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.applyDropLock('u1');
+      expect(wallet.contentLocked).toBe(true);
+      expect(newer.status).toBe(SynastryProfileStatus.ACTIVE);
+      expect(older.status).toBe(SynastryProfileStatus.LOCKED);
+    });
+
+    it('applyDropLock leaves every profile active when the count is within the cap', async () => {
+      const wallet = makeWallet({ contentLocked: false });
+      const only: any = {
+        id: 'p1',
+        status: SynastryProfileStatus.ACTIVE,
+        createdAt: new Date('2024-01-01'),
+      };
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      em.find.mockImplementation((e: any) =>
+        e === SynastryProfile ? Promise.resolve([only]) : Promise.resolve([]),
       );
       const svc = new SynastryWalletService(em, FREE_READER as any);
       await svc.applyDropLock('u1');
       expect(wallet.contentLocked).toBe(true);
-      // newest first → newest locked first (both locked here)
-      expect(newer.status).toBe(SynastryProfileStatus.LOCKED);
-      expect(older.status).toBe(SynastryProfileStatus.LOCKED);
+      expect(only.status).toBe(SynastryProfileStatus.ACTIVE);
     });
 
     it('applyRepurchaseUnlock unlocks the wallet and all locked profiles', async () => {
@@ -235,6 +266,34 @@ describe('SynastryWalletService', () => {
       expect(wallet).toBe(existing);
       expect(wallet.turnsRemaining).toBe(2);
       expect(em.persist).not.toHaveBeenCalled();
+    });
+
+    it('returns the winning row instead of leaking UniqueConstraintViolationException on a concurrent double-create', async () => {
+      const winner = makeWallet({ id: 'winner', turnsRemaining: 1 });
+      // First findOne (the check) misses; flush hits the unique constraint the
+      // other concurrent call already won; the re-fetch after catch finds it.
+      em.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(winner);
+      em.flush.mockRejectedValueOnce(
+        new UniqueConstraintViolationException('duplicate'),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+
+      const wallet = await svc.ensureWallet('u1');
+
+      expect(wallet).toBe(winner);
+      expect(em.findOne).toHaveBeenCalledTimes(2);
+    });
+
+    it('rethrows UniqueConstraintViolationException when the winning row cannot be found', async () => {
+      em.findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(null);
+      em.flush.mockRejectedValueOnce(
+        new UniqueConstraintViolationException('duplicate'),
+      );
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+
+      await expect(svc.ensureWallet('u1')).rejects.toBeInstanceOf(
+        UniqueConstraintViolationException,
+      );
     });
   });
 });

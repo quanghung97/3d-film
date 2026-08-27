@@ -81,6 +81,74 @@ describe('SqsDlqWorkerTask', () => {
     );
   });
 
+  it('records the failure under the ORIGINAL lane queue URL, not the DLQ URL (LOW-45)', async () => {
+    configService.get.mockReturnValue('jobs-dlq');
+    urlResolver.resolve.mockResolvedValue(
+      'http://sqs:4566/000000000000/jobs-dlq',
+    );
+    sqsClient.send.mockResolvedValue({
+      Messages: [
+        {
+          MessageId: 'msg-1',
+          ReceiptHandle: 'rh-1',
+          Body: JSON.stringify({
+            type: 'order.placed',
+            payload: { orderId: 'ord-1' },
+          }),
+          MessageAttributes: {
+            sourceQueueUrl: {
+              DataType: 'String',
+              StringValue: 'http://sqs:4566/000000000000/jobs-normal',
+            },
+          },
+        },
+      ],
+    });
+    failedJobService.record.mockResolvedValue(undefined);
+    jobDispatcher.dispatch.mockResolvedValue(undefined);
+
+    await task.pollDlq();
+
+    expect(failedJobService.record).toHaveBeenCalledWith(
+      'order.placed',
+      'http://sqs:4566/000000000000/jobs-normal',
+      'msg-1',
+      { orderId: 'ord-1' },
+      'DLQ auto-retry',
+    );
+  });
+
+  it('falls back to the DLQ URL when sourceQueueUrl attribute is missing', async () => {
+    configService.get.mockReturnValue('jobs-dlq');
+    urlResolver.resolve.mockResolvedValue(
+      'http://sqs:4566/000000000000/jobs-dlq',
+    );
+    sqsClient.send.mockResolvedValue({
+      Messages: [
+        {
+          MessageId: 'msg-1',
+          ReceiptHandle: 'rh-1',
+          Body: JSON.stringify({
+            type: 'order.placed',
+            payload: { orderId: 'ord-1' },
+          }),
+        },
+      ],
+    });
+    failedJobService.record.mockResolvedValue(undefined);
+    jobDispatcher.dispatch.mockResolvedValue(undefined);
+
+    await task.pollDlq();
+
+    expect(failedJobService.record).toHaveBeenCalledWith(
+      'order.placed',
+      'http://sqs:4566/000000000000/jobs-dlq',
+      'msg-1',
+      { orderId: 'ord-1' },
+      'DLQ auto-retry',
+    );
+  });
+
   it('handles poison pill messages', async () => {
     configService.get.mockReturnValue('jobs-dlq');
     urlResolver.resolve.mockResolvedValue(

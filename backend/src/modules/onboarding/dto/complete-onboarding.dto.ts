@@ -10,6 +10,7 @@ import {
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { IsValidTimezone } from '@common/validators';
+import { InterpretationDomain } from '@/modules/life-map/enums';
 import {
   INTERPRETATION_LENGTH_VALUES,
   INTERPRETATION_STYLE_VALUES,
@@ -28,6 +29,16 @@ const SEXUAL_ORIENTATION_VALUES = [
   'other',
   'prefer_not_to_say',
 ] as const;
+
+// `selected_interest` is one of the 5 MVP domain "chips" a user picks during
+// onboarding (docs/srs/06-domains-mvp.md — `summary` is not a chip, so it's
+// excluded here even though it's a valid InterpretationDomain for F05 reads).
+// Reuses the life-map domain catalog instead of a second hand-maintained list
+// — LifeMapService's Free-tier gate compares this same stored value against
+// `InterpretationDomain` (see getOrGenerate's selectedInterest check).
+const SELECTABLE_INTEREST_VALUES = Object.values(InterpretationDomain).filter(
+  (v) => v !== InterpretationDomain.SUMMARY,
+);
 
 /**
  * POST /onboarding/complete body (REQ-ONBD-001..005, REQ-BIRTH-001,
@@ -80,9 +91,9 @@ export class CompleteOnboardingDto {
   @IsIn(INTERPRETATION_LENGTH_VALUES)
   preferred_interpretation_length?: string;
 
-  @ApiProperty({ example: 'career' })
+  @ApiProperty({ enum: SELECTABLE_INTEREST_VALUES, example: 'career' })
   @IsString()
-  @IsNotEmpty()
+  @IsIn(SELECTABLE_INTEREST_VALUES)
   selected_interest!: string;
 
   @ApiProperty({

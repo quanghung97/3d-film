@@ -100,6 +100,15 @@ export class JobDispatcher {
       new SendMessageCommand({
         QueueUrl: queueUrl,
         MessageBody: messageBody,
+        // LOW-45: stamp the source lane's queue URL as a message attribute.
+        // SQS attributes survive a redrive to the shared DLQ untouched, but
+        // AWS gives no built-in way to recover which queue a DLQ message
+        // originally came from — SqsDlqWorkerTask reads this back so its own
+        // worker_failed_jobs recording uses the SAME (queueUrl, messageId)
+        // idempotency key as SqsWorkerService's terminal-failure recording.
+        MessageAttributes: {
+          sourceQueueUrl: { DataType: 'String', StringValue: queueUrl },
+        },
         ...(!isFifo && delaySeconds > 0 ? { DelaySeconds: delaySeconds } : {}),
         ...(isFifo
           ? {

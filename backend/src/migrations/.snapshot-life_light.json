@@ -598,23 +598,6 @@
           "enumItems": [],
           "mappedType": "string"
         },
-        "crisis_safe_mode": {
-          "name": "crisis_safe_mode",
-          "type": "boolean",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": null,
-          "precision": null,
-          "scale": null,
-          "default": "false",
-          "comment": null,
-          "collation": null,
-          "enumItems": [],
-          "mappedType": "boolean"
-        },
         "current_latitude": {
           "name": "current_latitude",
           "type": "real",
@@ -2557,6 +2540,16 @@
       "indexes": [
         {
           "columnNames": [
+            "calendar_day_id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "journal_entries_calendar_day_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
             "id"
           ],
           "composite": false,
@@ -2801,6 +2794,17 @@
           "keyName": "life_events_pkey",
           "primary": true,
           "unique": true
+        },
+        {
+          "columnNames": [
+            "user_id",
+            "event_date"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "life_events_user_id_event_date_index",
+          "primary": false,
+          "unique": false
         },
         {
           "columnNames": [
@@ -4655,7 +4659,7 @@
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": false,
+          "nullable": true,
           "unique": false,
           "length": 6,
           "precision": null,
@@ -6583,12 +6587,12 @@
           "unsigned": false,
           "autoincrement": false,
           "primary": false,
-          "nullable": false,
+          "nullable": true,
           "unique": false,
           "length": null,
           "precision": null,
           "scale": null,
-          "default": "'journal'",
+          "default": null,
           "comment": null,
           "collation": null,
           "enumItems": [],
@@ -6780,6 +6784,40 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "datetime"
+        },
+        "journal_pin_unlocked_until": {
+          "name": "journal_pin_unlocked_until",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "journal_pin_wrong_attempts": {
+          "name": "journal_pin_wrong_attempts",
+          "type": "int",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "0",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "integer"
         },
         "language": {
           "name": "language",
@@ -7313,6 +7351,16 @@
           "keyName": "worker_failed_jobs_queue_msg_unique",
           "primary": false,
           "unique": true
+        },
+        {
+          "columnNames": [
+            "retried_at"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "worker_failed_jobs_retried_at_index",
+          "primary": false,
+          "unique": false
         }
       ],
       "checks": [],

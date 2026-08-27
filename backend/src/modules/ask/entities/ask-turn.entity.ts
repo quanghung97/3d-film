@@ -15,7 +15,6 @@ export class AskTurn extends BaseEntity {
   question!: string;
   answer?: string;
   status: AskTurnStatus = AskTurnStatus.PENDING;
-  crisisSafeMode: boolean = false;
   // Astrology system used for the answer (`vedic` | `western`), defaulting to
   // `vedic` when the client omits it. Mirrors core-vedic's ChatRequest `mode`.
   mode: 'vedic' | 'western' = 'vedic';
@@ -46,11 +45,6 @@ export const askTurnSchema = new EntitySchema<AskTurn, BaseEntity>({
     question: { type: 'text' },
     answer: { type: 'text', nullable: true },
     status: { type: 'string', default: AskTurnStatus.PENDING },
-    crisisSafeMode: {
-      type: 'boolean',
-      default: false,
-      fieldName: 'crisis_safe_mode',
-    },
     mode: {
       type: 'string',
       default: 'vedic',

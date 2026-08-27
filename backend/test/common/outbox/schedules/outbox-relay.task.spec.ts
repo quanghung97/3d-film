@@ -10,8 +10,11 @@ import { mockPinoLoggers } from '../../../config/logger-stub';
 
 // ---------------------------------------------------------------------------
 // Fixtures — a fake forked EM whose `find` returns the rows under test and whose
-// `flush` is a no-op spy. The relay mutates the row objects in place, so the spec
-// asserts on the same references it hands to `find`.
+// `flush`/`transactional` are spies that also record a shared `callOrder`, so
+// specs can assert the claim-commit happens BEFORE the SQS dispatch call and
+// the finalize-commit happens AFTER it (HIGH-43: the advisory lock + tx must be
+// released before any network I/O). The relay mutates the row objects in
+// place, so the spec asserts on the same references it hands to `find`.
 // ---------------------------------------------------------------------------
 const makeRow = (over = {}) => ({
   id: 'row-1',
@@ -29,12 +32,21 @@ describe('OutboxRelayTask', () => {
   let dispatch: jest.Mock;
   let flush: jest.Mock;
   let rows: ReturnType<typeof makeRow>[];
+  let callOrder: string[];
 
   const buildRelay = async () => {
-    dispatch = jest.fn();
-    flush = jest.fn().mockResolvedValue(undefined);
+    callOrder = [];
+    dispatch = jest.fn().mockImplementation(async () => {
+      callOrder.push('dispatch');
+    });
+    flush = jest.fn().mockImplementation(async () => {
+      callOrder.push('flush');
+    });
     const forkedEm = {
-      find: jest.fn().mockResolvedValue(rows),
+      find: jest.fn().mockImplementation(async () => {
+        callOrder.push('find');
+        return rows;
+      }),
       flush,
       transactional: jest.fn((cb) => cb(forkedEm)),
       getConnection: () => ({
@@ -58,7 +70,9 @@ describe('OutboxRelayTask', () => {
   it('marks a row SENT on successful dispatch', async () => {
     rows = [makeRow()];
     await buildRelay();
-    dispatch.mockResolvedValue(undefined);
+    dispatch.mockImplementation(async () => {
+      callOrder.push('dispatch');
+    });
 
     await relay.tick();
 
@@ -67,35 +81,83 @@ describe('OutboxRelayTask', () => {
     });
     expect(rows[0].status).toBe(OutboxStatus.SENT);
     expect(rows[0].sentAt).toBeInstanceOf(Date);
-    expect(flush).toHaveBeenCalledTimes(1);
+    // Once to commit the claim, once to commit the dispatch outcome.
+    expect(flush).toHaveBeenCalledTimes(2);
   });
 
   it('leaves a row PENDING and increments attempts on transient failure', async () => {
     // One attempt below the cap → still retryable next sweep.
     rows = [makeRow({ attempts: OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS - 2 })];
     await buildRelay();
-    dispatch.mockRejectedValue(new Error('SQS unreachable'));
+    dispatch.mockImplementation(async () => {
+      callOrder.push('dispatch');
+      throw new Error('SQS unreachable');
+    });
 
     await relay.tick();
 
     expect(rows[0].status).toBe(OutboxStatus.PENDING);
     expect(rows[0].attempts).toBe(OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS - 1);
     expect(rows[0].lastError).toContain('SQS unreachable');
-    expect(flush).toHaveBeenCalledTimes(1);
+    expect(flush).toHaveBeenCalledTimes(2);
   });
 
   it('parks a row as FAILED once attempts reach RELAY_MAX_ATTEMPTS', async () => {
     // Already at cap-1; this failure is the RELAY_MAX_ATTEMPTS-th → park it.
     rows = [makeRow({ attempts: OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS - 1 })];
     await buildRelay();
-    dispatch.mockRejectedValue(
-      new Error('No SQS queue configured for type="notification"'),
-    );
+    dispatch.mockImplementation(async () => {
+      callOrder.push('dispatch');
+      throw new Error('No SQS queue configured for type="notification"');
+    });
 
     await relay.tick();
 
     expect(rows[0].attempts).toBe(OUTBOX_CONSTANTS.RELAY_MAX_ATTEMPTS);
     expect(rows[0].status).toBe(OutboxStatus.FAILED);
-    expect(flush).toHaveBeenCalledTimes(1);
+    expect(flush).toHaveBeenCalledTimes(2);
+  });
+
+  it('claims a row as SENDING (committing/releasing the lock) before dispatching to SQS', async () => {
+    rows = [makeRow()];
+    await buildRelay();
+    let statusAtDispatch: string | undefined;
+    dispatch.mockImplementation(async () => {
+      statusAtDispatch = rows[0].status;
+      callOrder.push('dispatch');
+    });
+
+    await relay.tick();
+
+    expect(statusAtDispatch).toBe(OutboxStatus.SENDING);
+  });
+
+  it('commits the claim transaction before dispatch, and finalizes after dispatch (HIGH-43)', async () => {
+    rows = [makeRow()];
+    await buildRelay();
+
+    await relay.tick();
+
+    // First flush (claim commit) happens before the SQS call; a second flush
+    // (finalize commit) happens after — the lock/transaction is never held
+    // across the network call.
+    const firstFlush = callOrder.indexOf('flush');
+    const dispatchAt = callOrder.indexOf('dispatch');
+    const lastFlush = callOrder.lastIndexOf('flush');
+
+    expect(firstFlush).toBeGreaterThanOrEqual(0);
+    expect(dispatchAt).toBeGreaterThan(firstFlush);
+    expect(lastFlush).toBeGreaterThan(dispatchAt);
+  });
+
+  it('does nothing when there are no PENDING rows to claim', async () => {
+    rows = [];
+    await buildRelay();
+
+    await relay.tick();
+
+    expect(dispatch).not.toHaveBeenCalled();
+    // Nothing to claim → no flush, no finalize tx.
+    expect(flush).not.toHaveBeenCalled();
   });
 });

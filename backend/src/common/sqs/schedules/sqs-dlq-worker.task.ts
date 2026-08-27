@@ -20,9 +20,15 @@ import { SqsQueueUrlResolver } from '@common/sqs/services/sqs-queue-url-resolver
  * successfully processed. The regular {@link SqsWorkerService} already recorded the
  * failure in `worker_failed_jobs` at that point. This task:
  *
- * 1. Records the message in `worker_failed_jobs` with the DLQ URL as context
- *    (idempotent via ON CONFLICT DO NOTHING — if the original lane already
- *    recorded it, the DLQ row is skipped silently).
+ * 1. Records the message in `worker_failed_jobs` using the ORIGINAL lane's
+ *    queue URL — read back from the `sourceQueueUrl` message attribute that
+ *    {@link JobDispatcher} stamps on send (LOW-45; SQS attributes survive the
+ *    redrive to the DLQ, but there is no built-in way to otherwise recover
+ *    which lane a shared-DLQ message came from). This keeps the recorded
+ *    `(queueUrl, messageId)` identical to the one SqsWorkerService already
+ *    recorded, so ON CONFLICT DO NOTHING actually dedupes as intended. Falls
+ *    back to the DLQ's own URL only if the attribute is missing (e.g. a
+ *    message sent before this attribute existed).
  * 2. Re-dispatches the job to the `normal` lane via {@link JobDispatcher}.
  * 3. Deletes the message from the DLQ.
  *
@@ -71,6 +77,8 @@ export class SqsDlqWorkerTask {
         QueueUrl: dlqUrl,
         MaxNumberOfMessages: 10,
         WaitTimeSeconds: 1,
+        // LOW-45: needed to read back the source lane's URL (see class doc).
+        MessageAttributeNames: ['sourceQueueUrl'],
       }),
     );
 
@@ -100,9 +108,16 @@ export class SqsDlqWorkerTask {
           continue;
         }
 
+        // LOW-45: prefer the original lane's URL (stamped by JobDispatcher on
+        // send) so this recording lands on the SAME idempotency key as the
+        // one SqsWorkerService already wrote — falls back to the DLQ's own
+        // URL only if the attribute is absent.
+        const sourceQueueUrl =
+          msg.MessageAttributes?.sourceQueueUrl?.StringValue ?? dlqUrl;
+
         await this.failedJobService.record(
           type,
-          dlqUrl,
+          sourceQueueUrl,
           msg.MessageId ?? '',
           payload ?? {},
           'DLQ auto-retry',

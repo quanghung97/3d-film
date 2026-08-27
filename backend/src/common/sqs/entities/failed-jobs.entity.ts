@@ -24,6 +24,9 @@ export const workerFailedJobSchema = new EntitySchema<WorkerFailedJob>({
       name: 'worker_failed_jobs_queue_msg_unique',
     },
   ],
+  // OutboxCleanupTask deletes `where retried_at is not null and retried_at < cutoff`
+  // — index it so the daily sweep stays an index scan as the table grows.
+  indexes: [{ properties: ['retriedAt'] }],
   properties: {
     id: {
       type: 'uuid',

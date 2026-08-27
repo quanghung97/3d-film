@@ -2,28 +2,84 @@ import { randomUUID } from 'crypto';
 import type { ConfigService } from '@nestjs/config';
 import type { Params } from 'nestjs-pino';
 import type { IncomingMessage, ServerResponse } from 'http';
+import type { LogFn } from 'pino';
 
 import { getEnvVar } from '../common/helpers';
 
+const REDACTED = '[REDACTED]';
+
 /**
- * Paths redacted from logs. Pino uses JSONPath-like syntax. Covers request
- * headers, the auth/IAP request-body fields this backend actually has (no
- * password field — social login + IAP receipt verification only), and
- * response Set-Cookie.
+ * Key-name based redaction (vs. pino's static `redact.paths`, which only
+ * matches a fixed path/depth). Matched against every object key at ANY
+ * nesting depth, so a sensitive field is caught wherever it appears —
+ * including the Journal `pin`/`confirmPin` fields, which a fixed path list
+ * would otherwise miss.
  */
-const REDACT_PATHS = [
-  'req.headers.authorization',
-  'req.headers.cookie',
-  'req.headers["x-api-key"]',
-  'req.body.id_token',
-  'req.body.refresh_token',
-  'req.body.receiptData',
-  'res.headers["set-cookie"]',
-  '*.accessToken',
-  '*.refreshToken',
-  '*.idToken',
-  '*.receiptData',
-];
+const SENSITIVE_KEY_RE =
+  /pass(word)?|secret|token|authoriz|cookie|api[-_]?key|receipt|pin|otp|passcode/i;
+
+const isSensitiveKey = (key: string): boolean => SENSITIVE_KEY_RE.test(key);
+
+const shouldSanitize = (key: string): boolean =>
+  key !== 'req' && key !== 'res' && key !== 'err';
+
+/**
+ * Recursively redacts sensitive fields by key name. `Error` instances pass
+ * through unchanged so pino's own `err` serializer still gets the real
+ * stack trace. A `Buffer` is summarized instead of dumped raw (multipart/file
+ * bodies). A `WeakSet` guards against circular references.
+ */
+export const sanitizeLogValue = (
+  value: unknown,
+  seen: WeakSet<object> = new WeakSet(),
+): unknown => {
+  if (value === null || typeof value !== 'object') return value;
+  if (value instanceof Error) return value;
+  if (Buffer.isBuffer(value)) {
+    return { body_omitted: true, body_size_bytes: value.length };
+  }
+  if (seen.has(value)) return '[Circular]';
+  seen.add(value);
+
+  if (Array.isArray(value)) {
+    return value.map((item) => sanitizeLogValue(item, seen));
+  }
+
+  return Object.fromEntries(
+    Object.entries(value as Record<string, unknown>).map(([key, val]) => [
+      key,
+      isSensitiveKey(key) ? REDACTED : sanitizeLogValue(val, seen),
+    ]),
+  );
+};
+
+/** Sanitizes the bindings object passed to every logger.*() call, leaving
+ * req/res/err alone (those are handled by pinoHttp's own serializers). Checks
+ * the top-level key itself for sensitivity too (e.g. `apiKey: '...'`), not
+ * just keys nested inside its value. */
+const sanitizeLogBindings = (bindings: Record<string, unknown>) =>
+  Object.fromEntries(
+    Object.entries(bindings).map(([key, val]) => {
+      if (!shouldSanitize(key)) return [key, val];
+      return [key, isSensitiveKey(key) ? REDACTED : sanitizeLogValue(val)];
+    }),
+  );
+
+/**
+ * The matched Express route pattern (e.g. `/journal/entries/:id`) when
+ * available, falling back to the request URL with the querystring stripped.
+ * Grouping logs by pattern instead of the raw URL keeps log/dashboard
+ * cardinality bounded — every distinct id doesn't become a distinct "URL".
+ */
+export const routeFromRequest = (req: {
+  raw?: { route?: { path?: string }; originalUrl?: string };
+  url?: string;
+}): string => {
+  const routePath = req.raw?.route?.path;
+  if (routePath) return routePath;
+  const url = req.raw?.originalUrl ?? req.url ?? '';
+  return url.split('?')[0];
+};
 
 /**
  * nestjs-pino config factory — reads LOG_LEVEL/NODE_ENV via ConfigService
@@ -34,6 +90,12 @@ export const loggerConfigFactory = (
 ): Params => {
   const nodeEnv = getEnvVar<string>(configService, 'NODE_ENV', 'development');
   const isProd = nodeEnv === 'production';
+  const logLevel = getEnvVar<string>(configService, 'LOG_LEVEL', 'info');
+  // Only serialize the full req.body when LOG_LEVEL is turned down to debug/trace —
+  // logging it on every request at the default 'info' level costs CPU/IO
+  // serializing potentially large payloads on the hot path. Sensitive fields
+  // are still redacted by key name whenever the body IS included.
+  const includeReqBody = logLevel === 'debug' || logLevel === 'trace';
 
   return {
     pinoHttp: {
@@ -58,9 +120,24 @@ export const loggerConfigFactory = (
             },
           },
 
-      redact: {
-        paths: REDACT_PATHS,
-        censor: '[REDACTED]',
+      // Deep, key-name based redaction (see sanitizeLogValue/sanitizeLogBindings
+      // above) applied to EVERY logger.*() call app-wide, not just pinoHttp's
+      // own req/res serialization — replaces the old static redact.paths list,
+      // which only matched a fixed path/depth.
+      hooks: {
+        logMethod(inputArgs: Parameters<LogFn>, method: LogFn) {
+          const [first, ...rest] = inputArgs;
+          if (first && typeof first === 'object') {
+            return method.apply(
+              this,
+              [
+                sanitizeLogBindings(first as Record<string, unknown>),
+                ...rest,
+              ] as Parameters<LogFn>,
+            );
+          }
+          return method.apply(this, inputArgs);
+        },
       },
 
       serializers: {
@@ -72,14 +149,15 @@ export const loggerConfigFactory = (
             id: req.id,
             method: req.method,
             url: originalUrl,
-            query: req.query,
-            params: req.params,
+            route: routeFromRequest(req),
+            query: sanitizeLogValue(req.query),
+            params: sanitizeLogValue(req.params),
             ...(userId ? { userId } : {}),
             userAgent: req.headers?.['user-agent'],
             ip:
               req.headers?.['x-forwarded-for'] ??
               req.raw?.socket?.remoteAddress,
-            body: req.raw?.body,
+            ...(includeReqBody ? { body: sanitizeLogValue(req.raw?.body) } : {}),
           };
         },
         res: (res) => ({

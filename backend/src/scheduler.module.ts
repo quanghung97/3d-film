@@ -19,6 +19,8 @@ import { SubscriptionExpiryTask } from './modules/payment/schedules/subscription
 import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
 import { outboxMessageSchema } from './common/outbox/entities/outbox-message.entity';
 import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
+import { OutboxCleanupTask } from './common/outbox/schedules/outbox-cleanup.task';
+import { QuotaCleanupTask } from './common/quota/schedules/quota-cleanup.task';
 import { planSchema } from './modules/payment/entities/plan.entity';
 import { SynastryWalletModule } from './modules/synastry/synastry-wallet.module';
 import { SynastrySubscriptionSyncTask } from './modules/synastry/schedules/synastry-subscription-sync.task';
@@ -34,7 +36,9 @@ import { AccountAnonymizeTask } from './modules/users/schedules/account-anonymiz
  *   - SubscriptionExpiryTask   — 6h subscription expiry transitions
  *   - WebhookCleanupTask       — daily webhook/throttle/quota cleanup
  *   - OutboxRelayTask          — publishes PENDING transactional-outbox rows to SQS
+ *   - OutboxCleanupTask        — daily deletion of terminal outbox_messages/worker_failed_jobs rows
  *   - AccountAnonymizeTask     — daily anonymization of soft-deleted accounts past window
+ *   - QuotaCleanupTask         — daily deletion of expired quota_counters rows
  *
  * Imports only the infra each task injects:
  *   - LoggerModule        — PinoLogger (all tasks use @InjectPinoLogger)
@@ -78,8 +82,10 @@ import { AccountAnonymizeTask } from './modules/users/schedules/account-anonymiz
     SubscriptionExpiryTask,
     WebhookCleanupTask,
     OutboxRelayTask,
+    OutboxCleanupTask,
     SynastrySubscriptionSyncTask,
     AccountAnonymizeTask,
+    QuotaCleanupTask,
   ],
 })
 export class AppScheduleModule {}

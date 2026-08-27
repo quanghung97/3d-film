@@ -157,4 +157,125 @@ describe('EntitlementService', () => {
 
     await expect(service.isPremium('u1')).resolves.toBe(true);
   });
+
+  describe('getTier (HIGH-22 shared cache)', () => {
+    it('returns free with no Plan lookup when there is no active subscription', async () => {
+      find.mockResolvedValueOnce([]); // Subscription lookup only
+
+      await expect(service.getTier('u1')).resolves.toBe('free');
+      expect(find).toHaveBeenCalledTimes(1);
+    });
+
+    it('returns pro for an active subscription on a non-lifetime plan', async () => {
+      const sub = {
+        planId: 'p_monthly',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      };
+      find
+        .mockResolvedValueOnce([sub]) // Subscription lookup
+        .mockResolvedValueOnce([{ id: 'p_monthly', slug: 'monthly' }]); // Plan lookup
+
+      await expect(service.getTier('u1')).resolves.toBe('pro');
+    });
+
+    it('returns lifetime for an active subscription on the lifetime plan', async () => {
+      const sub = {
+        planId: 'p_lifetime',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      };
+      find
+        .mockResolvedValueOnce([sub])
+        .mockResolvedValueOnce([{ id: 'p_lifetime', slug: 'lifetime' }]);
+
+      await expect(service.getTier('u1')).resolves.toBe('lifetime');
+    });
+
+    it('reuses the subscription resolved by a prior isPremium() call — no second Subscription query', async () => {
+      const sub = {
+        planId: 'p_monthly',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      };
+      find
+        .mockResolvedValueOnce([sub]) // Subscription lookup (isPremium)
+        .mockResolvedValueOnce([{ id: 'p_monthly', slug: 'monthly' }]); // Plan lookup (getTier)
+
+      await service.isPremium('u1');
+      await service.getTier('u1');
+
+      // Only 2 total calls: 1 Subscription lookup (shared) + 1 Plan lookup —
+      // getTier did NOT re-query Subscription.
+      expect(find).toHaveBeenCalledTimes(2);
+    });
+
+    it('caches the resolved tier itself — a repeat getTier() within the TTL costs zero DB round trips', async () => {
+      const sub = {
+        planId: 'p_monthly',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      };
+      find
+        .mockResolvedValueOnce([sub])
+        .mockResolvedValueOnce([{ id: 'p_monthly', slug: 'monthly' }]);
+
+      await service.getTier('u1'); // 2 calls (Subscription + Plan)
+      await service.getTier('u1'); // cached — 0 more calls
+
+      expect(find).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('resolveActiveSubscription (HIGH-28 lifetime priority)', () => {
+    it('prefers the lifetime-plan subscription even when its currentPeriodEnd is earlier', async () => {
+      const legacySub = {
+        planId: 'p_legacy',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + 30 * dayMs), // later end
+        updatedAt: new Date(),
+      };
+      const lifetimeSub = {
+        planId: 'p_lifetime',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + dayMs), // earlier end
+        updatedAt: new Date(),
+      };
+      find
+        .mockResolvedValueOnce([legacySub, lifetimeSub]) // Subscription lookup
+        .mockResolvedValueOnce([
+          { id: 'p_legacy', slug: 'monthly' },
+          { id: 'p_lifetime', slug: 'lifetime' },
+        ]); // batched Plan lookup
+
+      const resolved = await service.resolveActiveSubscription('u1');
+      expect(resolved).toBe(lifetimeSub);
+    });
+
+    it('falls back to the highest currentPeriodEnd when neither active subscription is lifetime', async () => {
+      const subA = {
+        planId: 'pA',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      };
+      const subB = {
+        planId: 'pB',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + 10 * dayMs),
+        updatedAt: new Date(),
+      };
+      find.mockResolvedValueOnce([subA, subB]).mockResolvedValueOnce([
+        { id: 'pA', slug: 'monthly' },
+        { id: 'pB', slug: 'yearly' },
+      ]);
+
+      const resolved = await service.resolveActiveSubscription('u1');
+      expect(resolved).toBe(subB);
+    });
+  });
 });

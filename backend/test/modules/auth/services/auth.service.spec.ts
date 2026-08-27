@@ -6,6 +6,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { AuthService } from '@/modules/auth/services/auth.service';
 import { SocialVerifierService } from '@/modules/auth/services/social-verifier.service';
 import { TokenService } from '@/common/security/services/token.service';
+import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
 import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
@@ -44,6 +45,15 @@ function buildEm(findOneImpl: (entity: unknown, where: unknown) => unknown) {
       return txEm;
     }),
     flush: jest.fn(() => Promise.resolve()),
+    // HIGH-02: unlink() now runs its count-check + delete inside
+    // em.transactional with a pg_advisory_xact_lock — the tx stub needs
+    // count/nativeDelete plus a connection for the lock statement.
+    count: jest.fn(() => Promise.resolve(0)),
+    nativeDelete: jest.fn(() => Promise.resolve(0)),
+    getConnection: () => ({
+      execute: jest.fn().mockResolvedValue(undefined),
+    }),
+    getTransactionContext: jest.fn(),
   };
 
   const em = {
@@ -71,7 +81,7 @@ describe('AuthService.social', () => {
     verifyRefreshToken: jest.Mock;
   };
 
-  const buildService = async (em: unknown) => {
+  const buildService = async (em: unknown, entitlementReader?: unknown) => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         AuthService,
@@ -79,6 +89,12 @@ describe('AuthService.social', () => {
         { provide: TokenService, useValue: tokenService },
         { provide: EntityManager, useValue: em },
         { provide: 'APP_CONFIG', useValue: { jwt: { expiresIn: 3600 } } },
+        // REQ-AUTH-02: ENTITLEMENT_READER is @Optional() on AuthService — most
+        // tests omit it (undefined injected) to prove the 'free' fallback;
+        // pass entitlementReader explicitly to test a resolved tier.
+        ...(entitlementReader
+          ? [{ provide: ENTITLEMENT_READER, useValue: entitlementReader }]
+          : []),
       ],
     }).compile();
     return moduleRef.get(AuthService);
@@ -142,6 +158,73 @@ describe('AuthService.social', () => {
       expect(result.expires_in).toBe(3600);
 
       expect(result.user.has_completed_onboarding).toBe(false);
+      // REQ-AUTH-02: a not-yet-onboarded new user has no access_mode yet
+      // (MED-2 — set only by OnboardingService.complete()).
+      expect(result.user.access_mode).toBeNull();
+      // No ENTITLEMENT_READER provided in this test's module → @Optional()
+      // fallback to the 'free' tier.
+      expect(result.entitlement.plan).toBe('free');
+    });
+
+    it('REQ-AUTH-02: returns the full entitlement snapshot + access_mode for a returning user', async () => {
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
+        providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
+        email: 'a@example.com',
+        language: 'vi',
+        deletedAt: undefined,
+        onboardingCompleted: true,
+        accessMode: 'life_map',
+        preferredInterpretationStyle: 'expert',
+        preferredInterpretationLength: 'detailed',
+        ahaConsumed: true,
+      };
+      const { em } = buildEm((entity, where) => {
+        const w = where as { providerUserId?: string; id?: string };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        return null;
+      });
+      const service = await buildService(em);
+
+      const result = await service.social(baseDto);
+
+      expect(result.user.access_mode).toBe('life_map');
+      expect(result.entitlement).toEqual({
+        plan: 'free',
+        preferred_interpretation_style: 'expert',
+        preferred_interpretation_length: 'detailed',
+        aha_consumed: true,
+      });
+    });
+
+    it('HIGH-28: resolves entitlement.plan via the injected EntitlementReader port', async () => {
+      const { em } = buildEm(() => null);
+      const entitlementReader = {
+        getTier: jest.fn(() => Promise.resolve('pro')),
+      };
+      const service = await buildService(em, entitlementReader);
+
+      const result = await service.social(baseDto);
+
+      expect(entitlementReader.getTier).toHaveBeenCalledWith(
+        'created-user-uuid',
+      );
+      expect(result.entitlement.plan).toBe('pro');
+    });
+
+    it('MED-17-AUTH-03: consolidates the new-user creation writes into 2 flushes (not 3)', async () => {
+      const { em, txEm } = buildEm(() => null);
+      const service = await buildService(em);
+
+      await service.social(baseDto);
+
+      expect(txEm.flush).toHaveBeenCalledTimes(2);
     });
 
     it('creates a Facebook user + identity when the provider returns no email', async () => {
@@ -520,6 +603,10 @@ describe('AuthService.social', () => {
         email: 'a@example.com',
         language: 'vi',
         deletedAt: undefined,
+        accessMode: 'journal',
+        preferredInterpretationStyle: 'beginner_friendly',
+        preferredInterpretationLength: 'brief',
+        ahaConsumed: false,
       });
       const service = await buildService(em);
 
@@ -533,6 +620,14 @@ describe('AuthService.social', () => {
       expect(result.access_token).toBe('new.access.token');
       expect(result.refresh_token).toBe('new.refresh.token');
       expect(result.user.is_new_user).toBe(false);
+      // REQ-AUTH-02: refresh() carries the same envelope shape as social().
+      expect(result.user.access_mode).toBe('journal');
+      expect(result.entitlement).toEqual({
+        plan: 'free',
+        preferred_interpretation_style: 'beginner_friendly',
+        preferred_interpretation_length: 'brief',
+        aha_consumed: false,
+      });
     });
 
     it('throws AUTH-006 when refresh token is invalid', async () => {
@@ -750,13 +845,15 @@ describe('AuthService.social', () => {
 
   describe('unlink()', () => {
     it('hard-deletes the identity row when more than one sign-in method is linked', async () => {
-      const { em } = buildEm(() => null);
-      em.count.mockResolvedValue(2);
+      const { em, txEm } = buildEm(() => null);
+      txEm.count.mockResolvedValue(2);
       const service = await buildService(em);
 
       const result = await service.unlink('user-1', 'google');
 
-      expect(em.nativeDelete).toHaveBeenCalledWith(UserOAuthIdentity, {
+      // HIGH-02: count-check + delete run inside the transactional advisory
+      // lock, so both are asserted against `tx`, not the outer `em`.
+      expect(txEm.nativeDelete).toHaveBeenCalledWith(UserOAuthIdentity, {
         userId: 'user-1',
         provider: 'google',
       });
@@ -765,14 +862,29 @@ describe('AuthService.social', () => {
     });
 
     it('throws AUTH-008 when unlinking would remove the last sign-in method', async () => {
-      const { em } = buildEm(() => null);
-      em.count.mockResolvedValue(1); // only one linked identity
+      const { em, txEm } = buildEm(() => null);
+      txEm.count.mockResolvedValue(1); // only one linked identity
       const service = await buildService(em);
 
       await expect(service.unlink('user-1', 'google')).rejects.toMatchObject({
         code: 'AUTH-008',
       });
-      expect(em.nativeDelete).not.toHaveBeenCalled();
+      expect(txEm.nativeDelete).not.toHaveBeenCalled();
+    });
+
+    it('serializes via a per-user advisory lock (HIGH-02)', async () => {
+      const { em, txEm } = buildEm(() => null);
+      txEm.count.mockResolvedValue(2);
+      const service = await buildService(em);
+
+      await service.unlink('user-1', 'google');
+
+      expect(em.transactional).toHaveBeenCalledTimes(1);
+      expect(txEm.count).toHaveBeenCalledWith(
+        UserOAuthIdentity,
+        { userId: 'user-1' },
+        expect.objectContaining({ filters: { softDelete: false } }),
+      );
     });
   });
 });

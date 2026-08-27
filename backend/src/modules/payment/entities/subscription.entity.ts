@@ -16,7 +16,9 @@ export class Subscription extends BaseEntity {
   providerSubscriptionId!: string;
   status!: SubscriptionStatus;
   currentPeriodStart!: Date;
-  currentPeriodEnd!: Date;
+  // HIGH-26: null means "never expires" (e.g. a Lifetime one-time purchase) —
+  // there is no valid Date that represents that semantics.
+  currentPeriodEnd!: Date | null;
   trialStart?: Date;
   trialEnd?: Date;
   productRef?: string;
@@ -65,6 +67,7 @@ export const subscriptionSchema = new EntitySchema<Subscription, BaseEntity>({
     currentPeriodEnd: {
       type: 'Date',
       fieldName: 'current_period_end',
+      nullable: true,
     },
     trialStart: { type: 'Date', fieldName: 'trial_start', nullable: true },
     trialEnd: { type: 'Date', fieldName: 'trial_end', nullable: true },

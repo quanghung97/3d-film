@@ -13,6 +13,7 @@ const APP_CONFIG = {
     grpcUseTls: false,
     partnerApiKey: 'sk_test_key',
     restBaseUrl: 'http://localhost:3000/api/v1',
+    restTimeoutMs: 10000,
   },
 };
 
@@ -326,5 +327,45 @@ describe('VedicRestClient', () => {
       gender: 'female',
     });
     expect(parsed.partnerB).not.toHaveProperty('chartId');
+  });
+
+  // HIGH-25 (report2.md §5.11): every fetch() now carries an explicit
+  // per-call deadline via AbortSignal.timeout(config.vedic.restTimeoutMs).
+  it('passes an AbortSignal.timeout() signal on every fetch call', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({
+      ok: true,
+      json: async () => ({ id: 'cust-1' }),
+    });
+
+    await service.findOrCreateCustomer({ name: 'Alice', gender: 'female' });
+
+    const init = (global.fetch as jest.Mock).mock.calls[0][1];
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it('normalizes a fetch timeout (AbortSignal.timeout TimeoutError) into a VedicRestError(504)', async () => {
+    const timeoutError = new Error('The operation was aborted due to timeout');
+    timeoutError.name = 'TimeoutError';
+    (global.fetch as jest.Mock).mockRejectedValue(timeoutError);
+
+    let caught: VedicRestError | undefined;
+    try {
+      await service.findOrCreateCustomer({ name: 'Bob', gender: 'male' });
+    } catch (err) {
+      caught = err as VedicRestError;
+    }
+
+    expect(caught).toBeInstanceOf(VedicRestError);
+    expect(caught?.status).toBe(504);
+    expect(caught?.message).toContain('timed out');
+  });
+
+  it('rethrows a non-timeout fetch error unchanged', async () => {
+    const networkError = new Error('network down');
+    (global.fetch as jest.Mock).mockRejectedValue(networkError);
+
+    await expect(
+      service.findOrCreateCustomer({ name: 'Bob', gender: 'male' }),
+    ).rejects.toBe(networkError);
   });
 });

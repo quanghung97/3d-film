@@ -1,10 +1,8 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
 import jwt from 'jsonwebtoken';
 import { AppException } from '@common/exceptions';
 import type { AppConfig } from '@/config/app.config';
-import { Subscription } from '../entities/subscription.entity';
-import { isSubscriptionActive } from './subscription-status.util';
+import { EntitlementService } from './entitlement.service';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 
 /**
@@ -12,46 +10,35 @@ import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
  * for a user, encoding their current Pro/Free tier so the mobile app can
  * verify it fully offline against the bundled public key.
  *
- * `tier` and `paidUntil` are derived from a single subscription read here
- * (mirroring EntitlementService.isPremium's active/trialing/grace-period
- * rules) so the two claims can never disagree with each other.
+ * `tier` and `paidUntil` are derived from `EntitlementService`'s canonical
+ * subscription resolver (HIGH-28) so this ticket can never disagree with
+ * `isPremium()`/`getTier()`/`SubscriptionService.getActiveSubscription()` on
+ * which subscription is "the" active one — including which row wins when a
+ * lifetime purchase overlaps a still-active legacy plan.
  */
 @Injectable()
 export class EntitlementTicketService {
   constructor(
     @InjectPinoLogger(EntitlementTicketService.name)
     private readonly logger: PinoLogger,
-    private readonly em: EntityManager,
+    private readonly entitlement: EntitlementService,
     @Inject('APP_CONFIG') private readonly config: AppConfig,
   ) {}
 
   async mintTicket(userId: string): Promise<string> {
-    const now = new Date();
-
-    // BEH-3: evaluate ALL of the user's subscriptions, mirroring
-    // EntitlementService.isPremium (computeIsPremium / resolveActiveSubscription),
-    // so the ticket tier can never disagree with isPremium. A PAST_DUE-in-grace
-    // row whose currentPeriodEnd is in the past must still grant premium even
-    // when a separate EXPIRED row carries a future currentPeriodEnd (MAX
-    // currentPeriodEnd would otherwise pick the wrong row). Premium is granted
-    // if ANY row is active; paidUntil is taken from the active row with the
-    // latest currentPeriodEnd.
-    const subs = await this.em.find(Subscription, { userId });
-
-    const isPremium = subs.some((sub) =>
-      isSubscriptionActive(sub, now, this.config.payment.gracePeriodDays),
-    );
+    // HIGH-28: single canonical resolve, shared with isPremium/getTier and
+    // SubscriptionService.getActiveSubscription — no separate active-window
+    // definition or manual sort re-implemented here.
+    const activeSub = await this.entitlement.resolveActiveSubscription(userId);
+    const isPremium = activeSub !== null;
     const tier: 'pro' | 'free' = isPremium ? 'pro' : 'free';
-
-    const activeSub = subs
-      .filter((sub) =>
-        isSubscriptionActive(sub, now, this.config.payment.gracePeriodDays),
-      )
-      .sort(
-        (a, b) => b.currentPeriodEnd.getTime() - a.currentPeriodEnd.getTime(),
-      )[0];
+    // HIGH-26: currentPeriodEnd is null for a Lifetime (never-expiring)
+    // subscription. Encode that as a far-future-but-finite epoch ms — a JWT
+    // claim must be valid JSON, and `Infinity` serializes to `null`.
     const paidUntil =
-      isPremium && activeSub ? activeSub.currentPeriodEnd.getTime() : 0;
+      isPremium && activeSub
+        ? (activeSub.currentPeriodEnd?.getTime() ?? Number.MAX_SAFE_INTEGER)
+        : 0;
 
     const issuedAt = Date.now();
     const ticketExp =

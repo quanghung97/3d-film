@@ -9,7 +9,6 @@ import { AskSession } from '@/modules/ask/entities/ask-session.entity';
 import { AskTurn } from '@/modules/ask/entities/ask-turn.entity';
 import { AskReport } from '@/modules/ask/entities/ask-report.entity';
 import { AskTurnStatus } from '@/modules/ask/enums';
-import { ASK_CRISIS_SAFE_ANSWER } from '@/modules/ask/constants';
 
 function makeEm(overrides: Record<string, jest.Mock> = {}) {
   return {
@@ -66,9 +65,13 @@ describe('AskService', () => {
       );
       expect(em.persist).toHaveBeenCalled();
       expect(em.flush).toHaveBeenCalled();
-      expect(jobDispatcher.dispatch).toHaveBeenCalledWith('ask-reply', {
-        turnId: result.id,
-      });
+      // HIGH-24: dispatched on the 'low' lane so this LLM-generation job
+      // never head-of-line-blocks the 'notification' push job's 'normal' lane.
+      expect(jobDispatcher.dispatch).toHaveBeenCalledWith(
+        'ask-reply',
+        { turnId: result.id },
+        { lane: 'low' },
+      );
       expect(result.status).toBe(AskTurnStatus.PENDING);
       expect(result.answer).toBeUndefined();
       expect(result.question).toBe('Will I travel?');
@@ -88,24 +91,6 @@ describe('AskService', () => {
       expect(quota.rollback).not.toHaveBeenCalled();
     });
 
-    it('crisis-topic: answers inline with the safe placeholder, reveals it, deducts quota, and does NOT dispatch', async () => {
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === User) return Promise.resolve(USER);
-        return Promise.resolve(null);
-      });
-
-      const result = await service.sendAsk('u1', {
-        question: 'I want to suicide',
-      });
-
-      expect(quota.checkAndReserve).toHaveBeenCalled();
-      expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
-      expect(result.status).toBe(AskTurnStatus.ANSWERED);
-      expect(result.crisisSafeMode).toBe(true);
-      expect(result.answer).toBe(ASK_CRISIS_SAFE_ANSWER);
-      expect(result.envelopeOpenedAt).toBeDefined();
-    });
-
     it('send-ask-persona: persists the caller-chosen personaId on the pending turn (normal branch)', async () => {
       em.findOne.mockImplementation((entity: any) => {
         if (entity === User) return Promise.resolve(USER);
@@ -120,24 +105,6 @@ describe('AskService', () => {
       expect(em.create).toHaveBeenCalledWith(
         AskTurn,
         expect.objectContaining({ personaId: 'classical-jyotishi' }),
-        expect.any(Object),
-      );
-    });
-
-    it('send-ask-persona-crisis: persists the personaId on the inline crisis turn too', async () => {
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === User) return Promise.resolve(USER);
-        return Promise.resolve(null);
-      });
-
-      await service.sendAsk('u1', {
-        question: 'I want to suicide',
-        personaId: 'warm-friend',
-      });
-
-      expect(em.create).toHaveBeenCalledWith(
-        AskTurn,
-        expect.objectContaining({ personaId: 'warm-friend' }),
         expect.any(Object),
       );
     });
@@ -160,22 +127,26 @@ describe('AskService', () => {
       );
     });
 
-    it('send-ask-language-crisis: persists the language on the inline crisis turn too', async () => {
+    it('LOW-26: rolls back quota when the turn persist/flush fails', async () => {
       em.findOne.mockImplementation((entity: any) => {
         if (entity === User) return Promise.resolve(USER);
         return Promise.resolve(null);
       });
+      const flushErr = new Error('DB down');
+      // First flush() is getOrCreateSession's (creating today's session);
+      // the second is the turn persist — that's the one LOW-26 guards.
+      em.flush.mockResolvedValueOnce(undefined).mockRejectedValueOnce(flushErr);
 
-      await service.sendAsk('u1', {
-        question: 'I want to suicide',
-        language: 'fr',
-      });
-
-      expect(em.create).toHaveBeenCalledWith(
-        AskTurn,
-        expect.objectContaining({ language: 'fr' }),
-        expect.any(Object),
+      await expect(service.sendAsk('u1', { question: 'Hello' })).rejects.toBe(
+        flushErr,
       );
+      expect(quota.rollback).toHaveBeenCalledWith(
+        { userId: 'u1' },
+        'ask-daily',
+        expect.any(Date),
+        'UTC',
+      );
+      expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
     });
 
     it('dispatches JOB-001 when the SQS dispatch fails (rolls back quota, drops the turn)', async () => {
@@ -207,7 +178,6 @@ describe('AskService', () => {
         question: 'q',
         answer: 'secret',
         status: AskTurnStatus.ANSWERED,
-        crisisSafeMode: false,
         envelopeOpenedAt: undefined,
         answeredAt: undefined,
         createdAt: new Date(),
@@ -222,10 +192,18 @@ describe('AskService', () => {
         offset: 0,
       });
 
-      expect(em.find).toHaveBeenCalledWith(AskSession, { userId: 'u1' });
+      // MEDIUM-23/25: bounded to the 30-day window (sessionDate/createdAt),
+      // not the caller's entire AskSession history.
+      expect(em.find).toHaveBeenCalledWith(AskSession, {
+        userId: 'u1',
+        sessionDate: { $gte: expect.any(String) },
+      });
       expect(em.findAndCount).toHaveBeenCalledWith(
         AskTurn,
-        { sessionId: { $in: ['s1'] } },
+        {
+          sessionId: { $in: ['s1'] },
+          createdAt: { $gte: expect.any(Date) },
+        },
         expect.any(Object),
       );
       expect(res.meta.total).toBe(1);
@@ -243,6 +221,36 @@ describe('AskService', () => {
       expect(res.data).toEqual([]);
       expect(res.meta.total).toBe(0);
       expect(em.findAndCount).not.toHaveBeenCalled();
+    });
+
+    it('MEDIUM-23: applies the optional status filter when provided', async () => {
+      const session = { id: 's1', userId: 'u1' } as AskSession;
+      em.find.mockResolvedValue([session]);
+      em.findAndCount.mockResolvedValue([[], 0]);
+
+      await service.listTurns('u1', {
+        page: 1,
+        limit: 20,
+        offset: 0,
+        status: AskTurnStatus.PENDING,
+      });
+
+      expect(em.findAndCount).toHaveBeenCalledWith(
+        AskTurn,
+        expect.objectContaining({ status: AskTurnStatus.PENDING }),
+        expect.any(Object),
+      );
+    });
+
+    it('MEDIUM-23: omits the status filter when not provided', async () => {
+      const session = { id: 's1', userId: 'u1' } as AskSession;
+      em.find.mockResolvedValue([session]);
+      em.findAndCount.mockResolvedValue([[], 0]);
+
+      await service.listTurns('u1', { page: 1, limit: 20, offset: 0 });
+
+      const [, criteria] = em.findAndCount.mock.calls[0];
+      expect(criteria).not.toHaveProperty('status');
     });
   });
 

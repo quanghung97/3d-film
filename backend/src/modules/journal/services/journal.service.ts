@@ -1,9 +1,6 @@
-import {
-  Injectable,
-  NotFoundException,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { HashService } from '@common/security/services/hash.service';
 import { AppException } from '@common/exceptions';
 import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
@@ -14,6 +11,7 @@ import { JournalEntry } from '../entities/journal-entry.entity';
 import {
   JOURNAL_PIN_MAX_WRONG_ATTEMPTS,
   JOURNAL_PIN_LOCK_DURATION_MS,
+  JOURNAL_UNLOCK_IDLE_MS,
 } from '../constants';
 import type {
   CreateJournalEntryDto,
@@ -28,15 +26,13 @@ import type {
  * F04 Journal — PIN set/unlock/reset + journal entry CRUD (REQ-JOUR-001/002/003).
  *
  * PIN is stored hashed (HashService/bcrypt) never plaintext; the journal is never
- * paywalled (PRIN-003). Wrong-unlock attempts are rate-limited in-memory
- * (no persisted counter column — single-instance MVP; the lock itself is the
+ * paywalled (PRIN-003). Wrong-unlock attempts are rate-limited via the persisted
+ * `users.journal_pin_wrong_attempts` counter (MED-16 — survives a restart and is
+ * shared across instances, unlike a process-local Map); the lock itself is the
  * persisted `users.journal_pin_locked_until`, REQ-JOUR-001 pin-lockout).
  */
 @Injectable()
 export class JournalService {
-  /** Consecutive wrong-unlock counters, keyed by userId (process-local). */
-  private readonly wrongAttempts = new Map<string, number>();
-
   constructor(
     private readonly em: EntityManager,
     private readonly hashService: HashService,
@@ -57,7 +53,13 @@ export class JournalService {
     }
     user.journalPinHash = await this.hashService.hashPassword(dto.pin);
     user.journalPinLockedUntil = undefined;
-    this.wrongAttempts.delete(userId);
+    // HIGH-08: setting a PIN for the first time immediately grants a sliding
+    // unlock window — otherwise the client would have to unlock() again right
+    // after setPin() before any CRUD call would succeed.
+    user.journalPinUnlockedUntil = new Date(
+      Date.now() + JOURNAL_UNLOCK_IDLE_MS,
+    );
+    user.journalPinWrongAttempts = 0;
     await this.em.flush();
     return { set: true };
   }
@@ -82,7 +84,12 @@ export class JournalService {
     // Re-auth already cleared the lock; defensively clear it here too so reset
     // always yields an unlocked journal.
     user.journalPinLockedUntil = undefined;
-    this.wrongAttempts.delete(userId);
+    // HIGH-08: resetting the PIN also grants an immediate sliding unlock
+    // window, same reasoning as setPin() above.
+    user.journalPinUnlockedUntil = new Date(
+      Date.now() + JOURNAL_UNLOCK_IDLE_MS,
+    );
+    user.journalPinWrongAttempts = 0;
     await this.em.flush();
     return { reset: true };
   }
@@ -104,21 +111,31 @@ export class JournalService {
       user.journalPinHash,
     );
     if (!matches) {
-      const attempts = (this.wrongAttempts.get(userId) ?? 0) + 1;
+      // MED-16: the counter lives on the user row (`journal_pin_wrong_attempts`)
+      // instead of a process-local Map — survives a restart and is shared
+      // across instances.
+      const attempts = user.journalPinWrongAttempts + 1;
       if (attempts >= JOURNAL_PIN_MAX_WRONG_ATTEMPTS) {
         user.journalPinLockedUntil = new Date(
           Date.now() + JOURNAL_PIN_LOCK_DURATION_MS,
         );
-        this.wrongAttempts.delete(userId);
+        user.journalPinWrongAttempts = 0;
         await this.em.flush();
         throw new AppException('AUTH-004', 423);
       }
-      this.wrongAttempts.set(userId, attempts);
+      user.journalPinWrongAttempts = attempts;
+      await this.em.flush();
       throw new AppException('VAL-001', 401, { reason: 'wrong_pin' });
     }
 
-    // Correct PIN — clear any accumulated attempts.
-    this.wrongAttempts.delete(userId);
+    // Correct PIN — clear any accumulated attempts and grant a sliding unlock
+    // window (HIGH-08). Every journal CRUD call re-slides this forward via
+    // assertUnlocked(); 15 idle minutes re-locks the journal.
+    user.journalPinWrongAttempts = 0;
+    user.journalPinUnlockedUntil = new Date(
+      Date.now() + JOURNAL_UNLOCK_IDLE_MS,
+    );
+    await this.em.flush();
     return { unlocked: true };
   }
 
@@ -130,7 +147,7 @@ export class JournalService {
     dto: CreateJournalEntryDto,
   ): Promise<JournalEntryDto> {
     const user = await this.requireUser(userId);
-    this.assertPinSet(user);
+    await this.assertUnlocked(user);
 
     // REQ-JOUR-03 — server owns the timestamp; reject a past client value.
     const now = new Date();
@@ -139,20 +156,27 @@ export class JournalService {
     }
 
     const day = this.dayFor(now, user.timezone);
-    const calendarDay = await this.upsertCalendarDay(user.id, day);
 
-    const entry = this.em.create(
-      JournalEntry,
-      {
-        userId: user.id,
-        calendarDayId: calendarDay.id,
-        body: dto.body,
-        entryTimestamp: now,
-      },
-      { partial: true },
-    );
-    this.em.persist(entry);
-    await this.em.flush();
+    // MED-17: CalendarDay upsert + JournalEntry insert commit atomically — a
+    // failure between the two must not leave a CalendarDay row with no entry
+    // (or an entry pointing at a CalendarDay that never committed).
+    const entry = await this.em.transactional(async (tx) => {
+      const calendarDay = await this.upsertCalendarDay(tx, user.id, day);
+
+      const created = tx.create(
+        JournalEntry,
+        {
+          userId: user.id,
+          calendarDayId: calendarDay.id,
+          body: dto.body,
+          entryTimestamp: now,
+        },
+        { partial: true },
+      );
+      tx.persist(created);
+      await tx.flush();
+      return created;
+    });
 
     return this.toDto(entry);
   }
@@ -163,7 +187,7 @@ export class JournalService {
     query: PaginationQueryDto,
   ): Promise<PaginatedResponseDto<JournalEntryDto>> {
     const user = await this.requireUser(userId);
-    this.assertPinSet(user);
+    await this.assertUnlocked(user);
 
     const result = await paginate(this.em, JournalEntry, { userId }, query, {
       orderBy: { entryTimestamp: 'DESC', id: 'ASC' },
@@ -182,11 +206,11 @@ export class JournalService {
     dto: UpdateJournalEntryDto,
   ): Promise<JournalEntryDto> {
     const user = await this.requireUser(userId);
-    this.assertPinSet(user);
+    await this.assertUnlocked(user);
 
     const entry = await this.em.findOne(JournalEntry, { id, userId });
     if (!entry) {
-      throw new NotFoundException('Journal entry not found'); // RES-001
+      throw new AppException('RES-001', 404);
     }
     entry.body = dto.body; // re-encrypted on flush via EncryptedType
     await this.em.flush();
@@ -196,34 +220,39 @@ export class JournalService {
   /** DELETE /journal/entries/:id — HARD delete (no undo). */
   async deleteEntry(userId: string, id: string): Promise<{ deleted: true }> {
     const user = await this.requireUser(userId);
-    this.assertPinSet(user);
+    await this.assertUnlocked(user);
 
-    const entry = await this.em.findOne(JournalEntry, { id, userId });
-    if (!entry) {
-      throw new NotFoundException('Journal entry not found'); // RES-001
-    }
-    const calendarDayId = entry.calendarDayId;
-    this.em.remove(entry);
-    await this.em.flush();
-
-    // REQ-JOUR-04 — clear the day's has_journal marker if no entries remain.
-    const remaining = await this.em.count(JournalEntry, { calendarDayId });
-    if (remaining === 0) {
-      const calendarDay = await this.em.findOne(CalendarDay, {
-        id: calendarDayId,
-      });
-      if (calendarDay && calendarDay.hasJournal) {
-        calendarDay.hasJournal = false;
-        await this.em.flush();
+    // MED-17: the entry delete + the day's has_journal clear commit
+    // atomically — a failure between the two must not leave has_journal=true
+    // for a day with zero remaining entries (or vice versa).
+    await this.em.transactional(async (tx) => {
+      const entry = await tx.findOne(JournalEntry, { id, userId });
+      if (!entry) {
+        throw new AppException('RES-001', 404);
       }
-    }
+      const calendarDayId = entry.calendarDayId;
+      tx.remove(entry);
+      await tx.flush();
+
+      // REQ-JOUR-04 — clear the day's has_journal marker if no entries remain.
+      const remaining = await tx.count(JournalEntry, { calendarDayId });
+      if (remaining === 0) {
+        const calendarDay = await tx.findOne(CalendarDay, {
+          id: calendarDayId,
+        });
+        if (calendarDay && calendarDay.hasJournal) {
+          calendarDay.hasJournal = false;
+          await tx.flush();
+        }
+      }
+    });
     return { deleted: true };
   }
 
   /** PATCH /journal/ai-optin — flip users.journal_ai_optin (no vedic dependency). */
   async toggleAiOptin(userId: string): Promise<{ journalAiOptin: boolean }> {
     const user = await this.requireUser(userId);
-    this.assertPinSet(user);
+    await this.assertUnlocked(user);
     user.journalAiOptin = !user.journalAiOptin;
     await this.em.flush();
     return { journalAiOptin: user.journalAiOptin };
@@ -238,39 +267,79 @@ export class JournalService {
     );
   }
 
-  private assertPinSet(user: User): void {
+  /**
+   * HIGH-08: "PIN is set" and "journal is unlocked" are different states — a
+   * set PIN with no active session must NOT grant CRUD access. Requires an
+   * unexpired journalPinUnlockedUntil (granted by unlock()/setPin()/resetPin()),
+   * then slides the window forward another JOURNAL_UNLOCK_IDLE_MS so continued
+   * activity keeps the session alive.
+   */
+  private async assertUnlocked(user: User): Promise<void> {
     if (!user.journalPinHash) {
       throw new AppException('VAL-001', 400, {
         reason: 'journal_pin_required',
       });
     }
+    const unlocked =
+      !!user.journalPinUnlockedUntil &&
+      user.journalPinUnlockedUntil.getTime() > Date.now();
+    if (!unlocked) {
+      throw new AppException('AUTH-001', 401);
+    }
+    user.journalPinUnlockedUntil = new Date(
+      Date.now() + JOURNAL_UNLOCK_IDLE_MS,
+    );
+    await this.em.flush();
   }
 
   private async requireUser(userId: string): Promise<User> {
     const user = await this.em.findOne(User, { id: userId });
     if (!user || user.deletedAt) {
-      throw new UnauthorizedException('No valid JWT token provided');
+      throw new AppException('AUTH-001', 401);
     }
     return user;
   }
 
-  /** Find-or-create the day's CalendarDay with has_journal=true. */
+  /**
+   * Find-or-create the day's CalendarDay with has_journal=true. Takes the
+   * caller's (possibly transactional) `EntityManager` so it commits atomically
+   * with the JournalEntry insert in `createEntry()` (MED-17).
+   *
+   * MED-15: check-then-act, so two concurrent first-entry-of-day requests can
+   * both miss the `findOne` above and both attempt to insert — the entity-level
+   * unique constraint `calendar_days_user_id_day_unique` rejects the loser's
+   * insert. On that conflict, re-fetch and return the row the winner created
+   * instead of surfacing a 500 (mirrors AuthService.social()'s BEH-9 and
+   * SynastryWalletService.ensureWallet()).
+   */
   private async upsertCalendarDay(
+    em: EntityManager,
     userId: string,
     day: Date,
   ): Promise<CalendarDay> {
-    let calendarDay = await this.em.findOne(CalendarDay, { userId, day });
-    if (!calendarDay) {
-      calendarDay = this.em.create(
-        CalendarDay,
-        { userId, day, hasJournal: true },
-        { partial: true },
-      );
-      this.em.persist(calendarDay);
-      await this.em.flush();
-    } else if (!calendarDay.hasJournal) {
-      calendarDay.hasJournal = true;
-      await this.em.flush();
+    const existing = await em.findOne(CalendarDay, { userId, day });
+    if (existing) {
+      if (!existing.hasJournal) {
+        existing.hasJournal = true;
+        await em.flush();
+      }
+      return existing;
+    }
+
+    const calendarDay = em.create(
+      CalendarDay,
+      { userId, day, hasJournal: true },
+      { partial: true },
+    );
+    em.persist(calendarDay);
+    try {
+      await em.flush();
+    } catch (err) {
+      if (err instanceof UniqueConstraintViolationException) {
+        const winner = await em.findOne(CalendarDay, { userId, day });
+        if (winner) return winner;
+      }
+      throw err;
     }
     return calendarDay;
   }

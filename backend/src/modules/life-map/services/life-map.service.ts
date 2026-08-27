@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import type {
   DeepDiveEvent,
   DeepDiveRequest,
@@ -17,8 +18,9 @@ import {
   type EntitlementReader,
   type EntitlementTier,
 } from '@common/security/entitlement-reader';
-import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
+import { PaginatedResponseDto } from '@common/dto';
 import { paginate } from '@common/helpers';
+import { advisoryLockKeys } from '@common/sqs/helpers';
 import { NotificationType } from '@common/enums';
 import { User } from '@/modules/users/entities/user.entity';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
@@ -29,7 +31,7 @@ import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.en
 import { Interpretation } from '../entities/interpretation.entity';
 import { AhaMoment } from '../entities/aha-moment.entity';
 import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
-import { InterpretationSummaryDto } from '../dto';
+import { InterpretationSummaryDto, ListInterpretationsQueryDto } from '../dto';
 import { DOMAIN_TOPIC_MAP, LIFE_MAP_PERSONA_ID } from '../constants';
 
 /** Arguments for a cached-or-generated interpretation lookup. */
@@ -104,7 +106,18 @@ export class LifeMapService {
     }
 
     const style = user.preferredInterpretationStyle;
-    const length = user.preferredInterpretationLength;
+    // HIGH-11: don't trust the persisted preference at face value — the length
+    // cap is a tier property (REQ-ONBD-005: Free = 'brief' only) and must be
+    // re-checked HERE, at generate-time, not just when the preference was set.
+    // A Pro/Lifetime user who chose 'balanced'/'deep' and later downgrades to
+    // Free must not keep generating non-brief content off the stale stored
+    // value — `tier` was already resolved above for the domain-scope gate, so
+    // reuse it (isPremium ⟺ tier !== 'free', same underlying subscription read
+    // as EntitlementService.isPremium/getTier).
+    const length =
+      user.preferredInterpretationLength !== 'brief' && tier === 'free'
+        ? 'brief'
+        : user.preferredInterpretationLength;
     // Defaults to VEDIC when the client omits `mode` (backward compatible).
     const mode = args.mode ?? LifeMapMode.VEDIC;
     // Personal-agent voice; defaults to LIFE_MAP_PERSONA_ID when the client
@@ -115,6 +128,22 @@ export class LifeMapService {
     // omits it (backward compatible). Normalized up-front so the cache key and
     // the engine call agree on one concrete value per request.
     const language = args.language ?? user.language;
+    // HIGH-12 + #19: normalize to the start of the requested scope's PERIOD
+    // (day/week/month/year) in the user's local timezone before using it as
+    // the cache-key axis. The controller's implicit "today" default
+    // (`new Date()`) carries millisecond precision that never repeats across
+    // calls, so comparing `args.date` as-is means the cache-hit branch below
+    // never matches for "today" — every open of the tab re-generates. For
+    // week/month/year scopes, without also normalizing to the PERIOD start
+    // (not just the day), two requests for the same week/month/year on
+    // different days would each mint a fresh cache row instead of reusing
+    // one. An explicit `?date=2026-08-22` already parses to UTC midnight and
+    // is unaffected by the day part of this normalization.
+    const scopeDate = this.normalizeToScopeStart(
+      args.date,
+      args.scope,
+      user.timezone,
+    );
 
     // Cache hit — deterministic unique key covers
     // (user,domain,scope,date,mode,style,length,personaId,language).
@@ -122,7 +151,7 @@ export class LifeMapService {
       userId,
       domain: args.domain,
       timeScope: args.scope,
-      scopeDate: args.date,
+      scopeDate,
       mode,
       interpretationStyle: style,
       interpretationLength: length,
@@ -142,7 +171,7 @@ export class LifeMapService {
       mode,
       personaId,
       language,
-      scopeContext: this.buildScopeContext(args.domain, args.scope, args.date),
+      scopeContext: this.buildScopeContext(args.domain, args.scope, scopeDate),
     });
 
     const now = new Date();
@@ -152,7 +181,7 @@ export class LifeMapService {
         userId,
         domain: args.domain,
         timeScope: args.scope,
-        scopeDate: args.date,
+        scopeDate,
         mode,
         interpretationStyle: style,
         interpretationLength: length,
@@ -165,7 +194,33 @@ export class LifeMapService {
       { partial: true },
     );
     this.em.persist(interpretation);
-    await this.em.flush();
+    try {
+      await this.em.flush();
+    } catch (err) {
+      if (err instanceof UniqueConstraintViolationException) {
+        // #18 — two concurrent requests for the same cache key (same
+        // user/domain/scope/date/mode/style/length/personaId/language) both
+        // missed the cache-hit lookup above and raced to create the same
+        // row; the loser hits `interpretations_unique_cache_key`. Return the
+        // winner's row instead of leaking the raw MikroORM exception (mirrors
+        // `CustomerChartResolverService.bootstrap()`'s pattern).
+        const existing = await this.em.findOne(Interpretation, {
+          userId,
+          domain: args.domain,
+          timeScope: args.scope,
+          scopeDate,
+          mode,
+          interpretationStyle: style,
+          interpretationLength: length,
+          personaId,
+          language,
+        });
+        if (existing) {
+          return existing;
+        }
+      }
+      throw err;
+    }
     return interpretation;
   }
 
@@ -175,14 +230,28 @@ export class LifeMapService {
    * (see InterpretationSummaryDto) — fetch the full row via `GET /interpretations`
    * by key when needed. The list reflects whatever was already generated, so
    * Free/journal gating doesn't need re-applying here.
+   *
+   * #20/perf: an optional `domain` filter (additive — omitted = unchanged
+   * cross-domain view) lets a caller that only wants one domain's history
+   * hit `interpretations_user_id_domain_scope_date_index` `(userId, domain,
+   * scopeDate)` exactly — `userId`+`domain` equality, `scopeDate` sort. The
+   * unfiltered cross-domain case still can't use that index for the sort
+   * (`domain` isn't pinned), but per-user row counts here are naturally
+   * bounded (one row per generated domain/scope/date/mode/style/length/
+   * persona/language combination) and results are already paginated, so this
+   * is left as an accepted tradeoff rather than a schema change.
    */
   async listInterpretations(
     userId: string,
-    query: PaginationQueryDto,
+    query: ListInterpretationsQueryDto,
   ): Promise<PaginatedResponseDto<InterpretationSummaryDto>> {
-    const result = await paginate(this.em, Interpretation, { userId }, query, {
-      orderBy: { scopeDate: 'DESC', id: 'ASC' },
-    });
+    const result = await paginate(
+      this.em,
+      Interpretation,
+      { userId, ...(query.domain ? { domain: query.domain } : {}) },
+      query,
+      { orderBy: { scopeDate: 'DESC', id: 'ASC' } },
+    );
     return new PaginatedResponseDto<InterpretationSummaryDto>(
       result.data.map((i) => InterpretationSummaryDto.fromEntity(i)),
       result.meta,
@@ -191,9 +260,11 @@ export class LifeMapService {
 
   /**
    * Idempotent AHA_MOMENT generation. Returns early (no-op) when
-   * `users.aha_consumed` is already true. Otherwise generates a beginner-friendly
-   * brief deep-dive on the user's selected interest, persists the (encrypted)
-   * `AhaMoment`, flags the user, and notifies `AHA_MOMENT_READY`.
+   * `users.aha_consumed` is already true, or when the caller is journal-mode
+   * (no chart — `getOrHeal` inside `generateDeepDive` would throw). Otherwise
+   * generates a beginner-friendly brief deep-dive on the user's selected
+   * interest, persists the (encrypted) `AhaMoment`, flags the user, and
+   * notifies `AHA_MOMENT_READY`.
    *
    * Does NOT swallow its own errors — the fire-and-forget caller (onboarding /
    * rectification) is responsible for that isolation.
@@ -204,8 +275,19 @@ export class LifeMapService {
       throw new NotFoundException(`User ${userId} not found`);
     }
 
-    // Idempotency guard — second call is a no-op.
+    // Idempotency guard — second call is a no-op. Re-checked under the
+    // advisory lock below, which is what actually closes the concurrent race
+    // (#7) — this is just the cheap early exit for the common case.
     if (user.ahaConsumed) {
+      return null;
+    }
+
+    // #11 — journal-mode users have no chart yet: `getOrHeal` (called deeper
+    // in generateDeepDive) throws NotFoundException for them, and the
+    // UserOnboarding lookup below is wasted too. Bail out before either.
+    // Both onboarding.complete() and rectification.apply() (the two callers)
+    // set `accessMode` before triggering this, so it's already current here.
+    if (user.accessMode === 'journal') {
       return null;
     }
 
@@ -217,6 +299,10 @@ export class LifeMapService {
           DOMAIN_TOPIC_MAP[InterpretationDomain.SUMMARY])
         : DOMAIN_TOPIC_MAP[InterpretationDomain.SUMMARY];
 
+    // Generated BEFORE acquiring the lock/opening the transaction below — a
+    // deep-dive engine call is a slow outbound network round trip, and
+    // holding a DB row lock across it would replicate the same
+    // lock-across-network-call issue OnboardingService.complete() avoids.
     const content = await this.generateDeepDive({
       userId,
       user,
@@ -226,16 +312,46 @@ export class LifeMapService {
       mode: LifeMapMode.VEDIC,
     });
 
+    // #7 — the pre-check above is check-then-act: two concurrent first calls
+    // can both pass it, each generate content, and each create an AhaMoment +
+    // send a duplicate push. Serialize the re-check + write with a
+    // transactional advisory lock, same pattern as
+    // auth.service.ts's unlink() / rectification.service.ts's apply().
     const now = new Date();
-    const aha = this.em.create(
-      AhaMoment,
-      { userId, content, issuedAt: now },
-      { partial: true },
-    );
-    this.em.persist(aha);
+    let aha: AhaMoment | null = null;
+    await this.em.transactional(async (tx) => {
+      const [lockA, lockB] = advisoryLockKeys(`aha-moment:${userId}`);
+      await tx
+        .getConnection()
+        .execute(
+          'select pg_advisory_xact_lock(?, ?)',
+          [lockA, lockB],
+          'all',
+          tx.getTransactionContext(),
+        );
 
-    user.ahaConsumed = true;
-    await this.em.flush();
+      const freshUser = await tx.findOne(User, { id: userId });
+      if (!freshUser || freshUser.ahaConsumed) {
+        // Lost the race — a concurrent call already committed. No-op: the
+        // wasted `content` generated above is discarded (wasteful but
+        // harmless, same tradeoff `bootstrap()` accepts for its own
+        // concurrent-retry case).
+        return;
+      }
+
+      aha = tx.create(
+        AhaMoment,
+        { userId, content, issuedAt: now },
+        { partial: true },
+      );
+      tx.persist(aha);
+      freshUser.ahaConsumed = true;
+      await tx.flush();
+    });
+
+    if (!aha) {
+      return null;
+    }
 
     await this.notifications.sendToUser({
       userId,
@@ -252,6 +368,55 @@ export class LifeMapService {
   /** Resolve the tier through the optional entitlement reader (fails safe to 'free'). */
   private async resolveTier(userId: string): Promise<EntitlementTier> {
     return (await this.entitlement?.getTier(userId)) ?? 'free';
+  }
+
+  /**
+   * HIGH-12 + #19: normalizes a scope date to UTC midnight of the START of
+   * its `scope` PERIOD (not just its calendar day) in the given timezone —
+   * the cache-key axis. Without the HIGH-12 day part, the controller's
+   * implicit "today" default (`new Date()`, millisecond-precision) never
+   * repeats across calls and the cache lookup above never hits; without the
+   * #19 week/month/year part, two calls on different days of the SAME
+   * week/month/year still land on different `scopeDate` values and never
+   * share a cached row even though they're asking for the same period.
+   * DAY mirrors JournalService.dayFor(); WEEK uses the ISO 8601 (Monday-start)
+   * convention — no existing week-start convention was found elsewhere in the
+   * codebase or SRS docs.
+   */
+  private normalizeToScopeStart(
+    date: Date,
+    scope: TimeScope,
+    timezone: string,
+  ): Date {
+    const dayStr = new Intl.DateTimeFormat('en-CA', {
+      timeZone: timezone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(date); // en-CA → "YYYY-MM-DD"
+
+    switch (scope) {
+      case TimeScope.WEEK: {
+        // ISO 8601 week starts Monday. `dayStr` already resolved the
+        // calendar date in the user's timezone, so weekday arithmetic on the
+        // UTC-midnight Date it parses to is timezone-agnostic from here.
+        const weekStart = new Date(`${dayStr}T00:00:00.000Z`);
+        const isoWeekday = weekStart.getUTCDay() || 7; // Sun(0) → 7
+        weekStart.setUTCDate(weekStart.getUTCDate() - (isoWeekday - 1));
+        return weekStart;
+      }
+      case TimeScope.MONTH: {
+        const [year, month] = dayStr.split('-');
+        return new Date(`${year}-${month}-01T00:00:00.000Z`);
+      }
+      case TimeScope.YEAR: {
+        const [year] = dayStr.split('-');
+        return new Date(`${year}-01-01T00:00:00.000Z`);
+      }
+      case TimeScope.DAY:
+      default:
+        return new Date(`${dayStr}T00:00:00.000Z`);
+    }
   }
 
   /** Folds the requested date + scope into the prompt context (the SDK has NO

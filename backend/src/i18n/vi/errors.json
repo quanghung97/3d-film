@@ -1,4 +1,5 @@
 {
+  "AUTH-001": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại",
   "AUTH-002": "Tài khoản đã đăng ký với phương thức khác, vui lòng đăng nhập đúng phương thức",
   "AUTH-003": "Quá trình khởi tạo hồ sơ đã hoàn tất cho tài khoản này",
   "AUTH-004": "Nhập sai mã PIN quá nhiều lần — nhật ký bị khóa trong 3 giờ",
@@ -7,6 +8,7 @@
   "AUTH-007": "Tài khoản nhà cung cấp này đã được liên kết với người dùng khác",
   "AUTH-008": "Bạn không thể gỡ liên kết phương thức đăng nhập cuối cùng",
   "INTERNAL": "Đã có lỗi xảy ra, vui lòng thử lại",
+  "MODEL_UNAVAILABLE": "Trợ lý Vedas tạm thời không khả dụng, vui lòng thử lại sau",
   "PAY-001": "Phương thức thanh toán không được hỗ trợ cho nhà cung cấp này",
   "PAY-002": "Xác minh hóa đơn thất bại — hóa đơn không hợp lệ hoặc đã hết hạn",
   "PAY-003": "Hóa đơn này đã hết hạn",
@@ -22,6 +24,8 @@
   "PREMIUM_REQUIRED": "Tính năng dành cho Premium",
   "QUOTA-001": "Quá nhiều lần thử, vui lòng quay lại sau",
   "QUOTA-002": "Đã đạt giới hạn",
+  "RES-001": "Không tìm thấy nội dung yêu cầu",
+  "RES-002": "Không thể thực hiện ở trạng thái hiện tại",
   "SRV-001": "Đã có lỗi xảy ra, vui lòng thử lại",
   "VAL-001": "Dữ liệu không hợp lệ",
   "VAL-002": "Bạn chỉ có thể chọn tối đa 3 mục tiêu",

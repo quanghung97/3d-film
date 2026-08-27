@@ -192,14 +192,14 @@ describe('SqsWorkerService', () => {
   });
 
   describe('receive — lane polling (URL resolved by name)', () => {
-    it('always polls MaxNumberOfMessages=1 on the resolved URL', async () => {
+    it('always polls MaxNumberOfMessages=10 on the resolved URL', async () => {
       const worker = await createWorker([LANE]);
       await worker.receive(LANE, 1);
 
       const receives = sendMock.mock.calls.filter(
         (c) => c[0] instanceof ReceiveMessageCommand,
       );
-      expect(receives[0][0].input.MaxNumberOfMessages).toBe(1);
+      expect(receives[0][0].input.MaxNumberOfMessages).toBe(10);
       expect(receives[0][0].input.QueueUrl).toBe(urlFor('jobs-normal'));
     });
 
@@ -228,6 +228,82 @@ describe('SqsWorkerService', () => {
       // Re-inject a failing SQS client on this worker instance.
       (worker as any).sqs.send = failing;
       await expect(worker.receive(LANE, 1)).rejects.toThrow('network error');
+    });
+  });
+
+  describe('processBatch — bounded concurrency', () => {
+    // HIGH-24: MAX_RECEIVE_BATCH went 1 → 10 and messages within a poll now run
+    // under WORKER_CONCURRENCY instead of strictly one-at-a-time, so a slow
+    // message can no longer head-of-line-block the rest of the batch.
+    it('processes every message in a batch (not just the first)', async () => {
+      const worker = await createWorker([LANE]);
+      const messages = [
+        makeMessage({ MessageId: 'm1', ReceiptHandle: 'r1' }),
+        makeMessage({ MessageId: 'm2', ReceiptHandle: 'r2' }),
+        makeMessage({ MessageId: 'm3', ReceiptHandle: 'r3' }),
+      ];
+
+      await worker.processBatch(LANE, messages);
+
+      const deletes = sendMock.mock.calls.filter(
+        (c) => c[0] instanceof DeleteMessageCommand,
+      );
+      expect(deletes.map((c) => c[0].input.ReceiptHandle).sort()).toEqual([
+        'r1',
+        'r2',
+        'r3',
+      ]);
+    });
+
+    it('a slow message does not block a fast one in the same batch', async () => {
+      const worker = await createWorker([LANE]);
+      let releaseSlow: () => void;
+      const slowGate = new Promise<void>((r) => {
+        releaseSlow = r;
+      });
+
+      @SqsJob({ type: 'slow', queue: 'slow', tries: 3, backoff: 30 })
+      class SlowJob implements SqsJobHandler {
+        async handle(): Promise<void> {
+          await slowGate;
+        }
+      }
+      registry.register('slow', new SlowJob());
+
+      const slowMsg = makeMessage({
+        MessageId: 'slow-1',
+        ReceiptHandle: 'slow-receipt',
+        Body: JSON.stringify({ type: 'slow', payload: {} }),
+      });
+      const fastMsg = makeMessage({
+        MessageId: 'fast-1',
+        ReceiptHandle: 'fast-receipt',
+      });
+
+      const batchDone = worker.processBatch(LANE, [slowMsg, fastMsg]);
+      await new Promise((r) => setTimeout(r, 5));
+
+      const deletesBeforeRelease = sendMock.mock.calls.filter(
+        (c) => c[0] instanceof DeleteMessageCommand,
+      );
+      expect(
+        deletesBeforeRelease.some(
+          (c) => c[0].input.ReceiptHandle === 'fast-receipt',
+        ),
+      ).toBe(true);
+      expect(
+        deletesBeforeRelease.some(
+          (c) => c[0].input.ReceiptHandle === 'slow-receipt',
+        ),
+      ).toBe(false);
+
+      releaseSlow!();
+      await batchDone;
+
+      const deletesAfter = sendMock.mock.calls.filter(
+        (c) => c[0] instanceof DeleteMessageCommand,
+      );
+      expect(deletesAfter).toHaveLength(2);
     });
   });
 

@@ -111,6 +111,36 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
     input: VerifyPurchaseInput,
   ): Promise<NormalizedSubscription> {
     const publisher = this.getPublisher();
+
+    // HIGH-26: a Lifetime purchase on Google Play is a one-time in-app
+    // product, not a subscription — it has no entry in subscriptionsv2 and
+    // must be verified through the separate Purchases.products API instead.
+    // `isLifetime` is resolved by the controller from the Plan catalog
+    // (Google itself has no self-describing "type" field on the token like
+    // Apple's transaction does).
+    if (input.isLifetime) {
+      let data: androidpublisher_v3.Schema$ProductPurchase;
+      try {
+        const res = await publisher.purchases.products.get({
+          packageName: this.config.google.packageName,
+          productId: input.productRef,
+          token: input.receiptData,
+        });
+        data = res.data;
+      } catch (err) {
+        this.logger.warn(
+          `Google product purchase verification failed: ${this.errMsg(err)}`,
+        );
+        throw new AppException('PAY-002', 400);
+      }
+
+      return this.toNormalizedLifetimePurchase(
+        data,
+        input.productRef,
+        input.receiptData,
+      );
+    }
+
     let data: androidpublisher_v3.Schema$SubscriptionPurchaseV2;
     try {
       const res = await publisher.purchases.subscriptionsv2.get({
@@ -241,6 +271,40 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       currentPeriodEnd: expiryTime,
       autoRenewing,
       isTrial: Boolean(lineItem?.offerDetails?.offerId),
+      rawReceipt,
+    };
+  }
+
+  /**
+   * HIGH-26: normalize a one-time (Lifetime) product purchase from the
+   * Purchases.products API. `purchaseState` 0=Purchased, 1=Canceled (refunded
+   * or voided), 2=Pending (payment not yet complete — e.g. a pending cash
+   * transaction). No `expiresDate` exists for a non-consumable product;
+   * `currentPeriodEnd: null` marks it as never-expiring once purchased.
+   */
+  private toNormalizedLifetimePurchase(
+    data: androidpublisher_v3.Schema$ProductPurchase,
+    productRef: string,
+    rawReceipt: string,
+  ): NormalizedSubscription {
+    const purchaseTimeMs = data.purchaseTimeMillis
+      ? Number(data.purchaseTimeMillis)
+      : Date.now();
+
+    let status: NormalizedSubscription['status'];
+    if (data.purchaseState === 0) status = 'active';
+    else if (data.purchaseState === 1) status = 'canceled';
+    else status = 'expired'; // pending or unknown — don't grant premium yet
+
+    return {
+      provider: PaymentProvider.GOOGLE,
+      providerSubscriptionId: data.orderId ?? rawReceipt,
+      productRef: data.productId ?? productRef,
+      status,
+      currentPeriodStart: new Date(purchaseTimeMs),
+      currentPeriodEnd: null,
+      autoRenewing: false,
+      isTrial: false,
       rawReceipt,
     };
   }

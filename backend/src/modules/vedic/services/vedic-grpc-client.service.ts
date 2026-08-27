@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { JyotishClient } from 'public-vedic-sdk';
+import type { AppConfig } from '../../../config/app.config';
 import type {
   ChatEvent,
   ChatRequest,
@@ -23,6 +24,24 @@ import type {
 export const JYOTISH_CLIENT = Symbol('JYOTISH_CLIENT');
 
 /**
+ * HIGH-25: thrown by `VedicGrpcClient` when a call exceeds its configured
+ * deadline. `public-vedic-sdk`'s `JyotishClient` exposes no per-call
+ * options/deadline parameter (confirmed against its `.d.ts` — neither the
+ * unary methods nor `JyotishClientOptions` accept one), so this is an
+ * application-level timeout, not a native gRPC deadline. Every existing
+ * catch site around these calls (`life-map.service.ts`'s `generateDeepDive`,
+ * `rectification.service.ts`'s `runTurn`) already treats an arbitrary thrown
+ * error the same as a `JyotishError` transport failure, so no new call-site
+ * handling is required.
+ */
+export class VedicGrpcTimeoutError extends Error {
+  constructor(timeoutMs: number) {
+    super(`core-vedic gRPC call timed out after ${timeoutMs}ms`);
+    this.name = 'VedicGrpcTimeoutError';
+  }
+}
+
+/**
  * Thin wrapper around `JyotishClient` (public-vedic-sdk) — the gRPC side of
  * the core-vedic partner integration (`InterpretationChatService`).
  *
@@ -32,26 +51,44 @@ export const JYOTISH_CLIENT = Symbol('JYOTISH_CLIENT');
  * converted into a synthetic in-stream error event — callers wrap in
  * try/catch and map to SRV-001/AI-001 themselves.
  * See backend/docs/vedic-sdk-integration.md §4/§6.
+ *
+ * HIGH-25 (report2.md §5.11): every call made on a synchronous request path
+ * now carries an explicit application-level deadline. Unary calls race a
+ * plain timer (`withUnaryTimeout`) — a flat deadline is safe since none of
+ * them are LLM generation. Streaming calls use an IDLE timeout instead
+ * (`withStreamIdleTimeout`, reset on every yielded event) rather than a
+ * total-duration cap, so a legitimately long narrative generation is not cut
+ * off — only a stalled/hung connection (no events at all within the window)
+ * trips it.
  */
 @Injectable()
 export class VedicGrpcClient {
-  constructor(@Inject(JYOTISH_CLIENT) private readonly client: JyotishClient) {}
+  private readonly unaryTimeoutMs: number;
+  private readonly streamIdleTimeoutMs: number;
+
+  constructor(
+    @Inject(JYOTISH_CLIENT) private readonly client: JyotishClient,
+    @Inject('APP_CONFIG') config: AppConfig,
+  ) {
+    this.unaryTimeoutMs = config.vedic.grpcUnaryTimeoutMs;
+    this.streamIdleTimeoutMs = config.vedic.grpcStreamIdleTimeoutMs;
+  }
 
   chat(request: ChatRequest): AsyncIterable<ChatEvent> {
-    return this.client.chat(request);
+    return this.withStreamIdleTimeout(this.client.chat(request));
   }
 
   rectifyBirthTime(
     request: RectifyBirthTimeRequest,
   ): AsyncIterable<RectificationEvent> {
-    return this.client.rectifyBirthTime(request);
+    return this.withStreamIdleTimeout(this.client.rectifyBirthTime(request));
   }
 
   /** Stream a deep-dive (life-map) interpretation. Same throw-on-error
    *  contract as `chat` — a transport/auth failure surfaces as a `JyotishError`
    *  out of the `for await…of` loop, not a synthetic in-stream event. */
   deepDive(request: DeepDiveRequest): AsyncIterable<DeepDiveEvent> {
-    return this.client.deepDive(request);
+    return this.withStreamIdleTimeout(this.client.deepDive(request));
   }
 
   /** Stream a couple-compatibility narrative. Reuses `DeepDiveEvent`; same
@@ -60,20 +97,22 @@ export class VedicGrpcClient {
   compatibilityNarrative(
     request: CompatibilityNarrativeRequest,
   ): AsyncIterable<DeepDiveEvent> {
-    return this.client.compatibilityNarrative(request);
+    return this.withStreamIdleTimeout(
+      this.client.compatibilityNarrative(request),
+    );
   }
 
   /** Unary — returns the catalog of available personas (`PersonaSummary[]`).
    *  No request args; the engine serves the full catalog. */
   listPersonas(): Promise<PersonaSummary[]> {
-    return this.client.listPersonas();
+    return this.withUnaryTimeout(this.client.listPersonas());
   }
 
   /** Unary — decides whether a given known birth time is ambiguous enough to
    *  warrant rectification QA. Returns `{ needsQa, ascSign, confidenceTier }`.
    *  Throws the underlying `JyotishError` on transport/auth failure. */
   checkCusp(request: CheckCuspRequest): Promise<CheckCuspResponse> {
-    return this.client.checkCusp(request);
+    return this.withUnaryTimeout(this.client.checkCusp(request));
   }
 
   /**
@@ -86,7 +125,7 @@ export class VedicGrpcClient {
   personalizedCalendar(
     request: PersonalizedCalendarRequest,
   ): Promise<PersonalizedCalendarResponse> {
-    return this.client.personalizedCalendar(request);
+    return this.withUnaryTimeout(this.client.personalizedCalendar(request));
   }
 
   /**
@@ -95,6 +134,47 @@ export class VedicGrpcClient {
    * throw-on-error contract as `checkCusp`/`personalizedCalendar`.
    */
   muhurta(request: MuhurtaRequest): Promise<MuhurtaResponse> {
-    return this.client.muhurta(request);
+    return this.withUnaryTimeout(this.client.muhurta(request));
+  }
+
+  /** Races a unary call against a flat deadline; rejects with
+   *  `VedicGrpcTimeoutError` if the call hasn't settled in time. */
+  private withUnaryTimeout<T>(promise: Promise<T>): Promise<T> {
+    let timer: ReturnType<typeof setTimeout>;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(
+        () => reject(new VedicGrpcTimeoutError(this.unaryTimeoutMs)),
+        this.unaryTimeoutMs,
+      );
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  }
+
+  /** Wraps a streaming call so each `next()` is raced against an IDLE
+   *  timeout — the timer resets after every yielded event, so only a
+   *  connection that stalls (no event at all within the window) times out. */
+  private withStreamIdleTimeout<T>(source: AsyncIterable<T>): AsyncIterable<T> {
+    const idleMs = this.streamIdleTimeoutMs;
+    return {
+      [Symbol.asyncIterator]() {
+        const it = source[Symbol.asyncIterator]();
+        return {
+          async next(): Promise<IteratorResult<T>> {
+            let timer: ReturnType<typeof setTimeout>;
+            const timeout = new Promise<never>((_, reject) => {
+              timer = setTimeout(
+                () => reject(new VedicGrpcTimeoutError(idleMs)),
+                idleMs,
+              );
+            });
+            try {
+              return await Promise.race([it.next(), timeout]);
+            } finally {
+              clearTimeout(timer!);
+            }
+          },
+        };
+      },
+    };
   }
 }

@@ -1,7 +1,11 @@
 // @ts-nocheck
 import 'reflect-metadata';
 import { jest } from '@jest/globals';
-import { loggerConfigFactory } from '@/config/logger.config';
+import {
+  loggerConfigFactory,
+  sanitizeLogValue,
+  routeFromRequest,
+} from '@/config/logger.config';
 import type { ConfigService } from '@nestjs/config';
 
 describe('loggerConfigFactory', () => {
@@ -28,19 +32,96 @@ describe('loggerConfigFactory', () => {
     expect(result.pinoHttp.transport).toMatchObject({ target: 'pino-pretty' });
   });
 
-  it('redacts sensitive request fields', () => {
-    const result = loggerConfigFactory(makeConfig({}));
-    const paths = result.pinoHttp.redact.paths;
-    expect(paths).toEqual(
-      expect.arrayContaining([
-        'req.headers.authorization',
-        'req.headers.cookie',
-        'req.body.id_token',
-        'req.body.refresh_token',
-        'req.body.receiptData',
-        'res.headers["set-cookie"]',
-      ]),
-    );
+  describe('sanitizeLogValue (deep, key-name based redaction)', () => {
+    it('redacts a sensitive field at any nesting depth', () => {
+      const result = sanitizeLogValue({
+        user: { profile: { accessToken: 'abc', name: 'ok' } },
+      });
+      expect(result).toEqual({
+        user: { profile: { accessToken: '[REDACTED]', name: 'ok' } },
+      });
+    });
+
+    it('redacts the Journal PIN fields', () => {
+      const result = sanitizeLogValue({ pin: '123456', confirmPin: '123456' });
+      expect(result).toEqual({ pin: '[REDACTED]', confirmPin: '[REDACTED]' });
+    });
+
+    it('recurses into each item of an array', () => {
+      const result = sanitizeLogValue([{ token: 'abc' }, { name: 'ok' }]);
+      expect(result).toEqual([{ token: '[REDACTED]' }, { name: 'ok' }]);
+    });
+
+    it('summarizes a Buffer instead of dumping it raw', () => {
+      const buf = Buffer.from('hello');
+      expect(sanitizeLogValue(buf)).toEqual({
+        body_omitted: true,
+        body_size_bytes: 5,
+      });
+    });
+
+    it('leaves an Error instance untouched for pino\'s own err serializer', () => {
+      const err = new Error('boom');
+      expect(sanitizeLogValue(err)).toBe(err);
+    });
+
+    it('does not infinite-loop on a circular reference', () => {
+      const obj: any = { name: 'a' };
+      obj.self = obj;
+      expect(() => sanitizeLogValue(obj)).not.toThrow();
+    });
+
+    it('leaves non-sensitive fields untouched', () => {
+      expect(sanitizeLogValue({ question: 'Will I travel?' })).toEqual({
+        question: 'Will I travel?',
+      });
+    });
+  });
+
+  describe('routeFromRequest', () => {
+    it('prefers the matched Express route pattern when present', () => {
+      const route = routeFromRequest({
+        url: '/journal/entries/abc-123',
+        raw: { route: { path: '/journal/entries/:id' } },
+      });
+      expect(route).toBe('/journal/entries/:id');
+    });
+
+    it('falls back to the URL with the querystring stripped', () => {
+      const route = routeFromRequest({ url: '/journal/entries?foo=1' });
+      expect(route).toBe('/journal/entries');
+    });
+  });
+
+  describe('pinoHttp.hooks.logMethod', () => {
+    it('deep-redacts sensitive bindings passed to any logger.*() call', () => {
+      const { hooks } = loggerConfigFactory(makeConfig({})).pinoHttp;
+      const method = jest.fn();
+      hooks.logMethod.call(
+        {},
+        [{ apiKey: 'shh', ctx: { password: 'p' }, ok: 1 }, 'message'],
+        method,
+      );
+      expect(method).toHaveBeenCalledWith(
+        { apiKey: '[REDACTED]', ctx: { password: '[REDACTED]' }, ok: 1 },
+        'message',
+      );
+    });
+
+    it('leaves req/res/err bindings alone (handled by their own serializers)', () => {
+      const { hooks } = loggerConfigFactory(makeConfig({})).pinoHttp;
+      const method = jest.fn();
+      const reqStub = { headers: { authorization: 'Bearer x' } };
+      hooks.logMethod.call({}, [{ req: reqStub }, 'msg'], method);
+      expect(method).toHaveBeenCalledWith({ req: reqStub }, 'msg');
+    });
+
+    it('passes through a plain string message unchanged', () => {
+      const { hooks } = loggerConfigFactory(makeConfig({})).pinoHttp;
+      const method = jest.fn();
+      hooks.logMethod.call({}, ['just a message'], method);
+      expect(method).toHaveBeenCalledWith('just a message');
+    });
   });
 
   describe('pinoHttp.genReqId', () => {
@@ -89,7 +170,76 @@ describe('loggerConfigFactory', () => {
         url: '/x',
         userId: 'u1',
         userAgent: 'jest',
-        body: { a: 1 },
+      });
+    });
+
+    it('req serializer omits the full body at the default "info" LOG_LEVEL', () => {
+      const { serializers } = loggerConfigFactory(makeConfig({})).pinoHttp;
+      const result = serializers.req({
+        id: 'r1',
+        method: 'POST',
+        url: '/x',
+        query: {},
+        params: {},
+        headers: {},
+        raw: { body: { email: 'a@b.com' } },
+      });
+
+      expect(result).not.toHaveProperty('body');
+    });
+
+    it('req serializer includes the body when LOG_LEVEL is turned down to debug', () => {
+      const { serializers } = loggerConfigFactory(
+        makeConfig({ LOG_LEVEL: 'debug' }),
+      ).pinoHttp;
+      const result = serializers.req({
+        id: 'r1',
+        method: 'POST',
+        url: '/x',
+        query: {},
+        params: {},
+        headers: {},
+        raw: { body: { a: 1 } },
+      });
+
+      expect(result.body).toEqual({ a: 1 });
+    });
+
+    it('req serializer deep-redacts sensitive body fields at debug level', () => {
+      const { serializers } = loggerConfigFactory(
+        makeConfig({ LOG_LEVEL: 'debug' }),
+      ).pinoHttp;
+      const result = serializers.req({
+        id: 'r1',
+        method: 'POST',
+        url: '/journal/pin',
+        query: {},
+        params: {},
+        headers: {},
+        raw: { body: { pin: '123456', confirmPin: '123456' } },
+      });
+
+      expect(result.body).toEqual({
+        pin: '[REDACTED]',
+        confirmPin: '[REDACTED]',
+      });
+    });
+
+    it('req serializer includes a route pattern alongside the raw url', () => {
+      const { serializers } = loggerConfigFactory(makeConfig({})).pinoHttp;
+      const result = serializers.req({
+        id: 'r1',
+        method: 'GET',
+        url: '/journal/entries/abc-123',
+        query: {},
+        params: { id: 'abc-123' },
+        headers: {},
+        raw: { route: { path: '/journal/entries/:id' } },
+      });
+
+      expect(result).toMatchObject({
+        url: '/journal/entries/abc-123',
+        route: '/journal/entries/:id',
       });
     });
 

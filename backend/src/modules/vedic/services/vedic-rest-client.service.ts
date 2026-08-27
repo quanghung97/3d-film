@@ -51,10 +51,12 @@ export class VedicRestError extends Error {
 export class VedicRestClient {
   private readonly baseUrl: string;
   private readonly apiKey: string;
+  private readonly timeoutMs: number;
 
   constructor(@Inject('APP_CONFIG') config: AppConfig) {
     this.baseUrl = config.vedic.restBaseUrl;
     this.apiKey = config.vedic.partnerApiKey;
+    this.timeoutMs = config.vedic.restTimeoutMs;
   }
 
   /** POST /partner/customers → { id } — find-or-create, scoped to the calling key. */
@@ -105,9 +107,10 @@ export class VedicRestClient {
    * "gone" signal, not an error — only other non-2xx statuses throw.
    */
   async customerExists(customerId: string): Promise<boolean> {
-    const res = await fetch(`${this.baseUrl}/partner/customers/${customerId}`, {
-      headers: { Authorization: `Bearer ${this.apiKey}` },
-    });
+    const res = await this.doFetch(
+      `${this.baseUrl}/partner/customers/${customerId}`,
+      { headers: { Authorization: `Bearer ${this.apiKey}` } },
+    );
     if (res.status === 404) {
       return false;
     }
@@ -176,9 +179,12 @@ export class VedicRestClient {
         params.set(key, String(value));
       }
     }
-    const res = await fetch(`${this.baseUrl}${path}?${params.toString()}`, {
-      headers: { Authorization: `Bearer ${this.apiKey}` },
-    });
+    const res = await this.doFetch(
+      `${this.baseUrl}${path}?${params.toString()}`,
+      {
+        headers: { Authorization: `Bearer ${this.apiKey}` },
+      },
+    );
     if (!res.ok) {
       throw await this.toError(res);
     }
@@ -186,7 +192,7 @@ export class VedicRestClient {
   }
 
   private async post<T>(path: string, body: unknown): Promise<T> {
-    const res = await fetch(`${this.baseUrl}${path}`, {
+    const res = await this.doFetch(`${this.baseUrl}${path}`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${this.apiKey}`,
@@ -198,6 +204,33 @@ export class VedicRestClient {
       throw await this.toError(res);
     }
     return res.json() as Promise<T>;
+  }
+
+  /**
+   * HIGH-25: every `fetch` on this synchronous request-response client
+   * carries an explicit per-call deadline (`config.vedic.restTimeoutMs`) —
+   * previously none of `get`/`post`/`customerExists` had a timeout at all, so
+   * a stalled core-vedic REST call could hang the caller's HTTP request
+   * indefinitely. An expired `AbortSignal.timeout()` rejects `fetch` with a
+   * `TimeoutError` DOMException, normalized here into the same
+   * `VedicRestError` shape every other failure of this client already throws
+   * (504, so it reads as a gateway timeout rather than a generic 500).
+   */
+  private async doFetch(url: string, init: RequestInit): Promise<Response> {
+    try {
+      return await fetch(url, {
+        ...init,
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+    } catch (e) {
+      if (e instanceof Error && e.name === 'TimeoutError') {
+        throw new VedicRestError(
+          `core-vedic REST call timed out after ${this.timeoutMs}ms`,
+          504,
+        );
+      }
+      throw e;
+    }
   }
 
   /** Parses core-vedic's `{ error, code, details? }` envelope when present. */

@@ -14,6 +14,15 @@ export const SYNTHETIC_INTERNAL_ERROR_EVENT: RectificationEvent = {
   event: { code: 'INTERNAL', message: 'SRV-001' },
 };
 
+// HIGH-05: same dual-failure-channel shape as SYNTHETIC_INTERNAL_ERROR_EVENT,
+// but for a transient engine outage (`JyotishModelError`, mapped by the SDK
+// from gRPC UNAVAILABLE) — retry-able, so the session must NOT be abandoned.
+// 'MODEL_UNAVAILABLE' is a valid ChatErrorCode value in the SDK's own types.
+export const SYNTHETIC_MODEL_UNAVAILABLE_EVENT: RectificationEvent = {
+  kind: 'error',
+  event: { code: 'MODEL_UNAVAILABLE', message: 'AI-001' },
+};
+
 // Case A padding: knownTime ± KNOWN_TIME_PADDING_HOURS (documented choice,
 // docs/specs/planning/vedic-partner-architecture/2026-08-21-plan.md Task 4).
 export const KNOWN_TIME_PADDING_HOURS = 2;

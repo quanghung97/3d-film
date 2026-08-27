@@ -58,7 +58,7 @@ describe('PlanService', () => {
       );
     });
 
-    it('returns in-process cached plans on second call', async () => {
+    it('returns in-process cached plans on second call within the TTL', async () => {
       find.mockResolvedValue(plansFixture);
 
       await service.findAll();
@@ -68,6 +68,27 @@ describe('PlanService', () => {
 
       expect(result).toEqual(plansFixture);
       expect(find).not.toHaveBeenCalled();
+    });
+
+    it('#52: re-fetches from DB once the cache TTL has elapsed', async () => {
+      const nowSpy = jest.spyOn(Date, 'now');
+      find.mockResolvedValue(plansFixture);
+
+      nowSpy.mockReturnValue(1_000_000);
+      await service.findAll(); // DB hit — caches with expiresAt = 1_000_000 + TTL
+      find.mockClear();
+
+      // Still within the TTL window — cache hit, no re-query.
+      nowSpy.mockReturnValue(1_000_000 + 60 * 1000);
+      await service.findAll();
+      expect(find).not.toHaveBeenCalled();
+
+      // Past the TTL — must re-query.
+      nowSpy.mockReturnValue(1_000_000 + 6 * 60 * 1000);
+      await service.findAll();
+      expect(find).toHaveBeenCalledTimes(1);
+
+      nowSpy.mockRestore();
     });
   });
 

@@ -9,7 +9,9 @@ export interface NormalizedSubscription {
   productRef: string;
   status: 'active' | 'trialing' | 'past_due' | 'canceled' | 'expired';
   currentPeriodStart: Date;
-  currentPeriodEnd: Date;
+  // HIGH-26: null = never expires — a Lifetime one-time purchase (Apple
+  // Non-Consumable / Google in-app product / Stripe one-time payment).
+  currentPeriodEnd: Date | null;
   autoRenewing: boolean;
   isTrial: boolean;
   rawReceipt?: string;

@@ -12,12 +12,6 @@ export class PgQuotaStore implements QuotaStore {
   constructor(private readonly em: EntityManager) {}
 
   async incr(key: string): Promise<number> {
-    // Drop rows for the same (user, taskType) whose day is older than today so
-    // the table doesn't grow without bound. The current-day row (== key) is
-    // never deleted; only the per-key UPSERT below mutates it, so the counter
-    // stays correct and concurrent reservations don't lose updates.
-    await this.purgeExpired(key);
-
     const [row] = await this.em.getConnection().execute<{ count: number }[]>(
       `
       INSERT INTO quota_counters (key, count)
@@ -31,23 +25,6 @@ export class PgQuotaStore implements QuotaStore {
     );
 
     return Number(row.count);
-  }
-
-  // Keys are `quota:{userId}:{taskType}:{YYYYMMDD}`; the date segment is
-  // zero-padded so keys sort lexicographically by day. Delete every row sharing
-  // the same `quota:{userId}:{taskType}:` prefix whose full key is older than
-  // `key` (today). The current-day row equals `key` (not <) so it is spared.
-  private async purgeExpired(key: string): Promise<void> {
-    const lastColon = key.lastIndexOf(':');
-    if (lastColon === -1) return;
-    const prefix = key.slice(0, lastColon + 1); // includes trailing ':'
-
-    await this.em
-      .getConnection()
-      .execute(`DELETE FROM quota_counters WHERE key LIKE ? AND key < ?`, [
-        prefix + '%',
-        key,
-      ]);
   }
 
   async decr(key: string): Promise<number> {
@@ -80,7 +57,10 @@ export class PgQuotaStore implements QuotaStore {
   }
 
   async expire(_key: string, _seconds: number): Promise<void> {
-    // No-op.
-    // Expired rows are cleaned up by WebhookEventCleanupTask.
+    // No-op — there is no per-row expiry column to refresh. The key itself
+    // (`quota:{userId}:{taskType}:{YYYYMMDD|YYYYMM}`, see
+    // QuotaService.periodKey) already encodes the row's expiry as its bucket
+    // segment, so no separate TTL marker is needed. Expired rows are deleted
+    // by the periodic QuotaCleanupTask (@Cron), never inline on a request.
   }
 }

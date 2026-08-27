@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
-import { EntityManager } from '@mikro-orm/postgresql';
+import { EntityManager, LockMode } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { AppException } from '@common/exceptions';
 import { WebhookEvent } from '../entities/webhook-event.entity';
@@ -12,6 +12,7 @@ import {
 import { PaymentProvider, SubscriptionStatus } from '../enums';
 import type { NormalizedSubscription } from '../interfaces';
 import { PlanService } from './plan.service';
+import { EntitlementService } from './entitlement.service';
 import type { SubscriptionDto, PlanDto } from '../dto';
 import type { NormalizedWebhookEvent } from '../interfaces';
 
@@ -22,6 +23,7 @@ export class SubscriptionService {
     private readonly logger: PinoLogger,
     private readonly em: EntityManager,
     private readonly planService: PlanService,
+    private readonly entitlement: EntitlementService,
   ) {}
 
   /**
@@ -51,8 +53,13 @@ export class SubscriptionService {
       normalized.isTrial = false;
     }
 
-    // Anti-replay: if currentPeriodEnd is already in the past, reject
-    if (normalized.currentPeriodEnd <= new Date()) {
+    // Anti-replay: if currentPeriodEnd is already in the past, reject.
+    // HIGH-26: currentPeriodEnd is null for a Lifetime (never-expiring) purchase
+    // — there is no "past" to replay-check, so it always passes.
+    if (
+      normalized.currentPeriodEnd &&
+      normalized.currentPeriodEnd <= new Date()
+    ) {
       throw new AppException('PAY-003', 400);
     }
 
@@ -67,6 +74,9 @@ export class SubscriptionService {
   /**
    * Upsert subscription from a normalized event (called by webhook).
    * Returns the SubscriptionDto or null if the subscription was not found for purchased events.
+   *
+   * #50: must be called inside an open transaction (processWebhook wraps it
+   * in `em.transactional`) — the PESSIMISTIC_WRITE lock below requires one.
    */
   async applyWebhookEvent(
     event: NormalizedWebhookEvent,
@@ -80,11 +90,20 @@ export class SubscriptionService {
       return null;
     }
 
-    // Lock subscription row
-    const existing = await em.findOne(Subscription, {
-      provider: event.provider,
-      providerSubscriptionId: event.providerSubscriptionId,
-    });
+    // #50: re-fetch under PESSIMISTIC_WRITE (mirrors
+    // SynastryWalletService.lockedWallet()) so two concurrent webhook
+    // deliveries for the same (provider, providerSubscriptionId) can't both
+    // read the same row and race their read-modify-write — the second
+    // blocks until the first's transaction commits/rolls back, then reads
+    // the up-to-date row.
+    const existing = await em.findOne(
+      Subscription,
+      {
+        provider: event.provider,
+        providerSubscriptionId: event.providerSubscriptionId,
+      },
+      { lockMode: LockMode.PESSIMISTIC_WRITE },
+    );
 
     if (existing) {
       return this.applyEventToSubscription(existing, event, em);
@@ -245,81 +264,99 @@ export class SubscriptionService {
 
   /**
    * Core upsert with ownership transfer logic.
+   *
+   * #51: two concurrent /payments/verify calls for the same receipt can both
+   * read `existing === null` before either commits, so both take the insert
+   * branch below; the second then hits the (provider, providerSubscriptionId)
+   * unique constraint on flush. Mirrors the processWebhook/claimWebhookEvent
+   * idempotency pattern already in this file: catch the violation and retry
+   * once — the retry now finds the row the other call just committed and
+   * takes the update-in-place branch instead of surfacing a raw duplicate-row
+   * error to the client. `retried` bounds this to a single retry.
    */
   private async upsertFromNormalized(
     userId: string,
     normalized: NormalizedSubscription,
     plan: PlanDto,
+    retried = false,
   ): Promise<SubscriptionDto> {
-    return this.em.transactional(async (tx) => {
-      const existing = await tx.findOne(Subscription, {
-        provider: normalized.provider,
-        providerSubscriptionId: normalized.providerSubscriptionId,
-      });
-
-      const prevUserId = existing?.userId;
-
-      if (existing) {
-        // SEC-6: a subscription keyed by providerSubscriptionId already belongs
-        // to a different user — reject the reassign rather than silently
-        // transferring ownership. The original owner's re-verification (same
-        // userId) is still allowed (idempotent).
-        if (prevUserId && prevUserId !== userId) {
-          throw new AppException('PAY-011', 409);
-        }
-
-        // Update in place — preserve trial start/end
-        existing.status = normalized.status as SubscriptionStatus;
-        existing.currentPeriodStart = normalized.currentPeriodStart;
-        existing.currentPeriodEnd = normalized.currentPeriodEnd;
-        existing.autoRenewing = normalized.autoRenewing;
-        existing.productRef = normalized.productRef;
-        existing.planId = plan.id;
-        if (normalized.rawReceipt) existing.rawReceipt = normalized.rawReceipt;
-
-        tx.persist(existing);
-        await tx.flush();
-      } else {
-        const sub = tx.create<Subscription>(subscriptionSchema, {
-          userId,
-          planId: plan.id,
+    try {
+      return await this.em.transactional(async (tx) => {
+        const existing = await tx.findOne(Subscription, {
           provider: normalized.provider,
           providerSubscriptionId: normalized.providerSubscriptionId,
-          status: normalized.status,
-          currentPeriodStart: normalized.currentPeriodStart,
-          currentPeriodEnd: normalized.currentPeriodEnd,
-          trialStart: normalized.isTrial
-            ? normalized.currentPeriodStart
-            : undefined,
-          trialEnd: normalized.isTrial
-            ? normalized.currentPeriodEnd
-            : undefined,
-          productRef: normalized.productRef,
-          autoRenewing: normalized.autoRenewing,
-          rawReceipt: normalized.rawReceipt,
-        } as any);
-        tx.persist(sub);
-        await tx.flush();
+        });
 
-        this.insertOwnershipLog(tx, {
-          subscriptionId: sub.id,
-          provider: normalized.provider,
-          providerSubscriptionId: normalized.providerSubscriptionId,
-          toUserId: userId,
-          reason: 'initial',
-        }).catch((err) =>
-          this.logger.warn('Ownership log (initial) failed', err),
-        );
-      }
+        const prevUserId = existing?.userId;
 
-      return this.toDto(
-        existing ??
-          (await tx.findOneOrFail(Subscription, {
+        if (existing) {
+          // SEC-6: a subscription keyed by providerSubscriptionId already belongs
+          // to a different user — reject the reassign rather than silently
+          // transferring ownership. The original owner's re-verification (same
+          // userId) is still allowed (idempotent).
+          if (prevUserId && prevUserId !== userId) {
+            throw new AppException('PAY-011', 409);
+          }
+
+          // Update in place — preserve trial start/end
+          existing.status = normalized.status as SubscriptionStatus;
+          existing.currentPeriodStart = normalized.currentPeriodStart;
+          existing.currentPeriodEnd = normalized.currentPeriodEnd;
+          existing.autoRenewing = normalized.autoRenewing;
+          existing.productRef = normalized.productRef;
+          existing.planId = plan.id;
+          if (normalized.rawReceipt)
+            existing.rawReceipt = normalized.rawReceipt;
+
+          tx.persist(existing);
+          await tx.flush();
+        } else {
+          const sub = tx.create<Subscription>(subscriptionSchema, {
+            userId,
+            planId: plan.id,
             provider: normalized.provider,
             providerSubscriptionId: normalized.providerSubscriptionId,
-          })),
-      );
-    });
+            status: normalized.status,
+            currentPeriodStart: normalized.currentPeriodStart,
+            currentPeriodEnd: normalized.currentPeriodEnd,
+            trialStart: normalized.isTrial
+              ? normalized.currentPeriodStart
+              : undefined,
+            trialEnd: normalized.isTrial
+              ? normalized.currentPeriodEnd
+              : undefined,
+            productRef: normalized.productRef,
+            autoRenewing: normalized.autoRenewing,
+            rawReceipt: normalized.rawReceipt,
+          } as any);
+          tx.persist(sub);
+          await tx.flush();
+
+          this.insertOwnershipLog(tx, {
+            subscriptionId: sub.id,
+            provider: normalized.provider,
+            providerSubscriptionId: normalized.providerSubscriptionId,
+            toUserId: userId,
+            reason: 'initial',
+          }).catch((err) =>
+            this.logger.warn('Ownership log (initial) failed', err),
+          );
+        }
+
+        return this.toDto(
+          existing ??
+            (await tx.findOneOrFail(Subscription, {
+              provider: normalized.provider,
+              providerSubscriptionId: normalized.providerSubscriptionId,
+            })),
+        );
+      });
+    } catch (err) {
+      if (err instanceof UniqueConstraintViolationException && !retried) {
+        return this.upsertFromNormalized(userId, normalized, plan, true);
+      }
+      throw err; // surface real DB errors, or a second unexpected violation
+    }
   }
 
   private async insertOwnershipLog(
@@ -431,43 +468,32 @@ export class SubscriptionService {
   /**
    * Period length derived from the subscription's own (currentPeriodEnd -
    * currentPeriodStart). Avoids adding a field to the Plan entity / a migration.
-   * Falls back to 30 days only when the stored span is invalid (<0).
+   * Falls back to 30 days when the stored span is invalid (<0) or when
+   * currentPeriodEnd is null — a Lifetime row should never reach a 'renewed'
+   * webhook event (there's no renewal for a one-time purchase), but this
+   * keeps the arithmetic safe rather than throwing if one somehow does.
    */
   private subscriptionPeriodMs(sub: Subscription): number {
+    if (!sub.currentPeriodEnd) return 30 * 24 * 60 * 60 * 1000;
     const ms =
       sub.currentPeriodEnd.getTime() - sub.currentPeriodStart.getTime();
     return ms > 0 ? ms : 30 * 24 * 60 * 60 * 1000;
   }
 
   /**
-   * Get active subscription for a user (null if none). Consistent with
-   * `isSubscriptionActive`: a CANCELED subscription still inside its paid period
-   * counts as active (premium until the period ends).
+   * Get active subscription for a user (null if none).
+   *
+   * HIGH-28: delegates to `EntitlementService.resolveActiveSubscription()` —
+   * the single canonical "current subscription" selector — instead of running
+   * its own `$or`/orderBy query. Previously this used a different active-window
+   * definition than `EntitlementService.isPremium()`/`getTier()` (no grace
+   * period) and never special-cased a `Plan.slug === 'lifetime'` row among
+   * several simultaneously-active subscriptions, so this endpoint could show a
+   * different "current" subscription than the one actually granting the
+   * user's entitlement.
    */
   async getActiveSubscription(userId: string): Promise<SubscriptionDto | null> {
-    const now = new Date();
-    const sub = await this.em.findOne(
-      Subscription,
-      {
-        userId,
-        $or: [
-          {
-            status: {
-              $in: [
-                SubscriptionStatus.ACTIVE,
-                SubscriptionStatus.TRIALING,
-                SubscriptionStatus.PAST_DUE,
-              ],
-            },
-          },
-          {
-            status: SubscriptionStatus.CANCELED,
-            currentPeriodEnd: { $gt: now },
-          },
-        ],
-      },
-      { orderBy: { currentPeriodEnd: 'DESC' } },
-    );
+    const sub = await this.entitlement.resolveActiveSubscription(userId);
     return sub ? this.toDto(sub) : null;
   }
 

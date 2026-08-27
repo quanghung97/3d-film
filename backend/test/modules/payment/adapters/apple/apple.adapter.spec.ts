@@ -21,12 +21,22 @@ const verifyAndDecodeNotification =
   jest.fn<(jws: string) => Promise<NotificationPayload>>();
 
 // Mock Apple's library so no real certificate chain / crypto runs.
+// HIGH-26: AppleAdapter also imports `Type` (to detect Non-Consumable/lifetime
+// transactions) — the mock must carry it too, or the dynamic import below fails
+// with "does not provide an export named 'Type'" since unstable_mockModule
+// replaces the whole module, not just the members referenced at mock-time.
 jest.unstable_mockModule('@apple/app-store-server-library', () => ({
   SignedDataVerifier: class {
     verifyAndDecodeTransaction = verifyAndDecodeTransaction;
     verifyAndDecodeNotification = verifyAndDecodeNotification;
   },
   Environment: { SANDBOX: 'Sandbox', PRODUCTION: 'Production' },
+  Type: {
+    AUTO_RENEWABLE_SUBSCRIPTION: 'Auto-Renewable Subscription',
+    NON_CONSUMABLE: 'Non-Consumable',
+    CONSUMABLE: 'Consumable',
+    NON_RENEWING_SUBSCRIPTION: 'Non-Renewing Subscription',
+  },
 }));
 
 // Dynamic import is required so the unstable_mockModule call above is applied
@@ -157,6 +167,34 @@ describe('AppleAdapter', () => {
       });
 
       expect(result.isTrial).toBe(true);
+    });
+
+    // HIGH-26: a Non-Consumable (lifetime) transaction has no expiresDate and
+    // must not be read as "already expired" by the expiresDate heuristic.
+    it('maps a Non-Consumable (lifetime) transaction with no expiry', async () => {
+      const purchase = Date.now() - 24 * 60 * 60 * 1000; // yesterday
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-lifetime',
+        productId: 'lifetime_unlock',
+        purchaseDate: purchase,
+        type: 'Non-Consumable',
+      });
+
+      const result = await adapter.verifyPurchase({
+        receiptData: 'signed.jws.token',
+        productRef: 'lifetime_unlock',
+      });
+
+      expect(result).toMatchObject({
+        provider: PaymentProvider.APPLE,
+        providerSubscriptionId: 'orig-tx-lifetime',
+        productRef: 'lifetime_unlock',
+        status: 'active',
+        autoRenewing: false,
+        isTrial: false,
+      });
+      expect(result.currentPeriodStart).toEqual(new Date(purchase));
+      expect(result.currentPeriodEnd).toBeNull();
     });
 
     it('throws PAY-002 when verification fails (forged/invalid receipt)', async () => {

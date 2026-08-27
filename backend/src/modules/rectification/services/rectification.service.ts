@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { randomUUID } from 'node:crypto';
+import { JyotishModelError } from 'public-vedic-sdk';
 import type {
   RectificationEvent as GrpcRectificationEvent,
   RectifyBirthTimeRequest,
@@ -12,6 +13,7 @@ import type {
 
 import { AppException } from '@common/exceptions';
 import { QuotaService } from '@common/quota';
+import { advisoryLockKeys } from '@common/sqs/helpers';
 import type { PartnerGender } from '@/modules/vedic/interfaces';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
@@ -28,6 +30,7 @@ import {
   KNOWN_TIME_PADDING_HOURS,
   MAX_QUESTIONS,
   SYNTHETIC_INTERNAL_ERROR_EVENT,
+  SYNTHETIC_MODEL_UNAVAILABLE_EVENT,
 } from '../constants';
 import type { ProposedTime, StartTurnResult, TimeWindow } from '../interfaces';
 import { RectificationSessionDto } from '../dto';
@@ -153,48 +156,67 @@ export class RectificationService {
       : (dto.estimatedWindow as TimeWindow);
 
     const now = new Date();
-    const isFirst =
-      (await this.em.count(RectificationSession, { userId })) === 0;
 
-    if (!isFirst) {
-      // Reserve BEFORE creating the session row — a rejection then leaves no
-      // orphaned row (repeat-session-quota-check).
-      await this.quota.checkAndReserve(
-        { userId },
-        'rectification-monthly',
-        now,
-        user.timezone,
-      );
-    }
+    // HIGH-07: the "first session is free" check and the session insert used
+    // to run unguarded — two concurrent first-session requests could both
+    // read isFirst=true before either row existed, so both would skip the
+    // quota reservation and land as isFirst (double free session). Serialize
+    // per-user with a transactional advisory lock, same pattern as
+    // auth.service.ts's unlink() (HIGH-02), so a losing concurrent call
+    // re-counts AFTER the winner's insert has committed.
+    const session = await this.em.transactional(async (tx) => {
+      const [lockA, lockB] = advisoryLockKeys(`rectification-first:${userId}`);
+      await tx
+        .getConnection()
+        .execute(
+          'select pg_advisory_xact_lock(?, ?)',
+          [lockA, lockB],
+          'all',
+          tx.getTransactionContext(),
+        );
 
-    let session: RectificationSession;
-    try {
-      session = this.em.create(
-        RectificationSession,
-        {
-          userId,
-          status: RectificationStatus.COLLECTING,
-          isFirst,
-          reRectQuotaUsed: isFirst ? 0 : 1,
-          timeRangeLimit,
-          questionCount: 0,
-          proposedTimes: [],
-        },
-        { partial: true },
-      );
-      this.em.persist(session);
-      await this.em.flush();
-    } catch (err) {
+      const isFirst = (await tx.count(RectificationSession, { userId })) === 0;
+
       if (!isFirst) {
-        await this.quota.rollback(
+        // Reserve BEFORE creating the session row — a rejection then leaves no
+        // orphaned row (repeat-session-quota-check).
+        await this.quota.checkAndReserve(
           { userId },
           'rectification-monthly',
           now,
           user.timezone,
         );
       }
-      throw err;
-    }
+
+      try {
+        const created = tx.create(
+          RectificationSession,
+          {
+            userId,
+            status: RectificationStatus.COLLECTING,
+            isFirst,
+            reRectQuotaUsed: isFirst ? 0 : 1,
+            timeRangeLimit,
+            questionCount: 0,
+            proposedTimes: [],
+          },
+          { partial: true },
+        );
+        tx.persist(created);
+        await tx.flush();
+        return created;
+      } catch (err) {
+        if (!isFirst) {
+          await this.quota.rollback(
+            { userId },
+            'rectification-monthly',
+            now,
+            user.timezone,
+          );
+        }
+        throw err;
+      }
+    });
 
     const grpcRequest: RectifyBirthTimeRequest = {
       date: birthData.birthDate,
@@ -324,7 +346,15 @@ export class RectificationService {
           await this.em.flush();
         }
       }
-    } catch {
+    } catch (err) {
+      // HIGH-05: a transient engine outage (JyotishModelError, mapped by the
+      // SDK from gRPC UNAVAILABLE) is retry-able — the session must stay
+      // Collecting so the client can resend the same turn, unlike every
+      // other failure which abandons the session (grpc-error-thrown above).
+      if (err instanceof JyotishModelError) {
+        yield SYNTHETIC_MODEL_UNAVAILABLE_EVENT;
+        return;
+      }
       session.status = RectificationStatus.ABANDONED;
       await this.em.flush();
       yield SYNTHETIC_INTERNAL_ERROR_EVENT;
@@ -430,7 +460,9 @@ export class RectificationService {
       );
     }
     if (session.status !== RectificationStatus.PROPOSED) {
-      throw new AppException('VAL-001', 400);
+      // HIGH-06: the session exists but isn't in the state apply() requires —
+      // a state conflict (RES-002/409), not a malformed request (VAL-001/400).
+      throw new AppException('RES-002', 409);
     }
     const proposal = session.proposedTimes.find(
       (p) => p.id === dto.selectedTimeId,
@@ -500,7 +532,8 @@ export class RectificationService {
       );
     }
     if (session.status !== RectificationStatus.APPLIED) {
-      throw new AppException('VAL-001', 400);
+      // HIGH-06: same state-conflict reasoning as apply() above.
+      throw new AppException('RES-002', 409);
     }
     const user = await this.em.findOne(User, { id: userId });
     if (!user) {

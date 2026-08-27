@@ -23,7 +23,9 @@ export class User extends BaseEntity {
   sexualOrientation?: string;
   preferredInterpretationStyle: string = 'beginner_friendly';
   preferredInterpretationLength: string = 'brief';
-  accessMode: string = 'journal'; // 'journal' | 'life_map' — set by OnboardingService.complete()
+  // MED-2: left unset until OnboardingService.complete() sets it — a
+  // not-yet-onboarded user must not read as 'journal' or 'life_map'.
+  accessMode?: string; // 'journal' | 'life_map' — set by OnboardingService.complete()
   onboardingCompleted: boolean = false;
   journalAiOptin: boolean = false;
   journalPinHash?: string;
@@ -32,6 +34,15 @@ export class User extends BaseEntity {
   // pin-lockout); cleared on successful re-auth (AuthService.social/refresh) and
   // on forgot-PIN reset. Known gap in 2026-08-21-database.md — doc owner to note.
   journalPinLockedUntil?: Date;
+  // HIGH-08: sliding-window unlock — set on a successful unlock()/setPin()/
+  // resetPin(), and re-slid forward on every journal CRUD call. journal.service's
+  // assertUnlocked() requires `now < journalPinUnlockedUntil`, not just "PIN is
+  // set" (see JOURNAL_UNLOCK_IDLE_MS in journal.constants.ts).
+  journalPinUnlockedUntil?: Date;
+  // MED-16: consecutive wrong-unlock counter, persisted (was a process-local
+  // Map in JournalService — lost on restart, not shared across instances).
+  // Incremented/reset by JournalService.unlock()/setPin()/resetPin().
+  journalPinWrongAttempts: number = 0;
   ahaConsumed: boolean = false;
   lastActiveAt?: Date;
   // ⬇ Wave-2 (F06 home) — additive flag set to true on first GET /home.
@@ -73,7 +84,7 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
     accessMode: {
       type: 'text',
       fieldName: 'access_mode',
-      default: 'journal',
+      nullable: true,
     },
     onboardingCompleted: {
       type: 'boolean',
@@ -94,6 +105,16 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
       type: 'Date',
       fieldName: 'journal_pin_locked_until',
       nullable: true,
+    },
+    journalPinUnlockedUntil: {
+      type: 'Date',
+      fieldName: 'journal_pin_unlocked_until',
+      nullable: true,
+    },
+    journalPinWrongAttempts: {
+      type: 'integer',
+      fieldName: 'journal_pin_wrong_attempts',
+      default: 0,
     },
     ahaConsumed: {
       type: 'boolean',

@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { DeviceToken } from '../entities/device-token.entity';
 import { DevicePlatform } from '../enums';
@@ -8,6 +9,13 @@ import { DevicePlatform } from '../enums';
 export class DeviceTokenService {
   constructor(private readonly em: EntityManager) {}
 
+  /**
+   * #41: check-then-act, so two concurrent first calls for the same token can
+   * both miss the `findOne` and both attempt to create — `device_tokens_token_unique`
+   * (entity-level unique constraint) rejects the loser's insert; on that
+   * conflict, re-fetch and return the row the other call created instead of
+   * throwing (mirrors SynastryWalletService.ensureWallet()).
+   */
   async register(
     userId: string,
     token: string,
@@ -29,7 +37,15 @@ export class DeviceTokenService {
       { partial: true },
     );
     this.em.persist(dt);
-    await this.em.flush();
+    try {
+      await this.em.flush();
+    } catch (err) {
+      if (err instanceof UniqueConstraintViolationException) {
+        const winner = await this.em.findOne(DeviceToken, { token });
+        if (winner) return winner;
+      }
+      throw err;
+    }
     return dt;
   }
 

@@ -119,6 +119,13 @@ export interface AppConfig {
     grpcUseTls: boolean;
     partnerApiKey: string;
     restBaseUrl: string;
+    // HIGH-25: explicit timeouts for every synchronous core-vedic call
+    // (report2.md §5.11) — REST/unary are fast non-generation calls (hard
+    // deadline); streaming is LLM generation, so it gets an IDLE timeout
+    // (resets per received event) instead of a total-duration cap.
+    restTimeoutMs: number;
+    grpcUnaryTimeoutMs: number;
+    grpcStreamIdleTimeoutMs: number;
   };
 }
 
@@ -301,6 +308,17 @@ export const appConfigFactory = (
       grpcUseTls: getEnvVar(configService, 'GRPC_USE_TLS', true),
       partnerApiKey: getEnvVar(configService, 'PARTNER_API_KEY', ''),
       restBaseUrl: getEnvVar(configService, 'REST_TARGET_BASE_URL', ''),
+      restTimeoutMs: getEnvVar(configService, 'VEDIC_REST_TIMEOUT_MS', 30000),
+      grpcUnaryTimeoutMs: getEnvVar(
+        configService,
+        'VEDIC_GRPC_UNARY_TIMEOUT_MS',
+        30000,
+      ),
+      grpcStreamIdleTimeoutMs: getEnvVar(
+        configService,
+        'VEDIC_GRPC_STREAM_IDLE_TIMEOUT_MS',
+        120000,
+      ),
     },
   };
 };

@@ -29,27 +29,39 @@ import { SqsFailedJobService } from './sqs-failed-job.service';
 import { SqsQueueUrlResolver } from './sqs-queue-url-resolver.service';
 
 /**
- * Internal signal used by processOne only. With one-message-per-cycle, processOne
- * acks ('delete') directly via DeleteMessage; 'keep' covers retry / terminal-record /
- * lock-busy, where visibility was already adjusted in place and SQS owns the
- * message's fate. Kept as a return type so tests can assert the decision.
+ * Internal signal used by processOne only. processOne acks ('delete') directly
+ * via DeleteMessage; 'keep' covers retry / terminal-record / lock-busy, where
+ * visibility was already adjusted in place and SQS owns the message's fate.
+ * Kept as a return type so tests can assert the decision.
  */
 type MessageOutcome =
   | { action: 'delete'; receiptHandle: string }
   | { action: 'keep' };
 
 /**
- * Max messages pulled per poll. Kept at 1 so the worker processes one message
- * per cycle (sequential), matching the original design — horizontal scale is
- * "more worker processes", not bigger batches.
+ * Max messages pulled per poll. Capped at 10 (the SQS ReceiveMessage ceiling) so
+ * a single poll can hand the worker a whole batch to process concurrently. This
+ * is the main lane's throughput lever — previously the lane pulled one message,
+ * processed it to completion (a slow job could take its full timeout), then
+ * polled again, so a single slow job stalled the entire lane.
  */
-const MAX_RECEIVE_BATCH = 1;
+const MAX_RECEIVE_BATCH = 10;
 
 /**
- * Polls the configured SQS **priority lanes** in a single sequential loop and
- * processes the highest-priority lane that has messages first (Laravel/lumina
- * `poll()` semantics). One message per poll, processed sequentially; horizontal
- * scale = more worker processes competing on the same lane URLs.
+ * How many messages from one batch run concurrently. Mirrors OutboxRelayTask's
+ * DISPATCH_CONCURRENCY: a slow job (e.g. a push near its timeout) no longer
+ * head-of-line-blocks the rest of the batch. Kept equal to MAX_RECEIVE_BATCH so
+ * the whole poll runs concurrently, but decoupled so the two can be tuned
+ * independently. Per-unique-job pg_try_advisory_xact_lock still prevents the
+ * same logical job running twice (cross-worker and within a batch).
+ */
+const WORKER_CONCURRENCY = 10;
+
+/**
+ * Polls the configured SQS **priority lanes** in a single loop and processes
+ * the highest-priority lane that has messages first (Laravel/lumina `poll()`
+ * semantics). Each poll's batch is processed with bounded concurrency;
+ * horizontal scale = more worker processes competing on the same lane URLs.
  *
  * Lanes are drained in order high → normal → low. All lanes except the last are
  * short-polled (`WaitTimeSeconds=1`) so a busy higher lane is re-hit quickly;
@@ -76,7 +88,7 @@ const MAX_RECEIVE_BATCH = 1;
 @Injectable()
 export class SqsWorkerService implements OnModuleDestroy {
   private stopSignal = false;
-  /** The single in-flight message — awaited on shutdown so we drain it. */
+  /** In-flight message promises — awaited on shutdown so we drain them. */
   private readonly inFlight = new Set<Promise<void>>();
   /** Lanes ordered high → low, built once in start(). */
   private lanes: SqsLaneConfig[] = [];
@@ -126,10 +138,10 @@ export class SqsWorkerService implements OnModuleDestroy {
   }
 
   /**
-   * The single priority loop: drain lanes high → normal → low, one message per
-   * poll (processed sequentially). Ordering matters — high must be checked
-   * before lower lanes so a busy high lane always preempts them (Laravel
-   * priority).
+   * The single priority loop: drain lanes high → normal → low, one poll's batch
+   * at a time (processed with bounded concurrency). Ordering matters — high
+   * must be checked before lower lanes so a busy high lane always preempts them
+   * (Laravel priority).
    */
   private async runPriorityLoop(): Promise<void> {
     while (!this.stopSignal) {
@@ -143,15 +155,11 @@ export class SqsWorkerService implements OnModuleDestroy {
           const wait = i === this.lanes.length - 1 ? 20 : 1;
           const messages = await this.receive(lane, wait);
           if (messages.length > 0) {
-            // Process sequentially, one message per cycle. Each message is
-            // tracked in the inFlight Set so shutdown can drain it, and each
-            // unique job still takes its pg_try_advisory_xact_lock inside
-            // runHandler so the same logical job can't double-run across
-            // workers. After the message settles, restart the cycle from the top
-            // so a newly-arrived high message preempts any lower-lane work.
-            for (const msg of messages) {
-              await this.trackMessage(this.processOne(lane, msg));
-            }
+            // Process the batch with bounded concurrency so one slow message
+            // can't head-of-line-block the rest. After the batch settles,
+            // restart the cycle from the top so a newly-arrived high message
+            // preempts any lower-lane work.
+            await this.processBatch(lane, messages);
             break;
           }
         }
@@ -163,6 +171,26 @@ export class SqsWorkerService implements OnModuleDestroy {
         );
         await sleep(LOOP_ERROR_BACKOFF_MS);
       }
+    }
+  }
+
+  /**
+   * Process a poll's messages with bounded concurrency (WORKER_CONCURRENCY),
+   * mirroring OutboxRelayTask's DISPATCH_CONCURRENCY pattern. A slow message can
+   * no longer head-of-line-block the rest of the batch. Individual failures are
+   * swallowed inside processOne (it decides delete/keep and self-heals), so we
+   * await allSettled and never abort the batch on one bad message. Each message
+   * is still tracked in inFlight so shutdown drains all of them.
+   */
+  private async processBatch(
+    lane: SqsLaneConfig,
+    messages: Message[],
+  ): Promise<void> {
+    for (let i = 0; i < messages.length; i += WORKER_CONCURRENCY) {
+      const slice = messages.slice(i, i + WORKER_CONCURRENCY);
+      await Promise.allSettled(
+        slice.map((msg) => this.trackMessage(this.processOne(lane, msg))),
+      );
     }
   }
 
@@ -387,9 +415,10 @@ export class SqsWorkerService implements OnModuleDestroy {
   }
 
   /**
-   * Delete one acked message. With one-message-per-cycle there is no batching.
-   * A failure is logged but not thrown: the message reappears and is reprocessed
-   * idempotently (SQS is at-least-once).
+   * Delete one acked message. Acks are issued individually per message (SQS has
+   * no batch delete here) but many may be in flight concurrently. A failure is
+   * logged but not thrown: the message reappears and is reprocessed idempotently
+   * (SQS is at-least-once).
    */
   private async deleteMessage(
     queueUrl: string,

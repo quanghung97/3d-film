@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { NotFoundException } from '@nestjs/common';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { AppException } from '@common/exceptions';
 import { NotificationType } from '@common/enums';
@@ -20,7 +21,7 @@ function deepDiveStream(events: any[]): AsyncIterable<any> {
 }
 
 function makeEm(overrides: Record<string, jest.Mock> = {}) {
-  return {
+  const em: any = {
     findOne: jest.fn().mockResolvedValue(null),
     find: jest.fn().mockResolvedValue([]),
     findAndCount: jest.fn().mockResolvedValue([[], 0]),
@@ -34,8 +35,18 @@ function makeEm(overrides: Record<string, jest.Mock> = {}) {
     flush: jest.fn().mockResolvedValue(undefined),
     remove: jest.fn(),
     fork: jest.fn(),
+    // #7 — generateAhaMoment wraps its write in a transactional advisory
+    // lock (`em.transactional(async (tx) => {...})`). Reuse this same mock
+    // EM as the "tx" so existing findOne/create/persist/flush expectations
+    // (set on `em` directly by each test) keep working unchanged.
+    transactional: jest.fn((cb: (tx: any) => unknown) => cb(em)),
+    getConnection: () => ({
+      execute: jest.fn().mockResolvedValue(undefined),
+    }),
+    getTransactionContext: jest.fn(),
     ...overrides,
   };
+  return em;
 }
 
 const FREE_TIER = { getTier: jest.fn().mockResolvedValue('free') };
@@ -141,8 +152,10 @@ describe('LifeMapService', () => {
         date: new Date('2026-08-22'),
       });
       // Scope context is folded into the content (prefix), per REQ-INTP scope handling.
+      // 2026-08-22 is a Saturday — the WEEK scope normalizes to its ISO
+      // (Monday-start) week, 2026-08-17.
       expect(res.content).toBe(
-        'Focus this week interpretation for the career domain on the period beginning 2026-08-22.\n\nhi',
+        'Focus this week interpretation for the career domain on the period beginning 2026-08-17.\n\nhi',
       );
       expect(vedic.deepDive).toHaveBeenCalled();
     });
@@ -174,8 +187,10 @@ describe('LifeMapService', () => {
         date: new Date('2026-08-22'),
       });
       // Scope context is folded into the content (prefix) per REQ-INTP scope handling.
+      // 2026-08-22 is a Saturday — the WEEK scope normalizes to its ISO
+      // (Monday-start) week, 2026-08-17.
       expect(first.content).toBe(
-        'Focus this week interpretation for the health domain on the period beginning 2026-08-22.\n\npart1part2',
+        'Focus this week interpretation for the health domain on the period beginning 2026-08-17.\n\npart1part2',
       );
       expect(vedic.deepDive).toHaveBeenCalledTimes(1);
       const req = vedic.deepDive.mock.calls[0][0];
@@ -351,6 +366,128 @@ describe('LifeMapService', () => {
     });
   });
 
+  describe('getOrGenerate — HIGH-11 length tier cap (re-checked at generate-time)', () => {
+    it('free user with a stale non-brief preference is capped to brief, not the stored value', async () => {
+      entitlement.getTier.mockResolvedValue('free');
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User)
+          return Promise.resolve(
+            user({
+              accessMode: 'life_map',
+              preferredInterpretationLength: 'deep', // stale — set while Pro/Lifetime
+            }),
+          );
+        if (entity === UserOnboarding)
+          return Promise.resolve({
+            selectedInterest: InterpretationDomain.SUMMARY,
+          });
+        if (entity === Interpretation) return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+      );
+
+      const res = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.WEEK,
+        date: new Date('2026-08-22'),
+      });
+
+      expect(res.interpretationLength).toBe('brief');
+      expect(em.create).toHaveBeenCalledWith(
+        Interpretation,
+        expect.objectContaining({ interpretationLength: 'brief' }),
+        expect.any(Object),
+      );
+    });
+
+    it('pro user keeps their non-brief preference', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User)
+          return Promise.resolve(
+            user({
+              accessMode: 'life_map',
+              preferredInterpretationLength: 'balanced',
+            }),
+          );
+        if (entity === UserOnboarding)
+          return Promise.resolve({
+            selectedInterest: InterpretationDomain.SUMMARY,
+          });
+        if (entity === Interpretation) return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+      );
+
+      const res = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.WEEK,
+        date: new Date('2026-08-22'),
+      });
+
+      expect(res.interpretationLength).toBe('balanced');
+    });
+  });
+
+  describe('getOrGenerate — HIGH-12 "today" cache-key normalization', () => {
+    it('two implicit-today calls (distinct millisecond timestamps) hit the same cache row', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      let stored: any = null;
+      em.findOne.mockImplementation((entity: any, where: any) => {
+        if (entity === User)
+          return Promise.resolve(user({ accessMode: 'life_map' }));
+        if (entity === UserOnboarding)
+          return Promise.resolve({
+            selectedInterest: InterpretationDomain.SUMMARY,
+          });
+        if (entity === Interpretation) {
+          // Only a real cache hit if the lookup's scopeDate matches the
+          // stored row's scopeDate exactly (MikroORM equality semantics) —
+          // this is what actually exercises the HIGH-12 normalization.
+          const hit =
+            stored &&
+            where?.scopeDate?.getTime() === stored.scopeDate.getTime();
+          return Promise.resolve(hit ? stored : null);
+        }
+        return Promise.resolve(null);
+      });
+      em.create.mockImplementation((Entity: any, data: any) => {
+        const row = Object.assign(
+          Object.create(Entity?.prototype ?? Object.prototype),
+          { id: 'gen-1', ...data },
+        );
+        stored = row;
+        return row;
+      });
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+      );
+
+      // Two "today" requests, each with the controller's implicit `new Date()`
+      // default — a few milliseconds apart, never equal by strict equality.
+      const first = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.WEEK,
+        date: new Date('2026-08-22T09:14:03.512Z'),
+      });
+      const second = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.WEEK,
+        date: new Date('2026-08-22T09:14:03.918Z'),
+      });
+
+      expect(vedic.deepDive).toHaveBeenCalledTimes(1); // generated once, served from cache the 2nd time
+      expect(second).toBe(first);
+      // Persisted scopeDate is normalized to the start of the ISO (Monday-start)
+      // week containing 2026-08-22 (a Saturday) — 2026-08-17.
+      expect(first.scopeDate).toEqual(new Date('2026-08-17T00:00:00.000Z'));
+    });
+  });
+
   describe('getOrGenerate — engine failure', () => {
     it('JyotishError → AI-001 surfaced, no Interpretation row written', async () => {
       em.findOne.mockImplementation((entity: any) => {
@@ -382,6 +519,99 @@ describe('LifeMapService', () => {
         }),
       ).rejects.toMatchObject({ code: 'AI-001', status: 503 });
       expect(em.persist).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getOrGenerate — #18 duplicate-cache-key race', () => {
+    it('two concurrent requests racing the same cache key: the loser catches UniqueConstraintViolationException on flush and returns the winner row instead of throwing', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      const winningRow = { id: 'winner-row', content: 'winner-content' };
+      let interpretationLookups = 0;
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User)
+          return Promise.resolve(user({ accessMode: 'life_map' }));
+        if (entity === UserOnboarding)
+          return Promise.resolve({
+            selectedInterest: InterpretationDomain.SUMMARY,
+          });
+        if (entity === Interpretation) {
+          interpretationLookups += 1;
+          // 1st lookup (cache-hit check) misses; 2nd lookup (post-flush-
+          // failure re-fetch) finds the concurrent winner's row.
+          return Promise.resolve(
+            interpretationLookups === 1 ? null : winningRow,
+          );
+        }
+        return Promise.resolve(null);
+      });
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+      );
+      em.flush.mockImplementationOnce(() =>
+        Promise.reject(new UniqueConstraintViolationException('duplicate')),
+      );
+
+      const res = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.WEEK,
+        date: new Date('2026-08-22'),
+      });
+
+      expect(res).toBe(winningRow);
+    });
+  });
+
+  describe('getOrGenerate — #19 scope-start cache-key normalization (MONTH/YEAR)', () => {
+    it('MONTH scope normalizes the cache key + prompt context to the first of the month', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User)
+          return Promise.resolve(user({ accessMode: 'life_map' }));
+        if (entity === UserOnboarding)
+          return Promise.resolve({
+            selectedInterest: InterpretationDomain.SUMMARY,
+          });
+        if (entity === Interpretation) return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+      );
+
+      const res = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.MONTH,
+        date: new Date('2026-08-22'), // mid-month
+      });
+
+      expect(res.scopeDate).toEqual(new Date('2026-08-01T00:00:00.000Z'));
+      expect(res.content).toContain('period beginning 2026-08-01');
+    });
+
+    it('YEAR scope normalizes the cache key + prompt context to the first of the year', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User)
+          return Promise.resolve(user({ accessMode: 'life_map' }));
+        if (entity === UserOnboarding)
+          return Promise.resolve({
+            selectedInterest: InterpretationDomain.SUMMARY,
+          });
+        if (entity === Interpretation) return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([{ kind: 'text_delta', event: { content: 'hi' } }]),
+      );
+
+      const res = await service.getOrGenerate('u1', {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.YEAR,
+        date: new Date('2026-08-22'),
+      });
+
+      expect(res.scopeDate).toEqual(new Date('2026-01-01T00:00:00.000Z'));
+      expect(res.content).toContain('period beginning 2026-01-01');
     });
   });
 
@@ -429,6 +659,52 @@ describe('LifeMapService', () => {
           type: NotificationType.AHA_MOMENT_READY,
           userId: 'u1',
         }),
+      );
+    });
+
+    it('#7: a concurrent winner finishing while this call generated content is a no-op under the lock re-check (no duplicate AhaMoment / notification)', async () => {
+      const u = user({ ahaConsumed: false });
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User) return Promise.resolve(u);
+        if (entity === UserOnboarding)
+          return Promise.resolve({
+            selectedInterest: InterpretationDomain.LOVE,
+          });
+        return Promise.resolve(null);
+      });
+      // Simulate a concurrent call winning the race while THIS call's
+      // deep-dive is in flight — by the time the transactional re-check
+      // runs, aha_consumed is already true.
+      vedic.deepDive.mockImplementation(() => {
+        u.ahaConsumed = true;
+        return deepDiveStream([
+          { kind: 'text_delta', event: { content: 'aha!' } },
+        ]);
+      });
+
+      const res = await service.generateAhaMoment('u1');
+
+      expect(res).toBeNull();
+      expect(em.persist).not.toHaveBeenCalled();
+      expect(notifications.sendToUser).not.toHaveBeenCalled();
+    });
+
+    it('#11: journal-mode user is a no-op without generating a deep-dive (no chart yet)', async () => {
+      const u = user({ accessMode: 'journal', ahaConsumed: false });
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User) return Promise.resolve(u);
+        return Promise.resolve(null);
+      });
+
+      const res = await service.generateAhaMoment('u1');
+
+      expect(res).toBeNull();
+      expect(vedic.deepDive).not.toHaveBeenCalled();
+      expect(identity.getOrHeal).not.toHaveBeenCalled();
+      expect(notifications.sendToUser).not.toHaveBeenCalled();
+      expect(em.findOne).not.toHaveBeenCalledWith(
+        UserOnboarding,
+        expect.anything(),
       );
     });
   });
@@ -480,6 +756,23 @@ describe('LifeMapService', () => {
 
       expect(res.data).toHaveLength(0);
       expect(res.meta.total).toBe(0);
+    });
+
+    it('#20: filters by domain when the query provides one (index-friendly exact filter)', async () => {
+      em.findAndCount.mockResolvedValue([[], 0]);
+
+      await service.listInterpretations('u1', {
+        page: 1,
+        limit: 20,
+        offset: 0,
+        domain: InterpretationDomain.CAREER,
+      });
+
+      expect(em.findAndCount).toHaveBeenCalledWith(
+        Interpretation,
+        { userId: 'u1', domain: InterpretationDomain.CAREER },
+        expect.objectContaining({ limit: 20, offset: 0 }),
+      );
     });
   });
 });

@@ -9,7 +9,7 @@
   },
   "ask-answered": {
     "title": "Câu trả lời từ Vedas",
-    "body": "Câu trả lời dành cho bạn đã sẵn sàng: {{preview}}…"
+    "body": "Người tư vấn đã trả lời câu hỏi của bạn."
   },
   "ask-failed": {
     "title": "Không thể trả lời câu hỏi của bạn",

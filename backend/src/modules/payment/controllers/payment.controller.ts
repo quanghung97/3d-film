@@ -13,8 +13,11 @@ import { VerifyPurchaseDto } from '../dto/verify-purchase.dto';
 import { CreateCheckoutDto } from '../dto/create-checkout.dto';
 import { PlanDto } from '../dto/plan.dto';
 import type { SubscriptionDto } from '../dto/subscription.dto';
-import { PAYMENT_CONSTANTS } from '../constants';
-import type { VerifyPurchaseInput } from '../adapters/payment-gateway.adapter';
+import { PAYMENT_CONSTANTS, LIFETIME_PLAN_SLUG } from '../constants';
+import type {
+  VerifyPurchaseInput,
+  CreateCheckoutInput,
+} from '../adapters/payment-gateway.adapter';
 
 @ApiTags('Payments')
 @Controller('payments')
@@ -46,10 +49,20 @@ export class PaymentController {
       throw new AppException('PAY-001', 400);
     }
 
+    // HIGH-26: resolve isLifetime up front (cheap — PlanService caches the
+    // catalog) so the adapter knows which verification API to call for a
+    // one-time purchase. Non-throwing: an uncatalogued productRef still
+    // reaches the adapter as before and fails PAY-005 later inside
+    // SubscriptionService.verifyAndActivate, same as pre-fix behavior.
+    const plan = await this.planService.findPlanForProduct(
+      dto.provider,
+      dto.productRef,
+    );
     const input: VerifyPurchaseInput = {
       receiptData: dto.receiptData,
       productRef: dto.productRef,
       orderId: dto.orderId,
+      isLifetime: plan?.slug === LIFETIME_PLAN_SLUG,
     };
 
     const normalized = await adapter.verifyPurchase(input);
@@ -75,12 +88,22 @@ export class PaymentController {
       throw new AppException('PAY-001', 400);
     }
 
-    return adapter.createCheckout({
+    // HIGH-26: same non-throwing resolution as verify() — picks 'payment'
+    // vs 'subscription' checkout mode without newly rejecting an
+    // uncatalogued productRef that previously reached Stripe unchecked.
+    const plan = await this.planService.findPlanForProduct(
+      dto.provider,
+      dto.productRef,
+    );
+    const input: CreateCheckoutInput = {
       productRef: dto.productRef,
       successUrl: dto.successUrl,
       cancelUrl: dto.cancelUrl,
       metadata: { userId },
-    });
+      isLifetime: plan?.slug === LIFETIME_PLAN_SLUG,
+    };
+
+    return adapter.createCheckout(input);
   }
 
   @Get('subscription')

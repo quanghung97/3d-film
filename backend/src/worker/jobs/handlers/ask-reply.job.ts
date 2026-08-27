@@ -20,10 +20,7 @@ import { LifeEvent } from '@/modules/rectification/entities/life-event.entity';
 import { AskTurn } from '@/modules/ask/entities/ask-turn.entity';
 import { AskSession } from '@/modules/ask/entities/ask-session.entity';
 import { AskTurnStatus } from '@/modules/ask/enums';
-import {
-  ASK_MEMORY_WINDOW_DAYS,
-  ASK_PREVIEW_MAX,
-} from '@/modules/ask/constants';
+import { ASK_MEMORY_WINDOW_DAYS } from '@/modules/ask/constants';
 
 /** Wire payload for the `ask-reply` SQS job. */
 export type AskReplyCommand = { turnId: string };
@@ -84,8 +81,10 @@ export class AskReplyJob implements SqsJobHandler {
 
     const session = await this.em.findOne(AskSession, { id: turn.sessionId });
     if (!session) {
-      // Orphaned turn (no owning session) — cannot identify the user to refund.
-      turn.status = AskTurnStatus.REFUNDED;
+      // Orphaned turn (no owning session) — cannot identify the user to
+      // refund, so this is a terminal FAILED (LOW-27), not REFUNDED (no
+      // rollback actually happened here).
+      turn.status = AskTurnStatus.FAILED;
       await this.em.flush();
       return;
     }
@@ -101,7 +100,7 @@ export class AskReplyJob implements SqsJobHandler {
       // leak the ask-daily quota (the bug we are fixing). A returned handler
       // commits the refund + outbox row atomically; the relay later notifies
       // the user of the failure.
-      await this.refund(turn, userId, tz, now);
+      await this.refund(turn, userId, tz);
       this.outbox.enqueue(this.em, ASK_REPLY_FAILED_TYPE, {
         turnId: turn.id,
         userId,
@@ -164,13 +163,22 @@ export class AskReplyJob implements SqsJobHandler {
       // as the no-customer branch: a throw rolls back the refund inside the
       // worker's em.transactional, leaking the ask-daily quota. The outbox row
       // lets the relay tell the user the answer failed.
-      await this.refund(turn, userId, tz, now);
+      await this.refund(turn, userId, tz);
       this.outbox.enqueue(this.em, ASK_REPLY_FAILED_TYPE, {
         turnId: turn.id,
         userId,
       });
       return;
     }
+
+    // MEDIUM-24: the soft timeout (runWithTimeout) races the in-flight
+    // vedic.chat() call above instead of cancelling it — a slow original
+    // attempt can still be running while SQS redelivers this turn to a
+    // second, concurrent handle() call. Re-read the turn's CURRENT status
+    // from the DB (bypassing the identity map) right before writing so a
+    // duplicate/late call can't double-answer / double-notify.
+    const current = await this.em.refresh(turn);
+    if (!current || current.status !== AskTurnStatus.PENDING) return;
 
     // Success — persist the answer.
     turn.answer = answer;
@@ -179,13 +187,16 @@ export class AskReplyJob implements SqsJobHandler {
     await this.em.flush();
 
     // Notify (fire-and-forget; a push failure must not fail the job).
+    // HIGH-13: the body is a generic, content-free string — no answer preview.
+    // A push notification renders on the lock screen, where anyone glancing at
+    // the phone could read a private answer (health/relationship/finance
+    // topics) before the user opens the app.
     try {
       await this.notifications.sendToUser({
         userId,
         type: NotificationType.ASK_ANSWERED,
         titleKey: 'notifications.ask-answered.title',
         bodyKey: 'notifications.ask-answered.body',
-        args: { preview: answer.slice(0, ASK_PREVIEW_MAX) },
       });
     } catch (err) {
       this.logger.warn(
@@ -201,13 +212,37 @@ export class AskReplyJob implements SqsJobHandler {
     turn: AskTurn,
     userId: string,
     tz: string,
-    now: Date,
   ): Promise<void> {
-    if (turn.status === AskTurnStatus.PENDING) {
-      await this.quota.rollback({ userId }, 'ask-daily', now, tz);
-      turn.status = AskTurnStatus.REFUNDED;
-      await this.em.flush();
+    if (turn.status !== AskTurnStatus.PENDING) return;
+    // MEDIUM-24: same duplicate-invocation guard as the success path — a
+    // concurrent invocation racing the soft timeout may have already
+    // refunded/answered this turn since we loaded it at the top of handle().
+    const current = await this.em.refresh(turn);
+    if (!current || current.status !== AskTurnStatus.PENDING) return;
+
+    try {
+      // MEDIUM-22: refund the SAME period bucket that was reserved at send
+      // time (AskService.sendAsk) — turn.createdAt, not a freshly computed
+      // "now". The job can run long after dispatch (queue delay, retries)
+      // and cross the user's local midnight, which would decrement the
+      // WRONG day's counter if we recomputed "now" here instead.
+      await this.quota.rollback({ userId }, 'ask-daily', turn.createdAt, tz);
+    } catch (err) {
+      // PLAUSIBLE-21: a rollback failure must not crash the handler or block
+      // the rest of the failure-handling flow below (marking the turn
+      // refunded so the idempotency guard stops reprocessing it). Log and
+      // continue — the DLQ auto-retry cron (SqsDlqWorkerTask, every 30s)
+      // means this is not a permanent stuck state even if we did let it
+      // throw, but swallowing here keeps this single failure path atomic
+      // with the rest of the cleanup instead of aborting it.
+      this.logger.error(
+        `ask-reply: quota rollback failed for turn ${turn.id}: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      );
     }
+    turn.status = AskTurnStatus.REFUNDED;
+    await this.em.flush();
   }
 
   /**
@@ -248,7 +283,13 @@ export class AskReplyJob implements SqsJobHandler {
       );
     }
 
-    const sessions = await this.em.find(AskSession, { userId: user.id });
+    // MEDIUM-25/perf: bound to the same 30-day window instead of the user's
+    // entire AskSession history (one row per calendar day — unbounded over a
+    // long-lived account).
+    const sessions = await this.em.find(AskSession, {
+      userId: user.id,
+      sessionDate: { $gte: sinceDate },
+    });
     const sessionIds = sessions.map((s) => s.id);
     if (sessionIds.length) {
       const turns = await this.em.find(

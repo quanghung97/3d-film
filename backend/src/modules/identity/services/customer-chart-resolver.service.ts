@@ -99,6 +99,11 @@ export class CustomerChartResolverService {
         // Persist the full native chart verbatim (mirrors SynastryTurn.result).
         // NOT a secret, unlike the sealed narrative text — surfaced on demand.
         chartResult: chart.result,
+        // bootstrap() only ever runs for a real, known birth time (PRIN-004 —
+        // never fake one), unlike updateBirthTime()'s rectification-applied
+        // time. Both paths represent a verified time, so both must set the
+        // flag — this one just previously didn't.
+        timeVerified: true,
       },
       { partial: true },
     );

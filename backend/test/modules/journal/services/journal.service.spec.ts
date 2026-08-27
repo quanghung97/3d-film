@@ -4,6 +4,8 @@ import { Test } from '@nestjs/testing';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { randomUUID } from 'node:crypto';
 
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
+
 import { JournalService } from '@/modules/journal/services/journal.service';
 import { HashService } from '@common/security/services/hash.service';
 import { AppException } from '@common/exceptions';
@@ -23,6 +25,7 @@ function buildEm() {
       timezone: 'UTC',
       journalPinHash: undefined as string | undefined,
       journalPinLockedUntil: undefined as Date | undefined,
+      journalPinWrongAttempts: 0,
       journalAiOptin: false,
     } as unknown as User,
     calendarDays: [] as Record<string, unknown>[],
@@ -98,9 +101,14 @@ function buildEm() {
       }
     }),
     flush: jest.fn(() => Promise.resolve()),
-  };
+  } as Record<string, unknown>;
 
-  return { em, state };
+  // MED-17: createEntry/deleteEntry now wrap their writes in
+  // `em.transactional(async (tx) => ...)` — the fake runs the callback
+  // against this SAME em stub (no separate tx identity map needed for tests).
+  em.transactional = jest.fn((cb: (tx: unknown) => unknown) => cb(em));
+
+  return { em: em as unknown as EntityManager, state };
 }
 
 const hashService = {
@@ -200,6 +208,31 @@ describe('JournalService', () => {
     });
   });
 
+  describe('unlock-wrong-pin-persisted-counter', () => {
+    it('MED-16: persists the wrong-attempt counter on the user row, not an in-process Map', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+
+      await expect(
+        service.unlock('user-uuid', { pin: '111111' }),
+      ).rejects.toMatchObject({ code: 'VAL-001', status: 401 });
+      expect(state.user.journalPinWrongAttempts).toBe(1);
+
+      // A second service instance (simulating a new process/restart) reads
+      // the SAME persisted counter off the user row, not a local Map — so it
+      // must continue counting from 1, not restart at 0.
+      const otherInstance = await buildService(em);
+      await expect(
+        otherInstance.unlock('user-uuid', { pin: '222222' }),
+      ).rejects.toMatchObject({ code: 'VAL-001', status: 401 });
+      expect(state.user.journalPinWrongAttempts).toBe(2);
+
+      await expect(
+        otherInstance.unlock('user-uuid', { pin: '333333' }),
+      ).rejects.toMatchObject({ code: 'AUTH-004', status: 423 });
+      expect(state.user.journalPinWrongAttempts).toBe(0);
+    });
+  });
+
   describe('reset-pin-while-locked', () => {
     it('resetPin rejects with AUTH-004 (423) while inside the 3h lock window', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
@@ -274,6 +307,53 @@ describe('JournalService', () => {
     });
   });
 
+  describe('calendar-day-upsert-race', () => {
+    it('MED-15: recovers from a concurrent first-entry-of-day create instead of crashing', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+
+      // Simulate two concurrent first-entry-of-day requests: both miss the
+      // findOne(CalendarDay) check, so the loser's insert hits the
+      // `calendar_days_user_id_day_unique` constraint on flush. The first
+      // flush() call is assertUnlocked()'s sliding-window update — let it
+      // succeed — the SECOND is the CalendarDay create this test targets.
+      em.flush
+        .mockImplementationOnce(() => Promise.resolve())
+        .mockImplementationOnce(() =>
+          Promise.reject(
+            new UniqueConstraintViolationException(
+              new Error('duplicate key value violates unique constraint'),
+            ),
+          ),
+        );
+
+      const dto = await service.createEntry('user-uuid', { body: 'race' });
+
+      expect(dto.body).toBe('race');
+      expect(dto.calendarDayId).toBeDefined();
+    });
+  });
+
+  describe('create-delete-transactional', () => {
+    it('MED-17: wraps createEntry writes in em.transactional', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      em.transactional.mockClear();
+
+      await service.createEntry('user-uuid', { body: 'tx' });
+
+      expect(em.transactional).toHaveBeenCalledTimes(1);
+    });
+
+    it('MED-17: wraps deleteEntry writes in em.transactional', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      const created = await service.createEntry('user-uuid', { body: 'tx' });
+      em.transactional.mockClear();
+
+      await service.deleteEntry('user-uuid', created.id);
+
+      expect(em.transactional).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('delete-entry-hard', () => {
     it('hard-deletes the row and clears has_journal when no entries remain', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
@@ -292,11 +372,11 @@ describe('JournalService', () => {
       expect(cd?.hasJournal).toBe(false);
     });
 
-    it('throws NotFound (RES-001) for a missing entry', async () => {
+    it('throws NotFound (RES-001) for a missing entry (HIGH-09)', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
       await expect(
         service.deleteEntry('user-uuid', 'missing-id'),
-      ).rejects.toBeInstanceOf(Error);
+      ).rejects.toMatchObject({ code: 'RES-001', status: 404 });
     });
   });
 
@@ -311,11 +391,28 @@ describe('JournalService', () => {
   });
 
   describe('ownership / auth', () => {
-    it('updateEntry throws NotFound for a non-owned/missing entry', async () => {
+    it('updateEntry throws NotFound (RES-001) for a non-owned/missing entry (HIGH-09)', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
       await expect(
         service.updateEntry('user-uuid', 'missing', { body: 'x' }),
-      ).rejects.toBeInstanceOf(Error);
+      ).rejects.toMatchObject({ code: 'RES-001', status: 404 });
+    });
+
+    it('throws AUTH-001 for an unknown/deleted userId (HIGH-09)', async () => {
+      await expect(
+        service.createEntry('no-such-user', { body: 'hi' }),
+      ).rejects.toMatchObject({ code: 'AUTH-001', status: 401 });
+    });
+
+    it('throws AUTH-001 once the sliding unlock window has expired (HIGH-08/HIGH-09)', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      // Simulate an idle-expired session — PIN is set, but the sliding
+      // unlock window (HIGH-08) has lapsed, so CRUD access must be denied.
+      state.user.journalPinUnlockedUntil = new Date(Date.now() - 1000);
+
+      await expect(
+        service.createEntry('user-uuid', { body: 'hi' }),
+      ).rejects.toMatchObject({ code: 'AUTH-001', status: 401 });
     });
   });
 });

@@ -270,6 +270,19 @@ export class EnvironmentVariables {
   @IsString()
   @IsNotEmpty()
   REST_TARGET_BASE_URL: string = '';
+  // HIGH-25: explicit per-call timeouts for synchronous core-vedic calls
+  // (report2.md §5.11) — REST/unary are fast non-generation calls; streaming
+  // gets an IDLE timeout (reset per event) since it's LLM generation and can
+  // legitimately run far longer than a flat deadline would allow.
+  @IsNumber()
+  @IsOptional()
+  VEDIC_REST_TIMEOUT_MS: number = 30000;
+  @IsNumber()
+  @IsOptional()
+  VEDIC_GRPC_UNARY_TIMEOUT_MS: number = 30000;
+  @IsNumber()
+  @IsOptional()
+  VEDIC_GRPC_STREAM_IDLE_TIMEOUT_MS: number = 120000;
 }
 
 export function validate(

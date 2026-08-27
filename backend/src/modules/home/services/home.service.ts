@@ -53,12 +53,23 @@ export class HomeService {
   /**
    * First visit → summary interpretation (sets `life_map_home_visited`); later
    * visits → transit-news. Journal-mode users hit the `transit-news` branch
-   * (life-map is gated inside `LifeMapService`, so we never even call it).
+   * BEFORE the first-visit check runs (HIGH-15): `LifeMapService.getOrGenerate`
+   * throws AUTH-003 for `accessMode === 'journal'` (REQ-INTP-001, no birth
+   * chart), and since that throw happens before `lifeMapHomeVisited` is ever
+   * flipped, falling through to the summary branch below 401s a journal-only
+   * user on every single call to this endpoint, not just the first. Journal
+   * mode has no verified birth chart — not an auth failure — so it gets a
+   * reduced 200 (transit-news, which has no birth-chart/AUTH gate) instead.
    */
   async getHero(userId: string): Promise<HeroResponse> {
     const user = await this.em.findOne(User, { id: userId });
     if (!user) {
       throw new NotFoundException(`User ${userId} not found`);
+    }
+
+    if (user.accessMode === 'journal') {
+      const news = await this.transitNews.getLatest(userId);
+      return { hero: 'transit-news', news };
     }
 
     if (!user.lifeMapHomeVisited) {

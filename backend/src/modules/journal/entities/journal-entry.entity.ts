@@ -25,6 +25,13 @@ export const journalEntrySchema = new EntitySchema<JournalEntry, BaseEntity>({
       name: 'journal_entries_user_id_entry_timestamp_index',
       properties: ['userId', 'entryTimestamp'],
     },
+    // HIGH-10: deleteEntry() counts remaining entries by calendarDayId alone
+    // (no userId in that filter) to decide whether to clear the day's
+    // has_journal marker — without this index that count is a full table scan.
+    {
+      name: 'journal_entries_calendar_day_id_index',
+      properties: ['calendarDayId'],
+    },
   ],
   properties: {
     userId: { type: 'uuid', fieldName: 'user_id' },

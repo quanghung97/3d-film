@@ -2,6 +2,7 @@
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
 import { DeviceToken } from '@/modules/notifications/entities/device-token.entity';
@@ -92,6 +93,52 @@ describe('DeviceTokenService', () => {
       expect(existing.lastUsedAt).toBeInstanceOf(Date);
       expect(flush).toHaveBeenCalled();
       expect(result).toBe(existing);
+    });
+
+    it('#41: returns the winning row instead of leaking UniqueConstraintViolationException on a concurrent double-register', async () => {
+      const winner = {
+        id: 'uuid-3',
+        userId: 'other-user',
+        token: 'tok',
+        platform: DevicePlatform.ANDROID,
+      };
+      // First findOne (the check) misses; flush hits the unique constraint the
+      // other concurrent call already won; the re-fetch after catch finds it.
+      findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(winner);
+      create.mockReturnValue({
+        userId: 'u1',
+        token: 'tok',
+        platform: DevicePlatform.IOS,
+      });
+      persist.mockReturnValue(undefined);
+      flush.mockRejectedValueOnce(
+        new UniqueConstraintViolationException(new Error('duplicate')),
+      );
+
+      const result = await service.register('u1', 'tok', DevicePlatform.IOS);
+
+      expect(findOne).toHaveBeenCalledTimes(2);
+      expect(findOne).toHaveBeenNthCalledWith(2, DeviceToken, {
+        token: 'tok',
+      });
+      expect(result).toBe(winner);
+    });
+
+    it('#41: rethrows UniqueConstraintViolationException when the winning row cannot be found', async () => {
+      findOne.mockResolvedValueOnce(null).mockResolvedValueOnce(null);
+      create.mockReturnValue({
+        userId: 'u1',
+        token: 'tok',
+        platform: DevicePlatform.IOS,
+      });
+      persist.mockReturnValue(undefined);
+      flush.mockRejectedValueOnce(
+        new UniqueConstraintViolationException(new Error('duplicate')),
+      );
+
+      await expect(
+        service.register('u1', 'tok', DevicePlatform.IOS),
+      ).rejects.toBeInstanceOf(UniqueConstraintViolationException);
     });
   });
 

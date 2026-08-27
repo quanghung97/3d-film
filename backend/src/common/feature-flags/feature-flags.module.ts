@@ -5,6 +5,24 @@ export interface FeatureFlagsModuleOptions {
   env: 'dev' | 'staging' | 'prod';
 }
 
+export interface FeatureFlagsModuleAsyncOptions {
+  useFactory: (
+    ...args: any[]
+  ) => FeatureFlagsModuleOptions | Promise<FeatureFlagsModuleOptions>;
+  inject?: any[];
+}
+
+/** NODE_ENV (`Environment` enum: development/production/test/staging) → this
+ *  module's own env union. Unrecognized/test values fall back to 'dev' — never
+ *  silently treated as 'prod'. */
+export function mapNodeEnvToFeatureFlagsEnv(
+  nodeEnv: string,
+): FeatureFlagsModuleOptions['env'] {
+  if (nodeEnv === 'production') return 'prod';
+  if (nodeEnv === 'staging') return 'staging';
+  return 'dev';
+}
+
 /**
  * BROKEN DYNAMIC MODULE - Demonstrates the singleton provider scope bug.
  * Each call to .register() is called in EACH consumer module's imports,
@@ -45,6 +63,29 @@ export class FeatureFlagsModule {
         {
           provide: FeatureFlagsService,
           useFactory: () => new FeatureFlagsService(options.env),
+        },
+      ],
+      exports: [FeatureFlagsService],
+    };
+  }
+
+  /**
+   * Async variant — resolves `env` from DI (e.g. `AppConfig`/`ConfigService`)
+   * instead of a value that must be known synchronously at import time, so
+   * the real `NODE_ENV` can drive it. Mirrors `ThrottlerModule.forRootAsync`.
+   */
+  static forRootAsync(options: FeatureFlagsModuleAsyncOptions): DynamicModule {
+    return {
+      module: FeatureFlagsModule,
+      global: true,
+      providers: [
+        {
+          provide: FeatureFlagsService,
+          useFactory: async (...args: any[]) => {
+            const { env } = await options.useFactory(...args);
+            return new FeatureFlagsService(env);
+          },
+          inject: options.inject ?? [],
         },
       ],
       exports: [FeatureFlagsService],

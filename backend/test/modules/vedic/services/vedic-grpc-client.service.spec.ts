@@ -4,8 +4,26 @@ import { Test } from '@nestjs/testing';
 import { JyotishError } from 'public-vedic-sdk';
 import {
   VedicGrpcClient,
+  VedicGrpcTimeoutError,
   JYOTISH_CLIENT,
 } from '@/modules/vedic/services/vedic-grpc-client.service';
+
+// HIGH-25 (report2.md §5.11): kept small so a deliberately-hung mock call
+// (see the timeout specs below) fails fast instead of hitting Jest's own
+// test timeout — a synchronously/microtask-resolved mock always wins the
+// race against setTimeout regardless of how small this is, so it doesn't
+// affect any of the happy-path assertions above.
+const APP_CONFIG = {
+  vedic: {
+    grpcHost: 'localhost',
+    grpcPort: 50051,
+    grpcUseTls: false,
+    partnerApiKey: 'sk_test_key',
+    restBaseUrl: 'http://localhost:3000/api/v1',
+    grpcUnaryTimeoutMs: 50,
+    grpcStreamIdleTimeoutMs: 50,
+  },
+};
 
 describe('VedicGrpcClient', () => {
   let service: VedicGrpcClient;
@@ -32,6 +50,7 @@ describe('VedicGrpcClient', () => {
       providers: [
         VedicGrpcClient,
         { provide: JYOTISH_CLIENT, useValue: mockClient },
+        { provide: 'APP_CONFIG', useValue: APP_CONFIG },
       ],
     }).compile();
     service = moduleRef.get(VedicGrpcClient);
@@ -217,5 +236,57 @@ describe('VedicGrpcClient', () => {
 
     expect(caught).toBeInstanceOf(JyotishError);
     expect((caught as Error).message).toBe('deep dive transport failure');
+  });
+
+  // HIGH-25 (report2.md §5.11): unary calls race a flat deadline.
+  it('personalizedCalendar() rejects with VedicGrpcTimeoutError when the call never settles', async () => {
+    mockClient.personalizedCalendar.mockReturnValue(new Promise(() => {})); // hangs forever
+
+    await expect(
+      service.personalizedCalendar({
+        customerId: 'cust-4',
+        from: '2026-08-01',
+        to: '2026-08-31',
+        mode: 'vedic' as const,
+        language: 'vi',
+      }),
+    ).rejects.toBeInstanceOf(VedicGrpcTimeoutError);
+  });
+
+  // HIGH-25 (report2.md §5.11): streaming calls use an IDLE timeout — reset
+  // on every yielded event — so only a stalled connection (no next event at
+  // all within the window) times out, not a legitimately long generation.
+  it('chat() rejects with VedicGrpcTimeoutError when the stream stalls (no event within the idle window)', async () => {
+    const stalledStream = {
+      [Symbol.asyncIterator]() {
+        let calls = 0;
+        return {
+          next: () => {
+            calls += 1;
+            if (calls === 1) {
+              return Promise.resolve({
+                value: { kind: 'session_started', event: { sessionId: 's1' } },
+                done: false,
+              });
+            }
+            return new Promise(() => {}); // never resolves — simulates a hung connection
+          },
+        };
+      },
+    };
+    mockClient.chat.mockReturnValue(stalledStream);
+
+    const drain = async () => {
+      const events: unknown[] = [];
+      for await (const event of service.chat({
+        customerId: 'cust-1',
+        message: 'hi',
+      })) {
+        events.push(event);
+      }
+      return events;
+    };
+
+    await expect(drain()).rejects.toBeInstanceOf(VedicGrpcTimeoutError);
   });
 });

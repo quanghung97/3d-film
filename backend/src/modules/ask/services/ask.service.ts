@@ -13,10 +13,9 @@ import { AskSession } from '../entities/ask-session.entity';
 import { AskTurn } from '../entities/ask-turn.entity';
 import { AskReport } from '../entities/ask-report.entity';
 import { AskTurnStatus } from '../enums';
-import { ASK_CRISIS_KEYWORDS, ASK_CRISIS_SAFE_ANSWER } from '../constants';
 import { AskTurnDto } from '../dto/ask-turn.dto';
-import type { CreateTurnDto, ReportTurnDto } from '../dto';
-import type { PaginationQueryDto } from '@common/dto';
+import type { CreateTurnDto, ReportTurnDto, ListTurnsQueryDto } from '../dto';
+import { ASK_TURNS_LIST_WINDOW_MS } from '../constants';
 
 // YYYY-MM-DD for `now` rendered in IANA `tz`. Deliberately duplicated from
 // QuotaService's private helper (not reused) to avoid an unrequested change to
@@ -30,20 +29,13 @@ function dateInTz(now: Date, tz: string): string {
   }).format(now); // en-CA → "YYYY-MM-DD"
 }
 
-/** Case-insensitive crisis-topic match against the configured keyword set. */
-function isCrisisTopic(question: string): boolean {
-  const q = question.toLowerCase();
-  return ASK_CRISIS_KEYWORDS.some((kw) => q.includes(kw));
-}
-
 /**
  * F06 "Ask the Vedas" — owns the ASK_SESSION / ASK_TURN / ASK_REPORT lifecycle.
  *
  *   - `POST /ask/turns` reserves `ask-daily` quota, appends a `pending` turn to
  *     today's session (creating the session if absent), and dispatches the
- *     `ask-reply` SQS job. A crisis-topic question is answered inline with the
- *     safe placeholder (no partner chat call) but still deducts quota and is
- *     revealed immediately (envelope pre-opened).
+ *     `ask-reply` SQS job. Crisis-topic detection is owned by core-vedic
+ *     upstream (HIGH-14) — this service no longer short-circuits locally.
  *   - `GET /ask/turns` lists the caller's turns (ownership via session.user_id).
  *   - `open` reveals a turn's answer; `report` files an ASK_REPORT (REQ-ASK-004).
  */
@@ -59,7 +51,7 @@ export class AskService {
    * Reserve quota, persist a `pending` turn, dispatch the reply job. Quota is
    * reserved BEFORE the row exists so a rejection leaves no orphan; on a
    * dispatch (infra) failure the reservation is rolled back and the turn row
-   * removed. Crisis topics skip the async job entirely.
+   * removed.
    */
   async sendAsk(userId: string, dto: CreateTurnDto): Promise<AskTurnDto> {
     const user = await this.em.findOne(User, { id: userId });
@@ -70,38 +62,6 @@ export class AskService {
     const session = await this.getOrCreateSession(userId, user.timezone);
     const now = new Date();
 
-    // Crisis topic — generic safe answer, revealed at once, quota still deducted.
-    if (isCrisisTopic(dto.question)) {
-      await this.quota.checkAndReserve(
-        { userId },
-        'ask-daily',
-        now,
-        user.timezone,
-      );
-      const turn = this.em.create(
-        AskTurn,
-        {
-          sessionId: session.id,
-          question: dto.question,
-          answer: ASK_CRISIS_SAFE_ANSWER,
-          status: AskTurnStatus.ANSWERED,
-          crisisSafeMode: true,
-          envelopeOpenedAt: now,
-          answeredAt: now,
-          currentLatitude: dto.currentLatitude,
-          currentLongitude: dto.currentLongitude,
-          mode: dto.mode ?? 'vedic',
-          personaId: dto.personaId,
-          language: dto.language,
-        },
-        { partial: true },
-      );
-      this.em.persist(turn);
-      await this.em.flush();
-      return AskTurnDto.fromEntity(turn);
-    }
-
-    // Normal question — reserve, persist pending, dispatch.
     await this.quota.checkAndReserve(
       { userId },
       'ask-daily',
@@ -122,11 +82,31 @@ export class AskService {
       },
       { partial: true },
     );
-    this.em.persist(turn);
-    await this.em.flush();
+    try {
+      // LOW-26: the persist can fail (DB constraint/connectivity) after
+      // quota was already reserved above — roll it back so a failed flush
+      // doesn't leak a permanent quota slot, mirroring the dispatch-failure
+      // rollback just below.
+      this.em.persist(turn);
+      await this.em.flush();
+    } catch (err) {
+      await this.quota.rollback({ userId }, 'ask-daily', now, user.timezone);
+      throw err;
+    }
 
     try {
-      await this.jobDispatcher.dispatch('ask-reply', { turnId: turn.id });
+      // HIGH-24: ask-reply is a long-running LLM/core-vedic generation job
+      // (@SqsJob timeout: 120s) — route it to the 'low' lane so it can never
+      // head-of-line-block the latency-sensitive 'notification' push job,
+      // which shares the default 'normal' lane. The worker's priority loop
+      // still drains 'low' whenever 'high'/'normal' are empty, so this only
+      // deprioritizes AI generation behind notification delivery, not behind
+      // real-time work.
+      await this.jobDispatcher.dispatch(
+        'ask-reply',
+        { turnId: turn.id },
+        { lane: 'low' },
+      );
     } catch {
       // Infra failure dispatching — release quota and drop the orphan turn.
       await this.quota.rollback({ userId }, 'ask-daily', now, user.timezone);
@@ -138,12 +118,25 @@ export class AskService {
     return AskTurnDto.fromEntity(turn);
   }
 
-  /** Paginated list of the caller's turns; answer hidden until opened. */
+  /**
+   * Paginated list of the caller's turns from the last 30 days, answer
+   * hidden until opened. MEDIUM-23: bounded to a 30-day window and optional
+   * `status` filter (SRS `GET /ask/turns?status=pending`).
+   */
   async listTurns(
     userId: string,
-    query: PaginationQueryDto,
+    query: ListTurnsQueryDto,
   ): Promise<PaginatedResponseDto<AskTurnDto>> {
-    const sessions = await this.em.find(AskSession, { userId });
+    const since = new Date(Date.now() - ASK_TURNS_LIST_WINDOW_MS);
+    const sinceDate = since.toISOString().slice(0, 10); // YYYY-MM-DD for the `date` column
+
+    // MEDIUM-25/perf: bound to the same 30-day window instead of the
+    // caller's entire AskSession history (one row per calendar day —
+    // unbounded over a long-lived account).
+    const sessions = await this.em.find(AskSession, {
+      userId,
+      sessionDate: { $gte: sinceDate },
+    });
     const sessionIds = sessions.map((s) => s.id);
     if (sessionIds.length === 0) {
       return new PaginatedResponseDto<AskTurnDto>(
@@ -154,7 +147,11 @@ export class AskService {
 
     const [turns, total] = await this.em.findAndCount(
       AskTurn,
-      { sessionId: { $in: sessionIds } },
+      {
+        sessionId: { $in: sessionIds },
+        createdAt: { $gte: since },
+        ...(query.status ? { status: query.status } : {}),
+      },
       {
         limit: query.limit,
         offset: query.offset,

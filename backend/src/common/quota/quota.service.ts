@@ -17,20 +17,24 @@ import {
  * an ACTIVE-COUNT limit, not a daily counter — it is enforced in the wishes
  * module by counting active rows, NOT here.
  *
- * RESERVE → COMMIT / ROLLBACK CONTRACT (brainstorm §5a):
+ * RESERVE → PERSIST / ROLLBACK CONTRACT (brainstorm §5a):
  *   1. `checkAndReserve(user, taskType)` BEFORE the expensive work (LLM call):
  *      atomically increments the daily counter and rejects if it would exceed
  *      the tier limit. A successful call has RESERVED one slot.
- *   2. Do the work inside `runAtomic(em, () => persist(...))`. The DB write and
- *      the reserved quota are tied together: the reservation already happened in
- *      step 1, and the DB write commits in step 2.
- *   3. If the work THROWS, `runAtomic` rolls the DB tx back AND the caller MUST
- *      call `rollback(user, taskType)` to release the reserved slot, so a failed
- *      generation does not consume quota.
+ *   2. Persist the result. Wrap the persist/flush in try/catch — on failure,
+ *      the caller MUST call `rollback(user, taskType)` to release the reserved
+ *      slot, so a failed generation does not consume quota (see
+ *      AskService.sendAsk / RectificationService for the worked pattern).
+ *   3. `runAtomic(em, work)` is an OPTIONAL helper for a caller whose `work`
+ *      performs multiple writes that must commit-or-rollback together (it just
+ *      wraps `work` in `em.transactional`) — not required, and no current
+ *      caller needs it since each currently reserves quota around a
+ *      single-row write.
  *
  * Reservation is the INCR; "commit" is therefore a no-op (the INCR already
- * happened), and "rollback" is the DECR. We expose `rollback` and `runAtomic`;
- * there is no separate `commit` because reserving == committing the counter.
+ * happened), and "rollback" is the DECR. We expose `rollback` (required on
+ * failure) and `runAtomic` (optional multi-write helper); there is no
+ * separate `commit` because reserving == committing the counter.
  */
 
 export type QuotaTaskType =
@@ -170,9 +174,13 @@ export class QuotaService {
   }
 
   /**
-   * Run `work` inside a single DB transaction. The caller reserves quota first
-   * (`checkAndReserve`), then persists the result here; if `work` throws, the tx
-   * rolls back and the caller releases the reservation (`rollback`).
+   * OPTIONAL helper: run `work` inside a single DB transaction. Only needed
+   * when `work` performs multiple writes that must commit-or-rollback
+   * together — a caller reserving quota around a single-row write does not
+   * need this (see the RESERVE → PERSIST / ROLLBACK CONTRACT above). The
+   * caller reserves quota first (`checkAndReserve`), then persists the result
+   * here; if `work` throws, the tx rolls back and the caller still releases
+   * the reservation (`rollback`).
    */
   async runAtomic<T>(em: EntityManager, work: () => Promise<T>): Promise<T> {
     return em.transactional(async () => work());

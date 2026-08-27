@@ -9,7 +9,7 @@
   },
   "ask-answered": {
     "title": "Your Ask Answer",
-    "body": "Your answer from the Vedas is ready: {{preview}}…"
+    "body": "Your advisor has answered your question."
   },
   "ask-failed": {
     "title": "Your Ask Couldn't Be Answered",

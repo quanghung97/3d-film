@@ -11,8 +11,9 @@ import { SOFT_DELETE_WINDOW_MS } from '@/modules/auth/constants';
  * outside the undelete window. A returning user whose `deleted_at` is still
  * within SOFT_DELETE_WINDOW_MS is undeleted on sign-in (USER_DELETION_CANCELLED);
  * past that window the identity is stripped so the provider subject can never be
- * re-bound to the original account. Idempotent: already-anonymized rows have a
- * `provider_user_id` prefixed with `del_` and are skipped.
+ * re-bound to the original account. Idempotent: `provider_user_id` actually lives
+ * on `user_oauth_identities` (not `users` — HIGH-01), so a user is still pending
+ * as long as at least one of their identity rows lacks the `del_` prefix.
  */
 @Injectable()
 export class AccountAnonymizeTask {
@@ -33,20 +34,25 @@ export class AccountAnonymizeTask {
 
     try {
       // Run all writes in one transaction so a partial failure can't leave a
-      // sentinel'd user with their device tokens or still-live subscription
-      // intact. The subqueries must run BEFORE the users UPDATE rewrites
-      // provider_user_id to the 'del_' sentinel (which would exclude those rows
-      // from the `NOT LIKE 'del_%'` filter).
+      // sentinel'd identity with their device tokens or still-live subscription
+      // intact. The "pending" subqueries (EXISTS a non-`del_`-prefixed identity)
+      // must run BEFORE the user_oauth_identities UPDATE below rewrites
+      // provider_user_id to the 'del_' sentinel, which would exclude those rows
+      // from the same EXISTS check.
       await em.transactional(async (tx) => {
         const conn = tx.getConnection();
 
         await conn.execute(
           `DELETE FROM "device_tokens"
            WHERE "user_id" IN (
-             SELECT "id" FROM "users"
-             WHERE "deleted_at" IS NOT NULL
-               AND "deleted_at" < ?
-               AND "provider_user_id" NOT LIKE 'del_%'
+             SELECT "id" FROM "users" u
+             WHERE u."deleted_at" IS NOT NULL
+               AND u."deleted_at" < ?
+               AND EXISTS (
+                 SELECT 1 FROM "user_oauth_identities" oi
+                 WHERE oi."user_id" = u."id"
+                   AND oi."provider_user_id" NOT LIKE 'del_%'
+               )
            )`,
           [cutoff],
           'run',
@@ -54,13 +60,17 @@ export class AccountAnonymizeTask {
 
         // BEH-8: flip the anonymized users' still-live subscriptions to EXPIRED
         // (same transaction, same user set) so a deleted account stops reporting
-        // premium. Read the target user ids before the users UPDATE rewrites
-        // provider_user_id to the 'del_' sentinel.
+        // premium. Read the target user ids before the user_oauth_identities
+        // UPDATE below rewrites provider_user_id to the 'del_' sentinel.
         const anonUsers = await conn.execute<{ id: string }[]>(
-          `SELECT "id" FROM "users"
-             WHERE "deleted_at" IS NOT NULL
-               AND "deleted_at" < ?
-               AND "provider_user_id" NOT LIKE 'del_%'`,
+          `SELECT "id" FROM "users" u
+             WHERE u."deleted_at" IS NOT NULL
+               AND u."deleted_at" < ?
+               AND EXISTS (
+                 SELECT 1 FROM "user_oauth_identities" oi
+                 WHERE oi."user_id" = u."id"
+                   AND oi."provider_user_id" NOT LIKE 'del_%'
+               )`,
           [cutoff],
           'all',
         );
@@ -82,20 +92,37 @@ export class AccountAnonymizeTask {
           );
         }
 
+        // The actual anonymization: scrub provider_user_id on the table that
+        // owns it (user_oauth_identities), not on `users` — that column never
+        // existed there (HIGH-01), so this previously threw on every run and
+        // rolled back the whole transaction, silently disabling the sweep.
         const res = await conn.execute<QueryResult>(
+          `UPDATE "user_oauth_identities" oi
+             SET "provider_user_id" = 'del_' || oi."id"::text
+            FROM "users" u
+           WHERE oi."user_id" = u."id"
+             AND u."deleted_at" IS NOT NULL
+             AND u."deleted_at" < ?
+             AND oi."provider_user_id" NOT LIKE 'del_%'`,
+          [cutoff],
+          'run',
+        );
+
+        // Null the account's email too so it can be reused by a new signup
+        // (identities stay sentinel'd forever). Harmless/idempotent to re-run.
+        await conn.execute(
           `UPDATE "users"
-             SET "provider_user_id" = 'del_' || "id"::text,
-                 "email" = NULL
+             SET "email" = NULL
            WHERE "deleted_at" IS NOT NULL
              AND "deleted_at" < ?
-             AND "provider_user_id" NOT LIKE 'del_%'`,
+             AND "email" IS NOT NULL`,
           [cutoff],
           'run',
         );
 
         const affected = res.affectedRows ?? 0;
         if (affected > 0) {
-          this.logger.info(`Anonymized ${affected} deleted accounts`);
+          this.logger.info(`Anonymized ${affected} deleted account identities`);
         }
       });
     } catch (err) {

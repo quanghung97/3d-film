@@ -2,6 +2,7 @@
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { JyotishModelError } from 'public-vedic-sdk';
 
 import { RectificationService } from '@/modules/rectification/services/rectification.service';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
@@ -55,6 +56,7 @@ describe('RectificationService', () => {
   let updateBirthTime: jest.Mock;
   let checkAndReserve: jest.Mock;
   let rollback: jest.Mock;
+  let transactional: jest.Mock;
 
   beforeEach(async () => {
     findOne = jest.fn();
@@ -67,13 +69,39 @@ describe('RectificationService', () => {
     updateBirthTime = jest.fn();
     checkAndReserve = jest.fn().mockResolvedValue(undefined);
     rollback = jest.fn().mockResolvedValue(undefined);
+    // HIGH-07: startTurn()'s first-session check + insert now run inside
+    // em.transactional with a pg_advisory_xact_lock. The tx object reuses the
+    // SAME count/create/persist/flush mocks the rest of the suite already
+    // asserts on, so existing `count.mockResolvedValue(...)` /
+    // `expect(persist).toHaveBeenCalled()` style assertions keep working
+    // unchanged whether the call went through `em` or `tx`.
+    transactional = jest.fn((cb: (tx: unknown) => unknown) =>
+      cb({
+        count,
+        create,
+        persist,
+        flush,
+        getConnection: () => ({
+          execute: jest.fn().mockResolvedValue(undefined),
+        }),
+        getTransactionContext: jest.fn(),
+      }),
+    );
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         RectificationService,
         {
           provide: EntityManager,
-          useValue: { findOne, find, count, create, persist, flush },
+          useValue: {
+            findOne,
+            find,
+            count,
+            create,
+            persist,
+            flush,
+            transactional,
+          },
         },
         { provide: VedicGrpcClient, useValue: { rectifyBirthTime } },
         {
@@ -378,6 +406,32 @@ describe('RectificationService', () => {
       ]);
       expect(session.status).toBe(RectificationStatus.ABANDONED);
     });
+
+    it('keeps the session Collecting and yields a retry-able synthetic event on a transient engine outage (HIGH-05)', async () => {
+      mockFindOne();
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue(
+        // eslint-disable-next-line require-yield -- must stay an async generator (AsyncIterable) that throws before its first yield, to simulate a gRPC UNAVAILABLE
+        (async function* () {
+          throw new JyotishModelError(14, 'UNAVAILABLE');
+        })(),
+      );
+
+      const { session, stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+      const events = await drain(stream);
+
+      expect(events).toEqual([
+        {
+          kind: 'error',
+          event: { code: 'MODEL_UNAVAILABLE', message: 'AI-001' },
+        },
+      ]);
+      // Unlike every other failure path, a transient outage is retry-able —
+      // the session must NOT be abandoned so the client can resend the turn.
+      expect(session.status).toBe(RectificationStatus.COLLECTING);
+    });
   });
 
   describe('apply', () => {
@@ -430,7 +484,7 @@ describe('RectificationService', () => {
       expect(session.status).toBe(RectificationStatus.PROPOSED);
     });
 
-    it('rejects when the session is not Proposed', async () => {
+    it('rejects with RES-002/409 when the session is not Proposed (HIGH-06)', async () => {
       const session = {
         id: 's1',
         userId: 'u1',
@@ -440,7 +494,7 @@ describe('RectificationService', () => {
 
       await expect(
         service.apply('u1', 's1', { selectedTimeId: 'p1' }),
-      ).rejects.toBeInstanceOf(AppException);
+      ).rejects.toMatchObject({ code: 'RES-002', status: 409 });
     });
 
     it('throws NotFoundException when the selected proposal id is unknown', async () => {
@@ -506,7 +560,7 @@ describe('RectificationService', () => {
       expect(flush).not.toHaveBeenCalled();
     });
 
-    it('rejects when the session is not Applied', async () => {
+    it('rejects with RES-002/409 when the session is not Applied (HIGH-06)', async () => {
       const session = {
         id: 's1',
         userId: 'u1',
@@ -516,7 +570,7 @@ describe('RectificationService', () => {
 
       await expect(
         service.swap('u1', 's1', { selectedTimeId: 'p2' }),
-      ).rejects.toBeInstanceOf(AppException);
+      ).rejects.toMatchObject({ code: 'RES-002', status: 409 });
     });
   });
 

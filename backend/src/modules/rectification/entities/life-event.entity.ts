@@ -27,7 +27,13 @@ export const lifeEventSchema = new EntitySchema<LifeEvent, BaseEntity>({
   class: LifeEvent,
   extends: baseEntitySchema,
   tableName: 'life_events',
-  indexes: [{ properties: ['userId'], name: 'life_events_user_id_index' }],
+  indexes: [
+    { properties: ['userId'], name: 'life_events_user_id_index' },
+    {
+      properties: ['userId', 'eventDate'],
+      name: 'life_events_user_id_event_date_index',
+    },
+  ],
   properties: {
     userId: { type: 'uuid', fieldName: 'user_id' },
     calendarDayId: {
