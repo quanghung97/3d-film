@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_text_styles.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 
 /// One page of the onboarding carousel: an illustration plus a title and
 /// description.
@@ -25,7 +25,7 @@ class OnboardingSlide extends StatelessWidget {
         SizedBox(height: AppSpacing.xxl),
         Text(
           title,
-          style: AppTextStyles.headingLarge,
+          style: AppTypography.of(context).title.large,
           textAlign: TextAlign.center,
         ),
         SizedBox(height: AppSpacing.sm),
@@ -33,7 +33,7 @@ class OnboardingSlide extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
           child: Text(
             description,
-            style: AppTextStyles.bodyMediumMuted,
+            style: AppTypography.of(context).body.secondary,
             textAlign: TextAlign.center,
           ),
         ),

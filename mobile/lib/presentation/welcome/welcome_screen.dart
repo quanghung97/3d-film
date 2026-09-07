@@ -1,12 +1,12 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/app_button.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_text_styles.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
@@ -21,7 +21,7 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.appColors.surface.background,
       body: SafeArea(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
@@ -33,13 +33,13 @@ class WelcomeScreen extends StatelessWidget {
               SizedBox(height: AppSpacing.xxl),
               Text(
                 l10n.welcomeTitle,
-                style: AppTextStyles.displayLarge,
+                style: AppTypography.of(context).title.display,
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: AppSpacing.sm),
               Text(
                 l10n.welcomeSubtitle,
-                style: AppTextStyles.bodyMediumMuted,
+                style: AppTypography.of(context).body.secondary,
                 textAlign: TextAlign.center,
               ),
               const Spacer(),
@@ -55,12 +55,12 @@ class WelcomeScreen extends StatelessWidget {
               Text.rich(
                 TextSpan(
                   text: '${l10n.welcomeAlreadyHaveAccount} ',
-                  style: AppTextStyles.bodyMediumMuted,
+                  style: AppTypography.of(context).body.secondary,
                   children: [
                     TextSpan(
                       text: l10n.welcomeLogIn,
-                      style: AppTextStyles.bodyMedium.copyWith(
-                        color: AppColors.primary,
+                      style: AppTypography.of(context).body.compact.copyWith(
+                        color: context.appColors.action.link,
                         fontWeight: FontWeight.w600,
                       ),
                       recognizer: TapGestureRecognizer()

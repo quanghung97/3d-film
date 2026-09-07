@@ -5,7 +5,7 @@ import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_text_styles.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 
 /// A lightweight, self-dismissing notification card.
 ///
@@ -52,7 +52,7 @@ class AppToast extends StatelessWidget {
   Widget build(BuildContext context) {
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: AppColors.overlayDark,
+        color: context.appColors.surface.overlay,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
       child: Padding(
@@ -62,13 +62,13 @@ class AppToast extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(type.icon, color: type.accentColor, size: 20.r),
+            Icon(type.icon, color: type.accentColor(context), size: 20.r),
             SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Text(
                 message,
-                style: AppTextStyles.bodyMedium.copyWith(
-                  color: AppColors.white,
+                style: AppTypography.of(context).body.compact.copyWith(
+                  color: context.appColors.text.onOverlay,
                 ),
               ),
             ),

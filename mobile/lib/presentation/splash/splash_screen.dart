@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/app_loading.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
 
 /// Cold-start placeholder shown while `AuthBloc` resolves the stored
 /// session.
@@ -12,9 +11,6 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      backgroundColor: AppColors.background,
-      body: AppLoading(),
-    );
+    return const Scaffold(body: AppLoading());
   }
 }

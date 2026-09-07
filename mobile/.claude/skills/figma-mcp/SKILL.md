@@ -58,6 +58,10 @@ For token exports, read [token-conversion.md](references/token-conversion.md)
 and [converter CLI](scripts/convert_figma_tokens.md). This local conversion does
 not require a Figma token or API request. Keep this branch separate from node
 implementation and preserve the existing theme at app composition.
+Generate wiring under `lib/core/theme/generated/` and retain the handwritten
+semantic layer in `lib/core/theme/`, following
+`flutter-apply-architecture-best-practices`. Default generation scaffolds
+missing color/theme adapters once; subsequent runs never overwrite them.
 
 ## Tooling prerequisites and checks
 
@@ -108,8 +112,9 @@ default you can deviate from with good reason.
 13. Never claim exact pixel identity without the actual measurement from
     `compare_screenshots.py`.
 14. When a node exposes `boundVariables`, resolve its variable ids through the
-    generated token manifest and use the mapped public Dart accessor. Do not
-    replace a real binding with hex/value matching.
+    generated token manifest, then trace the handwritten semantic mapping to
+    the application-facing Dart accessor. Do not expose generated Figma field
+    names to feature UI or replace a real binding with hex/value matching.
 15. Inventory the target subtree and fetch the complete local component/
     component-set dependency closure before implementation. A linked frame is
     an entry point, not proof that every definition has been inspected.
@@ -287,7 +292,7 @@ If the manifest is missing and the node has bindings, resolve/export those token
 before implementation; inspect the report without a manifest only to diagnose.
 A node without bindings can proceed with documented resolved values.
 If the manifest exists, every reported binding must resolve to its generated
-public API, such as `appColors.text.txBaseWhite`. Treat an unresolved id as a
+generated accessor and its handwritten application-facing mapping. Treat an unresolved id as a
 token-export mismatch and fix/regenerate the manifest before implementing the
 property. If the design contains no binding metadata, use the resolved value as
 an explicitly documented fallback; never invent a token name from a similar

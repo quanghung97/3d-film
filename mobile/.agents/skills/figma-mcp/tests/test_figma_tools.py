@@ -379,6 +379,60 @@ class ToolTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(old.read_text(), MARKER + 'old')
 
+    def prepare_theme_generation(self):
+        for folder in ['input_light', 'input_dark']:
+            source = self.root / 'tool/figma_tokens' / folder / 'tokens.json'
+            source.parent.mkdir(parents=True)
+            source.write_text(json.dumps(self.api_fixture()))
+
+    @unittest.skipUnless(shutil.which('dart'), 'Dart formatter is not available')
+    def test_default_theme_scaffold_preserves_customization_and_cleans_legacy(self):
+        self.prepare_theme_generation()
+        legacy = self.root / 'lib/core/design_system/theme/generated/app_theme.g.dart'
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text(MARKER + 'old')
+        result = self.cli('convert_figma_tokens.py', '--flutter-root', self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        theme_dir = self.root / 'lib/core/theme'
+        self.assertIn('generated.AppTheme.light', (theme_dir / 'app_theme.dart').read_text())
+        self.assertIn('extension AppColorsContext', (theme_dir / 'app_colors.dart').read_text())
+        self.assertIn('ThemeExtension<AppColors>', (theme_dir / 'app_colors.dart').read_text())
+        self.assertNotIn("export 'generated/", (theme_dir / 'app_colors.dart').read_text())
+        self.assertTrue((theme_dir / 'generated/app_theme.g.dart').exists())
+        self.assertIn('../../design_system/tokens/generated/',
+                      (theme_dir / 'generated/app_colors.g.dart').read_text())
+        self.assertFalse(legacy.exists())
+        handwritten = theme_dir / 'app_theme.dart'
+        handwritten.write_text('// custom theme configuration\n')
+        before = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob('*.dart')}
+        result = self.cli('convert_figma_tokens.py', '--flutter-root', self.root)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(before, {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob('*.dart')})
+
+    def test_theme_migration_refuses_to_delete_handwritten_legacy_file(self):
+        self.prepare_theme_generation()
+        legacy = self.root / 'lib/core/design_system/theme/generated/app_theme.g.dart'
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text('// handwritten legacy theme\n')
+        result = self.cli('convert_figma_tokens.py', '--flutter-root', self.root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('non-generated', result.stderr)
+        self.assertEqual(legacy.read_text(), '// handwritten legacy theme\n')
+        self.assertFalse((self.root / 'lib/core/theme/app_theme.dart').exists())
+
+    def test_theme_migration_requires_existing_legacy_imports_to_be_updated(self):
+        self.prepare_theme_generation()
+        legacy = self.root / 'lib/core/design_system/theme/generated/app_theme.g.dart'
+        legacy.parent.mkdir(parents=True)
+        legacy.write_text(MARKER + 'old')
+        facade = self.root / 'lib/core/theme/app_theme.dart'
+        facade.parent.mkdir(parents=True)
+        facade.write_text("import '../design_system/theme/generated/app_theme.g.dart';\n")
+        result = self.cli('convert_figma_tokens.py', '--flutter-root', self.root)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('legacy theme imports', result.stderr)
+        self.assertEqual(legacy.read_text(), MARKER + 'old')
+
     def test_macos_empty_ca_store_uses_system_bundle(self):
         with patch.object(exporter.ssl, 'create_default_context') as create, patch.object(exporter.sys, 'platform', 'darwin'), patch.dict(os.environ, {}, clear=True), patch.object(Path, 'is_file', return_value=True):
             context = create.return_value

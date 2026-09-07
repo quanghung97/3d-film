@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_text_styles.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 
 /// A selectable plan card on the Paywall screen.
 class PaywallPlanCard extends StatelessWidget {
@@ -29,10 +29,12 @@ class PaywallPlanCard extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(AppSpacing.md),
         decoration: BoxDecoration(
-          color: AppColors.surface,
+          color: context.appColors.surface.card,
           borderRadius: BorderRadius.circular(AppRadius.md),
           border: Border.all(
-            color: selected ? AppColors.primary : AppColors.border,
+            color: selected
+                ? context.appColors.action.link
+                : context.appColors.border.subtle,
             width: selected ? 2 : 1,
           ),
         ),
@@ -40,7 +42,9 @@ class PaywallPlanCard extends StatelessWidget {
           children: [
             Icon(
               selected ? Icons.radio_button_checked : Icons.radio_button_off,
-              color: selected ? AppColors.primary : AppColors.textMuted,
+              color: selected
+                  ? context.appColors.action.link
+                  : context.appColors.text.secondary,
               size: 22.r,
             ),
             SizedBox(width: AppSpacing.sm),
@@ -48,16 +52,22 @@ class PaywallPlanCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(product.title, style: AppTextStyles.bodyLargeBold),
+                  Text(
+                    product.title,
+                    style: AppTypography.of(context).body.emphasis,
+                  ),
                   if (product.trialDescription != null)
                     Text(
                       product.trialDescription!,
-                      style: AppTextStyles.bodySmall,
+                      style: AppTypography.of(context).label.small,
                     ),
                 ],
               ),
             ),
-            Text(product.priceDisplay, style: AppTextStyles.titleMedium),
+            Text(
+              product.priceDisplay,
+              style: AppTypography.of(context).title.small,
+            ),
           ],
         ),
       ),

@@ -53,17 +53,21 @@ package, otherwise it uses `<repo-root>`.
 ## Generated architecture
 
 ```text
-lib/core/design_system/
-├── tokens/generated/
+lib/core/
+├── design_system/tokens/generated/
 │   ├── app_token_light_colors.g.dart
 │   ├── app_token_dark_colors.g.dart
 │   ├── app_token_spacing.g.dart
 │   ├── app_token_radius.g.dart
 │   ├── app_token_font_families.g.dart
 │   └── ...
-└── theme/generated/
-    ├── app_colors.g.dart
-    └── app_theme.g.dart
+└── theme/
+    ├── app_colors.dart       # editable semantic layer, created only if missing
+    ├── app_theme.dart        # editable app composition, created only if missing
+    ├── app_typography.dart   # app-owned typography
+    └── generated/
+        ├── app_colors.g.dart
+        └── app_theme.g.dart
 
 tool/figma_tokens/generated/
 └── figma_token_manifest.json
@@ -88,13 +92,23 @@ Background.bg-button-pressed
   -> AppColors.dark.background.bgButtonPressed
 ```
 
-`AppColors` is a generated `ThemeExtension<AppColors>`. `AppTheme.light` and
-`AppTheme.dark` register the matching extension in `ThemeData.extensions`, so
-application-facing code can resolve the current value from `ThemeData` while
-retaining nested names such as `appColors.background.bgButtonPressed`.
+Generated `AppColors` preserves the exported paths, and generated `AppTheme`
+registers its light/dark variants. These are inputs to the handwritten semantic
+layer, not feature APIs. Import them with aliases only inside `core/theme`.
+Following `flutter-apply-architecture-best-practices`, expose purpose-based
+application names such as `context.appColors.text.primary`,
+`context.appColors.surface.card`, and `context.appColors.action.primary`.
 
-The tooling-only manifest maps exported Figma variable ids to these public
-accessors:
+With default output paths, the converter creates `app_colors.dart` and
+`app_theme.dart` only if absent. These are editable Material-semantic starters:
+review and add explicit token mappings before using them for a product design.
+Existing files are preserved byte-for-byte on every run. Typography,
+spacing/radius scales, component states, and product-specific mappings remain
+handwritten; they are not inferred from ambiguous exported names.
+
+The tooling-only manifest maps exported Figma variable ids to generated
+accessors (the variable name `appColors` below denotes the generated extension).
+Resolve these through the handwritten mapping before feature implementation:
 
 ```json
 {
@@ -108,7 +122,7 @@ accessors:
 The converter reads ids from `$extensions.com.figma.variableId` and native
 Figma Variables API exports. Do not add the manifest to Flutter assets.
 
-Wire the generated definitions at the handwritten app composition root:
+Wire the handwritten `core/theme/app_theme.dart` at app composition:
 
 ```dart
 MaterialApp(
@@ -213,3 +227,13 @@ across the whole set. An OS/process crash during commit can require rerunning.
 Existing handwritten files are never overwritten, including in direct mode.
 Custom token/theme folders get relative imports derived from those folders.
 Direct structural output requires `--flutter-root` for dependency/init checks.
+
+`--theme-output-dir` changes only generated output. Custom output mode does not
+create public adapters or clean up the default legacy folder.
+
+For default output, migrate imports from
+`core/design_system/theme/generated/` to `core/theme/generated/` once. The
+converter refuses migration while Dart imports still reference either legacy
+file. After all validation and formatting succeed, it removes only the two old
+converter-owned `app_colors.g.dart` / `app_theme.g.dart` files. Handwritten
+collisions fail before replacement. Other files are preserved.

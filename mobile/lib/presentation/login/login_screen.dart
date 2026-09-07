@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
@@ -10,9 +11,8 @@ import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_text_styles.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -85,11 +85,14 @@ class _LoginScreenState extends State<LoginScreen> {
               return Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(l10n.loginTitle, style: AppTextStyles.displayLarge),
+                  Text(
+                    l10n.loginTitle,
+                    style: AppTypography.of(context).title.display,
+                  ),
                   SizedBox(height: AppSpacing.sm),
                   Text(
                     l10n.loginSubtitle,
-                    style: AppTextStyles.bodyMediumMuted,
+                    style: AppTypography.of(context).body.secondary,
                     textAlign: TextAlign.center,
                   ),
                   SizedBox(height: AppSpacing.xxl * 2),
@@ -124,7 +127,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     children: [
                       Checkbox(
                         value: accepted,
-                        activeColor: AppColors.primary,
+                        activeColor: context.appColors.action.link,
                         onChanged: (value) =>
                             _acceptedNotifier.value = value ?? false,
                       ),

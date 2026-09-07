@@ -40,7 +40,8 @@ class _MyAppState extends State<MyApp> {
           return MaterialApp.router(
             title: 'Mobile',
             debugShowCheckedModeBanner: false,
-            theme: appTheme,
+            theme: AppTheme.light,
+            darkTheme: AppTheme.dark,
             routerConfig: _router,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

@@ -34,7 +34,16 @@ class AppScaffold extends StatelessWidget {
     return Scaffold(
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       body: DecoratedBox(
-        decoration: const BoxDecoration(gradient: AppColors.backgroundGradient),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              context.appColors.surface.background,
+              context.appColors.surface.card,
+            ],
+          ),
+        ),
         child: SafeArea(
           child: Padding(
             padding: padding ?? EdgeInsets.all(AppSpacing.lg),
@@ -46,9 +55,9 @@ class AppScaffold extends StatelessWidget {
                     onPressed: onBack ?? () => Navigator.of(context).pop(),
                     padding: EdgeInsets.zero,
                     alignment: Alignment.centerLeft,
-                    icon: const Icon(
+                    icon: Icon(
                       Icons.arrow_back,
-                      color: AppColors.textPrimary,
+                      color: context.appColors.text.primary,
                     ),
                   ),
                 Expanded(child: body),

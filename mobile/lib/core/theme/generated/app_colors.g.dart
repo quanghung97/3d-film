@@ -6,8 +6,8 @@
 
 import 'package:flutter/material.dart';
 
-import '../../tokens/generated/app_token_light_colors.g.dart';
-import '../../tokens/generated/app_token_dark_colors.g.dart';
+import '../../design_system/tokens/generated/app_token_light_colors.g.dart';
+import '../../design_system/tokens/generated/app_token_dark_colors.g.dart';
 
 @immutable
 final class AppColors extends ThemeExtension<AppColors> {

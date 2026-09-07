@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_text_styles.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
 /// Static "I agree to the Terms & Privacy Policy" copy shown next to the
@@ -11,6 +11,9 @@ class TermsAgreementLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Text(l10n.loginTermsAgreement, style: AppTextStyles.bodySmall);
+    return Text(
+      l10n.loginTermsAgreement,
+      style: AppTypography.of(context).label.small,
+    );
   }
 }

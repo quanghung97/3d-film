@@ -7,7 +7,7 @@ import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_text_styles.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/widgets/paywall_benefit_row.dart';
@@ -62,7 +62,10 @@ class PaywallScreen extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.paywallTitle, style: AppTextStyles.headingLarge),
+              Text(
+                l10n.paywallTitle,
+                style: AppTypography.of(context).title.large,
+              ),
               SizedBox(height: AppSpacing.xl),
               Expanded(
                 child: SingleChildScrollView(

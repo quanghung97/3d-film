@@ -3,7 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_text_styles.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 
 /// Visual variants for [AppButton].
 enum AppButtonVariant {
@@ -70,6 +70,14 @@ class AppButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isEnabled = enabled && onPressed != null;
+    final colors = context.appColors;
+    final labelColor = !isEnabled
+        ? colors.text.primary.withValues(alpha: 0.38)
+        : switch (variant) {
+            AppButtonVariant.primary => context.appColors.text.onPrimary,
+            AppButtonVariant.outline ||
+            AppButtonVariant.tertiary => colors.action.link,
+          };
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
@@ -78,8 +86,8 @@ class AppButton extends StatelessWidget {
         Flexible(
           child: Text(
             label,
-            style: AppTextStyles.bodyLargeBold.copyWith(
-              color: _labelColor(isEnabled),
+            style: AppTypography.of(context).body.emphasis.copyWith(
+              color: labelColor,
               fontSize: size.fontSize.sp,
             ),
             textAlign: TextAlign.center,
@@ -97,8 +105,12 @@ class AppButton extends StatelessWidget {
         AppButtonVariant.primary => FilledButton(
           onPressed: isEnabled ? onPressed : null,
           style: FilledButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            disabledBackgroundColor: AppColors.border,
+            backgroundColor: context.appColors.action.primary,
+            foregroundColor: labelColor,
+            disabledBackgroundColor: colors.text.primary.withValues(
+              alpha: 0.12,
+            ),
+            disabledForegroundColor: labelColor,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.full),
             ),
@@ -108,8 +120,10 @@ class AppButton extends StatelessWidget {
         AppButtonVariant.outline => OutlinedButton(
           onPressed: isEnabled ? onPressed : null,
           style: OutlinedButton.styleFrom(
+            foregroundColor: labelColor,
+            disabledForegroundColor: labelColor,
             side: BorderSide(
-              color: isEnabled ? AppColors.primary : AppColors.border,
+              color: isEnabled ? colors.action.link : colors.border.subtle,
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.full),
@@ -119,17 +133,13 @@ class AppButton extends StatelessWidget {
         ),
         AppButtonVariant.tertiary => TextButton(
           onPressed: isEnabled ? onPressed : null,
+          style: TextButton.styleFrom(
+            foregroundColor: labelColor,
+            disabledForegroundColor: labelColor,
+          ),
           child: content,
         ),
       },
     );
-  }
-
-  Color _labelColor(bool isEnabled) {
-    return switch (variant) {
-      AppButtonVariant.primary => AppColors.white,
-      AppButtonVariant.outline || AppButtonVariant.tertiary =>
-        isEnabled ? AppColors.primary : AppColors.textMuted,
-    };
   }
 }

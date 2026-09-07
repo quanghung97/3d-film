@@ -5,11 +5,11 @@ import 'package:lifelight/core/theme/app_colors.dart';
 enum AppToastType { success, error, warning, info }
 
 extension AppToastTypeX on AppToastType {
-  Color get accentColor => switch (this) {
-    AppToastType.success => AppColors.success,
-    AppToastType.error => AppColors.error,
-    AppToastType.warning => AppColors.warning,
-    AppToastType.info => AppColors.info,
+  Color accentColor(BuildContext context) => switch (this) {
+    AppToastType.success => context.appColors.status.success,
+    AppToastType.error => context.appColors.status.error,
+    AppToastType.warning => context.appColors.status.warning,
+    AppToastType.info => context.appColors.status.info,
   };
 
   IconData get icon => switch (this) {

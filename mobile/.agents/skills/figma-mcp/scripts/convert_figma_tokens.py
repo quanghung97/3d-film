@@ -204,7 +204,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         help=(
             "Generated theme folder. Defaults to "
-            "<flutter-root>/lib/core/design_system/theme/generated."
+            "<flutter-root>/lib/core/theme/generated."
         ),
     )
     parser.add_argument(
@@ -1360,6 +1360,84 @@ def semantic_color_class(namespace: str) -> str:
     return f"App{segment}Colors"
 
 
+def scaffold_theme_files(theme_root: Path) -> dict[Path, str]:
+    """Create editable public adapters once; never replace app customization."""
+    preamble = "// Scaffolded by convert_figma_tokens.py. Safe to customize; not overwritten.\n\n"
+    files = {
+        "app_colors.dart": """import 'package:flutter/material.dart';
+
+/// Starter Material semantics. Map confirmed design-token roles in this layer.
+/// Keep exported design-tool names out of feature UI.
+@immutable
+final class AppColors extends ThemeExtension<AppColors> {
+  const AppColors(this._scheme);
+  final ColorScheme _scheme;
+
+  ({Color primary, Color secondary}) get text =>
+      (primary: _scheme.onSurface, secondary: _scheme.onSurfaceVariant);
+  ({Color background, Color card}) get surface =>
+      (background: _scheme.surface, card: _scheme.surfaceContainerLow);
+  ({Color primary, Color onPrimary}) get action =>
+      (primary: _scheme.primary, onPrimary: _scheme.onPrimary);
+  ({Color subtle, Color strong}) get border =>
+      (subtle: _scheme.outlineVariant, strong: _scheme.outline);
+
+  @override
+  AppColors copyWith({ColorScheme? scheme}) => AppColors(scheme ?? _scheme);
+
+  @override
+  AppColors lerp(AppColors? other, double t) => other == null
+      ? this : AppColors(ColorScheme.lerp(_scheme, other._scheme, t));
+}
+
+extension AppColorsContext on BuildContext {
+  AppColors get appColors => Theme.of(this).extension<AppColors>()!;
+}
+""",
+        "app_theme.dart": """import 'package:flutter/material.dart';
+import 'generated/app_theme.g.dart' as generated;
+import 'app_colors.dart';
+
+/// Add app-specific Material defaults and typography in this layer.
+abstract final class AppTheme {
+  static ThemeData get light => _compose(generated.AppTheme.light);
+  static ThemeData get dark => _compose(generated.AppTheme.dark);
+
+  static ThemeData _compose(ThemeData base) => base.copyWith(
+    extensions: [...base.extensions.values, AppColors(base.colorScheme)],
+  );
+}
+""",
+    }
+    return {theme_root / name: preamble + content for name, content in files.items()
+            if not (theme_root / name).exists()}
+
+
+def legacy_theme_outputs(flutter_root: Path) -> set[Path]:
+    """Migrate only the old converter outputs, after their callers are updated."""
+    legacy_root = flutter_root / "lib/core/design_system/theme/generated"
+    obsolete = {legacy_root / name for name in ("app_colors.g.dart", "app_theme.g.dart")
+                if (legacy_root / name).exists()}
+    if not obsolete:
+        return obsolete
+    targets = {path.resolve() for path in obsolete}
+    for file in (flutter_root / "lib").rglob("*.dart"):
+        if file in obsolete or "HUMAN" in file.name:
+            continue
+        for uri in re.findall(r"\b(?:import|export|part)\s+['\"]([^'\"]+)['\"]",
+                              file.read_text(encoding="utf-8")):
+            if uri.startswith("package:") and "/" in uri:
+                target = flutter_root / "lib" / uri.split("/", 1)[1]
+            else:
+                target = file.parent / uri
+            if target.resolve() in targets:
+                raise ConversionError(
+                    f"Update legacy theme imports in {file} to core/theme/generated "
+                    "before regenerating; existing files have been preserved."
+                )
+    return obsolete
+
+
 def build_token_manifest(
     modes: dict[str, tuple[list[RenderedToken], str]],
     prefix: str,
@@ -1682,7 +1760,6 @@ def main() -> int:
                 flutter_root
                 / "lib"
                 / "core"
-                / "design_system"
                 / "theme"
                 / "generated",
             )
@@ -1735,11 +1812,19 @@ def main() -> int:
             outputs.update({theme_output_dir / name: text for name, text in theme_files.items()})
             outputs[manifest_output] = manifest
             obsolete = set(output_dir.glob(f"{snake_case(prefix)}_*.g.dart")) - set(outputs)
+            if args.theme_output_dir is None:
+                scaffolds = scaffold_theme_files(theme_output_dir.parent)
+                if set(scaffolds) & set(outputs):
+                    raise ConversionError("Output paths overlap with the public theme adapters.")
+                outputs.update(scaffolds)
+                obsolete.update(legacy_theme_outputs(flutter_root))
             generated_paths = [output_dir / name for name in sorted(files)]
             generated_paths.extend(
                 theme_output_dir / name for name in sorted(theme_files)
             )
             generated_paths.append(manifest_output)
+            if args.theme_output_dir is None:
+                generated_paths.extend(sorted(scaffolds))
         commit_outputs(outputs, flutter_root, obsolete)
     except (ConversionError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
@@ -1749,6 +1834,8 @@ def main() -> int:
     print(f"Generated {len(rendered)} tokens into {len(generated_paths)} file(s):")
     for path in generated_paths:
         print(f"- {path}")
+    for path in sorted(obsolete - set(outputs)):
+        print(f"Removed obsolete generated file: {path}")
     return 0
 
 

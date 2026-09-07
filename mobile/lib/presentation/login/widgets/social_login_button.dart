@@ -3,7 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_text_styles.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
 /// An outlined, icon-led sign-in button used for each social provider on the
@@ -28,19 +28,22 @@ class SocialLoginButton extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: AppColors.border),
+          side: BorderSide(color: context.appColors.border.strong),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.full),
           ),
-          backgroundColor: const Color.fromARGB(255, 3, 46, 84),
+          backgroundColor: context.appColors.surface.overlay,
+          foregroundColor: context.appColors.text.onOverlay,
         ),
         icon: icon.svg(width: 20.r, height: 20.r),
         label: Padding(
           padding: EdgeInsets.only(left: AppSpacing.xs),
           child: Text(
             label,
-            style: AppTextStyles.bodyMedium.bold.copyWith(
-              color: AppColors.white,
+            style: AppTypography.of(context).body.compact.bold.copyWith(
+              color: onPressed == null
+                  ? context.appColors.text.onOverlay.withValues(alpha: 0.38)
+                  : context.appColors.text.onOverlay,
             ),
           ),
         ),

@@ -2,19 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 
 class AppLoading extends StatelessWidget {
   final double size;
-  final Color glowColor;
+  final Color? glowColor;
 
-  const AppLoading({
-    super.key,
-    this.size = 70,
-    this.glowColor = AppColors.glowColor,
-  });
+  const AppLoading({super.key, this.size = 70, this.glowColor});
 
   // show function
   static Future<void> show() async {
@@ -42,10 +38,8 @@ class AppLoading extends StatelessWidget {
             onPressed: () => AppLoading.dismiss(context),
             child: Text(
               'Hide loading',
-              style: TextStyle(
-                color: glowColor,
-                fontSize: 16.sp,
-                fontWeight: FontWeight.bold,
+              style: AppTypography.of(context).body.regular.bold.copyWith(
+                color: glowColor ?? context.appColors.action.link,
               ),
             ),
           ),
@@ -60,9 +54,9 @@ class AppCircularPropgress extends StatefulWidget {
     this.progress,
     this.size = 40,
     this.strokeWidth = 2,
-    this.trackColor = const Color(0x1F1F2230),
-    this.progressColors = AppColors.progressGradientColors,
-    this.glowColor = AppColors.primary,
+    this.trackColor,
+    this.progressColors,
+    this.glowColor,
     this.glowBlur = 16,
     this.glowStrokeMultiplier = 1.55,
     this.progressOpacity = 0.88,
@@ -75,9 +69,9 @@ class AppCircularPropgress extends StatefulWidget {
 
   final double size;
   final double strokeWidth;
-  final Color trackColor;
-  final List<Color> progressColors;
-  final Color glowColor;
+  final Color? trackColor;
+  final List<Color>? progressColors;
+  final Color? glowColor;
   final double glowBlur;
   final double glowStrokeMultiplier;
   final double progressOpacity;
@@ -176,6 +170,13 @@ class _AppCircularPropgressState extends State<AppCircularPropgress>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final progressColors =
+        widget.progressColors ??
+        [
+          for (final alpha in [0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 1.0])
+            colors.action.link.withValues(alpha: alpha),
+        ];
     return SizedBox.square(
       dimension: widget.size,
       child: AnimatedBuilder(
@@ -190,9 +191,11 @@ class _AppCircularPropgressState extends State<AppCircularPropgress>
               progress: progress.clamp(0.0, 1.0),
               rotationProgress: _isRepeating ? _controller.value : 0,
               strokeWidth: widget.strokeWidth,
-              trackColor: widget.trackColor,
-              progressColors: widget.progressColors,
-              glowColor: widget.glowColor,
+              trackColor:
+                  widget.trackColor ??
+                  colors.text.primary.withValues(alpha: 0.12),
+              progressColors: progressColors,
+              glowColor: widget.glowColor ?? colors.action.link,
               glowBlur: widget.glowBlur,
               glowStrokeMultiplier: widget.glowStrokeMultiplier,
               progressOpacity: widget.progressOpacity,
@@ -362,7 +365,7 @@ class _OtiaCircularProgressPainter extends CustomPainter {
     required List<Color> colors,
     required List<double> stops,
   }) {
-    if (colors.isEmpty) return Colors.white;
+    if (colors.isEmpty) return glowColor;
     if (colors.length == 1) return colors.first;
 
     final safeT = t.clamp(0.0, 1.0);

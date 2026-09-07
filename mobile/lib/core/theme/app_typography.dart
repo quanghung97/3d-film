@@ -1,0 +1,108 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+
+/// Semantic typography resolved from the nearest Material text theme.
+final class AppTypography {
+  AppTypography.of(BuildContext context)
+    : title = AppTitleTypography(Theme.of(context).textTheme),
+      body = AppBodyTypography(
+        Theme.of(context).textTheme,
+        Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
+      label = AppLabelTypography(Theme.of(context).textTheme);
+
+  final AppTitleTypography title;
+  final AppBodyTypography body;
+  final AppLabelTypography label;
+
+  /// Build only after ScreenUtilPlusInit has initialized the existing canvas.
+  static TextTheme textTheme(ColorScheme colors) => TextTheme(
+    displayLarge: TextStyle(
+      fontSize: 32.sp,
+      height: 40 / 32,
+      fontWeight: FontWeight.w700,
+      color: colors.onSurface,
+    ),
+    headlineLarge: TextStyle(
+      fontSize: 24.sp,
+      height: 30 / 24,
+      fontWeight: FontWeight.w700,
+      color: colors.onSurface,
+    ),
+    headlineMedium: TextStyle(
+      fontSize: 20.sp,
+      height: 26 / 20,
+      fontWeight: FontWeight.w600,
+      color: colors.onSurface,
+    ),
+    titleMedium: TextStyle(
+      fontSize: 18.sp,
+      height: 24 / 18,
+      fontWeight: FontWeight.w600,
+      color: colors.onSurface,
+    ),
+    bodyLarge: TextStyle(
+      fontSize: 16.sp,
+      height: 22 / 16,
+      fontWeight: FontWeight.w400,
+      color: colors.onSurface,
+    ),
+    labelLarge: TextStyle(
+      fontSize: 16.sp,
+      height: 22 / 16,
+      fontWeight: FontWeight.w600,
+      color: colors.onSurface,
+    ),
+    bodyMedium: TextStyle(
+      fontSize: 14.sp,
+      height: 20 / 14,
+      fontWeight: FontWeight.w400,
+      color: colors.onSurface,
+    ),
+    bodySmall: TextStyle(
+      fontSize: 12.sp,
+      height: 16 / 12,
+      fontWeight: FontWeight.w400,
+      color: colors.onSurfaceVariant,
+    ),
+  );
+}
+
+final class AppTitleTypography {
+  const AppTitleTypography(this._text);
+  final TextTheme _text;
+  TextStyle get display => _text.displayLarge!;
+  TextStyle get large => _text.headlineLarge!;
+  TextStyle get medium => _text.headlineMedium!;
+  TextStyle get small => _text.titleMedium!;
+}
+
+final class AppBodyTypography {
+  const AppBodyTypography(this._text, this._secondary);
+  final TextTheme _text;
+  final Color _secondary;
+  TextStyle get regular => _text.bodyLarge!;
+  TextStyle get emphasis => _text.labelLarge!;
+  TextStyle get compact => _text.bodyMedium!;
+  TextStyle get secondary => compact.copyWith(color: _secondary);
+}
+
+final class AppLabelTypography {
+  const AppLabelTypography(this._text);
+  final TextTheme _text;
+  TextStyle get small => _text.bodySmall!;
+}
+
+extension TextStyleX on TextStyle {
+  /// Returns a copy of this text style with the font weight set to bold.
+  TextStyle get bold => copyWith(fontWeight: FontWeight.bold);
+
+  // Returns a copy of this text style with the font weight set to semibold.
+  TextStyle get semibold => copyWith(fontWeight: FontWeight.w600);
+
+  // Returns a copy of this text style with the font weight set to medium.
+  TextStyle get medium => copyWith(fontWeight: FontWeight.w500);
+
+  // Returns a copy of this text style with the font weight set to regular.
+  TextStyle get regular => copyWith(fontWeight: FontWeight.w400);
+}

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 
@@ -28,7 +28,9 @@ class OnboardingPageIndicator extends StatelessWidget {
             width: isActive ? 20.w : 6.w,
             height: 6.h,
             decoration: BoxDecoration(
-              color: isActive ? AppColors.primary : AppColors.border,
+              color: isActive
+                  ? context.appColors.action.link
+                  : context.appColors.border.subtle,
               borderRadius: BorderRadius.circular(AppRadius.full),
             ),
           ),
