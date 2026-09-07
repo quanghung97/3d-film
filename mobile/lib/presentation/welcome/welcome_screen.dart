@@ -1,0 +1,79 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mobile/app/router/routes.dart';
+import 'package:mobile/common/widgets/app_button.dart';
+import 'package:mobile/core/theme/app_colors.dart';
+import 'package:mobile/core/theme/app_spacing.dart';
+import 'package:mobile/core/theme/app_text_styles.dart';
+import 'package:mobile/gen/assets.gen.dart';
+import 'package:mobile/l10n/app_localizations.dart';
+
+/// First screen shown to a fresh, unauthenticated install at [Routes.welcome].
+///
+/// "Get started" navigates to [Routes.onboarding]. Returning users can tap
+/// "Already have an account? Log in" to go straight to [Routes.login].
+class WelcomeScreen extends StatelessWidget {
+  const WelcomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Scaffold(
+      backgroundColor: AppColors.background,
+      body: SafeArea(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Spacer(),
+              Assets.images.imageWelcomeHero.image(height: 220.h),
+              SizedBox(height: AppSpacing.xxl),
+              Text(
+                l10n.welcomeTitle,
+                style: AppTextStyles.displayLarge,
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: AppSpacing.sm),
+              Text(
+                l10n.welcomeSubtitle,
+                style: AppTextStyles.bodyMediumMuted,
+                textAlign: TextAlign.center,
+              ),
+              const Spacer(),
+              SizedBox(
+                width: double.infinity,
+                child: AppButton(
+                  label: l10n.welcomeGetStarted,
+                  size: AppButtonSize.l,
+                  onPressed: () => context.go(Routes.onboarding),
+                ),
+              ),
+              SizedBox(height: AppSpacing.lg),
+              Text.rich(
+                TextSpan(
+                  text: '${l10n.welcomeAlreadyHaveAccount} ',
+                  style: AppTextStyles.bodyMediumMuted,
+                  children: [
+                    TextSpan(
+                      text: l10n.welcomeLogIn,
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () => context.go(Routes.login),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: AppSpacing.xl),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

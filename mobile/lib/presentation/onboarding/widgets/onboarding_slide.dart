@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'package:mobile/core/theme/app_spacing.dart';
+import 'package:mobile/core/theme/app_text_styles.dart';
+
+/// One page of the onboarding carousel: an illustration plus a title and
+/// description.
+class OnboardingSlide extends StatelessWidget {
+  const OnboardingSlide({
+    required this.illustration,
+    required this.title,
+    required this.description,
+    super.key,
+  });
+
+  final Widget illustration;
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        illustration,
+        SizedBox(height: AppSpacing.xxl),
+        Text(
+          title,
+          style: AppTextStyles.headingLarge,
+          textAlign: TextAlign.center,
+        ),
+        SizedBox(height: AppSpacing.sm),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          child: Text(
+            description,
+            style: AppTextStyles.bodyMediumMuted,
+            textAlign: TextAlign.center,
+          ),
+        ),
+      ],
+    );
+  }
+}

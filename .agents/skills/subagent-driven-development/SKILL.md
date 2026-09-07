@@ -1,308 +1,446 @@
 ---
 name: subagent-driven-development
-description: Use when executing implementation plans with independent tasks in the current session
+description: Use when executing an existing implementation plan with mostly independent tasks and subagent support is available
 ---
 
 # Subagent-Driven Development
 
-Execute plan by dispatching fresh subagent per task, with two-stage review after each: spec compliance review first, then code quality review.
+Execute an implementation plan by using one fresh subagent per task, followed by two independent reviews: spec compliance first, then code quality.
 
-**Why subagents:** You delegate tasks to specialized agents with isolated context. By precisely crafting their instructions and context, you ensure they stay focused and succeed at their task. They should never inherit your session's context or history — you construct exactly what they need. This also preserves your own context for coordination work.
+## Use When
 
-**Core principle:** Fresh subagent per task + two-stage review (spec then quality) = high quality, fast iteration
+Use this skill only when:
 
-**Platform support:** Use this skill only when the current platform can dispatch subagents. Claude Code supports this with the `Task` tool. Codex supports this with `spawn_agent`, `wait_agent`, and `close_agent` when multi-agent support is enabled. If subagents are unavailable, use executing-plans instead.
+- There is an existing implementation plan.
+- Tasks are mostly independent.
+- The current platform supports subagents.
+- Worktree isolation has already been verified.
 
-**Context strategy:** The controller reads the plan once, extracts each task, then gives each subagent only the full task text, owned files, constraints, PRD/API contract references, relevant CodeGraph excerpts, local subrepo instruction/skill requirements, and verification commands. Do not make subagents read the whole plan, broad repository dumps, or inherit the full conversation.
+If subagents are unavailable, use `executing-plans`.
 
-**Subrepo Skill Gate:** For every implementer or reviewer subagent whose scope touches a subrepo (`backend/`, `frontend/`, `mobile/`, `infra/`, `docs/`, or another nested repo), the controller prompt MUST require the subagent to read the nearest `AGENTS.md`, inspect that subrepo's `.agents/skills`, load relevant local skills before planning/editing/reviewing, and report which local instructions and skills were used. If no local skill applies, the report must say so. Do not accept DONE/approval reports that omit this evidence.
+If tasks are tightly coupled, execute manually or split the plan first.
 
-**Continuous execution:** Do not pause to check in with your human partner between tasks. Execute all tasks from the plan without stopping. The only reasons to stop are: BLOCKED status you cannot resolve, ambiguity that genuinely prevents progress, or all tasks complete. "Should I continue?" prompts and progress summaries waste their time — they asked you to execute the plan, so execute it.
+## Core Principle
 
-**Execution preflight:** Before dispatching the first implementation subagent, confirm `using-git-worktrees` has already run for this work. If not, use **REQUIRED SUB-SKILL:** using-git-worktrees, including the multi-subrepo verification matrix when applicable.
+Fresh subagent per task + spec review before quality review = focused implementation with low context pollution and strong quality gates.
 
-## When to Use
+The controller coordinates. Subagents implement and review. The human should not be asked for progress confirmation between tasks.
 
-```mermaid
-flowchart TD
-    plan{Have implementation plan?}
-    independent{Tasks mostly independent?}
-    support{Claude Task or<br/>Codex spawn_agent available?}
-    subagent[subagent-driven-development]
-    executing[executing-plans]
-    manual[Manual execution or brainstorm first]
+## Required Preflight
 
-    plan -->|yes| independent
-    plan -->|no| manual
-    independent -->|yes| support
-    independent -->|no - tightly coupled| manual
-    support -->|yes| subagent
-    support -->|no| executing
+Before dispatching the first implementer subagent:
+
+1. Read the plan once.
+2. Extract all tasks with their full task text.
+3. Confirm `using-git-worktrees` has already run for this work.
+4. Create or update the platform task list.
+5. Identify touched subrepos, owned files, constraints, and verification commands for each task.
+
+Never start implementation on `main` or `master` without explicit user consent.
+
+If `using-git-worktrees` has not run yet, run it first. For multi-subrepo work, include the multi-subrepo verification matrix.
+
+## Context Rules
+
+The controller must curate context for each subagent.
+
+Subagents must not inherit the full conversation, broad repository dumps, or the entire plan unless the task explicitly requires it.
+
+Give each subagent only:
+
+- Full task text.
+- Owned files.
+- Relevant constraints.
+- Relevant PRD/API contract excerpts.
+- Relevant CodeGraph or repo excerpts.
+- Required verification commands.
+- Relevant local instructions and skills.
+
+Do not give each subagent:
+
+- Whole conversation history.
+- Broad repo dumps.
+- The entire plan file by default.
+- Unrelated design discussion.
+- Old alternatives that were rejected.
+
+## Subrepo Skill Gate
+
+For any implementer or reviewer subagent whose scope touches a subrepo such as `backend/`, `frontend/`, `mobile/`, `infra/`, `docs/`, or another nested repo, the controller prompt must require the subagent to:
+
+1. Read the nearest `AGENTS.md`.
+2. Inspect that subrepo's `.agents/skills`.
+3. Load relevant local skills before planning, editing, or reviewing.
+4. Report which local instructions and skills were used.
+
+If no local skill applies, the subagent must explicitly say so.
+
+Do not accept `DONE`, spec approval, or quality approval from a subrepo subagent if the report omits local instruction and local skill evidence.
+
+## Per-Task Workflow
+
+For each task, run this sequence:
+
+1. Dispatch one fresh implementer subagent.
+2. The implementer may ask for missing context before or during work.
+3. The implementer implements, runs required verification, self-reviews, and reports status.
+4. Dispatch one fresh spec compliance reviewer subagent.
+5. If spec review fails, send the issues back to the implementer.
+6. The implementer fixes the spec gaps.
+7. The spec reviewer re-reviews.
+8. Only after spec compliance passes, dispatch one fresh code quality reviewer subagent.
+9. If quality review fails, send the issues back to the implementer.
+10. The implementer fixes the quality issues.
+11. The quality reviewer re-reviews.
+12. After implementation, verification, spec review, and quality review all pass, mark only that task's completed checkboxes in the plan file.
+13. Continue to the next task without asking the human for progress confirmation.
+
+After all tasks:
+
+1. Dispatch a final code review subagent for the entire implementation.
+2. Resolve any final review issues with targeted fix subagents.
+3. Run `finishing-a-development-branch`.
+
+Mandatory order:
+
+```text
+implementation -> spec review -> quality review -> mark task complete
 ```
 
-**vs. Executing Plans (parallel session):**
+Never start code quality review before spec compliance passes.
 
-- Same session (no context switch)
-- Fresh subagent per task (no context pollution)
-- Two-stage review after each task: spec compliance first, then code quality
-- Faster iteration (no human-in-loop between tasks)
+## Implementer Status Handling
 
-## The Process
+The implementer must report exactly one status.
 
-```mermaid
-flowchart TD
-    read[Read plan, extract all tasks with full text, note context, create platform task list]
-    more{More tasks remain?}
-    finalReview[Dispatch final code reviewer subagent for entire implementation]
-    finish[Use finishing-a-development-branch]:::success
+### DONE
 
-    subgraph perTask[Per Task]
-        implementer["Dispatch implementer subagent<br/>(references/implementer-prompt.md)<br/>with subrepo skill gate"]
-        asks{Implementer subagent asks questions?}
-        answer[Answer questions, provide context]
-        implements[Implementer subagent implements, tests, commits, self-reviews]
-        specReviewer["Dispatch spec reviewer subagent<br/>(references/spec-reviewer-prompt.md)"]
-        specOk{Spec reviewer subagent confirms code matches spec?}
-        fixSpec[Implementer subagent fixes spec gaps]
-        qualityReviewer["Dispatch code quality reviewer subagent<br/>(references/code-quality-reviewer-prompt.md)"]
-        qualityOk{Code quality reviewer subagent approves?}
-        fixQuality[Implementer subagent fixes quality issues]
-        mark[Mark task complete in plan file and platform task list]
-    end
+The task is complete, required verification passed, and the implementer self-reviewed the work.
 
-    read --> implementer
-    implementer --> asks
-    asks -->|yes| answer
-    answer --> implementer
-    asks -->|no| implements
-    implements --> specReviewer
-    specReviewer --> specOk
-    specOk -->|no| fixSpec
-    fixSpec -->|re-review| specReviewer
-    specOk -->|yes| qualityReviewer
-    qualityReviewer --> qualityOk
-    qualityOk -->|no| fixQuality
-    fixQuality -->|re-review| qualityReviewer
-    qualityOk -->|yes| mark
-    mark --> more
-    more -->|yes| implementer
-    more -->|no| finalReview
-    finalReview --> finish
+Proceed to spec compliance review.
 
-    classDef success fill:#ccffcc,stroke:#008000,color:#000
+### DONE_WITH_CONCERNS
+
+The task is complete, but the implementer has concerns.
+
+Read the concerns before review.
+
+- Correctness or scope concerns must be addressed before spec review.
+- Minor observations may be noted and reviewed normally.
+
+### NEEDS_CONTEXT
+
+The implementer needs missing information.
+
+Provide the missing context and re-dispatch.
+
+### BLOCKED
+
+The implementer cannot complete the task.
+
+Do not retry unchanged. Choose one:
+
+- Provide missing context.
+- Use a more capable model.
+- Split the task into smaller tasks.
+- Escalate to the human if the plan is wrong or ambiguity cannot be resolved.
+
+Never ignore an escalation. If a subagent is stuck, something must change.
+
+## Spec Compliance Review
+
+Spec compliance review must happen before code quality review.
+
+The spec reviewer checks:
+
+- Required behavior is implemented.
+- No required scope is missing.
+- No unrequested behavior was added.
+- Public APIs and contracts match the plan.
+- Edge cases from the plan are covered.
+- Required tests or verification commands were run.
+- The task did not modify unrelated scope.
+
+Spec review result must be one of:
+
+```text
+SPEC_APPROVED
+SPEC_CHANGES_REQUESTED
+BLOCKED
 ```
 
-## Model Selection
+If result is `SPEC_CHANGES_REQUESTED`, the implementer fixes the issues and the spec reviewer re-reviews.
 
-**Claude Code:** Always dispatch subagents with the `sonnet` model by default, for every role and every task complexity — implementer, spec reviewer, and code quality reviewer alike. Do not tier down to a cheaper model or up to a more capable one based on task size; only deviate when the user explicitly requests a different model for that specific dispatch.
+Do not accept "close enough" on spec compliance.
 
-**Codex / other platforms:** Use the least powerful model that can handle each role to conserve cost and increase speed.
+## Code Quality Review
 
-**Mechanical implementation tasks** (isolated functions, clear specs): use a fast, cheap model. Most implementation tasks are mechanical when the plan is well-specified.
+Code quality review starts only after spec compliance is approved.
 
-**Integration and judgment tasks** (multi-component coordination, pattern matching, debugging): use a standard model.
+The code quality reviewer checks:
 
-**Architecture, design, and review tasks**: use the most capable available model.
+- Simplicity.
+- Maintainability.
+- Architecture fit.
+- Naming.
+- Error handling.
+- Test quality.
+- No unnecessary complexity.
+- No duplicated logic.
+- No hidden coupling.
+- No avoidable performance or lifecycle issues.
 
-**Task complexity signals:**
+Quality review result must be one of:
 
-- Mechanical work with a complete spec → cheap model
-- Integration concerns or pattern matching across components → standard model
-- Requires design judgment or broad codebase understanding → most capable model
-
-## Handling Implementer Status
-
-Implementer subagents report one of four statuses. Handle each appropriately:
-
-**DONE:** Proceed to spec compliance review.
-
-**DONE_WITH_CONCERNS:** The implementer completed the work but flagged doubts. Read the concerns before proceeding. If the concerns are about correctness or scope, address them before review. If they're observations (e.g., "this file is getting large"), note them and proceed to review.
-
-**NEEDS_CONTEXT:** The implementer needs information that wasn't provided. Provide the missing context and re-dispatch.
-
-**BLOCKED:** The implementer cannot complete the task. Assess the blocker:
-
-1. If it's a context problem, provide more context and re-dispatch with the same model
-2. If the task requires more reasoning, re-dispatch with a more capable model
-3. If the task is too large, break it into smaller pieces
-4. If the plan itself is wrong, escalate to the human
-
-**Never** ignore an escalation or force the same model to retry without changes. If the implementer said it's stuck, something needs to change.
-
-## Prompt Templates
-
-- `references/implementer-prompt.md` - Dispatch implementer subagent
-- `references/spec-reviewer-prompt.md` - Dispatch spec compliance reviewer subagent
-- `references/code-quality-reviewer-prompt.md` - Dispatch code quality reviewer subagent
-
-## Example Workflow
-
-```
-You: I'm using Subagent-Driven Development to execute this plan.
-
-[Read plan file once: docs/specs/planning/[feature]/YYYY-MM-DD-plan.md]
-[Extract all 5 tasks with full text and context]
-[Create platform task list with all tasks; Codex uses update_plan]
-
-Task 1: Hook installation script
-
-[Get Task 1 text and context (already extracted)]
-[Dispatch implementation subagent with full task text + context]
-[Prompt includes nearest AGENTS.md requirement and relevant local subrepo skills]
-
-Implementer: "Before I begin - should the hook be installed at user or system level?"
-
-You: "User level (~/.config/hooks/)"
-
-Implementer: "Got it. Implementing now..."
-[Later] Implementer:
-  - Implemented install-hook command
-  - Added tests, 5/5 passing
-  - Self-review: Found I missed --force flag, added it
-  - Committed
-
-[Dispatch spec compliance reviewer]
-Spec reviewer: ✅ Spec compliant - all requirements met, nothing extra
-
-[Get git SHAs, dispatch code quality reviewer]
-Code reviewer: Strengths: Good test coverage, clean. Issues: None. Approved.
-
-[Mark Task 1 checkboxes complete in the plan file and platform task list]
-
-Task 2: Recovery modes
-
-[Get Task 2 text and context (already extracted)]
-[Dispatch implementation subagent with full task text + context]
-
-Implementer: [No questions, proceeds]
-Implementer:
-  - Added verify/repair modes
-  - 8/8 tests passing
-  - Self-review: All good
-  - Committed
-
-[Dispatch spec compliance reviewer]
-Spec reviewer: ❌ Issues:
-  - Missing: Progress reporting (spec says "report every 100 items")
-  - Extra: Added --json flag (not requested)
-
-[Implementer fixes issues]
-Implementer: Removed --json flag, added progress reporting
-
-[Spec reviewer reviews again]
-Spec reviewer: ✅ Spec compliant now
-
-[Dispatch code quality reviewer]
-Code reviewer: Strengths: Solid. Issues (Important): Magic number (100)
-
-[Implementer fixes]
-Implementer: Extracted PROGRESS_INTERVAL constant
-
-[Code reviewer reviews again]
-Code reviewer: ✅ Approved
-
-[Mark Task 2 checkboxes complete in the plan file and platform task list]
-
-...
-
-[After all tasks]
-[Dispatch final code-reviewer]
-Final reviewer: All requirements met, ready to merge
-
-Done!
+```text
+QUALITY_APPROVED
+QUALITY_CHANGES_REQUESTED
+BLOCKED
 ```
 
-## Advantages
+If result is `QUALITY_CHANGES_REQUESTED`, the implementer fixes the issues and the quality reviewer re-reviews.
 
-**vs. Manual execution:**
+The implementer's self-review does not replace independent review.
 
-- Subagents follow TDD naturally
-- Fresh context per task (no confusion)
-- Parallel-safe (subagents don't interfere)
-- Subagent can ask questions (before AND during work)
+## Human Interaction
 
-**vs. Executing Plans:**
+Do not ask the human:
 
-- Same session (no handoff)
-- Continuous progress (no waiting)
-- Review checkpoints automatic
+- "Should I continue?"
+- "Do you want me to do the next task?"
+- "Should I proceed with the plan?"
 
-**Efficiency gains:**
+The user asked for plan execution, so execute the plan.
 
-- No file reading overhead (controller provides full text)
-- Controller curates exactly what context is needed
-- Subagent gets complete information upfront
-- Questions surfaced before work begins (not after)
+Ask the human only when:
 
-**Quality gates:**
+- A blocker cannot be resolved from repo, plan, docs, or available context.
+- The plan is contradictory.
+- A product decision is required.
+- Continuing could cause destructive changes.
+- Required credentials, permissions, or external access are missing.
 
-- Self-review catches issues before handoff
-- Two-stage review: spec compliance, then code quality
-- Review loops ensure fixes actually work
-- Spec compliance prevents over/under-building
-- Code quality ensures implementation is well-built
+## Plan File Tracking
 
-**Cost:**
+After a task passes implementation, required verification, spec review, and quality review:
 
-- More subagent invocations (implementer + 2 reviewers per task)
-- Controller does more prep work (extracting all tasks upfront)
-- Review loops add iterations
-- But catches issues early (cheaper than debugging later)
+- Change only that task's completed checkboxes from `- [ ]` to `- [x]`.
+- Do not check off future tasks.
+- Do not check off skipped steps.
+- Do not check off work with unresolved review issues.
+- Do not rewrite unrelated plan content.
+
+Marking a task complete is a final step, not a progress note.
+
+## Parallelism Policy
+
+Default to sequential implementation.
+
+Do not dispatch multiple implementation subagents in parallel unless all of the following are true:
+
+- Tasks touch disjoint files or isolated worktrees.
+- The platform/worktree setup guarantees no conflicts.
+- The plan explicitly allows parallel execution or the controller can prove it is safe.
+- Review and merge order are still controlled by the controller.
+
+When uncertain, execute sequentially.
+
+## Controller Responsibilities
+
+The controller must:
+
+- Read the plan once.
+- Extract tasks and relevant context.
+- Maintain the platform task list.
+- Dispatch fresh subagents.
+- Enforce the subrepo skill gate.
+- Answer subagent context questions.
+- Route review issues back to implementers.
+- Ensure verification commands are run.
+- Update plan checkboxes only after all gates pass.
+- Keep the human out of routine progress loops.
+- Escalate real blockers.
+
+The controller should avoid manual implementation.
+
+Controller may perform only coordination-safe edits, such as:
+
+- Plan checkbox updates.
+- Small documentation status updates.
+- Conflict-safe housekeeping.
+- Reverting accidental unrelated changes when clearly safe.
+
+For code fixes, prefer a targeted fix subagent.
+
+## Model Policy
+
+### Claude Code
+
+Use `sonnet` by default for every role:
+
+- Implementer.
+- Spec reviewer.
+- Code quality reviewer.
+- Final reviewer.
+
+Do not tier down to a cheaper model or up to a more capable one unless the user explicitly requests it for that dispatch.
+
+### Codex / Other Platforms
+
+Use the least powerful model that can reliably complete the role.
+
+Suggested policy:
+
+- Mechanical implementation with complete spec: fast/cheap model.
+- Integration, debugging, or pattern matching across components: standard model.
+- Architecture, design judgment, difficult review, or final review: strongest available model.
 
 ## Red Flags
 
-**Never:**
+Never:
 
-- Start implementation on main/master branch without explicit user consent
-- Skip reviews (spec compliance OR code quality)
-- Proceed with unfixed issues
-- Mark plan-file checkboxes before verification and required reviews pass
-- Dispatch multiple implementation subagents in parallel (conflicts)
-- Make subagent read plan file (provide full text instead)
-- Skip scene-setting context (subagent needs to understand where task fits)
-- Dispatch subrepo work without requiring nearest `AGENTS.md` and relevant local `.agents/skills`
-- Accept DONE or reviewer approval from a subrepo agent that omits local instruction/local skill evidence
-- Ignore subagent questions (answer before letting them proceed)
-- Accept "close enough" on spec compliance (spec reviewer found issues = not done)
-- Skip review loops (reviewer found issues = implementer fixes = review again)
-- Let implementer self-review replace actual review (both are needed)
-- **Start code quality review before spec compliance is ✅** (wrong order)
-- Move to next task while either review has open issues
+- Start implementation on `main` or `master` without explicit user consent.
+- Skip spec review.
+- Skip code quality review.
+- Start quality review before spec compliance is approved.
+- Accept "close enough" when a reviewer found issues.
+- Move to the next task with open review issues.
+- Mark plan checkboxes before implementation, verification, and both reviews pass.
+- Let implementer self-review replace independent review.
+- Dispatch subrepo work without the subrepo skill gate.
+- Accept `DONE` or reviewer approval without required local instruction evidence.
+- Make subagents read broad context instead of curated task context.
+- Give subagents the whole conversation by default.
+- Continue after `BLOCKED` without changing context, model, or task shape.
+- Ignore subagent questions.
+- Force the same failed attempt repeatedly.
+- Make destructive changes without explicit user confirmation.
 
-**Plan file tracking:** After a task's implementation, required verification, spec review, and code quality review all pass, update the original plan file by changing only that task's completed checkboxes from `- [ ]` to `- [x]`. Do not check off future tasks, skipped steps, or work that still has open review issues.
+## Prompt Requirements
 
-**If subagent asks questions:**
+Every implementer prompt must include:
 
-- Answer clearly and completely
-- Provide additional context if needed
-- Don't rush them into implementation
+- Task name and full task text.
+- Owned files.
+- Explicit out-of-scope items.
+- Relevant constraints.
+- Required local instructions and skills.
+- Verification commands.
+- Expected status format.
+- Requirement to self-review before reporting `DONE`.
 
-**If reviewer finds issues:**
+Every spec reviewer prompt must include:
 
-- Implementer (same subagent) fixes them
-- Reviewer reviews again
-- Repeat until approved
-- Don't skip the re-review
+- Original task text.
+- Relevant spec or contract excerpts.
+- Implemented diff or commit range.
+- Verification evidence.
+- Requirement to check under-building and over-building.
+- Required result format.
 
-**If subagent fails task:**
+Every code quality reviewer prompt must include:
 
-- Dispatch fix subagent with specific instructions
-- Don't try to fix manually (context pollution)
+- Original task text for context.
+- Implemented diff or commit range.
+- Spec review approval evidence.
+- Architecture and style constraints.
+- Required result format.
 
-## Integration
+## Required Report Formats
 
-**Required workflow skills:**
+### Implementer Report
 
-- **using-git-worktrees** - Ensures isolated workspace (creates one or verifies existing)
-- **writing-plans** - Creates the plan this skill executes
-- **requesting-code-review** - Code review template for reviewer subagents
-- **finishing-a-development-branch** - Complete development after all tasks
+```text
+STATUS: DONE | DONE_WITH_CONCERNS | NEEDS_CONTEXT | BLOCKED
 
-**Subagents should use:**
+LOCAL_INSTRUCTIONS_USED:
+- <nearest AGENTS.md or "none">
+- <local skills used or "none">
 
-- **test-driven-development** - Subagents follow TDD for each task
-- Relevant local subrepo skills from `.agents/skills` - Controller must require these in prompts when the task touches that subrepo
+CHANGES:
+- <short list>
 
-**Alternative workflow:**
+VERIFICATION:
+- <command>: <pass/fail/not run + reason>
 
-- **executing-plans** - Use when multi-agent support is unavailable or tasks are too tightly coupled for safe delegation
+SELF_REVIEW:
+- <what was checked>
+- <issues found and fixed>
+
+CONCERNS:
+- <none or list>
+```
+
+### Spec Reviewer Report
+
+```text
+STATUS: SPEC_APPROVED | SPEC_CHANGES_REQUESTED | BLOCKED
+
+LOCAL_INSTRUCTIONS_USED:
+- <nearest AGENTS.md or "none">
+- <local skills used or "none">
+
+SPEC_FINDINGS:
+- <approved items or requested changes>
+
+MISSING_SCOPE:
+- <none or list>
+
+EXTRA_SCOPE:
+- <none or list>
+
+VERIFICATION_REVIEW:
+- <adequate / inadequate + reason>
+```
+
+### Code Quality Reviewer Report
+
+```text
+STATUS: QUALITY_APPROVED | QUALITY_CHANGES_REQUESTED | BLOCKED
+
+LOCAL_INSTRUCTIONS_USED:
+- <nearest AGENTS.md or "none">
+- <local skills used or "none">
+
+QUALITY_FINDINGS:
+- <approved items or requested changes>
+
+ARCHITECTURE_REVIEW:
+- <fit / issues>
+
+TEST_REVIEW:
+- <adequate / inadequate + reason>
+
+RISK:
+- <none / low / medium / high + reason>
+```
+
+## Required References
+
+Use these prompt templates when available:
+
+- `references/implementer-prompt.md`
+- `references/spec-reviewer-prompt.md`
+- `references/code-quality-reviewer-prompt.md`
+
+Required workflow skills:
+
+- `using-git-worktrees`
+- `writing-plans`
+- `requesting-code-review`
+- `finishing-a-development-branch`
+
+Subagents should also use:
+
+- `test-driven-development`
+- Relevant local subrepo skills from `.agents/skills`
+
+## Fallback
+
+If subagents are unavailable, switch to `executing-plans`.
+
+If tasks are too tightly coupled for safe delegation, split the plan or execute manually with the same review order:
+
+```text
+implementation -> spec review -> quality review -> mark task complete
+```

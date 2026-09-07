@@ -1,0 +1,31 @@
+# Mobile Agent Instructions
+
+Scope: this Flutter package, either at the checkout root or under `mobile/`.
+
+Before planning or editing:
+- Read `../AGENTS.md` when present, then this file. In a standalone checkout,
+  this file is the entrypoint; do not stop because parent instructions are absent.
+- Read `.agents/rules/rules.md` (Flutter/Dart coding rules — style, state management, routing, theming, testing) and follow it for all mobile code. Edit it only in canonical `.agents/rules/`; `.claude/rules/rules.md` is a generated mirror.
+- If this subrepo has skills, inspect them and load the mobile skills relevant to the task. Discover from the path your harness reads — Claude Code: `.claude/skills/` (synced mirror); Codex: `.agents/skills/` (canonical). Edit skills only in canonical `.agents/skills/`.
+- For delegated/subagent work, the prompt and final report must list this `AGENTS.md` file plus the mobile skills inspected/used, or explicitly state that no mobile skill applies.
+- Do not accept mobile subagent work that omits this local instruction/local skill evidence.
+- Inspect the mobile toolchain files before assuming framework, package manager, emulator, or build commands.
+- Run commands from the directory containing this package's `pubspec.yaml`.
+- Read `.agents/rules/repository-context.md` to distinguish current paths/APIs
+  from target architecture examples in skills.
+
+Planning rules:
+- Use `[MOBILE]` tasks for mobile work.
+- If backend APIs, auth, env vars, generated clients, ports, or shared schemas are affected,
+  use the parent planning flow and `api-contract-management` when available.
+  In a standalone checkout where they are absent, record the affected contract,
+  source evidence, compatibility and exact verification commands locally. Ask only
+  for missing contract decisions that block implementation; do not invent an API.
+- Include exact mobile test or build commands in every plan.
+- For skill/tooling changes, use `.agents/rules/skill-verification.md`; run the
+  affected tooling checks without requiring unrelated application builds.
+
+Conventions:
+- Follow the existing mobile framework and project layout.
+- Do not introduce a new state, navigation, styling, or networking convention unless the task requires it.
+- If no mobile toolchain files exist, state that mobile verification is unavailable.

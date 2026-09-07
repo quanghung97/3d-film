@@ -1,0 +1,56 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:injectable/injectable.dart';
+import 'package:mobile/core/auth/i_social_auth_service.dart';
+import 'package:mobile/core/bloc/app_bloc_status.dart';
+import 'package:mobile/core/network/api_exception.dart';
+import 'package:mobile/data/auth/datasources/local_auth_session_store.dart';
+import 'package:mobile/domain/auth/entities/user_entity.dart';
+import 'package:mobile/domain/auth/i_auth_repository.dart';
+
+part 'login_event.dart';
+part 'login_state.dart';
+part 'login_bloc.freezed.dart';
+
+/// Runs social login: gets a provider id token, exchanges it for a session,
+/// and persists it locally. On success the screen forwards the resolved
+/// [UserEntity] to the app-scoped `AuthBloc`.
+@injectable
+class LoginBloc extends Bloc<LoginEvent, LoginState> {
+  LoginBloc(
+    this._socialAuthService,
+    this._authRepository,
+    this._localAuthSession,
+  ) : super(const LoginState()) {
+    on<LoginSocialRequested>(_onSocialRequested);
+  }
+
+  final ISocialAuthService _socialAuthService;
+  final IAuthRepository _authRepository;
+  final LocalAuthSessionStore _localAuthSession;
+
+  Future<void> _onSocialRequested(
+    LoginSocialRequested event,
+    Emitter<LoginState> emit,
+  ) async {
+    emit(state.copyWith(status: AppBlocStatus.loading, error: null));
+    try {
+      final idToken = await _socialAuthService.getIdToken(event.provider);
+      final session = await _authRepository.loginWithSocial(
+        provider: event.provider,
+        idToken: idToken,
+      );
+      await _localAuthSession.save(session);
+      emit(state.copyWith(status: AppBlocStatus.success, user: session.user));
+    } on ApiException catch (e) {
+      emit(state.copyWith(status: AppBlocStatus.failure, error: e));
+    } catch (e) {
+      emit(
+        state.copyWith(
+          status: AppBlocStatus.failure,
+          error: ApiException.error(e),
+        ),
+      );
+    }
+  }
+}

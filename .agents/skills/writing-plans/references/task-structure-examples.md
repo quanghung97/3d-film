@@ -84,7 +84,7 @@ One shared contract, per-sub-component Test-first/Implement pairs (see "Size tas
 - [ ] `postStore` follows existing store patterns for async state.
 - [ ] `PostList` consumes the store; no data fetching in the component.
 
-**Verify:** `npm run test posts/` PASS.
+**Verify:** `yarn test posts/` PASS.
 
 **Commit:** `feat(posts): post list screen with store and API client`
 ````

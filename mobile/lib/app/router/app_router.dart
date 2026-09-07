@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mobile/app/di/injection.dart';
+import 'package:mobile/app/router/go_router_refresh_stream.dart';
+import 'package:mobile/app/router/routes.dart';
+import 'package:mobile/core/bloc/auth/auth_bloc.dart';
+import 'package:mobile/presentation/home/home_screen.dart';
+import 'package:mobile/presentation/login/bloc/login_bloc/login_bloc.dart';
+import 'package:mobile/presentation/login/login_screen.dart';
+import 'package:mobile/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:mobile/presentation/onboarding/onboarding_screen.dart';
+import 'package:mobile/presentation/splash/splash_screen.dart';
+import 'package:mobile/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:mobile/presentation/paywall/paywall_screen.dart';
+import 'package:mobile/presentation/welcome/welcome_screen.dart';
+
+/// Root navigator key shared across the app.
+///
+/// Exposed at top level so context-free accessors (`l10n`, `AppLoading`,
+/// `AppToast`) can reach the navigator's `BuildContext`.
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
+
+/// The unauthenticated-reachable paths — freely navigable without the
+/// redirect bouncing an unauthenticated user back to Welcome/Onboarding.
+const Set<String> _unauthenticatedPaths = {
+  Routes.welcome,
+  Routes.onboarding,
+  Routes.login,
+};
+
+/// Builds the central [GoRouter], driven by [authBloc] for the redirect.
+GoRouter buildAppRouter(AuthBloc authBloc) {
+  return GoRouter(
+    navigatorKey: rootNavigatorKey,
+    initialLocation: Routes.splash,
+    refreshListenable: GoRouterRefreshStream(authBloc.stream),
+    redirect: (context, state) => _resolveRedirect(authBloc, state.uri.path),
+    routes: <RouteBase>[
+      GoRoute(
+        path: Routes.splash,
+        name: Routes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: Routes.welcome,
+        name: Routes.welcome,
+        builder: (context, state) => const WelcomeScreen(),
+      ),
+      GoRoute(
+        path: Routes.onboarding,
+        name: Routes.onboarding,
+        builder: (context, state) => BlocProvider<OnboardingBloc>(
+          create: (_) => sl<OnboardingBloc>(),
+          child: const OnboardingScreen(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.login,
+        name: Routes.login,
+        builder: (context, state) => BlocProvider<LoginBloc>(
+          create: (_) => sl<LoginBloc>(),
+          child: const LoginScreen(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.home,
+        name: Routes.home,
+        builder: (context, state) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: Routes.paywall,
+        name: Routes.paywall,
+        builder: (context, state) => BlocProvider<PaywallBloc>(
+          create: (_) =>
+              sl<PaywallBloc>()..add(const PaywallEvent.productsRequested()),
+          child: const PaywallScreen(),
+        ),
+      ),
+    ],
+    errorBuilder: (context, state) =>
+        _PlaceholderScreen('Not found: ${state.uri}'),
+  );
+}
+
+/// Pure redirect decision, extracted so it is unit-testable without a widget.
+String? _resolveRedirect(AuthBloc authBloc, String location) {
+  return switch (authBloc.state) {
+    AuthInitial() || AuthLoading() => Routes.splash,
+    AuthAuthenticated() => () {
+      const authenticatedReachable = {Routes.home, Routes.paywall};
+      return authenticatedReachable.contains(location) ? null : Routes.home;
+    }(),
+    AuthUnauthenticated(:final hasSeenOnboarding) => () {
+      if (_unauthenticatedPaths.contains(location)) return null;
+      return hasSeenOnboarding ? Routes.welcome : Routes.onboarding;
+    }(),
+  };
+}
+
+/// Temporary route target shown until a real screen task fills its builder.
+class _PlaceholderScreen extends StatelessWidget {
+  const _PlaceholderScreen(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(body: Center(child: Text(label)));
+  }
+}

@@ -1,0 +1,398 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_vi.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations? of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations);
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('vi'),
+  ];
+
+  /// Hero title on the Welcome screen
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome'**
+  String get welcomeTitle;
+
+  /// Hero subtitle on the Welcome screen — placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you need, in one simple app.'**
+  String get welcomeSubtitle;
+
+  /// Primary CTA on the Welcome screen
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get welcomeGetStarted;
+
+  /// Leading text before the Log in link
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get welcomeAlreadyHaveAccount;
+
+  /// Tappable link to the Login screen
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get welcomeLogIn;
+
+  /// Skip button on the onboarding carousel
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get onboardingSkip;
+
+  /// Advance-to-next-slide button label
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// Final slide's CTA, continues to Login
+  ///
+  /// In en, this message translates to:
+  /// **'Get Started'**
+  String get onboardingGetStarted;
+
+  /// Onboarding slide 1 title — placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Stay organized'**
+  String get onboardingSlide1Title;
+
+  /// Onboarding slide 1 description — placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Keep everything you care about in one place.'**
+  String get onboardingSlide1Description;
+
+  /// Onboarding slide 2 title — placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Move faster'**
+  String get onboardingSlide2Title;
+
+  /// Onboarding slide 2 description — placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Designed to help you get things done quickly.'**
+  String get onboardingSlide2Description;
+
+  /// Onboarding slide 3 title — placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Ready when you are'**
+  String get onboardingSlide3Title;
+
+  /// Onboarding slide 3 description — placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to get started.'**
+  String get onboardingSlide3Description;
+
+  /// Login screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get loginTitle;
+
+  /// Login screen subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a way to continue.'**
+  String get loginSubtitle;
+
+  /// Google sign-in button
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get loginContinueWithGoogle;
+
+  /// Facebook sign-in button
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Facebook'**
+  String get loginContinueWithFacebook;
+
+  /// Apple sign-in button, iOS only
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Apple'**
+  String get loginContinueWithApple;
+
+  /// Checkbox label gating the sign-in buttons
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the Terms of Service and Privacy Policy'**
+  String get loginTermsAgreement;
+
+  /// Toast shown when signing in without accepting Terms
+  ///
+  /// In en, this message translates to:
+  /// **'Please accept the Terms to continue'**
+  String get loginTermsRequired;
+
+  /// Fallback error toast when sign-in fails with no message
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed. Please try again.'**
+  String get loginFailedGeneric;
+
+  /// Paywall screen title — placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Go Premium'**
+  String get paywallTitle;
+
+  /// Mock benefit 1 title, placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited access'**
+  String get paywallBenefit1Title;
+
+  /// Mock benefit 1 description, placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Use every feature without limits.'**
+  String get paywallBenefit1Description;
+
+  /// Mock benefit 2 title, placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'No ads'**
+  String get paywallBenefit2Title;
+
+  /// Mock benefit 2 description, placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Enjoy a distraction-free experience.'**
+  String get paywallBenefit2Description;
+
+  /// Mock benefit 3 title, placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Priority support'**
+  String get paywallBenefit3Title;
+
+  /// Mock benefit 3 description, placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Get help faster when you need it.'**
+  String get paywallBenefit3Description;
+
+  /// Mock benefit 4 title, placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Early access'**
+  String get paywallBenefit4Title;
+
+  /// Mock benefit 4 description, placeholder copy
+  ///
+  /// In en, this message translates to:
+  /// **'Try new features before anyone else.'**
+  String get paywallBenefit4Description;
+
+  /// Primary purchase button
+  ///
+  /// In en, this message translates to:
+  /// **'Subscribe'**
+  String get paywallCta;
+
+  /// Restore purchases button
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Purchases'**
+  String get paywallRestore;
+
+  /// Toast shown after a successful mock purchase
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re all set!'**
+  String get paywallPurchaseSuccess;
+
+  /// Fallback error toast when a purchase fails
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase failed. Please try again.'**
+  String get paywallPurchaseFailed;
+
+  /// ApiException fallback message for ApiExceptionKind.network
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection.'**
+  String get apiErrorNetwork;
+
+  /// ApiException fallback message for ApiExceptionKind.timeout
+  ///
+  /// In en, this message translates to:
+  /// **'The request timed out. Please try again.'**
+  String get apiErrorTimeout;
+
+  /// ApiException fallback message for ApiExceptionKind.server
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong on our end.'**
+  String get apiErrorServer;
+
+  /// ApiException fallback message for ApiExceptionKind.unauthorized
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again.'**
+  String get apiErrorUnauthorized;
+
+  /// ApiException fallback message for ApiExceptionKind.forbidden
+  ///
+  /// In en, this message translates to:
+  /// **'You do not have access to do that.'**
+  String get apiErrorForbidden;
+
+  /// ApiException fallback message for ApiExceptionKind.notFound
+  ///
+  /// In en, this message translates to:
+  /// **'We could not find what you were looking for.'**
+  String get apiErrorNotFound;
+
+  /// ApiException fallback message for ApiExceptionKind.validation
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the highlighted fields.'**
+  String get apiErrorValidation;
+
+  /// ApiException fallback message for ApiExceptionKind.rateLimited
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Please try again shortly.'**
+  String get apiErrorRateLimited;
+
+  /// ApiException fallback message for badRequest, client, cancelled, and unknown kinds
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong.'**
+  String get apiErrorGeneric;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'vi'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'vi':
+      return AppLocalizationsVi();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -1,0 +1,39 @@
+---
+name: flutter-compose-ui-widgets
+description: Compose or refactor Flutter screens and reusable widgets using the repository's existing App* design system, semantic colors and typography, accessible interactions, constraint-aware layout, and responsibility-based decomposition. Use for UI implementation and widget structure; use responsive-layout for deliberate multi-size adaptation and fix-layout-issues for concrete constraint failures.
+---
+
+# Compose Flutter UI Widgets
+
+Inspect the design system, nearby screens, asset pipeline, localization accessor, state-management pattern, and responsive conventions before implementation. Read:
+
+- `references/feature-folder-structure.md` for placement and decomposition.
+- `references/responsive-screenutil.md` for constraint-aware sizing and conditional legacy scaling.
+- `references/widget-performance.md` for rebuild and lifecycle guidance.
+
+## Consume the design system
+
+- Prefer application-facing `App*` components and semantic tokens.
+- Use nested semantic APIs such as `appColors.surface.card`, `appColors.text.primary`, and `appTypography.title.medium` when the repository exposes them.
+- Use global `appColors`, `appTypography`, and `l10n` only for app-global inherited values.
+- Use local context for BLoC/Provider, MediaQuery, LayoutBuilder, text scale, view insets, Navigator/GoRouter, and subtree overrides.
+- Do not introduce `AppTextStyles`, ScreenUtil, a fixed design canvas, or a second token hierarchy when the repository uses another convention.
+
+## Compose by responsibility
+
+- Keep pages focused on composition, route inputs, and provider/listener boundaries.
+- Extract cohesive visual sections or reusable components when complexity or reuse warrants it.
+- Pass feature data and callbacks explicitly into reusable presentation widgets.
+- Keep business calculations out of widgets.
+- Keep trivial private widgets near their only consumer; do not require one public widget per file.
+
+## Build accessible, adaptive UI
+
+- Use semantic controls and labels, sufficient tap targets, focus/keyboard behavior, and readable contrast.
+- Test text scaling, long localization, keyboard/view insets, safe areas, orientation, and relevant device widths.
+- Choose layout from parent constraints and content behavior rather than scaling every number from one artboard.
+- Use lazy builders for large collections and preserve stable keys where identity matters.
+
+## Verify
+
+Format and analyze, then test primary states, interactions, accessibility semantics, text scaling, narrow/wide constraints, loading/empty/error states, and theme/localization variants. Add a preview only when the current Flutter/tooling setup supports it; keep widget tests authoritative.

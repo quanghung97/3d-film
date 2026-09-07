@@ -1,0 +1,40 @@
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:injectable/injectable.dart';
+import 'package:mobile/core/config/app_config.dart';
+import 'package:mobile/core/logging/app_talker.dart';
+import 'package:mobile/core/network/dio_scope.dart';
+import 'package:mobile/core/network/token_interceptor.dart';
+import 'package:mobile/core/storage/secure_store.dart';
+import 'package:talker_dio_logger/talker_dio_logger.dart';
+
+/// Injectable module providing the shared singletons every feature API
+/// depends on: the raw secure storage and the configured [Dio] for
+/// [DioScope.main].
+@module
+abstract class NetworkModule {
+  @lazySingleton
+  FlutterSecureStorage get secureStorage => const FlutterSecureStorage();
+
+  @Named(DioScope.main)
+  @lazySingleton
+  Dio mainDio(SecureStore store) {
+    final dio = Dio(
+      BaseOptions(
+        baseUrl: AppConfig.baseUrl,
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 30),
+        contentType: Headers.jsonContentType,
+      ),
+    );
+    dio.interceptors.add(TokenInterceptor(store));
+    if (kDebugMode) dio.interceptors.add(_logger());
+    return dio;
+  }
+
+  TalkerDioLogger _logger() => TalkerDioLogger(
+    talker: appTalker,
+    settings: const TalkerDioLoggerSettings(printRequestHeaders: true),
+  );
+}

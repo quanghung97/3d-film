@@ -1,0 +1,148 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get welcomeTitle => 'Welcome';
+
+  @override
+  String get welcomeSubtitle => 'Everything you need, in one simple app.';
+
+  @override
+  String get welcomeGetStarted => 'Get Started';
+
+  @override
+  String get welcomeAlreadyHaveAccount => 'Already have an account?';
+
+  @override
+  String get welcomeLogIn => 'Log in';
+
+  @override
+  String get onboardingSkip => 'Skip';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingGetStarted => 'Get Started';
+
+  @override
+  String get onboardingSlide1Title => 'Stay organized';
+
+  @override
+  String get onboardingSlide1Description =>
+      'Keep everything you care about in one place.';
+
+  @override
+  String get onboardingSlide2Title => 'Move faster';
+
+  @override
+  String get onboardingSlide2Description =>
+      'Designed to help you get things done quickly.';
+
+  @override
+  String get onboardingSlide3Title => 'Ready when you are';
+
+  @override
+  String get onboardingSlide3Description => 'Sign in to get started.';
+
+  @override
+  String get loginTitle => 'Sign in';
+
+  @override
+  String get loginSubtitle => 'Choose a way to continue.';
+
+  @override
+  String get loginContinueWithGoogle => 'Continue with Google';
+
+  @override
+  String get loginContinueWithFacebook => 'Continue with Facebook';
+
+  @override
+  String get loginContinueWithApple => 'Continue with Apple';
+
+  @override
+  String get loginTermsAgreement =>
+      'I agree to the Terms of Service and Privacy Policy';
+
+  @override
+  String get loginTermsRequired => 'Please accept the Terms to continue';
+
+  @override
+  String get loginFailedGeneric => 'Sign-in failed. Please try again.';
+
+  @override
+  String get paywallTitle => 'Go Premium';
+
+  @override
+  String get paywallBenefit1Title => 'Unlimited access';
+
+  @override
+  String get paywallBenefit1Description => 'Use every feature without limits.';
+
+  @override
+  String get paywallBenefit2Title => 'No ads';
+
+  @override
+  String get paywallBenefit2Description =>
+      'Enjoy a distraction-free experience.';
+
+  @override
+  String get paywallBenefit3Title => 'Priority support';
+
+  @override
+  String get paywallBenefit3Description => 'Get help faster when you need it.';
+
+  @override
+  String get paywallBenefit4Title => 'Early access';
+
+  @override
+  String get paywallBenefit4Description =>
+      'Try new features before anyone else.';
+
+  @override
+  String get paywallCta => 'Subscribe';
+
+  @override
+  String get paywallRestore => 'Restore Purchases';
+
+  @override
+  String get paywallPurchaseSuccess => 'You\'re all set!';
+
+  @override
+  String get paywallPurchaseFailed => 'Purchase failed. Please try again.';
+
+  @override
+  String get apiErrorNetwork => 'No internet connection.';
+
+  @override
+  String get apiErrorTimeout => 'The request timed out. Please try again.';
+
+  @override
+  String get apiErrorServer => 'Something went wrong on our end.';
+
+  @override
+  String get apiErrorUnauthorized => 'Please sign in again.';
+
+  @override
+  String get apiErrorForbidden => 'You do not have access to do that.';
+
+  @override
+  String get apiErrorNotFound => 'We could not find what you were looking for.';
+
+  @override
+  String get apiErrorValidation => 'Please check the highlighted fields.';
+
+  @override
+  String get apiErrorRateLimited =>
+      'Too many requests. Please try again shortly.';
+
+  @override
+  String get apiErrorGeneric => 'Something went wrong.';
+}

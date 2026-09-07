@@ -9,13 +9,15 @@ description: Use when an approved implementation-ready spec or requirements pack
 
 Write compact implementation plans that route work, not source dumps. Document the goal, references, owned files, task order, test behaviors, verification commands, and review checkpoints. Link PRD/API/database/design artifacts instead of restating them. DRY. YAGNI. TDD. Frequent commits at task boundaries.
 
+> **Mobile exception:** `[MOBILE]` tasks are not TDD and do not write tests. Verification for `[MOBILE]` tasks is static/code analysis (lint, type/build check, code review against the referenced contract) instead of a RED/GREEN test cycle. See "Mobile: no TDD, code-analyze only" under Task Structure for the concrete task shape.
+
 Assume they are a skilled developer, but know almost nothing about our toolset or problem domain. Assume they don't know good test design very well.
 
 **Announce at start:** "I'm using the writing-plans skill to create the implementation plan."
 
 **Context:** If working in an isolated worktree, it should have been created via the `using-git-worktrees` skill at execution time.
 
-**Save plans to:** `docs/specs/planning/[feature]/YYYY-MM-DD-plan.md` — the Tier-3 planning path named in `docs/README.md`. All supporting artifacts (brainstorm, PRD, API contract, database) live in the same `docs/specs/planning/[feature]/` folder, so the plan and the artifacts it references sit side by side.
+**Save plans to:** `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-plan.md` — the Tier-3 planning path named in `docs/README.md`. `[detail]` is the specific sub-topic of this artifact (e.g. `restore-purchase` inside a `paywall` feature folder); reuse `[feature]` as `[detail]` when the feature name is already specific enough. All supporting artifacts (brainstorm, PRD, API contract, database) live in the same `docs/specs/planning/[feature]/` folder, so the plan and the artifacts it references sit side by side.
 
 - Each planning artifact opens with YAML frontmatter `status: active | superseded`. When a later plan replaces this one, write the new dated file as `status: active` and set the old plan to `status: superseded`; references must point at the `active` version.
 - (User preferences for plan location override this default)
@@ -27,9 +29,9 @@ Classify the work FIRST, then write only the structure that tier needs. The Part
 
 | Tier | When it applies | Plan shape |
 | --- | --- | --- |
-| **Micro** | One file or a tight cluster; bugfix, config tweak, copy change, small local refactor. No API/schema/env/contract change, no cross-layer impact. | Mini-plan: trimmed header (Goal + the 1–2 references that apply) and 1–3 tasks. No Parts, no layer tags. Target **< 400 words**. |
-| **Single-layer** | All work lives in ONE subrepo (backend-only, frontend-only, mobile-only, infra-only) — a service refactor, one UI screen, a CLI, a library. Touches only its own tests. | One Part (or none), tasks carry that one layer's tag or stay untagged since they're uniform. Compact header — list only references that apply. Target **600–1,500 words**. |
-| **Full-stack / multi-subsystem** | Work spans 2+ layers (e.g. BE + FE), or changes an API/schema/env boundary consumed across layers. | Full structure below: Parts ordered by dependency, mandatory layer tags, per-part verification. Target **1,500–3,000 words** (up to 5,000 only when the file map and matrix demand it). |
+| **Micro** | One file or a tight cluster; bugfix, config tweak, copy change, small local refactor. No API/schema/env/contract change, no cross-layer impact. | Mini-plan: trimmed header (Goal + the 1–2 references that apply) and 1–3 tasks. No Parts, no layer tags. Include all execution-critical detail proportionate to the work's complexity; there is no word-count target or cap. |
+| **Single-layer** | All work lives in ONE subrepo (backend-only, frontend-only, mobile-only, infra-only) — a service refactor, one UI screen, a CLI, a library. Touches only its own tests (mobile: touches only its own code-analysis verification — see Mobile exception above). | One Part (or none), tasks carry that one layer's tag or stay untagged since they're uniform. Compact header — list only references that apply. Include all detail required to implement and verify every coherent slice; there is no word-count target or cap. |
+| **Full-stack / multi-subsystem** | Work spans 2+ layers (e.g. BE + FE), or changes an API/schema/env boundary consumed across layers. | Full structure below: Parts ordered by dependency, mandatory layer tags, per-part verification. Include all cross-layer contracts, dependencies, rollout constraints, and verification detail needed for unambiguous execution; there is no word-count target or cap. |
 
 If you're between two tiers, pick the lighter one and add a Part or a layer tag only where a real boundary forces it. The contract, red flags, and "no placeholders" rules apply to **every** tier — only the structural ceremony scales.
 
@@ -37,7 +39,7 @@ If you're between two tiers, pick the lighter one and add a Part or a layer tag 
 
 The implementation plan is an execution map. It is not the place to paste complete source files, migrations, OpenAPI documents, env files, or test bodies that already belong in code or supporting artifacts.
 
-**Target size:** per tier (see Plan Tiers) — Micro < 400 words, Single-layer 600–1,500, Full-stack 1,500–3,000; full-stack scaffolding may reach 5,000 only when the file map and verification matrix require it.
+**Plan size:** There is no word-count target or cap for any tier. Size the plan by the work's actual complexity and include the maximum useful detail needed for correct, unambiguous implementation and verification. Optimize for execution quality, information density, and readability—not for the smallest word count. Never omit requirements, constraints, edge cases, exact paths or contract names, dependency ordering, or verification commands merely to shorten the plan. Remove repetition and boilerplate; retain every detail that reduces implementation ambiguity, risk, or rework.
 
 **Allowed inline code:**
 
@@ -48,7 +50,7 @@ The implementation plan is an execution map. It is not the place to paste comple
 
 Everything larger belongs in a referenced PRD/API/database/design artifact or in the implementation itself during execution.
 
-**What a task contract IS (write this shape, not a source dump):** Outcome → Files (exact paths) → References (PRD/contract IDs) → Test-first (behaviors named, not bodied) → Implement (the types/functions/signatures to add + constraints) → Verify (command + expected result) → Commit. Naming `Login(ctx, input) (AuthResult, error)` and "returns `ErrInvalidCredentials` for unknown/inactive/wrong-password" is enough — the executor writes the body from the codebase and the referenced contract. A function body in the plan is the executor's job done twice: once speculatively by the planner, once for real during execution.
+**What a task contract IS (write this shape, not a source dump):** Outcome → Files (exact paths) → References (PRD/contract IDs) → Test-first (behaviors named, not bodied) → Implement (the types/functions/signatures to add + constraints) → Verify (command + expected result) → Commit. Naming `Login(ctx, input) (AuthResult, error)` and "returns `ErrInvalidCredentials` for unknown/inactive/wrong-password" is enough — the executor writes the body from the codebase and the referenced contract. A function body in the plan is the executor's job done twice: once speculatively by the planner, once for real during execution. (For `[MOBILE]` tasks, drop the Test-first slot entirely — see Mobile exception.)
 
 **Before pasting any block, check the referenced artifacts first.** If the envelope, error code, schema, env var, or route shape is already defined in the linked API contract, database, or PRD artifact, cite it (`API Contract → Cookie Contract`) instead of copying it. The artifact is the single source of truth; a second copy in the plan only drifts.
 
@@ -57,7 +59,7 @@ Everything larger belongs in a referenced PRD/API/database/design artifact or in
 - You are about to paste a function/method/component **body** that is boilerplate or a standard pattern the codebase already shows — i.e. the executor could write it from the signature alone. (Decision-bearing core logic is the exception above, not a red flag.)
 - The block you are typing **already exists** in a referenced PRD/API/database artifact.
 - A code fence is longer than ~20 lines, or is `go`/`ts`/`sql`/`yaml`/`json`/`dockerfile`/`dotenv`/`nginx` config you could name and locate instead.
-- You are pasting full test bodies rather than naming the test functions and the behavior each one asserts.
+- You are pasting full test bodies rather than naming the test functions and the behavior each one asserts. (Does not apply to `[MOBILE]` tasks, which have no test bodies to begin with.)
 - You catch yourself thinking *"pasting it is more convenient / prevents ambiguity / the executor might read tasks out of order."* Convenience to the planner is cost paid three times (planner writes it, executor reads it, executor rewrites it). Reference the artifact and name the contract instead.
 
 **All of these mean: replace the block with a reference + the exact names, and let execution write the code.**
@@ -81,29 +83,29 @@ If a request includes both product behavior and an API/schema/env boundary, prod
 **Brainstorm and source references:** If planning follows brainstorming or an approved design/spec/SRS that passed the Entry Gate:
 
 - Read the design/spec/SRS before decomposing tasks.
-- Link the approved brainstorm artifact from `docs/specs/planning/[feature]/YYYY-MM-DD-brainstorm.md` when brainstorming produced one.
+- Link the approved brainstorm artifact from `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-brainstorm.md` when brainstorming produced one.
 - Link the source house specs — `docs/specs/srs/…` and `docs/specs/design/…` — and the constitution `docs/specs/00-constitution.md` when the plan is driven by them.
 - Treat the design/spec/SRS as plan inputs. Do not replace them with PRD/API contract artifacts or omit them from the plan header.
 
 **Product requirements references:** If the plan is for a product/user-facing feature or changes user workflows, permissions, onboarding, notifications, reporting, integrations, or other observable behavior:
 
 - **REQUIRED SUB-SKILL:** Use writing-prds during planning. In this workspace the house SRS tier (`docs/specs/srs/`) is the primary product-requirements home; produce a standalone PRD only when the user asks for one or no SRS exists.
-- Save any standalone Product Requirements Document to `docs/specs/planning/[feature]/YYYY-MM-DD-prd.md`.
-- Treat that file as a reference artifact for `docs/specs/planning/[feature]/YYYY-MM-DD-plan.md`.
+- Save any standalone Product Requirements Document to `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-prd.md`.
+- Treat that file as a reference artifact for `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-plan.md`.
 - Link it from the implementation plan and make each product-facing task trace back to PRD or `REQ-ID` requirements.
 
 **API contract references:** If the plan affects REST, OpenAPI, Swagger, GraphQL, gRPC, protobuf, webhooks, events, generated clients, SDKs, env/port/auth boundaries, or backend/frontend/mobile integration:
 
 - **REQUIRED SUB-SKILL:** Use api-contract-management during planning.
-- Save the contract analysis to `docs/specs/planning/[feature]/YYYY-MM-DD-api-contract.md`.
-- Treat that file as a reference artifact for `docs/specs/planning/[feature]/YYYY-MM-DD-plan.md`.
+- Save the contract analysis to `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-api-contract.md`.
+- Treat that file as a reference artifact for `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-plan.md`.
 - Link it from the implementation plan and make the plan tasks implement its compatibility, surface-update, and verification matrix requirements.
 
 **Database schema references:** If the plan adds or changes database tables, columns, types, nullability, constraints (FK/unique/check), indexes, migrations, backfills, ORM schema, or data integrity:
 
 - **REQUIRED SUB-SKILL:** Use database-schema-management during planning.
-- Save the schema analysis to `docs/specs/planning/[feature]/YYYY-MM-DD-database.md`.
-- Treat that file as a reference artifact for `docs/specs/planning/[feature]/YYYY-MM-DD-plan.md`.
+- Save the schema analysis to `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-database.md`.
+- Treat that file as a reference artifact for `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-plan.md`.
 - Link it from the implementation plan and make the plan tasks implement its migration compatibility, surface-update, and verification matrix requirements.
 
 **Code documentation references:** If the plan depends on existing architecture, ownership, cross-layer relationships, domain flows, or unfamiliar code:
@@ -117,7 +119,7 @@ If a request includes both product behavior and an API/schema/env boundary, prod
 
 ## Scope Check
 
-If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own.
+If the spec covers multiple independent subsystems, it should have been broken into sub-project specs during brainstorming. If it wasn't, suggest breaking this into separate plans — one per subsystem. Each plan should produce working, testable software on its own. (`[MOBILE]`-only plans: "testable" means analyzable/reviewable per the Mobile exception, not test-covered.)
 
 ### Layer-Oriented Plan Grouping (Layered Mono-repo)
 
@@ -128,7 +130,7 @@ This codebase uses a layered mono-repo structure where layers are top-level dire
 1. **Part 1: Infrastructure (`infra/`)** (DB migrations, compose config, ports setup)
 2. **Part 2: Backend API (`backend/`)** (API logic, routing, API testing)
 3. **Part 3: Frontend Web (`frontend/`)** (UI components, API integration)
-4. **Part 4: Mobile (`mobile/`)** (Mobile UI, state management)
+4. **Part 4: Mobile (`mobile/`)** (Mobile UI, state management — no TDD/tests; verify by code analysis, see Mobile exception)
 
 Each part should have its own dedicated verification checklist. Within one Part, size tasks per feature/screen/behavior as described in Task Granularity (see Size tasks at feature boundaries).
 
@@ -145,7 +147,7 @@ This structure informs the task decomposition. Each task should produce self-con
 
 ## Task Granularity
 
-Default to fewer, larger tasks. Each task should be a coherent implementation slice — a single component, or a full feature vertical slice within one layer — with one owned file set and one focused verification path. A vertical slice is everything needed to prove one feature end-to-end within a layer, whatever the architectural roles inside it: backend CRUD resource → Controller → Service → Repository/Model → DTO; backend event/queue feature → producer → consumer/worker → queue config; frontend/mobile screen → state/store → components → API client. **Architectural role is never a task boundary by itself** — "wrote the Service" and "wrote the Controller that calls it" is one task, not two, as long as both belong to the same feature and layer. Size the task by coherence, not by a clock: a slice a model can generate coherently in one pass belongs in one task even if it would have taken a human 3 hours. One coherent slice stays one task; a second independent resource, event/queue feature, or screen is a second task (see the sizing triggers below). Keep TDD inside the task instead of expanding every test and implementation action into separate plan prose.
+Default to fewer, larger tasks. Each task should be a coherent implementation slice — a single component, or a full feature vertical slice within one layer — with one owned file set and one focused verification path. A vertical slice is everything needed to prove one feature end-to-end within a layer, whatever the architectural roles inside it: backend CRUD resource → Controller → Service → Repository/Model → DTO; backend event/queue feature → producer → consumer/worker → queue config; frontend/mobile screen → state/store → components → API client. **Architectural role is never a task boundary by itself** — "wrote the Service" and "wrote the Controller that calls it" is one task, not two, as long as both belong to the same feature and layer. Size the task by coherence, not by a clock: a slice a model can generate coherently in one pass belongs in one task even if it would have taken a human 3 hours. One coherent slice stays one task; a second independent resource, event/queue feature, or screen is a second task (see the sizing triggers below). Keep TDD inside the task instead of expanding every test and implementation action into separate plan prose. (`[MOBILE]` tasks have no TDD cycle — keep the code-analysis verification step inside the task instead.)
 
 Don't open a new task just because a new class or file exists. Open a new task only when it has an independent verify boundary or a checkpoint a reviewer needs to see on its own — see the sizing triggers below.
 
@@ -153,14 +155,14 @@ Every task must say:
 
 - What behavior changes.
 - Which files are created or modified.
-- Which tests to write first, named by behavior.
+- Which tests to write first, named by behavior. (`[MOBILE]`: omit — see Mobile exception.)
 - Which implementation constraints matter.
-- Which command proves RED/GREEN or final pass.
+- Which command proves RED/GREEN or final pass. (`[MOBILE]`: the command proves a clean lint/type/build + code-review pass, not RED/GREEN.)
 - Which requirement or contract reference it satisfies.
 
 ### Size tasks at feature boundaries — split only at real boundaries
 
-Write each task at the size of the whole feature/screen/behavior from the start — one task = one thing a subagent can build, test, and verify end-to-end. Don't draft one task per component (Service, then Controller, then DTO) and merge afterward; decide the boundary before you write the first task, using the triggers below.
+Write each task at the size of the whole feature/screen/behavior from the start — one task = one thing a subagent can build, test, and verify end-to-end (for `[MOBILE]`: build, analyze, and verify end-to-end). Don't draft one task per component (Service, then Controller, then DTO) and merge afterward; decide the boundary before you write the first task, using the triggers below.
 
 A task always carries exactly one Layer Tag — never span layers. If two components would need different tags (`[BE]`+`[FE]`, `[FE]`+`[MOBILE]`, etc.), they are always separate tasks in separate Parts regardless of how small either one is. Cross-layer work ships and is reviewed on different schedules (backend merges before frontend/mobile can integrate against it), so folding it into one task hides a real dependency order, not just ceremony.
 
@@ -168,15 +170,15 @@ A task always carries exactly one Layer Tag — never span layers. If two compon
 
 - The new component is a thin dependency only the current task's core logic calls (no other task or external contract depends on it) — e.g. a small catalog/lookup service feeding straight into the service being built.
 - Both write their core change to the same primary file — e.g. two controllers that both get registered in the same `*.module.ts` and share no other file.
-- The new component's tests would already run inside the current task's verify command; it has no standalone verification a reviewer needs to see in isolation.
+- The new component's tests would already run inside the current task's verify command; it has no standalone verification a reviewer needs to see in isolation. (`[MOBILE]`: read this as "the component's code-analysis check would already run inside the current task's verify command.")
 - **Feature vertical slice:** the components together form one coherent feature flow within a single layer, with no independent external contract per component and no natural checkpoint between them. One task spans all architectural roles (Controller/Service/Repository, producer/consumer, store/component) whenever they all exist only to deliver the same feature — never open a task for "write the Service" and a separate one for "write the Controller that calls it"; that split recreates a waterfall handoff inside a plan that's supposed to be sliced by feature, not by layer-of-abstraction.
   - Backend CRUD: Controller → Service → Repository/Model → DTO for one resource, or Create+Read+Update+Delete endpoints — don't split `Create post endpoint` and `Get post endpoint` into separate `[BE]` tasks just because they're separate routes; one `[BE]: Post CRUD API` task naming all operations as test-first behaviors keeps DTO fields, service signatures, and response shapes consistent.
   - Backend event/queue feature: queue/topic config → producer → consumer/worker → handler for one feature is one `[BE]`/`[INFRA]` task (split BE/INFRA only if they're genuinely different Parts) — e.g. one `[BE]: Email notification queue` task covering the SQS queue definition, the publish call, and the worker handler, instead of a "producer" task and a separate "worker" task that both exist only to serve the same event.
   - Frontend screen: one screen with its state/store, components, and API client is one `[FE]` task — don't split the list view, the form, and the store into three tasks when they share one screen and drift if named separately.
   - Frontend cross-cutting feature (not tied to a single screen): e.g. a websocket-driven live-update feature or a global toast/notification system reused across screens — connection setup, subscription/event handling, and the shared store update is one `[FE]` task; don't split "open the connection" and "handle incoming events" into two tasks that exist only to serve the same feature.
-  - Mobile screen: same shape as a frontend screen — state/store, components, and API client for one screen is one `[MOBILE]` task.
+  - Mobile screen: same shape as a frontend screen — state/store, components, and API client for one screen is one `[MOBILE]` task, verified by code analysis, not tests.
   - Mobile platform/async feature: e.g. push notifications (token registration, notification handler, tap-to-navigate) or deep-link routing is one `[MOBILE]` task covering the full register→handle→respond loop, not split into a registration task, a handler task, and a navigation task.
-  - **FE and Mobile are still different layers** — the same conceptual screen or feature built for both web and mobile is always two tasks, one `[FE]` and one `[MOBILE]` (see "never span layers" above), even though the internal merge logic is identical for each.
+  - **FE and Mobile are still different layers** — the same conceptual screen or feature built for both web and mobile is always two tasks, one `[FE]` and one `[MOBILE]` (see "never span layers" above), even though the internal merge logic is identical for each. `[FE]` keeps its normal test-first behaviors; `[MOBILE]` skips them per the Mobile exception.
 
 **Give a component its own task when any of these hold:**
 
@@ -185,7 +187,7 @@ A task always carries exactly one Layer Tag — never span layers. If two compon
 - The task stops being **one coherent slice**. Test it by the task title and the verify command, not by a file count: if the honest title needs "and" to join two independent nouns (two resources, two screens, two unrelated flows — `Post CRUD **and** Comment CRUD`), or if proving the task needs two unrelated verify commands, it's two tasks. One slice = one resource/screen provable by one verify path; a second independent noun is a second task. This is the real ceiling — a slice that no longer reads as one thing has already outgrown a single subagent's context and a single review pass, whatever the file count.
 - Another task in a different Part genuinely depends on this one finishing first (see Part/Phase dependency ordering below) — don't fold two components into one task just to hit a task-count target if doing so hides a real sequencing dependency another Part needs to build against.
 
-A feature task contract holds multiple sub-components under ONE shared Outcome/Files/References/Verify/Commit — give each sub-component (or each CRUD operation) its own Test-first/Implement bullets, don't repeat the full 7-slot template per class.
+A feature task contract holds multiple sub-components under ONE shared Outcome/Files/References/Verify/Commit — give each sub-component (or each CRUD operation) its own Test-first/Implement bullets (`[MOBILE]`: Implement bullets only, no Test-first), don't repeat the full 7-slot template per class.
 
 **Why this matters for execution:** under subagent-driven-development, each task is one subagent spawn plus one two-stage review round-trip, so ten single-class tasks means ten spawns and ten re-reads of shared files. Sizing tasks by one-coherent-slice keeps a feature task inside one subagent's context budget while giving it room to self-correct (verify, fix, re-run) *inside* the task instead of bouncing every small mistake back to review. A typical Full-stack feature should land as roughly 3-6 tasks total (e.g. 1 Infra + 1-2 BE + 1-2 FE/Mobile slices) — but never by spanning layers or hiding a cross-Part dependency in one task.
 
@@ -217,11 +219,11 @@ status: active   # active | superseded — set the superseded plan to `supersede
 **References:**
 
 - Constitution: `docs/specs/00-constitution.md` (cite the `PRIN-NNN` the plan must respect; required when the workspace uses the house methodology)
-- Brainstorm Artifact: `docs/specs/planning/[feature]/YYYY-MM-DD-brainstorm.md` (required when brainstorming or an approved design preceded the plan; omit only when the Entry Gate allows direct planning from approved requirements)
+- Brainstorm Artifact: `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-brainstorm.md` (required when brainstorming or an approved design preceded the plan; omit only when the Entry Gate allows direct planning from approved requirements)
 - Source SRS / Design: `docs/specs/srs/[file].md`, `docs/specs/design/[file].md` (required when the plan is driven by house specs; list the `REQ-ID`s the plan implements)
-- PRD: `docs/specs/planning/[feature]/YYYY-MM-DD-prd.md` (required only when a standalone PRD was produced instead of, or in addition to, the SRS tier)
-- API Contract: `docs/specs/planning/[feature]/YYYY-MM-DD-api-contract.md` (required when this plan changes API, schema, generated client, env/port/auth, or producer-consumer boundaries)
-- Database Schema: `docs/specs/planning/[feature]/YYYY-MM-DD-database.md` (required when this plan changes database tables, columns, types, constraints, indexes, or migrations)
+- PRD: `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-prd.md` (required only when a standalone PRD was produced instead of, or in addition to, the SRS tier)
+- API Contract: `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-api-contract.md` (required when this plan changes API, schema, generated client, env/port/auth, or producer-consumer boundaries)
+- Database Schema: `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-database.md` (required when this plan changes database tables, columns, types, constraints, indexes, or migrations)
 - Code Graph: CodeGraph query summary or index path (required when this plan relies on graph-based architecture or dependency context; otherwise omit)
 
 ---
@@ -233,12 +235,14 @@ In **Full-stack** plans, every task title **MUST** be prefixed with a Layer tag:
 
 The full task template (see `references/task-structure-examples.md`) shows every slot. Smaller tiers keep the same slots (Outcome → Files → Test first → Implement → Verify → Commit) but drop ones that don't apply — e.g. a Micro task with no contract omits the `References` line rather than writing `References: none`.
 
+**Mobile: no TDD, code-analyze only.** Every `[MOBILE]` task drops the `Test-first` slot entirely — do not name test behaviors, do not ask the executor to write widget/integration/unit tests, and do not reference a test skill. The task shape for `[MOBILE]` is: Outcome → Files → References → Implement (types/functions/signatures + constraints) → Verify → Commit, where Verify is a code-analysis pass (lint, static analysis/type check, build, and a code-review read against the referenced contract) rather than a RED/GREEN test run. If the user explicitly asks for mobile tests on a specific plan, follow that explicit request instead of this default.
+
 **Allowed Layer Tags:**
 
 - `[INFRA]` - Infrastructure setup, Docker compose, ports.
 - `[BE]` - Backend APIs, routing, controllers, models, and backend unit/integration tests.
 - `[FE]` - Frontend UI components, state, styling, client-side APIs, and frontend tests.
-- `[MOBILE]` - Mobile screens, state management, mobile components, and mobile tests.
+- `[MOBILE]` - Mobile screens, state management, mobile components. No tests/TDD — verified by code analysis (see "Mobile: no TDD, code-analyze only" above).
 - `[QC]` - Dedicated Quality Control/testing tasks (e.g., E2E integration, smoke tests, performance testing).
 
 Full worked examples (single-task template and the merged-task shape) live in `references/task-structure-examples.md` — load it when writing the actual task blocks.
@@ -249,7 +253,7 @@ Every task must contain the actual content an engineer needs. These are **plan f
 
 - "TBD", "TODO", "implement later", "fill in details"
 - "Add appropriate error handling" / "add validation" / "handle edge cases"
-- "Write tests for the above" without naming the behaviors to cover.
+- "Write tests for the above" without naming the behaviors to cover. (Does not apply to `[MOBILE]`, which never writes tests — see Mobile exception.)
 - "Similar to Task N" when it hides a file path, behavior, command, or contract requirement.
 - Steps that only say what to do without enough file ownership, behavior, or verification detail to execute.
 - References to types, functions, methods, routes, or env vars not defined in the plan, referenced artifacts, or existing code.
@@ -260,7 +264,7 @@ Every task must contain the actual content an engineer needs. These are **plan f
 - Exact file paths always
 - Compact task contracts over pasted source code
 - Exact commands with expected output
-- DRY, YAGNI, TDD, frequent commits
+- DRY, YAGNI, TDD (except `[MOBILE]`, which skips TDD and tests — code-analyze instead), frequent commits
 
 ## Self-Review
 
@@ -272,9 +276,11 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 
 **3. Type consistency:** Do the types, method signatures, and property names you used in later tasks match what you defined in earlier tasks? A function called `clearLayers()` in Task 3 but `clearFullLayers()` in Task 7 is a bug.
 
-**4. Compactness scan:** Run `wc -w <plan>` and compare against your tier's target (Micro < 400, Single-layer 600–1,500, Full-stack 1,500–3,000). Inspect source/config code fences. If the plan exceeds its tier target or contains long `go`, `ts`, `sql`, `yaml`, `json`, `dockerfile`, `dotenv`, or `nginx` blocks, move that detail into a referenced artifact or leave it for implementation. Also check you didn't add ceremony above your tier — Parts, layer tags, or empty reference lines on a Micro/Single-layer plan are bloat; strip them.
+**4. Completeness and optimization scan:** Do not count words or trim toward an arbitrary length. Confirm every task is detailed enough to execute without guessing: required behavior, edge cases, exact files and contract names, dependency order, implementation constraints, and verification commands must remain explicit. Then remove only repetition, irrelevant commentary, unnecessary ceremony, and source/config bodies the executor can reliably derive from concrete referenced artifacts or established code patterns. If the plan is long because the work is complex, improve headings, task boundaries, and references instead of deleting useful detail. Parts, layer tags, or empty reference lines on a Micro/Single-layer plan are still bloat unless a real boundary requires them.
 
 **5. Reference resolvability:** Compactness only saves tokens if each externalized reference actually resolves. For every `References:` line, open the cited artifact and confirm the specific thing the task points to (the named route, error code, schema field, env var, contract section) is really there and concrete enough to implement from. If the artifact is missing, vague, or still a TODO, the detail is not externalized — it is lost. Either inline the exact names/signature the executor needs, or stop and get the artifact filled in first. A dangling reference fails the executor at the worst time, mid-task.
+
+**6. Mobile TDD scan:** For every `[MOBILE]` task, confirm there is no `Test-first` slot and no instruction to write tests. If one slipped in, remove it and convert the Verify step to a code-analysis check (lint/type/build + review against the contract).
 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
@@ -282,7 +288,7 @@ If you find issues, fix them inline. No need to re-review — just fix and move 
 
 After saving the plan, offer execution choice. **For a Micro plan**, skip the menu — just say it's saved and offer to execute it inline now (a one-file fix doesn't need subagent-per-task ceremony). For Single-layer and Full-stack plans, offer the three options:
 
-**"Plan complete and saved to `docs/specs/planning/[feature]/YYYY-MM-DD-plan.md`. Three execution options:**
+**"Plan complete and saved to `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-plan.md`. Three execution options:**
 
 **1. Subagent-Driven (recommended when supported)** - I dispatch a fresh subagent per task, review between tasks, fast iteration. Use this when multi-agent support is available and the task sequence benefits from review and course correction. This is the default recommendation for most plans.
 

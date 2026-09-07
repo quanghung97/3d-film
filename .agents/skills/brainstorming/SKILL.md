@@ -34,7 +34,7 @@ You MUST create a task for each of these items and complete them in order:
 3. **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
 4. **Propose 2-3 approaches** — with trade-offs and your recommendation
 5. **Present design** — in sections scaled to their complexity, get user approval after each section
-6. **Write brainstorm doc** — save to `docs/specs/planning/[feature]/YYYY-MM-DD-brainstorm.md`
+6. **Write brainstorm doc** — save to `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-brainstorm.md` (`[detail]` is the specific sub-topic, e.g. `restore-purchase` under a `paywall` feature folder; reuse `[feature]` as `[detail]` when the feature name is already specific enough)
 7. **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope (see below)
 8. **User reviews written spec** — ask user to review the spec file before proceeding
 9. **Check house spec coverage** — for feature/behaviour work, confirm the relevant house SRS/Design specs in `docs/specs/srs/` and `docs/specs/design/` (written by people) cover the approved design. Flag any gaps (missing `REQ-ID`, uncovered behaviour) and ask the user to capture them; do not author or edit those specs yourself
@@ -122,7 +122,7 @@ flowchart TD
 
 **Documentation:**
 
-- Write the validated design (brainstorm artifact) to `docs/specs/planning/[feature]/YYYY-MM-DD-brainstorm.md`
+- Write the validated design (brainstorm artifact) to `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-brainstorm.md`
   - Open the file with YAML frontmatter `status: active` (`active | superseded`); when a later brainstorm supersedes this one, set the old file to `status: superseded` so references resolve to the active design.
   - (User preferences for spec location override this default)
 - Use elements-of-style:writing-clearly-and-concisely skill if available
