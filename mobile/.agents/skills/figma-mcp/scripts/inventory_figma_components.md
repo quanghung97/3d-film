@@ -32,7 +32,8 @@ python3 scripts/inventory_figma_components.py \
   --node-ids-output component_ids-02.txt
 ```
 
-Repeat with numbered response files until the ID output is empty. Do not fetch
+Repeat with numbered response files until the ID output is empty AND there are
+no unknown-source dependencies in the report. Missing metadata stays unresolved. Do not fetch
 remote library definitions using the current file key. Reuse the repository's
 matching App* component first; request the extra library scope only when the
 remote definition is essential and the user authorizes it.

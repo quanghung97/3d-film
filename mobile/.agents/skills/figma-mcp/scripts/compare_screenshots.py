@@ -9,13 +9,11 @@ from PIL import Image, ImageChops, ImageEnhance
 
 
 def threshold_mask(difference: Image.Image, tolerance: int) -> Image.Image:
-    rgba = difference.convert("RGBA")
-    mask = Image.new("L", rgba.size)
-    mask.putdata(
-        255 if max(pixel) > tolerance else 0
-        for pixel in rgba.getdata()
-    )
-    return mask
+    channels = difference.convert("RGBA").split()
+    maximum = channels[0]
+    for channel in channels[1:]:
+        maximum = ImageChops.lighter(maximum, channel)
+    return maximum.point(lambda value: 255 if value > tolerance else 0)
 
 
 def main() -> int:
@@ -91,7 +89,7 @@ def main() -> int:
             total_difference / (pixel_count * 4) if pixel_count else 0
         ),
         "maximum_channel_difference": maximum_difference,
-        "raw_difference_bounding_box": difference.getbbox(),
+        "raw_difference_bounding_box": threshold_mask(difference, 0).getbbox(),
         "tolerance_difference_bounding_box": mask.getbbox(),
     }
 

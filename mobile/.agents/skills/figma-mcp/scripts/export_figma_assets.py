@@ -3,81 +3,29 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
-import subprocess
+import ssl
+import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 
-def read_token(path: Path) -> str:
-    pattern = re.compile(
-        r'^\s*(?:export\s+)?FIGMA_API_KEY\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^#\s]+))\s*$'
-    )
-    for line in path.read_text(encoding="utf-8").splitlines():
-        match = pattern.match(line)
-        if match:
-            token = next((g for g in match.groups() if g is not None), "").strip()
-            if token:
-                return token
-    raise ValueError(
-        f"FIGMA_API_KEY is missing or empty in {path}. "
-        "Add FIGMA_API_KEY=<your Figma personal access token> to mobile/.env.dev."
-    )
+from figma_env import resolve_token
 
 
-def resolve_env_file(value: str | None) -> Path:
-    if value:
-        return Path(value).expanduser().resolve()
-
-    root = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    base = Path(root.stdout.strip()) if root.returncode == 0 else Path.cwd()
-    path = (base / "mobile" / ".env.dev").resolve()
-    if not path.is_file():
-        raise ValueError(
-            f"Environment file not found: {path}. "
-            "Create mobile/.env.dev, add "
-            "FIGMA_API_KEY=<your Figma personal access token>, and ensure the "
-            "file is ignored by Git."
-        )
-    return path
-
-
-def verify_ignored(path: Path) -> None:
-    root = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
-        capture_output=True, text=True, check=False,
-    )
-    if root.returncode != 0:
-        return
-    result = subprocess.run(
-        ["git", "-C", root.stdout.strip(), "check-ignore", "-q", str(path)],
-        check=False,
-    )
-    if result.returncode != 0:
-        raise ValueError(
-            f"Token file is not ignored by Git: {path}. "
-            "Add mobile/.env.dev to .gitignore, then retry."
-        )
-
-
-def verify_not_flutter_asset(path: Path) -> None:
-    pubspec = path.parent / "pubspec.yaml"
-    if not pubspec.is_file():
-        return
-    pattern = re.compile(r"^\s*-\s*(?:\.env\.dev|\.env\.\*)\s*$", re.MULTILINE)
-    if pattern.search(pubspec.read_text(encoding="utf-8")):
-        raise ValueError(
-            f"Secret-bearing .env.dev is declared as a Flutter asset in "
-            f"{pubspec}. Separate public runtime config from the local Figma "
-            "secret, then retry."
-        )
+def tls_context() -> ssl.SSLContext:
+    context = ssl.create_default_context()
+    # Some python.org macOS installs have no CA bundle configured. Use the
+    # system trust bundle, preserving explicit user trust configuration.
+    if (sys.platform == "darwin" and not os.environ.get("SSL_CERT_FILE")
+            and not os.environ.get("SSL_CERT_DIR")
+            and context.cert_store_stats()["x509_ca"] == 0
+            and Path("/etc/ssl/cert.pem").is_file()):
+        context.load_verify_locations(cafile="/etc/ssl/cert.pem")
+    return context
 
 
 def request_json(url: str, token: str) -> dict:
@@ -87,18 +35,17 @@ def request_json(url: str, token: str) -> dict:
         "User-Agent": "figma-rest-to-flutter",
     })
     try:
-        with urlopen(request, timeout=60) as response:
+        with urlopen(request, timeout=60, context=tls_context()) as response:
             return json.loads(response.read().decode("utf-8"))
     except HTTPError as error:
-        body = error.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Figma HTTP {error.code}: {body[:500]}") from error
+        raise RuntimeError(f"Figma HTTP {error.code}; inspect access, scope, or rate limit.") from None
     except URLError as error:
         raise RuntimeError(f"Figma request failed: {error}") from error
 
 
 def download(url: str, output: Path) -> None:
     request = Request(url, headers={"User-Agent": "figma-rest-to-flutter"})
-    with urlopen(request, timeout=120) as response:
+    with urlopen(request, timeout=120, context=tls_context()) as response:
         content = response.read()
     if not content:
         raise RuntimeError("Downloaded asset is empty")
@@ -126,10 +73,7 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        env_file = resolve_env_file(args.env_file)
-        verify_ignored(env_file)
-        verify_not_flutter_asset(env_file)
-        token = read_token(env_file)
+        token, _ = resolve_token(args.env_file)
     except ValueError as error:
         raise SystemExit(str(error)) from error
 

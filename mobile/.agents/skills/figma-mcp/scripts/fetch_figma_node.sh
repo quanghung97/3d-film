@@ -47,61 +47,10 @@ fi
 
 NODE_ID_QUERY="$(IFS=,; printf '%s' "${NODE_IDS[*]}")"
 
-REPO_ROOT=""
-if git rev-parse --show-toplevel >/dev/null 2>&1; then
-  REPO_ROOT="$(git rev-parse --show-toplevel)"
-fi
-
-if [[ -z "$ENV_FILE" ]]; then
-  ENV_FILE="${REPO_ROOT:-$(pwd)}/mobile/.env.dev"
-fi
-
-[[ -f "$ENV_FILE" ]] || {
-  echo "Environment file not found: $ENV_FILE" >&2
-  echo "Create mobile/.env.dev and add FIGMA_API_KEY=<your Figma personal access token>." >&2
-  echo "Ensure mobile/.env.dev is ignored by Git, then retry." >&2
-  exit 1
-}
-
-PUBSPEC="$(dirname "$ENV_FILE")/pubspec.yaml"
-if [[ -f "$PUBSPEC" ]] && grep -Eq '^[[:space:]]*-[[:space:]]*(\.env\.dev|\.env\.\*)[[:space:]]*$' "$PUBSPEC"; then
-  echo "Refusing to continue: secret-bearing .env.dev is declared as a Flutter asset in $PUBSPEC" >&2
-  echo "Separate public runtime config from the local Figma secret, then retry." >&2
-  exit 1
-fi
-
-if [[ -n "$REPO_ROOT" ]]; then
-  git -C "$REPO_ROOT" check-ignore -q "$ENV_FILE" || {
-    echo "Refusing to continue: token file is not ignored by Git: $ENV_FILE" >&2
-    echo "Add mobile/.env.dev to .gitignore, then retry." >&2
-    exit 1
-  }
-fi
-
-EXTRACT_TOKEN_PY="$(mktemp)"
-trap 'rm -f "$EXTRACT_TOKEN_PY"' EXIT
-cat > "$EXTRACT_TOKEN_PY" <<'PY'
-import pathlib, re, sys
-path = pathlib.Path(sys.argv[1])
-q = chr(39)
-pattern = re.compile(
-    r'^\s*(?:export\s+)?FIGMA_API_KEY\s*=\s*(?:"([^"]*)"|' + q + r'([^' + q + r']*)' + q + r'|([^#\s]+))\s*$'
-)
-for line in path.read_text(encoding="utf-8").splitlines():
-    match = pattern.match(line)
-    if match:
-        print(next((g for g in match.groups() if g is not None), ""))
-        break
-PY
-TOKEN="$(python3 "$EXTRACT_TOKEN_PY" "$ENV_FILE")"
-rm -f "$EXTRACT_TOKEN_PY"
-trap - EXIT
-
-[[ -n "$TOKEN" ]] || {
-  echo "FIGMA_API_KEY is missing or empty in $ENV_FILE" >&2
-  echo "Add FIGMA_API_KEY=<your Figma personal access token> to mobile/.env.dev, then retry." >&2
-  exit 1
-}
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+AUTH_HEADER="$(mktemp)"
+trap 'rm -- "$AUTH_HEADER"' EXIT
+python3 "$SCRIPT_DIR/figma_env.py" --env-file "$ENV_FILE" --header-file "$AUTH_HEADER"
 
 mkdir -p "$(dirname "$OUTPUT")"
 TEMP="${OUTPUT}.tmp"
@@ -110,11 +59,11 @@ ERROR="${OUTPUT}.error"
 rm -f "$TEMP" "$HEADERS" "$ERROR"
 
 HTTP_CODE="$(
-  curl -sS \
+  curl -sS --connect-timeout 15 --max-time 90 \
     -D "$HEADERS" \
     -o "$TEMP" \
     -w "%{http_code}" \
-    -H "X-Figma-Token: $TOKEN" \
+    -H "@$AUTH_HEADER" \
     --get \
     --data-urlencode "ids=$NODE_ID_QUERY" \
     "https://api.figma.com/v1/files/$FILE_KEY/nodes"

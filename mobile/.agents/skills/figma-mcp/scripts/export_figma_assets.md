@@ -1,139 +1,23 @@
-# `export_figma_assets.py`
+# Export a Figma render
 
-Copy the code below to `scripts/export_figma_assets.py`.
+Use the executable as the canonical implementation; do not copy source code.
+Install `requirements.txt` and follow the environment checks in `../SKILL.md`.
 
-```python
-#!/usr/bin/env python3
-from __future__ import annotations
-
-import argparse
-import json
-import re
-import subprocess
-from pathlib import Path
-from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
-from urllib.request import Request, urlopen
-
-
-def read_token(path: Path) -> str:
-    pattern = re.compile(
-        r'^\s*(?:export\s+)?FIGMA_API_KEY\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^#\s]+))\s*$'
-    )
-    for line in path.read_text(encoding="utf-8").splitlines():
-        match = pattern.match(line)
-        if match:
-            token = next((g for g in match.groups() if g is not None), "").strip()
-            if token:
-                return token
-    raise ValueError(
-        f"FIGMA_API_KEY is missing or empty in {path}. "
-        "Add FIGMA_API_KEY=<your Figma personal access token> to mobile/.env.dev."
-    )
-
-
-def verify_ignored(path: Path) -> None:
-    root = subprocess.run(
-        ["git", "rev-parse", "--show-toplevel"],
-        capture_output=True, text=True, check=False,
-    )
-    if root.returncode != 0:
-        return
-    result = subprocess.run(
-        ["git", "-C", root.stdout.strip(), "check-ignore", "-q", str(path)],
-        check=False,
-    )
-    if result.returncode != 0:
-        raise ValueError(f"Token file is not ignored by Git: {path}")
-
-
-def request_json(url: str, token: str) -> dict:
-    request = Request(url, headers={
-        "X-Figma-Token": token,
-        "Accept": "application/json",
-        "User-Agent": "figma-rest-to-flutter",
-    })
-    try:
-        with urlopen(request, timeout=60) as response:
-            return json.loads(response.read().decode("utf-8"))
-    except HTTPError as error:
-        body = error.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"Figma HTTP {error.code}: {body[:500]}") from error
-    except URLError as error:
-        raise RuntimeError(f"Figma request failed: {error}") from error
-
-
-def download(url: str, output: Path) -> None:
-    request = Request(url, headers={"User-Agent": "figma-rest-to-flutter"})
-    with urlopen(request, timeout=120) as response:
-        content = response.read()
-    if not content:
-        raise RuntimeError("Downloaded asset is empty")
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_bytes(content)
-
-
-def safe_name(value: str) -> str:
-    value = re.sub(r"[^a-zA-Z0-9_-]+", "_", value.strip())
-    value = re.sub(r"_+", "_", value).strip("_").lower()
-    if not value:
-        raise ValueError("Output name cannot be empty")
-    return value
-
-
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--file-key", required=True)
-    parser.add_argument("--node-id", required=True)
-    parser.add_argument("--format", required=True, choices=["svg", "png", "jpg", "pdf"])
-    parser.add_argument("--scale", type=float, default=2.0)
-    parser.add_argument("--env-file", default="mobile/.env.dev")
-    parser.add_argument("--output-dir", required=True)
-    parser.add_argument("--name", required=True)
-    args = parser.parse_args()
-
-    env_file = Path(args.env_file).expanduser().resolve()
-    verify_ignored(env_file)
-    token = read_token(env_file)
-
-    query = {"ids": args.node_id, "format": args.format}
-    if args.format in {"png", "jpg"}:
-        query["scale"] = str(args.scale)
-
-    endpoint = f"https://api.figma.com/v1/images/{args.file_key}?{urlencode(query)}"
-    data = request_json(endpoint, token)
-    if data.get("err"):
-        raise SystemExit(str(data["err"]))
-
-    render_url = data.get("images", {}).get(args.node_id)
-    if not render_url:
-        raise SystemExit(f"No render URL returned for node {args.node_id}")
-
-    extension = "jpg" if args.format == "jpg" else args.format
-    output = Path(args.output_dir).resolve() / f"{safe_name(args.name)}.{extension}"
-    download(render_url, output)
-
-    if args.format == "svg":
-        text = output.read_text(encoding="utf-8", errors="replace").lstrip()
-        if "<svg" not in text[:1000]:
-            output.unlink(missing_ok=True)
-            raise SystemExit("Downloaded file is not a valid SVG")
-
-    if args.format in {"png", "jpg"}:
-        try:
-            from PIL import Image
-            with Image.open(output) as image:
-                image.verify()
-        except ImportError:
-            pass
-        except Exception as error:
-            output.unlink(missing_ok=True)
-            raise SystemExit(f"Downloaded image is invalid: {error}")
-
-    print(output)
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
+```bash
+python3 "$SKILL_DIR/scripts/export_figma_assets.py" \
+  --file-key "$FILE_KEY" --node-id "$NODE_ID" --format png --scale 2 \
+  --env-file "$FLUTTER_ROOT/.env.dev" --output-dir "$WORKSPACE/figma_screenshots" \
+  --name reference
 ```
+
+The env path defaults to the detected Flutter package, including standalone
+checkouts. `figma_env.py` verifies Git ignore and parsed Flutter asset declarations
+for a selected project token. If the env file/key is absent or empty, it reads
+a literal `FIGMA_API_KEY` from `~/.zshrc` without executing shell configuration. PNG/JPG, SVG and PDF are supported; scale applies to
+raster formats. Keep references as PNG. Authenticated calls go only to Figma API;
+asset download URLs returned by the API receive no token. Reuse successful renders
+within the same design snapshot. HTTP/access failures leave verification open.
+
+On macOS, if Python has an empty default CA store, the exporter loads the system
+`/etc/ssl/cert.pem` trust bundle. Explicit `SSL_CERT_FILE`/`SSL_CERT_DIR` settings
+are preserved. Certificate verification stays enabled.

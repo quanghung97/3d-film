@@ -13,10 +13,36 @@ defines their application brightness:
     └── **/*.json
 ```
 
-File names do not matter. Each folder is recursively merged and sorted. Run:
+File names do not matter. Each folder is recursively merged and sorted.
+From the Flutter package directory (`mobile/` in the multi-repo workspace),
+set up the tooling environment once:
 
 ```bash
+python3 -m venv /tmp/figma-tools-venv
+/tmp/figma-tools-venv/bin/python -m pip install -r .agents/skills/figma-mcp/scripts/requirements.txt
+```
+
+Activate it in each new terminal before running the converter:
+
+```bash
+source /tmp/figma-tools-venv/bin/activate
 python3 .agents/skills/figma-mcp/scripts/convert_figma_tokens.py
+```
+
+`Error: Install scripts/requirements.txt in your tooling Python environment.`
+means the running interpreter cannot import PyYAML, which reads `pubspec.yaml`.
+Use the environment above for both installation and execution; installing into
+another Python does not fix this error. Recreate the environment if `/tmp` is
+cleared. Edit this skill in `.agents/skills/`; `.claude/skills/` is a generated
+mirror.
+
+The converter also needs the Dart SDK executable for formatting. Shell aliases
+such as `alias dart='fvm dart'` are not visible to Python subprocesses. If using
+FVM, add the selected SDK's `bin` directory to `PATH` before running; for a
+checkout with `.fvm/flutter_sdk`:
+
+```bash
+export PATH="$PWD/.fvm/flutter_sdk/bin:$PATH"
 ```
 
 Both folders must contain at least one JSON file. If either folder is missing or
@@ -161,8 +187,12 @@ python3 .agents/skills/figma-mcp/scripts/convert_figma_tokens.py \
   --manifest-output path/to/figma_token_manifest.json
 ```
 
-Paths are relative to the detected Flutter root unless absolute. Use `--mode`
-and repeatable `--collection` for Figma Variables API exports.
+Paths are relative to the detected Flutter root unless absolute. Multi-mode API
+exports select Light/Dark by folder, separately for each collection. Single-mode
+collections keep their sole/default mode. Ambiguous names fail instead of taking
+the same default for both folders. Use `--light-mode` and `--dark-mode` for custom
+mode names/IDs, and repeatable `--collection` to filter API exports. `--mode` is
+only for legacy direct mode.
 
 Legacy direct mode remains available for a one-off combined file and does not
 generate `ThemeData`:
@@ -173,3 +203,13 @@ python3 .agents/skills/figma-mcp/scripts/convert_figma_tokens.py \
   --input path/to/another.json \
   --output /tmp/app_tokens.g.dart
 ```
+
+## Failure and output guarantees
+
+Preflight checks all output ownership, ScreenUtil requirements and destination
+collisions before replacements. All staged Dart is formatted first. Ordinary
+commit I/O failures restore changed files; replacement is atomic per file, not
+across the whole set. An OS/process crash during commit can require rerunning.
+Existing handwritten files are never overwritten, including in direct mode.
+Custom token/theme folders get relative imports derived from those folders.
+Direct structural output requires `--flutter-root` for dependency/init checks.

@@ -1,0 +1,48 @@
+{
+  "Font Serif": {
+    "$type": "string",
+    "$value": "Lora",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:273:1125",
+      "com.figma.scopes": [
+        "ALL_SCOPES"
+      ],
+      "com.figma.type": "string"
+    }
+  },
+  "Font Normal": {
+    "$type": "string",
+    "$value": "Manjari",
+    "$extensions": {
+      "com.figma.variableId": "VariableID:273:1126",
+      "com.figma.scopes": [
+        "ALL_SCOPES"
+      ],
+      "com.figma.type": "string"
+    }
+  },
+  "Button": {
+    "bt-primary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "srgb",
+        "components": [
+          0.95686274766922,
+          0.8745098114013672,
+          0.729411780834198
+        ],
+        "alpha": 1,
+        "hex": "#F4DFBA"
+      },
+      "$extensions": {
+        "com.figma.variableId": "VariableID:319:1720",
+        "com.figma.scopes": [
+          "ALL_SCOPES"
+        ]
+      }
+    }
+  },
+  "$extensions": {
+    "com.figma.modeName": "Mode 1"
+  }
+}

@@ -220,6 +220,8 @@ def parse_args() -> argparse.Namespace:
         default="AppToken",
         help="Dart class prefix (default: AppToken)",
     )
+    parser.add_argument("--light-mode", help="Light folder Figma mode name or id.")
+    parser.add_argument("--dark-mode", help="Dark folder Figma mode name or id.")
     parser.add_argument(
         "--mode",
         help="Figma mode name or id. Defaults to each collection's default mode.",
@@ -311,6 +313,7 @@ def figma_variable_tokens(
     data: dict[str, Any],
     requested_mode: str | None,
     collection_filters: list[str],
+    folder_mode: str | None = None,
 ) -> tuple[list[Token], dict[str, str]]:
     root = data.get("meta") if isinstance(data.get("meta"), dict) else data
     variables = root.get("variables", {})
@@ -343,7 +346,7 @@ def figma_variable_tokens(
         values = variable.get("valuesByMode")
         if not isinstance(values, dict) or not values:
             continue
-        mode_id = choose_mode(values, collection, requested_mode)
+        mode_id = choose_mode(values, collection, requested_mode or (folder_mode if len(values) > 1 else None))
         raw_value = values[mode_id]
         source_id = str(variable.get("id") or variable_id)
         alias_id = _figma_alias_id(raw_value)
@@ -906,9 +909,10 @@ def build_dart(rendered: list[RenderedToken], prefix: str, sources: list[Path]) 
         "// Sources: " + ", ".join(source.name for source in sources),
         "",
         "import 'package:flutter/material.dart';",
-        "import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';",
         "",
     ]
+    if any(token.runtime_getter for token in rendered):
+        lines.insert(-1, "import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';")
     groups: dict[str, list[RenderedToken]] = {}
     for token in rendered:
         groups.setdefault(token.group, []).append(token)
@@ -1027,7 +1031,7 @@ def color_namespace_class(prefix: str, namespace: str) -> str:
 
 
 def render_inputs(
-    args: argparse.Namespace, input_paths: list[Path]
+    args: argparse.Namespace, input_paths: list[Path], folder_mode: str | None = None
 ) -> tuple[list[RenderedToken], list[str]]:
     tokens: list[Token] = []
     id_to_path: dict[str, str] = {}
@@ -1037,7 +1041,7 @@ def render_inputs(
         if is_figma_variables_export(data):
             found_figma_variables = True
             file_tokens, file_id_to_path = figma_variable_tokens(
-                data, args.mode, args.collection
+                data, args.mode, args.collection, folder_mode=folder_mode
             )
             tokens.extend(file_tokens)
             id_to_path.update(file_id_to_path)
@@ -1405,96 +1409,85 @@ def build_token_manifest(
     return json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
-def write_generated_directory(output_dir: Path, files: dict[str, str], prefix: str) -> None:
-    output_dir.mkdir(parents=True, exist_ok=True)
-    file_prefix = snake_case(prefix)
-    existing = {
-        path.name: path
-        for path in output_dir.glob(f"{file_prefix}_*.g.dart")
-        if path.is_file()
-    }
-    for path in existing.values():
+def commit_outputs(
+    outputs: dict[Path, str], flutter_root: Path | None, obsolete: set[Path] | None = None,
+) -> None:
+    """Preflight and format before replacement; restore files on ordinary I/O failure.
+
+    Replacement is atomic per file, not a multi-file filesystem transaction.
+    A process/OS crash during commit can still require rerunning the converter.
+    """
+    obsolete = obsolete or set()
+    if any("flutter_screenutil_plus/" in text for text in outputs.values()):
+        from figma_env import load_yaml
+        if flutter_root is None:
+            raise ConversionError("Structural token output requires --flutter-root for ScreenUtil validation.")
         try:
-            header = path.read_text(encoding="utf-8").splitlines()[:6]
-        except OSError as error:
-            raise ConversionError(f"Cannot verify generated file ownership: {path}") from error
-        if not _LEGACY_GENERATED_MARKERS.intersection(header):
-            raise ConversionError(
-                f"Refusing to overwrite or delete non-generated file: {path}"
-            )
+            config = load_yaml(flutter_root / "pubspec.yaml")
+        except ValueError as error:
+            raise ConversionError(str(error)) from error
+        if "flutter_screenutil_plus" not in (config.get("dependencies") or {}):
+            raise ConversionError("Structural tokens require flutter_screenutil_plus in dependencies.")
+        if not any(re.search(r"\bScreenUtilPlusInit\s*\(", file.read_text(encoding="utf-8"))
+                   for file in (flutter_root / "lib").rglob("*.dart")):
+            raise ConversionError("Initialize ScreenUtilPlusInit with the actual design canvas before generating structural tokens.")
 
-    for filename, content in sorted(files.items()):
-        destination = output_dir / filename
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=output_dir,
-            prefix=f".{filename}.",
-            delete=False,
-        ) as handle:
-            handle.write(content)
-            temporary = Path(handle.name)
-        os.replace(temporary, destination)
-
-    for filename, path in existing.items():
-        if filename not in files:
-            path.unlink()
-
-
-def write_exact_generated_directory(output_dir: Path, files: dict[str, str]) -> None:
-    output_dir.mkdir(parents=True, exist_ok=True)
-    for filename in files:
-        destination = output_dir / filename
+    backups: dict[Path, bytes | None] = {}
+    for destination in set(outputs) | obsolete:
         if destination.exists():
-            header = destination.read_text(encoding="utf-8").splitlines()[:6]
-            if not _LEGACY_GENERATED_MARKERS.intersection(header):
-                raise ConversionError(
-                    f"Refusing to overwrite non-generated file: {destination}"
-                )
-        with tempfile.NamedTemporaryFile(
-            mode="w",
-            encoding="utf-8",
-            dir=output_dir,
-            prefix=f".{filename}.",
-            delete=False,
-        ) as handle:
-            handle.write(files[filename])
-            temporary = Path(handle.name)
-        os.replace(temporary, destination)
-
-
-def write_token_manifest(destination: Path, content: str) -> None:
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    if destination.exists():
-        try:
-            current = load_json(destination)
-        except ConversionError as error:
-            raise ConversionError(
-                f"Refusing to overwrite invalid manifest: {destination}"
-            ) from error
-        if not isinstance(current, dict) or current.get("generatedBy") != (
-            "convert_figma_tokens.py"
-        ):
-            raise ConversionError(
-                f"Refusing to overwrite non-generated manifest: {destination}"
-            )
-    with tempfile.NamedTemporaryFile(
-        mode="w",
-        encoding="utf-8",
-        dir=destination.parent,
-        prefix=f".{destination.name}.",
-        delete=False,
-    ) as handle:
-        handle.write(content)
-        temporary = Path(handle.name)
-    os.replace(temporary, destination)
+            content = destination.read_bytes()
+            if destination.suffix == ".json":
+                try:
+                    owned = json.loads(content).get("generatedBy") == "convert_figma_tokens.py"
+                except (ValueError, AttributeError):
+                    owned = False
+            else:
+                owned = bool(_LEGACY_GENERATED_MARKERS.intersection(
+                    content.decode("utf-8").splitlines()[:6]))
+            if not owned:
+                raise ConversionError(f"Refusing to overwrite or delete non-generated file: {destination}")
+            backups[destination] = content
+        else:
+            backups[destination] = None
+    staged: dict[Path, Path] = {}
+    changed: list[Path] = []
+    try:
+        for destination, content in outputs.items():
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=destination.parent,
+                                             suffix=destination.suffix, delete=False) as handle:
+                staged[destination] = Path(handle.name)
+                handle.write(content)
+        dart_files = [staged[path] for path in outputs if path.suffix == ".dart"]
+        if dart_files:
+            format_generated_dart(dart_files, flutter_root)
+        for destination, temporary in staged.items():
+            os.replace(temporary, destination)
+            changed.append(destination)
+        for destination in obsolete - set(outputs):
+            destination.unlink()
+            changed.append(destination)
+    except Exception:
+        for destination in reversed(changed):
+            previous = backups[destination]
+            if previous is None:
+                destination.unlink(missing_ok=True)
+            else:
+                destination.write_bytes(previous)
+        raise
+    finally:
+        for temporary in staged.values():
+            temporary.unlink(missing_ok=True)
 
 
 def format_generated_dart(paths: list[Path], flutter_root: Path | None) -> None:
     dart: Path | None = None
     if flutter_root is not None:
+        pinned_dart = flutter_root / ".fvm" / "flutter_sdk" / "bin" / "dart"
+        if pinned_dart.is_file():
+            dart = pinned_dart
         package_config = flutter_root / ".dart_tool" / "package_config.json"
-        if package_config.is_file():
+        if dart is None and package_config.is_file():
             try:
                 config = load_json(package_config)
                 flutter_package = next(
@@ -1521,6 +1514,8 @@ def format_generated_dart(paths: list[Path], flutter_root: Path | None) -> None:
                 ValueError,
             ):
                 dart = None
+    if dart is None and flutter_root is not None and (flutter_root / ".fvmrc").is_file():
+        raise ConversionError("Pinned SDK is unresolved. Set up FVM for this package before generating files.")
     if dart is None:
         executable = shutil.which("dart")
         dart = Path(executable) if executable else None
@@ -1640,20 +1635,25 @@ def main() -> int:
             or args.output_dir
             or args.theme_output_dir
             or args.manifest_output
+            or args.light_mode
+            or args.dark_mode
         ):
             raise ConversionError(
                 "Do not combine --input/--output with directory-mode options."
             )
 
+        if not direct_mode and args.mode:
+            raise ConversionError("Directory mode uses --light-mode/--dark-mode; --mode is for direct mode.")
         prefix = dart_class_prefix(args.class_prefix)
         flutter_root: Path | None = None
         if direct_mode:
             input_paths = [path.expanduser().resolve() for path in args.input]
             rendered, warnings = render_inputs(args, input_paths)
             dart = build_dart(rendered, prefix, input_paths)
-            args.output.parent.mkdir(parents=True, exist_ok=True)
-            args.output.write_text(dart, encoding="utf-8")
-            generated_paths = [args.output]
+            flutter_root = resolve_flutter_root(args.flutter_root) if args.flutter_root else None
+            outputs = {args.output.expanduser().resolve(): dart}
+            obsolete = set()
+            generated_paths = list(outputs)
         else:
             flutter_root = resolve_flutter_root(args.flutter_root)
             light_input_dir = resolve_directory(
@@ -1705,7 +1705,9 @@ def main() -> int:
             files: dict[str, str] = {}
             rendered = []
             for mode, input_paths in mode_inputs.items():
-                mode_rendered, mode_warnings = render_inputs(args, input_paths)
+                mode_args = argparse.Namespace(**vars(args))
+                mode_args.mode = getattr(args, f"{mode}_mode")
+                mode_rendered, mode_warnings = render_inputs(mode_args, input_paths, folder_mode=mode)
                 raw_prefix = f"{prefix}{mode.title()}"
                 modes[mode] = (mode_rendered, raw_prefix)
                 warnings.extend(f"{mode}: {warning}" for warning in mode_warnings)
@@ -1723,18 +1725,22 @@ def main() -> int:
 
             theme_files = generated_theme_files(modes)
             manifest = build_token_manifest(modes, prefix)
-            write_generated_directory(output_dir, files, prefix)
-            write_exact_generated_directory(theme_output_dir, theme_files)
-            write_token_manifest(manifest_output, manifest)
+            relative_tokens = Path(os.path.relpath(output_dir, theme_output_dir)).as_posix()
+            theme_files = {name: text.replace("../../tokens/generated/", relative_tokens + "/")
+                           for name, text in theme_files.items()}
+            destinations = [output_dir / name for name in files] + [theme_output_dir / name for name in theme_files] + [manifest_output]
+            if len(set(destinations)) != len(destinations):
+                raise ConversionError("Output paths overlap; choose distinct token/theme/manifest destinations.")
+            outputs = {output_dir / name: text for name, text in files.items()}
+            outputs.update({theme_output_dir / name: text for name, text in theme_files.items()})
+            outputs[manifest_output] = manifest
+            obsolete = set(output_dir.glob(f"{snake_case(prefix)}_*.g.dart")) - set(outputs)
             generated_paths = [output_dir / name for name in sorted(files)]
             generated_paths.extend(
                 theme_output_dir / name for name in sorted(theme_files)
             )
             generated_paths.append(manifest_output)
-        format_generated_dart(
-            [path for path in generated_paths if path.suffix == ".dart"],
-            flutter_root,
-        )
+        commit_outputs(outputs, flutter_root, obsolete)
     except (ConversionError, OSError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 1

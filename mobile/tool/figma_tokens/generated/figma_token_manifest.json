@@ -1,0 +1,383 @@
+{
+  "bindings": {
+    "VariableID:155:1525": {
+      "dartAccessor": "appColors.text.txBaseWhite",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.text.txBaseWhite",
+        "light": "AppTokenLightColors.text.txBaseWhite"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Text.tx-base-white"
+    },
+    "VariableID:155:1526": {
+      "dartAccessor": "appColors.text.txDarkbluePrimary",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.text.txDarkbluePrimary",
+        "light": "AppTokenLightColors.text.txDarkbluePrimary"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Text.tx-darkblue-primary"
+    },
+    "VariableID:155:1527": {
+      "dartAccessor": "appColors.text.txPlaceholder",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.text.txPlaceholder",
+        "light": "AppTokenLightColors.text.txPlaceholder"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Text.tx-placeholder"
+    },
+    "VariableID:195:2184": {
+      "dartAccessor": "appColors.text.txYellowPrimary",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.text.txYellowPrimary",
+        "light": "AppTokenLightColors.text.txYellowPrimary"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Text.tx-yellow-primary"
+    },
+    "VariableID:210:3046": {
+      "dartAccessor": "appColors.text.txSecondary",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.text.txSecondary",
+        "light": "AppTokenLightColors.text.txSecondary"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Text.tx-secondary"
+    },
+    "VariableID:273:1021": {
+      "dartAccessor": "appColors.stroke.strokeColor",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.stroke.strokeColor",
+        "light": "AppTokenLightColors.stroke.strokeColor"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Stroke.stroke-color"
+    },
+    "VariableID:273:1022": {
+      "dartAccessor": "appColors.card.cardDarkblue",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.card.cardDarkblue",
+        "light": "AppTokenLightColors.card.cardDarkblue"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Card.card-darkblue"
+    },
+    "VariableID:273:1024": {
+      "dartAccessor": "appColors.background.bgInput",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.background.bgInput",
+        "light": "AppTokenLightColors.background.bgInput"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Background.bg-input"
+    },
+    "VariableID:273:1025": {
+      "dartAccessor": "appColors.icon.iconBlue",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.icon.iconBlue",
+        "light": "AppTokenLightColors.icon.iconBlue"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Icon.icon-blue"
+    },
+    "VariableID:273:1094": {
+      "dartAccessor": "appColors.background.bgChipDefault",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.background.bgChipDefault",
+        "light": "AppTokenLightColors.background.bgChipDefault"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Background.bg-chip-default"
+    },
+    "VariableID:273:1095": {
+      "dartAccessor": "appColors.background.bgChipSelect",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.background.bgChipSelect",
+        "light": "AppTokenLightColors.background.bgChipSelect"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Background.bg-chip-select"
+    },
+    "VariableID:273:1097": {
+      "dartAccessor": "appColors.text.txChipSelect",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.text.txChipSelect",
+        "light": "AppTokenLightColors.text.txChipSelect"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Text.tx-chip-select"
+    },
+    "VariableID:273:1125": {
+      "dartAccessor": "AppTokenFontFamilies.serif",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenFontFamilies.serif",
+        "light": "AppTokenFontFamilies.serif"
+      },
+      "tokenGroup": "FontFamilies",
+      "tokenPath": "Font Serif"
+    },
+    "VariableID:273:1126": {
+      "dartAccessor": "AppTokenFontFamilies.normal",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenFontFamilies.normal",
+        "light": "AppTokenFontFamilies.normal"
+      },
+      "tokenGroup": "FontFamilies",
+      "tokenPath": "Font Normal"
+    },
+    "VariableID:319:1720": {
+      "dartAccessor": "appColors.button.btPrimary",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.button.btPrimary",
+        "light": "AppTokenLightColors.button.btPrimary"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Button.bt-primary"
+    },
+    "VariableID:363:12017": {
+      "dartAccessor": "appColors.text.txBaseWhiteSecondary",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.text.txBaseWhiteSecondary",
+        "light": "AppTokenLightColors.text.txBaseWhiteSecondary"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Text.tx-base-white secondary"
+    },
+    "VariableID:412:4594": {
+      "dartAccessor": "appColors.background.bgUnactive",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.background.bgUnactive",
+        "light": "AppTokenLightColors.background.bgUnactive"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Background.bg-unactive"
+    },
+    "VariableID:461:9425": {
+      "dartAccessor": "appColors.background.bgCard2",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.background.bgCard2",
+        "light": "AppTokenLightColors.background.bgCard2"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Background.bg-card2"
+    },
+    "VariableID:461:9426": {
+      "dartAccessor": "appColors.stroke.strokeColor2",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.stroke.strokeColor2",
+        "light": "AppTokenLightColors.stroke.strokeColor2"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Stroke.stroke-color 2"
+    },
+    "VariableID:724:6309": {
+      "dartAccessor": "AppTokenRadius.buttonRadiusMedium",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenRadius.buttonRadiusMedium",
+        "light": "AppTokenRadius.buttonRadiusMedium"
+      },
+      "tokenGroup": "Radius",
+      "tokenPath": "button.radius.medium"
+    },
+    "VariableID:724:6310": {
+      "dartAccessor": "AppTokenRadius.buttonRadiusSmall",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenRadius.buttonRadiusSmall",
+        "light": "AppTokenRadius.buttonRadiusSmall"
+      },
+      "tokenGroup": "Radius",
+      "tokenPath": "button.radius.small"
+    },
+    "VariableID:724:6311": {
+      "dartAccessor": "AppTokenSpacing.buttonGap",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenSpacing.buttonGap",
+        "light": "AppTokenSpacing.buttonGap"
+      },
+      "tokenGroup": "Spacing",
+      "tokenPath": "button.gap"
+    },
+    "VariableID:733:9412": {
+      "dartAccessor": "appColors.background.bgButtonSecondary",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.background.bgButtonSecondary",
+        "light": "AppTokenLightColors.background.bgButtonSecondary"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Background.bg-button-secondary"
+    },
+    "VariableID:733:9500": {
+      "dartAccessor": "appColors.background.bgButtonPressed",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.background.bgButtonPressed",
+        "light": "AppTokenLightColors.background.bgButtonPressed"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Background.bg-button-pressed"
+    },
+    "VariableID:738:9992": {
+      "dartAccessor": "appColors.icon.iconWhite",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.icon.iconWhite",
+        "light": "AppTokenLightColors.icon.iconWhite"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Icon.icon-white"
+    },
+    "VariableID:798:6665": {
+      "dartAccessor": "appColors.semanticColor.semanticRed",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.semanticColor.semanticRed",
+        "light": "AppTokenLightColors.semanticColor.semanticRed"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Semantic color.semantic-red"
+    },
+    "VariableID:798:6666": {
+      "dartAccessor": "appColors.stroke.strokeColor3",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.stroke.strokeColor3",
+        "light": "AppTokenLightColors.stroke.strokeColor3"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Stroke.stroke-color 3"
+    },
+    "VariableID:798:7266": {
+      "dartAccessor": "appColors.stroke.strokeColor4",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.stroke.strokeColor4",
+        "light": "AppTokenLightColors.stroke.strokeColor4"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Stroke.stroke-color-4"
+    },
+    "VariableID:847:7873": {
+      "dartAccessor": "appColors.background.bgInputDisable",
+      "modes": [
+        "dark",
+        "light"
+      ],
+      "rawAccessors": {
+        "dark": "AppTokenDarkColors.background.bgInputDisable",
+        "light": "AppTokenLightColors.background.bgInputDisable"
+      },
+      "tokenGroup": "Colors",
+      "tokenPath": "Background.bg-input-disable"
+    }
+  },
+  "generatedBy": "convert_figma_tokens.py",
+  "schemaVersion": 1
+}

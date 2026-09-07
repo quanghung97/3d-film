@@ -23,3 +23,6 @@ bash scripts/fetch_figma_node.sh \
 The script reads `FIGMA_API_KEY` without printing it, verifies every requested
 node is present, and handles Figma HTTP errors explicitly. Keep successful
 responses in the task workspace and do not refetch unchanged nodes.
+
+If the selected env file/key is absent or empty, use the literal `FIGMA_API_KEY`
+in `~/.zshrc`. Both fetch and export use `figma_env.py`; no shell file is sourced.

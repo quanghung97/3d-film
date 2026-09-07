@@ -17,6 +17,7 @@ Convert a Figma node into production-quality Flutter code while:
 
 - using Figma as the visual source of truth;
 - following the repository's existing architecture and design system;
+- mapping every requested section to its exact Figma nodes and Flutter files;
 - exporting only required assets;
 - validating the implementation with controlled screenshots;
 - reporting visual differences honestly.
@@ -31,13 +32,18 @@ figma-mcp/
 ├── SKILL.md
 ├── scripts/
 │   ├── parse_figma_url.py
+│   ├── figma_env.py
+│   ├── requirements.txt
 │   ├── fetch_figma_node.sh
 │   ├── inventory_figma_components.py
 │   ├── summarize_figma_node.py
 │   ├── export_figma_assets.py
 │   ├── convert_figma_tokens.py
 │   └── compare_screenshots.py
+├── tests/test_figma_tools.py
 └── references/
+    ├── section-handoff.md
+    ├── token-conversion.md
     ├── component-reconstruction.md # dependency closure, semantics, naming, reuse
     ├── figma-properties.md      # how to read fills/effects/blend modes/text/auto-layout
     └── visual-verification.md   # how to normalize + interpret screenshot diffs
@@ -46,63 +52,28 @@ figma-mcp/
 All scripts in `scripts/` are directly executable (`python3 scripts/x.py` /
 `bash scripts/x.sh`) -- no copy/paste step needed.
 
-## Convert a supplied token folder
+## Convert supplied token folders
 
-When the user supplies Figma Variables, Tokens Studio, or DTCG JSON exports,
-convert them without calling the Figma API. Put every JSON file, regardless of
-its filename, in the matching named-theme folder:
+For token exports, read [token-conversion.md](references/token-conversion.md)
+and [converter CLI](scripts/convert_figma_tokens.md). This local conversion does
+not require a Figma token or API request. Keep this branch separate from node
+implementation and preserve the existing theme at app composition.
 
-```text
-<flutter-root>/tool/figma_tokens/
-├── input_light/
-└── input_dark/
-```
+## Tooling prerequisites and checks
 
-Then run from the repository:
+Use Python 3.10+ with dependencies from `scripts/requirements.txt` (Pillow and
+PyYAML), Git and curl. Install in an isolated tooling environment, not app assets:
 
 ```bash
-python3 "$SKILL_DIR/scripts/convert_figma_tokens.py"
+python3 -m venv /tmp/figma-tools-venv
+source /tmp/figma-tools-venv/bin/activate
+python -m pip install -r "$SKILL_DIR/scripts/requirements.txt"
+python -m unittest discover -s "$SKILL_DIR/tests" -v
 ```
 
-Read `scripts/convert_figma_tokens.md` for mode/collection selection and the
-supported values. The script recursively discovers `*.json`, emits
-mode-specific color primitives plus shared structural primitives under
-`lib/core/design_system/tokens/generated/`, and creates deterministic
-`AppColors`/`AppTheme` files under
-`lib/core/design_system/theme/generated/`. It may generate this semantic theme
-layer because the directory names explicitly define `light` and `dark`, and the
-mapping preserves exported group/property names without inventing Material
-roles. Keep component tokens, component themes, `AppTypography`, and `App*`
-widgets handwritten outside `generated/`. Never expose raw tokens to feature UI
-or declare the token input folders as Flutter assets. Treat every file under
-either `generated/` directory as replaceable output carrying the Freezed-style
-`GENERATED CODE - DO NOT MODIFY BY HAND` preamble.
-
-Also generate
-`tool/figma_tokens/generated/figma_token_manifest.json`. It maps each exported
-`com.figma.variableId`/Figma Variables API id to its token path and public Dart
-accessor. This manifest is tooling metadata, not a Flutter asset.
-
-Preserve token hierarchy in generated APIs: for example,
-`Background.bg-button-pressed` becomes
-`AppTokenLightColors.background.bgButtonPressed` and maps to
-`AppColors.light.background.bgButtonPressed`; the dark folder maps to the same
-public field shape. Require light/dark color paths to match. Keep identical
-non-color tokens shared, including singular `AppTokenRadius`; fail rather than
-silently choosing one mode when structural values differ.
-When the repository intentionally uses `flutter_screenutil_plus`, emit `.r` for
-radius/scalar spacing, `.w` for horizontal values, `.h` for vertical values,
-and `.sp` for typography. Require root `ScreenUtilPlusInit`; never guess its
-design canvas from token JSON. Generate `AppTheme.light` and `AppTheme.dark`
-only after both input folders contain JSON. If either folder is missing or
-empty, fail before writing or deleting any current generated file. Register
-generated `AppColors` as a `ThemeExtension`; do not infer `ColorScheme`,
-typography, or component-theme roles from ambiguous token names.
-
-At app composition, wire the available variants through
-`MaterialApp.theme`/`darkTheme` and the application's chosen `themeMode`. Keep
-that composition handwritten; the converter owns token/theme definitions, not
-application startup behavior.
+Resolve `SKILL_DIR` first. Use the same interpreter for scripts and tests. Token
+conversion also needs the pinned Dart formatter and, for structural tokens,
+`flutter_screenutil_plus` plus `ScreenUtilPlusInit` with the actual canvas.
 
 ## Mandatory rules
 
@@ -110,12 +81,11 @@ These are non-negotiable because getting them wrong either breaks the workflow
 for the next run or leaks a credential -- everything else in this skill is a
 default you can deviate from with good reason.
 
-1. Use only `https://api.figma.com`. The Figma MCP server caches its token at
-   session startup and will 403 after rotation; other endpoints aren't
-   guaranteed to have the same auth/rate-limit behavior.
-2. Do not use Figma MCP tools, localhost proxies, browser scraping, or
-   undocumented endpoints, for the same reason.
-3. Read `FIGMA_API_KEY` from the env file at execution time -- don't cache it
+1. Send authenticated API requests only to `https://api.figma.com`. Download
+   exported assets from URLs returned by that API without forwarding the token.
+2. Use this project's REST workflow rather than Figma MCP tools, localhost
+   proxies, browser scraping, or undocumented endpoints.
+3. Read `FIGMA_API_KEY` from `.env.dev` or fallback `~/.zshrc` at execution time -- don't cache it
    in a variable that outlives one script's scope.
 4. Never print, hardcode, commit, or expose the token, including in error
    messages or logs.
@@ -146,6 +116,10 @@ default you can deviate from with good reason.
 16. Treat generic or duplicate layer names as unresolved. Choose final Dart
     names from descriptions, properties, visible meaning, parent role, and
     repository vocabulary; never from node IDs, dimensions, or export order.
+17. Maintain a section-level handoff report using
+    `references/section-handoff.md`. Link each requested section and each reused
+    or new component to its verified Figma source and implementation. A parent
+    screen link alone is insufficient.
 
 ## Workflow
 
@@ -156,12 +130,18 @@ REPO_ROOT="$(git rev-parse --show-toplevel)"
 
 FLUTTER_ROOT="$REPO_ROOT/mobile"
 
+# Standalone mobile checkout (this repository).
+if [ ! -f "$FLUTTER_ROOT/pubspec.yaml" ] && [ -f "$REPO_ROOT/pubspec.yaml" ]; then
+  FLUTTER_ROOT="$REPO_ROOT"
+fi
+
 SKILL_DIR="<path this skill is installed at>"
 ```
 
 Confirm that `$FLUTTER_ROOT/pubspec.yaml` exists before continuing. If a
 different repository layout is intentionally used, resolve the actual Flutter
-package root and pass an explicit `FIGMA_ENV_FILE` in step 3.
+package root. Always pass the resolved `ENV_FILE` to request scripts, since their
+default assumes a parent repository containing `mobile/`.
 
 ### 2. Parse the Figma URL
 
@@ -176,46 +156,33 @@ node to target instead of guessing.
 
 ### 3. Resolve the token
 
-Read the token from `.env.dev` in the repository's `mobile` package:
+Both fetch and export use `scripts/figma_env.py`. Resolve credentials at execution
+time in this order:
 
-```text
-<repo-root>/mobile/.env.dev
-```
-
-Resolve it once for the current command scope:
+1. `FIGMA_API_KEY` in `.env.dev` next to the mobile package's `pubspec.yaml`
+   (`<repo-root>/.env.dev` for this standalone checkout).
+2. If that file or key is absent/empty, a literal `FIGMA_API_KEY` assignment in
+   `~/.zshrc`, such as `export FIGMA_API_KEY="..."`.
 
 ```bash
 ENV_FILE="${FIGMA_ENV_FILE:-$FLUTTER_ROOT/.env.dev}"
 ```
 
-The file must contain:
+`--env-file` selects the first candidate; fallback still applies if it has no key.
+Read only the assignment; do not source `.zshrc` or execute shell expressions.
+Unexported literal assignments, quotes, a trailing semicolon and comments work.
+Duplicate/malformed assignments fail with no token value in diagnostics.
 
-```dotenv
-FIGMA_API_KEY=figd_xxxxxxxxx
-```
+A secret-bearing project env file must be untracked, Git-ignored and absent from
+Flutter assets. A rejected env guard must not silently fall back to `.zshrc`.
+The shell file is outside project credential storage and does not need project
+Git ignore; it must not be bundled either. Never copy its key into the repository.
+If neither source has a key, ask the user to add it to one of those locations.
+Never print, paste, cache or commit the token. Report only the selected source path.
 
-Before any Figma request:
-
-- If `mobile/.env.dev` does not exist, stop and ask the user to create it and
-  add `FIGMA_API_KEY=<personal-access-token>`.
-- If `.env.dev` exists but `FIGMA_API_KEY` is missing or empty, stop and ask the
-  user to add it. Never invent a placeholder token and continue.
-- Require `.env.dev` to be ignored by Git. Ask the user to add it to
-  `.gitignore` if needed.
-- Require the secret-bearing `.env.dev` to stay out of `pubspec.yaml` assets and
-  application bundles. If the app currently loads `.env.dev` at runtime, ask
-  the user to separate non-secret runtime configuration from the local tooling
-  secret before adding `FIGMA_API_KEY`.
-- Never print or paste the token into the conversation, commands, reports, or
-  committed files.
-
-Allow `FIGMA_ENV_FILE` only as an explicit override for an unusual repository
-layout. Do not prefer it over the standard `.env.dev` location.
-
-If a request fails with 403, stop and ask the user to replace the value in
-`.env.dev` with a valid Figma Personal Access Token that has the minimum required
-file-content read scope and access to the requested file. Do not retry the same
-token repeatedly.
+If the request returns 403, report the selected source and request correction of
+its token/access scope (`file_content:read`); do not retry the same token or
+silently switch to another credential after an authentication failure.
 
 ### 4. Determine the feature name and prepare the workspace
 
@@ -241,7 +208,7 @@ necessarily `$REPO_ROOT/.git`):
 
 ```bash
 GIT_DIR="$(git rev-parse --git-dir)"
-EXCLUDE_FILE="$GIT_DIR/info/exclude"
+EXCLUDE_FILE="$(git rev-parse --git-path info/exclude)"
 
 mkdir -p "$(dirname "$EXCLUDE_FILE")"
 touch "$EXCLUDE_FILE"
@@ -266,6 +233,12 @@ than re-fetching (see mandatory rule 7).
 
 ### 6. Resolve component dependencies and names
 
+Read `references/section-handoff.md` and start
+`$WORKSPACE/reports/implementation_report.md`. Map every requested section to
+verified node IDs from the fetched JSON. If a section spans multiple nodes or
+states, record them separately. Resolve unclear scope before coding that section;
+continue with other sections whose source is known.
+
 ```bash
 python3 "$SKILL_DIR/scripts/inventory_figma_components.py" \
   --input "$WORKSPACE/figma_json/node.json" \
@@ -274,7 +247,8 @@ python3 "$SKILL_DIR/scripts/inventory_figma_components.py" \
   --node-ids-output "$WORKSPACE/reports/component_ids-01.txt"
 ```
 
-If the ID file is non-empty, fetch that local batch with
+If the report contains unknown-source dependencies, resolve their metadata; an
+empty ID file does not establish completion. If the ID file is non-empty, fetch that local batch with
 `fetch_figma_node.sh --node-ids-file`, save it as `components-01.json`, then
 rerun the inventory with both `--input` files. Repeat with numbered cached
 responses until the next ID file is empty. Inspect component-set variants,
@@ -286,14 +260,21 @@ each significant node a reviewed semantic Dart name and disposition: existing
 App* widget, new shared component, feature-local widget, asset, or ignored
 system chrome. Generic names (`Frame`, `image 23`) and duplicate names
 (`bottom-nav` wrapper plus instance) must be resolved from actual evidence.
+Record the component source links, reuse/new decision, variant mapping, and
+planned Dart paths in the implementation report before composing the section.
 
 ### 7. Summarize the node
 
 ```bash
+MANIFEST="$FLUTTER_ROOT/tool/figma_tokens/generated/figma_token_manifest.json"
+MANIFEST_ARGS=()
+if [ -f "$MANIFEST" ]; then
+  MANIFEST_ARGS+=(--token-manifest "$MANIFEST")
+fi
 python3 "$SKILL_DIR/scripts/summarize_figma_node.py" \
   --input "$WORKSPACE/figma_json/node.json" \
   --node-id "$NODE_ID" \
-  --token-manifest "$FLUTTER_ROOT/tool/figma_tokens/generated/figma_token_manifest.json" \
+  ${MANIFEST_ARGS[@]+"${MANIFEST_ARGS[@]}"} \
   --output "$WORKSPACE/reports/design_summary.md"
 ```
 
@@ -302,6 +283,9 @@ source of truth. When a property's meaning isn't obvious (gradients,
 effects, blend modes, auto-layout, rich text), read
 `references/figma-properties.md` before guessing.
 
+If the manifest is missing and the node has bindings, resolve/export those tokens
+before implementation; inspect the report without a manifest only to diagnose.
+A node without bindings can proceed with documented resolved values.
 If the manifest exists, every reported binding must resolve to its generated
 public API, such as `appColors.text.txBaseWhite`. Treat an unresolved id as a
 token-export mismatch and fix/regenerate the manifest before implementing the
@@ -378,6 +362,10 @@ rather than guessing from the raw JSON field names.
 
 ### 12. Implement
 
+- At each section's composition site, place
+  `//* <Section Name> Section: <short description>` immediately before its
+  widget entry. Use the section name from the handoff report and describe its
+  purpose briefly. See `references/section-handoff.md` for the exact layout.
 - preserve existing architecture;
 - reuse shared widgets and matching tokens;
 - use `const` where valid;
@@ -403,6 +391,10 @@ when one exists. Run targeted tests for the touched widget/feature first when
 available, then the full suite.
 
 ### 14. Capture and compare
+
+Verify every requested section/state using the report's source mapping. Capture
+it in screen context and compare section crops as well, so a small incorrect
+section cannot disappear inside a whole-screen percentage. Record crop bounds.
 
 Capture the simulator:
 
@@ -439,6 +431,8 @@ Fix differences in this order (cheap, high-impact fixes first):
 
 ## Completion criteria
 
+- every requested section/state has verified Figma links, implementation paths,
+  component mappings, and visual evidence in `implementation_report.md`;
 - local component/component-set dependency closure is complete;
 - every significant generic/duplicate layer has a reviewed semantic Dart name
   and reuse disposition backed by evidence;
@@ -450,12 +444,21 @@ Fix differences in this order (cheap, high-impact fixes first):
   chrome cropped, scale used);
 - remaining visual differences are explained, not hidden.
 
-Suggested starting target:
+The target is full fidelity for every requested section. The following is only
+an iteration checkpoint, not acceptance of a request for 100% fidelity:
 
 ```text
 Changed pixels <= 1% after a small anti-aliasing tolerance
 Zero unexplained layout displacement
 ```
+
+For exact pixel identity, also run the comparison with `--channel-tolerance 0`
+in a separate output directory for each section/state. Require zero changed
+pixels and no excluded design content; qualify the claim with the tested canvas
+and environment. A tolerance-based pass is not 100% identity. Keep any remaining
+differences or unavailable captures explicitly open in the report; do not mark
+the exact-match target achieved. Link the report in the final handoff, with a
+compact section/node/status table.
 
 Prefer completion wording like:
 
@@ -470,11 +473,11 @@ rather than an unqualified "pixel-perfect."
 
 | Mistake | Fix |
 |---|---|
-| Using `mcp__figma__*` tools | Use the REST API via the scripts in this skill -- MCP caches a stale token and 403s |
-| `mobile/.env.dev` or `FIGMA_API_KEY` is missing | Stop and ask the user to add it; do not invent or expose a token |
+| Using `mcp__figma__*` tools | Use the REST API via the scripts in this skill -- the project standardizes on REST |
+| `.env.dev` or its key is missing/empty | Try the literal key in `~/.zshrc`; ask only if both sources lack a key |
 | Secret-bearing `mobile/.env.dev` is listed as a Flutter asset | Stop and separate public runtime config from the local Figma secret; never bundle the token |
 | Repository uses a nonstandard Flutter package location | Resolve its `pubspec.yaml` and set `FIGMA_ENV_FILE` explicitly |
-| Hardcoding or logging the token | Read it fresh from the env file each run; never echo it |
+| Hardcoding or logging the token | Read the selected source fresh each run; never echo it |
 | Using a `node-id` with a dash in an API call | `parse_figma_url.py` converts it automatically -- don't hand-edit URLs |
 | Re-fetching the same node repeatedly | Reuse the cached `node.json` in the workspace |
 | Coding only from the parent frame/render | Inventory descendants, fetch local component definitions/sets to closure, then implement |

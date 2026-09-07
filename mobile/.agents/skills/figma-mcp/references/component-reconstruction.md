@@ -75,6 +75,11 @@ against the actual description, properties, content, and repository conventions.
 
 ## Require an implementation plan
 
+Keep this mapping in the section-level `implementation_report.md` described in
+`section-handoff.md`, including direct links to placed instances and their main
+components/sets, plus the actual Dart paths. Reuse requires matching the target
+instance's visual properties and overrides as well as behavior and variants.
+
 Before editing Flutter, record for every significant layer:
 
 ```text

@@ -140,45 +140,37 @@ def dependency_ids(
     local_missing: set[str] = set()
     rows: dict[tuple[str, str], tuple[str, str, str, str, str]] = {}
 
+    def record_dependency(node: dict[str, Any], dependency_id: str, metadata: dict[str, Any]) -> None:
+        known_remote = metadata.get("remote") is True
+        known_local = metadata.get("remote") is False or dependency_id in index
+        source = "remote" if known_remote else "local" if known_local else "unknown"
+        rows[(dependency_id, str(node.get("id", "")))] = (
+            str(node.get("id", "")), str(node.get("name", "")), dependency_id,
+            str(metadata.get("name", "")), source,
+        )
+        if known_local and not known_remote and dependency_id not in index:
+            local_missing.add(dependency_id)
+        set_id = str(metadata.get("componentSetId") or "")
+        if set_id and known_local and not known_remote and set_id not in index:
+            local_missing.add(set_id)
+
     for document in documents.values():
         for node, _ in walk(document):
             if node.get("type") != "INSTANCE":
                 continue
-            component_id = str(node.get("componentId", ""))
-            if not component_id:
-                continue
-            metadata = metadata_for_instance(node, components)
-            remote = bool(metadata.get("remote"))
-            component_set_id = str(metadata.get("componentSetId") or "")
-            rows[(component_id, str(node.get("id", "")))] = (
-                str(node.get("id", "")),
-                str(node.get("name", "")),
-                component_id,
-                str(metadata.get("name", "")),
-                "remote" if remote else "local",
-            )
-            if not remote and component_id not in index:
-                local_missing.add(component_id)
-            if component_set_id and not remote and component_set_id not in index:
-                local_missing.add(component_set_id)
-
-            properties = node.get("componentProperties")
+            component_id = str(node.get("componentId") or "")
+            record_dependency(node, component_id, metadata_for_instance(node, components))
+            properties = node.get("componentProperties", {})
             if isinstance(properties, dict):
-                for property_value in properties.values():
-                    if not isinstance(property_value, dict):
+                for value in properties.values():
+                    if not isinstance(value, dict) or value.get("type") != "INSTANCE_SWAP":
                         continue
-                    if str(property_value.get("type")) != "INSTANCE_SWAP":
-                        continue
-                    swapped_id = str(property_value.get("value") or "")
-                    swapped_metadata = components.get(swapped_id, {})
-                    if swapped_id and not bool(
-                        isinstance(swapped_metadata, dict) and swapped_metadata.get("remote")
-                    ) and swapped_id not in index:
-                        local_missing.add(swapped_id)
+                    swapped_id = str(value.get("value") or "")
+                    metadata = components.get(swapped_id, {})
+                    record_dependency(node, swapped_id, metadata if isinstance(metadata, dict) else {})
 
-    local_missing -= set(documents)
-    local_missing &= set(components) | set(component_sets)
     return sorted(local_missing), sorted(rows.values())
+
 
 
 def description_for(
@@ -271,8 +263,10 @@ def build_report(
     lines.extend(["", "## Next local component fetch", ""])
     if missing:
         lines.extend(f"- `{node_id}`" for node_id in missing)
+    elif any(row[-1] == "unknown" for row in dependency_rows):
+        lines.append("Dependency closure is UNRESOLVED: inspect unknown-source metadata before implementation.")
     else:
-        lines.append("Dependency closure is complete for local components.")
+        lines.append("Dependency closure is complete for local components; remote definitions remain separately scoped.")
     lines.append("")
     return "\n".join(lines), missing
 

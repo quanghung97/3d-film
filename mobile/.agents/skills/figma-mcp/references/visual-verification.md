@@ -98,7 +98,7 @@ raw difference bounding box
 tolerance difference bounding box
 ```
 
-Suggested initial target:
+Iteration checkpoint (not acceptance for a 100% fidelity request):
 
 ```text
 Changed pixels <= 1%
@@ -106,11 +106,20 @@ Zero unexplained layout displacement
 No clipping or missing content
 ```
 
+Compare each requested section/state as well as its parent screen, following
+`section-handoff.md`. For an exact-match request, run again with
+`--channel-tolerance 0` in a separate output directory. Only zero raw changed
+pixels supports pixel identity for the recorded capture conditions. Tolerance
+metrics and documented differences do not establish 100% identity.
+
 ## Exclusions
 
 Justified exclusions may include dynamic status-bar time, native text rasterization,
 intentionally dynamic content, and native control rendering. Document every
 exclusion.
+
+Do not exclude design content to satisfy exact-match acceptance. Any exclusion
+must limit the scope of the reported result explicitly.
 
 ## Fix order
 
