@@ -9,6 +9,7 @@
 // coverage:ignore-file
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
+
 import 'package:dio/dio.dart' as _i361;
 import 'package:firebase_messaging/firebase_messaging.dart' as _i892;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
@@ -59,11 +60,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i393.PushNotificationService>(
       () => _i393.PushNotificationService(gh<_i892.FirebaseMessaging>()),
     );
-    gh.factory<_i912.PaywallBloc>(
-      () => _i912.PaywallBloc(gh<_i525.IIapService>()),
-    );
     gh.lazySingleton<_i571.SecureStore>(
       () => _i571.FlutterSecureStore(gh<_i558.FlutterSecureStorage>()),
+    );
+    gh.lazySingleton<_i541.LocalAuthSessionStore>(
+      () => _i541.LocalAuthSessionStore(gh<_i571.SecureStore>()),
     );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.mainDio(gh<_i571.SecureStore>()),
@@ -72,8 +73,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
-    gh.lazySingleton<_i541.LocalAuthSessionStore>(
-      () => _i541.LocalAuthSessionStore(gh<_i571.SecureStore>()),
+    gh.factory<_i912.PaywallBloc>(
+      () => _i912.PaywallBloc(gh<_i525.IIapService>()),
     );
     gh.lazySingleton<_i367.IAuthRepository>(
       () => _i388.AuthRepositoryImpl(gh<_i555.AuthApi>()),

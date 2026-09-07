@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
 
 /// Shared page scaffold: gradient background, optional back button, and a
 /// consistent safe-area padded body. Every screen composes this instead of a

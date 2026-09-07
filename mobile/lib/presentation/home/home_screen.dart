@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile/app/router/routes.dart';
-import 'package:mobile/core/theme/app_spacing.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
 
 /// Post-auth landing screen.
 ///

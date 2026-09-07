@@ -1,6 +1,6 @@
 import 'package:injectable/injectable.dart';
-import 'package:mobile/core/iap/i_iap_service.dart';
-import 'package:mobile/core/iap/mock_iap_service.dart';
+import 'package:lifelight/core/iap/i_iap_service.dart';
+import 'package:lifelight/core/iap/mock_iap_service.dart';
 
 /// Provides the active [IIapService] singleton.
 ///

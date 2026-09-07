@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/core/theme/app_spacing.dart';
-import 'package:mobile/core/theme/app_text_styles.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_text_styles.dart';
 
 /// One page of the onboarding carousel: an illustration plus a title and
 /// description.

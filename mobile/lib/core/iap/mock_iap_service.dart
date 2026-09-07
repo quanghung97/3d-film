@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:mobile/core/iap/i_iap_service.dart';
-import 'package:mobile/core/iap/iap_product_enum.dart';
+import 'package:lifelight/core/iap/i_iap_service.dart';
+import 'package:lifelight/core/iap/iap_product_enum.dart';
 
 /// Mock [IIapService] used until a real store integration lands.
 ///

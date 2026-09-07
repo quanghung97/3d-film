@@ -1,4 +1,4 @@
-import 'package:mobile/shared/extensions/num_extensions.dart';
+import 'package:lifelight/shared/extensions/num_extensions.dart';
 
 /// Central formatting extensions for [DateTime]. All display/wire date
 /// formatting goes through here — never inline `padLeft`/manual

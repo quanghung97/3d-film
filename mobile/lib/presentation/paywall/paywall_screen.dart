@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:mobile/common/scaffold/app_scaffold.dart';
-import 'package:mobile/common/widgets/app_button.dart';
-import 'package:mobile/common/widgets/app_loading.dart';
-import 'package:mobile/common/widgets/toast/app_toast.dart';
-import 'package:mobile/common/widgets/toast/app_toast_type.dart';
-import 'package:mobile/core/bloc/app_bloc_status.dart';
-import 'package:mobile/core/theme/app_spacing.dart';
-import 'package:mobile/core/theme/app_text_styles.dart';
-import 'package:mobile/l10n/app_localizations.dart';
-import 'package:mobile/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
-import 'package:mobile/presentation/paywall/widgets/paywall_benefit_row.dart';
-import 'package:mobile/presentation/paywall/widgets/paywall_plan_card.dart';
+import 'package:lifelight/common/scaffold/app_scaffold.dart';
+import 'package:lifelight/common/widgets/app_button.dart';
+import 'package:lifelight/common/widgets/app_loading.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_text_styles.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:lifelight/presentation/paywall/widgets/paywall_benefit_row.dart';
+import 'package:lifelight/presentation/paywall/widgets/paywall_plan_card.dart';
 
 /// Premium paywall screen shown at [Routes.paywall].
 ///

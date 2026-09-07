@@ -1,10 +1,10 @@
 import 'package:injectable/injectable.dart';
-import 'package:mobile/core/network/api_exception.dart';
-import 'package:mobile/data/auth/apis/auth_api.dart';
-import 'package:mobile/data/auth/models/requests/social_login_request.dart';
-import 'package:mobile/domain/auth/entities/auth_session_entity.dart';
-import 'package:mobile/domain/auth/entities/user_entity.dart';
-import 'package:mobile/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/auth/apis/auth_api.dart';
+import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
+import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/i_auth_repository.dart';
 
 @LazySingleton(as: IAuthRepository)
 class AuthRepositoryImpl implements IAuthRepository {

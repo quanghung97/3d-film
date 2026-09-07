@@ -30,21 +30,125 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
+  # ==========================================
+  # 1. CORE / DI (Dependency Injection)
+  # ==========================================
+  get_it: ^9.2.1
+  injectable: ^3.0.0
+
+  # ==========================================
+  # 2. NETWORKING & API
+  # ==========================================
+  dio: ^5.11.0
+  retrofit: ^4.9.2
+
+  # ==========================================
+  # 3. MODEL / CODE GENERATION ANNOTATIONS
+  # ==========================================
+  freezed_annotation: ^3.1.0
+  json_annotation: ^4.12.0
+
+  # ==========================================
+  # 4. STATE MANAGEMENT
+  # ==========================================
+  flutter_bloc: ^9.1.1
+
+  # ==========================================
+  # 5. NAVIGATION / ROUTING
+  # ==========================================
+  go_router: ^17.3.0
+
+  # ==========================================
+  # 6. LOCAL STORAGE
+  # ==========================================
+  flutter_secure_storage: ^10.3.1
+
+  # ==========================================
+  # 7. UI / UX
+  # ==========================================
   cupertino_icons: ^1.0.8
+  flutter_screenutil_plus: ^1.6.0
+  flutter_svg: ^2.3.0
+
+  # ==========================================
+  # 8. LOCALIZATION
+  # ==========================================
+  # Pinned to exactly what flutter_localizations (from the Flutter SDK)
+  # requires — the SDK forces this exact version regardless of a wider range.
+  intl: ^0.20.2
+
+  # ==========================================
+  # 9. OPTIONAL LOCAL CONFIG (Google client id only; API URL uses --dart-define)
+  # ==========================================
+  flutter_dotenv: ^6.0.1
+
+  # ==========================================
+  # 10. NOTIFICATIONS (Firebase Cloud Messaging)
+  # ==========================================
+  firebase_messaging: ^16.4.3
+  firebase_core: ^4.12.1
+
+  # ==========================================
+  # 11. AUTHENTICATION (Social login)
+  # ==========================================
+  flutter_facebook_auth: ^7.2.0
+  google_sign_in: ^7.2.0
+  sign_in_with_apple: ^8.1.0
+  app_tracking_transparency: ^2.0.7
+  crypto: ^3.0.6
+
+  # ==========================================
+  # 12. LOGGING / DEBUG
+  # ==========================================
+  talker_flutter: ^5.1.20
+  talker_dio_logger: ^5.1.20
+
+flutter_gen:
+  output: lib/gen/
+  assets:
+    # .env is a bundled asset for flutter_dotenv but must not generate an
+    # accessor: its stripped name collides with other top-level assets.
+    exclude:
+      - .env
+  integrations:
+    flutter_svg: true
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  # The "flutter_lints" package below contains a set of recommended lints to
-  # encourage good coding practices. The lint set provided by the package is
-  # activated in the `analysis_options.yaml` file located at the root of your
-  # package. See that file for information about deactivating specific lint
-  # rules and activating additional ones.
+  # ==========================================
+  # 1. LINT
+  # ==========================================
   flutter_lints: ^6.0.0
+
+  # ==========================================
+  # 2. APP ICON / SPLASH SCREEN (config in flutter_launcher_icons.yaml /
+  #    flutter_native_splash.yaml; scripts/bootstrap/icon_splash.sh fills
+  #    provided values from .env.setup and runs the matching generator)
+  # ==========================================
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
+
+  # ==========================================
+  # 3. CODE GENERATION (build_runner family)
+  # ==========================================
+  # Pinned below latest (2.15.3, which needs analyzer >=13.3) — kept in the
+  # analyzer <13 range that injectable_generator 3.0.2 requires (see note
+  # above). Revisit alongside the injectable_generator/freezed pin.
+  build_runner: ^2.15.0
+  freezed: ^3.2.5
+  json_serializable: ^6.14.0
+  retrofit_generator: ^10.2.8
+  # Pinned below latest (3.1.1) — that version requires analyzer ^13, which
+  # conflicts with freezed 3.2.5's analyzer <11 constraint. Revisit once
+  # freezed ships an analyzer-13-compatible release.
+  injectable_generator: 3.0.2
+  flutter_gen_runner: ^5.15.0
+
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -57,16 +161,13 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
+  # Enable generation of localized strings from ARB files (see l10n.yaml).
+  generate: true
 
-  # An image asset can refer to one or more resolution-specific "variants", see
-  # https://flutter.dev/to/resolution-aware-images
-
-  # For details regarding adding assets from package dependencies, see
-  # https://flutter.dev/to/asset-from-package
+  assets:
+    - .env
+    - assets/icons/
+    - assets/images/
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
@@ -79,11 +180,3 @@ flutter:
   #       - asset: fonts/Schyler-Regular.ttf
   #       - asset: fonts/Schyler-Italic.ttf
   #         style: italic
-  #   - family: Trajan Pro
-  #     fonts:
-  #       - asset: fonts/TrajanPro.ttf
-  #       - asset: fonts/TrajanPro_Bold.ttf
-  #         weight: 700
-  #
-  # For details regarding fonts from package dependencies,
-  # see https://flutter.dev/to/font-from-package

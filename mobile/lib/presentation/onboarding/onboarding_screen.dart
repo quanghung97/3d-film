@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile/app/router/routes.dart';
-import 'package:mobile/common/widgets/app_button.dart';
-import 'package:mobile/core/bloc/auth/auth_bloc.dart';
-import 'package:mobile/core/theme/app_spacing.dart';
-import 'package:mobile/core/theme/app_text_styles.dart';
-import 'package:mobile/gen/assets.gen.dart';
-import 'package:mobile/l10n/app_localizations.dart';
-import 'package:mobile/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
-import 'package:mobile/presentation/onboarding/widgets/onboarding_page_indicator.dart';
-import 'package:mobile/presentation/onboarding/widgets/onboarding_slide.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/app_button.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_text_styles.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:lifelight/presentation/onboarding/widgets/onboarding_page_indicator.dart';
+import 'package:lifelight/presentation/onboarding/widgets/onboarding_slide.dart';
 
 /// A 3-slide introduction carousel shown once to a fresh install at
 /// [Routes.onboarding]. "Skip"/finishing the last slide both mark onboarding

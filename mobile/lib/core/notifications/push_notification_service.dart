@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:injectable/injectable.dart';
-import 'package:mobile/common/widgets/toast/app_toast.dart';
-import 'package:mobile/core/logging/app_talker.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
 
 /// Receives FCM push notifications and requests notification permission.
 ///

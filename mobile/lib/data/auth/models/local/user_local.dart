@@ -1,5 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
-import 'package:mobile/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 
 part 'user_local.g.dart';
 

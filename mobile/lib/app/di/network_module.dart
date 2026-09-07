@@ -2,11 +2,11 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
-import 'package:mobile/core/config/app_config.dart';
-import 'package:mobile/core/logging/app_talker.dart';
-import 'package:mobile/core/network/dio_scope.dart';
-import 'package:mobile/core/network/token_interceptor.dart';
-import 'package:mobile/core/storage/secure_store.dart';
+import 'package:lifelight/core/config/app_config.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
+import 'package:lifelight/core/network/dio_scope.dart';
+import 'package:lifelight/core/network/token_interceptor.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
 
 /// Injectable module providing the shared singletons every feature API

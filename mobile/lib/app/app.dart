@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile/app/di/injection.dart';
-import 'package:mobile/app/router/app_router.dart';
-import 'package:mobile/core/bloc/auth/auth_bloc.dart';
-import 'package:mobile/core/theme/app_theme.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:lifelight/app/di/injection.dart';
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 /// Root widget of the app.
 ///

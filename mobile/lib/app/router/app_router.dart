@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mobile/app/di/injection.dart';
-import 'package:mobile/app/router/go_router_refresh_stream.dart';
-import 'package:mobile/app/router/routes.dart';
-import 'package:mobile/core/bloc/auth/auth_bloc.dart';
-import 'package:mobile/presentation/home/home_screen.dart';
-import 'package:mobile/presentation/login/bloc/login_bloc/login_bloc.dart';
-import 'package:mobile/presentation/login/login_screen.dart';
-import 'package:mobile/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
-import 'package:mobile/presentation/onboarding/onboarding_screen.dart';
-import 'package:mobile/presentation/splash/splash_screen.dart';
-import 'package:mobile/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
-import 'package:mobile/presentation/paywall/paywall_screen.dart';
-import 'package:mobile/presentation/welcome/welcome_screen.dart';
+import 'package:lifelight/app/di/injection.dart';
+import 'package:lifelight/app/router/go_router_refresh_stream.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/presentation/home/home_screen.dart';
+import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
+import 'package:lifelight/presentation/login/login_screen.dart';
+import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
+import 'package:lifelight/presentation/splash/splash_screen.dart';
+import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:lifelight/presentation/paywall/paywall_screen.dart';
+import 'package:lifelight/presentation/welcome/welcome_screen.dart';
 
 /// Root navigator key shared across the app.
 ///

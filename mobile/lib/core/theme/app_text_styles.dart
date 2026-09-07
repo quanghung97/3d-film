@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:mobile/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 
 /// Base typography tokens.
 ///

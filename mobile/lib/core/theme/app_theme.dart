@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 
 /// Centralized `ThemeData` for the app — the only place a `ColorScheme` or
 /// component theme is defined. Screens read `Theme.of(context)` or the

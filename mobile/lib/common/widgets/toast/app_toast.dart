@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:mobile/app/router/app_router.dart';
-import 'package:mobile/common/widgets/toast/app_toast_type.dart';
-import 'package:mobile/core/theme/app_colors.dart';
-import 'package:mobile/core/theme/app_radius.dart';
-import 'package:mobile/core/theme/app_spacing.dart';
-import 'package:mobile/core/theme/app_text_styles.dart';
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_radius.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_text_styles.dart';
 
 /// A lightweight, self-dismissing notification card.
 ///

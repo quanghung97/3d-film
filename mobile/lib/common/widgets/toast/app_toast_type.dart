@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 
 /// Semantic style for [AppToast] — selects the accent color and default icon.
 enum AppToastType { success, error, warning, info }

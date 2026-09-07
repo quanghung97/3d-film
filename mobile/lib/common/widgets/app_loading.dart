@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:mobile/app/router/app_router.dart';
-import 'package:mobile/core/theme/app_colors.dart';
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 
 class AppLoading extends StatelessWidget {
   final double size;

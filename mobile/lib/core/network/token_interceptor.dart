@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:mobile/core/storage/secure_store.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
 
 /// Attaches the stored access token as a bearer header on every request.
 ///

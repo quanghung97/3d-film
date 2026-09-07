@@ -4,7 +4,7 @@
 /// lives in one place; call sites never inline `padLeft`.
 library;
 
-import 'package:mobile/shared/extensions/num_extensions.dart';
+import 'package:lifelight/shared/extensions/num_extensions.dart';
 
 extension DurationFormatX on Duration {
   /// This duration as `mm:ss`, e.g. `Duration(minutes: 25, seconds: 3)` →

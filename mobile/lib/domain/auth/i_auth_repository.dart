@@ -1,5 +1,5 @@
-import 'package:mobile/domain/auth/entities/auth_session_entity.dart';
-import 'package:mobile/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 
 /// Social login + token lifecycle. Methods throw `ApiException` on failure;
 /// they never return null to signal an error.

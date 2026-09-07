@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:mobile/core/bloc/app_bloc_status.dart';
-import 'package:mobile/core/iap/i_iap_service.dart';
-import 'package:mobile/core/logging/app_talker.dart';
-import 'package:mobile/core/network/api_exception.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/iap/i_iap_service.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 
 part 'paywall_event.dart';
 part 'paywall_state.dart';

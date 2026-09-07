@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:injectable/injectable.dart';
-import 'package:mobile/core/network/token_interceptor.dart';
-import 'package:mobile/core/storage/secure_store.dart';
-import 'package:mobile/data/auth/models/local/user_local.dart';
-import 'package:mobile/domain/auth/entities/auth_session_entity.dart';
-import 'package:mobile/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/core/network/token_interceptor.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/models/local/user_local.dart';
+import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 
 /// Snapshot of the device's local auth session, read on cold start without
 /// any network round-trip.

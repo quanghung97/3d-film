@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:mobile/data/core/api_response.dart';
-import 'package:mobile/l10n/app_localizations.dart';
+import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 /// Coarse category used to pick a UI-safe message and to drive UI branching
 /// (retry button, login prompt, field errors, ...). The UI must switch on

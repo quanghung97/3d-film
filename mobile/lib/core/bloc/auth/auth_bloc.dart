@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:mobile/core/storage/secure_store.dart';
-import 'package:mobile/data/auth/datasources/local_auth_session_store.dart';
-import 'package:mobile/domain/auth/entities/user_entity.dart';
-import 'package:mobile/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/i_auth_repository.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';

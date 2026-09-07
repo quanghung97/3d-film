@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:mobile/common/widgets/app_loading.dart';
-import 'package:mobile/core/theme/app_colors.dart';
+import 'package:lifelight/common/widgets/app_loading.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 
 /// Cold-start placeholder shown while `AuthBloc` resolves the stored
 /// session.
