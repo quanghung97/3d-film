@@ -8,10 +8,7 @@
             "name": "DEV - Debug",
             "request": "launch",
             "type": "dart",
-            // "deviceId": "A28FE4D5-0BD5-460F-ADA3-4127E0439DE2", // iPhone 14 Pro Max Simulator
             "args": [
-                "--flavor",
-                "dev",
                 "--dart-define",
                 "BASE_URL=https://negotiate-destitute-suffice.ngrok-free.dev/api/v1/",
             ],

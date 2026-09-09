@@ -60,8 +60,8 @@ class PushNotificationService {
     try {
       final token = await _messaging.getToken();
       if (token != null) _logToken(token);
-    } on Exception catch (e, st) {
-      appTalker.error('Failed to get FCM token', e, st);
+    } on Exception catch (e) {
+      appTalker.error('Failed to get FCM token', e);
     }
   }
 
