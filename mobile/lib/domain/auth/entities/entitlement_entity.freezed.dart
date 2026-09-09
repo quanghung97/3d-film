@@ -14,7 +14,11 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EntitlementEntity {
 
- String get plan; String get preferredInterpretationStyle; String get preferredInterpretationLength; bool get ahaConsumed;
+/// Current entitlement tier, for example `free` or `pro`.
+ String get plan;/// User's preferred interpretation style.
+ String get preferredInterpretationStyle;/// User's preferred interpretation length.
+ String get preferredInterpretationLength;/// Whether the one-time Aha moment has already been consumed.
+ bool get ahaConsumed;
 /// Create a copy of EntitlementEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -212,9 +216,13 @@ class _EntitlementEntity implements EntitlementEntity {
   const _EntitlementEntity({required this.plan, required this.preferredInterpretationStyle, required this.preferredInterpretationLength, required this.ahaConsumed});
   
 
+/// Current entitlement tier, for example `free` or `pro`.
 @override final  String plan;
+/// User's preferred interpretation style.
 @override final  String preferredInterpretationStyle;
+/// User's preferred interpretation length.
 @override final  String preferredInterpretationLength;
+/// Whether the one-time Aha moment has already been consumed.
 @override final  bool ahaConsumed;
 
 /// Create a copy of EntitlementEntity

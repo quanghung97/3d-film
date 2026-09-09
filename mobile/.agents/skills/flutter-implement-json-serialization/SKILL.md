@@ -20,6 +20,10 @@ Inspect neighboring models and dependencies. Use manual serialization only for a
 - Keep wire keys in serialization code and domain invariants in domain/value objects.
 - Decide whether unknown keys are ignored and how unknown enum values behave.
 - Do not silently coerce malformed values unless the external contract requires it.
+- For every handwritten request or response model field, add an adjacent Dart
+  doc comment (`///`) explaining its contract meaning. Include wire-key,
+  nullability/default, unit/format, and allowed-value details when relevant;
+  do not merely repeat the field name.
 
 ## Implement narrowly
 

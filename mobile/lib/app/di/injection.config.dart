@@ -83,7 +83,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i138.AuthBloc(
         gh<_i367.IAuthRepository>(),
         gh<_i541.LocalAuthSessionStore>(),
-        gh<_i571.SecureStore>(),
       ),
     );
     gh.factory<_i507.LoginBloc>(

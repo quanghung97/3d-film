@@ -14,7 +14,16 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthSessionEntity {
 
- String get accessToken; String get refreshToken; UserEntity get user; bool get isNewUser; bool get hasCompletedOnboarding; String get language; EntitlementEntity get entitlement; String? get accessMode;
+/// Short-lived JWT used in the `Authorization: Bearer` header.
+ String get accessToken;/// Long-lived token used to obtain a new access-token pair.
+ String get refreshToken;/// Domain user associated with the authenticated session.
+ UserEntity get user;/// Whether this auth exchange created a new account; refresh responses
+/// always set this to false.
+ bool get isNewUser;/// Whether the user has completed the onboarding flow.
+ bool get hasCompletedOnboarding;/// Preferred language returned for the authenticated user.
+ String get language;/// Current subscription tier and interpretation preferences.
+ EntitlementEntity get entitlement;/// Post-onboarding entry mode (`journal` or `life_map`); null beforehand.
+ String? get accessMode;
 /// Create a copy of AuthSessionEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -234,13 +243,22 @@ class _AuthSessionEntity implements AuthSessionEntity {
   const _AuthSessionEntity({required this.accessToken, required this.refreshToken, required this.user, required this.isNewUser, required this.hasCompletedOnboarding, required this.language, required this.entitlement, this.accessMode});
   
 
+/// Short-lived JWT used in the `Authorization: Bearer` header.
 @override final  String accessToken;
+/// Long-lived token used to obtain a new access-token pair.
 @override final  String refreshToken;
+/// Domain user associated with the authenticated session.
 @override final  UserEntity user;
+/// Whether this auth exchange created a new account; refresh responses
+/// always set this to false.
 @override final  bool isNewUser;
+/// Whether the user has completed the onboarding flow.
 @override final  bool hasCompletedOnboarding;
+/// Preferred language returned for the authenticated user.
 @override final  String language;
+/// Current subscription tier and interpretation preferences.
 @override final  EntitlementEntity entitlement;
+/// Post-onboarding entry mode (`journal` or `life_map`); null beforehand.
 @override final  String? accessMode;
 
 /// Create a copy of AuthSessionEntity

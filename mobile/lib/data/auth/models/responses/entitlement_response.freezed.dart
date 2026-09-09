@@ -15,7 +15,11 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EntitlementResponse {
 
- String get plan;@JsonKey(name: 'preferred_interpretation_style') String get preferredInterpretationStyle;@JsonKey(name: 'preferred_interpretation_length') String get preferredInterpretationLength;@JsonKey(name: 'aha_consumed') bool get ahaConsumed;
+/// Current entitlement tier, for example `free` or `pro`.
+ String get plan;/// User's preferred interpretation style.
+@JsonKey(name: 'preferred_interpretation_style') String get preferredInterpretationStyle;/// User's preferred interpretation length.
+@JsonKey(name: 'preferred_interpretation_length') String get preferredInterpretationLength;/// Whether the one-time Aha moment has already been consumed.
+@JsonKey(name: 'aha_consumed') bool get ahaConsumed;
 /// Create a copy of EntitlementResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -213,9 +217,13 @@ class _EntitlementResponse implements EntitlementResponse {
   const _EntitlementResponse({required this.plan, @JsonKey(name: 'preferred_interpretation_style') required this.preferredInterpretationStyle, @JsonKey(name: 'preferred_interpretation_length') required this.preferredInterpretationLength, @JsonKey(name: 'aha_consumed') required this.ahaConsumed});
   factory _EntitlementResponse.fromJson(Map<String, dynamic> json) => _$EntitlementResponseFromJson(json);
 
+/// Current entitlement tier, for example `free` or `pro`.
 @override final  String plan;
+/// User's preferred interpretation style.
 @override@JsonKey(name: 'preferred_interpretation_style') final  String preferredInterpretationStyle;
+/// User's preferred interpretation length.
 @override@JsonKey(name: 'preferred_interpretation_length') final  String preferredInterpretationLength;
+/// Whether the one-time Aha moment has already been consumed.
 @override@JsonKey(name: 'aha_consumed') final  bool ahaConsumed;
 
 /// Create a copy of EntitlementResponse

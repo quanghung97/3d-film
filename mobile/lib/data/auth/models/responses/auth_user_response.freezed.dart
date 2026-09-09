@@ -15,7 +15,15 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthUserResponse {
 
-@JsonKey(name: 'user_id') String get userId;@JsonKey(name: 'is_new_user') bool get isNewUser;@JsonKey(name: 'has_completed_onboarding') bool get hasCompletedOnboarding; String get language; String? get name;@JsonKey(name: 'avatar_url') String? get avatarUrl;@JsonKey(name: 'access_mode') String? get accessMode;
+/// Stable user identifier assigned by the backend.
+@JsonKey(name: 'user_id') String get userId;/// True when this social-auth request created the user account.
+@JsonKey(name: 'is_new_user') bool get isNewUser;/// True after the user has completed the onboarding flow.
+@JsonKey(name: 'has_completed_onboarding') bool get hasCompletedOnboarding;/// Preferred language stored for the user.
+ String get language;/// User-facing display name, when the provider/account has one.
+ String? get name;/// Profile image URL, when the provider/account has one.
+@JsonKey(name: 'avatar_url') String? get avatarUrl;/// Entry mode selected during onboarding (`journal` or `life_map`).
+/// Null means the user has not selected an access mode yet.
+@JsonKey(name: 'access_mode') String? get accessMode;
 /// Create a copy of AuthUserResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -216,12 +224,20 @@ class _AuthUserResponse implements AuthUserResponse {
   const _AuthUserResponse({@JsonKey(name: 'user_id') required this.userId, @JsonKey(name: 'is_new_user') required this.isNewUser, @JsonKey(name: 'has_completed_onboarding') required this.hasCompletedOnboarding, required this.language, this.name, @JsonKey(name: 'avatar_url') this.avatarUrl, @JsonKey(name: 'access_mode') this.accessMode});
   factory _AuthUserResponse.fromJson(Map<String, dynamic> json) => _$AuthUserResponseFromJson(json);
 
+/// Stable user identifier assigned by the backend.
 @override@JsonKey(name: 'user_id') final  String userId;
+/// True when this social-auth request created the user account.
 @override@JsonKey(name: 'is_new_user') final  bool isNewUser;
+/// True after the user has completed the onboarding flow.
 @override@JsonKey(name: 'has_completed_onboarding') final  bool hasCompletedOnboarding;
+/// Preferred language stored for the user.
 @override final  String language;
+/// User-facing display name, when the provider/account has one.
 @override final  String? name;
+/// Profile image URL, when the provider/account has one.
 @override@JsonKey(name: 'avatar_url') final  String? avatarUrl;
+/// Entry mode selected during onboarding (`journal` or `life_map`).
+/// Null means the user has not selected an access mode yet.
 @override@JsonKey(name: 'access_mode') final  String? accessMode;
 
 /// Create a copy of AuthUserResponse

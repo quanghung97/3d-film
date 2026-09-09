@@ -31,6 +31,10 @@ void main() {
     expect(session.refreshToken, 'refresh-token');
     expect(session.user.id, 'user-1');
     expect(session.user.email, isNull);
+    expect(session.user.isNewUser, isTrue);
+    expect(session.user.hasCompletedOnboarding, isFalse);
+    expect(session.user.language, 'vi');
+    expect(session.user.accessMode, isNull);
     expect(session.isNewUser, isTrue);
     expect(session.hasCompletedOnboarding, isFalse);
     expect(session.language, 'vi');

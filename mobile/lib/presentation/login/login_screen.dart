@@ -44,13 +44,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _dispatch(BuildContext context, String provider) {
-    // if (!_acceptedNotifier.value) {
-    //   AppToast.show(
-    //     message: AppLocalizations.of(context)!.loginTermsRequired,
-    //     type: AppToastType.error,
-    //   );
-    //   return;
-    // }
     context.read<LoginBloc>().add(
       LoginEvent.socialRequested(
         provider: provider,

@@ -104,10 +104,12 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
       };
       return authenticatedReachable.contains(location) ? null : Routes.home;
     }(),
-    AuthUnauthenticated(:final hasSeenOnboarding) => () {
+    AuthUnauthenticated() => () {
       if (_unauthenticatedPaths.contains(location)) return null;
-      return hasSeenOnboarding ? Routes.login : Routes.onboarding;
+      return Routes.login;
     }(),
+
+    AuthOnboardingRequired() => Routes.onboarding,
   };
 }
 

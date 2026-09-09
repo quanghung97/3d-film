@@ -49,6 +49,10 @@ Put domain-agnostic clients, common failure primitives, and reusable storage inf
 - Make DTOs match wire contracts, including nullable and optional distinctions.
 - Make local models match persistence contracts.
 - Make domain entities express business meaning and invariants.
+- Add an adjacent Dart doc comment (`///`) to every field in a handwritten
+  request or response DTO. Explain the field's semantic role and document
+  wire-key mapping, nullability/default semantics, units/format, or allowed
+  values whenever those details are part of the contract.
 - Prefer mapping extensions colocated with the model they adapt.
 - Keep a short extension in the DTO/model file; place a longer one in an adjacent `<model>_mapping.dart` under the same `models/` area.
 - Do not create a general `mappers/` folder by default.

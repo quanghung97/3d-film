@@ -15,7 +15,13 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthSessionResponse {
 
-@JsonKey(name: 'access_token') String get accessToken;@JsonKey(name: 'refresh_token') String get refreshToken;@JsonKey(name: 'token_type') String get tokenType;@JsonKey(name: 'expires_in') int get expiresIn; AuthUserResponse get user; EntitlementResponse get entitlement;
+/// Short-lived JWT used in the `Authorization: Bearer` header.
+@JsonKey(name: 'access_token') String get accessToken;/// Long-lived token used to obtain a new access-token pair.
+@JsonKey(name: 'refresh_token') String get refreshToken;/// Authentication scheme returned by the backend; currently `Bearer`.
+@JsonKey(name: 'token_type') String get tokenType;/// Access-token lifetime in seconds.
+@JsonKey(name: 'expires_in') int get expiresIn;/// User snapshot associated with the issued token pair.
+ AuthUserResponse get user;/// Entitlement and interpretation-preference snapshot for the user.
+ EntitlementResponse get entitlement;
 /// Create a copy of AuthSessionResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -233,11 +239,17 @@ class _AuthSessionResponse extends AuthSessionResponse {
   const _AuthSessionResponse({@JsonKey(name: 'access_token') required this.accessToken, @JsonKey(name: 'refresh_token') required this.refreshToken, @JsonKey(name: 'token_type') required this.tokenType, @JsonKey(name: 'expires_in') required this.expiresIn, required this.user, required this.entitlement}): super._();
   factory _AuthSessionResponse.fromJson(Map<String, dynamic> json) => _$AuthSessionResponseFromJson(json);
 
+/// Short-lived JWT used in the `Authorization: Bearer` header.
 @override@JsonKey(name: 'access_token') final  String accessToken;
+/// Long-lived token used to obtain a new access-token pair.
 @override@JsonKey(name: 'refresh_token') final  String refreshToken;
+/// Authentication scheme returned by the backend; currently `Bearer`.
 @override@JsonKey(name: 'token_type') final  String tokenType;
+/// Access-token lifetime in seconds.
 @override@JsonKey(name: 'expires_in') final  int expiresIn;
+/// User snapshot associated with the issued token pair.
 @override final  AuthUserResponse user;
+/// Entitlement and interpretation-preference snapshot for the user.
 @override final  EntitlementResponse entitlement;
 
 /// Create a copy of AuthSessionResponse

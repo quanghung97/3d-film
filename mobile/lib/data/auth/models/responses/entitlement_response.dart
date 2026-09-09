@@ -8,11 +8,18 @@ part 'entitlement_response.g.dart';
 @Freezed(fromJson: true, toJson: false)
 abstract class EntitlementResponse with _$EntitlementResponse {
   const factory EntitlementResponse({
+    /// Current entitlement tier, for example `free` or `pro`.
     required String plan,
+
+    /// User's preferred interpretation style.
     @JsonKey(name: 'preferred_interpretation_style')
     required String preferredInterpretationStyle,
+
+    /// User's preferred interpretation length.
     @JsonKey(name: 'preferred_interpretation_length')
     required String preferredInterpretationLength,
+
+    /// Whether the one-time Aha moment has already been consumed.
     @JsonKey(name: 'aha_consumed') required bool ahaConsumed,
   }) = _EntitlementResponse;
 
@@ -21,6 +28,7 @@ abstract class EntitlementResponse with _$EntitlementResponse {
 }
 
 extension EntitlementResponseMapping on EntitlementResponse {
+  /// Converts the transport snapshot into the domain entitlement value.
   EntitlementEntity toEntity() => EntitlementEntity(
     plan: plan,
     preferredInterpretationStyle: preferredInterpretationStyle,

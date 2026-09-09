@@ -12,9 +12,10 @@ sealed class AuthState with _$AuthState {
   /// A valid session exists.
   const factory AuthState.authenticated(UserEntity user) = AuthAuthenticated;
 
-  /// No valid session. [hasSeenOnboarding] decides Onboarding vs Welcome/Login.
-  const factory AuthState.unauthenticated({required bool hasSeenOnboarding}) =
-      AuthUnauthenticated;
+  const factory AuthState.onboardingRequired() = AuthOnboardingRequired;
+
+  /// No valid session
+  const factory AuthState.unauthenticated() = AuthUnauthenticated;
 }
 
 extension AuthStateX on AuthState {

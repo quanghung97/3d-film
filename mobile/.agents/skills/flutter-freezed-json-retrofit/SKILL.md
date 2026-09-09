@@ -21,6 +21,16 @@ Read `pubspec.yaml`, the lockfile, build configuration, and neighboring generate
 - Add custom converters only for demonstrated irregularities and test them.
 - Do not add domain behavior to DTOs.
 
+### Document request and response fields
+
+Every field in a handwritten request or response DTO must have an adjacent
+Dart doc comment (`///`) in the source declaration. Describe the field's
+semantic role in the API contract rather than restating its identifier. When
+relevant, include the wire key, nullability or default behavior, units/format,
+and the allowed enum values. Keep comments above annotations so the meaning is
+visible next to the field and is carried into generated documentation where
+the generator supports it. Do not add these comments to generated files.
+
 Follow the neighboring model's Freezed form. For the installed Freezed 3 factory form, use `abstract class` (or `sealed class` for a union). See the [versioned Freezed guide](https://pub.dev/packages/freezed/versions/3.2.5). A declaration shape is:
 
 ```dart
@@ -32,7 +42,10 @@ part 'user_dto.g.dart';
 @freezed
 abstract class UserDto with _$UserDto {
   const factory UserDto({
+    /// Stable user identifier assigned by the backend.
     required String id,
+
+    /// Display name returned for the user-facing profile.
     required String displayName,
   }) = _UserDto;
 

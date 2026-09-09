@@ -55,13 +55,12 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStartupRequested value)?  startupRequested,TResult Function( AuthLoginSucceeded value)?  loginSucceeded,TResult Function( AuthOnboardingSeen value)?  onboardingSeen,TResult Function( AuthLoggedOut value)?  loggedOut,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStartupRequested value)?  startupRequested,TResult Function( AuthLoginSucceeded value)?  loginSucceeded,TResult Function( AuthLoggedOut value)?  loggedOut,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
 return startupRequested(_that);case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that);case AuthOnboardingSeen() when onboardingSeen != null:
-return onboardingSeen(_that);case AuthLoggedOut() when loggedOut != null:
+return loginSucceeded(_that);case AuthLoggedOut() when loggedOut != null:
 return loggedOut(_that);case _:
   return orElse();
 
@@ -80,13 +79,12 @@ return loggedOut(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStartupRequested value)  startupRequested,required TResult Function( AuthLoginSucceeded value)  loginSucceeded,required TResult Function( AuthOnboardingSeen value)  onboardingSeen,required TResult Function( AuthLoggedOut value)  loggedOut,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStartupRequested value)  startupRequested,required TResult Function( AuthLoginSucceeded value)  loginSucceeded,required TResult Function( AuthLoggedOut value)  loggedOut,}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested():
 return startupRequested(_that);case AuthLoginSucceeded():
-return loginSucceeded(_that);case AuthOnboardingSeen():
-return onboardingSeen(_that);case AuthLoggedOut():
+return loginSucceeded(_that);case AuthLoggedOut():
 return loggedOut(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -101,13 +99,12 @@ return loggedOut(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStartupRequested value)?  startupRequested,TResult? Function( AuthLoginSucceeded value)?  loginSucceeded,TResult? Function( AuthOnboardingSeen value)?  onboardingSeen,TResult? Function( AuthLoggedOut value)?  loggedOut,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStartupRequested value)?  startupRequested,TResult? Function( AuthLoginSucceeded value)?  loginSucceeded,TResult? Function( AuthLoggedOut value)?  loggedOut,}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
 return startupRequested(_that);case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that);case AuthOnboardingSeen() when onboardingSeen != null:
-return onboardingSeen(_that);case AuthLoggedOut() when loggedOut != null:
+return loginSucceeded(_that);case AuthLoggedOut() when loggedOut != null:
 return loggedOut(_that);case _:
   return null;
 
@@ -125,12 +122,11 @@ return loggedOut(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  startupRequested,TResult Function( UserEntity user)?  loginSucceeded,TResult Function()?  onboardingSeen,TResult Function()?  loggedOut,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  startupRequested,TResult Function( UserEntity user)?  loginSucceeded,TResult Function()?  loggedOut,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
 return startupRequested();case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that.user);case AuthOnboardingSeen() when onboardingSeen != null:
-return onboardingSeen();case AuthLoggedOut() when loggedOut != null:
+return loginSucceeded(_that.user);case AuthLoggedOut() when loggedOut != null:
 return loggedOut();case _:
   return orElse();
 
@@ -149,12 +145,11 @@ return loggedOut();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  startupRequested,required TResult Function( UserEntity user)  loginSucceeded,required TResult Function()  onboardingSeen,required TResult Function()  loggedOut,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  startupRequested,required TResult Function( UserEntity user)  loginSucceeded,required TResult Function()  loggedOut,}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested():
 return startupRequested();case AuthLoginSucceeded():
-return loginSucceeded(_that.user);case AuthOnboardingSeen():
-return onboardingSeen();case AuthLoggedOut():
+return loginSucceeded(_that.user);case AuthLoggedOut():
 return loggedOut();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -169,12 +164,11 @@ return loggedOut();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  startupRequested,TResult? Function( UserEntity user)?  loginSucceeded,TResult? Function()?  onboardingSeen,TResult? Function()?  loggedOut,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  startupRequested,TResult? Function( UserEntity user)?  loginSucceeded,TResult? Function()?  loggedOut,}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
 return startupRequested();case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that.user);case AuthOnboardingSeen() when onboardingSeen != null:
-return onboardingSeen();case AuthLoggedOut() when loggedOut != null:
+return loginSucceeded(_that.user);case AuthLoggedOut() when loggedOut != null:
 return loggedOut();case _:
   return null;
 
@@ -293,38 +287,6 @@ $UserEntityCopyWith<$Res> get user {
 /// @nodoc
 
 
-class AuthOnboardingSeen implements AuthEvent {
-  const AuthOnboardingSeen();
-  
-
-
-
-
-
-
-@override
-bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingSeen);
-}
-
-
-@override
-int get hashCode => runtimeType.hashCode;
-
-@override
-String toString() {
-  return 'AuthEvent.onboardingSeen()';
-}
-
-
-}
-
-
-
-
-/// @nodoc
-
-
 class AuthLoggedOut implements AuthEvent {
   const AuthLoggedOut();
   
@@ -398,13 +360,14 @@ extension AuthStatePatterns on AuthState {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthInitial value)?  initial,TResult Function( AuthLoading value)?  loading,TResult Function( AuthAuthenticated value)?  authenticated,TResult Function( AuthUnauthenticated value)?  unauthenticated,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthInitial value)?  initial,TResult Function( AuthLoading value)?  loading,TResult Function( AuthAuthenticated value)?  authenticated,TResult Function( AuthOnboardingRequired value)?  onboardingRequired,TResult Function( AuthUnauthenticated value)?  unauthenticated,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial(_that);case AuthLoading() when loading != null:
 return loading(_that);case AuthAuthenticated() when authenticated != null:
-return authenticated(_that);case AuthUnauthenticated() when unauthenticated != null:
+return authenticated(_that);case AuthOnboardingRequired() when onboardingRequired != null:
+return onboardingRequired(_that);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated(_that);case _:
   return orElse();
 
@@ -423,13 +386,14 @@ return unauthenticated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthInitial value)  initial,required TResult Function( AuthLoading value)  loading,required TResult Function( AuthAuthenticated value)  authenticated,required TResult Function( AuthUnauthenticated value)  unauthenticated,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthInitial value)  initial,required TResult Function( AuthLoading value)  loading,required TResult Function( AuthAuthenticated value)  authenticated,required TResult Function( AuthOnboardingRequired value)  onboardingRequired,required TResult Function( AuthUnauthenticated value)  unauthenticated,}){
 final _that = this;
 switch (_that) {
 case AuthInitial():
 return initial(_that);case AuthLoading():
 return loading(_that);case AuthAuthenticated():
-return authenticated(_that);case AuthUnauthenticated():
+return authenticated(_that);case AuthOnboardingRequired():
+return onboardingRequired(_that);case AuthUnauthenticated():
 return unauthenticated(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -444,13 +408,14 @@ return unauthenticated(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthInitial value)?  initial,TResult? Function( AuthLoading value)?  loading,TResult? Function( AuthAuthenticated value)?  authenticated,TResult? Function( AuthUnauthenticated value)?  unauthenticated,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthInitial value)?  initial,TResult? Function( AuthLoading value)?  loading,TResult? Function( AuthAuthenticated value)?  authenticated,TResult? Function( AuthOnboardingRequired value)?  onboardingRequired,TResult? Function( AuthUnauthenticated value)?  unauthenticated,}){
 final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial(_that);case AuthLoading() when loading != null:
 return loading(_that);case AuthAuthenticated() when authenticated != null:
-return authenticated(_that);case AuthUnauthenticated() when unauthenticated != null:
+return authenticated(_that);case AuthOnboardingRequired() when onboardingRequired != null:
+return onboardingRequired(_that);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated(_that);case _:
   return null;
 
@@ -468,13 +433,14 @@ return unauthenticated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserEntity user)?  authenticated,TResult Function( bool hasSeenOnboarding)?  unauthenticated,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserEntity user)?  authenticated,TResult Function()?  onboardingRequired,TResult Function()?  unauthenticated,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
 return loading();case AuthAuthenticated() when authenticated != null:
-return authenticated(_that.user);case AuthUnauthenticated() when unauthenticated != null:
-return unauthenticated(_that.hasSeenOnboarding);case _:
+return authenticated(_that.user);case AuthOnboardingRequired() when onboardingRequired != null:
+return onboardingRequired();case AuthUnauthenticated() when unauthenticated != null:
+return unauthenticated();case _:
   return orElse();
 
 }
@@ -492,13 +458,14 @@ return unauthenticated(_that.hasSeenOnboarding);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserEntity user)  authenticated,required TResult Function( bool hasSeenOnboarding)  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserEntity user)  authenticated,required TResult Function()  onboardingRequired,required TResult Function()  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthInitial():
 return initial();case AuthLoading():
 return loading();case AuthAuthenticated():
-return authenticated(_that.user);case AuthUnauthenticated():
-return unauthenticated(_that.hasSeenOnboarding);}
+return authenticated(_that.user);case AuthOnboardingRequired():
+return onboardingRequired();case AuthUnauthenticated():
+return unauthenticated();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -512,13 +479,14 @@ return unauthenticated(_that.hasSeenOnboarding);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserEntity user)?  authenticated,TResult? Function( bool hasSeenOnboarding)?  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserEntity user)?  authenticated,TResult? Function()?  onboardingRequired,TResult? Function()?  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
 return loading();case AuthAuthenticated() when authenticated != null:
-return authenticated(_that.user);case AuthUnauthenticated() when unauthenticated != null:
-return unauthenticated(_that.hasSeenOnboarding);case _:
+return authenticated(_that.user);case AuthOnboardingRequired() when onboardingRequired != null:
+return onboardingRequired();case AuthUnauthenticated() when unauthenticated != null:
+return unauthenticated();case _:
   return null;
 
 }
@@ -668,67 +636,65 @@ $UserEntityCopyWith<$Res> get user {
 /// @nodoc
 
 
-class AuthUnauthenticated implements AuthState {
-  const AuthUnauthenticated({required this.hasSeenOnboarding});
+class AuthOnboardingRequired implements AuthState {
+  const AuthOnboardingRequired();
   
 
- final  bool hasSeenOnboarding;
 
-/// Create a copy of AuthState
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$AuthUnauthenticatedCopyWith<AuthUnauthenticated> get copyWith => _$AuthUnauthenticatedCopyWithImpl<AuthUnauthenticated>(this, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthUnauthenticated&&(identical(other.hasSeenOnboarding, hasSeenOnboarding) || other.hasSeenOnboarding == hasSeenOnboarding));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingRequired);
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,hasSeenOnboarding);
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AuthState.unauthenticated(hasSeenOnboarding: $hasSeenOnboarding)';
+  return 'AuthState.onboardingRequired()';
 }
 
 
 }
+
+
+
 
 /// @nodoc
-abstract mixin class $AuthUnauthenticatedCopyWith<$Res> implements $AuthStateCopyWith<$Res> {
-  factory $AuthUnauthenticatedCopyWith(AuthUnauthenticated value, $Res Function(AuthUnauthenticated) _then) = _$AuthUnauthenticatedCopyWithImpl;
-@useResult
-$Res call({
- bool hasSeenOnboarding
-});
+
+
+class AuthUnauthenticated implements AuthState {
+  const AuthUnauthenticated();
+  
 
 
 
 
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthUnauthenticated);
 }
-/// @nodoc
-class _$AuthUnauthenticatedCopyWithImpl<$Res>
-    implements $AuthUnauthenticatedCopyWith<$Res> {
-  _$AuthUnauthenticatedCopyWithImpl(this._self, this._then);
 
-  final AuthUnauthenticated _self;
-  final $Res Function(AuthUnauthenticated) _then;
 
-/// Create a copy of AuthState
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? hasSeenOnboarding = null,}) {
-  return _then(AuthUnauthenticated(
-hasSeenOnboarding: null == hasSeenOnboarding ? _self.hasSeenOnboarding : hasSeenOnboarding // ignore: cast_nullable_to_non_nullable
-as bool,
-  ));
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'AuthState.unauthenticated()';
 }
 
 
 }
+
+
+
 
 // dart format on

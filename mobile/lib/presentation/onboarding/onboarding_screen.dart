@@ -4,7 +4,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -39,18 +38,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _onNext(int currentPage) {
     if (currentPage == _pageCount - 1) {
-      _finish();
+      context.go(Routes.login);
       return;
     }
     _pageController.nextPage(
       duration: const Duration(milliseconds: 300),
       curve: Curves.easeOut,
     );
-  }
-
-  void _finish() {
-    context.read<AuthBloc>().add(const AuthEvent.onboardingSeen());
-    context.go(Routes.login);
   }
 
   @override
@@ -86,7 +80,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   vertical: AppSpacing.sm,
                 ),
                 child: TextButton(
-                  onPressed: _finish,
+                  onPressed: () => context.go(Routes.login),
                   child: Text(
                     l10n.onboardingSkip,
                     style: AppTypography.of(context).body.compact,

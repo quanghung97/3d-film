@@ -9,6 +9,14 @@
 - Keep timestamps explicit about UTC, offset, and local interpretation.
 - Avoid business validation inside DTO constructors; map into domain value objects that own invariants.
 
+## Document request and response fields
+
+Add an adjacent Dart doc comment (`///`) to every field in a handwritten
+request or response model. Explain the field's meaning in the external
+contract, not only its identifier. Include the wire key, nullable/default
+semantics, units/format, and allowed values when relevant. Keep the comment in
+the handwritten declaration; never edit generated output to add documentation.
+
 ## Map with extensions
 
 Prefer:
