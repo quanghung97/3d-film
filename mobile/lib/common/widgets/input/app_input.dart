@@ -1,38 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/input/app_input_type.dart';
+import 'package:lifelight/common/widgets/input/widgets/app_input_counter.dart';
 import 'package:lifelight/common/widgets/keys/app_input_key.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
 
-/// The field shapes in Figma's `input` component set.
-enum AppInputType {
-  /// Single-line free text.
-  text,
-
-  /// Date entry, with a trailing calendar affordance.
-  calendar,
-
-  /// Time entry, with a trailing clock affordance.
-  time,
-
-  /// Multi-line entry with a character counter underneath.
-  textarea,
-}
-
-extension on AppInputType {
-  bool get isMultiline => this == AppInputType.textarea;
-
-  /// The trailing glyph, or null for types that have none.
-  SvgGenImage? get trailingAsset => switch (this) {
-    AppInputType.calendar => Assets.icons.iconCalendar,
-    AppInputType.time => Assets.icons.iconClock,
-    AppInputType.text || AppInputType.textarea => null,
-  };
-}
+export 'app_input_type.dart';
 
 /// A form field matching Figma's `input` component set.
 ///
@@ -141,18 +117,7 @@ class _AppInputState extends State<AppInput> {
       children: [
         field,
         SizedBox(height: AppSpacing.xs),
-        ValueListenableBuilder<TextEditingValue>(
-          valueListenable: _controller,
-          builder: (context, value, _) => Text(
-            '${value.text.characters.length}/${widget.maxLength} characters',
-            key: AppInputKey.counter,
-            textAlign: TextAlign.right,
-            style: typography.label.small.copyWith(
-              fontFamily: AppTokenFontFamilies.normal,
-              color: colors.text.muted,
-            ),
-          ),
-        ),
+        AppInputCounter(controller: _controller, maxLength: widget.maxLength!),
       ],
     );
   }

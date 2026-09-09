@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
@@ -111,6 +112,23 @@ void main() {
     final dark = await detailBackground();
 
     expect(dark, isNot(light));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('state preview uses a contrasting frame surface', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(ComponentAuditKey.entry('appButton')));
+    await tester.pumpAndSettle();
+
+    final preview = find.byKey(
+      ComponentAuditKey.statePreview('Variant: primary'),
+    );
+    expect(preview, findsOneWidget);
+    final decoration = tester.widget<DecoratedBox>(preview).decoration;
+    final colors = AppTheme.light.extension<AppColors>()!;
+    expect((decoration as BoxDecoration).color, colors.surface.frame);
     expect(tester.takeException(), isNull);
   });
 }

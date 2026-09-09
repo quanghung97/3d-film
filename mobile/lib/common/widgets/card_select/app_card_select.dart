@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/common/widgets/card_select/widgets/app_card_select_pro_badge.dart';
 import 'package:lifelight/common/widgets/keys/app_card_select_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -75,7 +74,7 @@ class AppCardSelect extends StatelessWidget {
                           ),
                           if (pro) ...[
                             SizedBox(width: AppSpacing.sm),
-                            _ProBadge(selected: selected),
+                            AppCardSelectProBadge(selected: selected),
                           ],
                         ],
                       ),
@@ -104,43 +103,6 @@ class AppCardSelect extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// The "PRO" pill. Selected renders its text with the brand gradient, which
-/// needs a [ShaderMask] since [TextStyle] takes no gradient.
-class _ProBadge extends StatelessWidget {
-  const _ProBadge({required this.selected});
-
-  final bool selected;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final style = AppTypography.of(context).label.small;
-    final label = Text('PRO', style: style.copyWith(color: colors.text.accent));
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.chip.selectedBackground.withValues(alpha: 0.15),
-        border: Border.all(color: colors.border.secondary, width: 0.5),
-        borderRadius: BorderRadius.circular(AppRadius.xs),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 6.r, vertical: 2.r),
-        child: KeyedSubtree(
-          key: AppCardSelectKey.proBadge,
-          child: selected
-              ? ShaderMask(
-                  shaderCallback: (bounds) =>
-                      AppGradients.primaryBorder.createShader(bounds),
-                  blendMode: BlendMode.srcIn,
-                  child: label,
-                )
-              : label,
-        ),
       ),
     );
   }

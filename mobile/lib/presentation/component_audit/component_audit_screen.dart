@@ -3,13 +3,13 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/app_btn_bg.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
-import 'package:lifelight/common/widgets/app_card_select.dart';
+import 'package:lifelight/common/widgets/card_select/app_card_select.dart';
 import 'package:lifelight/common/widgets/app_card_select_option.dart';
 import 'package:lifelight/common/widgets/app_checkbox.dart';
 import 'package:lifelight/common/widgets/app_chip.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/app_input.dart';
-import 'package:lifelight/common/widgets/app_lifemap_cta.dart';
+import 'package:lifelight/common/widgets/input/app_input.dart';
+import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/common/widgets/app_search_icon.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
@@ -151,7 +151,9 @@ class _StateGroup extends StatelessWidget {
         ],
         SizedBox(height: AppSpacing.sm),
         DecoratedBox(
+          key: ComponentAuditKey.statePreview(label),
           decoration: BoxDecoration(
+            color: colors.surface.frame,
             border: Border.all(color: colors.border.subtle),
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),

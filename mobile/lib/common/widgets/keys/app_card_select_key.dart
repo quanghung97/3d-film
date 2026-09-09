@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// Test keys for [AppCardSelect] (`lib/common/widgets/app_card_select.dart`).
+/// Test keys for [AppCardSelect]
+/// (`lib/common/widgets/card_select/app_card_select.dart`).
 abstract final class AppCardSelectKey {
   /// The tappable card surface.
   static const card = ValueKey<String>('common.appCardSelect.card');

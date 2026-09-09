@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-/// Test keys for [AppLifemapCta] (`lib/common/widgets/app_lifemap_cta.dart`).
+/// Test keys for [AppLifemapCta]
+/// (`lib/common/widgets/lifemap_cta/app_lifemap_cta.dart`).
 abstract final class AppLifemapCtaKey {
   /// The tappable card surface.
   static const card = ValueKey<String>('common.appLifemapCta.card');

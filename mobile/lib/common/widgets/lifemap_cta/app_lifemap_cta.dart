@@ -1,21 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/keys/app_lifemap_cta_key.dart';
+import 'package:lifelight/common/widgets/lifemap_cta/app_astrology_mode.dart';
+import 'package:lifelight/common/widgets/lifemap_cta/widgets/app_lifemap_cta_illustration.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
 
-/// The app's two astrology systems, which choose the CTA's illustration.
-enum AppAstrologyMode {
-  /// Lotus artwork, sized to sit inside the card.
-  vedic,
-
-  /// Starburst artwork, which deliberately bleeds past the card's edges.
-  western,
-}
+export 'app_astrology_mode.dart';
 
 /// The life-map / rectification call-to-action card (Figma `lifemap-cta-vedic`
 /// and `western-mode`).
@@ -83,7 +77,7 @@ class AppLifemapCta extends StatelessWidget {
                   child: Row(
                     children: [
                       if (!isWestern) ...[
-                        _Illustration(mode: mode),
+                        AppLifemapCtaIllustration(mode: mode),
                         SizedBox(width: AppSpacing.lg),
                       ],
                       Expanded(
@@ -129,7 +123,7 @@ class AppLifemapCta extends StatelessWidget {
                     left: AppSpacing.sm,
                     top: -13.h,
                     bottom: -10.h,
-                    child: _Illustration(mode: mode),
+                    child: AppLifemapCtaIllustration(mode: mode),
                   ),
               ],
             ),
@@ -138,25 +132,4 @@ class AppLifemapCta extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Illustration extends StatelessWidget {
-  const _Illustration({required this.mode});
-
-  final AppAstrologyMode mode;
-
-  @override
-  Widget build(BuildContext context) => switch (mode) {
-    AppAstrologyMode.vedic => Assets.images.imageLifemapLotus.image(
-      key: AppLifemapCtaKey.illustration,
-      width: 48.r,
-      height: 39.r,
-      fit: BoxFit.contain,
-    ),
-    AppAstrologyMode.western => Assets.images.imageLifemapStarburst.image(
-      key: AppLifemapCtaKey.illustration,
-      width: 45.r,
-      fit: BoxFit.contain,
-    ),
-  };
 }

@@ -21,4 +21,8 @@ abstract final class ComponentAuditKey {
   /// The heading of one state group inside a detail page.
   static ValueKey<String> stateGroup(String label) =>
       ValueKey<String>('componentAudit.stateGroup.$label');
+
+  /// The preview surface of one state group inside a detail page.
+  static ValueKey<String> statePreview(String label) =>
+      ValueKey<String>('componentAudit.statePreview.$label');
 }

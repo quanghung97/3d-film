@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Test keys for [AppInput] (`lib/common/widgets/app_input.dart`).
+/// Test keys for [AppInput] (`lib/common/widgets/input/app_input.dart`).
 abstract final class AppInputKey {
   /// The editable text field.
   static const field = ValueKey<String>('common.appInput.field');
