@@ -6,9 +6,7 @@ import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 
 void main() {
-  testWidgets('renders at an arbitrary size without exception', (
-    tester,
-  ) async {
+  testWidgets('renders at an arbitrary size without exception', (tester) async {
     await tester.pumpWidget(
       _harness(const SizedBox(width: 358, height: 76, child: AppBtnBg())),
     );
@@ -21,6 +19,8 @@ void main() {
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) =>
-      MaterialApp(theme: AppTheme.light, home: Scaffold(body: child)),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.light,
+    home: Scaffold(body: child),
+  ),
 );

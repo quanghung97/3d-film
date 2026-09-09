@@ -171,14 +171,25 @@ flutter:
     - assets/icons/
     - assets/images/
 
-  # To add custom fonts to your application, add a fonts section here,
-  # in this "flutter" section. Each entry in this list should have a
-  # "family" key with the font family name, and a "fonts" key with a
-  # list giving the asset and other descriptors for the font. For
-  # example:
-  # fonts:
-  #   - family: Schyler
-  #     fonts:
-  #       - asset: fonts/Schyler-Regular.ttf
-  #       - asset: fonts/Schyler-Italic.ttf
-  #         style: italic
+  # Lora is the design system's primary (serif) face; Manjari is used only for
+  # the character counter under multi-line inputs. Both are SIL OFL 1.1 — the
+  # licenses ship alongside the files in assets/fonts/.
+  #
+  # Lora is a variable font (wght axis 400–700), so one asset covers the
+  # Regular/Medium/SemiBold weights the design calls for; the `weight`
+  # declarations below select positions on that axis.
+  fonts:
+    - family: Lora
+      fonts:
+        - asset: assets/fonts/Lora-Variable.ttf
+          weight: 400
+        - asset: assets/fonts/Lora-Variable.ttf
+          weight: 500
+        - asset: assets/fonts/Lora-Variable.ttf
+          weight: 600
+        - asset: assets/fonts/Lora-Variable.ttf
+          weight: 700
+    - family: Manjari
+      fonts:
+        - asset: assets/fonts/Manjari-Regular.ttf
+          weight: 400

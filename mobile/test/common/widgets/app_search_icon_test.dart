@@ -14,11 +14,13 @@ void main() {
     await tester.pumpWidget(_harness(const AppSearchIcon()));
     await tester.pumpAndSettle();
 
-    final svg = tester.widget<SvgPicture>(
-      find.byKey(AppSearchIconKey.icon),
-    );
+    final svg = tester.widget<SvgPicture>(find.byKey(AppSearchIconKey.icon));
     final expectedTint = ColorFilter.mode(
-      tester.element(find.byKey(AppSearchIconKey.icon)).appColors.icon.secondary,
+      tester
+          .element(find.byKey(AppSearchIconKey.icon))
+          .appColors
+          .icon
+          .secondary,
       BlendMode.srcIn,
     );
     expect(svg.colorFilter, expectedTint);
@@ -28,6 +30,8 @@ void main() {
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) =>
-      MaterialApp(theme: AppTheme.light, home: Scaffold(body: child)),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.light,
+    home: Scaffold(body: child),
+  ),
 );

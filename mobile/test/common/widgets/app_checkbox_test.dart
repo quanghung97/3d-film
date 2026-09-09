@@ -7,7 +7,9 @@ import 'package:lifelight/core/theme/app_theme.dart';
 
 void main() {
   testWidgets('renders off without exception', (tester) async {
-    await tester.pumpWidget(_harness(AppCheckbox(value: false, onChanged: (_) {})));
+    await tester.pumpWidget(
+      _harness(AppCheckbox(value: false, onChanged: (_) {})),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppCheckboxKey.checkbox), findsOneWidget);
@@ -15,7 +17,9 @@ void main() {
   });
 
   testWidgets('renders on without exception', (tester) async {
-    await tester.pumpWidget(_harness(AppCheckbox(value: true, onChanged: (_) {})));
+    await tester.pumpWidget(
+      _harness(AppCheckbox(value: true, onChanged: (_) {})),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byKey(AppCheckboxKey.checkbox), findsOneWidget);
@@ -25,7 +29,9 @@ void main() {
   testWidgets('tapping while off invokes onChanged with true', (tester) async {
     bool? changedTo;
     await tester.pumpWidget(
-      _harness(AppCheckbox(value: false, onChanged: (value) => changedTo = value)),
+      _harness(
+        AppCheckbox(value: false, onChanged: (value) => changedTo = value),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -39,7 +45,9 @@ void main() {
   testWidgets('tapping while on invokes onChanged with false', (tester) async {
     bool? changedTo;
     await tester.pumpWidget(
-      _harness(AppCheckbox(value: true, onChanged: (value) => changedTo = value)),
+      _harness(
+        AppCheckbox(value: true, onChanged: (value) => changedTo = value),
+      ),
     );
     await tester.pumpAndSettle();
 
@@ -53,6 +61,8 @@ void main() {
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) =>
-      MaterialApp(theme: AppTheme.light, home: Scaffold(body: child)),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.light,
+    home: Scaffold(body: child),
+  ),
 );

@@ -25,7 +25,9 @@ class AppChip extends StatelessWidget {
     final background = selected
         ? colors.chip.selectedBackground.withValues(alpha: 0.15)
         : colors.chip.defaultBackground.withValues(alpha: 0.1);
-    final textColor = selected ? colors.chip.selectedText : colors.text.onPrimary;
+    final textColor = selected
+        ? colors.chip.selectedText
+        : colors.text.onPrimary;
 
     return Material(
       color: Colors.transparent,
@@ -40,16 +42,16 @@ class AppChip extends StatelessWidget {
           decoration: BoxDecoration(
             color: background,
             borderRadius: borderRadius,
-            border: selected
-                ? Border.all(color: colors.border.strong)
-                : null,
+            border: selected ? Border.all(color: colors.border.strong) : null,
           ),
           child: Center(
             child: Text(
               label,
               key: AppChipKey.label,
-              style: AppTypography.of(context).body.compact.semibold
-                  .copyWith(color: textColor, fontSize: 14.sp),
+              style: AppTypography.of(context).body.compact.semibold.copyWith(
+                color: textColor,
+                fontSize: 14.sp,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),

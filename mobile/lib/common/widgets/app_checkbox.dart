@@ -9,11 +9,7 @@ import 'package:lifelight/core/theme/app_radius.dart';
 /// `checkbox` (On/Off) component. Off is an outline over a faint fill;
 /// On fills the whole box with the gradient and draws a white checkmark.
 class AppCheckbox extends StatelessWidget {
-  const AppCheckbox({
-    required this.value,
-    required this.onChanged,
-    super.key,
-  });
+  const AppCheckbox({required this.value, required this.onChanged, super.key});
 
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -46,7 +42,11 @@ class AppCheckbox extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.xs - 1.5.r),
             ),
             child: value
-                ? Icon(Icons.check, size: size * 0.5, color: colors.text.onOverlay)
+                ? Icon(
+                    Icons.check,
+                    size: size * 0.5,
+                    color: colors.text.onOverlay,
+                  )
                 : null,
           ),
         ),

@@ -12,6 +12,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     required this.status,
     required this.chip,
     required this.icon,
+    required this.input,
   });
 
   factory AppColors.fromTokens(
@@ -23,8 +24,10 @@ final class AppColors extends ThemeExtension<AppColors> {
       secondary: scheme.onSurfaceVariant,
       onPrimary: tokens.text.txDarkbluePrimary,
       onOverlay: tokens.text.txBaseWhite,
+      onOverlaySecondary: tokens.text.txBaseWhiteSecondary,
       muted: tokens.text.txSecondary,
       accent: tokens.text.txYellowPrimary,
+      placeholder: tokens.text.txPlaceholder,
     ),
     surface: AppSurfaceColors(
       background: scheme.surface,
@@ -37,6 +40,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       subtle: scheme.outlineVariant,
       strong: tokens.stroke.strokeColor,
       secondary: tokens.stroke.strokeColor2,
+      faint: tokens.stroke.strokeColor4,
     ),
     action: AppActionColors(
       primary: tokens.button.btPrimary,
@@ -55,7 +59,14 @@ final class AppColors extends ThemeExtension<AppColors> {
       selectedBackground: tokens.background.bgChipSelect,
       selectedText: tokens.text.txChipSelect,
     ),
-    icon: AppIconColors(secondary: tokens.icon.iconBlue),
+    icon: AppIconColors(
+      secondary: tokens.icon.iconBlue,
+      onDark: tokens.button.btPrimary,
+    ),
+    input: AppInputColors(
+      background: tokens.background.bgInput,
+      disabledBackground: tokens.background.bgInputDisable,
+    ),
   );
 
   final AppTextColors text;
@@ -65,6 +76,7 @@ final class AppColors extends ThemeExtension<AppColors> {
   final AppStatusColors status;
   final AppChipColors chip;
   final AppIconColors icon;
+  final AppInputColors input;
 
   @override
   AppColors copyWith({
@@ -75,6 +87,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     AppStatusColors? status,
     AppChipColors? chip,
     AppIconColors? icon,
+    AppInputColors? input,
   }) => AppColors(
     text: text ?? this.text,
     surface: surface ?? this.surface,
@@ -83,6 +96,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     status: status ?? this.status,
     chip: chip ?? this.chip,
     icon: icon ?? this.icon,
+    input: input ?? this.input,
   );
 
   @override
@@ -96,6 +110,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       status: status.lerp(other.status, t),
       chip: chip.lerp(other.chip, t),
       icon: icon.lerp(other.icon, t),
+      input: input.lerp(other.input, t),
     );
   }
 }
@@ -111,31 +126,39 @@ final class AppTextColors {
     required this.secondary,
     required this.onPrimary,
     required this.onOverlay,
+    required this.onOverlaySecondary,
     required this.muted,
     required this.accent,
+    required this.placeholder,
   });
 
   final Color primary;
   final Color secondary;
   final Color onPrimary;
   final Color onOverlay;
+  final Color onOverlaySecondary;
   final Color muted;
   final Color accent;
+  final Color placeholder;
 
   AppTextColors copyWith({
     Color? primary,
     Color? secondary,
     Color? onPrimary,
     Color? onOverlay,
+    Color? onOverlaySecondary,
     Color? muted,
     Color? accent,
+    Color? placeholder,
   }) => AppTextColors(
     primary: primary ?? this.primary,
     secondary: secondary ?? this.secondary,
     onPrimary: onPrimary ?? this.onPrimary,
     onOverlay: onOverlay ?? this.onOverlay,
+    onOverlaySecondary: onOverlaySecondary ?? this.onOverlaySecondary,
     muted: muted ?? this.muted,
     accent: accent ?? this.accent,
+    placeholder: placeholder ?? this.placeholder,
   );
 
   AppTextColors lerp(AppTextColors other, double t) => AppTextColors(
@@ -143,8 +166,14 @@ final class AppTextColors {
     secondary: Color.lerp(secondary, other.secondary, t)!,
     onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
     onOverlay: Color.lerp(onOverlay, other.onOverlay, t)!,
+    onOverlaySecondary: Color.lerp(
+      onOverlaySecondary,
+      other.onOverlaySecondary,
+      t,
+    )!,
     muted: Color.lerp(muted, other.muted, t)!,
     accent: Color.lerp(accent, other.accent, t)!,
+    placeholder: Color.lerp(placeholder, other.placeholder, t)!,
   );
 }
 
@@ -193,23 +222,31 @@ final class AppBorderColors {
     required this.subtle,
     required this.strong,
     required this.secondary,
+    required this.faint,
   });
 
   final Color subtle;
   final Color strong;
   final Color secondary;
+  final Color faint;
 
-  AppBorderColors copyWith({Color? subtle, Color? strong, Color? secondary}) =>
-      AppBorderColors(
-        subtle: subtle ?? this.subtle,
-        strong: strong ?? this.strong,
-        secondary: secondary ?? this.secondary,
-      );
+  AppBorderColors copyWith({
+    Color? subtle,
+    Color? strong,
+    Color? secondary,
+    Color? faint,
+  }) => AppBorderColors(
+    subtle: subtle ?? this.subtle,
+    strong: strong ?? this.strong,
+    secondary: secondary ?? this.secondary,
+    faint: faint ?? this.faint,
+  );
 
   AppBorderColors lerp(AppBorderColors other, double t) => AppBorderColors(
     subtle: Color.lerp(subtle, other.subtle, t)!,
     strong: Color.lerp(strong, other.strong, t)!,
     secondary: Color.lerp(secondary, other.secondary, t)!,
+    faint: Color.lerp(faint, other.faint, t)!,
   );
 }
 
@@ -286,15 +323,51 @@ final class AppChipColors {
 
 @immutable
 final class AppIconColors {
-  const AppIconColors({required this.secondary});
+  const AppIconColors({required this.secondary, required this.onDark});
 
   final Color secondary;
 
-  AppIconColors copyWith({Color? secondary}) =>
-      AppIconColors(secondary: secondary ?? this.secondary);
+  /// Icon/label tint on dark chrome (bottom navigation). Shares the raw token
+  /// with [AppActionColors.primary] but is a distinct role: that one paints a
+  /// button surface, this one paints content on top of a dark surface.
+  final Color onDark;
 
-  AppIconColors lerp(AppIconColors other, double t) =>
-      AppIconColors(secondary: Color.lerp(secondary, other.secondary, t)!);
+  AppIconColors copyWith({Color? secondary, Color? onDark}) => AppIconColors(
+    secondary: secondary ?? this.secondary,
+    onDark: onDark ?? this.onDark,
+  );
+
+  AppIconColors lerp(AppIconColors other, double t) => AppIconColors(
+    secondary: Color.lerp(secondary, other.secondary, t)!,
+    onDark: Color.lerp(onDark, other.onDark, t)!,
+  );
+}
+
+/// Form-input surfaces. Standalone category, mirroring [AppChipColors].
+@immutable
+final class AppInputColors {
+  const AppInputColors({
+    required this.background,
+    required this.disabledBackground,
+  });
+
+  final Color background;
+  final Color disabledBackground;
+
+  AppInputColors copyWith({Color? background, Color? disabledBackground}) =>
+      AppInputColors(
+        background: background ?? this.background,
+        disabledBackground: disabledBackground ?? this.disabledBackground,
+      );
+
+  AppInputColors lerp(AppInputColors other, double t) => AppInputColors(
+    background: Color.lerp(background, other.background, t)!,
+    disabledBackground: Color.lerp(
+      disabledBackground,
+      other.disabledBackground,
+      t,
+    )!,
+  );
 }
 
 /// Success, warning and info keep the app's existing values until exported tokens exist.

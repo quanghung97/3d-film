@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -9,6 +10,7 @@ import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/welcome/keys/welcome_key.dart';
 
 /// First screen shown to a fresh, unauthenticated install at [Routes.welcome].
 ///
@@ -46,6 +48,7 @@ class WelcomeScreen extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: AppButton(
+                  key: WelcomeKey.getStartedButton,
                   label: l10n.welcomeGetStarted,
                   size: AppButtonSize.l,
                   onPressed: () => context.go(Routes.onboarding),
@@ -69,6 +72,14 @@ class WelcomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              //* Component Audit Section: debug-only entry to the
+              //* design-system gallery; never shipped in a release build.
+              if (kDebugMode)
+                TextButton(
+                  key: WelcomeKey.componentAuditButton,
+                  onPressed: () => context.push(Routes.componentAudit),
+                  child: const Text('Component Audit'),
+                ),
               SizedBox(height: AppSpacing.xl),
             ],
           ),

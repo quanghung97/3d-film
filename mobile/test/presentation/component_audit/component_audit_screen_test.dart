@@ -1,0 +1,122 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
+import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
+
+/// Every component the gallery is expected to catalogue. Kept here so adding a
+/// shared widget without listing it in the gallery fails a test rather than
+/// silently leaving the component un-auditable.
+const _expectedEntries = <String>[
+  'appButton',
+  'appCheckbox',
+  'appChip',
+  'appInput',
+  'appCardSelect',
+  'appCardSelectOption',
+  'appLifemapCta',
+  'appBottomNav',
+  'appSearchIcon',
+  'appBtnBg',
+  'appDialogBg',
+];
+
+void main() {
+  /// The default 800x600 test surface is neither phone-shaped nor the canvas
+  /// these components are designed against, so pin it to the design size.
+  setUp(() {
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.devicePixelRatio = 1.0;
+    view.physicalSize = const Size(390, 844);
+    addTearDown(() {
+      view.resetPhysicalSize();
+      view.resetDevicePixelRatio();
+    });
+  });
+
+  testWidgets('lists every catalogued component', (tester) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    for (final id in _expectedEntries) {
+      await tester.scrollUntilVisible(
+        find.byKey(ComponentAuditKey.entry(id)),
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(ComponentAuditKey.list),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(
+        find.byKey(ComponentAuditKey.entry(id)),
+        findsOneWidget,
+        reason: '$id should be listed in the component audit',
+      );
+    }
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final id in _expectedEntries) {
+    testWidgets('opens $id and renders its states without overflow', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_harness());
+      await tester.pumpAndSettle();
+
+      final entry = find.byKey(ComponentAuditKey.entry(id));
+      await tester.scrollUntilVisible(
+        entry,
+        200,
+        scrollable: find.descendant(
+          of: find.byKey(ComponentAuditKey.list),
+          matching: find.byType(Scrollable),
+        ),
+      );
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(ComponentAuditKey.detailBody), findsOneWidget);
+      // A RenderFlex overflow surfaces here as a caught framework exception.
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('backdrop toggle switches the detail page ground', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    Future<Color?> detailBackground() async {
+      final entry = find.byKey(ComponentAuditKey.entry('appButton'));
+      await tester.tap(entry);
+      await tester.pumpAndSettle();
+      final scaffold = tester.widget<Scaffold>(
+        find.ancestor(
+          of: find.byKey(ComponentAuditKey.detailBody),
+          matching: find.byType(Scaffold),
+        ),
+      );
+      final color = scaffold.backgroundColor;
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      return color;
+    }
+
+    final light = await detailBackground();
+    await tester.tap(find.byKey(ComponentAuditKey.backdropToggle));
+    await tester.pumpAndSettle();
+    final dark = await detailBackground();
+
+    expect(dark, isNot(light));
+    expect(tester.takeException(), isNull);
+  });
+}
+
+Widget _harness() => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) =>
+      MaterialApp(theme: AppTheme.light, home: const ComponentAuditScreen()),
+);

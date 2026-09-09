@@ -16,4 +16,8 @@ abstract final class Routes {
   static const String home = '/home';
 
   static const String paywall = '/paywall';
+
+  /// Developer-only design-system gallery, reached from the welcome screen.
+  /// Not part of any user journey.
+  static const String componentAudit = '/component-audit';
 }

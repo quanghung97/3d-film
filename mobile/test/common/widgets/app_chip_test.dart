@@ -16,9 +16,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('renders default and selected without exception', (
-    tester,
-  ) async {
+  testWidgets('renders default and selected without exception', (tester) async {
     for (final selected in [false, true]) {
       await tester.pumpWidget(
         _harness(AppChip(label: 'Chip', selected: selected)),
@@ -33,9 +31,7 @@ void main() {
   testWidgets('invokes onTap when tapped', (tester) async {
     var taps = 0;
     await tester.pumpWidget(
-      _harness(
-        AppChip(label: 'Chip', selected: false, onTap: () => taps++),
-      ),
+      _harness(AppChip(label: 'Chip', selected: false, onTap: () => taps++)),
     );
     await tester.pumpAndSettle();
 
@@ -49,6 +45,8 @@ void main() {
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) =>
-      MaterialApp(theme: AppTheme.light, home: Scaffold(body: child)),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.light,
+    home: Scaffold(body: child),
+  ),
 );

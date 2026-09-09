@@ -5,6 +5,7 @@ import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/go_router_refresh_stream.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/home/home_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
@@ -27,6 +28,7 @@ const Set<String> _unauthenticatedPaths = {
   Routes.welcome,
   Routes.onboarding,
   Routes.login,
+  Routes.componentAudit,
 };
 
 /// Builds the central [GoRouter], driven by [authBloc] for the redirect.
@@ -77,6 +79,11 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           child: const PaywallScreen(),
         ),
       ),
+      GoRoute(
+        path: Routes.componentAudit,
+        name: Routes.componentAudit,
+        builder: (context, state) => const ComponentAuditScreen(),
+      ),
     ],
     errorBuilder: (context, state) =>
         _PlaceholderScreen('Not found: ${state.uri}'),
@@ -88,7 +95,11 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
   return switch (authBloc.state) {
     AuthInitial() || AuthLoading() => Routes.splash,
     AuthAuthenticated() => () {
-      const authenticatedReachable = {Routes.home, Routes.paywall};
+      const authenticatedReachable = {
+        Routes.home,
+        Routes.paywall,
+        Routes.componentAudit,
+      };
       return authenticatedReachable.contains(location) ? null : Routes.home;
     }(),
     AuthUnauthenticated(:final hasSeenOnboarding) => () {

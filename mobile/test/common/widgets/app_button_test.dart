@@ -60,11 +60,7 @@ void main() {
     var taps = 0;
     await tester.pumpWidget(
       _harness(
-        AppButton(
-          label: 'Continue',
-          enabled: false,
-          onPressed: () => taps++,
-        ),
+        AppButton(label: 'Continue', enabled: false, onPressed: () => taps++),
       ),
     );
     await tester.pumpAndSettle();
@@ -78,9 +74,7 @@ void main() {
 
   testWidgets('dims the disabled button to half opacity', (tester) async {
     await tester.pumpWidget(
-      _harness(
-        AppButton(label: 'Continue', enabled: false, onPressed: () {}),
-      ),
+      _harness(AppButton(label: 'Continue', enabled: false, onPressed: () {})),
     );
     await tester.pumpAndSettle();
 
@@ -113,6 +107,8 @@ void main() {
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) =>
-      MaterialApp(theme: AppTheme.light, home: Scaffold(body: child)),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.light,
+    home: Scaffold(body: child),
+  ),
 );
