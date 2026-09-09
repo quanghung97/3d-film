@@ -463,6 +463,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong.'**
   String get apiErrorGeneric;
+
+  /// No description provided for @welcomeGivingJourneyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Your Giving Journey'**
+  String get welcomeGivingJourneyTitle;
 }
 
 class _AppLocalizationsDelegate

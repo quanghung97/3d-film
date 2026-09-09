@@ -200,4 +200,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apiErrorGeneric => 'Something went wrong.';
+
+  @override
+  String get welcomeGivingJourneyTitle => 'Start Your Giving Journey';
 }

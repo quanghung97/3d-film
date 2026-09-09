@@ -140,5 +140,6 @@
   "apiErrorRateLimited": "Too many requests. Please try again shortly.",
   "@apiErrorRateLimited": {"description": "ApiException fallback message for ApiExceptionKind.rateLimited"},
   "apiErrorGeneric": "Something went wrong.",
-  "@apiErrorGeneric": {"description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"}
+  "@apiErrorGeneric": {"description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"},
+  "welcomeGivingJourneyTitle": "Start Your Giving Journey"
 }

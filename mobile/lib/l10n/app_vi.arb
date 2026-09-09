@@ -69,5 +69,6 @@
   "apiErrorNotFound": "Không tìm thấy nội dung bạn yêu cầu.",
   "apiErrorValidation": "Vui lòng kiểm tra lại các trường được đánh dấu.",
   "apiErrorRateLimited": "Quá nhiều yêu cầu. Vui lòng thử lại sau.",
-  "apiErrorGeneric": "Đã có lỗi xảy ra."
+  "apiErrorGeneric": "Đã có lỗi xảy ra.",
+  "welcomeGivingJourneyTitle": "Bắt đầu hành trình sẻ chia của bạn"
 }

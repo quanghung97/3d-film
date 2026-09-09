@@ -38,10 +38,12 @@ class _MyAppState extends State<MyApp> {
         autoRebuild: false,
         builder: (context, child) {
           return MaterialApp.router(
-            onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
+            onGenerateTitle: (context) =>
+                AppLocalizations.of(context)!.appTitle,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,
+            locale: const Locale('en'),
             routerConfig: _router,
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

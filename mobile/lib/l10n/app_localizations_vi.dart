@@ -201,4 +201,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get apiErrorGeneric => 'Đã có lỗi xảy ra.';
+
+  @override
+  String get welcomeGivingJourneyTitle => 'Bắt đầu hành trình sẻ chia của bạn';
 }

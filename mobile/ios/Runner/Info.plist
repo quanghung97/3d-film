@@ -27,6 +27,14 @@
 			<dict>
 				<key>CFBundleTypeRole</key>
 				<string>Editor</string>
+				<key>CFBundleURLSchemes</key>
+				<array>
+					<string>com.googleusercontent.apps.641080366200-gemp54b5fpnr790d0eafv9rc7m4afdgm</string>
+				</array>
+			</dict>
+			<dict>
+				<key>CFBundleTypeRole</key>
+				<string>Editor</string>
 				<key>CFBundleURLName</key>
 				<string>facebook</string>
 				<key>CFBundleURLSchemes</key>

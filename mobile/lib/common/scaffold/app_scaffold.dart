@@ -12,6 +12,9 @@ class AppScaffold extends StatelessWidget {
     this.onBack,
     this.padding,
     this.resizeToAvoidBottomInset,
+    this.backgroundImage,
+    this.safeArenaTop = true,
+    this.safeArenaBottom = true,
     super.key,
   });
 
@@ -29,12 +32,20 @@ class AppScaffold extends StatelessWidget {
 
   final bool? resizeToAvoidBottomInset;
 
+  final ImageProvider? backgroundImage;
+
+  final bool safeArenaTop;
+  final bool safeArenaBottom;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       body: DecoratedBox(
         decoration: BoxDecoration(
+          image: backgroundImage != null
+              ? DecorationImage(image: backgroundImage!, fit: BoxFit.fill)
+              : null,
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -45,6 +56,8 @@ class AppScaffold extends StatelessWidget {
           ),
         ),
         child: SafeArea(
+          top: safeArenaTop,
+          bottom: safeArenaBottom,
           child: Padding(
             padding: padding ?? EdgeInsets.all(AppSpacing.lg),
             child: Column(
