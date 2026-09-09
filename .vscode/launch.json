@@ -1,0 +1,35 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "DEV - Debug",
+            "request": "launch",
+            "type": "dart",
+            // "deviceId": "A28FE4D5-0BD5-460F-ADA3-4127E0439DE2", // iPhone 14 Pro Max Simulator
+            "args": [
+                "--flavor",
+                "dev",
+                "--dart-define",
+                "BASE_URL=https://negotiate-destitute-suffice.ngrok-free.dev/api/v1/",
+            ],
+            "program": "mobile/lib/main.dart"
+        },
+        {
+            "name": "mobile (profile mode)",
+            "cwd": "mobile",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "profile"
+        },
+        {
+            "name": "mobile (release mode)",
+            "cwd": "mobile",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release"
+        }
+    ]
+}
