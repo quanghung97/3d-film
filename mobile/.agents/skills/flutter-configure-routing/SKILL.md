@@ -6,7 +6,8 @@ description: Maintain an existing Flutter GoRouter configuration by adding or ch
 # Configure Existing GoRouter
 
 **Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
-**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or
+component keys, following the owning production structure. and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
 Read `references/routing.md` before changing route structure, redirects, shells, or dependency scope.
 

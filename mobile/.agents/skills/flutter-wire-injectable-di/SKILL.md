@@ -6,7 +6,8 @@ description: Register and review Flutter dependencies in a repository that alrea
 # Wire get_it and injectable
 
 **Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
-**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or
+component keys, following the owning production structure. and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
 Read `references/injectable-di-pattern.md` before editing DI configuration.
 

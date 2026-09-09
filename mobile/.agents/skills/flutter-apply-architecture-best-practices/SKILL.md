@@ -1,12 +1,13 @@
 ---
 name: flutter-apply-architecture-best-practices
-description: Define or review cross-feature Flutter architecture using feature-first Clean Architecture, technical core versus shared business boundaries, domain invariants, responsibility-based state ownership, dependency lifetimes, GoRouter composition, App* design-system layers, and production-mirroring tests. Use for structural decisions, new feature boundaries, major refactors, or architecture reviews; use specialized skills for isolated routing, data, UI, state, localization, DI, or test tasks.
+description: Define or review cross-feature Flutter architecture using the repository's layer-first Clean Architecture, technical core versus shared business boundaries, domain invariants, responsibility-based state ownership, dependency lifetimes, GoRouter composition, App* design-system layers, and production-mirroring tests. Use for structural decisions, new feature boundaries, major refactors, or architecture reviews; use specialized skills for isolated routing, data, UI, state, localization, DI, or test tasks.
 ---
 
 # Flutter Architecture
 
 **Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
-**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or
+component keys, following the owning production structure. and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
 Use this skill for structural decisions that cross files or layers. Preserve the repository's established packages and naming unless the user explicitly requests a migration.
 
@@ -52,6 +53,22 @@ lib/
 Follow [current paths and APIs](../../rules/repository-context.md). A `lib/features/<feature>/` tree is an alternative architecture requiring an explicit migration, not an existing location to copy.
 
 Create only directories the feature needs.
+
+## Prefer pattern-based file boundaries
+
+- Inspect the nearest representative module and any user-provided target tree
+  before editing; the established/requested structure is part of the design
+  contract.
+- When a module contains multiple named responsibilities, keep its root file
+  as the composition/public API and split distinct enums, models, extensions,
+  and cohesive widgets into focused sibling files or the existing `widgets/`
+  pattern.
+- For shared components, prefer a component folder under the repository's
+  existing shared area when that is the established pattern. Preserve the root
+  import/export surface and update callers and tests after a move.
+- Do not flatten a requested multi-file pattern into one file. Conversely, do
+  not create speculative layers or one file per trivial helper when no real
+  ownership, reuse, testability, or navigation benefit exists.
 
 ## Separate technical core from shared business code
 

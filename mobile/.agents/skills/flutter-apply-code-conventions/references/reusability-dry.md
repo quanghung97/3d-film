@@ -12,14 +12,22 @@ Use generated asset APIs when configured. Otherwise follow existing asset access
 
 ## Extract on evidence
 
-Extract a widget/helper when it is reused, complex enough to clarify ownership, independently testable, or isolates expensive behavior. Keep small one-use helpers local. Reuse scope should match ownership:
+Extract a widget/helper when it is reused, complex enough to clarify ownership, independently testable, or isolates expensive behavior. Keep small one-use helpers local unless an explicit or established component pattern requires a separate file. Reuse scope should match ownership:
 
 - one page: page-local widget/helper;
 - one feature: feature presentation/shared area;
 - multiple features with stable semantics: shared business/presentation area;
 - domain-agnostic primitive: technical core/design system.
 
-Do not require one public widget per file. Keep closely related small private widgets together when that improves navigation.
+For a component with several named responsibilities, follow the surrounding
+pattern: keep the root widget as the composition entry point, and split
+distinct enums/models/extensions or cohesive subwidgets into adjacent files or
+a component `widgets/` folder. A requested target tree is binding. Do not
+flatten that structure into one file, and do not create one file per trivial
+private helper when no pattern or ownership boundary supports it.
+
+Public visibility alone does not determine a file boundary; use responsibility,
+ownership, reuse, testability, and the requested/repository pattern together.
 
 ## Avoid stringly typed concepts
 
