@@ -6,8 +6,7 @@ description: Compose or refactor Flutter screens and reusable widgets using the 
 # Compose Flutter UI Widgets
 
 **Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
-**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or
-component keys, following the owning production structure. and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or component keys, following the owning production structure and using `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
 Inspect the design system, nearby screens, asset pipeline, localization accessor, state-management pattern, and responsive conventions before implementation. Read:
 

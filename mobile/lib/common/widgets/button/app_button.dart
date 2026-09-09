@@ -1,55 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/button/app_button_size.dart';
+import 'package:lifelight/common/widgets/button/app_button_variant.dart';
+import 'package:lifelight/common/widgets/button/widgets/app_button_gradient_border.dart';
 import 'package:lifelight/common/widgets/keys/app_button_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 
-/// Visual variants for [AppButton], matching Figma's `Property 1` values.
-enum AppButtonVariant {
-  /// Primary action: solid fill, brand gradient border.
-  primary,
-
-  /// Secondary action: transparent fill, brand gradient border.
-  outline,
-
-  /// Alternative low-contrast action: transparent fill, subtle border.
-  secondary,
-
-  /// Low-emphasis action: tinted fill, no border.
-  tertiary,
-
-  /// Text-only accent action, no fill or border.
-  link,
-}
-
-/// Size presets for [AppButton], scaling height and label size.
-enum AppButtonSize {
-  /// Small: 36dp tall.
-  s,
-
-  /// Medium (default): 48dp tall.
-  m,
-
-  /// Large: 52dp tall.
-  l,
-}
-
-extension on AppButtonSize {
-  double get height => switch (this) {
-    AppButtonSize.s => 36,
-    AppButtonSize.m => 48,
-    AppButtonSize.l => 52,
-  };
-
-  double get fontSize => switch (this) {
-    AppButtonSize.s => 14,
-    AppButtonSize.m => 16,
-    AppButtonSize.l => 16,
-  };
-}
+export 'app_button_size.dart';
+export 'app_button_variant.dart';
 
 /// A reusable label button rendering one of the [AppButtonVariant] looks.
 ///
@@ -159,11 +120,11 @@ class _AppButtonState extends State<AppButton> {
     );
 
     surface = switch (widget.variant) {
-      AppButtonVariant.primary => _GradientBorder(
+      AppButtonVariant.primary => AppButtonGradientBorder(
         borderRadius: borderRadius,
         child: surface,
       ),
-      AppButtonVariant.outline => _GradientBorder(
+      AppButtonVariant.outline => AppButtonGradientBorder(
         borderRadius: borderRadius,
         solidColor: _pressed ? colors.border.secondary : null,
         child: surface,
@@ -183,30 +144,4 @@ class _AppButtonState extends State<AppButton> {
       child: SizedBox(height: widget.size.height.r, child: surface),
     );
   }
-}
-
-/// Draws [AppGradients.primaryBorder] (or a resolved [solidColor] override,
-/// e.g. a pressed-state border) around [child] via an inset-padding trick,
-/// since [BorderSide] does not support gradients.
-class _GradientBorder extends StatelessWidget {
-  const _GradientBorder({
-    required this.borderRadius,
-    required this.child,
-    this.solidColor,
-  });
-
-  final BorderRadius borderRadius;
-  final Widget child;
-  final Color? solidColor;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      gradient: solidColor == null ? AppGradients.primaryBorder : null,
-      color: solidColor,
-      borderRadius: borderRadius,
-    ),
-    padding: EdgeInsets.all(1.5.r),
-    child: child,
-  );
 }

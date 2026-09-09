@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/app_btn_bg.dart';
-import 'package:lifelight/common/widgets/app_button.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/app_card_select.dart';
 import 'package:lifelight/common/widgets/app_card_select_option.dart';
 import 'package:lifelight/common/widgets/app_checkbox.dart';
