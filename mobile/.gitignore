@@ -46,3 +46,6 @@ app.*.map.json
 
 # Local secrets (Figma PAT etc.) -- never commit
 .env.dev
+
+.claude/
+.codex/

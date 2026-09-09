@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>641080366200-52ace9u6lbed9va3l9gvm8hqkl83eo1o.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
 	<string>AIzaSyDyxTHyxoMa24k4cVx8bNbzHM3RyPxdeXg</string>
 	<key>GCM_SENDER_ID</key>
