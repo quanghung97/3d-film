@@ -54,6 +54,10 @@ class PaywallScreen extends StatelessWidget {
     return AppScaffold(
       showBackButton: true,
       body: BlocConsumer<PaywallBloc, PaywallState>(
+        buildWhen: (previous, current) =>
+            previous.loadProductsStatus != current.loadProductsStatus ||
+            previous.selectedProductId != current.selectedProductId ||
+            previous.products != current.products,
         listenWhen: (previous, current) =>
             previous.purchaseStatus != current.purchaseStatus,
         listener: _listener,

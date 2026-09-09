@@ -107,6 +107,10 @@ class $AssetsImagesGen {
   AssetGenImage get imageLifemapStarburst =>
       const AssetGenImage('assets/images/image_lifemap_starburst.png');
 
+  /// File path: assets/images/image_onboarding_background.webp
+  AssetGenImage get imageOnboardingBackground =>
+      const AssetGenImage('assets/images/image_onboarding_background.webp');
+
   /// File path: assets/images/image_splash_welcome.webp
   AssetGenImage get imageSplashWelcome =>
       const AssetGenImage('assets/images/image_splash_welcome.webp');
@@ -127,6 +131,7 @@ class $AssetsImagesGen {
     imageDialogBgDeactive,
     imageLifemapLotus,
     imageLifemapStarburst,
+    imageOnboardingBackground,
     imageSplashWelcome,
     imageWelcomeBackground,
     imageWelcomeHero,

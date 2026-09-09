@@ -23,6 +23,7 @@ class AppInput extends StatefulWidget {
     this.onChanged,
     this.enabled = true,
     this.maxLength,
+    this.fieldKey,
     super.key,
   });
 
@@ -31,6 +32,9 @@ class AppInput extends StatefulWidget {
   final String? placeholder;
   final ValueChanged<String>? onChanged;
   final bool enabled;
+
+  /// Optional key for the inner text field when a feature needs to target it.
+  final Key? fieldKey;
 
   /// Character budget shown by the counter. Only rendered for
   /// [AppInputType.textarea], matching Figma.
@@ -69,7 +73,7 @@ class _AppInputState extends State<AppInput> {
     final trailing = widget.type.trailingAsset;
 
     final field = TextField(
-      key: AppInputKey.field,
+      key: widget.fieldKey ?? AppInputKey.field,
       controller: _controller,
       enabled: widget.enabled,
       onChanged: widget.onChanged,

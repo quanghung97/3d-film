@@ -278,6 +278,120 @@ abstract class AppLocalizations {
   /// **'Sign in to get started.'**
   String get onboardingSlide3Description;
 
+  /// No description provided for @onboardingAstrologyAlignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Astrology Alignment'**
+  String get onboardingAstrologyAlignment;
+
+  /// Current onboarding step progress label
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String onboardingStepOneOfEight(int step, int total);
+
+  /// No description provided for @onboardingProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about yourself'**
+  String get onboardingProfileTitle;
+
+  /// No description provided for @onboardingYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Name *'**
+  String get onboardingYourName;
+
+  /// No description provided for @onboardingNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Input name'**
+  String get onboardingNamePlaceholder;
+
+  /// No description provided for @onboardingGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender *'**
+  String get onboardingGender;
+
+  /// No description provided for @onboardingGenderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get onboardingGenderFemale;
+
+  /// No description provided for @onboardingGenderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get onboardingGenderMale;
+
+  /// No description provided for @onboardingGenderPreferNotToSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred not to say'**
+  String get onboardingGenderPreferNotToSay;
+
+  /// No description provided for @onboardingSexualOrientation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sexual Orientation *'**
+  String get onboardingSexualOrientation;
+
+  /// No description provided for @onboardingOrientationStraight.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight'**
+  String get onboardingOrientationStraight;
+
+  /// No description provided for @onboardingOrientationGayLesbian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gay/Lesbian'**
+  String get onboardingOrientationGayLesbian;
+
+  /// No description provided for @onboardingOrientationBisexual.
+  ///
+  /// In en, this message translates to:
+  /// **'Bisexual'**
+  String get onboardingOrientationBisexual;
+
+  /// No description provided for @onboardingOrientationHeterosexuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Heterosexuality'**
+  String get onboardingOrientationHeterosexuality;
+
+  /// No description provided for @onboardingOrientationHomosexuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Homosexuality'**
+  String get onboardingOrientationHomosexuality;
+
+  /// No description provided for @onboardingOrientationBisexuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Bisexuality'**
+  String get onboardingOrientationBisexuality;
+
+  /// No description provided for @onboardingOrientationAsexuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Asexuality'**
+  String get onboardingOrientationAsexuality;
+
+  /// No description provided for @onboardingOrientationPreferNotToSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get onboardingOrientationPreferNotToSay;
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
   /// Login screen title
   ///
   /// In en, this message translates to:

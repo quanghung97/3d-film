@@ -77,6 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
       safeArenaTop: false,
       backgroundImage: Assets.images.imageWelcomeBackground.provider(),
       body: BlocConsumer<LoginBloc, LoginState>(
+        buildWhen: (previous, current) => previous.status != current.status,
         listenWhen: (previous, current) => previous.status != current.status,
         listener: _loginListener,
         builder: (context, state) {

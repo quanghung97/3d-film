@@ -105,6 +105,65 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingSlide3Description => 'Đăng nhập để bắt đầu.';
 
   @override
+  String get onboardingAstrologyAlignment => 'Kết nối chiêm tinh';
+
+  @override
+  String onboardingStepOneOfEight(int step, int total) {
+    return 'Bước $step trên $total';
+  }
+
+  @override
+  String get onboardingProfileTitle => 'Hãy cho chúng tôi biết về bạn';
+
+  @override
+  String get onboardingYourName => 'Tên của bạn *';
+
+  @override
+  String get onboardingNamePlaceholder => 'Nhập tên';
+
+  @override
+  String get onboardingGender => 'Giới tính *';
+
+  @override
+  String get onboardingGenderFemale => 'Nữ';
+
+  @override
+  String get onboardingGenderMale => 'Nam';
+
+  @override
+  String get onboardingGenderPreferNotToSay => 'Không muốn tiết lộ';
+
+  @override
+  String get onboardingSexualOrientation => 'Xu hướng tính dục *';
+
+  @override
+  String get onboardingOrientationStraight => 'Dị tính';
+
+  @override
+  String get onboardingOrientationGayLesbian => 'Đồng tính nam/nữ';
+
+  @override
+  String get onboardingOrientationBisexual => 'Song tính';
+
+  @override
+  String get onboardingOrientationHeterosexuality => 'Dị tính';
+
+  @override
+  String get onboardingOrientationHomosexuality => 'Đồng tính';
+
+  @override
+  String get onboardingOrientationBisexuality => 'Song tính';
+
+  @override
+  String get onboardingOrientationAsexuality => 'Vô tính';
+
+  @override
+  String get onboardingOrientationPreferNotToSay => 'Không muốn tiết lộ';
+
+  @override
+  String get onboardingContinue => 'Tiếp tục';
+
+  @override
   String get loginTitle => 'Đăng nhập';
 
   @override

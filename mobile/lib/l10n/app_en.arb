@@ -77,6 +77,33 @@
   "onboardingSlide3Description": "Sign in to get started.",
   "@onboardingSlide3Description": {"description": "Onboarding slide 3 description — placeholder copy"},
 
+  "onboardingAstrologyAlignment": "Astrology Alignment",
+  "onboardingStepOneOfEight": "Step {step} of {total}",
+  "@onboardingStepOneOfEight": {
+    "description": "Current onboarding step progress label",
+    "placeholders": {
+      "step": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "onboardingProfileTitle": "Tell us about yourself",
+  "onboardingYourName": "Your Name *",
+  "onboardingNamePlaceholder": "Input name",
+  "onboardingGender": "Gender *",
+  "onboardingGenderFemale": "Female",
+  "onboardingGenderMale": "Male",
+  "onboardingGenderPreferNotToSay": "Preferred not to say",
+  "onboardingSexualOrientation": "Sexual Orientation *",
+  "onboardingOrientationStraight": "Straight",
+  "onboardingOrientationGayLesbian": "Gay/Lesbian",
+  "onboardingOrientationBisexual": "Bisexual",
+  "onboardingOrientationHeterosexuality": "Heterosexuality",
+  "onboardingOrientationHomosexuality": "Homosexuality",
+  "onboardingOrientationBisexuality": "Bisexuality",
+  "onboardingOrientationAsexuality": "Asexuality",
+  "onboardingOrientationPreferNotToSay": "Prefer not to say",
+  "onboardingContinue": "Continue",
+
   "loginTitle": "Sign in",
   "@loginTitle": {"description": "Login screen title"},
   "loginSubtitle": "Choose a way to continue.",

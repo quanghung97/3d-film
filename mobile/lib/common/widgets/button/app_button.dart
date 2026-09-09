@@ -27,6 +27,7 @@ class AppButton extends StatefulWidget {
     this.leading,
     this.trailing,
     this.enabled = true,
+    this.buttonKey,
     super.key,
   });
 
@@ -37,6 +38,10 @@ class AppButton extends StatefulWidget {
   final Widget? leading;
   final Widget? trailing;
   final bool enabled;
+
+  /// Optional key for the inner actionable control when a feature needs to
+  /// target the rendered button rather than the reusable widget shell.
+  final Key? buttonKey;
 
   @override
   State<AppButton> createState() => _AppButtonState();
@@ -108,7 +113,7 @@ class _AppButtonState extends State<AppButton> {
       color: Colors.transparent,
       borderRadius: borderRadius,
       child: InkWell(
-        key: AppButtonKey.button,
+        key: widget.buttonKey ?? AppButtonKey.button,
         onTap: isEnabled ? widget.onPressed : null,
         onHighlightChanged: (value) => setState(() => _pressed = value),
         borderRadius: borderRadius,

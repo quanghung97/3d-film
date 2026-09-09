@@ -105,6 +105,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSlide3Description => 'Sign in to get started.';
 
   @override
+  String get onboardingAstrologyAlignment => 'Astrology Alignment';
+
+  @override
+  String onboardingStepOneOfEight(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get onboardingProfileTitle => 'Tell us about yourself';
+
+  @override
+  String get onboardingYourName => 'Your Name *';
+
+  @override
+  String get onboardingNamePlaceholder => 'Input name';
+
+  @override
+  String get onboardingGender => 'Gender *';
+
+  @override
+  String get onboardingGenderFemale => 'Female';
+
+  @override
+  String get onboardingGenderMale => 'Male';
+
+  @override
+  String get onboardingGenderPreferNotToSay => 'Preferred not to say';
+
+  @override
+  String get onboardingSexualOrientation => 'Sexual Orientation *';
+
+  @override
+  String get onboardingOrientationStraight => 'Straight';
+
+  @override
+  String get onboardingOrientationGayLesbian => 'Gay/Lesbian';
+
+  @override
+  String get onboardingOrientationBisexual => 'Bisexual';
+
+  @override
+  String get onboardingOrientationHeterosexuality => 'Heterosexuality';
+
+  @override
+  String get onboardingOrientationHomosexuality => 'Homosexuality';
+
+  @override
+  String get onboardingOrientationBisexuality => 'Bisexuality';
+
+  @override
+  String get onboardingOrientationAsexuality => 'Asexuality';
+
+  @override
+  String get onboardingOrientationPreferNotToSay => 'Prefer not to say';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
   String get loginTitle => 'Sign in';
 
   @override
