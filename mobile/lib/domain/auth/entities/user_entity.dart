@@ -7,7 +7,7 @@ part 'user_entity.freezed.dart';
 abstract class UserEntity with _$UserEntity {
   const factory UserEntity({
     required String id,
-    required String email,
+    String? email,
     String? name,
     String? avatarUrl,
   }) = _UserEntity;

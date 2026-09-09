@@ -8,7 +8,7 @@ part 'user_local.g.dart';
 /// network round-trip.
 @JsonSerializable(fieldRename: FieldRename.snake)
 class UserLocal {
-  UserLocal({required this.id, required this.email, this.name, this.avatarUrl});
+  UserLocal({required this.id, this.email, this.name, this.avatarUrl});
 
   factory UserLocal.fromJson(Map<String, dynamic> json) =>
       _$UserLocalFromJson(json);
@@ -21,7 +21,7 @@ class UserLocal {
   );
 
   final String id;
-  final String email;
+  final String? email;
   final String? name;
   final String? avatarUrl;
 

@@ -8,11 +8,12 @@ part of 'auth_session_response.dart';
 
 _AuthSessionResponse _$AuthSessionResponseFromJson(Map<String, dynamic> json) =>
     _AuthSessionResponse(
-      id: (json['id'] as num).toInt(),
-      email: json['email'] as String,
-      firstName: json['firstName'] as String?,
-      lastName: json['lastName'] as String?,
-      image: json['image'] as String?,
-      accessToken: json['accessToken'] as String?,
-      refreshToken: json['refreshToken'] as String?,
+      accessToken: json['access_token'] as String,
+      refreshToken: json['refresh_token'] as String,
+      tokenType: json['token_type'] as String,
+      expiresIn: (json['expires_in'] as num).toInt(),
+      user: AuthUserResponse.fromJson(json['user'] as Map<String, dynamic>),
+      entitlement: EntitlementResponse.fromJson(
+        json['entitlement'] as Map<String, dynamic>,
+      ),
     );

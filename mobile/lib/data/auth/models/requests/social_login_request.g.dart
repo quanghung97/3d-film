@@ -8,7 +8,8 @@ part of 'social_login_request.dart';
 
 Map<String, dynamic> _$SocialLoginRequestToJson(_SocialLoginRequest instance) =>
     <String, dynamic>{
-      'username': instance.username,
-      'password': instance.password,
-      'expiresInMins': instance.expiresInMinutes,
+      'provider': instance.provider,
+      'id_token': instance.idToken,
+      'language': instance.language,
+      'timezone': instance.timezone,
     };

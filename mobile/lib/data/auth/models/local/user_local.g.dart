@@ -8,7 +8,7 @@ part of 'user_local.dart';
 
 UserLocal _$UserLocalFromJson(Map<String, dynamic> json) => UserLocal(
   id: json['id'] as String,
-  email: json['email'] as String,
+  email: json['email'] as String?,
   name: json['name'] as String?,
   avatarUrl: json['avatar_url'] as String?,
 );

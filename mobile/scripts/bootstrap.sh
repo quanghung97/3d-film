@@ -22,6 +22,7 @@
 #   bash scripts/bootstrap.sh --facebook
 #   bash scripts/bootstrap.sh --write-dotenv
 #   bash scripts/bootstrap.sh --firebase
+#   bash scripts/bootstrap.sh --google-signin
 #   bash scripts/bootstrap.sh --codegen
 #   bash scripts/bootstrap.sh --icon-splash
 #
@@ -88,6 +89,7 @@ run_all() {
   run_step "facebook" "Facebook configuration"
   run_step "write_dotenv" "Runtime .env"
   run_step "firebase" "Firebase configuration"
+  run_step "google_signin" "Google Sign-In (iOS URL scheme)"
   run_step "codegen" "Flutter dependencies & code generation"
   run_step "icon_splash" "App icon & splash"
 }
@@ -114,6 +116,10 @@ Options:
   --firebase
       Configure Firebase / FlutterFire.
 
+  --google-signin
+      Apply the Google Sign-In iOS URL scheme from
+      GoogleService-Info.plist's REVERSED_CLIENT_ID.
+
   --codegen
       Run flutter pub get and build_runner.
 
@@ -131,6 +137,7 @@ Underscore aliases are also supported:
   --android_identity
   --ios_identity
   --write_dotenv
+  --google_signin
   --icon_splash
 
 Examples:
@@ -178,6 +185,10 @@ case "${1:-}" in
 
   --firebase)
     run_step "firebase" "Firebase configuration"
+    ;;
+
+  --google-signin|--google_signin)
+    run_step "google_signin" "Google Sign-In (iOS URL scheme)"
     ;;
 
   --codegen)

@@ -78,19 +78,17 @@ rg -n '\bTODO\b' lib android
 
 ### `TODO(replace-api)` — thay placeholder backend
 
-1. Điền `BASE_API_URL` trong `.env.setup`, chạy
-   `bash scripts/bootstrap/write_dotenv.sh`, rồi sửa
-   [`AppConfig.baseUrl`](lib/core/config/app_config.dart) nếu không còn cần
-   fallback `dummyjson.com`.
-2. Thay endpoint trong [`auth_api.dart`](lib/data/auth/apis/auth_api.dart);
-   sửa request [`social_login_request.dart`](lib/data/auth/models/requests/social_login_request.dart)
-   về payload thật (thường là `provider` + `idToken`) và sửa response
-   [`auth_session_response.dart`](lib/data/auth/models/responses/auth_session_response.dart)
-   theo contract backend. Nếu backend dùng envelope chuẩn, trả về
-   `ApiResponse<T>` theo convention data layer.
-3. Cập nhật mapping/error handling trong
-   [`auth_repository_impl.dart`](lib/data/auth/repositories/auth_repository_impl.dart),
-   đồng thời gọi endpoint logout thật thay cho local-only logout.
+1. Khi chạy app, truyền `BASE_URL` trỏ tới backend (ví dụ
+   `http://127.0.0.1:3005/api/v1`) qua `--dart-define`; đây là giá trị mà
+   [`AppConfig.baseUrl`](lib/core/config/app_config.dart) đọc. `BASE_API_URL`
+   trong `.env.setup` chỉ được dùng bởi bootstrap để ghi `.env` runtime.
+2. Social auth đã được nối với contract thật `POST /api/v1/auth/social`: request
+   gửi `provider`, `id_token`, `language` và `timezone` tùy chọn; response được
+   map từ JWT envelope gồm `user` và `entitlement` trong
+   [`auth_session_response.dart`](lib/data/auth/models/responses/auth_session_response.dart).
+   Khi contract thay đổi, cập nhật mapping/error handling trong
+   [`auth_repository_impl.dart`](lib/data/auth/repositories/auth_repository_impl.dart).
+3. Gọi endpoint logout thật thay cho local-only logout khi backend cung cấp.
 4. Gửi/refresh FCM token tại
    [`push_notification_service.dart`](lib/core/notifications/push_notification_service.dart)
    qua device-token endpoint thật.

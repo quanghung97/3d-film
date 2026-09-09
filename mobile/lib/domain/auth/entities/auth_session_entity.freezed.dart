@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthSessionEntity {
 
- String get accessToken; String get refreshToken; UserEntity get user;
+ String get accessToken; String get refreshToken; UserEntity get user; bool get isNewUser; bool get hasCompletedOnboarding; String get language; EntitlementEntity get entitlement; String? get accessMode;
 /// Create a copy of AuthSessionEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $AuthSessionEntityCopyWith<AuthSessionEntity> get copyWith => _$AuthSessionEntit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionEntity&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.user, user) || other.user == user));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionEntity&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.user, user) || other.user == user)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,user);
+int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,user,isNewUser,hasCompletedOnboarding,language,entitlement,accessMode);
 
 @override
 String toString() {
-  return 'AuthSessionEntity(accessToken: $accessToken, refreshToken: $refreshToken, user: $user)';
+  return 'AuthSessionEntity(accessToken: $accessToken, refreshToken: $refreshToken, user: $user, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, entitlement: $entitlement, accessMode: $accessMode)';
 }
 
 
@@ -45,11 +45,11 @@ abstract mixin class $AuthSessionEntityCopyWith<$Res>  {
   factory $AuthSessionEntityCopyWith(AuthSessionEntity value, $Res Function(AuthSessionEntity) _then) = _$AuthSessionEntityCopyWithImpl;
 @useResult
 $Res call({
- String accessToken, String refreshToken, UserEntity user
+ String accessToken, String refreshToken, UserEntity user, bool isNewUser, bool hasCompletedOnboarding, String language, EntitlementEntity entitlement, String? accessMode
 });
 
 
-$UserEntityCopyWith<$Res> get user;
+$UserEntityCopyWith<$Res> get user;$EntitlementEntityCopyWith<$Res> get entitlement;
 
 }
 /// @nodoc
@@ -62,12 +62,17 @@ class _$AuthSessionEntityCopyWithImpl<$Res>
 
 /// Create a copy of AuthSessionEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? refreshToken = null,Object? user = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? refreshToken = null,Object? user = null,Object? isNewUser = null,Object? hasCompletedOnboarding = null,Object? language = null,Object? entitlement = null,Object? accessMode = freezed,}) {
   return _then(_self.copyWith(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,refreshToken: null == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
 as String,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as UserEntity,
+as UserEntity,isNewUser: null == isNewUser ? _self.isNewUser : isNewUser // ignore: cast_nullable_to_non_nullable
+as bool,hasCompletedOnboarding: null == hasCompletedOnboarding ? _self.hasCompletedOnboarding : hasCompletedOnboarding // ignore: cast_nullable_to_non_nullable
+as bool,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as String,entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
+as EntitlementEntity,accessMode: freezed == accessMode ? _self.accessMode : accessMode // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of AuthSessionEntity
@@ -78,6 +83,15 @@ $UserEntityCopyWith<$Res> get user {
   
   return $UserEntityCopyWith<$Res>(_self.user, (value) {
     return _then(_self.copyWith(user: value));
+  });
+}/// Create a copy of AuthSessionEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$EntitlementEntityCopyWith<$Res> get entitlement {
+  
+  return $EntitlementEntityCopyWith<$Res>(_self.entitlement, (value) {
+    return _then(_self.copyWith(entitlement: value));
   });
 }
 }
@@ -161,10 +175,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  String refreshToken,  UserEntity user)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  String refreshToken,  UserEntity user,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  EntitlementEntity entitlement,  String? accessMode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthSessionEntity() when $default != null:
-return $default(_that.accessToken,_that.refreshToken,_that.user);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.user,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.entitlement,_that.accessMode);case _:
   return orElse();
 
 }
@@ -182,10 +196,10 @@ return $default(_that.accessToken,_that.refreshToken,_that.user);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  String refreshToken,  UserEntity user)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  String refreshToken,  UserEntity user,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  EntitlementEntity entitlement,  String? accessMode)  $default,) {final _that = this;
 switch (_that) {
 case _AuthSessionEntity():
-return $default(_that.accessToken,_that.refreshToken,_that.user);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.user,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.entitlement,_that.accessMode);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +216,10 @@ return $default(_that.accessToken,_that.refreshToken,_that.user);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  String refreshToken,  UserEntity user)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  String refreshToken,  UserEntity user,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  EntitlementEntity entitlement,  String? accessMode)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthSessionEntity() when $default != null:
-return $default(_that.accessToken,_that.refreshToken,_that.user);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.user,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.entitlement,_that.accessMode);case _:
   return null;
 
 }
@@ -217,12 +231,17 @@ return $default(_that.accessToken,_that.refreshToken,_that.user);case _:
 
 
 class _AuthSessionEntity implements AuthSessionEntity {
-  const _AuthSessionEntity({required this.accessToken, required this.refreshToken, required this.user});
+  const _AuthSessionEntity({required this.accessToken, required this.refreshToken, required this.user, required this.isNewUser, required this.hasCompletedOnboarding, required this.language, required this.entitlement, this.accessMode});
   
 
 @override final  String accessToken;
 @override final  String refreshToken;
 @override final  UserEntity user;
+@override final  bool isNewUser;
+@override final  bool hasCompletedOnboarding;
+@override final  String language;
+@override final  EntitlementEntity entitlement;
+@override final  String? accessMode;
 
 /// Create a copy of AuthSessionEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -234,16 +253,16 @@ _$AuthSessionEntityCopyWith<_AuthSessionEntity> get copyWith => __$AuthSessionEn
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthSessionEntity&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.user, user) || other.user == user));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthSessionEntity&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.user, user) || other.user == user)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,user);
+int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,user,isNewUser,hasCompletedOnboarding,language,entitlement,accessMode);
 
 @override
 String toString() {
-  return 'AuthSessionEntity(accessToken: $accessToken, refreshToken: $refreshToken, user: $user)';
+  return 'AuthSessionEntity(accessToken: $accessToken, refreshToken: $refreshToken, user: $user, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, entitlement: $entitlement, accessMode: $accessMode)';
 }
 
 
@@ -254,11 +273,11 @@ abstract mixin class _$AuthSessionEntityCopyWith<$Res> implements $AuthSessionEn
   factory _$AuthSessionEntityCopyWith(_AuthSessionEntity value, $Res Function(_AuthSessionEntity) _then) = __$AuthSessionEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String accessToken, String refreshToken, UserEntity user
+ String accessToken, String refreshToken, UserEntity user, bool isNewUser, bool hasCompletedOnboarding, String language, EntitlementEntity entitlement, String? accessMode
 });
 
 
-@override $UserEntityCopyWith<$Res> get user;
+@override $UserEntityCopyWith<$Res> get user;@override $EntitlementEntityCopyWith<$Res> get entitlement;
 
 }
 /// @nodoc
@@ -271,12 +290,17 @@ class __$AuthSessionEntityCopyWithImpl<$Res>
 
 /// Create a copy of AuthSessionEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? refreshToken = null,Object? user = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? refreshToken = null,Object? user = null,Object? isNewUser = null,Object? hasCompletedOnboarding = null,Object? language = null,Object? entitlement = null,Object? accessMode = freezed,}) {
   return _then(_AuthSessionEntity(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,refreshToken: null == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
 as String,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as UserEntity,
+as UserEntity,isNewUser: null == isNewUser ? _self.isNewUser : isNewUser // ignore: cast_nullable_to_non_nullable
+as bool,hasCompletedOnboarding: null == hasCompletedOnboarding ? _self.hasCompletedOnboarding : hasCompletedOnboarding // ignore: cast_nullable_to_non_nullable
+as bool,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as String,entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
+as EntitlementEntity,accessMode: freezed == accessMode ? _self.accessMode : accessMode // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -288,6 +312,15 @@ $UserEntityCopyWith<$Res> get user {
   
   return $UserEntityCopyWith<$Res>(_self.user, (value) {
     return _then(_self.copyWith(user: value));
+  });
+}/// Create a copy of AuthSessionEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$EntitlementEntityCopyWith<$Res> get entitlement {
+  
+  return $EntitlementEntityCopyWith<$Res>(_self.entitlement, (value) {
+    return _then(_self.copyWith(entitlement: value));
   });
 }
 }

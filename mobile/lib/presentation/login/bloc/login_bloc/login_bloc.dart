@@ -39,6 +39,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       final session = await _authRepository.loginWithSocial(
         provider: event.provider,
         idToken: idToken,
+        language: event.language,
+        timezone: event.timezone,
       );
       await _localAuthSession.save(session);
       emit(state.copyWith(status: AppBlocStatus.success, user: session.user));
