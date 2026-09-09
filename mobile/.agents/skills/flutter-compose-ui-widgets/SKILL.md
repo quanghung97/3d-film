@@ -18,7 +18,8 @@ Inspect the design system, nearby screens, asset pipeline, localization accessor
 
 - Prefer application-facing `App*` components and semantic tokens.
 - Use nested semantic APIs such as `appColors.surface.card`, `appColors.text.primary`, and `appTypography.title.medium` when the repository exposes them.
-- Use `context.appColors`, `AppTypography.of(context)`, and `AppLocalizations.of(context)!` in reactive UI so the consuming context subscribes to theme/locale changes.
+- Use `context.appColors`, `AppTypography.of(context)`, and a local `final l10n = AppLocalizations.of(context)!` in reactive UI so the consuming context subscribes to theme/locale changes.
+- For non-reactive BLoC, service, controller, or callback code without a `BuildContext`, import `core/i18n/l10n.dart` and use the existing global `l10n` getter after the navigator is mounted. Never use that root-context getter inside widget `build`/`didChangeDependencies`.
 - Use local context for BLoC/Provider, MediaQuery, LayoutBuilder, text scale, view insets, Navigator/GoRouter, and subtree overrides.
 - Do not introduce `AppTextStyles`, ScreenUtil, a fixed design canvas, or a second token hierarchy when the repository uses another convention.
 

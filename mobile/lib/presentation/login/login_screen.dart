@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
+    show TargetPlatform, defaultTargetPlatform, kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/app/router/routes.dart';
@@ -16,6 +17,7 @@ import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
+import 'package:lifelight/presentation/login/keys/login_keys.dart';
 import 'package:lifelight/presentation/login/widgets/social_login_button.dart';
 import 'package:lifelight/presentation/login/widgets/terms_agreement_label.dart';
 
@@ -134,6 +136,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       const Flexible(child: TermsAgreementLabel()),
                     ],
                   ),
+
+                  //* Component Audit Section: debug-only entry to the
+                  //* design-system gallery; never shipped in a release build.
+                  if (kDebugMode)
+                    TextButton(
+                      key: LoginKey.componentAuditButton,
+                      onPressed: () => context.push(Routes.componentAudit),
+                      child: const Text('Component Audit'),
+                    ),
+                  SizedBox(height: AppSpacing.xl),
                 ],
               );
             },

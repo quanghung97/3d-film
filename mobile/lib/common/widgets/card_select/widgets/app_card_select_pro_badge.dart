@@ -5,6 +5,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 /// The gated-tier badge displayed by [AppCardSelect].
 class AppCardSelectProBadge extends StatelessWidget {
@@ -16,7 +17,11 @@ class AppCardSelectProBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final style = AppTypography.of(context).label.small;
-    final label = Text('PRO', style: style.copyWith(color: colors.text.accent));
+    final label = Text(
+      AppLocalizations.of(context)!.cardSelectPro,
+      key: AppCardSelectKey.proLabel,
+      style: style.copyWith(color: colors.text.accent),
+    );
 
     return DecoratedBox(
       decoration: BoxDecoration(

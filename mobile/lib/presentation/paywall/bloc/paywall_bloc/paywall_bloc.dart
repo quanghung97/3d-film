@@ -12,6 +12,11 @@ part 'paywall_event.dart';
 part 'paywall_state.dart';
 part 'paywall_bloc.freezed.dart';
 
+abstract final class PaywallErrorCode {
+  static const purchaseFailed = 'purchase_failed';
+  static const noPurchases = 'no_purchases';
+}
+
 /// Drives the Paywall screen: loads the mock store catalog, tracks the
 /// selected plan, and runs the (mock) purchase/restore flow.
 ///
@@ -111,7 +116,9 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         emit(
           state.copyWith(
             purchaseStatus: AppBlocStatus.failure,
-            error: ApiException.customError(errorMessage: 'Purchase failed'),
+            error: ApiException.customError(
+              code: PaywallErrorCode.purchaseFailed,
+            ),
           ),
         );
       case IapPurchaseStatus.canceled:
@@ -136,7 +143,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
           state.copyWith(
             purchaseStatus: AppBlocStatus.failure,
             error: ApiException.customError(
-              errorMessage: 'No purchases to restore',
+              code: PaywallErrorCode.noPurchases,
             ),
           ),
         );

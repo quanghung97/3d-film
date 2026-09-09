@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
+import 'package:lifelight/core/iap/iap_product_enum.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
 
 /// A selectable plan card on the Paywall screen.
 class PaywallPlanCard extends StatelessWidget {
@@ -23,6 +26,18 @@ class PaywallPlanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final subscription = AppSubscriptionProduct.fromId(product.id);
+    final title = switch (subscription) {
+      AppSubscriptionProduct.weekly => l10n.paywallPlanWeekly,
+      AppSubscriptionProduct.monthly => l10n.paywallPlanMonthly,
+      AppSubscriptionProduct.annual => l10n.paywallPlanAnnual,
+      null => product.title,
+    };
+    final trialDescription = subscription == AppSubscriptionProduct.annual
+        ? l10n.paywallAnnualTrial
+        : product.trialDescription;
+
     return InkWell(
       onTap: enabled ? onTap : null,
       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -53,12 +68,14 @@ class PaywallPlanCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.title,
+                    title,
+                    key: PaywallKey.planTitle(product.id),
                     style: AppTypography.of(context).body.emphasis,
                   ),
-                  if (product.trialDescription != null)
+                  if (trialDescription != null)
                     Text(
-                      product.trialDescription!,
+                      trialDescription,
+                      key: PaywallKey.trialDescription(product.id),
                       style: AppTypography.of(context).label.small,
                     ),
                 ],

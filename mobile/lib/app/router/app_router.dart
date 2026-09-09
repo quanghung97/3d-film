@@ -14,7 +14,7 @@ import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/presentation/splash/splash_screen.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/paywall_screen.dart';
-import 'package:lifelight/presentation/welcome/welcome_screen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 /// Root navigator key shared across the app.
 ///
@@ -22,10 +22,16 @@ import 'package:lifelight/presentation/welcome/welcome_screen.dart';
 /// `AppToast`) can reach the navigator's `BuildContext`.
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
+extension NavigatorKeyContext on GlobalKey<NavigatorState> {
+  /// The navigator context used by context-free app accessors.
+  ///
+  /// Call only after the navigator has been mounted.
+  BuildContext get currentCtx => currentContext!;
+}
+
 /// The unauthenticated-reachable paths — freely navigable without the
 /// redirect bouncing an unauthenticated user back to Welcome/Onboarding.
 const Set<String> _unauthenticatedPaths = {
-  Routes.welcome,
   Routes.onboarding,
   Routes.login,
   Routes.componentAudit,
@@ -43,11 +49,6 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         path: Routes.splash,
         name: Routes.splash,
         builder: (context, state) => const SplashScreen(),
-      ),
-      GoRoute(
-        path: Routes.welcome,
-        name: Routes.welcome,
-        builder: (context, state) => const WelcomeScreen(),
       ),
       GoRoute(
         path: Routes.onboarding,
@@ -85,8 +86,9 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         builder: (context, state) => const ComponentAuditScreen(),
       ),
     ],
-    errorBuilder: (context, state) =>
-        _PlaceholderScreen('Not found: ${state.uri}'),
+    errorBuilder: (context, state) => _PlaceholderScreen(
+      AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+    ),
   );
 }
 
@@ -104,7 +106,7 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
     }(),
     AuthUnauthenticated(:final hasSeenOnboarding) => () {
       if (_unauthenticatedPaths.contains(location)) return null;
-      return hasSeenOnboarding ? Routes.welcome : Routes.onboarding;
+      return hasSeenOnboarding ? Routes.login : Routes.onboarding;
     }(),
   };
 }

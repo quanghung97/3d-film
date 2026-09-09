@@ -163,7 +163,7 @@ final strings = AppLocalizations.of(context)!;
 
 `AppColors` is a `ThemeExtension`; `AppTypography` is a context-based facade, so `Theme.of(context).extension<AppTypography>()` is invalid in this repository.
 
-The existing global `l10n` accessor is a legacy convenience. Do not introduce new global getters for reactive UI: a lookup using the root navigator context registers the root context as the inherited dependency, not the consuming widget. Use local lookups in `build`/`didChangeDependencies` so theme and locale changes rebuild the consumer, including subtree overrides and widget tests. See [Flutter inherited dependency semantics](https://api.flutter.dev/flutter/widgets/BuildContext/dependOnInheritedWidgetOfExactType.html).
+The existing global `l10n` accessor in `core/i18n/l10n.dart` is the context-free localization API for BLoC, services, controllers, and callbacks without a consuming `BuildContext`. It resolves through `rootNavigatorKey.currentCtx` and is valid only after the navigator is mounted. Do not use it inside reactive UI: a lookup using the root navigator context registers the root context as the inherited dependency, not the consuming widget. Use a local `final l10n = AppLocalizations.of(context)!` in `build`/`didChangeDependencies` so locale changes rebuild the consumer, including subtree overrides and widget tests. See [Flutter inherited dependency semantics](https://api.flutter.dev/flutter/widgets/BuildContext/dependOnInheritedWidgetOfExactType.html).
 
 Use local context for BLoC/Provider, layout, navigation, dialogs, and sheets. Never use a root navigator context from domain/data code, before mount, in background isolates, or as a service locator.
 

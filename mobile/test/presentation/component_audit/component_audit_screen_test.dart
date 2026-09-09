@@ -3,6 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
 
@@ -135,6 +136,10 @@ void main() {
 
 Widget _harness() => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) =>
-      MaterialApp(theme: AppTheme.light, home: const ComponentAuditScreen()),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.light,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: const ComponentAuditScreen(),
+  ),
 );

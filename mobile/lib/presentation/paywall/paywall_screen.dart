@@ -32,10 +32,12 @@ class PaywallScreen extends StatelessWidget {
     if (state.purchaseStatus == AppBlocStatus.success) {
       AppToast.show(message: l10n.paywallPurchaseSuccess);
     } else if (state.purchaseStatus == AppBlocStatus.failure) {
-      AppToast.show(
-        message: state.error?.displayError(l10n) ?? l10n.paywallPurchaseFailed,
-        type: AppToastType.error,
-      );
+      final message = switch (state.error?.code) {
+        PaywallErrorCode.purchaseFailed => l10n.paywallPurchaseFailed,
+        PaywallErrorCode.noPurchases => l10n.paywallNoPurchases,
+        _ => state.error?.displayError(l10n) ?? l10n.paywallPurchaseFailed,
+      };
+      AppToast.show(message: message, type: AppToastType.error);
     }
   }
 

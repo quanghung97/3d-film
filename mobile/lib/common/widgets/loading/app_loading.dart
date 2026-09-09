@@ -2,8 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/common/widgets/loading/app_loading_dialog.dart';
+import 'package:lifelight/common/widgets/keys/app_loading_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 export 'app_circular_progress.dart';
 
@@ -28,9 +30,10 @@ class AppLoading extends StatelessWidget {
         const Expanded(child: Center(child: AppCircularPropgress())),
         if (kDebugMode)
           TextButton(
+            key: AppLoadingKey.hideButton,
             onPressed: () => AppLoading.dismiss(context),
             child: Text(
-              'Hide loading',
+              AppLocalizations.of(context)!.loadingHide,
               style: AppTypography.of(context).body.regular.bold.copyWith(
                 color: glowColor ?? context.appColors.action.link,
               ),

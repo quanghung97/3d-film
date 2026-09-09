@@ -1,6 +1,52 @@
 {
   "@@locale": "en",
 
+  "appTitle": "Mobile",
+  "@appTitle": {"description": "Application title shown by the platform"},
+
+  "homeTitle": "Home",
+  "@homeTitle": {"description": "Home screen title"},
+  "homeViewPaywall": "View Paywall",
+  "@homeViewPaywall": {"description": "Demo link from the Home screen to the Paywall"},
+  "routeNotFound": "Not found: {route}",
+  "@routeNotFound": {
+    "description": "Fallback screen message for an unknown route",
+    "placeholders": {"route": {"type": "String"}}
+  },
+
+  "bottomNavHome": "Home",
+  "@bottomNavHome": {"description": "Bottom navigation Home label"},
+  "bottomNavAsk": "Ask",
+  "@bottomNavAsk": {"description": "Bottom navigation Ask label"},
+  "bottomNavJournal": "Journal",
+  "@bottomNavJournal": {"description": "Bottom navigation Journal label"},
+  "bottomNavSynastry": "Synastry",
+  "@bottomNavSynastry": {"description": "Bottom navigation Synastry label"},
+  "bottomNavProfile": "Profile",
+  "@bottomNavProfile": {"description": "Bottom navigation Profile label"},
+
+  "cardSelectPro": "PRO",
+  "@cardSelectPro": {"description": "Paid-tier badge on a selectable card"},
+  "inputCharacterCount": "{count}/{max} characters",
+  "@inputCharacterCount": {
+    "description": "Textarea character counter",
+    "placeholders": {
+      "count": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "loadingHide": "Hide loading",
+  "@loadingHide": {"description": "Debug-only action to dismiss the loading dialog"},
+
+  "paywallPlanWeekly": "Weekly",
+  "@paywallPlanWeekly": {"description": "Weekly subscription plan title"},
+  "paywallPlanMonthly": "Monthly",
+  "@paywallPlanMonthly": {"description": "Monthly subscription plan title"},
+  "paywallPlanAnnual": "Annual",
+  "@paywallPlanAnnual": {"description": "Annual subscription plan title"},
+  "paywallAnnualTrial": "3-day free trial",
+  "@paywallAnnualTrial": {"description": "Annual subscription trial description"},
+
   "welcomeTitle": "Welcome",
   "@welcomeTitle": {"description": "Hero title on the Welcome screen"},
   "welcomeSubtitle": "Everything you need, in one simple app.",
@@ -73,7 +119,9 @@
   "paywallPurchaseSuccess": "You're all set!",
   "@paywallPurchaseSuccess": {"description": "Toast shown after a successful mock purchase"},
   "paywallPurchaseFailed": "Purchase failed. Please try again.",
-  "@paywallPurchaseFailed": {"description": "Fallback error toast when a purchase fails"},
+  "@paywallPurchaseFailed": {"description": "Error toast when a purchase fails"},
+  "paywallNoPurchases": "No purchases to restore.",
+  "@paywallNoPurchases": {"description": "Error toast when there are no purchases to restore"},
 
   "apiErrorNetwork": "No internet connection.",
   "@apiErrorNetwork": {"description": "ApiException fallback message for ApiExceptionKind.network"},

@@ -16,4 +16,7 @@ abstract final class AppCardSelectKey {
 
   /// The "PRO" badge, present only on gated options.
   static const proBadge = ValueKey<String>('common.appCardSelect.proBadge');
+
+  /// The localized label inside the "PRO" badge.
+  static const proLabel = ValueKey<String>('common.appCardSelect.proLabel');
 }

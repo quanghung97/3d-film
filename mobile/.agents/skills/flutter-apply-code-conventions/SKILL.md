@@ -47,7 +47,7 @@ neighboring files or `widgets/` folder.
 - Represent closed business sets with enums, sealed types, or value objects rather than magic strings across layers.
 - Never edit generated code manually.
 
-Use this repository's local `context.appColors`, `AppTypography.of(context)`, and `AppLocalizations.of(context)!` in reactive UI. A root-context getter does not register the consuming widget as an inherited dependency. Use local context for BLoC/Provider, MediaQuery/LayoutBuilder, Navigator/GoRouter, and subtree overrides.
+Use this repository's local `context.appColors`, `AppTypography.of(context)`, and a local `final l10n = AppLocalizations.of(context)!` in reactive UI. For BLoC, services, controllers, and callbacks that do not have a consuming `BuildContext`, import `core/i18n/l10n.dart` and use the existing global `l10n` getter. That getter resolves through `rootNavigatorKey.currentCtx` and must only be read after the navigator is mounted. Do not use the global getter inside `build`/`didChangeDependencies`: a root-context lookup does not register the consuming widget as an inherited dependency, so local context is required for locale changes, subtree overrides, and widget tests. Use local context for BLoC/Provider, MediaQuery/LayoutBuilder, Navigator/GoRouter, and subtree overrides.
 
 ## Review
 

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('renders all five destinations', (tester) async {
@@ -70,12 +71,31 @@ void main() {
     expect(taps, [AppBottomNavDestination.journal.index]);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('localizes destination labels', (tester) async {
+    await tester.pumpWidget(
+      _harness(const AppBottomNav(selectedIndex: 0), locale: const Locale('vi')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(
+        find.byKey(AppBottomNavKey.label(AppBottomNavDestination.home.name)),
+      ).data,
+      'Trang chủ',
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
 
-Widget _harness(Widget child) => ScreenUtilPlusInit(
+Widget _harness(Widget child, {Locale locale = const Locale('en')}) =>
+    ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.light,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(bottomNavigationBar: child),
   ),
 );

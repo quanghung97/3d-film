@@ -6,8 +6,6 @@ abstract final class Routes {
   /// Cold-start loading screen shown while `AuthBloc` resolves the session.
   static const String splash = '/splash';
 
-  static const String welcome = '/welcome';
-
   static const String onboarding = '/onboarding';
 
   static const String login = '/login';

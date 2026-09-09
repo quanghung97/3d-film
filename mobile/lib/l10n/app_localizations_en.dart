@@ -9,6 +9,58 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get appTitle => 'Mobile';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeViewPaywall => 'View Paywall';
+
+  @override
+  String routeNotFound(String route) {
+    return 'Not found: $route';
+  }
+
+  @override
+  String get bottomNavHome => 'Home';
+
+  @override
+  String get bottomNavAsk => 'Ask';
+
+  @override
+  String get bottomNavJournal => 'Journal';
+
+  @override
+  String get bottomNavSynastry => 'Synastry';
+
+  @override
+  String get bottomNavProfile => 'Profile';
+
+  @override
+  String get cardSelectPro => 'PRO';
+
+  @override
+  String inputCharacterCount(int count, int max) {
+    return '$count/$max characters';
+  }
+
+  @override
+  String get loadingHide => 'Hide loading';
+
+  @override
+  String get paywallPlanWeekly => 'Weekly';
+
+  @override
+  String get paywallPlanMonthly => 'Monthly';
+
+  @override
+  String get paywallPlanAnnual => 'Annual';
+
+  @override
+  String get paywallAnnualTrial => '3-day free trial';
+
+  @override
   String get welcomeTitle => 'Welcome';
 
   @override
@@ -117,6 +169,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paywallPurchaseFailed => 'Purchase failed. Please try again.';
+
+  @override
+  String get paywallNoPurchases => 'No purchases to restore.';
 
   @override
   String get apiErrorNetwork => 'No internet connection.';

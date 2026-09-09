@@ -95,7 +95,7 @@ class ApiException implements Exception {
       }
     }
     return ApiException._(
-      message: message ?? exception.message ?? 'Request failed',
+      message: message ?? exception.message ?? '',
       errorCode: status ?? 0,
       code: apiError?.code,
       fields: apiError?.fields ?? const {},
@@ -116,7 +116,7 @@ class ApiException implements Exception {
     String? code,
     Map<String, List<String>>? fields,
   }) => ApiException._(
-    message: errorMessage ?? 'Something went wrong',
+    message: errorMessage ?? '',
     errorCode: errorCode ?? 0,
     code: code,
     fields: fields ?? const {},
@@ -146,7 +146,7 @@ class ApiException implements Exception {
 
     if (error is PlatformException) {
       return ApiException._(
-        message: error.message ?? 'Platform exception occurred',
+        message: error.message ?? '',
         kind: ApiExceptionKind.client,
         exception: error,
         stackTrace: stackTrace,

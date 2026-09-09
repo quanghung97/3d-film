@@ -5,6 +5,7 @@ import 'package:lifelight/common/widgets/input/app_input.dart';
 import 'package:lifelight/common/widgets/keys/app_input_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 void main() {
   for (final type in AppInputType.values) {
@@ -139,6 +140,22 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('localizes the textarea character counter', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        const AppInput(type: AppInputType.textarea, maxLength: 250),
+        locale: const Locale('vi'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(AppInputKey.counter)).data,
+      '0/250 ký tự',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('non-textarea types show no counter', (tester) async {
     await tester.pumpWidget(_harness(const AppInput(maxLength: 250)));
     await tester.pumpAndSettle();
@@ -166,10 +183,14 @@ void main() {
   });
 }
 
-Widget _harness(Widget child) => ScreenUtilPlusInit(
+Widget _harness(Widget child, {Locale locale = const Locale('en')}) =>
+    ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.light,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: Padding(padding: const EdgeInsets.all(16), child: child),
     ),

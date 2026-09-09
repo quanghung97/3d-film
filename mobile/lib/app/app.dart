@@ -38,7 +38,7 @@ class _MyAppState extends State<MyApp> {
         autoRebuild: false,
         builder: (context, child) {
           return MaterialApp.router(
-            title: 'Mobile',
+            onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
             debugShowCheckedModeBanner: false,
             theme: AppTheme.light,
             darkTheme: AppTheme.dark,

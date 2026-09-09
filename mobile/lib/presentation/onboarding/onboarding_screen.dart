@@ -58,17 +58,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final l10n = AppLocalizations.of(context)!;
     final slides = [
       OnboardingSlide(
-        illustration: Assets.images.imageWelcomeHero.image(height: 200.h),
+        illustration: Assets.images.imageSplashWelcome.image(height: 200.h),
         title: l10n.onboardingSlide1Title,
         description: l10n.onboardingSlide1Description,
       ),
       OnboardingSlide(
-        illustration: Assets.images.imageWelcomeHero.image(height: 200.h),
+        illustration: Assets.images.imageSplashWelcome.image(height: 200.h),
         title: l10n.onboardingSlide2Title,
         description: l10n.onboardingSlide2Description,
       ),
       OnboardingSlide(
-        illustration: Assets.images.imageWelcomeHero.image(height: 200.h),
+        illustration: Assets.images.imageSplashWelcome.image(height: 200.h),
         title: l10n.onboardingSlide3Title,
         description: l10n.onboardingSlide3Description,
       ),

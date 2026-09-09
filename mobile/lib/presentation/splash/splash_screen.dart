@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/loading/app_loading.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 
 /// Cold-start placeholder shown while `AuthBloc` resolves the stored
 /// session.
@@ -11,6 +11,8 @@ class SplashScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(body: AppLoading());
+    return Scaffold(
+      body: Assets.images.imageSplashWelcome.image(fit: BoxFit.cover),
+    );
   }
 }

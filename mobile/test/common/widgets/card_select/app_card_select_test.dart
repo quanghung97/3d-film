@@ -5,6 +5,7 @@ import 'package:lifelight/common/widgets/card_select/app_card_select.dart';
 import 'package:lifelight/common/widgets/keys/app_card_select_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('renders title and description', (tester) async {
@@ -77,6 +78,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('keeps the PRO badge label in Vietnamese', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        const AppCardSelect(
+          title: 'Balanced',
+          description: 'Deeper context',
+          selected: false,
+          pro: true,
+        ),
+        locale: const Locale('vi'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(AppCardSelectKey.proLabel)).data,
+      'PRO',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('title color tracks the selected state', (tester) async {
     late AppColors colors;
     await tester.pumpWidget(
@@ -138,10 +160,14 @@ void main() {
   });
 }
 
-Widget _harness(Widget child) => ScreenUtilPlusInit(
+Widget _harness(Widget child, {Locale locale = const Locale('en')}) =>
+    ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.light,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: Padding(padding: const EdgeInsets.all(16), child: child),
     ),

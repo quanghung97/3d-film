@@ -4,6 +4,7 @@ import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav_destination.d
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 class AppBottomNavTab extends StatelessWidget {
   const AppBottomNavTab({
@@ -20,6 +21,7 @@ class AppBottomNavTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final l10n = AppLocalizations.of(context)!;
     return GestureDetector(
       key: AppBottomNavKey.tab(destination.name),
       onTap: onTap,
@@ -34,7 +36,8 @@ class AppBottomNavTab extends StatelessWidget {
               destination.iconWidget(size: 24.r, tint: colors.icon.onDark),
               SizedBox(height: 4.h),
               Text(
-                destination.label,
+                destination.label(l10n),
+                key: AppBottomNavKey.label(destination.name),
                 style: AppTypography.of(
                   context,
                 ).label.small.medium.copyWith(color: colors.icon.onDark),

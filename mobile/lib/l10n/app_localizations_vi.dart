@@ -9,6 +9,58 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
+  String get appTitle => 'Lifelight';
+
+  @override
+  String get homeTitle => 'Trang chủ';
+
+  @override
+  String get homeViewPaywall => 'Xem gói Premium';
+
+  @override
+  String routeNotFound(String route) {
+    return 'Không tìm thấy: $route';
+  }
+
+  @override
+  String get bottomNavHome => 'Trang chủ';
+
+  @override
+  String get bottomNavAsk => 'Hỏi';
+
+  @override
+  String get bottomNavJournal => 'Nhật ký';
+
+  @override
+  String get bottomNavSynastry => 'Synastry';
+
+  @override
+  String get bottomNavProfile => 'Hồ sơ';
+
+  @override
+  String get cardSelectPro => 'PRO';
+
+  @override
+  String inputCharacterCount(int count, int max) {
+    return '$count/$max ký tự';
+  }
+
+  @override
+  String get loadingHide => 'Ẩn trạng thái tải';
+
+  @override
+  String get paywallPlanWeekly => 'Hàng tuần';
+
+  @override
+  String get paywallPlanMonthly => 'Hàng tháng';
+
+  @override
+  String get paywallPlanAnnual => 'Hàng năm';
+
+  @override
+  String get paywallAnnualTrial => 'Dùng thử miễn phí 3 ngày';
+
+  @override
   String get welcomeTitle => 'Chào mừng';
 
   @override
@@ -117,6 +169,9 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get paywallPurchaseFailed => 'Giao dịch thất bại. Vui lòng thử lại.';
+
+  @override
+  String get paywallNoPurchases => 'Không có giao dịch để khôi phục.';
 
   @override
   String get apiErrorNetwork => 'Không có kết nối internet.';

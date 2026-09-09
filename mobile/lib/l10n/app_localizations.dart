@@ -98,6 +98,102 @@ abstract class AppLocalizations {
     Locale('vi'),
   ];
 
+  /// Application title shown by the platform
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get appTitle;
+
+  /// Home screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTitle;
+
+  /// Demo link from the Home screen to the Paywall
+  ///
+  /// In en, this message translates to:
+  /// **'View Paywall'**
+  String get homeViewPaywall;
+
+  /// Fallback screen message for an unknown route
+  ///
+  /// In en, this message translates to:
+  /// **'Not found: {route}'**
+  String routeNotFound(String route);
+
+  /// Bottom navigation Home label
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get bottomNavHome;
+
+  /// Bottom navigation Ask label
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get bottomNavAsk;
+
+  /// Bottom navigation Journal label
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get bottomNavJournal;
+
+  /// Bottom navigation Synastry label
+  ///
+  /// In en, this message translates to:
+  /// **'Synastry'**
+  String get bottomNavSynastry;
+
+  /// Bottom navigation Profile label
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get bottomNavProfile;
+
+  /// Paid-tier badge on a selectable card
+  ///
+  /// In en, this message translates to:
+  /// **'PRO'**
+  String get cardSelectPro;
+
+  /// Textarea character counter
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{max} characters'**
+  String inputCharacterCount(int count, int max);
+
+  /// Debug-only action to dismiss the loading dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Hide loading'**
+  String get loadingHide;
+
+  /// Weekly subscription plan title
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get paywallPlanWeekly;
+
+  /// Monthly subscription plan title
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get paywallPlanMonthly;
+
+  /// Annual subscription plan title
+  ///
+  /// In en, this message translates to:
+  /// **'Annual'**
+  String get paywallPlanAnnual;
+
+  /// Annual subscription trial description
+  ///
+  /// In en, this message translates to:
+  /// **'3-day free trial'**
+  String get paywallAnnualTrial;
+
   /// Hero title on the Welcome screen
   ///
   /// In en, this message translates to:
@@ -302,11 +398,17 @@ abstract class AppLocalizations {
   /// **'You\'re all set!'**
   String get paywallPurchaseSuccess;
 
-  /// Fallback error toast when a purchase fails
+  /// Error toast when a purchase fails
   ///
   /// In en, this message translates to:
   /// **'Purchase failed. Please try again.'**
   String get paywallPurchaseFailed;
+
+  /// Error toast when there are no purchases to restore
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases to restore.'**
+  String get paywallNoPurchases;
 
   /// ApiException fallback message for ApiExceptionKind.network
   ///

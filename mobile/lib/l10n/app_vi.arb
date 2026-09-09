@@ -1,6 +1,26 @@
 {
   "@@locale": "vi",
 
+  "appTitle": "Lifelight",
+  "homeTitle": "Trang chủ",
+  "homeViewPaywall": "Xem gói Premium",
+  "routeNotFound": "Không tìm thấy: {route}",
+
+  "bottomNavHome": "Trang chủ",
+  "bottomNavAsk": "Hỏi",
+  "bottomNavJournal": "Nhật ký",
+  "bottomNavSynastry": "Synastry",
+  "bottomNavProfile": "Hồ sơ",
+
+  "cardSelectPro": "PRO",
+  "inputCharacterCount": "{count}/{max} ký tự",
+  "loadingHide": "Ẩn trạng thái tải",
+
+  "paywallPlanWeekly": "Hàng tuần",
+  "paywallPlanMonthly": "Hàng tháng",
+  "paywallPlanAnnual": "Hàng năm",
+  "paywallAnnualTrial": "Dùng thử miễn phí 3 ngày",
+
   "welcomeTitle": "Chào mừng",
   "welcomeSubtitle": "Mọi thứ bạn cần, trong một ứng dụng đơn giản.",
   "welcomeGetStarted": "Bắt đầu",
@@ -39,6 +59,7 @@
   "paywallRestore": "Khôi phục giao dịch",
   "paywallPurchaseSuccess": "Bạn đã sẵn sàng!",
   "paywallPurchaseFailed": "Giao dịch thất bại. Vui lòng thử lại.",
+  "paywallNoPurchases": "Không có giao dịch để khôi phục.",
 
   "apiErrorNetwork": "Không có kết nối internet.",
   "apiErrorTimeout": "Yêu cầu đã hết thời gian chờ. Vui lòng thử lại.",

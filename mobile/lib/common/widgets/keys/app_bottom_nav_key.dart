@@ -8,4 +8,8 @@ abstract final class AppBottomNavKey {
   /// One tab, addressed by its stable destination name rather than its index.
   static ValueKey<String> tab(String name) =>
       ValueKey<String>('common.appBottomNav.tab.$name');
+
+  /// The localized label of a destination tab.
+  static ValueKey<String> label(String name) =>
+      ValueKey<String>('common.appBottomNav.label.$name');
 }
