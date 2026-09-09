@@ -14,6 +14,10 @@ Before planning or editing:
 - Read `.agents/rules/repository-context.md` to distinguish current paths/APIs
   from target architecture examples in skills.
 
+Testing contract:
+- Read `.agents/rules/testing.md` before mobile behavior work. Widget tests and integration journeys are required and written before UI implementation. Static analysis and screenshots supplement tests.
+- Use `find.byKey` for Flutter widget lookups; define feature keys once in `lib/presentation/<feature_name>/keys/<feature_name>_key.dart` and attach them to the widgets under test.
+
 Planning rules:
 - Use `[MOBILE]` tasks for mobile work.
 - If backend APIs, auth, env vars, generated clients, ports, or shared schemas are affected,

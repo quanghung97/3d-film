@@ -8,7 +8,7 @@
 - Use ICU placeholders, plurals, and selects rather than Dart interpolation or locale-code ternaries.
 - Update all maintained locale files or the repository's untranslated-message workflow.
 
-Use a global `l10n` getter resolved from `AppNavigator.context` only when localization is guaranteed app-global. Use local context for subtree overrides and widget-test wrappers.
+Use `AppLocalizations.of(context)` from the consuming widget in reactive UI, following generated nullability. Root-context getters do not subscribe that widget to locale changes; use local context for runtime switching, subtree overrides, and tests.
 
 ## Review checklist
 
@@ -16,4 +16,4 @@ Use a global `l10n` getter resolved from `AppNavigator.context` only when locali
 - [ ] Placeholders/plurals/selects are represented in ARB.
 - [ ] No obsolete synthetic-package import/config remains.
 - [ ] Non-user-facing protocol strings remain literals.
-- [ ] Root-global versus local context access is intentional.
+- [ ] Reactive localized UI subscribes through its own local context.

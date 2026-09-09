@@ -5,6 +5,9 @@ description: Compose or refactor Flutter screens and reusable widgets using the 
 
 # Compose Flutter UI Widgets
 
+**Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+
 Inspect the design system, nearby screens, asset pipeline, localization accessor, state-management pattern, and responsive conventions before implementation. Read:
 
 - `references/feature-folder-structure.md` for placement and decomposition.
@@ -15,7 +18,7 @@ Inspect the design system, nearby screens, asset pipeline, localization accessor
 
 - Prefer application-facing `App*` components and semantic tokens.
 - Use nested semantic APIs such as `appColors.surface.card`, `appColors.text.primary`, and `appTypography.title.medium` when the repository exposes them.
-- Use global `appColors`, `appTypography`, and `l10n` only for app-global inherited values.
+- Use `context.appColors`, `AppTypography.of(context)`, and `AppLocalizations.of(context)!` in reactive UI so the consuming context subscribes to theme/locale changes.
 - Use local context for BLoC/Provider, MediaQuery, LayoutBuilder, text scale, view insets, Navigator/GoRouter, and subtree overrides.
 - Do not introduce `AppTextStyles`, ScreenUtil, a fixed design canvas, or a second token hierarchy when the repository uses another convention.
 

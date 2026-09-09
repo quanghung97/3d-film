@@ -5,11 +5,14 @@ description: Diagnose and fix concrete Flutter constraint failures such as Rende
 
 # Fix Flutter Layout Issues
 
+**Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+
 ## Reproduce before editing
 
 1. Capture the exact exception, render-object message, device/window size, text scale, orientation, keyboard state, and widget path.
 2. Inspect the smallest relevant widget tree and identify which parent gives which constraints and which child chooses an incompatible size.
-3. Reproduce with a focused widget test or minimal local state when practical.
+3. Write and run a focused failing widget regression test before the fix. Add or update the affected integration journey before changing UI behavior, following the mobile testing policy.
 4. Preserve intended scroll ownership and responsive behavior.
 
 ## Diagnose by constraint flow

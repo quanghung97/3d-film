@@ -5,6 +5,9 @@ description: Maintain an existing Flutter GoRouter configuration by adding or ch
 
 # Configure Existing GoRouter
 
+**Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+
 Read `references/routing.md` before changing route structure, redirects, shells, or dependency scope.
 
 ## Workflow
@@ -14,7 +17,7 @@ Read `references/routing.md` before changing route structure, redirects, shells,
 3. Add the route to the cohesive existing group. Create a group only when it improves a router that is already growing.
 4. Parse path/query parameters at the route boundary and handle invalid values deliberately.
 5. Provide route-owned BLoCs or controllers in the route builder; use a flow/shell boundary for shared child-route state.
-6. Use `AppNavigator.rootKey` from the neutral `core/navigation` module for the root router and only use it as a `parentNavigatorKey` when presenting above nested navigation.
+6. Reuse the current `rootNavigatorKey` identity for the root router and only use it as a `parentNavigatorKey` when presenting above nested navigation. Do not assume the target `AppNavigator` module exists.
 7. Update redirects, deep-link handling, analytics observers, and tests affected by the change.
 8. Format, analyze, and run focused router/widget tests.
 

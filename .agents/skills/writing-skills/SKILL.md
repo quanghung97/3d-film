@@ -89,13 +89,13 @@ skills/
 
 **Separate files for:**
 
-1. **Heavy reference** (100+ lines) - API docs, comprehensive syntax
+1. **Independently useful reference** - API docs, comprehensive syntax
 2. **Reusable tools** - Scripts, utilities, templates
 
 **Keep inline:**
 
 - Principles and concepts
-- Code patterns (< 50 lines)
+- Complete code patterns needed to apply the skill correctly
 - Everything else
 
 ## SKILL.md Structure
@@ -103,17 +103,17 @@ skills/
 **Frontmatter (YAML):**
 
 - Two required fields: `name` and `description` (see [agentskills.io/specification](https://agentskills.io/specification) for all supported fields)
-- Max 1024 characters total
-- `name`: Use letters, numbers, and hyphens only (no parentheses, special chars)
+- `description`: 1–1024 characters; this is a metadata schema limit, not a cap on the frontmatter or document body
+- `name`: 1–64 lowercase letters, numbers, and hyphens; match the directory name, with no leading/trailing or consecutive hyphens
 - `description`: Third-person, describes ONLY when to use (NOT what it does)
   - Start with "Use when..." to focus on triggering conditions
   - Include specific symptoms, situations, and contexts
   - **NEVER summarize the skill's process or workflow** (see CSO section for why)
-  - Keep under 500 characters if possible
+  - Include all necessary trigger conditions within the metadata schema limit
 
 ```markdown
 ---
-name: Skill-Name-With-Hyphens
+name: skill-name-with-hyphens
 description: Use when [specific triggering conditions and symptoms]
 ---
 
@@ -228,70 +228,13 @@ Use words Agent would search for:
 - ✅ `creating-skills` not `skill-creation`
 - ✅ `condition-based-waiting` not `async-test-helpers`
 
-### 4. Token Efficiency (Critical)
+### 4. Accuracy and Completeness
 
-**Problem:** getting-started and frequently-referenced skills load into EVERY conversation. Every token counts.
+There is no word, line, token, or code-block length target or cap for skill bodies or supporting documentation. Preserve all required behavior, prerequisites, edge cases, examples, and verification instructions. Do not summarize away details needed for correct execution to satisfy a length budget.
 
-**Target word counts:**
+Organize content with headings and focused references when that improves navigation. Remove redundant explanations only when meaning and decision-critical context remain intact. A reference must resolve and explicitly tell the reader when to load it. Complete runnable examples are preferable to shorter incomplete fragments.
 
-- getting-started workflows: <150 words each
-- Frequently-loaded skills: <200 words total
-- Other skills: <500 words (still be concise)
-
-**Techniques:**
-
-**Move details to tool help:**
-
-```bash
-# ❌ BAD: Document all flags in SKILL.md
-search-conversations supports --text, --both, --after DATE, --before DATE, --limit N
-
-# ✅ GOOD: Reference --help
-search-conversations supports multiple modes and filters. Run --help for details.
-```
-
-**Use cross-references:**
-
-```markdown
-# ❌ BAD: Repeat workflow details
-
-When searching, dispatch subagent with template...
-[20 lines of repeated instructions]
-
-# ✅ GOOD: Reference other skill
-
-Always use subagents (50-100x context savings). REQUIRED: Use [other-skill-name] for workflow.
-```
-
-**Compress examples:**
-
-```markdown
-# ❌ BAD: Verbose example (42 words)
-
-your human partner: "How did we handle authentication errors in React Router before?"
-You: I'll search past conversations for React Router authentication patterns.
-[Dispatch subagent with search query: "React Router authentication error handling 401"]
-
-# ✅ GOOD: Minimal example (20 words)
-
-Partner: "How did we handle auth errors in React Router?"
-You: Searching...
-[Dispatch subagent → synthesis]
-```
-
-**Eliminate redundancy:**
-
-- Don't repeat what's in cross-referenced skills
-- Don't explain what's obvious from command
-- Don't include multiple examples of same pattern
-
-**Verification:**
-
-```bash
-wc -w skills/path/SKILL.md
-# getting-started workflows: aim for <150 each
-# Other frequently-loaded: aim for <200 total
-```
+**Verification:** Check that a new reader can perform the task correctly, including failure paths and verification, using the document and its linked references. Review technical accuracy and completeness, not `wc` thresholds. Metadata field limits remain format requirements; they do not constrain document length.
 
 **Name by what you DO or core insight:**
 
@@ -696,7 +639,7 @@ Deploying untested skills = deploying untested code. It's a violation of quality
 **GREEN Phase - Write Minimal Skill:**
 
 - [ ] Name uses only letters, numbers, hyphens (no parentheses/special chars)
-- [ ] YAML frontmatter with required `name` and `description` fields (max 1024 chars; see [spec](https://agentskills.io/specification))
+- [ ] YAML frontmatter with required `name` (1–64 chars) and `description` (1–1024 chars) fields; no total-frontmatter/body cap (see [spec](https://agentskills.io/specification))
 - [ ] Description starts with "Use when..." and includes specific triggers/symptoms
 - [ ] Description written in third person
 - [ ] Keywords throughout for search (errors, symptoms, tools)

@@ -9,6 +9,8 @@ description: Use when a standalone Product Requirements Document is explicitly r
 
 A PRD captures product intent before implementation detail. It defines the problem, users, requirements, acceptance criteria, non-goals, and open questions that an implementation plan must preserve.
 
+**Document size:** There is no word or line cap. Include all requirements, acceptance criteria, states, dependencies, and risks needed for accurate product decisions; organize detail instead of summarizing it away.
+
 **Core principle:** Product requirements are the reference; implementation plans are the execution map.
 
 **House methodology first:** In this workspace the SRS tier (`docs/specs/srs/`) is the primary home for product requirements, written by people in `docs/specs/srs/` as house features (REQ-IDs + GIVEN/WHEN/THEN). Prefer that. Write a standalone PRD only when the user explicitly asks for one, or when there is no SRS tier and the plan still needs a product reference — do not maintain two competing requirement formats for the same feature.
@@ -66,7 +68,7 @@ status: active   # active | superseded — lifecycle; set to superseded when a n
 **Plan:** `docs/specs/planning/[feature]/YYYY-MM-DD-plan.md`
 
 ## Summary
-[One paragraph describing the product change and why it matters.]
+[Describe the product change and why it matters, preserving the context needed to understand its scope.]
 
 ## Problem
 [User/business problem, current pain, and why now.]

@@ -2,7 +2,7 @@
 
 ## Ownership
 
-- Keep `AppNavigator.rootKey` in `lib/core/navigation/app_navigator.dart`.
+- Reuse the existing `rootNavigatorKey` from `lib/app/router/app_router.dart`. A neutral `core/navigation` module is a possible explicit refactor, not a currently available `AppNavigator` API.
 - Keep final `GoRouter` construction in `app/router/app_router.dart`.
 - Keep paths and names in one stable route-contract file.
 - Split declarations into cohesive route groups as complexity grows; do not require one file or one file per route.
@@ -34,7 +34,7 @@
 
 ## Review checklist
 
-- [ ] Root key comes from neutral `core/navigation`.
+- [ ] Root navigator key identity is preserved; any explicitly scoped extraction updates all consumers.
 - [ ] No `core` module imports `app_router.dart`.
 - [ ] Paths and names remain stable or migration is explicit.
 - [ ] Route parameters are validated.

@@ -99,8 +99,9 @@ default you can deviate from with good reason.
    needs more -- least privilege limits the blast radius if the token leaks.
 7. Validate access by fetching the actual requested node, not `/v1/me` --
    `/v1/me` can succeed while the token still lacks access to this file.
-8. Cache successful Figma responses in the workspace instead of re-fetching --
-   the API is rate-limited (429) and the design doesn't change mid-task.
+8. Cache successful Figma responses for a coherent design snapshot. Record fetch
+   time/version; refresh explicitly when the requested design changes and
+   revalidate affected references and dependencies. Respect HTTP 429 retry guidance.
 9. Inspect the Flutter repository's existing conventions before introducing
    new ones (see step 9) -- a skill-introduced pattern that fights the
    codebase creates cleanup work later.
@@ -292,7 +293,7 @@ If the manifest is missing and the node has bindings, resolve/export those token
 before implementation; inspect the report without a manifest only to diagnose.
 A node without bindings can proceed with documented resolved values.
 If the manifest exists, every reported binding must resolve to its generated
-generated accessor and its handwritten application-facing mapping. Treat an unresolved id as a
+accessor and its handwritten application-facing mapping. Treat an unresolved id as a
 token-export mismatch and fix/regenerate the manifest before implementing the
 property. If the design contains no binding metadata, use the resolved value as
 an explicitly documented fallback; never invent a token name from a similar
@@ -365,7 +366,19 @@ rather than guessing from the raw JSON field names.
   screenshots, goldens, icons, splash assets, or a platform requirement
   needs it.
 
-### 12. Implement
+### 12. Write tests, verify RED, then implement
+
+Read [the mobile testing contract](../../rules/testing.md),
+`flutter-add-widget-test`, and `flutter-add-integration-test` before UI work.
+Map each section/state to behavioral widget tests and the affected integration
+journey. Define keys in `lib/presentation/<feature_name>/keys/<feature_name>_key.dart`
+and use `find.byKey` in tests. Write these tests before UI; run focused tests to
+verify behavioral RED, then implement to GREEN. Missing device access does not
+prevent writing integration tests; record the blocked run and obtain widget RED.
+Attach keys to every targeted widget, including fields, actions, state feedback,
+and scrollables. Screenshots, previews, and golden comparisons do not replace
+widget/integration behavior tests.
+
 
 - At each section's composition site, place
   `//* <Section Name> Section: <short description>` immediately before its
@@ -393,7 +406,10 @@ flutter test
 
 Use the repository's configured Flutter launcher (for example `fvm flutter`)
 when one exists. Run targeted tests for the touched widget/feature first when
-available, then the full suite.
+available, then the full suite. Run the affected integration journey explicitly with
+`flutter test integration_test/<feature_name>/<journey>_test.dart -d <device-id>`
+plus the actual flavor/defines when needed; `flutter test` alone does not prove
+device integration coverage. Record RED/GREEN commands and any blocked run.
 
 ### 14. Capture and compare
 

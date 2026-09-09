@@ -5,6 +5,8 @@ description: Add or revise Flutter integration_test coverage for a critical jour
 
 # Add a Flutter Integration Test
 
+Read [the mobile testing contract](../../rules/testing.md) first. Write the affected journey before implementing its UI, alongside widget tests. Run it for behavioral RED and GREEN on the configured device. If a device is unavailable, still author the journey first, obtain widget RED before implementing, and report integration execution as unverified.
+
 ## Choose integration scope deliberately
 
 Use `integration_test` for a small set of high-value journeys that cross meaningful boundaries. Do not duplicate every widget, BLoC, repository, or API test. Prefer a widget test when the behavior fits in an isolated harness.
@@ -51,14 +53,9 @@ Keep feature-specific fixtures/fakes beside the feature's tests. Promote helpers
 
 Prefer deterministic fakes for journey scenarios and mocks only when verifying an interaction is itself important. Never mock domain value objects or duplicate lower-level business assertions.
 
-## Use stable UI contracts sparingly
+## Use centralized feature keys
 
-Prefer accessible text/semantics and stable widget roles. Add production `ValueKey`s when dynamic or localized elements cannot be found reliably.
-
-- Name keys by stable user-facing semantics, not file/class/layout details.
-- Use domain IDs for dynamic items when available; avoid indices.
-- Define raw key strings once and reuse them from tests.
-- Do not create one giant application-wide key catalog.
+Use `find.byKey` for every Flutter widget lookup. Define all keys once in `lib/presentation/<feature_name>/keys/<feature_name>_key.dart`; widgets and tests import the same feature utility. Use stable semantic names and item IDs, unique among mounted targets. Attach keys to the actual input, button, text, or scrollable under test. Follow the testing contract for repeated/shared widgets and native surfaces.
 
 ## Pump and wait predictably
 
@@ -77,7 +74,7 @@ Fake platform behavior when the journey tests Flutter orchestration rather than 
 1. State the user-visible outcome in the test name.
 2. Arrange explicit scenario data and test configuration.
 3. Launch the app through the test bootstrap.
-4. Interact through visible/semantic UI contracts.
+4. Interact through keyed Flutter widgets and assert observable behavior.
 5. Assert route, persisted, rendered, or externally observable outcomes.
 6. Cover the critical failure/retry path only when it materially protects the journey.
 
@@ -93,16 +90,16 @@ void main() {
       scenario: TestScenario.ready(),
     );
 
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.byKey(CheckoutKey.continueButton));
     await tester.pump();
-    await pumpUntilFound(tester, find.text('Done'));
+    await pumpUntilFound(tester, find.byKey(CheckoutKey.successMessage));
 
-    expect(find.text('Done'), findsOneWidget);
+    expect(find.byKey(CheckoutKey.successMessage), findsOneWidget);
   });
 }
 ```
 
-Localize or key selectors when visible text varies; do not hardcode credentials or secrets in fixtures.
+The skeleton assumes project helpers `pumpTestApplication`, `TestScenario`, and a timeout-bounded `pumpUntilFound`; implement/reuse them from the actual harness, not presumed app APIs. Import `CheckoutKey` from `lib/presentation/checkout/keys/checkout_key.dart`. Assert success content or persisted outcome in addition to finding its key. Do not hardcode credentials or secrets in fixtures.
 
 ## Run and stabilize
 

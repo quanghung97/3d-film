@@ -5,10 +5,12 @@ description: Add or revise a Flutter widget test with WidgetTester for component
 
 # Add a Flutter Widget Test
 
+Read [the mobile testing contract](../../rules/testing.md) first. Write the test and verify behavioral RED before implementing or fixing the widget. For a feature UI journey, also write/extend integration coverage before its UI. Tests are mandatory; no separate permission is needed.
+
 ## Inspect and scope
 
 1. Read the production widget, its inherited dependencies, neighboring tests, test harnesses, and established mocking/faking libraries.
-2. Place the test under a path mirroring production, for example `lib/features/profile/presentation/widgets/avatar.dart` -> `test/features/profile/presentation/widgets/avatar_test.dart`.
+2. Place the test under a path mirroring production, for example `lib/presentation/profile/widgets/avatar.dart` -> `test/presentation/profile/widgets/avatar_test.dart`.
 3. Test user-visible behavior and semantics, not private widget structure.
 4. Reuse existing test helpers; do not add a mocking package for one test without approval.
 
@@ -33,11 +35,26 @@ Add only required theme, localization, router, MediaQuery, and Provider/BLoC wra
 - Use `pumpAndSettle()` only when all animations are expected to settle; avoid it for infinite animations, polling, or uncontrolled streams.
 - Prefer a bounded helper that pumps until a known condition with a timeout for asynchronous UI.
 - Use `ensureVisible` or `scrollUntilVisible` before interacting with lazy content.
-- Prefer semantic text, role/type, and stable keys in that order; add production keys only for durable test contracts that cannot be found robustly otherwise.
+- Always use `find.byKey` with the feature utility from `lib/presentation/<feature_name>/keys/<feature_name>_key.dart`. Add the corresponding production keys as part of implementation. Select by key, then assert text/semantics; never fall back to text/type/index selectors.
+- Pass an explicit keyed scrollable to `scrollUntilVisible`; materialize lazy content before asserting it.
 
 ## Cover meaningful behavior
 
 Assert initial rendering, enabled/disabled states, input and callbacks, loading/content/empty/error states, one-shot feedback, focus/keyboard behavior, semantics, localization, text scaling, and critical narrow/wide constraints as applicable. For BLoC UI, control emitted states and assert rendering/intent dispatch rather than retesting repository logic.
+
+## Assert keyed behavior
+
+```dart
+final submit = find.byKey(LoginKey.submitButton);
+expect(submit, findsOneWidget);
+await tester.tap(submit);
+await tester.pump();
+final error = find.byKey(LoginKey.errorMessage);
+expect(error, findsOneWidget);
+expect(tester.widget<Text>(error).data, expectedLocalizedError);
+```
+
+Import the same `LoginKey` utility used by production and arrange a deterministic validation scenario before this fragment. Key existence alone is not a behavior assertion.
 
 ## Verify
 

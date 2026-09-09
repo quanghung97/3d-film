@@ -10,7 +10,7 @@
 
 ## Repository contracts
 
-- Place the contract in `features/<feature>/domain/repositories/`.
+- Place the contract in the existing `lib/domain/<feature>/` contract location.
 - Name methods after business capabilities, not HTTP verbs.
 - Accept and return domain types.
 - Use the repository's established typed result/failure convention.

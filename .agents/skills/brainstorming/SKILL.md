@@ -23,7 +23,7 @@ Do not skip design for work that changes product behavior, user workflow, UI, ar
 
 For truly mechanical tasks, state assumptions briefly and use the appropriate execution or verification workflow instead of forcing a brainstorm artifact.
 
-**Scale design depth to the work.** A single-screen or single-service change needs a short design (a few sentences per section), not a full architecture treatment — it will become a Single-layer or Micro plan downstream (see the `writing-plans` Plan Tiers). Reserve the full multi-section design for work that genuinely spans subsystems. Over-specifying a small change wastes the same tokens whether it happens here or in the plan.
+**Scale design depth to the actual decisions and risks.** A single screen can require detailed states, error handling, accessibility, and acceptance criteria. Preserve all information needed for accurate design and implementation, regardless of section length. Use the `writing-plans` Plan Tiers to organize the work, not to impose a word budget; avoid unrelated architecture detail.
 
 ## Checklist
 
@@ -99,7 +99,7 @@ flowchart TD
 **Presenting the design:**
 
 - Once you believe you understand what you're building, present the design
-- Scale each section to its complexity: a few sentences if straightforward, up to 200-300 words if nuanced
+- Scale each section to its complexity with no word or line cap; preserve the requirements, state transitions, tradeoffs, and verification detail needed for correctness
 - Ask after each section whether it looks right so far
 - Cover: architecture, components, data flow, error handling, testing
 - Be ready to go back and clarify if something doesn't make sense

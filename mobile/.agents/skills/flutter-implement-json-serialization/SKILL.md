@@ -5,6 +5,9 @@ description: Implement and test small dependency-free Dart model fromJson/toJson
 
 # Implement Manual JSON Serialization
 
+**Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+
 ## Confirm manual parsing is appropriate
 
 Inspect neighboring models and dependencies. Use manual serialization only for a small, stable model or a repository that deliberately avoids code generation. If the project already uses json_serializable/Freezed for this model family, follow that convention instead.
@@ -47,6 +50,6 @@ Use small private parsing helpers or converters for repeated irregular fields. K
 
 Put DTO-to-entity logic in a colocated extension, not inside serialization and not in a generic mapper folder by default.
 
-## Test before finishing
+## Write tests before implementation
 
 Cover a representative payload, required-field failure, missing versus null optional fields, nested values, empty collections, accepted numeric representations, unknown enums, timestamp semantics, and round-trip behavior when the contract promises it. Format, analyze, and run the matching production-mirrored test path.

@@ -141,7 +141,9 @@ Token registration, notification handling, and tap-to-navigate exist only to del
 
 - Create: `mobile/lib/notifications/pushTokenRegistrar.dart`, `mobile/lib/notifications/notificationHandler.dart`
 - Modify: `mobile/lib/app.dart:40-55` (wire handler on startup)
-- Test: `mobile/test/notifications/pushTokenRegistrar_test.dart`, `mobile/test/notifications/notificationHandler_test.dart`
+- Create: `mobile/lib/presentation/notifications/keys/notifications_key.dart` (shared key utility)
+- Test: `mobile/test/notifications/pushTokenRegistrar_test.dart`, `mobile/test/notifications/notificationHandler_test.dart`, `mobile/test/notifications/notification_badge_test.dart`
+- Integration test: `mobile/integration_test/notification_navigation_test.dart`
 
 **References:** API Contract `POST /devices/register` (token payload), PRD `PRD-9`
 
@@ -153,16 +155,23 @@ Token registration, notification handling, and tap-to-navigate exist only to del
 
 - [ ] Foreground notification updates in-app badge state; tapping a background notification navigates to the screen named in the payload's `route` field.
 
+**Test first — UI and user flow:**
+
+- [ ] Before implementing UI, add widget tests for unread badge state and the notification entry action; use `find.byKey` with constants from `notifications_key.dart`.
+- [ ] Add an integration test that delivers a controlled notification event through the app's notification boundary, taps the keyed in-app action, and verifies the keyed destination screen; unknown routes go home. This covers app behavior, not native notification shade automation.
+- [ ] From `mobile/`, run `flutter test test/notifications/` and `flutter test integration_test/notification_navigation_test.dart -d <device-id>` with the repository's required flavor/defines and deterministic test backend. Replace the device placeholder with an actual target from `flutter devices` in the executable plan. Confirm assertion failures for the missing behavior before UI implementation; repair harness/compile failures first. Minimal key declarations and non-behavioral scaffolding may make tests compile, but do not implement behavior before RED.
+
 **Implement:**
 
+- [ ] Define all notification lookup keys in `lib/presentation/notifications/keys/notifications_key.dart`; import the same utility in production and tests, attach keys to badge/action/destination widgets, and use stable domain-ID key factories for repeated items.
 - [ ] `pushTokenRegistrar.dart` calls the shared API client; no ad-hoc HTTP.
 - [ ] `notificationHandler.dart` maps payload `route` to existing navigator routes; unknown routes fall back to home.
 - [ ] Do not change unrelated navigation or badge logic.
 
 **Verify:**
 
-- [ ] Run `flutter test mobile/test/notifications/`; expected PASS.
-- [ ] Manual check: trigger a test push, confirm tap navigates to the correct screen.
+- [ ] From `mobile/`, run `flutter test test/notifications/`, the configured integration command above, and `flutter analyze`; expected PASS.
+- [ ] Supplement automated app-flow coverage with an actual-device check of permission prompts, foreground/background/terminated delivery, and native notification taps; record platform/device results. Missing device/backend prerequisites block verification; retain tests and report the blocker.
 
 **Commit:** `feat(notifications): push notification registration and tap-to-navigate`
 ````

@@ -5,6 +5,9 @@ description: Build or review a Flutter feature's data/domain boundary, including
 
 # Build a Flutter Data Layer
 
+**Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+
 Inspect the repository's existing networking, storage, serialization, result/failure, DI, and naming conventions before writing code. Read only the references relevant to the task:
 
 - `references/rest-api-pattern.md` for HTTP clients and remote data sources.
@@ -14,19 +17,19 @@ Inspect the repository's existing networking, storage, serialization, result/fai
 
 ## Place code by feature
 
-Use feature-first paths unless the repository already has another deliberate structure:
+Use the existing layer-first paths:
 
 ```text
-lib/features/<feature>/
-├── domain/
-│   ├── entities/
-│   ├── value_objects/
-│   ├── repositories/
-│   └── use_cases/          # only when behavior warrants one
-└── data/
-    ├── data_sources/
-    ├── models/
-    └── repositories/
+lib/domain/<feature>/
+├── entities/
+├── value_objects/          # when needed
+├── repositories/           # or existing i_*_repository.dart placement
+└── use_cases/              # only when behavior warrants one
+lib/data/<feature>/
+├── apis/
+├── datasources/
+├── models/
+└── repositories/
 ```
 
 Put domain-agnostic clients, common failure primitives, and reusable storage infrastructure in `core/`. Put stable cross-feature business concepts in `shared/`. Do not create empty folders.

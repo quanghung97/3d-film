@@ -1,5 +1,7 @@
 # Skill authoring best practices
 
+> Local adaptation: this reference prioritizes accuracy and completeness. Upstream length recommendations are not limits for this workspace; metadata schema limits still apply.
+
 > Learn how to write effective Skills that Claude can discover and use successfully.
 
 Good Skills are concise, well-structured, and tested with real usage. This guide provides practical authoring decisions to help you write Skills that Claude can discover and use effectively.
@@ -8,7 +10,7 @@ For conceptual background on how Skills work, see the [Skills overview](https://
 
 ## Core principles
 
-### Concise is key
+### Accuracy and completeness are key
 
 The [context window](https://platform.claude.com/docs/en/build-with-claude/context-windows) is a public good. Your Skill shares the context window with everything else Claude needs to know, including:
 
@@ -238,8 +240,8 @@ SKILL.md serves as an overview that points Claude to detailed materials as neede
 
 **Practical guidance:**
 
-* Keep SKILL.md body under 500 lines for optimal performance
-* Split content into separate files when approaching this limit
+* Include all instructions required for correct execution; no body word or line cap applies
+* Split independent reference material when doing so improves navigation, preserving explicit links and load conditions
 * Use the patterns below to organize instructions, code, and resources effectively
 
 #### Visual overview: From simple to complex
@@ -1094,9 +1096,9 @@ reader = PdfReader("file.pdf")
 
 The SKILL.md frontmatter requires `name` (64 characters max) and `description` (1024 characters max) fields. See the [Skills overview](https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills/overview#skill-structure) for complete structure details.
 
-### Token budgets
+### Document completeness
 
-Keep SKILL.md body under 500 lines for optimal performance. If your content exceeds this, split it into separate files using the progressive disclosure patterns described earlier. For architectural details, see the [Skills overview](https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills/overview#how-skills-work).
+There is no document length budget. Preserve required details and use the progressive disclosure patterns described earlier when they improve navigation without hiding essential instructions. For architectural details, see the [Skills overview](https://docs.anthropic.com/en/docs/agents-and-tools/agent-skills/overview#how-skills-work).
 
 ## Checklist for effective Skills
 
@@ -1106,7 +1108,7 @@ Before sharing a Skill, verify:
 
 * [ ] Description is specific and includes key terms
 * [ ] Description includes both what the Skill does and when to use it
-* [ ] SKILL.md body is under 500 lines
+* [ ] SKILL.md and its references preserve all required details without arbitrary length limits
 * [ ] Additional details are in separate files (if needed)
 * [ ] No time-sensitive information (or in "old patterns" section)
 * [ ] Consistent terminology throughout

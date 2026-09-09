@@ -5,6 +5,9 @@ description: Apply or review cross-cutting Flutter conventions for imports, logg
 
 # Apply Flutter Code Conventions
 
+**Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+
 Inspect repository instructions, analyzer rules, neighboring files, shared utilities, design-system APIs, localization generation, logging abstraction, and asset generation before editing. Do not introduce a new logger, formatter, barrel policy, localization accessor, asset generator, or state convention when the repository already has one.
 
 Read the matching references:
@@ -26,7 +29,7 @@ Read the matching references:
 - Represent closed business sets with enums, sealed types, or value objects rather than magic strings across layers.
 - Never edit generated code manually.
 
-For repositories exposing app-global `appColors`, `appTypography`, and `l10n`, use those getters only for root-global inherited values. Use local context for BLoC/Provider, MediaQuery/LayoutBuilder, Navigator/GoRouter, and subtree overrides.
+Use this repository's local `context.appColors`, `AppTypography.of(context)`, and `AppLocalizations.of(context)!` in reactive UI. A root-context getter does not register the consuming widget as an inherited dependency. Use local context for BLoC/Provider, MediaQuery/LayoutBuilder, Navigator/GoRouter, and subtree overrides.
 
 ## Review
 

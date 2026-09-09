@@ -98,3 +98,11 @@ explicitly open when the request requires 100% fidelity.
 Finish with actual analysis/test commands and outcomes, section coverage, and
 remaining blockers. Missing credentials or a simulator means the affected step
 is unverified, not passed. Keep credentials out of every report and artifact.
+
+## Behavioral test evidence
+
+Record the feature key utility path, widget test paths, integration journey path,
+and RED/GREEN commands/outcomes before and after UI implementation. Use
+`find.byKey` with the production utility. Screenshot differences measure visual
+output; they do not verify interactions, navigation, validation, or persistence.
+Keep device-blocked integration runs explicitly unverified.

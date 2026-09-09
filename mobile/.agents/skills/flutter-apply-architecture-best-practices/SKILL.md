@@ -5,19 +5,22 @@ description: Define or review cross-feature Flutter architecture using feature-f
 
 # Flutter Architecture
 
+**Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+
 Use this skill for structural decisions that cross files or layers. Preserve the repository's established packages and naming unless the user explicitly requests a migration.
 
 ## Inspect before designing
 
 1. Read repository instructions and the nearest representative feature.
 2. Inspect routing, DI, error handling, state management, localization, serialization, and design-system conventions.
-3. Confirm the Flutter SDK and installed package versions from project files; target Flutter 3.44.x unless the repository pins another version.
+3. Confirm the Flutter SDK and installed package versions from project files; use the repository SDK and installed APIs rather than assuming a release.
 4. Make the smallest coherent structural change. Do not create empty layers or speculative abstractions.
 5. Never edit generated files manually; run the owning generator.
 
 ## Enforce dependency direction
 
-Use feature-first Clean Architecture:
+Preserve Clean Architecture dependency direction in the existing layer-first layout:
 
 ```text
 presentation -> domain <- data
@@ -29,46 +32,24 @@ presentation -> domain <- data
 - Wire implementations only at composition roots such as app DI and route builders.
 - Prefer focused interfaces at real boundaries; do not wrap every class in an interface.
 
-Use this default structure, adapting it to existing code:
+Use the current repository layout:
 
 ```text
 lib/
-├── app/
-│   ├── app.dart
-│   ├── bootstrap.dart
-│   ├── di/
-│   └── router/
-│       ├── app_router.dart
-│       ├── routes.dart
-│       ├── redirect.dart
-│       └── route_groups/
-├── core/                    # domain-agnostic technical capabilities
-│   ├── design_system/
-│   ├── errors/
-│   ├── localization/
-│   ├── navigation/
-│   ├── network/
-│   └── storage/
-├── shared/                  # stable business concepts reused by features
-│   ├── domain/
-│   ├── data/
-│   └── presentation/
-└── features/
-    └── profile/
-        ├── domain/
-        │   ├── entities/
-        │   ├── value_objects/
-        │   ├── repositories/
-        │   └── use_cases/
-        ├── data/
-        │   ├── data_sources/
-        │   ├── models/
-        │   └── repositories/
-        └── presentation/
-            ├── bloc/
-            ├── pages/
-            └── widgets/
+├── app/                    # app, di/, router/
+├── core/                   # infrastructure, theme/, shared app state
+├── common/                 # shared widgets and scaffold
+├── shared/                 # existing extensions and utilities
+├── domain/<feature>/       # entities and repository contracts
+├── data/<feature>/         # apis, datasources, models, repositories
+└── presentation/<feature>/
+    ├── keys/<feature>_key.dart
+    ├── bloc/
+    ├── <feature>_screen.dart
+    └── widgets/
 ```
+
+Follow [current paths and APIs](../../rules/repository-context.md). A `lib/features/<feature>/` tree is an alternative architecture requiring an explicit migration, not an existing location to copy.
 
 Create only directories the feature needs.
 
@@ -138,50 +119,37 @@ GoRoute(
 
 ## Keep GoRouter dependencies acyclic
 
-Put the root navigator key in a neutral module:
+The current key is `rootNavigatorKey` in `lib/app/router/app_router.dart`. Reuse its identity for existing routing. If a task explicitly addresses the current core-to-router dependency, move that same key to a neutral module and update consumers together; do not introduce a second key. The following is a target refactor example, not an existing API:
 
 ```dart
 // lib/core/navigation/app_navigator.dart
 abstract final class AppNavigator {
   static final rootKey = GlobalKey<NavigatorState>();
 
-  static BuildContext get context {
-    final value = rootKey.currentContext;
-    assert(value != null, 'Root navigator is not mounted.');
-    return value!;
-  }
 }
 ```
 
 Configure `GoRouter(navigatorKey: AppNavigator.rootKey, ...)`. Use `parentNavigatorKey: AppNavigator.rootKey` only for routes intentionally displayed above a nested navigator.
 
-Never let `core` import `app_router.dart`. Let the router and global inherited-value accessors both depend on `core/navigation/app_navigator.dart`.
+During that explicit extraction, remove core-to-router imports and let remaining legacy navigation consumers depend on the neutral key module. Do not add global inherited-value accessors.
 
 Keep router composition centralized, then split declarations into cohesive route groups as it grows. Keep paths/names centralized, redirects testable, and feature imports in route-group files.
 
-## Use global inherited getters narrowly
+## Read inherited values from the consuming widget
 
-Resolve app-global theme and localization values from the root navigator context when the application intentionally exposes these APIs:
+Use the actual repository APIs with the local build context:
 
 ```dart
-AppColors get appColors =>
-    Theme.of(AppNavigator.context).extension<AppColors>()!;
-
-AppTypography get appTypography =>
-    Theme.of(AppNavigator.context).extension<AppTypography>()!;
-
-AppLocalizations get l10n =>
-    AppLocalizations.of(AppNavigator.context)!;
+final colors = context.appColors;
+final typography = AppTypography.of(context);
+final strings = AppLocalizations.of(context)!;
 ```
 
-Use these getters only for inherited values guaranteed to be app-global and identical below the root navigator. Use the widget's local `BuildContext` for:
+`AppColors` is a `ThemeExtension`; `AppTypography` is a context-based facade, so `Theme.of(context).extension<AppTypography>()` is invalid in this repository.
 
-- BLoC, Provider, and feature-local inherited state;
-- `MediaQuery`, `LayoutBuilder`, orientation, text scaling, and view insets;
-- `Navigator`, GoRouter navigation, dialogs, sheets, and nested navigators;
-- subtree theme or localization overrides.
+The existing global `l10n` accessor is a legacy convenience. Do not introduce new global getters for reactive UI: a lookup using the root navigator context registers the root context as the inherited dependency, not the consuming widget. Use local lookups in `build`/`didChangeDependencies` so theme and locale changes rebuild the consumer, including subtree overrides and widget tests. See [Flutter inherited dependency semantics](https://api.flutter.dev/flutter/widgets/BuildContext/dependOnInheritedWidgetOfExactType.html).
 
-Never use `AppNavigator.context` from domain/data code, before mount, in background isolates, or as a general service locator.
+Use local context for BLoC/Provider, layout, navigation, dialogs, and sheets. Never use a root navigator context from domain/data code, before mount, in background isolates, or as a service locator.
 
 ## Layer the App* design system
 
@@ -214,11 +182,9 @@ Place tests where the corresponding production file is easy to find:
 test/
 ├── core/
 ├── shared/
-└── features/
-    └── profile/
-        ├── domain/
-        ├── data/
-        └── presentation/
+├── domain/profile/
+├── data/profile/
+└── presentation/profile/
 ```
 
 - Test value-object invariants and pure domain rules without Flutter imports.
@@ -226,7 +192,7 @@ test/
 - Test BLoC event-to-state behavior and relevant concurrency.
 - Test widget rendering and interaction with controlled dependencies.
 - Test redirects, deep links, shell behavior, and provider lifetime when routing changes materially.
-- Add integration tests for a small set of critical journeys.
+- Write or update integration tests for each changed UI journey before implementation, following the mandatory mobile testing policy.
 
 Keep fixtures and helpers near their owning tests until genuinely reused.
 

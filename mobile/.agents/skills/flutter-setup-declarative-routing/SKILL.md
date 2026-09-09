@@ -5,6 +5,9 @@ description: Install or migrate a Flutter application to MaterialApp.router with
 
 # Set Up Declarative Routing
 
+**Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+
 ## Inspect first
 
 1. Read repository instructions and locate every app entry point, existing navigator key, route table, deep-link configuration, state-management provider, and navigation call.
@@ -23,15 +26,10 @@ import 'package:flutter/material.dart';
 abstract final class AppNavigator {
   static final rootKey = GlobalKey<NavigatorState>();
 
-  static BuildContext get context {
-    final value = rootKey.currentContext;
-    assert(value != null, 'Root navigator is not mounted.');
-    return value!;
-  }
 }
 ```
 
-This keeps `core` independent of feature-heavy router files and gives app-global inherited-value getters a neutral dependency.
+This keeps navigation infrastructure independent of feature-heavy router files. The example is for initial setup or an authorized extraction; the existing repository key must be reused during migration. Do not use this global context for reactive inherited-value lookups in widgets.
 
 ## Configure MaterialApp.router
 

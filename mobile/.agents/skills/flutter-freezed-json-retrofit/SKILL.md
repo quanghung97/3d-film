@@ -5,6 +5,9 @@ description: Add or update Freezed and json_serializable DTOs plus Retrofit/Dio 
 
 # Use Freezed, JSON Serialization, and Retrofit
 
+**Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+
 ## Inspect package versions
 
 Read `pubspec.yaml`, the lockfile, build configuration, and neighboring generated models before choosing syntax. Freezed, json_serializable, Retrofit, and Dio APIs vary by version. Match installed versions and existing conventions; do not upgrade packages unless requested.
@@ -17,14 +20,16 @@ Read `pubspec.yaml`, the lockfile, build configuration, and neighboring generate
 - Add custom converters only for demonstrated irregularities and test them.
 - Do not add domain behavior to DTOs.
 
-Follow the neighboring model's Freezed form. A common shape is:
+Follow the neighboring model's Freezed form. For the installed Freezed 3 factory form, use `abstract class` (or `sealed class` for a union). See the [versioned Freezed guide](https://pub.dev/packages/freezed/versions/3.2.5). A declaration shape is:
 
 ```dart
+import 'package:freezed_annotation/freezed_annotation.dart';
+
 part 'user_dto.freezed.dart';
 part 'user_dto.g.dart';
 
 @freezed
-class UserDto with _$UserDto {
+abstract class UserDto with _$UserDto {
   const factory UserDto({
     required String id,
     required String displayName,
@@ -61,7 +66,7 @@ Keep a short mapping extension in the DTO file or move it to an adjacent model-s
 
 ## Test
 
-Test representative JSON, optional/null fields, unknown enum values, custom converters, nested lists/maps, numeric and timestamp irregularities, mapping invariants, endpoint parameter encoding, and repository failure translation. Keep tests under the matching `test/features/<feature>/data/` path.
+Test representative JSON, optional/null fields, unknown enum values, custom converters, nested lists/maps, numeric and timestamp irregularities, mapping invariants, endpoint parameter encoding, and repository failure translation. Keep tests under the matching `test/data/<feature>/` path.
 
 ## Finish
 

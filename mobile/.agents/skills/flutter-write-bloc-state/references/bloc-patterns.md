@@ -26,7 +26,11 @@ Bloc event handlers can overlap depending on event type and transformer. Never a
 - Use `concurrent` only when operations are independent or results are reconciled safely.
 - Guard against stale responses with request identity/versioning when cancellation cannot stop the underlying operation.
 
-Choose transformers from the installed package APIs and import conventions. Test rapid input and reordered completion.
+Transformers apply to each `on<EventType>` registration, not to a global event-type queue. Two different registrations can still overlap even when both use `sequential()`. Combine operations needing shared ordering into one handler/queue or explicitly coordinate them.
+
+`restartable()` cancels the handler subscription; it does not automatically cancel an HTTP request or undo a server-side write. Await handler work, respect `emit.isDone` after cancellable awaits, and use an actual cancellation mechanism when needed.
+
+The named transformers come from [bloc_concurrency](https://pub.dev/packages/bloc_concurrency), which is not currently a direct dependency. Do not assume `flutter_bloc` exports them; inspect dependency policy before adding the package. Test rapid input, cross-event-type overlap, and reordered completion.
 
 ## Build and listen
 

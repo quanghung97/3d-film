@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "641080366200",
+    "project_id": "life-light-507908",
+    "storage_bucket": "life-light-507908.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:641080366200:android:ca9adad4199886f009c98d",
+        "android_client_info": {
+          "package_name": "com.geniport.lifelight"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-9e8gYPfgf1ehkmL54YP2MalmC4keCoU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
