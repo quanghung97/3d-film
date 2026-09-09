@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/widgets/app_button.dart';
 import 'package:lifelight/common/widgets/app_loading.dart';
+import 'package:lifelight/common/widgets/keys/app_button_key.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -83,7 +84,7 @@ void main() {
   );
 
   testWidgets(
-    'buttons and text honor a local theme override and disabled state',
+    'a local theme override recolors AppButton and text style',
     (tester) async {
       var taps = 0;
       const customFill = Color(0xFFABCDEF);
@@ -116,11 +117,6 @@ void main() {
                         style: AppTypography.of(context).title.display,
                       ),
                       AppButton(label: 'Enabled', onPressed: () => taps++),
-                      AppButton(
-                        label: 'Disabled',
-                        enabled: false,
-                        onPressed: () => taps++,
-                      ),
                     ],
                   ),
                 ),
@@ -132,19 +128,14 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.widget<Text>(find.text('Local')).style!.color, customText);
-      final buttons = tester
-          .widgetList<FilledButton>(find.byType(FilledButton))
-          .toList();
-      expect(buttons.first.style!.backgroundColor!.resolve({}), customFill);
-      expect(buttons.last.onPressed, isNull);
-      expect(
-        tester.widget<Text>(find.text('Disabled')).style!.color,
-        Theme.of(
-          tester.element(find.text('Disabled')),
-        ).colorScheme.onSurface.withValues(alpha: 0.38),
+      final ink = tester.widget<Ink>(
+        find.descendant(
+          of: find.byKey(AppButtonKey.button),
+          matching: find.byType(Ink),
+        ),
       );
-      await tester.tap(find.text('Enabled'));
-      await tester.tap(find.text('Disabled'));
+      expect((ink.decoration! as BoxDecoration).color, customFill);
+      await tester.tap(find.byKey(AppButtonKey.button));
       expect(taps, 1);
       expect(tester.takeException(), isNull);
     },

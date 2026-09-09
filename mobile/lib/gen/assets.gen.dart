@@ -32,24 +32,33 @@ class $AssetsIconsGen {
   SvgGenImage get iconGoogle =>
       const SvgGenImage('assets/icons/icon_google.svg');
 
+  /// File path: assets/icons/icon_search.svg
+  SvgGenImage get iconSearch =>
+      const SvgGenImage('assets/icons/icon_search.svg');
+
   /// List of all assets
   List<SvgGenImage> get values => [
     iconAppFacebook,
     iconAppLogo,
     iconApple,
     iconGoogle,
+    iconSearch,
   ];
 }
 
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
+  /// File path: assets/images/image_btn_bg.svg
+  SvgGenImage get imageBtnBg =>
+      const SvgGenImage('assets/images/image_btn_bg.svg');
+
   /// File path: assets/images/image_welcome_hero.webp
   AssetGenImage get imageWelcomeHero =>
       const AssetGenImage('assets/images/image_welcome_hero.webp');
 
   /// List of all assets
-  List<AssetGenImage> get values => [imageWelcomeHero];
+  List<dynamic> get values => [imageBtnBg, imageWelcomeHero];
 }
 
 abstract final class Assets {

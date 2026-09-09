@@ -49,3 +49,6 @@ app.*.map.json
 
 .claude/
 .codex/
+
+# FVM Version Cache
+.fvm/

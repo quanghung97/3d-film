@@ -29,6 +29,13 @@
             {
               "client_id": "641080366200-uft5e9rvr9344n6skm3nptlk1k9r3hli.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "641080366200-gemp54b5fpnr790d0eafv9rc7m4afdgm.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.geniport.lifelight"
+              }
             }
           ]
         }

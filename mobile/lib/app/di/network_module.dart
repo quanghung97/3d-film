@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/config/app_config.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/dio_scope.dart';
 import 'package:lifelight/core/network/token_interceptor.dart';
@@ -22,7 +21,6 @@ abstract class NetworkModule {
   Dio mainDio(SecureStore store) {
     final dio = Dio(
       BaseOptions(
-        baseUrl: AppConfig.baseUrl,
         connectTimeout: const Duration(seconds: 15),
         receiveTimeout: const Duration(seconds: 30),
         contentType: Headers.jsonContentType,
