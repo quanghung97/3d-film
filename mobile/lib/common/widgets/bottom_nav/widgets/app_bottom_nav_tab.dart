@@ -1,0 +1,50 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav_destination.dart';
+import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+
+class AppBottomNavTab extends StatelessWidget {
+  const AppBottomNavTab({
+    required this.destination,
+    required this.selected,
+    this.onTap,
+    super.key,
+  });
+
+  final AppBottomNavDestination destination;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return GestureDetector(
+      key: AppBottomNavKey.tab(destination.name),
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Opacity(
+        opacity: selected ? 1.0 : 0.3,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 2.r),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              destination.iconWidget(size: 24.r, tint: colors.icon.onDark),
+              SizedBox(height: 4.h),
+              Text(
+                destination.label,
+                style: AppTypography.of(
+                  context,
+                ).label.small.medium.copyWith(color: colors.icon.onDark),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

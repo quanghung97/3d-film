@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// Test keys for [AppBottomNav] (`lib/common/widgets/app_bottom_nav.dart`).
+/// Test keys for [AppBottomNav] (`lib/common/bottom_nav/app_bottom_nav.dart`).
 abstract final class AppBottomNavKey {
   /// The navigation bar itself.
   static const bar = ValueKey<String>('common.appBottomNav.bar');
