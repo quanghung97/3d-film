@@ -7,6 +7,7 @@ import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/paywall/entities/plan_entity.dart';
 
 part 'paywall_event.dart';
 part 'paywall_state.dart';

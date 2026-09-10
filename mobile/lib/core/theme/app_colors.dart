@@ -5,6 +5,7 @@ import 'package:lifelight/core/theme/generated/app_colors.g.dart' as generated;
 @immutable
 final class AppColors extends ThemeExtension<AppColors> {
   const AppColors({
+    required this.bg,
     required this.text,
     required this.surface,
     required this.border,
@@ -19,7 +20,16 @@ final class AppColors extends ThemeExtension<AppColors> {
     generated.AppColors tokens,
     ColorScheme scheme,
   ) => AppColors(
+    bg: AppBgColors(
+      scaffold: const Color(0xFF0B0B0E),
+      unactive: tokens.background.bgUnactive,
+    ),
     text: AppTextColors(
+      base: AppTextBaseColors(
+        white: tokens.text.txBaseWhite,
+        whiteSecondary: tokens.text.txBaseWhiteSecondary,
+      ),
+      yellow: AppTextYellowColors(primary: tokens.text.txYellowPrimary),
       primary: scheme.onSurface,
       secondary: scheme.onSurfaceVariant,
       onPrimary: tokens.text.txDarkbluePrimary,
@@ -70,6 +80,7 @@ final class AppColors extends ThemeExtension<AppColors> {
   );
 
   final AppTextColors text;
+  final AppBgColors bg;
   final AppSurfaceColors surface;
   final AppBorderColors border;
   final AppActionColors action;
@@ -80,6 +91,7 @@ final class AppColors extends ThemeExtension<AppColors> {
 
   @override
   AppColors copyWith({
+    AppBgColors? bg,
     AppTextColors? text,
     AppSurfaceColors? surface,
     AppBorderColors? border,
@@ -89,6 +101,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     AppIconColors? icon,
     AppInputColors? input,
   }) => AppColors(
+    bg: bg ?? this.bg,
     text: text ?? this.text,
     surface: surface ?? this.surface,
     border: border ?? this.border,
@@ -103,6 +116,7 @@ final class AppColors extends ThemeExtension<AppColors> {
   AppColors lerp(AppColors? other, double t) {
     if (other == null) return this;
     return AppColors(
+      bg: bg.lerp(other.bg, t),
       text: text.lerp(other.text, t),
       surface: surface.lerp(other.surface, t),
       border: border.lerp(other.border, t),
@@ -120,8 +134,61 @@ extension AppColorsContext on BuildContext {
 }
 
 @immutable
+final class AppBgColors {
+  const AppBgColors({required this.scaffold, required this.unactive});
+
+  final Color scaffold;
+  final Color unactive;
+
+  AppBgColors copyWith({Color? scaffold, Color? unactive}) => AppBgColors(
+    scaffold: scaffold ?? this.scaffold,
+    unactive: unactive ?? this.unactive,
+  );
+
+  AppBgColors lerp(AppBgColors other, double t) => AppBgColors(
+    scaffold: Color.lerp(scaffold, other.scaffold, t)!,
+    unactive: Color.lerp(unactive, other.unactive, t)!,
+  );
+}
+
+@immutable
+final class AppTextBaseColors {
+  const AppTextBaseColors({required this.white, required this.whiteSecondary});
+
+  final Color white;
+  final Color whiteSecondary;
+
+  AppTextBaseColors copyWith({Color? white, Color? whiteSecondary}) =>
+      AppTextBaseColors(
+        white: white ?? this.white,
+        whiteSecondary: whiteSecondary ?? this.whiteSecondary,
+      );
+
+  AppTextBaseColors lerp(AppTextBaseColors other, double t) =>
+      AppTextBaseColors(
+        white: Color.lerp(white, other.white, t)!,
+        whiteSecondary: Color.lerp(whiteSecondary, other.whiteSecondary, t)!,
+      );
+}
+
+@immutable
+final class AppTextYellowColors {
+  const AppTextYellowColors({required this.primary});
+
+  final Color primary;
+
+  AppTextYellowColors copyWith({Color? primary}) =>
+      AppTextYellowColors(primary: primary ?? this.primary);
+
+  AppTextYellowColors lerp(AppTextYellowColors other, double t) =>
+      AppTextYellowColors(primary: Color.lerp(primary, other.primary, t)!);
+}
+
+@immutable
 final class AppTextColors {
   const AppTextColors({
+    required this.base,
+    required this.yellow,
     required this.primary,
     required this.secondary,
     required this.onPrimary,
@@ -132,6 +199,8 @@ final class AppTextColors {
     required this.placeholder,
   });
 
+  final AppTextBaseColors base;
+  final AppTextYellowColors yellow;
   final Color primary;
   final Color secondary;
   final Color onPrimary;
@@ -142,6 +211,8 @@ final class AppTextColors {
   final Color placeholder;
 
   AppTextColors copyWith({
+    AppTextBaseColors? base,
+    AppTextYellowColors? yellow,
     Color? primary,
     Color? secondary,
     Color? onPrimary,
@@ -151,6 +222,8 @@ final class AppTextColors {
     Color? accent,
     Color? placeholder,
   }) => AppTextColors(
+    base: base ?? this.base,
+    yellow: yellow ?? this.yellow,
     primary: primary ?? this.primary,
     secondary: secondary ?? this.secondary,
     onPrimary: onPrimary ?? this.onPrimary,
@@ -162,6 +235,8 @@ final class AppTextColors {
   );
 
   AppTextColors lerp(AppTextColors other, double t) => AppTextColors(
+    base: base.lerp(other.base, t),
+    yellow: yellow.lerp(other.yellow, t),
     primary: Color.lerp(primary, other.primary, t)!,
     secondary: Color.lerp(secondary, other.secondary, t)!,
     onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,

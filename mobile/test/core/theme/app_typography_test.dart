@@ -69,6 +69,88 @@ void main() {
     expect(semibold.fontWeight, FontWeight.w600);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('exposes semantic typography through context.textTheme', (
+    tester,
+  ) async {
+    late AppTypography typography;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            typography = context.textTheme;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(typography.body.compact.fontWeight, FontWeight.w400);
+  });
+
+  testWidgets('provides body text 3 medium', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text3.medium;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 16.sp);
+    expect(style.fontWeight, FontWeight.w500);
+    expect(style.height, 1);
+    expect(style.letterSpacing, 0);
+  });
+
+  testWidgets('provides body text 1 semibold', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text1.semibold;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 24.sp);
+    expect(style.fontWeight, FontWeight.w600);
+    expect(style.height, 1);
+    expect(style.letterSpacing, 0);
+  });
+
+  testWidgets('provides body text 5 regular', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text5;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 12.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 1);
+    expect(style.letterSpacing, 0);
+  });
 }
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(

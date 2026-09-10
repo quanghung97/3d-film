@@ -12,3 +12,12 @@ abstract class PaywallState with _$PaywallState {
     ApiException? error,
   }) = _PaywallState;
 }
+
+extension PaywallStateX on PaywallState {
+  bool get isLoadingProducts => loadProductsStatus == AppBlocStatus.loading;
+  bool get isPurchasing => purchaseStatus == AppBlocStatus.loading;
+
+  PlanType get selectedPlanType => selectedProductId == null
+      ? PlanType.monthly
+      : PlanType.fromStoreId(selectedProductId!) ?? PlanType.monthly;
+}

@@ -14,6 +14,7 @@ import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -75,6 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return AppScaffold(
       safeArenaBottom: false,
       safeArenaTop: false,
+      padding: EdgeInsets.all(AppSpacing.xl),
       backgroundImage: Assets.images.imageWelcomeBackground.provider(),
       body: BlocConsumer<LoginBloc, LoginState>(
         buildWhen: (previous, current) => previous.status != current.status,

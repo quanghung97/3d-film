@@ -794,10 +794,124 @@ abstract class AppLocalizations {
   /// **'Sign-in failed. Please try again.'**
   String get loginFailedGeneric;
 
+  /// No description provided for @deepenYourCosmicJourneyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Deepen Your Cosmic Journey'**
+  String get deepenYourCosmicJourneyTitle;
+
+  /// No description provided for @deepenYourCosmicJourneyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock deep metaphysical calculations and daily horoscopes.'**
+  String get deepenYourCosmicJourneyDescription;
+
+  /// No description provided for @proAskPriestDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the Priest 3× every day'**
+  String get proAskPriestDaily;
+
+  /// No description provided for @proExplorePersonalProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore 5 personal profiles'**
+  String get proExplorePersonalProfiles;
+
+  /// No description provided for @proDiscoverSynastry.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover relationship dynamics with Synastry'**
+  String get proDiscoverSynastry;
+
+  /// No description provided for @proFreeBirthChartRectification.
+  ///
+  /// In en, this message translates to:
+  /// **'Refine your birth chart with free rectification'**
+  String get proFreeBirthChartRectification;
+
+  /// No description provided for @lifetimeAskPriestDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the Priest 10× every day'**
+  String get lifetimeAskPriestDaily;
+
+  /// No description provided for @lifetimeExploreProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore up to 8 profiles'**
+  String get lifetimeExploreProfiles;
+
+  /// No description provided for @lifetimePayOnceForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once. Keep exploring forever.'**
+  String get lifetimePayOnceForever;
+
+  /// No description provided for @lifetimeDiscoverSynastry.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover deeper connections with Synastry'**
+  String get lifetimeDiscoverSynastry;
+
+  /// No description provided for @lifetimeFreeBirthChartRectification.
+  ///
+  /// In en, this message translates to:
+  /// **'Refine your birth chart with free rectification'**
+  String get lifetimeFreeBirthChartRectification;
+
+  /// No description provided for @planTypeMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get planTypeMonthly;
+
+  /// No description provided for @planTypeAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get planTypeAnnual;
+
+  /// No description provided for @billedMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed monthly'**
+  String get billedMonthly;
+
+  /// No description provided for @billedAnnual.
+  ///
+  /// In en, this message translates to:
+  /// **'Billed Yearly'**
+  String get billedAnnual;
+
+  /// No description provided for @proAstrologer.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro Astrologer'**
+  String get proAstrologer;
+
+  /// No description provided for @startWithProTrial.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with Pro ({days}-Day Trial)'**
+  String startWithProTrial(int days);
+
+  /// No description provided for @trialCancelAnytime.
+  ///
+  /// In en, this message translates to:
+  /// **'No commitment. Cancel trial anytime in settings.'**
+  String get trialCancelAnytime;
+
+  /// No description provided for @continueWithFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Free'**
+  String get continueWithFree;
+
   /// Paywall screen title — placeholder copy
   ///
   /// In en, this message translates to:
-  /// **'Go Premium'**
+  /// **'Deepen Your Cosmic Journey'**
   String get paywallTitle;
 
   /// Mock benefit 1 title, placeholder copy
@@ -857,7 +971,7 @@ abstract class AppLocalizations {
   /// Restore purchases button
   ///
   /// In en, this message translates to:
-  /// **'Restore Purchases'**
+  /// **'Restore'**
   String get paywallRestore;
 
   /// Toast shown after a successful mock purchase

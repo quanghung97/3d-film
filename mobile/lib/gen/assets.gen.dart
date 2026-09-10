@@ -17,6 +17,14 @@ import 'package:vector_graphics/vector_graphics.dart' as _vg;
 class $AssetsIconsGen {
   const $AssetsIconsGen();
 
+  /// File path: assets/icons/active-badge.svg
+  SvgGenImage get activeBadge =>
+      const SvgGenImage('assets/icons/active-badge.svg');
+
+  /// File path: assets/icons/circle_xmark.svg
+  SvgGenImage get circleXmark =>
+      const SvgGenImage('assets/icons/circle_xmark.svg');
+
   /// File path: assets/icons/icon_app_facebook.svg
   SvgGenImage get iconAppFacebook =>
       const SvgGenImage('assets/icons/icon_app_facebook.svg');
@@ -65,6 +73,8 @@ class $AssetsIconsGen {
 
   /// List of all assets
   List<dynamic> get values => [
+    activeBadge,
+    circleXmark,
     iconAppFacebook,
     iconAppLogo,
     iconApple,
@@ -131,6 +141,10 @@ class $AssetsImagesGen {
   AssetGenImage get imageOnboardingPriest =>
       const AssetGenImage('assets/images/image_onboarding_priest.webp');
 
+  /// File path: assets/images/image_paywall_hero.webp
+  AssetGenImage get imagePaywallHero =>
+      const AssetGenImage('assets/images/image_paywall_hero.webp');
+
   /// File path: assets/images/image_splash_welcome.webp
   AssetGenImage get imageSplashWelcome =>
       const AssetGenImage('assets/images/image_splash_welcome.webp');
@@ -157,6 +171,7 @@ class $AssetsImagesGen {
     imageOnboardingDestiny,
     imageOnboardingLetters,
     imageOnboardingPriest,
+    imagePaywallHero,
     imageSplashWelcome,
     imageWelcomeBackground,
     imageWelcomeHero,

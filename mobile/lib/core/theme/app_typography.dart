@@ -72,6 +72,10 @@ final class AppTypography {
   ).apply(fontFamily: AppTokenFontFamilies.serif);
 }
 
+extension AppTypographyContext on BuildContext {
+  AppTypography get textTheme => AppTypography.of(this);
+}
+
 final class AppTitleTypography {
   const AppTitleTypography(this._text);
   final TextTheme _text;
@@ -88,6 +92,18 @@ final class AppBodyTypography {
   TextStyle get regular => _text.bodyLarge!;
   TextStyle get emphasis => _text.labelLarge!;
   TextStyle get compact => _text.bodyMedium!;
+  TextStyle get text1 => _text.bodyLarge!.copyWith(
+    fontSize: 24.sp,
+    height: 1,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+  TextStyle get text3 => _text.bodyLarge!.copyWith(height: 1, letterSpacing: 0);
+  TextStyle get text5 => _text.bodySmall!.copyWith(
+    height: 1,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
   TextStyle get secondary => compact.copyWith(color: _secondary);
 }
 

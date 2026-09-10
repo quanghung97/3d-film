@@ -381,7 +381,72 @@ class AppLocalizationsEn extends AppLocalizations {
   String get loginFailedGeneric => 'Sign-in failed. Please try again.';
 
   @override
-  String get paywallTitle => 'Go Premium';
+  String get deepenYourCosmicJourneyTitle => 'Deepen Your Cosmic Journey';
+
+  @override
+  String get deepenYourCosmicJourneyDescription =>
+      'Unlock deep metaphysical calculations and daily horoscopes.';
+
+  @override
+  String get proAskPriestDaily => 'Ask the Priest 3× every day';
+
+  @override
+  String get proExplorePersonalProfiles => 'Explore 5 personal profiles';
+
+  @override
+  String get proDiscoverSynastry =>
+      'Discover relationship dynamics with Synastry';
+
+  @override
+  String get proFreeBirthChartRectification =>
+      'Refine your birth chart with free rectification';
+
+  @override
+  String get lifetimeAskPriestDaily => 'Ask the Priest 10× every day';
+
+  @override
+  String get lifetimeExploreProfiles => 'Explore up to 8 profiles';
+
+  @override
+  String get lifetimePayOnceForever => 'Pay once. Keep exploring forever.';
+
+  @override
+  String get lifetimeDiscoverSynastry =>
+      'Discover deeper connections with Synastry';
+
+  @override
+  String get lifetimeFreeBirthChartRectification =>
+      'Refine your birth chart with free rectification';
+
+  @override
+  String get planTypeMonthly => 'Monthly';
+
+  @override
+  String get planTypeAnnual => 'Yearly';
+
+  @override
+  String get billedMonthly => 'Billed monthly';
+
+  @override
+  String get billedAnnual => 'Billed Yearly';
+
+  @override
+  String get proAstrologer => 'Pro Astrologer';
+
+  @override
+  String startWithProTrial(int days) {
+    return 'Start with Pro ($days-Day Trial)';
+  }
+
+  @override
+  String get trialCancelAnytime =>
+      'No commitment. Cancel trial anytime in settings.';
+
+  @override
+  String get continueWithFree => 'Continue with Free';
+
+  @override
+  String get paywallTitle => 'Deepen Your Cosmic Journey';
 
   @override
   String get paywallBenefit1Title => 'Unlimited access';
@@ -413,7 +478,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallCta => 'Subscribe';
 
   @override
-  String get paywallRestore => 'Restore Purchases';
+  String get paywallRestore => 'Restore';
 
   @override
   String get paywallPurchaseSuccess => 'You\'re all set!';

@@ -1,6 +1,6 @@
 # Mobile
 
-Flutter app (hello world / counter starter). Phiên bản Flutter được pin qua **fvm** trong [`.fvmrc`](.fvmrc) (channel `stable`, hiện là Flutter 3.44.2).
+Flutter app (hello world / counter starter). Phiên bản Flutter được pin qua **fvm** trong [`.fvmrc`](.fvmrc) (channel `stable`, hiện là Flutter 3.47.2).
 
 > Luôn chạy lệnh Flutter qua `fvm flutter ...` (không gọi `flutter` trực tiếp) để dùng đúng version đã pin.
 

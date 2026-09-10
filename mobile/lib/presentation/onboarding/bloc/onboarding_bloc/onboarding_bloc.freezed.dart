@@ -236,7 +236,7 @@ return readingVoiceChanged(_that.voice);case _:
 
 class OnboardingPageChanged implements OnboardingEvent {
   const OnboardingPageChanged(this.index);
-
+  
 
  final  int index;
 
@@ -302,7 +302,7 @@ as int,
 
 class OnboardingNameChanged implements OnboardingEvent {
   const OnboardingNameChanged(this.name);
-
+  
 
  final  String name;
 
@@ -368,7 +368,7 @@ as String,
 
 class OnboardingGenderChanged implements OnboardingEvent {
   const OnboardingGenderChanged(this.gender);
-
+  
 
  final  Gender gender;
 
@@ -434,7 +434,7 @@ as Gender,
 
 class OnboardingOrientationChanged implements OnboardingEvent {
   const OnboardingOrientationChanged(this.orientation);
-
+  
 
  final  SexualOrientation orientation;
 
@@ -500,7 +500,7 @@ as SexualOrientation,
 
 class OnboardingProfileDefaultsInitialized implements OnboardingEvent {
   const OnboardingProfileDefaultsInitialized();
-
+  
 
 
 
@@ -532,7 +532,7 @@ String toString() {
 
 class OnboardingBirthDateChanged implements OnboardingEvent {
   const OnboardingBirthDateChanged(this.birthDate);
-
+  
 
  final  DateTime birthDate;
 
@@ -598,7 +598,7 @@ as DateTime,
 
 class OnboardingBirthPlaceChanged implements OnboardingEvent {
   const OnboardingBirthPlaceChanged(this.birthPlace);
-
+  
 
  final  BirthPlaceEntity birthPlace;
 
@@ -661,7 +661,7 @@ as BirthPlaceEntity,
 @override
 @pragma('vm:prefer-inline')
 $BirthPlaceEntityCopyWith<$Res> get birthPlace {
-
+  
   return $BirthPlaceEntityCopyWith<$Res>(_self.birthPlace, (value) {
     return _then(_self.copyWith(birthPlace: value));
   });
@@ -673,7 +673,7 @@ $BirthPlaceEntityCopyWith<$Res> get birthPlace {
 
 class OnboardingBirthTimeKnowledgeChanged implements OnboardingEvent {
   const OnboardingBirthTimeKnowledgeChanged(this.knowledge);
-
+  
 
  final  BirthTimeKnowledge knowledge;
 
@@ -739,7 +739,7 @@ as BirthTimeKnowledge,
 
 class OnboardingBirthTimeChanged implements OnboardingEvent {
   const OnboardingBirthTimeChanged(this.birthTime);
-
+  
 
  final  TimeOfDay birthTime;
 
@@ -805,7 +805,7 @@ as TimeOfDay,
 
 class OnboardingBirthTimePeriodChanged implements OnboardingEvent {
   const OnboardingBirthTimePeriodChanged(this.period);
-
+  
 
  final  AppTimePickerPeriod period;
 
@@ -871,7 +871,7 @@ as AppTimePickerPeriod,
 
 class OnboardingInterestToggled implements OnboardingEvent {
   const OnboardingInterestToggled(this.interest);
-
+  
 
  final  OnboardingInterest interest;
 
@@ -937,7 +937,7 @@ as OnboardingInterest,
 
 class OnboardingReadingVoiceChanged implements OnboardingEvent {
   const OnboardingReadingVoiceChanged(this.voice);
-
+  
 
  final  OnboardingReadingVoice voice;
 
@@ -1217,7 +1217,7 @@ return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientatio
 
 class _OnboardingState implements OnboardingState {
   const _OnboardingState({this.currentPage = 0, this.name = '', this.gender = Gender.male, this.sexualOrientation = SexualOrientation.heterosexuality, this.profileDefaultsInitialized = false, this.birthDate, this.birthPlace, this.birthTimeKnowledge = BirthTimeKnowledge.known, this.birthTime, this.birthTimePeriod = AppTimePickerPeriod.am, final  List<OnboardingInterest> interests = const <OnboardingInterest>[OnboardingInterest.spirituality, OnboardingInterest.fengShuiLifestyle], this.readingVoice = OnboardingReadingVoice.digitalSoulmate}): _interests = interests;
-
+  
 
 @override@JsonKey() final  int currentPage;
 @override@JsonKey() final  String name;

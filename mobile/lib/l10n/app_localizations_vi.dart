@@ -385,6 +385,72 @@ class AppLocalizationsVi extends AppLocalizations {
   String get loginFailedGeneric => 'Đăng nhập thất bại. Vui lòng thử lại.';
 
   @override
+  String get deepenYourCosmicJourneyTitle =>
+      'Khám phá sâu hơn hành trình vũ trụ của bạn';
+
+  @override
+  String get deepenYourCosmicJourneyDescription =>
+      'Mở khóa các phân tích siêu hình chuyên sâu và tử vi hằng ngày.';
+
+  @override
+  String get proAskPriestDaily => 'Hỏi Thầy 3 lần mỗi ngày';
+
+  @override
+  String get proExplorePersonalProfiles => 'Khám phá 5 hồ sơ cá nhân';
+
+  @override
+  String get proDiscoverSynastry =>
+      'Khám phá sự tương hợp trong mối quan hệ với Synastry';
+
+  @override
+  String get proFreeBirthChartRectification =>
+      'Tinh chỉnh lá số ngày sinh với tính năng hiệu chỉnh miễn phí';
+
+  @override
+  String get lifetimeAskPriestDaily => 'Hỏi Thầy 10 lần mỗi ngày';
+
+  @override
+  String get lifetimeExploreProfiles => 'Khám phá tối đa 8 hồ sơ';
+
+  @override
+  String get lifetimePayOnceForever => 'Thanh toán một lần. Khám phá mãi mãi.';
+
+  @override
+  String get lifetimeDiscoverSynastry =>
+      'Khám phá những kết nối sâu sắc hơn với Synastry';
+
+  @override
+  String get lifetimeFreeBirthChartRectification =>
+      'Tinh chỉnh lá số ngày sinh với tính năng hiệu chỉnh miễn phí';
+
+  @override
+  String get planTypeMonthly => 'Hàng tháng';
+
+  @override
+  String get planTypeAnnual => 'Hàng năm';
+
+  @override
+  String get billedMonthly => 'Thanh toán hàng tháng';
+
+  @override
+  String get billedAnnual => 'Thanh toán hàng năm';
+
+  @override
+  String get proAstrologer => 'Pro Astrologer';
+
+  @override
+  String startWithProTrial(int days) {
+    return 'Bắt đầu với Pro (Dùng thử $days ngày)';
+  }
+
+  @override
+  String get trialCancelAnytime =>
+      'Không ràng buộc. Bạn có thể hủy dùng thử bất cứ lúc nào trong phần cài đặt.';
+
+  @override
+  String get continueWithFree => 'Tiếp tục với phiên bản miễn phí';
+
+  @override
   String get paywallTitle => 'Nâng cấp Premium';
 
   @override
@@ -417,7 +483,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get paywallCta => 'Đăng ký';
 
   @override
-  String get paywallRestore => 'Khôi phục giao dịch';
+  String get paywallRestore => 'Khôi phục';
 
   @override
   String get paywallPurchaseSuccess => 'Bạn đã sẵn sàng!';

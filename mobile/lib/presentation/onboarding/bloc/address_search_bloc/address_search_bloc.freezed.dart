@@ -12,11 +12,17 @@ part of 'address_search_bloc.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$AddressSearchEvent {
+mixin _$AddressSearchEvent implements DiagnosticableTreeMixin {
 
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'AddressSearchEvent'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -28,7 +34,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   return 'AddressSearchEvent()';
 }
 
@@ -174,7 +180,7 @@ return cleared();case _:
 /// @nodoc
 
 
-class AddressSearchQueryChanged implements AddressSearchEvent {
+class AddressSearchQueryChanged with DiagnosticableTreeMixin implements AddressSearchEvent {
   const AddressSearchQueryChanged(this.query);
   
 
@@ -187,6 +193,12 @@ class AddressSearchQueryChanged implements AddressSearchEvent {
 $AddressSearchQueryChangedCopyWith<AddressSearchQueryChanged> get copyWith => _$AddressSearchQueryChangedCopyWithImpl<AddressSearchQueryChanged>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'AddressSearchEvent.queryChanged'))
+    ..add(DiagnosticsProperty('query', query));
+}
 
 @override
 bool operator ==(Object other) {
@@ -198,7 +210,7 @@ bool operator ==(Object other) {
 int get hashCode => Object.hash(runtimeType,query);
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   return 'AddressSearchEvent.queryChanged(query: $query)';
 }
 
@@ -240,7 +252,7 @@ as String,
 /// @nodoc
 
 
-class AddressSearchCleared implements AddressSearchEvent {
+class AddressSearchCleared with DiagnosticableTreeMixin implements AddressSearchEvent {
   const AddressSearchCleared();
   
 
@@ -248,6 +260,12 @@ class AddressSearchCleared implements AddressSearchEvent {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'AddressSearchEvent.cleared'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -259,7 +277,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   return 'AddressSearchEvent.cleared()';
 }
 
@@ -270,7 +288,7 @@ String toString() {
 
 
 /// @nodoc
-mixin _$AddressSearchState {
+mixin _$AddressSearchState implements DiagnosticableTreeMixin {
 
  String get query; AddressSearchStatus get status; List<BirthPlaceEntity> get results; AddressSearchFailure? get failure;
 /// Create a copy of AddressSearchState
@@ -280,6 +298,12 @@ mixin _$AddressSearchState {
 $AddressSearchStateCopyWith<AddressSearchState> get copyWith => _$AddressSearchStateCopyWithImpl<AddressSearchState>(this as AddressSearchState, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'AddressSearchState'))
+    ..add(DiagnosticsProperty('query', query))..add(DiagnosticsProperty('status', status))..add(DiagnosticsProperty('results', results))..add(DiagnosticsProperty('failure', failure));
+}
 
 @override
 bool operator ==(Object other) {
@@ -291,7 +315,7 @@ bool operator ==(Object other) {
 int get hashCode => Object.hash(runtimeType,query,status,const DeepCollectionEquality().hash(results),failure);
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   return 'AddressSearchState(query: $query, status: $status, results: $results, failure: $failure)';
 }
 
@@ -466,7 +490,7 @@ return $default(_that.query,_that.status,_that.results,_that.failure);case _:
 /// @nodoc
 
 
-class _AddressSearchState implements AddressSearchState {
+class _AddressSearchState with DiagnosticableTreeMixin implements AddressSearchState {
   const _AddressSearchState({this.query = '', this.status = AddressSearchStatus.idle, final  List<BirthPlaceEntity> results = const <BirthPlaceEntity>[], this.failure}): _results = results;
   
 
@@ -488,6 +512,12 @@ class _AddressSearchState implements AddressSearchState {
 _$AddressSearchStateCopyWith<_AddressSearchState> get copyWith => __$AddressSearchStateCopyWithImpl<_AddressSearchState>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  properties
+    ..add(DiagnosticsProperty('type', 'AddressSearchState'))
+    ..add(DiagnosticsProperty('query', query))..add(DiagnosticsProperty('status', status))..add(DiagnosticsProperty('results', results))..add(DiagnosticsProperty('failure', failure));
+}
 
 @override
 bool operator ==(Object other) {
@@ -499,7 +529,7 @@ bool operator ==(Object other) {
 int get hashCode => Object.hash(runtimeType,query,status,const DeepCollectionEquality().hash(_results),failure);
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   return 'AddressSearchState(query: $query, status: $status, results: $results, failure: $failure)';
 }
 

@@ -185,8 +185,33 @@
   "@loginTermsRequired": {"description": "Toast shown when signing in without accepting Terms"},
   "loginFailedGeneric": "Sign-in failed. Please try again.",
   "@loginFailedGeneric": {"description": "Fallback error toast when sign-in fails with no message"},
-
-  "paywallTitle": "Go Premium",
+  "deepenYourCosmicJourneyTitle": "Deepen Your Cosmic Journey",
+  "deepenYourCosmicJourneyDescription": "Unlock deep metaphysical calculations and daily horoscopes.",
+  "proAskPriestDaily": "Ask the Priest 3× every day",
+  "proExplorePersonalProfiles": "Explore 5 personal profiles",
+  "proDiscoverSynastry": "Discover relationship dynamics with Synastry",
+  "proFreeBirthChartRectification": "Refine your birth chart with free rectification",
+  "lifetimeAskPriestDaily": "Ask the Priest 10× every day",
+  "lifetimeExploreProfiles": "Explore up to 8 profiles",
+  "lifetimePayOnceForever": "Pay once. Keep exploring forever.",
+  "lifetimeDiscoverSynastry": "Discover deeper connections with Synastry",
+  "lifetimeFreeBirthChartRectification": "Refine your birth chart with free rectification",
+  "planTypeMonthly": "Monthly",
+  "planTypeAnnual": "Yearly",
+  "billedMonthly": "Billed monthly",
+  "billedAnnual": "Billed Yearly",
+  "proAstrologer": "Pro Astrologer",
+  "startWithProTrial": "Start with Pro ({days}-Day Trial)",
+  "@startWithProTrial": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "trialCancelAnytime": "No commitment. Cancel trial anytime in settings.",
+  "continueWithFree": "Continue with Free",
+  "paywallTitle": "Deepen Your Cosmic Journey",
   "@paywallTitle": {"description": "Paywall screen title — placeholder copy"},
   "paywallBenefit1Title": "Unlimited access",
   "@paywallBenefit1Title": {"description": "Mock benefit 1 title, placeholder copy"},
@@ -206,7 +231,7 @@
   "@paywallBenefit4Description": {"description": "Mock benefit 4 description, placeholder copy"},
   "paywallCta": "Subscribe",
   "@paywallCta": {"description": "Primary purchase button"},
-  "paywallRestore": "Restore Purchases",
+  "paywallRestore": "Restore",
   "@paywallRestore": {"description": "Restore purchases button"},
   "paywallPurchaseSuccess": "You're all set!",
   "@paywallPurchaseSuccess": {"description": "Toast shown after a successful mock purchase"},

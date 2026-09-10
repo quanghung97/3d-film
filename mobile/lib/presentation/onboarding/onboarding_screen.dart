@@ -29,17 +29,18 @@ class OnboardingScreen extends StatefulWidget {
 class _OnboardingScreenState extends State<OnboardingScreen> {
   late final PageController _pageController;
   late final ValueNotifier<bool> _showCarousel;
+  late final OnboardingBloc _onboardingBloc;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
     _showCarousel = ValueNotifier<bool>(true);
+    _onboardingBloc = context.read<OnboardingBloc>();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final bloc = context.read<OnboardingBloc>();
-      if (bloc.state.profileDefaultsInitialized) return;
-      bloc
+      if (_onboardingBloc.state.profileDefaultsInitialized) return;
+      _onboardingBloc
         ..add(const OnboardingEvent.genderChanged(Gender.male))
         ..add(
           const OnboardingEvent.orientationChanged(
@@ -59,7 +60,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _onContinue(BuildContext context) {
     FocusManager.instance.primaryFocus?.unfocus();
-    final state = context.read<OnboardingBloc>().state;
+    final state = _onboardingBloc.state;
     if (!state.canContinue) return;
     if (state.currentPage >= AppConstants.onboardingInterestsStep) {
       return;
@@ -73,6 +74,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _onCarouselComplete() {
     _showCarousel.value = false;
+  }
+
+  void _onPageChanged(int index) {
+    _onboardingBloc.add(OnboardingEvent.pageChanged(index));
+
+    //* Ensure default values for birth date and birth time if not set
+    if (index == AppConstants.onboardingBirthDateStep - 1 &&
+        _onboardingBloc.state.birthDate == null) {
+      _onboardingBloc.add(
+        OnboardingEvent.birthDateChanged(
+          AppConstants.onboardingDefaultBirthDate,
+        ),
+      );
+    }
+
+    //* Ensure default values for birth time if not set
+    if (index == AppConstants.onboardingBirthTimePickerStep - 1 &&
+        _onboardingBloc.state.birthTimeKnowledge == BirthTimeKnowledge.known &&
+        _onboardingBloc.state.birthTime == null) {
+      _onboardingBloc.add(
+        const OnboardingEvent.birthTimeChanged(
+          AppConstants.onboardingDefaultBirthTime,
+        ),
+      );
+    }
   }
 
   @override
@@ -124,31 +150,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           !listEquals(previous.interests, current.interests),
                       builder: (context, state) => PageView(
                         controller: _pageController,
-                        onPageChanged: (index) {
-                          final bloc = context.read<OnboardingBloc>();
-                          bloc.add(OnboardingEvent.pageChanged(index));
-                          if (index ==
-                                  AppConstants.onboardingBirthDateStep - 1 &&
-                              bloc.state.birthDate == null) {
-                            bloc.add(
-                              OnboardingEvent.birthDateChanged(
-                                AppConstants.onboardingDefaultBirthDate,
-                              ),
-                            );
-                          }
-                          if (index ==
-                                  AppConstants.onboardingBirthTimePickerStep -
-                                      1 &&
-                              bloc.state.birthTimeKnowledge ==
-                                  BirthTimeKnowledge.known &&
-                              bloc.state.birthTime == null) {
-                            bloc.add(
-                              const OnboardingEvent.birthTimeChanged(
-                                AppConstants.onboardingDefaultBirthTime,
-                              ),
-                            );
-                          }
-                        },
+                        onPageChanged: _onPageChanged,
                         children: [
                           //* Profile Section: Collects identity and orientation details.
                           OnboardingProfile(
@@ -158,17 +160,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             gender: state.gender,
                             sexualOrientation: state.sexualOrientation,
                             onNameChanged: (name) {
-                              context.read<OnboardingBloc>().add(
+                              _onboardingBloc.add(
                                 OnboardingEvent.nameChanged(name),
                               );
                             },
                             onGenderChanged: (gender) {
-                              context.read<OnboardingBloc>().add(
+                              _onboardingBloc.add(
                                 OnboardingEvent.genderChanged(gender),
                               );
                             },
                             onOrientationChanged: (orientation) {
-                              context.read<OnboardingBloc>().add(
+                              _onboardingBloc.add(
                                 OnboardingEvent.orientationChanged(orientation),
                               );
                             },
@@ -181,7 +183,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 state.birthDate ??
                                 AppConstants.onboardingDefaultBirthDate,
                             onBirthDateChanged: (birthDate) {
-                              context.read<OnboardingBloc>().add(
+                              _onboardingBloc.add(
                                 OnboardingEvent.birthDateChanged(birthDate),
                               );
                             },
@@ -192,7 +194,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             totalSteps: AppConstants.onboardingTotalSteps,
                             selectedBirthPlace: state.birthPlace,
                             onBirthPlaceSelected: (birthPlace) {
-                              context.read<OnboardingBloc>().add(
+                              _onboardingBloc.add(
                                 OnboardingEvent.birthPlaceChanged(birthPlace),
                               );
                             },
@@ -203,7 +205,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             totalSteps: AppConstants.onboardingTotalSteps,
                             selected: state.birthTimeKnowledge,
                             onChanged: (knowledge) {
-                              context.read<OnboardingBloc>().add(
+                              _onboardingBloc.add(
                                 OnboardingEvent.birthTimeKnowledgeChanged(
                                   knowledge,
                                 ),
@@ -219,17 +221,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 AppConstants.onboardingDefaultBirthTime,
                             knowledge: state.birthTimeKnowledge,
                             onTimeChanged: (birthTime) {
-                              context.read<OnboardingBloc>().add(
+                              _onboardingBloc.add(
                                 OnboardingEvent.birthTimeChanged(birthTime),
                               );
                             },
                             onPeriodChanged: (period) {
-                              context.read<OnboardingBloc>().add(
+                              _onboardingBloc.add(
                                 OnboardingEvent.birthTimePeriodChanged(period),
                               );
                             },
                             onUnknownSelected: () {
-                              context.read<OnboardingBloc>().add(
+                              _onboardingBloc.add(
                                 const OnboardingEvent.birthTimeKnowledgeChanged(
                                   BirthTimeKnowledge.unknown,
                                 ),
@@ -242,7 +244,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             totalSteps: AppConstants.onboardingTotalSteps,
                             selected: state.interests,
                             onInterestToggled: (interest) {
-                              context.read<OnboardingBloc>().add(
+                              _onboardingBloc.add(
                                 OnboardingEvent.interestToggled(interest),
                               );
                             },
@@ -253,7 +255,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             totalSteps: AppConstants.onboardingTotalSteps,
                             selected: state.readingVoice,
                             onChanged: (voice) {
-                              context.read<OnboardingBloc>().add(
+                              _onboardingBloc.add(
                                 OnboardingEvent.readingVoiceChanged(voice),
                               );
                             },

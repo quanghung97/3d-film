@@ -1,17 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/common/scaffold/app_scaffold.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
+import 'package:lifelight/common/widgets/plan_card.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/paywall/entities/plan_entity.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
-import 'package:lifelight/presentation/paywall/widgets/paywall_benefit_row.dart';
-import 'package:lifelight/presentation/paywall/widgets/paywall_plan_card.dart';
+import 'package:lifelight/presentation/paywall/widgets/paywall_feature_chips.dart';
 
 /// Premium paywall screen shown at [Routes.paywall].
 ///
@@ -44,15 +49,9 @@ class PaywallScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final benefits = [
-      (l10n.paywallBenefit1Title, l10n.paywallBenefit1Description),
-      (l10n.paywallBenefit2Title, l10n.paywallBenefit2Description),
-      (l10n.paywallBenefit3Title, l10n.paywallBenefit3Description),
-      (l10n.paywallBenefit4Title, l10n.paywallBenefit4Description),
-    ];
 
-    return AppScaffold(
-      showBackButton: true,
+    return Scaffold(
+      backgroundColor: context.appColors.bg.scaffold,
       body: BlocConsumer<PaywallBloc, PaywallState>(
         buildWhen: (previous, current) =>
             previous.loadProductsStatus != current.loadProductsStatus ||
@@ -62,61 +61,87 @@ class PaywallScreen extends StatelessWidget {
             previous.purchaseStatus != current.purchaseStatus,
         listener: _listener,
         builder: (context, state) {
-          final isLoading = state.loadProductsStatus == AppBlocStatus.loading;
-          final selectedId = state.selectedProductId;
+          // final isLoading = state.loadProductsStatus == AppBlocStatus.loading;
+          // final selectedId = state.selectedProductId;
+          final selectedPlanType = state.selectedPlanType;
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          return Stack(
             children: [
-              Text(
-                l10n.paywallTitle,
-                style: AppTypography.of(context).title.large,
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: Assets.images.imagePaywallHero.image(
+                  fit: BoxFit.fitWidth,
+                ),
               ),
-              SizedBox(height: AppSpacing.xl),
-              Expanded(
-                child: SingleChildScrollView(
+              //* Close and restore buttons
+              ..._buildActionsButton(context),
+
+              SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (var i = 0; i < benefits.length; i++) ...[
-                        if (i > 0) SizedBox(height: AppSpacing.md),
-                        PaywallBenefitRow(
-                          title: benefits[i].$1,
-                          description: benefits[i].$2,
+                      240.verticalSpace,
+                      Text(
+                        l10n.deepenYourCosmicJourneyTitle,
+                        style: context.textTheme.title.large.regular.copyWith(
+                          color: context.appColors.text.base.white,
+                          fontFamily: AppTokenFontFamilies.serif,
+                          fontSize: 30.sp,
                         ),
-                      ],
-                      SizedBox(height: AppSpacing.xl),
-                      for (final product in state.products) ...[
-                        PaywallPlanCard(
-                          product: product,
-                          selected: product.id == selectedId,
-                          enabled: !isLoading,
-                          onTap: () => context.read<PaywallBloc>().add(
-                            PaywallEvent.planSelected(product.id),
-                          ),
+                        textAlign: TextAlign.center,
+                      ),
+                      16.verticalSpace,
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text(
+                              l10n.deepenYourCosmicJourneyDescription,
+                              style: context.textTheme.body.compact.copyWith(
+                                color: context.appColors.text.base.white
+                                    .withValues(alpha: 0.8),
+                                fontFamily: AppTokenFontFamilies.serif,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            20.verticalSpace,
+                            //* Row chip can scoll horizontally
+                            PaywallFeatureChips(
+                              features: selectedPlanType.features,
+                            ),
+                            24.verticalSpace,
+                            _buildPlanCardRow(selectedPlanType),
+                            16.verticalSpace,
+                            // TODO: Replace the hardcoded '7' with the actual trial days from the plan configuration
+                            AppButton(
+                              label: l10n.startWithProTrial(7),
+                              onPressed: () {
+                                // TODO: Implement the trial start logic
+                              },
+                            ),
+                            8.verticalSpace,
+                            AppButton(
+                              label: l10n.continueWithFree,
+                              variant: AppButtonVariant.secondary,
+                              onPressed: () => context.pop(false),
+                            ),
+                            8.verticalSpace,
+                            Text(
+                              l10n.trialCancelAnytime,
+                              style: context.textTheme.body.text5.copyWith(
+                                color:
+                                    context.appColors.text.base.whiteSecondary,
+                                fontFamily: AppTokenFontFamilies.serif,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
                         ),
-                        SizedBox(height: AppSpacing.sm),
-                      ],
+                      ),
                     ],
                   ),
-                ),
-              ),
-              SizedBox(
-                width: double.infinity,
-                child: AppButton(
-                  label: l10n.paywallCta,
-                  enabled: !isLoading && selectedId != null,
-                  onPressed: () => context.read<PaywallBloc>().add(
-                    const PaywallEvent.purchaseRequested(),
-                  ),
-                ),
-              ),
-              Center(
-                child: TextButton(
-                  onPressed: () => context.read<PaywallBloc>().add(
-                    const PaywallEvent.restoreRequested(),
-                  ),
-                  child: Text(l10n.paywallRestore),
                 ),
               ),
             ],
@@ -124,5 +149,59 @@ class PaywallScreen extends StatelessWidget {
         },
       ),
     );
+  }
+
+  Widget _buildPlanCardRow(PlanType selectedPlanType) {
+    return SizedBox(
+      width: double.infinity,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: List.generate(
+          PlanType.values.length,
+          (index) => Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(
+                right: index != PlanType.values.length - 1 ? 16.w : 0,
+              ),
+              child: PlanCard(
+                fullWidth: true,
+                planType: PlanType.values[index],
+                isActive: PlanType.values[index] == selectedPlanType,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildActionsButton(BuildContext context) {
+    return [
+      Positioned(
+        top: 40.h,
+        left: 16.w,
+        child: IconButton(
+          onPressed: () => Navigator.pop(context, false),
+          icon: Assets.icons.circleXmark.svg(
+            color: Colors.white,
+            width: 20.r,
+            height: 20.r,
+          ),
+        ),
+      ),
+      Positioned(
+        top: 40.h,
+        right: 16.w,
+        child: IconButton(
+          onPressed: () => Navigator.pop(context, false),
+          icon: Text(
+            l10n.paywallRestore,
+            style: context.textTheme.body.compact.medium.copyWith(
+              color: context.appColors.text.base.white,
+            ),
+          ),
+        ),
+      ),
+    ];
   }
 }

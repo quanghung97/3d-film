@@ -5,6 +5,7 @@ import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/go_router_refresh_stream.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/home/home_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -35,6 +36,18 @@ extension NavigatorKeyContext on GlobalKey<NavigatorState> {
 const Set<String> _unauthenticatedPaths = {
   Routes.onboarding,
   Routes.login,
+  Routes.componentAudit,
+  Routes.paywall,
+};
+
+const Set<String> _authOnboardRequiredPaths = {
+  Routes.onboarding,
+  Routes.paywall,
+};
+
+const Set<String> _authenticatedReachable = {
+  Routes.home,
+  Routes.paywall,
   Routes.componentAudit,
 };
 
@@ -103,19 +116,21 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
   return switch (authBloc.state) {
     AuthInitial() || AuthLoading() => Routes.splash,
     AuthAuthenticated() => () {
-      const authenticatedReachable = {
-        Routes.home,
-        Routes.paywall,
-        Routes.componentAudit,
-      };
-      return authenticatedReachable.contains(location) ? null : Routes.home;
+      return _authenticatedReachable.contains(location) ? null : Routes.home;
     }(),
     AuthUnauthenticated() => () {
-      if (_unauthenticatedPaths.contains(location)) return null;
+      if (_unauthenticatedPaths.contains(location)) {
+        appTalker.error('Unauthenticated path accessed: $location');
+        return null;
+      }
       return Routes.login;
     }(),
 
-    AuthOnboardingRequired() => Routes.onboarding,
+    AuthOnboardingRequired() => () {
+      return _authOnboardRequiredPaths.contains(location)
+          ? null
+          : Routes.onboarding;
+    }(),
   };
 }
 

@@ -1,0 +1,64 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+
+void main() {
+  testWidgets('exposes the scaffold background color', (tester) async {
+    late Color scaffoldColor;
+
+    await tester.pumpWidget(
+      Theme(
+        data: AppTheme.dark,
+        child: Builder(
+          builder: (context) {
+            scaffoldColor = context.appColors.bg.scaffold;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(scaffoldColor, const Color(0xFF0B0B0E));
+  });
+
+  testWidgets('exposes base white text colors', (tester) async {
+    late AppTextColors textColors;
+
+    await tester.pumpWidget(
+      Theme(
+        data: AppTheme.dark,
+        child: Builder(
+          builder: (context) {
+            textColors = context.appColors.text;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(textColors.base.white, const Color(0xFFFFFFFF));
+    expect(textColors.base.whiteSecondary, const Color(0xCCFFFFFF));
+  });
+
+  testWidgets('exposes unactive background and yellow primary text colors', (
+    tester,
+  ) async {
+    late AppColors colors;
+
+    await tester.pumpWidget(
+      Theme(
+        data: AppTheme.dark,
+        child: Builder(
+          builder: (context) {
+            colors = context.appColors;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(colors.bg.unactive, const Color(0x0FFFFFFF));
+    expect(colors.text.yellow.primary, const Color(0xFFF4DFBA));
+  });
+}
