@@ -22,6 +22,8 @@
 
 **/worktrees/
 
+/brainstorm/
+
 tmp
 
 .DS_Store

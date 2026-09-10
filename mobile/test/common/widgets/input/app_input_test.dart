@@ -29,6 +29,24 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('renders and updates its initial value', (tester) async {
+    await tester.pumpWidget(_harness(const AppInput(initialValue: 'Linh')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(find.byKey(AppInputKey.field)).controller?.text,
+      'Linh',
+    );
+
+    await tester.pumpWidget(_harness(const AppInput(initialValue: 'Mai')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(find.byKey(AppInputKey.field)).controller?.text,
+      'Mai',
+    );
+  });
+
   testWidgets('accepts typed text and reports it', (tester) async {
     final changes = <String>[];
     await tester.pumpWidget(_harness(AppInput(onChanged: changes.add)));
@@ -219,14 +237,14 @@ void main() {
 
 Widget _harness(Widget child, {Locale locale = const Locale('en')}) =>
     ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: AppTheme.light,
-    locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(
-      body: Padding(padding: const EdgeInsets.all(16), child: child),
-    ),
-  ),
-);
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp(
+        theme: AppTheme.light,
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Padding(padding: const EdgeInsets.all(16), child: child),
+        ),
+      ),
+    );

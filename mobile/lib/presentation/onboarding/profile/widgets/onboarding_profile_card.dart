@@ -10,6 +10,7 @@ import 'package:lifelight/presentation/onboarding/profile/widgets/onboarding_pro
 
 class OnboardingProfileCard extends StatelessWidget {
   const OnboardingProfileCard({
+    required this.name,
     required this.gender,
     required this.sexualOrientation,
     required this.onNameChanged,
@@ -18,6 +19,7 @@ class OnboardingProfileCard extends StatelessWidget {
     super.key,
   });
 
+  final String name;
   final Gender gender;
   final SexualOrientation sexualOrientation;
   final ValueChanged<String> onNameChanged;
@@ -46,6 +48,7 @@ class OnboardingProfileCard extends StatelessWidget {
                     label: l10n.onboardingYourName,
                     spacing: 10,
                     child: AppInput(
+                      initialValue: name,
                       fieldKey: OnboardingKey.nameField,
                       placeholder: l10n.onboardingNamePlaceholder,
                       onChanged: onNameChanged,
@@ -59,27 +62,14 @@ class OnboardingProfileCard extends StatelessWidget {
                       spacing: 8.w,
                       runSpacing: 8.h,
                       children: [
-                        _genderOption(
-                          Gender.female,
-                          l10n,
-                          79,
-                          gender,
-                          onGenderChanged,
-                        ),
-                        _genderOption(
-                          Gender.male,
-                          l10n,
-                          65,
-                          gender,
-                          onGenderChanged,
-                        ),
-                        _genderOption(
-                          Gender.preferNotToSay,
-                          l10n,
-                          148,
-                          gender,
-                          onGenderChanged,
-                        ),
+                        for (final option in Gender.values)
+                          _genderOption(
+                            option,
+                            l10n,
+                            _genderOptionWidth(option),
+                            gender,
+                            onGenderChanged,
+                          ),
                       ],
                     ),
                   ),
@@ -91,62 +81,14 @@ class OnboardingProfileCard extends StatelessWidget {
                       spacing: 8.w,
                       runSpacing: 8.h,
                       children: [
-                        _orientationOption(
-                          SexualOrientation.straight,
-                          l10n,
-                          86,
-                          sexualOrientation,
-                          onOrientationChanged,
-                        ),
-                        _orientationOption(
-                          SexualOrientation.gayLesbian,
-                          l10n,
-                          118,
-                          sexualOrientation,
-                          onOrientationChanged,
-                        ),
-                        _orientationOption(
-                          SexualOrientation.bisexual,
-                          l10n,
-                          88,
-                          sexualOrientation,
-                          onOrientationChanged,
-                        ),
-                        _orientationOption(
-                          SexualOrientation.heterosexuality,
-                          l10n,
-                          138,
-                          sexualOrientation,
-                          onOrientationChanged,
-                        ),
-                        _orientationOption(
-                          SexualOrientation.homosexuality,
-                          l10n,
-                          132,
-                          sexualOrientation,
-                          onOrientationChanged,
-                        ),
-                        _orientationOption(
-                          SexualOrientation.bisexuality,
-                          l10n,
-                          105,
-                          sexualOrientation,
-                          onOrientationChanged,
-                        ),
-                        _orientationOption(
-                          SexualOrientation.asexuality,
-                          l10n,
-                          101,
-                          sexualOrientation,
-                          onOrientationChanged,
-                        ),
-                        _orientationOption(
-                          SexualOrientation.preferNotToSay,
-                          l10n,
-                          143,
-                          sexualOrientation,
-                          onOrientationChanged,
-                        ),
+                        for (final option in SexualOrientation.values)
+                          _orientationOption(
+                            option,
+                            l10n,
+                            _orientationOptionWidth(option),
+                            sexualOrientation,
+                            onOrientationChanged,
+                          ),
                       ],
                     ),
                   ),
@@ -159,6 +101,20 @@ class OnboardingProfileCard extends StatelessWidget {
     );
   }
 
+  double _genderOptionWidth(Gender value) => switch (value) {
+    Gender.male => 65,
+    Gender.female => 79,
+    Gender.preferNotToSay => 148,
+  };
+
+  double _orientationOptionWidth(SexualOrientation value) => switch (value) {
+    SexualOrientation.heterosexuality => 138,
+    SexualOrientation.homosexuality => 132,
+    SexualOrientation.bisexuality => 105,
+    SexualOrientation.asexuality => 101,
+    SexualOrientation.preferNotToSay => 143,
+  };
+
   Widget _genderOption(
     Gender value,
     AppLocalizations l10n,
@@ -166,7 +122,8 @@ class OnboardingProfileCard extends StatelessWidget {
     Gender selected,
     ValueChanged<Gender> onChanged,
   ) => OnboardingProfileOptionChip(
-    key: OnboardingKey.genderOption(value.name),
+    optionKey: OnboardingKey.genderOption(value.toWireValue),
+    semanticsKey: OnboardingKey.genderOptionSemantics(value.toWireValue),
     label: value.displayName(l10n),
     width: width,
     selected: value == selected,
@@ -180,7 +137,8 @@ class OnboardingProfileCard extends StatelessWidget {
     SexualOrientation selected,
     ValueChanged<SexualOrientation> onChanged,
   ) => OnboardingProfileOptionChip(
-    key: OnboardingKey.orientationOption(value.name),
+    optionKey: OnboardingKey.orientationOption(value.toWireValue),
+    semanticsKey: OnboardingKey.orientationOptionSemantics(value.toWireValue),
     label: value.displayName(l10n),
     width: width,
     selected: value == selected,

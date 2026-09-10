@@ -138,15 +138,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingSexualOrientation => 'Sexual Orientation *';
 
   @override
-  String get onboardingOrientationStraight => 'Straight';
-
-  @override
-  String get onboardingOrientationGayLesbian => 'Gay/Lesbian';
-
-  @override
-  String get onboardingOrientationBisexual => 'Bisexual';
-
-  @override
   String get onboardingOrientationHeterosexuality => 'Heterosexuality';
 
   @override
@@ -257,6 +248,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingInterestFengShuiLifestyle => 'Feng Shui/Lifestyle';
+
+  @override
+  String get onboardingReadingVoiceTitle => 'Choose your reading voice';
+
+  @override
+  String get onboardingReadingVoiceDigitalSoulmateTitle => 'Digital Soulmate';
+
+  @override
+  String get onboardingReadingVoiceDigitalSoulmateDescription =>
+      'Intuitive, warm & empathetic';
+
+  @override
+  String get onboardingReadingVoiceWarmFriendTitle => 'Warm Friend';
+
+  @override
+  String get onboardingReadingVoiceWarmFriendDescription =>
+      'Conversational & supportive';
+
+  @override
+  String get onboardingReadingVoicePracticalCoachTitle => 'Practical Coach';
+
+  @override
+  String get onboardingReadingVoicePracticalCoachDescription =>
+      'Action-oriented & direct';
+
+  @override
+  String get onboardingReadingVoiceClassicJyotishiTitle => 'Classic Jyotishi';
+
+  @override
+  String get onboardingReadingVoiceClassicJyotishiDescription =>
+      'Traditional Vedic scriptures';
+
+  @override
+  String get onboardingReadingVoicePoeticStorytellerTitle =>
+      'Poetic Storyteller';
+
+  @override
+  String get onboardingReadingVoicePoeticStorytellerDescription =>
+      'Narrative, rich & symbolic';
+
+  @override
+  String get onboardingReadingVoiceBeginnerFriendlyTitle => 'Beginner Friendly';
+
+  @override
+  String get onboardingReadingVoiceBeginnerFriendlyDescription =>
+      'Clear, simple explanation';
 
   @override
   String get onboardingTimePickerHour => 'Hour';

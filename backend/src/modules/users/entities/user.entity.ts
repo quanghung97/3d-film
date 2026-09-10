@@ -1,5 +1,6 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
+import { ProfileGender, SexualOrientation } from '@/modules/onboarding/enums';
 import { UserRole } from '../enums/user-role.enum';
 
 /**
@@ -19,8 +20,8 @@ export class User extends BaseEntity {
   timezone!: string;
   role: UserRole = UserRole.USER;
   // ⬇ F02 onboarding columns (Task 3) — all additive/defaulted, safe on existing rows.
-  gender?: string;
-  sexualOrientation?: string;
+  gender?: ProfileGender;
+  sexualOrientation?: SexualOrientation;
   preferredInterpretationStyle: string = 'beginner_friendly';
   preferredInterpretationLength: string = 'brief';
   // MED-2: left unset until OnboardingService.complete() sets it — a

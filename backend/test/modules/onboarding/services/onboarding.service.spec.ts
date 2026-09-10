@@ -73,6 +73,7 @@ function buildEm(user: Record<string, unknown> | null) {
 const validDto = {
   name: 'Alice',
   gender: 'female',
+  sexual_orientation: 'asexuality',
   selected_interest: 'career',
   birth_time_known: true,
   birth_date: '1990-01-01',
@@ -126,6 +127,7 @@ describe('OnboardingService.complete', () => {
     expect(user.onboardingCompleted).toBe(true);
     expect(user.accessMode).toBe('life_map');
     expect(user.gender).toBe('female');
+    expect(user.sexualOrientation).toBe('asexuality');
 
     expect(created.find((c) => c.entity === UserOnboarding)).toBeDefined();
     expect(created.find((c) => c.entity === Interest)?.data).toMatchObject({
@@ -179,6 +181,27 @@ describe('OnboardingService.complete', () => {
     });
     // #10 — no redundant post-transaction BirthData re-query.
     expect(em.findOne).not.toHaveBeenCalledWith(BirthData, expect.anything());
+  });
+
+  it('persists supplied profile values without changing birth-time-derived access mode', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      onboardingCompleted: false,
+    };
+    const { em } = buildEm(user);
+    const service = await buildService(em);
+
+    const result = await service.complete(USER_ID, {
+      ...validDto,
+      gender: 'prefer_not_to_say',
+      sexual_orientation: 'homosexuality',
+      birth_time_known: false,
+      birth_time: undefined,
+    });
+
+    expect(user.gender).toBe('prefer_not_to_say');
+    expect(user.sexualOrientation).toBe('homosexuality');
+    expect(result.access_mode).toBe('journal');
   });
 
   it('birth_time_known=false: skips identity.bootstrap and writes BirthData directly with no birthTime, access_mode=journal', async () => {

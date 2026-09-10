@@ -18,12 +18,16 @@ import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
 
 void main() {
+  late BlocObserver originalBlocObserver;
+
   setUp(() {
+    originalBlocObserver = Bloc.observer;
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
     view.devicePixelRatio = 1;
     view.physicalSize = const Size(390, 844);
     addTearDown(() {
+      Bloc.observer = originalBlocObserver;
       view.resetPhysicalSize();
       view.resetDevicePixelRatio();
     });
@@ -103,7 +107,9 @@ void main() {
   testWidgets('renders the profile step and updates selected options', (
     tester,
   ) async {
-    await tester.pumpWidget(_harness());
+    final onboardingBloc = OnboardingBloc();
+    addTearDown(onboardingBloc.close);
+    await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
     await tester.pumpAndSettle();
     await _skipCarousel(tester);
 
@@ -126,51 +132,273 @@ void main() {
 
     final male = find.byKey(OnboardingKey.genderOption('male'));
     final female = find.byKey(OnboardingKey.genderOption('female'));
+    final heterosexuality = find.byKey(
+      OnboardingKey.orientationOption('heterosexuality'),
+    );
+    final homosexuality = find.byKey(
+      OnboardingKey.orientationOption('homosexuality'),
+    );
+    final preferNotToSayGender = find.byKey(
+      OnboardingKey.genderOption('prefer_not_to_say'),
+    );
+    final genderOptions = [male, female, preferNotToSayGender];
+    for (final option in [
+      ...genderOptions,
+      heterosexuality,
+      homosexuality,
+      find.byKey(OnboardingKey.orientationOption('bisexuality')),
+      find.byKey(OnboardingKey.orientationOption('asexuality')),
+      find.byKey(OnboardingKey.orientationOption('prefer_not_to_say')),
+    ]) {
+      expect(option, findsOneWidget);
+    }
+    expect(tester.widget<InkWell>(male).onTap, isNotNull);
     expect(
-      tester.getSemantics(male).flagsCollection.isSelected,
+      tester
+          .getSemantics(find.byKey(OnboardingKey.genderOptionSemantics('male')))
+          .flagsCollection
+          .isSelected,
       Tristate.isTrue,
     );
     expect(
-      tester.getSemantics(female).flagsCollection.isSelected,
+      tester
+          .getSemantics(
+            find.byKey(OnboardingKey.genderOptionSemantics('female')),
+          )
+          .flagsCollection
+          .isSelected,
+      Tristate.isFalse,
+    );
+    expect(tester.widget<InkWell>(heterosexuality).onTap, isNotNull);
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(
+              OnboardingKey.orientationOptionSemantics('heterosexuality'),
+            ),
+          )
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(
+              OnboardingKey.orientationOptionSemantics('homosexuality'),
+            ),
+          )
+          .flagsCollection
+          .isSelected,
       Tristate.isFalse,
     );
 
     await tester.tap(female);
     await tester.pump();
 
+    expect(onboardingBloc.state.gender, Gender.female);
     expect(
       tester
-          .element(find.byKey(OnboardingKey.screen))
-          .read<OnboardingBloc>()
-          .state
-          .gender,
-      Gender.female,
-    );
-    expect(
-      tester.getSemantics(female).flagsCollection.isSelected,
+          .getSemantics(
+            find.byKey(OnboardingKey.genderOptionSemantics('female')),
+          )
+          .flagsCollection
+          .isSelected,
       Tristate.isTrue,
     );
     expect(
-      tester.getSemantics(male).flagsCollection.isSelected,
+      tester
+          .getSemantics(find.byKey(OnboardingKey.genderOptionSemantics('male')))
+          .flagsCollection
+          .isSelected,
       Tristate.isFalse,
     );
 
-    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
-    expect(find.text('Linh'), findsOneWidget);
+    await tester.tap(homosexuality);
+    await tester.pump();
+
+    expect(
+      onboardingBloc.state.sexualOrientation,
+      SexualOrientation.homosexuality,
+    );
     expect(
       tester
-          .element(find.byKey(OnboardingKey.screen))
-          .read<OnboardingBloc>()
-          .state
-          .name,
+          .getSemantics(
+            find.byKey(
+              OnboardingKey.orientationOptionSemantics('homosexuality'),
+            ),
+          )
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+
+    for (final option in [
+      (
+        finder: preferNotToSayGender,
+        semantics: find.byKey(
+          OnboardingKey.genderOptionSemantics('prefer_not_to_say'),
+        ),
+        gender: Gender.preferNotToSay,
+      ),
+      (
+        finder: male,
+        semantics: find.byKey(OnboardingKey.genderOptionSemantics('male')),
+        gender: Gender.male,
+      ),
+    ]) {
+      await tester.tap(option.finder);
+      await tester.pump();
+
+      expect(onboardingBloc.state.gender, option.gender);
+      expect(
+        tester.getSemantics(option.semantics).flagsCollection.isSelected,
+        Tristate.isTrue,
+      );
+    }
+
+    for (final option in [
+      (
+        finder: find.byKey(OnboardingKey.orientationOption('bisexuality')),
+        semantics: find.byKey(
+          OnboardingKey.orientationOptionSemantics('bisexuality'),
+        ),
+        orientation: SexualOrientation.bisexuality,
+      ),
+      (
+        finder: find.byKey(OnboardingKey.orientationOption('asexuality')),
+        semantics: find.byKey(
+          OnboardingKey.orientationOptionSemantics('asexuality'),
+        ),
+        orientation: SexualOrientation.asexuality,
+      ),
+      (
+        finder: find.byKey(
+          OnboardingKey.orientationOption('prefer_not_to_say'),
+        ),
+        semantics: find.byKey(
+          OnboardingKey.orientationOptionSemantics('prefer_not_to_say'),
+        ),
+        orientation: SexualOrientation.preferNotToSay,
+      ),
+      (
+        finder: heterosexuality,
+        semantics: find.byKey(
+          OnboardingKey.orientationOptionSemantics('heterosexuality'),
+        ),
+        orientation: SexualOrientation.heterosexuality,
+      ),
+    ]) {
+      await tester.tap(option.finder);
+      await tester.pump();
+
+      expect(onboardingBloc.state.sexualOrientation, option.orientation);
+      expect(
+        tester.getSemantics(option.semantics).flagsCollection.isSelected,
+        Tristate.isTrue,
+      );
+    }
+
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    expect(
+      tester
+          .widget<TextField>(find.byKey(OnboardingKey.nameField))
+          .controller
+          ?.text,
       'Linh',
     );
+    expect(onboardingBloc.state.name, 'Linh');
     await tester.pump();
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
       isNotNull,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('does not reset selected profile options when remounted', (
+    tester,
+  ) async {
+    final observer = _OnboardingEventObserver();
+    Bloc.observer = observer;
+    final onboardingBloc = OnboardingBloc();
+    addTearDown(onboardingBloc.close);
+    await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
+    await tester.pumpAndSettle();
+    await _skipCarousel(tester);
+
+    expect(
+      observer.defaultInitializationEvents,
+      orderedEquals([
+        const OnboardingEvent.genderChanged(Gender.male),
+        const OnboardingEvent.orientationChanged(
+          SexualOrientation.heterosexuality,
+        ),
+        const OnboardingEvent.profileDefaultsInitialized(),
+      ]),
+    );
+
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.tap(
+      find.byKey(OnboardingKey.genderOption('prefer_not_to_say')),
+    );
+    await tester.tap(find.byKey(OnboardingKey.orientationOption('asexuality')));
+    await tester.pump();
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
+    await tester.pumpAndSettle();
+    await _skipCarousel(tester);
+
+    expect(
+      observer.defaultInitializationEvents,
+      orderedEquals([
+        const OnboardingEvent.genderChanged(Gender.male),
+        const OnboardingEvent.orientationChanged(
+          SexualOrientation.heterosexuality,
+        ),
+        const OnboardingEvent.profileDefaultsInitialized(),
+        const OnboardingEvent.genderChanged(Gender.preferNotToSay),
+        const OnboardingEvent.orientationChanged(SexualOrientation.asexuality),
+      ]),
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(OnboardingKey.nameField))
+          .controller
+          ?.text,
+      'Linh',
+    );
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNotNull,
+    );
+    expect(onboardingBloc.state.gender, Gender.preferNotToSay);
+    expect(
+      onboardingBloc.state.sexualOrientation,
+      SexualOrientation.asexuality,
+    );
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(
+              OnboardingKey.genderOptionSemantics('prefer_not_to_say'),
+            ),
+          )
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(OnboardingKey.orientationOptionSemantics('asexuality')),
+          )
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
   });
 
   testWidgets('keeps the form usable on a short phone viewport', (
@@ -277,7 +505,9 @@ void main() {
       city: 'Ho Chi Minh City',
       country: 'Vietnam',
     );
-    await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
+    await tester.pumpWidget(
+      _harness(repository: _FakeBirthPlaceRepository(place)),
+    );
     await tester.pumpAndSettle();
     await _skipCarousel(tester);
 
@@ -341,7 +571,9 @@ void main() {
       city: 'Ho Chi Minh City',
       country: 'Vietnam',
     );
-    await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
+    await tester.pumpWidget(
+      _harness(repository: _FakeBirthPlaceRepository(place)),
+    );
     await tester.pumpAndSettle();
     await _skipCarousel(tester);
 
@@ -404,7 +636,9 @@ void main() {
       city: 'Ho Chi Minh City',
       country: 'Vietnam',
     );
-    await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
+    await tester.pumpWidget(
+      _harness(repository: _FakeBirthPlaceRepository(place)),
+    );
     await tester.pumpAndSettle();
     await _skipCarousel(tester);
 
@@ -531,8 +765,6 @@ void main() {
       AppConstants.onboardingInterestsStep - 1,
     );
 
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
     expect(
       tester
           .element(find.byKey(OnboardingKey.screen))
@@ -542,6 +774,45 @@ void main() {
       AppConstants.onboardingInterestsStep - 1,
     );
     expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('returns from reading voice to the step six interests view', (
+    tester,
+  ) async {
+    await _openInterests(tester);
+
+    for (var visit = 0; visit < 3; visit++) {
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
+        'Choose your reading voice',
+      );
+      expect(
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNotNull,
+      );
+      await tester.tap(
+        find.byKey(OnboardingKey.readingVoiceOption('practicalCoach')),
+      );
+      await tester.pump();
+
+      await tester.drag(
+        find.byKey(OnboardingKey.title),
+        const Offset(350, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
+        'What draws you most?',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
+        'Step 6 of ${AppConstants.onboardingTotalSteps}',
+      );
+    }
     expect(tester.takeException(), isNull);
   });
 
@@ -556,7 +827,9 @@ void main() {
       city: 'Ho Chi Minh City',
       country: 'Vietnam',
     );
-    await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
+    await tester.pumpWidget(
+      _harness(repository: _FakeBirthPlaceRepository(place)),
+    );
     await tester.pumpAndSettle();
     await _skipCarousel(tester);
 
@@ -607,7 +880,9 @@ Future<void> _openInterests(WidgetTester tester) async {
     country: 'Vietnam',
   );
 
-  await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
+  await tester.pumpWidget(
+    _harness(repository: _FakeBirthPlaceRepository(place)),
+  );
   await tester.pumpAndSettle();
   await _skipCarousel(tester);
 
@@ -628,15 +903,22 @@ Future<void> _openInterests(WidgetTester tester) async {
   }
 }
 
-Widget _harness([IBirthPlaceRepository? repository]) => ScreenUtilPlusInit(
+Widget _harness({
+  IBirthPlaceRepository? repository,
+  OnboardingBloc? onboardingBloc,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.light,
+    locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => OnboardingBloc()),
+        if (onboardingBloc case final bloc?)
+          BlocProvider.value(value: bloc)
+        else
+          BlocProvider(create: (_) => OnboardingBloc()),
         BlocProvider<AddressSearchBloc>(
           create: (_) =>
               AddressSearchBloc(repository ?? _FakeBirthPlaceRepository()),
@@ -646,6 +928,21 @@ Widget _harness([IBirthPlaceRepository? repository]) => ScreenUtilPlusInit(
     ),
   ),
 );
+
+final class _OnboardingEventObserver extends BlocObserver {
+  final defaultInitializationEvents = <OnboardingEvent>[];
+
+  @override
+  void onEvent(Bloc<dynamic, dynamic> bloc, Object? event) {
+    super.onEvent(bloc, event);
+    if (bloc is OnboardingBloc &&
+        (event is OnboardingGenderChanged ||
+            event is OnboardingOrientationChanged ||
+            event is OnboardingProfileDefaultsInitialized)) {
+      defaultInitializationEvents.add(event as OnboardingEvent);
+    }
+  }
+}
 
 final class _FakeBirthPlaceRepository implements IBirthPlaceRepository {
   _FakeBirthPlaceRepository([this.place]);

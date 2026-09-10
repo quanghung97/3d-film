@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart'
+    as reading_voice;
+import 'package:lifelight/presentation/onboarding/interests/widgets/onboarding_reading_voice_card.dart';
+import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:lifelight/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
+
+/// The technical seventh onboarding page, labeled as step six in the UI.
+class OnboardingReadingVoiceStep extends StatelessWidget {
+  const OnboardingReadingVoiceStep({
+    required this.step,
+    required this.totalSteps,
+    required this.selected,
+    required this.onChanged,
+    super.key,
+  });
+
+  final int step;
+  final int totalSteps;
+  final reading_voice.OnboardingReadingVoice selected;
+  final ValueChanged<reading_voice.OnboardingReadingVoice> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      children: [
+        //* Reading Voice Header Section: Identifies the nested choice in step six.
+        OnboardingProfileHeader(
+          step: step,
+          totalSteps: totalSteps,
+          title: l10n.onboardingReadingVoiceTitle,
+        ),
+        Expanded(
+          child: ListView.separated(
+            key: OnboardingKey.readingVoiceScrollView,
+            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
+            itemCount: reading_voice.OnboardingReadingVoice.values.length,
+            separatorBuilder: (_, _) => SizedBox(height: 16.h),
+            itemBuilder: (context, index) {
+              final voice = reading_voice.OnboardingReadingVoice.values[index];
+              return OnboardingReadingVoiceCard(
+                key: OnboardingKey.readingVoiceOption(voice.name),
+                title: voice.title(l10n),
+                description: voice.description(l10n),
+                selected: voice == selected,
+                onTap: () => onChanged(voice),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -9,6 +9,8 @@ class OnboardingProfileOptionChip extends StatelessWidget {
     required this.width,
     required this.selected,
     required this.onTap,
+    this.optionKey,
+    this.semanticsKey,
     super.key,
   });
 
@@ -16,6 +18,8 @@ class OnboardingProfileOptionChip extends StatelessWidget {
   final double width;
   final bool selected;
   final VoidCallback onTap;
+  final Key? optionKey;
+  final Key? semanticsKey;
 
   @override
   Widget build(BuildContext context) {
@@ -23,6 +27,7 @@ class OnboardingProfileOptionChip extends StatelessWidget {
     final borderRadius = BorderRadius.circular(2.r);
 
     return Semantics(
+      key: semanticsKey,
       container: true,
       button: true,
       selected: selected,
@@ -35,6 +40,7 @@ class OnboardingProfileOptionChip extends StatelessWidget {
           color: Colors.transparent,
           borderRadius: borderRadius,
           child: InkWell(
+            key: optionKey,
             onTap: onTap,
             borderRadius: borderRadius,
             child: Ink(

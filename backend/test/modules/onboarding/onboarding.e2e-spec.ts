@@ -21,12 +21,15 @@ const STAMP = Date.now();
 const validBody = {
   name: 'Alice',
   gender: 'female',
+  sexual_orientation: 'heterosexuality',
   selected_interest: 'career',
   birth_time_known: true,
   birth_date: '1990-01-01',
   birth_time: '10:30:00',
   birth_city: 'Hanoi',
   timezone: 'Asia/Ho_Chi_Minh',
+  birth_latitude: 21.0285,
+  birth_longitude: 105.8542,
   tos_accepted: true,
   finance_disclaimer_shown: true,
 };

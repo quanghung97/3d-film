@@ -29,6 +29,13 @@ abstract final class OnboardingKey {
   static ValueKey<String> interestOption(String value) =>
       ValueKey<String>('onboarding.interestOption.$value');
 
+  static const readingVoiceScrollView = ValueKey<String>(
+    'onboarding.readingVoiceScrollView',
+  );
+
+  static ValueKey<String> readingVoiceOption(String value) =>
+      ValueKey<String>('onboarding.readingVoiceOption.$value');
+
   static const title = ValueKey<String>('onboarding.title');
   static const stepLabel = ValueKey<String>('onboarding.stepLabel');
   static const profileCard = ValueKey<String>('onboarding.profileCard');
@@ -65,6 +72,9 @@ abstract final class OnboardingKey {
     'onboarding.addressSearchField',
   );
   static const addressResults = ValueKey<String>('onboarding.addressResults');
+  static const addressResultsList = ValueKey<String>(
+    'onboarding.addressResultsList',
+  );
   static const addressSearchLoading = ValueKey<String>(
     'onboarding.addressSearchLoading',
   );
@@ -139,8 +149,14 @@ abstract final class OnboardingKey {
   static ValueKey<String> genderOption(String value) =>
       ValueKey<String>('onboarding.genderOption.$value');
 
+  static ValueKey<String> genderOptionSemantics(String value) =>
+      ValueKey<String>('onboarding.genderOptionSemantics.$value');
+
   static ValueKey<String> orientationOption(String value) =>
       ValueKey<String>('onboarding.orientationOption.$value');
+
+  static ValueKey<String> orientationOptionSemantics(String value) =>
+      ValueKey<String>('onboarding.orientationOptionSemantics.$value');
 
   static ValueKey<String> addressResult(int placeId) =>
       ValueKey<String>('onboarding.addressResult.$placeId');

@@ -19,6 +19,7 @@ class AppInput extends StatefulWidget {
   const AppInput({
     this.type = AppInputType.text,
     this.controller,
+    this.initialValue,
     this.placeholder,
     this.onChanged,
     this.enabled = true,
@@ -29,6 +30,7 @@ class AppInput extends StatefulWidget {
 
   final AppInputType type;
   final TextEditingController? controller;
+  final String? initialValue;
   final String? placeholder;
   final ValueChanged<String>? onChanged;
   final bool enabled;
@@ -48,7 +50,23 @@ class _AppInputState extends State<AppInput> {
   TextEditingController? _ownedController;
 
   TextEditingController get _controller =>
-      widget.controller ?? (_ownedController ??= TextEditingController());
+      widget.controller ??
+      (_ownedController ??= TextEditingController(text: widget.initialValue));
+
+  @override
+  void didUpdateWidget(covariant AppInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.controller == null &&
+        widget.initialValue != oldWidget.initialValue &&
+        _ownedController != null) {
+      _ownedController!.value = TextEditingValue(
+        text: widget.initialValue ?? '',
+        selection: TextSelection.collapsed(
+          offset: (widget.initialValue ?? '').length,
+        ),
+      );
+    }
+  }
 
   @override
   void dispose() {

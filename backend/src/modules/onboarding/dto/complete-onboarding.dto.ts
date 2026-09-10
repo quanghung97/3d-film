@@ -1,5 +1,6 @@
 import {
   IsBoolean,
+  IsEnum,
   IsIn,
   IsNotEmpty,
   IsNumber,
@@ -15,20 +16,7 @@ import {
   INTERPRETATION_LENGTH_VALUES,
   INTERPRETATION_STYLE_VALUES,
 } from '../constants';
-
-// REQ-ONBD-003 allowed value sets — "Giá trị cho phép" list in
-// docs/srs/04-features/F02-onboarding-birth-data.md. Local to this DTO: no
-// other module needs these yet (unlike style/length, shared with
-// UpdatePreferencesDto via ../constants).
-const GENDER_VALUES = ['male', 'female', 'other', 'prefer_not_to_say'] as const;
-const SEXUAL_ORIENTATION_VALUES = [
-  'heterosexual',
-  'homosexual',
-  'bisexual',
-  'queer',
-  'other',
-  'prefer_not_to_say',
-] as const;
+import { ProfileGender, SexualOrientation } from '../enums';
 
 // `selected_interest` is one of the 5 MVP domain "chips" a user picks during
 // onboarding (docs/srs/06-domains-mvp.md — `summary` is not a chip, so it's
@@ -63,15 +51,13 @@ export class CompleteOnboardingDto {
   @IsNotEmpty()
   name!: string;
 
-  @ApiPropertyOptional({ enum: GENDER_VALUES })
-  @IsOptional()
-  @IsIn(GENDER_VALUES)
-  gender?: string;
+  @ApiProperty({ enum: ProfileGender })
+  @IsEnum(ProfileGender)
+  gender!: ProfileGender;
 
-  @ApiPropertyOptional({ enum: SEXUAL_ORIENTATION_VALUES })
-  @IsOptional()
-  @IsIn(SEXUAL_ORIENTATION_VALUES)
-  sexual_orientation?: string;
+  @ApiProperty({ enum: SexualOrientation })
+  @IsEnum(SexualOrientation)
+  sexual_orientation!: SexualOrientation;
 
   @ApiPropertyOptional({
     enum: INTERPRETATION_STYLE_VALUES,

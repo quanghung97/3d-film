@@ -6,6 +6,7 @@ import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile_options.dart';
 
 part 'onboarding_event.dart';
@@ -23,12 +24,14 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingNameChanged>(_onNameChanged);
     on<OnboardingGenderChanged>(_onGenderChanged);
     on<OnboardingOrientationChanged>(_onOrientationChanged);
+    on<OnboardingProfileDefaultsInitialized>(_onProfileDefaultsInitialized);
     on<OnboardingBirthDateChanged>(_onBirthDateChanged);
     on<OnboardingBirthPlaceChanged>(_onBirthPlaceChanged);
     on<OnboardingBirthTimeKnowledgeChanged>(_onBirthTimeKnowledgeChanged);
     on<OnboardingBirthTimeChanged>(_onBirthTimeChanged);
     on<OnboardingBirthTimePeriodChanged>(_onBirthTimePeriodChanged);
     on<OnboardingInterestToggled>(_onInterestToggled);
+    on<OnboardingReadingVoiceChanged>(_onReadingVoiceChanged);
   }
 
   void _onPageChanged(
@@ -57,6 +60,14 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     Emitter<OnboardingState> emit,
   ) {
     emit(state.copyWith(sexualOrientation: event.orientation));
+  }
+
+  void _onProfileDefaultsInitialized(
+    OnboardingProfileDefaultsInitialized event,
+    Emitter<OnboardingState> emit,
+  ) {
+    if (state.profileDefaultsInitialized) return;
+    emit(state.copyWith(profileDefaultsInitialized: true));
   }
 
   void _onBirthDateChanged(
@@ -130,5 +141,12 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       interests.add(event.interest);
     }
     emit(state.copyWith(interests: interests));
+  }
+
+  void _onReadingVoiceChanged(
+    OnboardingReadingVoiceChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    emit(state.copyWith(readingVoice: event.voice));
   }
 }

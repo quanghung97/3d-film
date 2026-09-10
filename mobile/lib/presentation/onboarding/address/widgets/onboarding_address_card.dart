@@ -32,9 +32,6 @@ class OnboardingAddressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final typography = AppTypography.of(context);
-    final showDropdown =
-        controller.text.trim().length >= 2 &&
-        searchState.status != AddressSearchStatus.idle;
 
     return SizedBox(
       key: OnboardingKey.addressCard,
@@ -61,16 +58,22 @@ class OnboardingAddressCard extends StatelessWidget {
                   ),
                   SizedBox(height: 6.h),
                   //* Address Search Section: Captures the city query.
-                  AppSearchField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    fieldKey: OnboardingKey.addressSearchField,
-                    hintText: l10n.onboardingAddressSearchHint,
-                    onChanged: onQueryChanged,
-                    showDropdown: showDropdown,
-                    dropdownWidth: 310.w,
-                    dropdownBuilder: (closeDropdown) =>
-                        _buildDropdown(context, closeDropdown),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: controller,
+                    builder: (context, value, child) => AppSearchField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      fieldKey: OnboardingKey.addressSearchField,
+                      hintText: l10n.onboardingAddressSearchHint,
+                      onChanged: onQueryChanged,
+                      showDropdown:
+                          value.text.trim().length >= 2 &&
+                          searchState.status != AddressSearchStatus.idle &&
+                          searchState.query == controller.text,
+                      dropdownWidth: 310.w,
+                      dropdownBuilder: (closeDropdown) =>
+                          _buildDropdown(context, closeDropdown),
+                    ),
                   ),
                 ],
               ),
@@ -111,22 +114,31 @@ class OnboardingAddressCard extends StatelessWidget {
   Widget _buildResults(BuildContext context, VoidCallback closeDropdown) =>
       ConstrainedBox(
         constraints: BoxConstraints(maxHeight: 189.h),
-        child: ListView.separated(
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          itemCount: searchState.results.length,
-          separatorBuilder: (context, index) => const SizedBox(height: 1),
-          itemBuilder: (context, index) => _AddressResultRow(
-            key: OnboardingKey.addressResult(
-              searchState.results[index].placeId,
-            ),
-            place: searchState.results[index],
-            selected: index == 0,
-            selectLabel: index == 0
-                ? AppLocalizations.of(context)!.onboardingAddressSelect
-                : null,
-            onTap: () =>
-                onBirthPlaceSelected(searchState.results[index], closeDropdown),
+        child: Scrollable(
+          key: OnboardingKey.addressResultsList,
+          viewportBuilder: (context, offset) => ShrinkWrappingViewport(
+            offset: offset,
+            slivers: [
+              SliverList.separated(
+                itemCount: searchState.results.length,
+                itemBuilder: (context, index) => _AddressResultRow(
+                  key: OnboardingKey.addressResult(
+                    searchState.results[index].placeId,
+                  ),
+                  place: searchState.results[index],
+                  selected: index == 0,
+                  selectLabel: index == 0
+                      ? AppLocalizations.of(context)!
+                            .onboardingAddressSelect
+                      : null,
+                  onTap: () => onBirthPlaceSelected(
+                    searchState.results[index],
+                    closeDropdown,
+                  ),
+                ),
+                separatorBuilder: (context, index) => const SizedBox(height: 1),
+              ),
+            ],
           ),
         ),
       );

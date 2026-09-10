@@ -132,19 +132,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingGenderMale => 'Nam';
 
   @override
-  String get onboardingGenderPreferNotToSay => 'Không muốn tiết lộ';
+  String get onboardingGenderPreferNotToSay => 'Không muốn nêu';
 
   @override
   String get onboardingSexualOrientation => 'Xu hướng tính dục *';
-
-  @override
-  String get onboardingOrientationStraight => 'Dị tính';
-
-  @override
-  String get onboardingOrientationGayLesbian => 'Đồng tính nam/nữ';
-
-  @override
-  String get onboardingOrientationBisexual => 'Song tính';
 
   @override
   String get onboardingOrientationHeterosexuality => 'Dị tính';
@@ -159,7 +150,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingOrientationAsexuality => 'Vô tính';
 
   @override
-  String get onboardingOrientationPreferNotToSay => 'Không muốn tiết lộ';
+  String get onboardingOrientationPreferNotToSay => 'Không muốn nêu';
 
   @override
   String get onboardingContinue => 'Tiếp tục';
@@ -259,6 +250,54 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingInterestFengShuiLifestyle => 'Phong thủy/Lifestyle';
+
+  @override
+  String get onboardingReadingVoiceTitle => 'Chọn giọng đọc của bạn';
+
+  @override
+  String get onboardingReadingVoiceDigitalSoulmateTitle => 'Tri kỷ số';
+
+  @override
+  String get onboardingReadingVoiceDigitalSoulmateDescription =>
+      'Trực giác, ấm áp & đồng cảm';
+
+  @override
+  String get onboardingReadingVoiceWarmFriendTitle => 'Người bạn ấm áp';
+
+  @override
+  String get onboardingReadingVoiceWarmFriendDescription =>
+      'Gần gũi & luôn đồng hành';
+
+  @override
+  String get onboardingReadingVoicePracticalCoachTitle =>
+      'Người hướng dẫn thực tế';
+
+  @override
+  String get onboardingReadingVoicePracticalCoachDescription =>
+      'Hướng đến hành động & thẳng thắn';
+
+  @override
+  String get onboardingReadingVoiceClassicJyotishiTitle => 'Jyotishi cổ điển';
+
+  @override
+  String get onboardingReadingVoiceClassicJyotishiDescription =>
+      'Theo kinh điển Vệ Đà truyền thống';
+
+  @override
+  String get onboardingReadingVoicePoeticStorytellerTitle =>
+      'Người kể chuyện thi vị';
+
+  @override
+  String get onboardingReadingVoicePoeticStorytellerDescription =>
+      'Giàu tính tự sự, hình ảnh & biểu tượng';
+
+  @override
+  String get onboardingReadingVoiceBeginnerFriendlyTitle =>
+      'Dễ hiểu cho người mới';
+
+  @override
+  String get onboardingReadingVoiceBeginnerFriendlyDescription =>
+      'Giải thích rõ ràng, đơn giản';
 
   @override
   String get onboardingTimePickerHour => 'Giờ';

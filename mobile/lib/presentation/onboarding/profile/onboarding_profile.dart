@@ -11,6 +11,7 @@ class OnboardingProfile extends StatelessWidget {
   const OnboardingProfile({
     required this.step,
     required this.totalSteps,
+    required this.name,
     required this.gender,
     required this.sexualOrientation,
     required this.onNameChanged,
@@ -21,6 +22,7 @@ class OnboardingProfile extends StatelessWidget {
 
   final int step;
   final int totalSteps;
+  final String name;
   final Gender gender;
   final SexualOrientation sexualOrientation;
   final ValueChanged<String> onNameChanged;
@@ -42,6 +44,7 @@ class OnboardingProfile extends StatelessWidget {
           child: SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: OnboardingProfileCard(
+              name: name,
               gender: gender,
               sexualOrientation: sexualOrientation,
               onNameChanged: onNameChanged,

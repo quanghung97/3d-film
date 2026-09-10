@@ -21,6 +21,7 @@ import type { PartnerGender } from '@/modules/vedic/interfaces';
 import { UserOnboarding } from '../entities/user-onboarding.entity';
 import { Interest } from '../entities/interest.entity';
 import { Consent } from '../entities/consent.entity';
+import { ProfileGender } from '../enums';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import type {
   CompleteOnboardingDto,
@@ -30,12 +31,14 @@ import type {
 } from '../dto';
 
 /**
- * `USER.gender` (`male|female|other|prefer_not_to_say`) → the partner API's
- * `PartnerGender` (`male|female|other`) — no lossless mapping exists for the
- * two extra values, so both collapse to `'other'`.
+ * `USER.gender` (`male|female|prefer_not_to_say`) → the partner API's
+ * `PartnerGender` (`male|female|other`) — `prefer_not_to_say` collapses only
+ * for the downstream partner API.
  */
-function mapGender(gender?: string): PartnerGender {
-  return gender === 'male' || gender === 'female' ? gender : 'other';
+function mapGender(gender: ProfileGender): PartnerGender {
+  return gender === ProfileGender.MALE || gender === ProfileGender.FEMALE
+    ? gender
+    : 'other';
 }
 
 /**

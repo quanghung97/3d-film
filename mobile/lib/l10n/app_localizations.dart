@@ -338,24 +338,6 @@ abstract class AppLocalizations {
   /// **'Sexual Orientation *'**
   String get onboardingSexualOrientation;
 
-  /// No description provided for @onboardingOrientationStraight.
-  ///
-  /// In en, this message translates to:
-  /// **'Straight'**
-  String get onboardingOrientationStraight;
-
-  /// No description provided for @onboardingOrientationGayLesbian.
-  ///
-  /// In en, this message translates to:
-  /// **'Gay/Lesbian'**
-  String get onboardingOrientationGayLesbian;
-
-  /// No description provided for @onboardingOrientationBisexual.
-  ///
-  /// In en, this message translates to:
-  /// **'Bisexual'**
-  String get onboardingOrientationBisexual;
-
   /// No description provided for @onboardingOrientationHeterosexuality.
   ///
   /// In en, this message translates to:
@@ -565,6 +547,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Feng Shui/Lifestyle'**
   String get onboardingInterestFengShuiLifestyle;
+
+  /// No description provided for @onboardingReadingVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your reading voice'**
+  String get onboardingReadingVoiceTitle;
+
+  /// No description provided for @onboardingReadingVoiceDigitalSoulmateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Digital Soulmate'**
+  String get onboardingReadingVoiceDigitalSoulmateTitle;
+
+  /// No description provided for @onboardingReadingVoiceDigitalSoulmateDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Intuitive, warm & empathetic'**
+  String get onboardingReadingVoiceDigitalSoulmateDescription;
+
+  /// No description provided for @onboardingReadingVoiceWarmFriendTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm Friend'**
+  String get onboardingReadingVoiceWarmFriendTitle;
+
+  /// No description provided for @onboardingReadingVoiceWarmFriendDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Conversational & supportive'**
+  String get onboardingReadingVoiceWarmFriendDescription;
+
+  /// No description provided for @onboardingReadingVoicePracticalCoachTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Practical Coach'**
+  String get onboardingReadingVoicePracticalCoachTitle;
+
+  /// No description provided for @onboardingReadingVoicePracticalCoachDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Action-oriented & direct'**
+  String get onboardingReadingVoicePracticalCoachDescription;
+
+  /// No description provided for @onboardingReadingVoiceClassicJyotishiTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Classic Jyotishi'**
+  String get onboardingReadingVoiceClassicJyotishiTitle;
+
+  /// No description provided for @onboardingReadingVoiceClassicJyotishiDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Traditional Vedic scriptures'**
+  String get onboardingReadingVoiceClassicJyotishiDescription;
+
+  /// No description provided for @onboardingReadingVoicePoeticStorytellerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Poetic Storyteller'**
+  String get onboardingReadingVoicePoeticStorytellerTitle;
+
+  /// No description provided for @onboardingReadingVoicePoeticStorytellerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Narrative, rich & symbolic'**
+  String get onboardingReadingVoicePoeticStorytellerDescription;
+
+  /// No description provided for @onboardingReadingVoiceBeginnerFriendlyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner Friendly'**
+  String get onboardingReadingVoiceBeginnerFriendlyTitle;
+
+  /// No description provided for @onboardingReadingVoiceBeginnerFriendlyDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear, simple explanation'**
+  String get onboardingReadingVoiceBeginnerFriendlyDescription;
 
   /// No description provided for @onboardingTimePickerHour.
   ///

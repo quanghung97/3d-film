@@ -67,8 +67,7 @@ class AppSearchDropdownMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    key: messageKey,
     height: 46.h,
-    child: Center(child: Text(message)),
+    child: Center(child: Text(message, key: messageKey)),
   );
 }

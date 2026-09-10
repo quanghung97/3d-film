@@ -70,6 +70,12 @@ void main() {
       find.byKey(OnboardingKey.addressResult(place.placeId)),
       findsOneWidget,
     );
+    final resultsList = find.byKey(OnboardingKey.addressResultsList);
+    expect(tester.getSize(resultsList).height, closeTo(46.h, 0.1));
+    expect(
+      tester.getSize(find.byKey(OnboardingKey.addressResults)).height,
+      closeTo(48.h, 0.1),
+    );
 
     await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
     await tester.pump();
@@ -83,6 +89,111 @@ void main() {
       place.displayName,
     );
     expect(find.byKey(OnboardingKey.addressResults), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('clears successful results before a new query returns results', (
+    tester,
+  ) async {
+    final initialPlace = _place(42, 'Varanasi, Uttar Pradesh, India');
+    final replacementPlace = _place(43, 'Mumbai, Maharashtra, India');
+    final repository = _CompletingRepository()
+      ..responses['Var'] = [initialPlace]
+      ..responses['Mum'] = [replacementPlace];
+    final bloc = AddressSearchBloc(repository);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Var');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    repository.complete('Var');
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(OnboardingKey.addressResult(initialPlace.placeId)),
+      findsOneWidget,
+    );
+
+    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), '');
+    await tester.pump();
+    await tester.pump();
+    expect(find.byKey(OnboardingKey.addressResults), findsNothing);
+
+    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Mum');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    repository.complete('Mum');
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(OnboardingKey.addressResults), findsOneWidget);
+    expect(
+      find.byKey(OnboardingKey.addressResult(replacementPlace.placeId)),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(OnboardingKey.addressResult(initialPlace.placeId)),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders the localized empty message when no cities match', (
+    tester,
+  ) async {
+    final repository = _CompletingRepository()..responses['Nope'] = const [];
+    final bloc = AddressSearchBloc(repository);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Nope');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    repository.complete('Nope');
+    await tester.pumpAndSettle();
+
+    final emptyMessage = find.byKey(OnboardingKey.addressSearchEmpty);
+    expect(emptyMessage, findsOneWidget);
+    expect(
+      tester.widget<Text>(emptyMessage).data,
+      AppLocalizations.of(tester.element(emptyMessage))!
+          .onboardingAddressSearchEmpty,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('caps and scrolls a long result list', (tester) async {
+    final places = List.generate(
+      25,
+      (index) => _place(index + 1, 'City $index, Country'),
+    );
+    final repository = _CompletingRepository()..responses['Ci'] = places;
+    final bloc = AddressSearchBloc(repository);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Ci');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+    repository.complete('Ci');
+    await tester.pumpAndSettle();
+
+    final resultsList = find.byKey(OnboardingKey.addressResultsList);
+    final lastResult = find.byKey(
+      OnboardingKey.addressResult(places.last.placeId),
+    );
+    expect(resultsList, findsOneWidget);
+    expect(tester.getSize(resultsList).height, closeTo(189.h, 0.1));
+    expect(lastResult, findsNothing);
+
+    await tester.scrollUntilVisible(lastResult, 100, scrollable: resultsList);
+
+    final listRect = tester.getRect(resultsList);
+    final lastResultRect = tester.getRect(lastResult);
+    expect(lastResultRect.top, greaterThanOrEqualTo(listRect.top));
+    expect(lastResultRect.top, lessThan(listRect.bottom));
     expect(tester.takeException(), isNull);
   });
 }

@@ -6,6 +6,8 @@ import { CompleteOnboardingDto } from '@/modules/onboarding/dto/complete-onboard
 function validBaseDto(): CompleteOnboardingDto {
   const dto = new CompleteOnboardingDto();
   dto.name = 'Alice';
+  dto.gender = 'male';
+  dto.sexual_orientation = 'heterosexuality';
   dto.selected_interest = 'career';
   dto.birth_time_known = false;
   dto.birth_date = '1990-01-01';
@@ -20,6 +22,53 @@ async function errorsFor(dto: object): Promise<string[]> {
   const errs = await validate(dto);
   return errs.flatMap((e: any) => Object.keys(e.constraints ?? {}));
 }
+
+describe('CompleteOnboardingDto.profile validation', () => {
+  it.each(['male', 'female', 'prefer_not_to_say'])(
+    'accepts canonical gender %s',
+    async (gender) => {
+      const dto = validBaseDto();
+      dto.gender = gender;
+
+      expect(await errorsFor(dto)).toEqual([]);
+    },
+  );
+
+  it.each([
+    'heterosexuality',
+    'homosexuality',
+    'bisexuality',
+    'asexuality',
+    'prefer_not_to_say',
+  ])('accepts canonical sexual orientation %s', async (sexualOrientation) => {
+    const dto = validBaseDto();
+    dto.sexual_orientation = sexualOrientation;
+
+    expect(await errorsFor(dto)).toEqual([]);
+  });
+
+  it.each([
+    ['gender', undefined],
+    ['gender', null],
+    ['gender', ''],
+    ['gender', 'other'],
+    ['gender', 'preferNotToSay'],
+    ['gender', 'unknown'],
+    ['sexual_orientation', undefined],
+    ['sexual_orientation', null],
+    ['sexual_orientation', ''],
+    ['sexual_orientation', 'straight'],
+    ['sexual_orientation', 'gayLesbian'],
+    ['sexual_orientation', 'other'],
+    ['sexual_orientation', 'preferNotToSay'],
+    ['sexual_orientation', 'unknown'],
+  ])('rejects invalid profile value %s=%p', async (field, value) => {
+    const dto = validBaseDto();
+    dto[field] = value;
+
+    expect(await errorsFor(dto)).not.toEqual([]);
+  });
+});
 
 describe('CompleteOnboardingDto.selected_interest validation', () => {
   it('accepts each MVP domain chip (career/health/finance/love/spiritual)', async () => {
