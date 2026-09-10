@@ -10,5 +10,7 @@ abstract class OnboardingState with _$OnboardingState {
     DateTime? birthDate,
     BirthPlaceEntity? birthPlace,
     @Default(BirthTimeKnowledge.known) BirthTimeKnowledge birthTimeKnowledge,
+    TimeOfDay? birthTime,
+    @Default(AppTimePickerPeriod.am) AppTimePickerPeriod birthTimePeriod,
   }) = _OnboardingState;
 }

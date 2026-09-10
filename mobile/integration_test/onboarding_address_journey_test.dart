@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -17,7 +18,7 @@ import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('completes the first four onboarding steps', (tester) async {
+  testWidgets('completes the first five onboarding steps', (tester) async {
     const place = BirthPlaceEntity(
       placeId: 7,
       displayName: 'Varanasi, Uttar Pradesh, India',
@@ -63,6 +64,20 @@ void main() {
     await tester.pumpAndSettle();
     await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
       'onboarding-birthdate',
+    );
+    for (var index = 0; index < 2; index++) {
+      await tester.drag(
+        find.byKey(OnboardingKey.birthDateMonthWheel),
+        const Offset(0, -60),
+      );
+      await tester.pumpAndSettle();
+    }
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.birthDateMonthValue)).data,
+      'September',
+    );
+    await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
+      'onboarding-birthdate-september',
     );
     await tester.fling(
       find.byKey(OnboardingKey.birthDateDayWheel),
@@ -135,6 +150,57 @@ void main() {
           .state
           .birthTimeKnowledge,
       BirthTimeKnowledge.unknown,
+    );
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byKey(OnboardingKey.birthTimeYesOption));
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
+      l10n.onboardingStepOneOfEight(
+        AppConstants.onboardingBirthTimePickerStep,
+        AppConstants.onboardingTotalSteps,
+      ),
+    );
+    expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(OnboardingKey.birthTimePickerHourValue))
+          .data,
+      '04',
+    );
+    expect(
+      tester
+          .widget<Text>(find.byKey(OnboardingKey.birthTimePickerMinuteValue))
+          .data,
+      '00',
+    );
+    final onboardingState = tester
+        .element(find.byKey(OnboardingKey.screen))
+        .read<OnboardingBloc>()
+        .state;
+    expect(onboardingState.birthTime, AppConstants.onboardingDefaultBirthTime);
+    expect(onboardingState.birthTimePeriod, AppTimePickerPeriod.pm);
+    await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
+      'onboarding-birth-time-picker',
+    );
+
+    await tester.fling(
+      find.byKey(OnboardingKey.birthTimePickerHourWheel),
+      const Offset(0, -60),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .birthTime,
+      isNot(AppConstants.onboardingDefaultBirthTime),
     );
     expect(tester.takeException(), isNull);
   });

@@ -16,6 +16,8 @@ class AppDatePickerWheel extends StatelessWidget {
     required this.wheelKey,
     required this.selectedValueKey,
     required this.semanticLabel,
+    this.itemExtent = 36,
+    this.squeeze = 1.45,
     this.selectedValueContainerKey,
     super.key,
   });
@@ -50,6 +52,12 @@ class AppDatePickerWheel extends StatelessWidget {
   /// Accessibility label for the column.
   final String? semanticLabel;
 
+  /// Height of each wheel row in design pixels.
+  final double itemExtent;
+
+  /// Vertical compression used by the native wheel perspective.
+  final double squeeze;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -58,8 +66,9 @@ class AppDatePickerWheel extends StatelessWidget {
     final wheel = CupertinoPicker.builder(
       key: wheelKey,
       scrollController: controller,
-      itemExtent: 36.r,
+      itemExtent: itemExtent.r,
       diameterRatio: 1.1,
+      squeeze: squeeze,
       useMagnifier: true,
       magnification: 1.1,
       selectionOverlay: null,
@@ -74,7 +83,7 @@ class AppDatePickerWheel extends StatelessWidget {
         );
 
         return SizedBox(
-          height: 36.r,
+          height: itemExtent.r,
           child: Center(
             child: Container(
               key: selected ? selectedValueContainerKey : null,
@@ -91,11 +100,14 @@ class AppDatePickerWheel extends StatelessWidget {
                   : null,
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  labelBuilder(values[index]),
-                  key: selected ? selectedValueKey : null,
-                  style: textStyle,
-                  textAlign: TextAlign.center,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: selected ? 4.r : 0),
+                  child: Text(
+                    labelBuilder(values[index]),
+                    key: selected ? selectedValueKey : null,
+                    style: textStyle,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ),
@@ -104,13 +116,15 @@ class AppDatePickerWheel extends StatelessWidget {
       },
     );
 
-    if (semanticLabel == null) return wheel;
+    final clippedWheel = SizedBox.expand(child: ClipRect(child: wheel));
+
+    if (semanticLabel == null) return clippedWheel;
 
     return Semantics(
       container: true,
       label: semanticLabel,
       value: labelBuilder(values[selectedIndex]),
-      child: wheel,
+      child: clippedWheel,
     );
   }
 }

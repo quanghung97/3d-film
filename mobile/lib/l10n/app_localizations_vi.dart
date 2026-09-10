@@ -211,6 +211,38 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chúng tôi sẽ ước tính theo lúc bình minh. Chế độ Nhật ký vũ trụ sẽ được khởi tạo và bạn có thể hiệu chỉnh sau.';
 
   @override
+  String get onboardingBirthTimePickerTitle => 'Bạn sinh lúc mấy giờ?';
+
+  @override
+  String get onboardingBirthTimePickerEyebrow => 'BƯỚC 1/2: SÀNG LỌC';
+
+  @override
+  String get onboardingBirthTimePickerDescription =>
+      'Giờ sinh quyết định cung Mọc (Lagna) — khung cửa qua đó bạn nhìn nhận thực tại. Dữ liệu càng chính xác, luận giải càng chuẩn.';
+
+  @override
+  String get onboardingBirthTimePickerUnknownTitle => 'Tôi không biết giờ sinh';
+
+  @override
+  String get onboardingBirthTimePickerUnknownDescription =>
+      'Kích hoạt chế độ Nhật ký. Sau này bạn có thể nhờ chuyên gia hiệu chỉnh giờ sinh.';
+
+  @override
+  String get onboardingTimePickerHour => 'Giờ';
+
+  @override
+  String get onboardingTimePickerMinute => 'Phút';
+
+  @override
+  String get onboardingTimePickerPeriod => 'Buổi';
+
+  @override
+  String get onboardingTimePickerAm => 'SA';
+
+  @override
+  String get onboardingTimePickerPm => 'CH';
+
+  @override
   String get onboardingMonthJanuary => 'Tháng 1';
 
   @override

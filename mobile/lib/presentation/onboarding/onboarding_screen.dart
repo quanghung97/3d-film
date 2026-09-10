@@ -8,6 +8,7 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/address/onboarding_address.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
+import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_picker.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/birthdate/onboarding_birthdate.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
@@ -40,7 +41,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     final state = context.read<OnboardingBloc>().state;
     if (!_canContinue(state)) return;
-    if (state.currentPage >= AppConstants.onboardingBirthTimeStep - 1) {
+    if (state.currentPage >= AppConstants.onboardingBirthTimePickerStep - 1) {
       return;
     }
 
@@ -58,6 +59,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     1 => state.birthDate != null,
     2 => state.birthPlace != null,
     3 => true,
+    4 =>
+      state.birthTimeKnowledge == BirthTimeKnowledge.unknown ||
+          state.birthTime != null,
     _ => false,
   };
 
@@ -86,7 +90,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
             Column(
               children: [
-                60.verticalSpace,
+                44.verticalSpace,
                 Expanded(
                   child: BlocBuilder<OnboardingBloc, OnboardingState>(
                     buildWhen: (previous, current) =>
@@ -98,7 +102,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         previous.birthDate != current.birthDate ||
                         previous.birthPlace != current.birthPlace ||
                         previous.birthTimeKnowledge !=
-                            current.birthTimeKnowledge,
+                            current.birthTimeKnowledge ||
+                        previous.birthTime != current.birthTime ||
+                        previous.birthTimePeriod != current.birthTimePeriod,
                     builder: (context, state) => PageView(
                       controller: _pageController,
                       onPageChanged: (index) {
@@ -109,6 +115,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           bloc.add(
                             OnboardingEvent.birthDateChanged(
                               AppConstants.onboardingDefaultBirthDate,
+                            ),
+                          );
+                        }
+                        if (index ==
+                                AppConstants.onboardingBirthTimePickerStep -
+                                    1 &&
+                            bloc.state.birthTimeKnowledge ==
+                                BirthTimeKnowledge.known &&
+                            bloc.state.birthTime == null) {
+                          bloc.add(
+                            const OnboardingEvent.birthTimeChanged(
+                              AppConstants.onboardingDefaultBirthTime,
                             ),
                           );
                         }
@@ -173,6 +191,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             );
                           },
                         ),
+                        //* Birth Time Picker Section: Collects the exact time or Journal-mode choice.
+                        OnboardingBirthTimePicker(
+                          step: AppConstants.onboardingBirthTimePickerStep,
+                          totalSteps: AppConstants.onboardingTotalSteps,
+                          birthTime:
+                              state.birthTime ??
+                              AppConstants.onboardingDefaultBirthTime,
+                          knowledge: state.birthTimeKnowledge,
+                          onTimeChanged: (birthTime) {
+                            context.read<OnboardingBloc>().add(
+                              OnboardingEvent.birthTimeChanged(birthTime),
+                            );
+                          },
+                          onPeriodChanged: (period) {
+                            context.read<OnboardingBloc>().add(
+                              OnboardingEvent.birthTimePeriodChanged(period),
+                            );
+                          },
+                          onUnknownSelected: () {
+                            context.read<OnboardingBloc>().add(
+                              const OnboardingEvent.birthTimeKnowledgeChanged(
+                                BirthTimeKnowledge.unknown,
+                              ),
+                            );
+                          },
+                        ),
                       ],
                     ),
                   ),
@@ -193,7 +237,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         previous.birthDate != current.birthDate ||
                         previous.birthPlace != current.birthPlace ||
                         previous.birthTimeKnowledge !=
-                            current.birthTimeKnowledge,
+                            current.birthTimeKnowledge ||
+                        previous.birthTime != current.birthTime ||
+                        previous.birthTimePeriod != current.birthTimePeriod,
                     builder: (context, state) {
                       final canContinue = _canContinue(state);
                       return AppButton(
