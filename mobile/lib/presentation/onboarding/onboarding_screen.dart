@@ -11,6 +11,7 @@ import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_ti
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_picker.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/birthdate/onboarding_birthdate.dart';
+import 'package:lifelight/presentation/onboarding/carousel/onboarding_carousel.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
 
@@ -24,16 +25,19 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
   late final PageController _pageController;
+  late final ValueNotifier<bool> _showCarousel;
 
   @override
   void initState() {
     super.initState();
     _pageController = PageController();
+    _showCarousel = ValueNotifier<bool>(true);
   }
 
   @override
   void dispose() {
     _pageController.dispose();
+    _showCarousel.dispose();
     super.dispose();
   }
 
@@ -49,6 +53,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       duration: const Duration(milliseconds: 240),
       curve: Curves.easeOut,
     );
+  }
+
+  void _onCarouselComplete() {
+    _showCarousel.value = false;
   }
 
   bool _canContinue(OnboardingState state) => switch (state.currentPage) {
@@ -88,7 +96,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 fit: BoxFit.cover,
               ),
             ),
-            Column(
+            ValueListenableBuilder<bool>(
+              valueListenable: _showCarousel,
+              builder: (context, showCarousel, child) => showCarousel
+                  ? OnboardingCarousel(onComplete: _onCarouselComplete)
+                  : child!,
+              child: Column(
               children: [
                 44.verticalSpace,
                 Expanded(
@@ -255,6 +268,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                 ),
               ],
+              ),
             ),
           ],
         ),

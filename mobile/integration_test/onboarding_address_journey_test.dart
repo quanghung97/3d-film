@@ -58,6 +58,9 @@ void main() {
     await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(suggestions)));
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+    await tester.pumpAndSettle();
+
     await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
     await tester.pump();
     await tester.tap(find.byKey(OnboardingKey.continueButton));

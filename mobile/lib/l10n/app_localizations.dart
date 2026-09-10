@@ -242,40 +242,40 @@ abstract class AppLocalizations {
   /// **'Get Started'**
   String get onboardingGetStarted;
 
-  /// Onboarding slide 1 title — placeholder copy
+  /// Onboarding carousel slide 1 title
   ///
   /// In en, this message translates to:
-  /// **'Stay organized'**
+  /// **'Meet The Priest'**
   String get onboardingSlide1Title;
 
-  /// Onboarding slide 1 description — placeholder copy
+  /// Onboarding carousel slide 1 description
   ///
   /// In en, this message translates to:
-  /// **'Keep everything you care about in one place.'**
+  /// **'Your personal astrologer, available anytime through sacred handwritten letters. Ask about destiny, love, or purpose.'**
   String get onboardingSlide1Description;
 
-  /// Onboarding slide 2 title — placeholder copy
+  /// Onboarding carousel slide 2 title
   ///
   /// In en, this message translates to:
-  /// **'Move faster'**
+  /// **'Discover Your Destiny'**
   String get onboardingSlide2Title;
 
-  /// Onboarding slide 2 description — placeholder copy
+  /// Onboarding carousel slide 2 description
   ///
   /// In en, this message translates to:
-  /// **'Designed to help you get things done quickly.'**
+  /// **'A personalized astrology app that guides you on a journey of self-discovery and understanding your fate.'**
   String get onboardingSlide2Description;
 
-  /// Onboarding slide 3 title — placeholder copy
+  /// Onboarding carousel slide 3 title
   ///
   /// In en, this message translates to:
-  /// **'Ready when you are'**
+  /// **'Sacred Letters'**
   String get onboardingSlide3Title;
 
-  /// Onboarding slide 3 description — placeholder copy
+  /// Onboarding carousel slide 3 description
   ///
   /// In en, this message translates to:
-  /// **'Sign in to get started.'**
+  /// **'Receive sacred handwritten letters from your astrologer, answering your questions about love, career, and life purpose.'**
   String get onboardingSlide3Description;
 
   /// No description provided for @onboardingAstrologyAlignment.

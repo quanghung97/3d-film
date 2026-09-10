@@ -29,11 +29,83 @@ void main() {
     });
   });
 
+  testWidgets('shows the carousel before the first onboarding step', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/image_welcome_background.webp',
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(OnboardingKey.carouselArtwork(0)), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.carouselTitle(0))).data,
+      'Meet The Priest',
+    );
+    expect(
+      tester
+          .widget<Text>(find.byKey(OnboardingKey.carouselDescription(0)))
+          .data,
+      'Your personal astrologer, available anytime through sacred handwritten letters. Ask about destiny, love, or purpose.',
+    );
+    expect(find.byKey(OnboardingKey.carouselSkipButton), findsOneWidget);
+    expect(
+      tester
+          .widget<InkWell>(find.byKey(OnboardingKey.carouselContinueButton))
+          .onTap,
+      isNotNull,
+    );
+    expect(find.byKey(OnboardingKey.nameField), findsNothing);
+  });
+
+  testWidgets('enters the onboarding steps after the final carousel slide', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    for (var index = 0; index < 3; index++) {
+      await tester.tap(find.byKey(OnboardingKey.carouselContinueButton));
+      await tester.pumpAndSettle();
+    }
+
+    expect(find.byKey(OnboardingKey.carousel), findsNothing);
+    expect(find.byKey(OnboardingKey.carouselContinueButton), findsNothing);
+    expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
+      'Tell us about yourself',
+    );
+  });
+
+  testWidgets('skipping the carousel enters the first onboarding step', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(OnboardingKey.carousel), findsNothing);
+    expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
+  });
+
   testWidgets('renders the profile step and updates selected options', (
     tester,
   ) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
+    await _skipCarousel(tester);
 
     expect(find.byKey(OnboardingKey.screen), findsOneWidget);
     expect(
@@ -110,6 +182,7 @@ void main() {
 
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
+    await _skipCarousel(tester);
 
     expect(find.byKey(OnboardingKey.screen), findsOneWidget);
     expect(find.byKey(OnboardingKey.continueButton), findsOneWidget);
@@ -121,6 +194,7 @@ void main() {
   ) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
+    await _skipCarousel(tester);
 
     await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
     await tester.pump();
@@ -170,6 +244,7 @@ void main() {
   ) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
+    await _skipCarousel(tester);
 
     await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
     await tester.pump();
@@ -204,6 +279,7 @@ void main() {
     );
     await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
     await tester.pumpAndSettle();
+    await _skipCarousel(tester);
 
     await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
     await tester.pump();
@@ -267,6 +343,7 @@ void main() {
     );
     await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
     await tester.pumpAndSettle();
+    await _skipCarousel(tester);
 
     await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
     await tester.pump();
@@ -329,6 +406,7 @@ void main() {
     );
     await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
     await tester.pumpAndSettle();
+    await _skipCarousel(tester);
 
     await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
     await tester.pump();
@@ -393,6 +471,7 @@ void main() {
     );
     await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
     await tester.pumpAndSettle();
+    await _skipCarousel(tester);
 
     await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
     await tester.pump();
@@ -424,6 +503,11 @@ void main() {
     expect(bloc.state.birthTimeKnowledge, BirthTimeKnowledge.unknown);
     expect(tester.takeException(), isNull);
   });
+}
+
+Future<void> _skipCarousel(WidgetTester tester) async {
+  await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
+  await tester.pumpAndSettle();
 }
 
 Widget _harness([IBirthPlaceRepository? repository]) => ScreenUtilPlusInit(

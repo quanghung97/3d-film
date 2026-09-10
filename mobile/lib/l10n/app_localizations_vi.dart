@@ -85,24 +85,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingGetStarted => 'Bắt đầu';
 
   @override
-  String get onboardingSlide1Title => 'Sắp xếp gọn gàng';
+  String get onboardingSlide1Title => 'Gặp gỡ The Priest';
 
   @override
   String get onboardingSlide1Description =>
-      'Lưu giữ mọi thứ bạn quan tâm ở một nơi.';
+      'Nhà chiêm tinh riêng của bạn, luôn sẵn sàng qua những lá thư viết tay thiêng liêng. Hỏi về định mệnh, tình yêu hoặc mục đích sống.';
 
   @override
-  String get onboardingSlide2Title => 'Nhanh chóng hơn';
+  String get onboardingSlide2Title => 'Khám phá định mệnh';
 
   @override
   String get onboardingSlide2Description =>
-      'Được thiết kế để giúp bạn hoàn thành công việc nhanh hơn.';
+      'Ứng dụng chiêm tinh cá nhân dẫn lối bạn trên hành trình khám phá bản thân và thấu hiểu số phận.';
 
   @override
-  String get onboardingSlide3Title => 'Sẵn sàng khi bạn cần';
+  String get onboardingSlide3Title => 'Những lá thư thiêng liêng';
 
   @override
-  String get onboardingSlide3Description => 'Đăng nhập để bắt đầu.';
+  String get onboardingSlide3Description =>
+      'Nhận những lá thư viết tay thiêng liêng từ nhà chiêm tinh, giải đáp câu hỏi về tình yêu, sự nghiệp và mục đích sống.';
 
   @override
   String get onboardingAstrologyAlignment => 'Kết nối chiêm tinh';

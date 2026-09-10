@@ -119,6 +119,18 @@ class $AssetsImagesGen {
   AssetGenImage get imageOnboardingBackground =>
       const AssetGenImage('assets/images/image_onboarding_background.webp');
 
+  /// File path: assets/images/image_onboarding_destiny.webp
+  AssetGenImage get imageOnboardingDestiny =>
+      const AssetGenImage('assets/images/image_onboarding_destiny.webp');
+
+  /// File path: assets/images/image_onboarding_letters.webp
+  AssetGenImage get imageOnboardingLetters =>
+      const AssetGenImage('assets/images/image_onboarding_letters.webp');
+
+  /// File path: assets/images/image_onboarding_priest.webp
+  AssetGenImage get imageOnboardingPriest =>
+      const AssetGenImage('assets/images/image_onboarding_priest.webp');
+
   /// File path: assets/images/image_splash_welcome.webp
   AssetGenImage get imageSplashWelcome =>
       const AssetGenImage('assets/images/image_splash_welcome.webp');
@@ -142,6 +154,9 @@ class $AssetsImagesGen {
     imageLifemapLotus,
     imageLifemapStarburst,
     imageOnboardingBackground,
+    imageOnboardingDestiny,
+    imageOnboardingLetters,
+    imageOnboardingPriest,
     imageSplashWelcome,
     imageWelcomeBackground,
     imageWelcomeHero,

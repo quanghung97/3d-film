@@ -3,6 +3,23 @@ import 'package:flutter/foundation.dart';
 /// Stable widget keys for the onboarding profile step.
 abstract final class OnboardingKey {
   static const screen = ValueKey<String>('onboarding.screen');
+  static const carousel = ValueKey<String>('onboarding.carousel');
+  static const carouselContinueButton = ValueKey<String>(
+    'onboarding.carouselContinueButton',
+  );
+  static const carouselSkipButton = ValueKey<String>(
+    'onboarding.carouselSkipButton',
+  );
+
+  static ValueKey<String> carouselArtwork(int index) =>
+      ValueKey<String>('onboarding.carouselArtwork.$index');
+
+  static ValueKey<String> carouselTitle(int index) =>
+      ValueKey<String>('onboarding.carouselTitle.$index');
+
+  static ValueKey<String> carouselDescription(int index) =>
+      ValueKey<String>('onboarding.carouselDescription.$index');
+
   static const title = ValueKey<String>('onboarding.title');
   static const stepLabel = ValueKey<String>('onboarding.stepLabel');
   static const profileCard = ValueKey<String>('onboarding.profileCard');

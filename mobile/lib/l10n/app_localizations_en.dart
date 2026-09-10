@@ -85,24 +85,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGetStarted => 'Get Started';
 
   @override
-  String get onboardingSlide1Title => 'Stay organized';
+  String get onboardingSlide1Title => 'Meet The Priest';
 
   @override
   String get onboardingSlide1Description =>
-      'Keep everything you care about in one place.';
+      'Your personal astrologer, available anytime through sacred handwritten letters. Ask about destiny, love, or purpose.';
 
   @override
-  String get onboardingSlide2Title => 'Move faster';
+  String get onboardingSlide2Title => 'Discover Your Destiny';
 
   @override
   String get onboardingSlide2Description =>
-      'Designed to help you get things done quickly.';
+      'A personalized astrology app that guides you on a journey of self-discovery and understanding your fate.';
 
   @override
-  String get onboardingSlide3Title => 'Ready when you are';
+  String get onboardingSlide3Title => 'Sacred Letters';
 
   @override
-  String get onboardingSlide3Description => 'Sign in to get started.';
+  String get onboardingSlide3Description =>
+      'Receive sacred handwritten letters from your astrologer, answering your questions about love, career, and life purpose.';
 
   @override
   String get onboardingAstrologyAlignment => 'Astrology Alignment';
