@@ -24,4 +24,11 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   const factory OnboardingEvent.birthTimeKnowledgeChanged(
     BirthTimeKnowledge knowledge,
   ) = OnboardingBirthTimeKnowledgeChanged;
+
+  const factory OnboardingEvent.birthTimeChanged(TimeOfDay birthTime) =
+      OnboardingBirthTimeChanged;
+
+  const factory OnboardingEvent.birthTimePeriodChanged(
+    AppTimePickerPeriod period,
+  ) = OnboardingBirthTimePeriodChanged;
 }

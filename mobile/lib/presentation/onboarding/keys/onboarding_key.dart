@@ -73,6 +73,42 @@ abstract final class OnboardingKey {
   static const birthTimeUnknownDescription = ValueKey<String>(
     'onboarding.birthTimeUnknownDescription',
   );
+  static const birthTimePickerCard = ValueKey<String>(
+    'onboarding.birthTimePickerCard',
+  );
+  static const birthTimePickerEyebrow = ValueKey<String>(
+    'onboarding.birthTimePickerEyebrow',
+  );
+  static const birthTimePickerDescription = ValueKey<String>(
+    'onboarding.birthTimePickerDescription',
+  );
+  static const birthTimePickerHourWheel = ValueKey<String>(
+    'onboarding.birthTimePickerHourWheel',
+  );
+  static const birthTimePickerHourValue = ValueKey<String>(
+    'onboarding.birthTimePickerHourValue',
+  );
+  static const birthTimePickerMinuteWheel = ValueKey<String>(
+    'onboarding.birthTimePickerMinuteWheel',
+  );
+  static const birthTimePickerMinuteValue = ValueKey<String>(
+    'onboarding.birthTimePickerMinuteValue',
+  );
+  static const birthTimePickerAmOption = ValueKey<String>(
+    'onboarding.birthTimePickerAmOption',
+  );
+  static const birthTimePickerPmOption = ValueKey<String>(
+    'onboarding.birthTimePickerPmOption',
+  );
+  static const birthTimePickerUnknownChip = ValueKey<String>(
+    'onboarding.birthTimePickerUnknownChip',
+  );
+  static const birthTimePickerUnknownTitle = ValueKey<String>(
+    'onboarding.birthTimePickerUnknownTitle',
+  );
+  static const birthTimePickerUnknownDescription = ValueKey<String>(
+    'onboarding.birthTimePickerUnknownDescription',
+  );
 
   static ValueKey<String> genderOption(String value) =>
       ValueKey<String>('onboarding.genderOption.$value');

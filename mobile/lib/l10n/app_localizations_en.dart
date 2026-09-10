@@ -208,6 +208,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'We\'ll approximate sunrise. This initializes your cosmic Journal mode, and we can perform Rectification rituals later to find it.';
 
   @override
+  String get onboardingBirthTimePickerTitle => 'What time were you born?';
+
+  @override
+  String get onboardingBirthTimePickerEyebrow => 'STEP 1/2: SCREENING';
+
+  @override
+  String get onboardingBirthTimePickerDescription =>
+      'Your birth time dictates your ascendant (Lagna) — the window through which you view reality. Accuracy yields precision.';
+
+  @override
+  String get onboardingBirthTimePickerUnknownTitle =>
+      'I don\'t know my birth time';
+
+  @override
+  String get onboardingBirthTimePickerUnknownDescription =>
+      'Activates Journal mode. Rectify your time with a Priest later.';
+
+  @override
+  String get onboardingTimePickerHour => 'Hour';
+
+  @override
+  String get onboardingTimePickerMinute => 'Minute';
+
+  @override
+  String get onboardingTimePickerPeriod => 'Period';
+
+  @override
+  String get onboardingTimePickerAm => 'AM';
+
+  @override
+  String get onboardingTimePickerPm => 'PM';
+
+  @override
   String get onboardingMonthJanuary => 'January';
 
   @override

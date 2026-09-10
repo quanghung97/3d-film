@@ -476,6 +476,66 @@ abstract class AppLocalizations {
   /// **'We\'ll approximate sunrise. This initializes your cosmic Journal mode, and we can perform Rectification rituals later to find it.'**
   String get onboardingBirthTimeUnknownDescription;
 
+  /// No description provided for @onboardingBirthTimePickerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What time were you born?'**
+  String get onboardingBirthTimePickerTitle;
+
+  /// No description provided for @onboardingBirthTimePickerEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'STEP 1/2: SCREENING'**
+  String get onboardingBirthTimePickerEyebrow;
+
+  /// No description provided for @onboardingBirthTimePickerDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your birth time dictates your ascendant (Lagna) — the window through which you view reality. Accuracy yields precision.'**
+  String get onboardingBirthTimePickerDescription;
+
+  /// No description provided for @onboardingBirthTimePickerUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t know my birth time'**
+  String get onboardingBirthTimePickerUnknownTitle;
+
+  /// No description provided for @onboardingBirthTimePickerUnknownDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Activates Journal mode. Rectify your time with a Priest later.'**
+  String get onboardingBirthTimePickerUnknownDescription;
+
+  /// No description provided for @onboardingTimePickerHour.
+  ///
+  /// In en, this message translates to:
+  /// **'Hour'**
+  String get onboardingTimePickerHour;
+
+  /// No description provided for @onboardingTimePickerMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Minute'**
+  String get onboardingTimePickerMinute;
+
+  /// No description provided for @onboardingTimePickerPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Period'**
+  String get onboardingTimePickerPeriod;
+
+  /// No description provided for @onboardingTimePickerAm.
+  ///
+  /// In en, this message translates to:
+  /// **'AM'**
+  String get onboardingTimePickerAm;
+
+  /// No description provided for @onboardingTimePickerPm.
+  ///
+  /// In en, this message translates to:
+  /// **'PM'**
+  String get onboardingTimePickerPm;
+
   /// No description provided for @onboardingMonthJanuary.
   ///
   /// In en, this message translates to:

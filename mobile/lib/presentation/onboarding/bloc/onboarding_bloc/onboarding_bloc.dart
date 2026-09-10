@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile_options.dart';
@@ -23,6 +25,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingBirthDateChanged>(_onBirthDateChanged);
     on<OnboardingBirthPlaceChanged>(_onBirthPlaceChanged);
     on<OnboardingBirthTimeKnowledgeChanged>(_onBirthTimeKnowledgeChanged);
+    on<OnboardingBirthTimeChanged>(_onBirthTimeChanged);
+    on<OnboardingBirthTimePeriodChanged>(_onBirthTimePeriodChanged);
   }
 
   void _onPageChanged(
@@ -72,5 +76,46 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     Emitter<OnboardingState> emit,
   ) {
     emit(state.copyWith(birthTimeKnowledge: event.knowledge));
+  }
+
+  void _onBirthTimeChanged(
+    OnboardingBirthTimeChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        birthTime: event.birthTime,
+        birthTimePeriod: AppTimePickerPeriod.fromHour(event.birthTime.hour),
+        birthTimeKnowledge: BirthTimeKnowledge.known,
+      ),
+    );
+  }
+
+  void _onBirthTimePeriodChanged(
+    OnboardingBirthTimePeriodChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    final birthTime = state.birthTime;
+    if (birthTime == null) {
+      emit(
+        state.copyWith(
+          birthTimePeriod: event.period,
+          birthTimeKnowledge: BirthTimeKnowledge.known,
+        ),
+      );
+      return;
+    }
+
+    final displayHour = AppTimePickerPeriod.displayHourFor(birthTime.hour);
+    emit(
+      state.copyWith(
+        birthTime: TimeOfDay(
+          hour: event.period.canonicalHourFor(displayHour),
+          minute: birthTime.minute,
+        ),
+        birthTimePeriod: event.period,
+        birthTimeKnowledge: BirthTimeKnowledge.known,
+      ),
+    );
   }
 }

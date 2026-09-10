@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
@@ -64,6 +66,40 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(bloc.state.birthTimeKnowledge, BirthTimeKnowledge.unknown);
+
+    await bloc.close();
+  });
+
+  test('derives the period when saving an exact birth time', () async {
+    final bloc = OnboardingBloc();
+
+    bloc.add(
+      const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 16, minute: 41)),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(bloc.state.birthTime, const TimeOfDay(hour: 16, minute: 41));
+    expect(bloc.state.birthTimePeriod, AppTimePickerPeriod.pm);
+    expect(bloc.state.birthTimeKnowledge, BirthTimeKnowledge.known);
+
+    await bloc.close();
+  });
+
+  test('converts a birth time when changing its period', () async {
+    final bloc = OnboardingBloc();
+
+    bloc.add(
+      const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 0, minute: 41)),
+    );
+    await Future<void>.delayed(Duration.zero);
+    bloc.add(
+      const OnboardingEvent.birthTimePeriodChanged(AppTimePickerPeriod.pm),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(bloc.state.birthTime, const TimeOfDay(hour: 12, minute: 41));
+    expect(bloc.state.birthTimePeriod, AppTimePickerPeriod.pm);
+    expect(bloc.state.birthTimeKnowledge, BirthTimeKnowledge.known);
 
     await bloc.close();
   });

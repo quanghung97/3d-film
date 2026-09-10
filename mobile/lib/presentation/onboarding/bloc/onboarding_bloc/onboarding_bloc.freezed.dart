@@ -55,7 +55,7 @@ extension OnboardingEventPatterns on OnboardingEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( OnboardingPageChanged value)?  pageChanged,TResult Function( OnboardingNameChanged value)?  nameChanged,TResult Function( OnboardingGenderChanged value)?  genderChanged,TResult Function( OnboardingOrientationChanged value)?  orientationChanged,TResult Function( OnboardingBirthDateChanged value)?  birthDateChanged,TResult Function( OnboardingBirthPlaceChanged value)?  birthPlaceChanged,TResult Function( OnboardingBirthTimeKnowledgeChanged value)?  birthTimeKnowledgeChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( OnboardingPageChanged value)?  pageChanged,TResult Function( OnboardingNameChanged value)?  nameChanged,TResult Function( OnboardingGenderChanged value)?  genderChanged,TResult Function( OnboardingOrientationChanged value)?  orientationChanged,TResult Function( OnboardingBirthDateChanged value)?  birthDateChanged,TResult Function( OnboardingBirthPlaceChanged value)?  birthPlaceChanged,TResult Function( OnboardingBirthTimeKnowledgeChanged value)?  birthTimeKnowledgeChanged,TResult Function( OnboardingBirthTimeChanged value)?  birthTimeChanged,TResult Function( OnboardingBirthTimePeriodChanged value)?  birthTimePeriodChanged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case OnboardingPageChanged() when pageChanged != null:
@@ -65,7 +65,9 @@ return genderChanged(_that);case OnboardingOrientationChanged() when orientation
 return orientationChanged(_that);case OnboardingBirthDateChanged() when birthDateChanged != null:
 return birthDateChanged(_that);case OnboardingBirthPlaceChanged() when birthPlaceChanged != null:
 return birthPlaceChanged(_that);case OnboardingBirthTimeKnowledgeChanged() when birthTimeKnowledgeChanged != null:
-return birthTimeKnowledgeChanged(_that);case _:
+return birthTimeKnowledgeChanged(_that);case OnboardingBirthTimeChanged() when birthTimeChanged != null:
+return birthTimeChanged(_that);case OnboardingBirthTimePeriodChanged() when birthTimePeriodChanged != null:
+return birthTimePeriodChanged(_that);case _:
   return orElse();
 
 }
@@ -83,7 +85,7 @@ return birthTimeKnowledgeChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( OnboardingPageChanged value)  pageChanged,required TResult Function( OnboardingNameChanged value)  nameChanged,required TResult Function( OnboardingGenderChanged value)  genderChanged,required TResult Function( OnboardingOrientationChanged value)  orientationChanged,required TResult Function( OnboardingBirthDateChanged value)  birthDateChanged,required TResult Function( OnboardingBirthPlaceChanged value)  birthPlaceChanged,required TResult Function( OnboardingBirthTimeKnowledgeChanged value)  birthTimeKnowledgeChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( OnboardingPageChanged value)  pageChanged,required TResult Function( OnboardingNameChanged value)  nameChanged,required TResult Function( OnboardingGenderChanged value)  genderChanged,required TResult Function( OnboardingOrientationChanged value)  orientationChanged,required TResult Function( OnboardingBirthDateChanged value)  birthDateChanged,required TResult Function( OnboardingBirthPlaceChanged value)  birthPlaceChanged,required TResult Function( OnboardingBirthTimeKnowledgeChanged value)  birthTimeKnowledgeChanged,required TResult Function( OnboardingBirthTimeChanged value)  birthTimeChanged,required TResult Function( OnboardingBirthTimePeriodChanged value)  birthTimePeriodChanged,}){
 final _that = this;
 switch (_that) {
 case OnboardingPageChanged():
@@ -93,7 +95,9 @@ return genderChanged(_that);case OnboardingOrientationChanged():
 return orientationChanged(_that);case OnboardingBirthDateChanged():
 return birthDateChanged(_that);case OnboardingBirthPlaceChanged():
 return birthPlaceChanged(_that);case OnboardingBirthTimeKnowledgeChanged():
-return birthTimeKnowledgeChanged(_that);}
+return birthTimeKnowledgeChanged(_that);case OnboardingBirthTimeChanged():
+return birthTimeChanged(_that);case OnboardingBirthTimePeriodChanged():
+return birthTimePeriodChanged(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -107,7 +111,7 @@ return birthTimeKnowledgeChanged(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( OnboardingPageChanged value)?  pageChanged,TResult? Function( OnboardingNameChanged value)?  nameChanged,TResult? Function( OnboardingGenderChanged value)?  genderChanged,TResult? Function( OnboardingOrientationChanged value)?  orientationChanged,TResult? Function( OnboardingBirthDateChanged value)?  birthDateChanged,TResult? Function( OnboardingBirthPlaceChanged value)?  birthPlaceChanged,TResult? Function( OnboardingBirthTimeKnowledgeChanged value)?  birthTimeKnowledgeChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( OnboardingPageChanged value)?  pageChanged,TResult? Function( OnboardingNameChanged value)?  nameChanged,TResult? Function( OnboardingGenderChanged value)?  genderChanged,TResult? Function( OnboardingOrientationChanged value)?  orientationChanged,TResult? Function( OnboardingBirthDateChanged value)?  birthDateChanged,TResult? Function( OnboardingBirthPlaceChanged value)?  birthPlaceChanged,TResult? Function( OnboardingBirthTimeKnowledgeChanged value)?  birthTimeKnowledgeChanged,TResult? Function( OnboardingBirthTimeChanged value)?  birthTimeChanged,TResult? Function( OnboardingBirthTimePeriodChanged value)?  birthTimePeriodChanged,}){
 final _that = this;
 switch (_that) {
 case OnboardingPageChanged() when pageChanged != null:
@@ -117,7 +121,9 @@ return genderChanged(_that);case OnboardingOrientationChanged() when orientation
 return orientationChanged(_that);case OnboardingBirthDateChanged() when birthDateChanged != null:
 return birthDateChanged(_that);case OnboardingBirthPlaceChanged() when birthPlaceChanged != null:
 return birthPlaceChanged(_that);case OnboardingBirthTimeKnowledgeChanged() when birthTimeKnowledgeChanged != null:
-return birthTimeKnowledgeChanged(_that);case _:
+return birthTimeKnowledgeChanged(_that);case OnboardingBirthTimeChanged() when birthTimeChanged != null:
+return birthTimeChanged(_that);case OnboardingBirthTimePeriodChanged() when birthTimePeriodChanged != null:
+return birthTimePeriodChanged(_that);case _:
   return null;
 
 }
@@ -134,7 +140,7 @@ return birthTimeKnowledgeChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int index)?  pageChanged,TResult Function( String name)?  nameChanged,TResult Function( Gender gender)?  genderChanged,TResult Function( SexualOrientation orientation)?  orientationChanged,TResult Function( DateTime birthDate)?  birthDateChanged,TResult Function( BirthPlaceEntity birthPlace)?  birthPlaceChanged,TResult Function( BirthTimeKnowledge knowledge)?  birthTimeKnowledgeChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int index)?  pageChanged,TResult Function( String name)?  nameChanged,TResult Function( Gender gender)?  genderChanged,TResult Function( SexualOrientation orientation)?  orientationChanged,TResult Function( DateTime birthDate)?  birthDateChanged,TResult Function( BirthPlaceEntity birthPlace)?  birthPlaceChanged,TResult Function( BirthTimeKnowledge knowledge)?  birthTimeKnowledgeChanged,TResult Function( TimeOfDay birthTime)?  birthTimeChanged,TResult Function( AppTimePickerPeriod period)?  birthTimePeriodChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OnboardingPageChanged() when pageChanged != null:
 return pageChanged(_that.index);case OnboardingNameChanged() when nameChanged != null:
@@ -143,7 +149,9 @@ return genderChanged(_that.gender);case OnboardingOrientationChanged() when orie
 return orientationChanged(_that.orientation);case OnboardingBirthDateChanged() when birthDateChanged != null:
 return birthDateChanged(_that.birthDate);case OnboardingBirthPlaceChanged() when birthPlaceChanged != null:
 return birthPlaceChanged(_that.birthPlace);case OnboardingBirthTimeKnowledgeChanged() when birthTimeKnowledgeChanged != null:
-return birthTimeKnowledgeChanged(_that.knowledge);case _:
+return birthTimeKnowledgeChanged(_that.knowledge);case OnboardingBirthTimeChanged() when birthTimeChanged != null:
+return birthTimeChanged(_that.birthTime);case OnboardingBirthTimePeriodChanged() when birthTimePeriodChanged != null:
+return birthTimePeriodChanged(_that.period);case _:
   return orElse();
 
 }
@@ -161,7 +169,7 @@ return birthTimeKnowledgeChanged(_that.knowledge);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int index)  pageChanged,required TResult Function( String name)  nameChanged,required TResult Function( Gender gender)  genderChanged,required TResult Function( SexualOrientation orientation)  orientationChanged,required TResult Function( DateTime birthDate)  birthDateChanged,required TResult Function( BirthPlaceEntity birthPlace)  birthPlaceChanged,required TResult Function( BirthTimeKnowledge knowledge)  birthTimeKnowledgeChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int index)  pageChanged,required TResult Function( String name)  nameChanged,required TResult Function( Gender gender)  genderChanged,required TResult Function( SexualOrientation orientation)  orientationChanged,required TResult Function( DateTime birthDate)  birthDateChanged,required TResult Function( BirthPlaceEntity birthPlace)  birthPlaceChanged,required TResult Function( BirthTimeKnowledge knowledge)  birthTimeKnowledgeChanged,required TResult Function( TimeOfDay birthTime)  birthTimeChanged,required TResult Function( AppTimePickerPeriod period)  birthTimePeriodChanged,}) {final _that = this;
 switch (_that) {
 case OnboardingPageChanged():
 return pageChanged(_that.index);case OnboardingNameChanged():
@@ -170,7 +178,9 @@ return genderChanged(_that.gender);case OnboardingOrientationChanged():
 return orientationChanged(_that.orientation);case OnboardingBirthDateChanged():
 return birthDateChanged(_that.birthDate);case OnboardingBirthPlaceChanged():
 return birthPlaceChanged(_that.birthPlace);case OnboardingBirthTimeKnowledgeChanged():
-return birthTimeKnowledgeChanged(_that.knowledge);}
+return birthTimeKnowledgeChanged(_that.knowledge);case OnboardingBirthTimeChanged():
+return birthTimeChanged(_that.birthTime);case OnboardingBirthTimePeriodChanged():
+return birthTimePeriodChanged(_that.period);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -184,7 +194,7 @@ return birthTimeKnowledgeChanged(_that.knowledge);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int index)?  pageChanged,TResult? Function( String name)?  nameChanged,TResult? Function( Gender gender)?  genderChanged,TResult? Function( SexualOrientation orientation)?  orientationChanged,TResult? Function( DateTime birthDate)?  birthDateChanged,TResult? Function( BirthPlaceEntity birthPlace)?  birthPlaceChanged,TResult? Function( BirthTimeKnowledge knowledge)?  birthTimeKnowledgeChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int index)?  pageChanged,TResult? Function( String name)?  nameChanged,TResult? Function( Gender gender)?  genderChanged,TResult? Function( SexualOrientation orientation)?  orientationChanged,TResult? Function( DateTime birthDate)?  birthDateChanged,TResult? Function( BirthPlaceEntity birthPlace)?  birthPlaceChanged,TResult? Function( BirthTimeKnowledge knowledge)?  birthTimeKnowledgeChanged,TResult? Function( TimeOfDay birthTime)?  birthTimeChanged,TResult? Function( AppTimePickerPeriod period)?  birthTimePeriodChanged,}) {final _that = this;
 switch (_that) {
 case OnboardingPageChanged() when pageChanged != null:
 return pageChanged(_that.index);case OnboardingNameChanged() when nameChanged != null:
@@ -193,7 +203,9 @@ return genderChanged(_that.gender);case OnboardingOrientationChanged() when orie
 return orientationChanged(_that.orientation);case OnboardingBirthDateChanged() when birthDateChanged != null:
 return birthDateChanged(_that.birthDate);case OnboardingBirthPlaceChanged() when birthPlaceChanged != null:
 return birthPlaceChanged(_that.birthPlace);case OnboardingBirthTimeKnowledgeChanged() when birthTimeKnowledgeChanged != null:
-return birthTimeKnowledgeChanged(_that.knowledge);case _:
+return birthTimeKnowledgeChanged(_that.knowledge);case OnboardingBirthTimeChanged() when birthTimeChanged != null:
+return birthTimeChanged(_that.birthTime);case OnboardingBirthTimePeriodChanged() when birthTimePeriodChanged != null:
+return birthTimePeriodChanged(_that.period);case _:
   return null;
 
 }
@@ -673,9 +685,141 @@ as BirthTimeKnowledge,
 }
 
 /// @nodoc
+
+
+class OnboardingBirthTimeChanged implements OnboardingEvent {
+  const OnboardingBirthTimeChanged(this.birthTime);
+
+
+ final  TimeOfDay birthTime;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OnboardingBirthTimeChangedCopyWith<OnboardingBirthTimeChanged> get copyWith => _$OnboardingBirthTimeChangedCopyWithImpl<OnboardingBirthTimeChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthTimeChanged&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,birthTime);
+
+@override
+String toString() {
+  return 'OnboardingEvent.birthTimeChanged(birthTime: $birthTime)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OnboardingBirthTimeChangedCopyWith<$Res> implements $OnboardingEventCopyWith<$Res> {
+  factory $OnboardingBirthTimeChangedCopyWith(OnboardingBirthTimeChanged value, $Res Function(OnboardingBirthTimeChanged) _then) = _$OnboardingBirthTimeChangedCopyWithImpl;
+@useResult
+$Res call({
+ TimeOfDay birthTime
+});
+
+
+
+
+}
+/// @nodoc
+class _$OnboardingBirthTimeChangedCopyWithImpl<$Res>
+    implements $OnboardingBirthTimeChangedCopyWith<$Res> {
+  _$OnboardingBirthTimeChangedCopyWithImpl(this._self, this._then);
+
+  final OnboardingBirthTimeChanged _self;
+  final $Res Function(OnboardingBirthTimeChanged) _then;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? birthTime = null,}) {
+  return _then(OnboardingBirthTimeChanged(
+null == birthTime ? _self.birthTime : birthTime // ignore: cast_nullable_to_non_nullable
+as TimeOfDay,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class OnboardingBirthTimePeriodChanged implements OnboardingEvent {
+  const OnboardingBirthTimePeriodChanged(this.period);
+
+
+ final  AppTimePickerPeriod period;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OnboardingBirthTimePeriodChangedCopyWith<OnboardingBirthTimePeriodChanged> get copyWith => _$OnboardingBirthTimePeriodChangedCopyWithImpl<OnboardingBirthTimePeriodChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthTimePeriodChanged&&(identical(other.period, period) || other.period == period));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,period);
+
+@override
+String toString() {
+  return 'OnboardingEvent.birthTimePeriodChanged(period: $period)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OnboardingBirthTimePeriodChangedCopyWith<$Res> implements $OnboardingEventCopyWith<$Res> {
+  factory $OnboardingBirthTimePeriodChangedCopyWith(OnboardingBirthTimePeriodChanged value, $Res Function(OnboardingBirthTimePeriodChanged) _then) = _$OnboardingBirthTimePeriodChangedCopyWithImpl;
+@useResult
+$Res call({
+ AppTimePickerPeriod period
+});
+
+
+
+
+}
+/// @nodoc
+class _$OnboardingBirthTimePeriodChangedCopyWithImpl<$Res>
+    implements $OnboardingBirthTimePeriodChangedCopyWith<$Res> {
+  _$OnboardingBirthTimePeriodChangedCopyWithImpl(this._self, this._then);
+
+  final OnboardingBirthTimePeriodChanged _self;
+  final $Res Function(OnboardingBirthTimePeriodChanged) _then;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? period = null,}) {
+  return _then(OnboardingBirthTimePeriodChanged(
+null == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
+as AppTimePickerPeriod,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$OnboardingState {
 
- int get currentPage; String get name; Gender get gender; SexualOrientation get sexualOrientation; DateTime? get birthDate; BirthPlaceEntity? get birthPlace; BirthTimeKnowledge get birthTimeKnowledge;
+ int get currentPage; String get name; Gender get gender; SexualOrientation get sexualOrientation; DateTime? get birthDate; BirthPlaceEntity? get birthPlace; BirthTimeKnowledge get birthTimeKnowledge; TimeOfDay? get birthTime; AppTimePickerPeriod get birthTimePeriod;
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -686,16 +830,16 @@ $OnboardingStateCopyWith<OnboardingState> get copyWith => _$OnboardingStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.name, name) || other.name == name)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.name, name) || other.name == name)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime)&&(identical(other.birthTimePeriod, birthTimePeriod) || other.birthTimePeriod == birthTimePeriod));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentPage,name,gender,sexualOrientation,birthDate,birthPlace,birthTimeKnowledge);
+int get hashCode => Object.hash(runtimeType,currentPage,name,gender,sexualOrientation,birthDate,birthPlace,birthTimeKnowledge,birthTime,birthTimePeriod);
 
 @override
 String toString() {
-  return 'OnboardingState(currentPage: $currentPage, name: $name, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthTimeKnowledge: $birthTimeKnowledge)';
+  return 'OnboardingState(currentPage: $currentPage, name: $name, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthTimeKnowledge: $birthTimeKnowledge, birthTime: $birthTime, birthTimePeriod: $birthTimePeriod)';
 }
 
 
@@ -706,7 +850,7 @@ abstract mixin class $OnboardingStateCopyWith<$Res>  {
   factory $OnboardingStateCopyWith(OnboardingState value, $Res Function(OnboardingState) _then) = _$OnboardingStateCopyWithImpl;
 @useResult
 $Res call({
- int currentPage, String name, Gender gender, SexualOrientation sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, BirthTimeKnowledge birthTimeKnowledge
+ int currentPage, String name, Gender gender, SexualOrientation sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, BirthTimeKnowledge birthTimeKnowledge, TimeOfDay? birthTime, AppTimePickerPeriod birthTimePeriod
 });
 
 
@@ -723,7 +867,7 @@ class _$OnboardingStateCopyWithImpl<$Res>
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? currentPage = null,Object? name = null,Object? gender = null,Object? sexualOrientation = null,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthTimeKnowledge = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? currentPage = null,Object? name = null,Object? gender = null,Object? sexualOrientation = null,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthTimeKnowledge = null,Object? birthTime = freezed,Object? birthTimePeriod = null,}) {
   return _then(_self.copyWith(
 currentPage: null == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -732,7 +876,9 @@ as Gender,sexualOrientation: null == sexualOrientation ? _self.sexualOrientation
 as SexualOrientation,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,birthPlace: freezed == birthPlace ? _self.birthPlace : birthPlace // ignore: cast_nullable_to_non_nullable
 as BirthPlaceEntity?,birthTimeKnowledge: null == birthTimeKnowledge ? _self.birthTimeKnowledge : birthTimeKnowledge // ignore: cast_nullable_to_non_nullable
-as BirthTimeKnowledge,
+as BirthTimeKnowledge,birthTime: freezed == birthTime ? _self.birthTime : birthTime // ignore: cast_nullable_to_non_nullable
+as TimeOfDay?,birthTimePeriod: null == birthTimePeriod ? _self.birthTimePeriod : birthTimePeriod // ignore: cast_nullable_to_non_nullable
+as AppTimePickerPeriod,
   ));
 }
 /// Create a copy of OnboardingState
@@ -829,10 +975,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender gender,  SexualOrientation sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge birthTimeKnowledge)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender gender,  SexualOrientation sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OnboardingState() when $default != null:
-return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge);case _:
+return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod);case _:
   return orElse();
 
 }
@@ -850,10 +996,10 @@ return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientatio
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender gender,  SexualOrientation sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge birthTimeKnowledge)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender gender,  SexualOrientation sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod)  $default,) {final _that = this;
 switch (_that) {
 case _OnboardingState():
-return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge);case _:
+return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -870,10 +1016,10 @@ return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientatio
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int currentPage,  String name,  Gender gender,  SexualOrientation sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge birthTimeKnowledge)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int currentPage,  String name,  Gender gender,  SexualOrientation sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge birthTimeKnowledge,  TimeOfDay? birthTime,  AppTimePickerPeriod birthTimePeriod)?  $default,) {final _that = this;
 switch (_that) {
 case _OnboardingState() when $default != null:
-return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge);case _:
+return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge,_that.birthTime,_that.birthTimePeriod);case _:
   return null;
 
 }
@@ -885,7 +1031,7 @@ return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientatio
 
 
 class _OnboardingState implements OnboardingState {
-  const _OnboardingState({this.currentPage = 0, this.name = '', this.gender = Gender.male, this.sexualOrientation = SexualOrientation.bisexual, this.birthDate, this.birthPlace, this.birthTimeKnowledge = BirthTimeKnowledge.known});
+  const _OnboardingState({this.currentPage = 0, this.name = '', this.gender = Gender.male, this.sexualOrientation = SexualOrientation.bisexual, this.birthDate, this.birthPlace, this.birthTimeKnowledge = BirthTimeKnowledge.known, this.birthTime, this.birthTimePeriod = AppTimePickerPeriod.am});
   
 
 @override@JsonKey() final  int currentPage;
@@ -895,6 +1041,8 @@ class _OnboardingState implements OnboardingState {
 @override final  DateTime? birthDate;
 @override final  BirthPlaceEntity? birthPlace;
 @override@JsonKey() final  BirthTimeKnowledge birthTimeKnowledge;
+@override final  TimeOfDay? birthTime;
+@override@JsonKey() final  AppTimePickerPeriod birthTimePeriod;
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
@@ -906,16 +1054,16 @@ _$OnboardingStateCopyWith<_OnboardingState> get copyWith => __$OnboardingStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.name, name) || other.name == name)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.name, name) || other.name == name)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthTime, birthTime) || other.birthTime == birthTime)&&(identical(other.birthTimePeriod, birthTimePeriod) || other.birthTimePeriod == birthTimePeriod));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentPage,name,gender,sexualOrientation,birthDate,birthPlace,birthTimeKnowledge);
+int get hashCode => Object.hash(runtimeType,currentPage,name,gender,sexualOrientation,birthDate,birthPlace,birthTimeKnowledge,birthTime,birthTimePeriod);
 
 @override
 String toString() {
-  return 'OnboardingState(currentPage: $currentPage, name: $name, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthTimeKnowledge: $birthTimeKnowledge)';
+  return 'OnboardingState(currentPage: $currentPage, name: $name, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthTimeKnowledge: $birthTimeKnowledge, birthTime: $birthTime, birthTimePeriod: $birthTimePeriod)';
 }
 
 
@@ -926,7 +1074,7 @@ abstract mixin class _$OnboardingStateCopyWith<$Res> implements $OnboardingState
   factory _$OnboardingStateCopyWith(_OnboardingState value, $Res Function(_OnboardingState) _then) = __$OnboardingStateCopyWithImpl;
 @override @useResult
 $Res call({
- int currentPage, String name, Gender gender, SexualOrientation sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, BirthTimeKnowledge birthTimeKnowledge
+ int currentPage, String name, Gender gender, SexualOrientation sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, BirthTimeKnowledge birthTimeKnowledge, TimeOfDay? birthTime, AppTimePickerPeriod birthTimePeriod
 });
 
 
@@ -943,7 +1091,7 @@ class __$OnboardingStateCopyWithImpl<$Res>
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? currentPage = null,Object? name = null,Object? gender = null,Object? sexualOrientation = null,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthTimeKnowledge = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? currentPage = null,Object? name = null,Object? gender = null,Object? sexualOrientation = null,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthTimeKnowledge = null,Object? birthTime = freezed,Object? birthTimePeriod = null,}) {
   return _then(_OnboardingState(
 currentPage: null == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
@@ -952,7 +1100,9 @@ as Gender,sexualOrientation: null == sexualOrientation ? _self.sexualOrientation
 as SexualOrientation,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,birthPlace: freezed == birthPlace ? _self.birthPlace : birthPlace // ignore: cast_nullable_to_non_nullable
 as BirthPlaceEntity?,birthTimeKnowledge: null == birthTimeKnowledge ? _self.birthTimeKnowledge : birthTimeKnowledge // ignore: cast_nullable_to_non_nullable
-as BirthTimeKnowledge,
+as BirthTimeKnowledge,birthTime: freezed == birthTime ? _self.birthTime : birthTime // ignore: cast_nullable_to_non_nullable
+as TimeOfDay?,birthTimePeriod: null == birthTimePeriod ? _self.birthTimePeriod : birthTimePeriod // ignore: cast_nullable_to_non_nullable
+as AppTimePickerPeriod,
   ));
 }
 

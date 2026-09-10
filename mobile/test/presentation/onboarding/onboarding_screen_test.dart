@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -312,6 +313,115 @@ void main() {
           .birthTimeKnowledge,
       BirthTimeKnowledge.unknown,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens step five with its displayed time already saved', (
+    tester,
+  ) async {
+    const place = BirthPlaceEntity(
+      placeId: 99,
+      displayName: 'Ho Chi Minh, Vietnam',
+      latitude: 10.8231,
+      longitude: 106.6297,
+      city: 'Ho Chi Minh City',
+      country: 'Vietnam',
+    );
+    await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Var');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
+      'What time were you born?',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
+      'Step 5 of ${AppConstants.onboardingTotalSteps}',
+    );
+    expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
+    expect(
+      tester
+          .widget<Text>(find.byKey(OnboardingKey.birthTimePickerHourValue))
+          .data,
+      '04',
+    );
+    expect(
+      tester
+          .widget<Text>(find.byKey(OnboardingKey.birthTimePickerMinuteValue))
+          .data,
+      '00',
+    );
+    final onboardingState = tester
+        .element(find.byKey(OnboardingKey.screen))
+        .read<OnboardingBloc>()
+        .state;
+    expect(onboardingState.birthTime, const TimeOfDay(hour: 16, minute: 0));
+    expect(onboardingState.birthTimePeriod, AppTimePickerPeriod.pm);
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNotNull,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('requires either a known time or the unknown-time choice', (
+    tester,
+  ) async {
+    const place = BirthPlaceEntity(
+      placeId: 99,
+      displayName: 'Ho Chi Minh, Vietnam',
+      latitude: 10.8231,
+      longitude: 106.6297,
+      city: 'Ho Chi Minh City',
+      country: 'Vietnam',
+    );
+    await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Var');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+
+    final bloc = tester
+        .element(find.byKey(OnboardingKey.screen))
+        .read<OnboardingBloc>();
+    expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
+    expect(bloc.state.birthTime, isNull);
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNotNull,
+    );
+    expect(bloc.state.birthTimeKnowledge, BirthTimeKnowledge.unknown);
     expect(tester.takeException(), isNull);
   });
 }
