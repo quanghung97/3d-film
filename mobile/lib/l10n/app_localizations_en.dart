@@ -164,6 +164,95 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingContinue => 'Continue';
 
   @override
+  String get onboardingBirthDateTitle => 'When were you born?';
+
+  @override
+  String get onboardingBirthDateCardTitle => 'The Book of Birth Days';
+
+  @override
+  String get onboardingAddressTitle => 'Where were you born?';
+
+  @override
+  String get onboardingAddressCityLabel => 'City of Birth';
+
+  @override
+  String get onboardingAddressSearchHint => 'Search city';
+
+  @override
+  String get onboardingAddressSelect => 'Select';
+
+  @override
+  String get onboardingAddressSearchLoading => 'Searching...';
+
+  @override
+  String get onboardingAddressSearchEmpty => 'No cities found';
+
+  @override
+  String get onboardingAddressSearchError => 'Unable to load cities';
+
+  @override
+  String get onboardingBirthTimeTitle => 'Do you know your exact birth time?';
+
+  @override
+  String get onboardingBirthTimeKnownTitle => 'Yes, I know my birth time';
+
+  @override
+  String get onboardingBirthTimeKnownDescription =>
+      'Calculates your precise ascendant, lunar mansions (Nakshatras), and unlocks the full interactive Life Map dashboard.';
+
+  @override
+  String get onboardingBirthTimeUnknownTitle => 'No, I don\'t know my time';
+
+  @override
+  String get onboardingBirthTimeUnknownDescription =>
+      'We\'ll approximate sunrise. This initializes your cosmic Journal mode, and we can perform Rectification rituals later to find it.';
+
+  @override
+  String get onboardingMonthJanuary => 'January';
+
+  @override
+  String get onboardingMonthFebruary => 'February';
+
+  @override
+  String get onboardingMonthMarch => 'March';
+
+  @override
+  String get onboardingMonthApril => 'April';
+
+  @override
+  String get onboardingMonthMay => 'May';
+
+  @override
+  String get onboardingMonthJune => 'June';
+
+  @override
+  String get onboardingMonthJuly => 'July';
+
+  @override
+  String get onboardingMonthAugust => 'August';
+
+  @override
+  String get onboardingMonthSeptember => 'September';
+
+  @override
+  String get onboardingMonthOctober => 'October';
+
+  @override
+  String get onboardingMonthNovember => 'November';
+
+  @override
+  String get onboardingMonthDecember => 'December';
+
+  @override
+  String get onboardingDatePickerDay => 'Day';
+
+  @override
+  String get onboardingDatePickerMonth => 'Month';
+
+  @override
+  String get onboardingDatePickerYear => 'Year';
+
+  @override
   String get loginTitle => 'Sign in';
 
   @override

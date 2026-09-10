@@ -14,4 +14,14 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   const factory OnboardingEvent.orientationChanged(
     SexualOrientation orientation,
   ) = OnboardingOrientationChanged;
+
+  const factory OnboardingEvent.birthDateChanged(DateTime birthDate) =
+      OnboardingBirthDateChanged;
+
+  const factory OnboardingEvent.birthPlaceChanged(BirthPlaceEntity birthPlace) =
+      OnboardingBirthPlaceChanged;
+
+  const factory OnboardingEvent.birthTimeKnowledgeChanged(
+    BirthTimeKnowledge knowledge,
+  ) = OnboardingBirthTimeKnowledgeChanged;
 }

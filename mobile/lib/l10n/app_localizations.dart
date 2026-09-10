@@ -392,6 +392,180 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get onboardingContinue;
 
+  /// Question title on the onboarding birthdate step
+  ///
+  /// In en, this message translates to:
+  /// **'When were you born?'**
+  String get onboardingBirthDateTitle;
+
+  /// Decorative title above the birthdate wheel picker
+  ///
+  /// In en, this message translates to:
+  /// **'The Book of Birth Days'**
+  String get onboardingBirthDateCardTitle;
+
+  /// No description provided for @onboardingAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where were you born?'**
+  String get onboardingAddressTitle;
+
+  /// No description provided for @onboardingAddressCityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City of Birth'**
+  String get onboardingAddressCityLabel;
+
+  /// No description provided for @onboardingAddressSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search city'**
+  String get onboardingAddressSearchHint;
+
+  /// No description provided for @onboardingAddressSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get onboardingAddressSelect;
+
+  /// No description provided for @onboardingAddressSearchLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching...'**
+  String get onboardingAddressSearchLoading;
+
+  /// No description provided for @onboardingAddressSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No cities found'**
+  String get onboardingAddressSearchEmpty;
+
+  /// No description provided for @onboardingAddressSearchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load cities'**
+  String get onboardingAddressSearchError;
+
+  /// No description provided for @onboardingBirthTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you know your exact birth time?'**
+  String get onboardingBirthTimeTitle;
+
+  /// No description provided for @onboardingBirthTimeKnownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I know my birth time'**
+  String get onboardingBirthTimeKnownTitle;
+
+  /// No description provided for @onboardingBirthTimeKnownDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculates your precise ascendant, lunar mansions (Nakshatras), and unlocks the full interactive Life Map dashboard.'**
+  String get onboardingBirthTimeKnownDescription;
+
+  /// No description provided for @onboardingBirthTimeUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No, I don\'t know my time'**
+  String get onboardingBirthTimeUnknownTitle;
+
+  /// No description provided for @onboardingBirthTimeUnknownDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll approximate sunrise. This initializes your cosmic Journal mode, and we can perform Rectification rituals later to find it.'**
+  String get onboardingBirthTimeUnknownDescription;
+
+  /// No description provided for @onboardingMonthJanuary.
+  ///
+  /// In en, this message translates to:
+  /// **'January'**
+  String get onboardingMonthJanuary;
+
+  /// No description provided for @onboardingMonthFebruary.
+  ///
+  /// In en, this message translates to:
+  /// **'February'**
+  String get onboardingMonthFebruary;
+
+  /// No description provided for @onboardingMonthMarch.
+  ///
+  /// In en, this message translates to:
+  /// **'March'**
+  String get onboardingMonthMarch;
+
+  /// No description provided for @onboardingMonthApril.
+  ///
+  /// In en, this message translates to:
+  /// **'April'**
+  String get onboardingMonthApril;
+
+  /// No description provided for @onboardingMonthMay.
+  ///
+  /// In en, this message translates to:
+  /// **'May'**
+  String get onboardingMonthMay;
+
+  /// No description provided for @onboardingMonthJune.
+  ///
+  /// In en, this message translates to:
+  /// **'June'**
+  String get onboardingMonthJune;
+
+  /// No description provided for @onboardingMonthJuly.
+  ///
+  /// In en, this message translates to:
+  /// **'July'**
+  String get onboardingMonthJuly;
+
+  /// No description provided for @onboardingMonthAugust.
+  ///
+  /// In en, this message translates to:
+  /// **'August'**
+  String get onboardingMonthAugust;
+
+  /// No description provided for @onboardingMonthSeptember.
+  ///
+  /// In en, this message translates to:
+  /// **'September'**
+  String get onboardingMonthSeptember;
+
+  /// No description provided for @onboardingMonthOctober.
+  ///
+  /// In en, this message translates to:
+  /// **'October'**
+  String get onboardingMonthOctober;
+
+  /// No description provided for @onboardingMonthNovember.
+  ///
+  /// In en, this message translates to:
+  /// **'November'**
+  String get onboardingMonthNovember;
+
+  /// No description provided for @onboardingMonthDecember.
+  ///
+  /// In en, this message translates to:
+  /// **'December'**
+  String get onboardingMonthDecember;
+
+  /// No description provided for @onboardingDatePickerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get onboardingDatePickerDay;
+
+  /// No description provided for @onboardingDatePickerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get onboardingDatePickerMonth;
+
+  /// No description provided for @onboardingDatePickerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get onboardingDatePickerYear;
+
   /// Login screen title
   ///
   /// In en, this message translates to:

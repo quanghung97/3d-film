@@ -10,9 +10,10 @@ import 'package:lifelight/gen/assets.gen.dart';
 
 /// A selectable reading-depth option (Figma `Card-select`).
 ///
-/// The notched frame and its gradient border come from [AppDialogBg]; this
-/// widget only lays the content over it. Selecting swaps the frame, recolors
-/// the text, and turns the "PRO" badge from flat accent to brand gradient.
+/// The active/deactive card frame and its gradient border come from
+/// [AppCardBg]; this widget only lays the content over it. Selecting swaps the
+/// frame, recolors the text, and turns the "PRO" badge from flat accent to
+/// brand gradient.
 class AppCardSelect extends StatelessWidget {
   const AppCardSelect({
     required this.title,
@@ -46,7 +47,7 @@ class AppCardSelect extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       child: Stack(
         children: [
-          Positioned.fill(child: AppDialogBg(active: selected)),
+          Positioned.fill(child: AppCardBg(isActive: selected)),
           Padding(
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.lg,

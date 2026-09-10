@@ -8,10 +8,78 @@ abstract final class OnboardingKey {
   static const profileCard = ValueKey<String>('onboarding.profileCard');
   static const nameField = ValueKey<String>('onboarding.nameField');
   static const continueButton = ValueKey<String>('onboarding.continueButton');
+  static const birthDateCard = ValueKey<String>('onboarding.birthDateCard');
+  static const birthDateDatePicker = ValueKey<String>(
+    'onboarding.birthDateDatePicker',
+  );
+  static const birthDateDayWheel = ValueKey<String>(
+    'onboarding.birthDateDayWheel',
+  );
+  static const birthDateDayValue = ValueKey<String>(
+    'onboarding.birthDateDayValue',
+  );
+  static const birthDateMonthWheel = ValueKey<String>(
+    'onboarding.birthDateMonthWheel',
+  );
+  static const birthDateYearWheel = ValueKey<String>(
+    'onboarding.birthDateYearWheel',
+  );
+  static const birthDateMonthValue = ValueKey<String>(
+    'onboarding.birthDateMonthValue',
+  );
+  static const birthDateYearValue = ValueKey<String>(
+    'onboarding.birthDateYearValue',
+  );
+  static const birthDateCardTitle = ValueKey<String>(
+    'onboarding.birthDateCardTitle',
+  );
+  static const addressCard = ValueKey<String>('onboarding.addressCard');
+  static const addressLabel = ValueKey<String>('onboarding.addressLabel');
+  static const addressSearchField = ValueKey<String>(
+    'onboarding.addressSearchField',
+  );
+  static const addressResults = ValueKey<String>('onboarding.addressResults');
+  static const addressSearchLoading = ValueKey<String>(
+    'onboarding.addressSearchLoading',
+  );
+  static const addressSearchEmpty = ValueKey<String>(
+    'onboarding.addressSearchEmpty',
+  );
+  static const addressSearchError = ValueKey<String>(
+    'onboarding.addressSearchError',
+  );
+  static const birthTimeCard = ValueKey<String>('onboarding.birthTimeCard');
+  static const birthTimeYesOption = ValueKey<String>(
+    'onboarding.birthTimeYesOption',
+  );
+  static const birthTimeYesBackground = ValueKey<String>(
+    'onboarding.birthTimeYesBackground',
+  );
+  static const birthTimeYesTitle = ValueKey<String>(
+    'onboarding.birthTimeYesTitle',
+  );
+  static const birthTimeYesDescription = ValueKey<String>(
+    'onboarding.birthTimeYesDescription',
+  );
+  static const birthTimeNoOption = ValueKey<String>(
+    'onboarding.birthTimeNoOption',
+  );
+  static const birthTimeNoBackground = ValueKey<String>(
+    'onboarding.birthTimeNoBackground',
+  );
+  static const birthTimeUnknownTitle = ValueKey<String>(
+    'onboarding.birthTimeUnknownTitle',
+  );
+  static const birthTimeUnknownDescription = ValueKey<String>(
+    'onboarding.birthTimeUnknownDescription',
+  );
 
   static ValueKey<String> genderOption(String value) =>
       ValueKey<String>('onboarding.genderOption.$value');
 
   static ValueKey<String> orientationOption(String value) =>
       ValueKey<String>('onboarding.orientationOption.$value');
+
+  static ValueKey<String> addressResult(int placeId) =>
+      ValueKey<String>('onboarding.addressResult.$placeId');
 }

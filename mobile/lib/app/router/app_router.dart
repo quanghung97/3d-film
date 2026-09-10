@@ -9,6 +9,7 @@ import 'package:lifelight/presentation/component_audit/component_audit_screen.da
 import 'package:lifelight/presentation/home/home_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
+import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/presentation/splash/splash_screen.dart';
@@ -53,8 +54,13 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: Routes.onboarding,
         name: Routes.onboarding,
-        builder: (context, state) => BlocProvider<OnboardingBloc>(
-          create: (_) => sl<OnboardingBloc>(),
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider<OnboardingBloc>(create: (_) => sl<OnboardingBloc>()),
+            BlocProvider<AddressSearchBloc>(
+              create: (_) => sl<AddressSearchBloc>(),
+            ),
+          ],
           child: const OnboardingScreen(),
         ),
       ),

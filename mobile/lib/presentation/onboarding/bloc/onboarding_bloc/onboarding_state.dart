@@ -7,5 +7,8 @@ abstract class OnboardingState with _$OnboardingState {
     @Default('') String name,
     @Default(Gender.male) Gender gender,
     @Default(SexualOrientation.bisexual) SexualOrientation sexualOrientation,
+    DateTime? birthDate,
+    BirthPlaceEntity? birthPlace,
+    @Default(BirthTimeKnowledge.known) BirthTimeKnowledge birthTimeKnowledge,
   }) = _OnboardingState;
 }

@@ -77,6 +77,7 @@ class _AppInputState extends State<AppInput> {
       controller: _controller,
       enabled: widget.enabled,
       onChanged: widget.onChanged,
+      onTapOutside: (_) => FocusScope.of(context).unfocus(),
       maxLines: widget.type.isMultiline ? 5 : 1,
       minLines: widget.type.isMultiline ? 5 : 1,
       style: textStyle,

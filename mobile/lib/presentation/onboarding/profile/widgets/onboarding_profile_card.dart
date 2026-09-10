@@ -34,7 +34,7 @@ class OnboardingProfileCard extends StatelessWidget {
       height: 571.h,
       child: Stack(
         children: [
-          const Positioned.fill(child: AppDialogBg(active: true)),
+          const Positioned.fill(child: AppDialogBg()),
           Positioned.fill(
             child: Padding(
               padding: EdgeInsets.only(top: 32.h, left: 24.w, right: 24.w),

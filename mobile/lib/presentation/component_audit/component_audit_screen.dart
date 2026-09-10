@@ -396,19 +396,35 @@ final List<_AuditEntry> _auditEntries = [
     ],
   ),
   _AuditEntry(
-    id: 'appDialogBg',
-    name: 'AppDialogBg',
-    summary: 'Notched card frame, active and resting',
+    id: 'appCardBg',
+    name: 'AppCardBg',
+    summary: 'Card frame, active and deactive',
     states: [
       _AuditState(
         label: 'Active',
         build: (context) =>
-            const SizedBox(height: 110, child: AppDialogBg(active: true)),
+            const SizedBox(height: 80, child: AppCardBg(isActive: true)),
       ),
       _AuditState(
         label: 'Deactive',
         build: (context) =>
-            const SizedBox(height: 110, child: AppDialogBg(active: false)),
+            const SizedBox(height: 80, child: AppCardBg(isActive: false)),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appDialogBg',
+    name: 'AppDialogBg',
+    summary: 'Notched dialog frame, normal and lighter',
+    states: [
+      _AuditState(
+        label: 'Lighter',
+        build: (context) =>
+            const SizedBox(height: 110, child: AppDialogBg(isLighter: true)),
+      ),
+      _AuditState(
+        label: 'Normal',
+        build: (context) => const SizedBox(height: 110, child: AppDialogBg()),
       ),
     ],
   ),

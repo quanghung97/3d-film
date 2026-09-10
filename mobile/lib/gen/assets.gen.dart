@@ -87,17 +87,25 @@ class $AssetsImagesGen {
   SvgGenImage get imageBtnBg =>
       const SvgGenImage('assets/images/image_btn_bg.svg');
 
+  /// File path: assets/images/image_card_active.svg
+  SvgGenImage get imageCardActive =>
+      const SvgGenImage('assets/images/image_card_active.svg');
+
+  /// File path: assets/images/image_card_deactive.svg
+  SvgGenImage get imageCardDeactive =>
+      const SvgGenImage('assets/images/image_card_deactive.svg');
+
   /// File path: assets/images/image_card_select_lock.png
   AssetGenImage get imageCardSelectLock =>
       const AssetGenImage('assets/images/image_card_select_lock.png');
 
-  /// File path: assets/images/image_dialog_bg_active.svg
-  SvgGenImage get imageDialogBgActive =>
-      const SvgGenImage('assets/images/image_dialog_bg_active.svg');
+  /// File path: assets/images/image_dialog_bg_default.svg
+  SvgGenImage get imageDialogBgDefault =>
+      const SvgGenImage('assets/images/image_dialog_bg_default.svg');
 
-  /// File path: assets/images/image_dialog_bg_deactive.svg
-  SvgGenImage get imageDialogBgDeactive =>
-      const SvgGenImage('assets/images/image_dialog_bg_deactive.svg');
+  /// File path: assets/images/image_dialog_bg_lighter.svg
+  SvgGenImage get imageDialogBgLighter =>
+      const SvgGenImage('assets/images/image_dialog_bg_lighter.svg');
 
   /// File path: assets/images/image_lifemap_lotus.png
   AssetGenImage get imageLifemapLotus =>
@@ -126,9 +134,11 @@ class $AssetsImagesGen {
   /// List of all assets
   List<dynamic> get values => [
     imageBtnBg,
+    imageCardActive,
+    imageCardDeactive,
     imageCardSelectLock,
-    imageDialogBgActive,
-    imageDialogBgDeactive,
+    imageDialogBgDefault,
+    imageDialogBgLighter,
     imageLifemapLotus,
     imageLifemapStarburst,
     imageOnboardingBackground,

@@ -1,27 +1,51 @@
 import 'package:flutter/material.dart';
+import 'package:lifelight/common/widgets/keys/app_card_bg_key.dart';
 import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
-/// The decorative notched frame behind selectable cards (Figma `DialogBg`).
+/// The decorative notched dialog frame from Figma's `DialogBg` component set.
 ///
-/// Not interactive and carries no content of its own — the notched border is
-/// boolean-op geometry in Figma, so it ships as an exported SVG per state
-/// rather than being rebuilt with [BoxDecoration]. Stretches to fill whatever
-/// bounded space its parent gives it.
+/// The component has normal and lighter variants. It is not interactive and
+/// carries no content of its own, so the boolean-op geometry ships as an
+/// exported SVG rather than being rebuilt with [BoxDecoration]. It stretches
+/// to fill whatever bounded space its parent gives it.
 class AppDialogBg extends StatelessWidget {
-  const AppDialogBg({required this.active, super.key});
+  const AppDialogBg({this.isLighter = false, super.key});
 
-  /// Selected state: warm fill with the bronze border, versus the muted
-  /// resting frame.
-  final bool active;
+  /// Whether to render the lighter variant instead of the normal variant.
+  final bool isLighter;
 
   @override
   Widget build(BuildContext context) {
-    final asset = active
-        ? Assets.images.imageDialogBgActive
-        : Assets.images.imageDialogBgDeactive;
+    final asset = isLighter
+        ? Assets.images.imageDialogBgLighter
+        : Assets.images.imageDialogBgDefault;
     return SizedBox.expand(
       child: asset.svg(key: AppDialogBgKey.frame, fit: BoxFit.fill),
+    );
+  }
+}
+
+/// The decorative card frame from Figma's `Card-select` component set.
+///
+/// The card has active and deactive variants and stretches to fill whatever
+/// bounded space its parent gives it.
+class AppCardBg extends StatelessWidget {
+  const AppCardBg({required this.isActive, this.frameKey, super.key});
+
+  /// Whether to render the active variant; false renders the deactive variant.
+  final bool isActive;
+
+  /// Optional key for the rendered frame when multiple cards are visible.
+  final Key? frameKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = isActive
+        ? Assets.images.imageCardActive
+        : Assets.images.imageCardDeactive;
+    return SizedBox.expand(
+      child: asset.svg(key: frameKey ?? AppCardBgKey.frame, fit: BoxFit.fill),
     );
   }
 }

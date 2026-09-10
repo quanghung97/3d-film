@@ -6,7 +6,11 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
+import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
@@ -42,6 +46,10 @@ void main() {
     expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
     expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
     expect(find.byKey(OnboardingKey.continueButton), findsOneWidget);
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNull,
+    );
 
     final male = find.byKey(OnboardingKey.genderOption('male'));
     final female = find.byKey(OnboardingKey.genderOption('female'));
@@ -84,6 +92,11 @@ void main() {
           .name,
       'Linh',
     );
+    await tester.pump();
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNotNull,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -101,17 +114,233 @@ void main() {
     expect(find.byKey(OnboardingKey.continueButton), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('continues from the profile step to the birthdate step', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
+      'When were you born?',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
+      'Step 2 of ${AppConstants.onboardingTotalSteps}',
+    );
+    expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
+    expect(find.byKey(OnboardingKey.birthDateDatePicker), findsOneWidget);
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNotNull,
+    );
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .birthDate,
+      AppConstants.onboardingDefaultBirthDate,
+    );
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.birthDateDayValue)).data,
+      '16',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.birthDateMonthValue)).data,
+      'July',
+    );
+    expect(find.text('August'), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.birthDateYearValue)).data,
+      '1996',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('saves the selected birthdate from the step two wheel', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.fling(
+      find.byKey(OnboardingKey.birthDateDayWheel),
+      const Offset(0, -60),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    final selectedBirthDate = tester
+        .element(find.byKey(OnboardingKey.screen))
+        .read<OnboardingBloc>()
+        .state
+        .birthDate;
+    expect(selectedBirthDate?.day, greaterThan(16));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('continues to address and saves a selected search result', (
+    tester,
+  ) async {
+    const place = BirthPlaceEntity(
+      placeId: 99,
+      displayName: 'Ho Chi Minh, Vietnam',
+      latitude: 10.8231,
+      longitude: 106.6297,
+      city: 'Ho Chi Minh City',
+      country: 'Vietnam',
+    );
+    await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.fling(
+      find.byKey(OnboardingKey.birthDateDayWheel),
+      const Offset(0, -60),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
+      'Where were you born?',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
+      'Step 3 of ${AppConstants.onboardingTotalSteps}',
+    );
+    expect(find.byKey(OnboardingKey.addressCard), findsOneWidget);
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNull,
+    );
+
+    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Var');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
+    await tester.pump();
+
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNotNull,
+    );
+
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .birthPlace,
+      place,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('continues to the exact birth time step and saves its choice', (
+    tester,
+  ) async {
+    const place = BirthPlaceEntity(
+      placeId: 99,
+      displayName: 'Ho Chi Minh, Vietnam',
+      latitude: 10.8231,
+      longitude: 106.6297,
+      city: 'Ho Chi Minh City',
+      country: 'Vietnam',
+    );
+    await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.fling(
+      find.byKey(OnboardingKey.birthDateDayWheel),
+      const Offset(0, -60),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Var');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
+      'Do you know your exact birth time?',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
+      'Step 4 of ${AppConstants.onboardingTotalSteps}',
+    );
+    expect(find.byKey(OnboardingKey.birthTimeCard), findsOneWidget);
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNotNull,
+    );
+
+    await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
+    await tester.pump();
+
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .birthTimeKnowledge,
+      BirthTimeKnowledge.unknown,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
 
-Widget _harness() => ScreenUtilPlusInit(
+Widget _harness([IBirthPlaceRepository? repository]) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.light,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider(
-      create: (_) => OnboardingBloc(),
+    home: MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => OnboardingBloc()),
+        BlocProvider<AddressSearchBloc>(
+          create: (_) =>
+              AddressSearchBloc(repository ?? _FakeBirthPlaceRepository()),
+        ),
+      ],
       child: const OnboardingScreen(),
     ),
   ),
 );
+
+final class _FakeBirthPlaceRepository implements IBirthPlaceRepository {
+  _FakeBirthPlaceRepository([this.place]);
+
+  final BirthPlaceEntity? place;
+
+  @override
+  Future<List<BirthPlaceEntity>> searchCities(String query) async =>
+      place == null ? const [] : [place!];
+}

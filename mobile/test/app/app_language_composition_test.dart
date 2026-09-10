@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/app.dart';
+import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
+
+void main() {
+  testWidgets('waits for restoration then syncs the selected language', (
+    tester,
+  ) async {
+    final manager = AppLanguageManager();
+    final languageBloc = AppLanguageBloc(_InMemorySecureStore());
+    final authBloc = AuthBloc(
+      _UnusedAuthRepository(),
+      LocalAuthSessionStore(_InMemorySecureStore()),
+    );
+    addTearDown(languageBloc.close);
+    addTearDown(authBloc.close);
+
+    await tester.pumpWidget(
+      MyApp(
+        authBloc: authBloc,
+        appLanguageBloc: languageBloc,
+        appLanguageManager: manager,
+        routerConfig: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (context, state) => const SizedBox.shrink(),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(find.byKey(AppLanguageKey.materialApp), findsNothing);
+
+    languageBloc.add(const AppLanguageEvent.languageChanged('vi'));
+    await tester.pumpAndSettle();
+
+    final app = tester.widget<MaterialApp>(
+      find.byKey(AppLanguageKey.materialApp),
+    );
+    expect(app.locale, const Locale('vi'));
+    expect(manager.languageCode, 'vi');
+  });
+}
+
+final class _InMemorySecureStore implements SecureStore {
+  @override
+  Future<void> delete(String key) async {}
+
+  @override
+  Future<String?> read(String key) async => null;
+
+  @override
+  Future<void> write(String key, String value) async {}
+}
+
+final class _UnusedAuthRepository implements IAuthRepository {
+  @override
+  Future<void> logout() => throw UnimplementedError();
+
+  @override
+  Future<AuthSessionEntity> loginWithSocial({
+    required String provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+  }) => throw UnimplementedError();
+}

@@ -121,6 +121,8 @@ flutter_gen:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
 
   # ==========================================
   # 1. LINT

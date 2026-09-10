@@ -21,6 +21,7 @@ const _expectedEntries = <String>[
   'appBottomNav',
   'appSearchIcon',
   'appBtnBg',
+  'appCardBg',
   'appDialogBg',
 ];
 
@@ -76,6 +77,8 @@ void main() {
           matching: find.byType(Scrollable),
         ),
       );
+      await tester.ensureVisible(entry);
+      await tester.pumpAndSettle();
       await tester.tap(entry);
       await tester.pumpAndSettle();
 

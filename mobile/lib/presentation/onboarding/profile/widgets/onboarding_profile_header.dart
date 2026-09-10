@@ -23,88 +23,84 @@ class OnboardingProfileHeader extends StatelessWidget {
     final typography = AppTypography.of(context);
     final progress = step / totalSteps;
 
-    return SizedBox(
-      height: 109.h,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
-        child: Column(
-          children: [
-            SizedBox(
-              height: 30.h,
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: 18.h,
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            l10n.onboardingAstrologyAlignment,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: typography.body.compact.semibold.copyWith(
-                              color: context.appColors.text.accent,
-                              fontSize: 14.sp,
-                              height: 18 / 14,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 8.w),
-                        Text(
-                          l10n.onboardingStepOneOfEight(step, totalSteps),
-                          key: OnboardingKey.stepLabel,
-                          style: typography.body.compact.copyWith(
-                            color: const Color(0xFFA39E93),
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 30.h,
+            child: Column(
+              children: [
+                SizedBox(
+                  height: 18.h,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l10n.onboardingAstrologyAlignment,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: typography.body.compact.semibold.copyWith(
+                            color: context.appColors.text.accent,
                             fontSize: 14.sp,
                             height: 18 / 14,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                      Text(
+                        l10n.onboardingStepOneOfEight(step, totalSteps),
+                        key: OnboardingKey.stepLabel,
+                        style: typography.body.compact.copyWith(
+                          color: const Color(0xFFA39E93),
+                          fontSize: 14.sp,
+                          height: 18 / 14,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(2.r),
+                  child: SizedBox(
+                    height: 4.h,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ColoredBox(color: Colors.white.withValues(alpha: 0.1)),
+                        FractionallySizedBox(
+                          alignment: Alignment.centerLeft,
+                          widthFactor: progress,
+                          child: ColoredBox(
+                            color: context.appColors.text.accent,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(height: 8.h),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(2.r),
-                    child: SizedBox(
-                      height: 4.h,
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          ColoredBox(
-                            color: Colors.white.withValues(alpha: 0.1),
-                          ),
-                          FractionallySizedBox(
-                            alignment: Alignment.centerLeft,
-                            widthFactor: progress,
-                            child: ColoredBox(
-                              color: context.appColors.text.accent,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 16.h),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                title,
-                key: OnboardingKey.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: typography.title.large.copyWith(
-                  color: Colors.white,
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.w400,
-                  height: 31 / 24,
                 ),
+              ],
+            ),
+          ),
+          SizedBox(height: 16.h),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              title,
+              key: OnboardingKey.title,
+              maxLines: 2,
+              softWrap: true,
+              overflow: TextOverflow.ellipsis,
+              style: typography.title.large.copyWith(
+                color: Colors.white,
+                fontSize: 24.sp,
+                fontWeight: FontWeight.w400,
+                height: 31 / 24,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

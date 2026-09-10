@@ -1,6 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile_options.dart';
 
 part 'onboarding_event.dart';
@@ -18,6 +20,9 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingNameChanged>(_onNameChanged);
     on<OnboardingGenderChanged>(_onGenderChanged);
     on<OnboardingOrientationChanged>(_onOrientationChanged);
+    on<OnboardingBirthDateChanged>(_onBirthDateChanged);
+    on<OnboardingBirthPlaceChanged>(_onBirthPlaceChanged);
+    on<OnboardingBirthTimeKnowledgeChanged>(_onBirthTimeKnowledgeChanged);
   }
 
   void _onPageChanged(
@@ -46,5 +51,26 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     Emitter<OnboardingState> emit,
   ) {
     emit(state.copyWith(sexualOrientation: event.orientation));
+  }
+
+  void _onBirthDateChanged(
+    OnboardingBirthDateChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    emit(state.copyWith(birthDate: event.birthDate));
+  }
+
+  void _onBirthPlaceChanged(
+    OnboardingBirthPlaceChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    emit(state.copyWith(birthPlace: event.birthPlace));
+  }
+
+  void _onBirthTimeKnowledgeChanged(
+    OnboardingBirthTimeKnowledgeChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    emit(state.copyWith(birthTimeKnowledge: event.knowledge));
   }
 }

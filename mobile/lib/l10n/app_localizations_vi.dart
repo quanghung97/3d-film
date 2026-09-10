@@ -164,6 +164,98 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingContinue => 'Tiếp tục';
 
   @override
+  String get onboardingBirthDateTitle => 'Bạn sinh ngày nào?';
+
+  @override
+  String get onboardingBirthDateCardTitle => 'Cuốn sách ngày sinh';
+
+  @override
+  String get onboardingAddressTitle => 'Bạn sinh ra ở đâu?';
+
+  @override
+  String get onboardingAddressCityLabel => 'Thành phố nơi sinh';
+
+  @override
+  String get onboardingAddressSearchHint => 'Tìm thành phố';
+
+  @override
+  String get onboardingAddressSelect => 'Chọn';
+
+  @override
+  String get onboardingAddressSearchLoading => 'Đang tìm...';
+
+  @override
+  String get onboardingAddressSearchEmpty => 'Không tìm thấy thành phố';
+
+  @override
+  String get onboardingAddressSearchError =>
+      'Không thể tải danh sách thành phố';
+
+  @override
+  String get onboardingBirthTimeTitle =>
+      'Bạn có biết chính xác giờ sinh của mình không?';
+
+  @override
+  String get onboardingBirthTimeKnownTitle => 'Có, tôi biết giờ sinh của mình';
+
+  @override
+  String get onboardingBirthTimeKnownDescription =>
+      'Tính chính xác cung Mọc, các Nakshatra và mở khóa toàn bộ bảng điều khiển Life Map tương tác.';
+
+  @override
+  String get onboardingBirthTimeUnknownTitle =>
+      'Không, tôi không biết giờ sinh';
+
+  @override
+  String get onboardingBirthTimeUnknownDescription =>
+      'Chúng tôi sẽ ước tính theo lúc bình minh. Chế độ Nhật ký vũ trụ sẽ được khởi tạo và bạn có thể hiệu chỉnh sau.';
+
+  @override
+  String get onboardingMonthJanuary => 'Tháng 1';
+
+  @override
+  String get onboardingMonthFebruary => 'Tháng 2';
+
+  @override
+  String get onboardingMonthMarch => 'Tháng 3';
+
+  @override
+  String get onboardingMonthApril => 'Tháng 4';
+
+  @override
+  String get onboardingMonthMay => 'Tháng 5';
+
+  @override
+  String get onboardingMonthJune => 'Tháng 6';
+
+  @override
+  String get onboardingMonthJuly => 'Tháng 7';
+
+  @override
+  String get onboardingMonthAugust => 'Tháng 8';
+
+  @override
+  String get onboardingMonthSeptember => 'Tháng 9';
+
+  @override
+  String get onboardingMonthOctober => 'Tháng 10';
+
+  @override
+  String get onboardingMonthNovember => 'Tháng 11';
+
+  @override
+  String get onboardingMonthDecember => 'Tháng 12';
+
+  @override
+  String get onboardingDatePickerDay => 'Ngày';
+
+  @override
+  String get onboardingDatePickerMonth => 'Tháng';
+
+  @override
+  String get onboardingDatePickerYear => 'Năm';
+
+  @override
   String get loginTitle => 'Đăng nhập';
 
   @override

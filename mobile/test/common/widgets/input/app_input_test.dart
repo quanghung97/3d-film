@@ -41,6 +41,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('unfocuses when tapping outside the field', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        SizedBox(
+          width: 300,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const AppInput(placeholder: 'Your name'),
+              GestureDetector(
+                key: const ValueKey<String>('input.outside'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () {},
+                child: const SizedBox(height: 80, width: 100),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    final field = find.byKey(AppInputKey.field);
+    await tester.tap(field);
+    await tester.pump();
+    final focusedNode = tester.binding.focusManager.primaryFocus;
+    expect(focusedNode, isNotNull);
+
+    await tester.tap(find.byKey(const ValueKey<String>('input.outside')));
+    await tester.pump();
+
+    expect(focusedNode!.hasFocus, isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('disabled input rejects input and dims its background', (
     tester,
   ) async {
