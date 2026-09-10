@@ -1,0 +1,38 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
+
+part 'entitlement_response.freezed.dart';
+part 'entitlement_response.g.dart';
+
+/// `entitlement` payload returned with the backend auth response.
+@Freezed(fromJson: true, toJson: false)
+abstract class EntitlementResponse with _$EntitlementResponse {
+  const factory EntitlementResponse({
+    /// Current entitlement tier, for example `free` or `pro`.
+    required String plan,
+
+    /// User's preferred interpretation style.
+    @JsonKey(name: 'preferred_interpretation_style')
+    required String preferredInterpretationStyle,
+
+    /// User's preferred interpretation length.
+    @JsonKey(name: 'preferred_interpretation_length')
+    required String preferredInterpretationLength,
+
+    /// Whether the one-time Aha moment has already been consumed.
+    @JsonKey(name: 'aha_consumed') required bool ahaConsumed,
+  }) = _EntitlementResponse;
+
+  factory EntitlementResponse.fromJson(Map<String, dynamic> json) =>
+      _$EntitlementResponseFromJson(json);
+}
+
+extension EntitlementResponseMapping on EntitlementResponse {
+  /// Converts the transport snapshot into the domain entitlement value.
+  EntitlementEntity toEntity() => EntitlementEntity(
+    plan: plan,
+    preferredInterpretationStyle: preferredInterpretationStyle,
+    preferredInterpretationLength: preferredInterpretationLength,
+    ahaConsumed: ahaConsumed,
+  );
+}

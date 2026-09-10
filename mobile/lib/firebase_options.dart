@@ -62,6 +62,10 @@ class DefaultFirebaseOptions {
     messagingSenderId: '641080366200',
     projectId: 'life-light-507908',
     storageBucket: 'life-light-507908.firebasestorage.app',
+    androidClientId:
+        '641080366200-52ace9u6lbed9va3l9gvm8hqkl83eo1o.apps.googleusercontent.com',
+    iosClientId:
+        '641080366200-gemp54b5fpnr790d0eafv9rc7m4afdgm.apps.googleusercontent.com',
     iosBundleId: 'com.geniport.lifelight',
   );
 }

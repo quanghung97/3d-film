@@ -6,7 +6,8 @@ description: Implement and test small dependency-free Dart model fromJson/toJson
 # Implement Manual JSON Serialization
 
 **Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
-**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or
+component keys, following the owning production structure. and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
 ## Confirm manual parsing is appropriate
 
@@ -19,6 +20,10 @@ Inspect neighboring models and dependencies. Use manual serialization only for a
 - Keep wire keys in serialization code and domain invariants in domain/value objects.
 - Decide whether unknown keys are ignored and how unknown enum values behave.
 - Do not silently coerce malformed values unless the external contract requires it.
+- For every handwritten request or response model field, add an adjacent Dart
+  doc comment (`///`) explaining its contract meaning. Include wire-key,
+  nullability/default, unit/format, and allowed-value details when relevant;
+  do not merely repeat the field name.
 
 ## Implement narrowly
 

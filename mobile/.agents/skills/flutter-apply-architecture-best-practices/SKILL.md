@@ -1,12 +1,12 @@
 ---
 name: flutter-apply-architecture-best-practices
-description: Define or review cross-feature Flutter architecture using feature-first Clean Architecture, technical core versus shared business boundaries, domain invariants, responsibility-based state ownership, dependency lifetimes, GoRouter composition, App* design-system layers, and production-mirroring tests. Use for structural decisions, new feature boundaries, major refactors, or architecture reviews; use specialized skills for isolated routing, data, UI, state, localization, DI, or test tasks.
+description: Define or review cross-feature Flutter architecture using the repository's layer-first Clean Architecture, technical core versus shared business boundaries, domain invariants, responsibility-based state ownership, dependency lifetimes, GoRouter composition, App* design-system layers, and production-mirroring tests. Use for structural decisions, new feature boundaries, major refactors, or architecture reviews; use specialized skills for isolated routing, data, UI, state, localization, DI, or test tasks.
 ---
 
 # Flutter Architecture
 
 **Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
-**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or component keys, following the owning production structure and using `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
 Use this skill for structural decisions that cross files or layers. Preserve the repository's established packages and naming unless the user explicitly requests a migration.
 
@@ -52,6 +52,22 @@ lib/
 Follow [current paths and APIs](../../rules/repository-context.md). A `lib/features/<feature>/` tree is an alternative architecture requiring an explicit migration, not an existing location to copy.
 
 Create only directories the feature needs.
+
+## Prefer pattern-based file boundaries
+
+- Inspect the nearest representative module and any user-provided target tree
+  before editing; the established/requested structure is part of the design
+  contract.
+- When a module contains multiple named responsibilities, keep its root file
+  as the composition/public API and split distinct enums, models, extensions,
+  and cohesive widgets into focused sibling files or the existing `widgets/`
+  pattern.
+- For shared components, prefer a component folder under the repository's
+  existing shared area when that is the established pattern. Preserve the root
+  import/export surface and update callers and tests after a move.
+- Do not flatten a requested multi-file pattern into one file. Conversely, do
+  not create speculative layers or one file per trivial helper when no real
+  ownership, reuse, testability, or navigation benefit exists.
 
 ## Separate technical core from shared business code
 
@@ -147,7 +163,7 @@ final strings = AppLocalizations.of(context)!;
 
 `AppColors` is a `ThemeExtension`; `AppTypography` is a context-based facade, so `Theme.of(context).extension<AppTypography>()` is invalid in this repository.
 
-The existing global `l10n` accessor is a legacy convenience. Do not introduce new global getters for reactive UI: a lookup using the root navigator context registers the root context as the inherited dependency, not the consuming widget. Use local lookups in `build`/`didChangeDependencies` so theme and locale changes rebuild the consumer, including subtree overrides and widget tests. See [Flutter inherited dependency semantics](https://api.flutter.dev/flutter/widgets/BuildContext/dependOnInheritedWidgetOfExactType.html).
+The existing global `l10n` accessor in `core/i18n/l10n.dart` is the context-free localization API for BLoC, services, controllers, and callbacks without a consuming `BuildContext`. It resolves through `rootNavigatorKey.currentCtx` and is valid only after the navigator is mounted. Do not use it inside reactive UI: a lookup using the root navigator context registers the root context as the inherited dependency, not the consuming widget. Use a local `final l10n = AppLocalizations.of(context)!` in `build`/`didChangeDependencies` so locale changes rebuild the consumer, including subtree overrides and widget tests. See [Flutter inherited dependency semantics](https://api.flutter.dev/flutter/widgets/BuildContext/dependOnInheritedWidgetOfExactType.html).
 
 Use local context for BLoC/Provider, layout, navigation, dialogs, and sheets. Never use a root navigator context from domain/data code, before mount, in background isolates, or as a service locator.
 

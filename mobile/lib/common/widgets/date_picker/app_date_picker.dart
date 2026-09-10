@@ -1,0 +1,218 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/date_picker/cubit/app_date_picker_cubit.dart';
+import 'package:lifelight/common/widgets/date_picker/widgets/app_date_picker_wheel.dart';
+import 'package:lifelight/common/widgets/keys/app_date_picker_key.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+
+/// A reusable date picker made of three synchronized wheel columns.
+class AppDatePicker extends StatefulWidget {
+  const AppDatePicker({
+    this.initialDate,
+    this.firstDate,
+    this.lastDate,
+    this.onChanged,
+    this.dayWheelKey,
+    this.monthWheelKey,
+    this.yearWheelKey,
+    this.daySelectedValueKey,
+    this.monthSelectedValueKey,
+    this.yearSelectedValueKey,
+    super.key,
+  });
+
+  /// The date centered when the picker is first mounted.
+  final DateTime? initialDate;
+
+  /// The inclusive lower bound for the selectable date range.
+  final DateTime? firstDate;
+
+  /// The inclusive upper bound for the selectable date range.
+  final DateTime? lastDate;
+
+  /// Called after a wheel selection changes the complete date.
+  final ValueChanged<DateTime>? onChanged;
+
+  /// Optional key for the day wheel's scrollable control.
+  final Key? dayWheelKey;
+
+  /// Optional key for the month wheel's scrollable control.
+  final Key? monthWheelKey;
+
+  /// Optional key for the year wheel's scrollable control.
+  final Key? yearWheelKey;
+
+  /// Optional key for the currently selected day label.
+  final Key? daySelectedValueKey;
+
+  /// Optional key for the currently selected month label.
+  final Key? monthSelectedValueKey;
+
+  /// Optional key for the currently selected year label.
+  final Key? yearSelectedValueKey;
+
+  @override
+  State<AppDatePicker> createState() => _AppDatePickerState();
+}
+
+class _AppDatePickerState extends State<AppDatePicker> {
+  late final AppDatePickerCubit _cubit;
+  late final FixedExtentScrollController _dayController;
+  late final FixedExtentScrollController _monthController;
+  late final FixedExtentScrollController _yearController;
+
+  @override
+  void initState() {
+    super.initState();
+    _cubit = AppDatePickerCubit(
+      initialDate: widget.initialDate,
+      firstDate: widget.firstDate,
+      lastDate: widget.lastDate,
+    );
+    _dayController = FixedExtentScrollController(
+      initialItem: _cubit.state.selectedDate.day - 1,
+    );
+    _monthController = FixedExtentScrollController(
+      initialItem: _cubit.state.selectedDate.month - 1,
+    );
+    _yearController = FixedExtentScrollController(
+      initialItem: _cubit.state.selectedDate.year - _cubit.state.firstDate.year,
+    );
+  }
+
+  @override
+  void dispose() {
+    _dayController.dispose();
+    _monthController.dispose();
+    _yearController.dispose();
+    _cubit.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: _cubit,
+      child: BlocConsumer<AppDatePickerCubit, AppDatePickerState>(
+        listener: (_, state) {
+          _syncControllers(state.selectedDate);
+          widget.onChanged?.call(state.selectedDate);
+        },
+        builder: (context, state) {
+          final l10n = AppLocalizations.of(context)!;
+
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final maxWidth = 310.w;
+              final width = constraints.maxWidth.isFinite
+                  ? math.min(constraints.maxWidth, maxWidth)
+                  : maxWidth;
+
+              return SizedBox(
+                width: width,
+                height: 180.r,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: AppDatePickerWheel(
+                        controller: _dayController,
+                        values: List<int>.generate(
+                          DateUtils.getDaysInMonth(
+                            state.selectedDate.year,
+                            state.selectedDate.month,
+                          ),
+                          (index) => index + 1,
+                        ),
+                        selectedIndex: state.selectedDate.day - 1,
+                        selectedWidth: 43,
+                        labelBuilder: (value) => value.toString(),
+                        onSelectedItemChanged: _cubit.selectDay,
+                        wheelKey:
+                            widget.dayWheelKey ?? AppDatePickerKey.dayWheel,
+                        selectedValueKey:
+                            widget.daySelectedValueKey ??
+                            AppDatePickerKey.selectedDay,
+                        semanticLabel: l10n.onboardingDatePickerDay,
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: AppDatePickerWheel(
+                        controller: _monthController,
+                        values: List<int>.generate(12, (index) => index + 1),
+                        selectedIndex: state.selectedDate.month - 1,
+                        selectedWidth: 94,
+                        labelBuilder: (value) => _monthText(l10n, value),
+                        onSelectedItemChanged: _cubit.selectMonth,
+                        wheelKey:
+                            widget.monthWheelKey ?? AppDatePickerKey.monthWheel,
+                        selectedValueKey:
+                            widget.monthSelectedValueKey ??
+                            AppDatePickerKey.selectedMonth,
+                        selectedValueContainerKey:
+                            AppDatePickerKey.selectedMonthContainer,
+                        semanticLabel: l10n.onboardingDatePickerMonth,
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: AppDatePickerWheel(
+                        controller: _yearController,
+                        values: state.years,
+                        selectedIndex:
+                            state.selectedDate.year - state.firstDate.year,
+                        selectedWidth: 66,
+                        labelBuilder: (value) => value.toString(),
+                        onSelectedItemChanged: _cubit.selectYear,
+                        wheelKey:
+                            widget.yearWheelKey ?? AppDatePickerKey.yearWheel,
+                        selectedValueKey:
+                            widget.yearSelectedValueKey ??
+                            AppDatePickerKey.selectedYear,
+                        semanticLabel: l10n.onboardingDatePickerYear,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  String _monthText(AppLocalizations l10n, int month) => switch (month) {
+    1 => l10n.onboardingMonthJanuary,
+    2 => l10n.onboardingMonthFebruary,
+    3 => l10n.onboardingMonthMarch,
+    4 => l10n.onboardingMonthApril,
+    5 => l10n.onboardingMonthMay,
+    6 => l10n.onboardingMonthJune,
+    7 => l10n.onboardingMonthJuly,
+    8 => l10n.onboardingMonthAugust,
+    9 => l10n.onboardingMonthSeptember,
+    10 => l10n.onboardingMonthOctober,
+    11 => l10n.onboardingMonthNovember,
+    12 => l10n.onboardingMonthDecember,
+    _ => '',
+  };
+
+  void _syncControllers(DateTime selectedDate) {
+    _jumpToItemIfNeeded(_dayController, selectedDate.day - 1);
+    _jumpToItemIfNeeded(_monthController, selectedDate.month - 1);
+    _jumpToItemIfNeeded(
+      _yearController,
+      selectedDate.year - _cubit.state.firstDate.year,
+    );
+  }
+
+  void _jumpToItemIfNeeded(FixedExtentScrollController controller, int item) {
+    if (controller.hasClients && controller.selectedItem != item) {
+      controller.jumpToItem(item);
+    }
+  }
+}

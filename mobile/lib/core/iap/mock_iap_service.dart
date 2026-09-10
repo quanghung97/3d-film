@@ -21,11 +21,10 @@ class MockIapService implements IIapService {
         .map(
           (p) => IapProduct(
             id: p.id,
-            title: p.title,
+            // The mock uses the enum name as a non-user-facing fallback. The
+            // paywall resolves known plans through AppLocalizations.
+            title: p.name,
             priceDisplay: p.priceDisplay,
-            trialDescription: p == AppSubscriptionProduct.annual
-                ? '3-day free trial'
-                : null,
           ),
         )
         .toList();

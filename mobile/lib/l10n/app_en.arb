@@ -1,6 +1,52 @@
 {
   "@@locale": "en",
 
+  "appTitle": "Mobile",
+  "@appTitle": {"description": "Application title shown by the platform"},
+
+  "homeTitle": "Home",
+  "@homeTitle": {"description": "Home screen title"},
+  "homeViewPaywall": "View Paywall",
+  "@homeViewPaywall": {"description": "Demo link from the Home screen to the Paywall"},
+  "routeNotFound": "Not found: {route}",
+  "@routeNotFound": {
+    "description": "Fallback screen message for an unknown route",
+    "placeholders": {"route": {"type": "String"}}
+  },
+
+  "bottomNavHome": "Home",
+  "@bottomNavHome": {"description": "Bottom navigation Home label"},
+  "bottomNavAsk": "Ask",
+  "@bottomNavAsk": {"description": "Bottom navigation Ask label"},
+  "bottomNavJournal": "Journal",
+  "@bottomNavJournal": {"description": "Bottom navigation Journal label"},
+  "bottomNavSynastry": "Synastry",
+  "@bottomNavSynastry": {"description": "Bottom navigation Synastry label"},
+  "bottomNavProfile": "Profile",
+  "@bottomNavProfile": {"description": "Bottom navigation Profile label"},
+
+  "cardSelectPro": "PRO",
+  "@cardSelectPro": {"description": "Paid-tier badge on a selectable card"},
+  "inputCharacterCount": "{count}/{max} characters",
+  "@inputCharacterCount": {
+    "description": "Textarea character counter",
+    "placeholders": {
+      "count": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "loadingHide": "Hide loading",
+  "@loadingHide": {"description": "Debug-only action to dismiss the loading dialog"},
+
+  "paywallPlanWeekly": "Weekly",
+  "@paywallPlanWeekly": {"description": "Weekly subscription plan title"},
+  "paywallPlanMonthly": "Monthly",
+  "@paywallPlanMonthly": {"description": "Monthly subscription plan title"},
+  "paywallPlanAnnual": "Annual",
+  "@paywallPlanAnnual": {"description": "Annual subscription plan title"},
+  "paywallAnnualTrial": "3-day free trial",
+  "@paywallAnnualTrial": {"description": "Annual subscription trial description"},
+
   "welcomeTitle": "Welcome",
   "@welcomeTitle": {"description": "Hero title on the Welcome screen"},
   "welcomeSubtitle": "Everything you need, in one simple app.",
@@ -30,6 +76,68 @@
   "@onboardingSlide3Title": {"description": "Onboarding slide 3 title — placeholder copy"},
   "onboardingSlide3Description": "Sign in to get started.",
   "@onboardingSlide3Description": {"description": "Onboarding slide 3 description — placeholder copy"},
+
+  "onboardingAstrologyAlignment": "Astrology Alignment",
+  "onboardingStepOneOfEight": "Step {step} of {total}",
+  "@onboardingStepOneOfEight": {
+    "description": "Current onboarding step progress label",
+    "placeholders": {
+      "step": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "onboardingProfileTitle": "Tell us about yourself",
+  "onboardingYourName": "Your Name *",
+  "onboardingNamePlaceholder": "Input name",
+  "onboardingGender": "Gender *",
+  "onboardingGenderFemale": "Female",
+  "onboardingGenderMale": "Male",
+  "onboardingGenderPreferNotToSay": "Preferred not to say",
+  "onboardingSexualOrientation": "Sexual Orientation *",
+  "onboardingOrientationStraight": "Straight",
+  "onboardingOrientationGayLesbian": "Gay/Lesbian",
+  "onboardingOrientationBisexual": "Bisexual",
+  "onboardingOrientationHeterosexuality": "Heterosexuality",
+  "onboardingOrientationHomosexuality": "Homosexuality",
+  "onboardingOrientationBisexuality": "Bisexuality",
+  "onboardingOrientationAsexuality": "Asexuality",
+  "onboardingOrientationPreferNotToSay": "Prefer not to say",
+  "onboardingContinue": "Continue",
+  "onboardingBirthDateTitle": "When were you born?",
+  "@onboardingBirthDateTitle": {
+    "description": "Question title on the onboarding birthdate step"
+  },
+  "onboardingBirthDateCardTitle": "The Book of Birth Days",
+  "@onboardingBirthDateCardTitle": {
+    "description": "Decorative title above the birthdate wheel picker"
+  },
+  "onboardingAddressTitle": "Where were you born?",
+  "onboardingAddressCityLabel": "City of Birth",
+  "onboardingAddressSearchHint": "Search city",
+  "onboardingAddressSelect": "Select",
+  "onboardingAddressSearchLoading": "Searching...",
+  "onboardingAddressSearchEmpty": "No cities found",
+  "onboardingAddressSearchError": "Unable to load cities",
+  "onboardingBirthTimeTitle": "Do you know your exact birth time?",
+  "onboardingBirthTimeKnownTitle": "Yes, I know my birth time",
+  "onboardingBirthTimeKnownDescription": "Calculates your precise ascendant, lunar mansions (Nakshatras), and unlocks the full interactive Life Map dashboard.",
+  "onboardingBirthTimeUnknownTitle": "No, I don't know my time",
+  "onboardingBirthTimeUnknownDescription": "We'll approximate sunrise. This initializes your cosmic Journal mode, and we can perform Rectification rituals later to find it.",
+  "onboardingMonthJanuary": "January",
+  "onboardingMonthFebruary": "February",
+  "onboardingMonthMarch": "March",
+  "onboardingMonthApril": "April",
+  "onboardingMonthMay": "May",
+  "onboardingMonthJune": "June",
+  "onboardingMonthJuly": "July",
+  "onboardingMonthAugust": "August",
+  "onboardingMonthSeptember": "September",
+  "onboardingMonthOctober": "October",
+  "onboardingMonthNovember": "November",
+  "onboardingMonthDecember": "December",
+  "onboardingDatePickerDay": "Day",
+  "onboardingDatePickerMonth": "Month",
+  "onboardingDatePickerYear": "Year",
 
   "loginTitle": "Sign in",
   "@loginTitle": {"description": "Login screen title"},
@@ -73,7 +181,9 @@
   "paywallPurchaseSuccess": "You're all set!",
   "@paywallPurchaseSuccess": {"description": "Toast shown after a successful mock purchase"},
   "paywallPurchaseFailed": "Purchase failed. Please try again.",
-  "@paywallPurchaseFailed": {"description": "Fallback error toast when a purchase fails"},
+  "@paywallPurchaseFailed": {"description": "Error toast when a purchase fails"},
+  "paywallNoPurchases": "No purchases to restore.",
+  "@paywallNoPurchases": {"description": "Error toast when there are no purchases to restore"},
 
   "apiErrorNetwork": "No internet connection.",
   "@apiErrorNetwork": {"description": "ApiException fallback message for ApiExceptionKind.network"},
@@ -92,5 +202,6 @@
   "apiErrorRateLimited": "Too many requests. Please try again shortly.",
   "@apiErrorRateLimited": {"description": "ApiException fallback message for ApiExceptionKind.rateLimited"},
   "apiErrorGeneric": "Something went wrong.",
-  "@apiErrorGeneric": {"description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"}
+  "@apiErrorGeneric": {"description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"},
+  "welcomeGivingJourneyTitle": "Start Your Giving Journey"
 }

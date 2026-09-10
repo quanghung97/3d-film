@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
 
 /// Semantic typography resolved from the nearest Material text theme.
 final class AppTypography {
@@ -16,6 +17,9 @@ final class AppTypography {
   final AppLabelTypography label;
 
   /// Build only after ScreenUtilPlusInit has initialized the existing canvas.
+  ///
+  /// Every style resolves to the design system's serif face (Lora) via the
+  /// trailing [TextTheme.apply]; per-style overrides stay weight/size only.
   static TextTheme textTheme(ColorScheme colors) => TextTheme(
     displayLarge: TextStyle(
       fontSize: 32.sp,
@@ -65,7 +69,7 @@ final class AppTypography {
       fontWeight: FontWeight.w400,
       color: colors.onSurfaceVariant,
     ),
-  );
+  ).apply(fontFamily: AppTokenFontFamilies.serif);
 }
 
 final class AppTitleTypography {

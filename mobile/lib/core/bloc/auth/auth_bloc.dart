@@ -1,7 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
@@ -21,19 +20,15 @@ part 'auth_bloc.freezed.dart';
 /// at the app root and reused across every route.
 @lazySingleton
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc(this._authRepository, this._localAuthSession, this._secureStore)
+  AuthBloc(this._authRepository, this._localAuthSession)
     : super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
     on<AuthLoginSucceeded>(_onLoginSucceeded);
-    on<AuthOnboardingSeen>(_onOnboardingSeen);
     on<AuthLoggedOut>(_onLoggedOut);
   }
 
   final IAuthRepository _authRepository;
   final LocalAuthSessionStore _localAuthSession;
-  final SecureStore _secureStore;
-
-  static const _hasSeenOnboardingKey = 'app.has_seen_onboarding';
 
   Future<void> _onStartupRequested(
     AuthStartupRequested event,
@@ -43,29 +38,25 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     final session = await _localAuthSession.read();
     if (session != null) {
-      emit(AuthState.authenticated(session.cachedUser));
+      add(AuthEvent.loginSucceeded(session.cachedUser));
       return;
     }
 
-    await _emitUnauthenticated(emit);
+    emit(const AuthState.unauthenticated());
   }
 
   Future<void> _onLoginSucceeded(
     AuthLoginSucceeded event,
     Emitter<AuthState> emit,
   ) async {
-    emit(AuthState.authenticated(event.user));
-  }
+    // Check that user has complete onboarding before marking as authenticated.
 
-  Future<void> _onOnboardingSeen(
-    AuthOnboardingSeen event,
-    Emitter<AuthState> emit,
-  ) async {
-    await _secureStore.write(_hasSeenOnboardingKey, 'true');
-    final current = state;
-    if (current is AuthUnauthenticated) {
-      emit(const AuthState.unauthenticated(hasSeenOnboarding: true));
+    if (!event.user.hasCompletedOnboarding) {
+      emit(const AuthState.onboardingRequired());
+      return;
     }
+
+    emit(AuthState.authenticated(event.user));
   }
 
   Future<void> _onLoggedOut(
@@ -78,9 +69,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }
 
   Future<void> _emitUnauthenticated(Emitter<AuthState> emit) async {
-    final hasSeenOnboarding = await _secureStore.read(_hasSeenOnboardingKey);
-    emit(
-      AuthState.unauthenticated(hasSeenOnboarding: hasSeenOnboarding == 'true'),
-    );
+    emit(const AuthState.unauthenticated());
   }
 }

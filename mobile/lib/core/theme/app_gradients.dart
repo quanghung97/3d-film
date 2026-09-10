@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+
+/// Brand gradients with no exported Figma variable binding (hard-coded in the
+/// design file itself), so they live here as literals rather than in
+/// [AppColors]'s token-backed categories.
+abstract final class AppGradients {
+  /// Button/checkbox border (and checkbox "on" fill) gradient.
+  static const primaryBorder = LinearGradient(
+    colors: [Color(0xFFA5734A), Color(0xFFE0B177)],
+  );
+
+  /// Selected card-select background.
+  static const warmCardBackground = LinearGradient(
+    colors: [Color(0xFFFFF7E0), Color(0xFFF5E9D6)],
+  );
+
+  /// Unselected card-select border, and the life-map CTA card border.
+  static const subtleCardBorder = LinearGradient(
+    colors: [Color(0xFFEFE1BB), Color(0xFFEDD4AE)],
+  );
+
+  /// Life-map / rectification CTA card fill.
+  static const ctaCardBackground = LinearGradient(
+    colors: [Color(0xFF101524), Color(0xFF1A2540)],
+  );
+
+  /// Bottom navigation bar backdrop, running bottom (black) to top.
+  static const navBackground = LinearGradient(
+    colors: [Color(0xFF323232), Color(0xFF000000)],
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+  );
+}

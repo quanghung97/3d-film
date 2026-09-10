@@ -12,8 +12,8 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 /// Real [ISocialAuthService] backed by the native social sign-in SDKs.
 ///
-/// Each provider returns a token the backend `/auth/social` endpoint would
-/// verify: Google and Apple yield a real OIDC id token; Facebook's SDK
+/// Each provider returns a token the backend `/api/v1/auth/social` endpoint
+/// verifies: Google and Apple yield a real OIDC id token; Facebook's SDK
 /// exposes only an access token, so it is forwarded as the token (the
 /// backend distinguishes by provider). Native config (OAuth client ids,
 /// Apple capability, Facebook app id) is required for these to succeed at

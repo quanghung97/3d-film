@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/app_button.dart';
-import 'package:lifelight/common/widgets/app_loading.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
@@ -32,10 +32,12 @@ class PaywallScreen extends StatelessWidget {
     if (state.purchaseStatus == AppBlocStatus.success) {
       AppToast.show(message: l10n.paywallPurchaseSuccess);
     } else if (state.purchaseStatus == AppBlocStatus.failure) {
-      AppToast.show(
-        message: state.error?.displayError(l10n) ?? l10n.paywallPurchaseFailed,
-        type: AppToastType.error,
-      );
+      final message = switch (state.error?.code) {
+        PaywallErrorCode.purchaseFailed => l10n.paywallPurchaseFailed,
+        PaywallErrorCode.noPurchases => l10n.paywallNoPurchases,
+        _ => state.error?.displayError(l10n) ?? l10n.paywallPurchaseFailed,
+      };
+      AppToast.show(message: message, type: AppToastType.error);
     }
   }
 
@@ -52,6 +54,10 @@ class PaywallScreen extends StatelessWidget {
     return AppScaffold(
       showBackButton: true,
       body: BlocConsumer<PaywallBloc, PaywallState>(
+        buildWhen: (previous, current) =>
+            previous.loadProductsStatus != current.loadProductsStatus ||
+            previous.selectedProductId != current.selectedProductId ||
+            previous.products != current.products,
         listenWhen: (previous, current) =>
             previous.purchaseStatus != current.purchaseStatus,
         listener: _listener,

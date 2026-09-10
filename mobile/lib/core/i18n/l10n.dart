@@ -6,5 +6,4 @@ import 'package:lifelight/l10n/app_localizations.dart';
 /// Resolves `AppLocalizations` from the root navigator's `BuildContext`, so
 /// call sites without a local `context` (services, controllers) can read
 /// strings as `l10n.appTitle`.
-AppLocalizations get l10n =>
-    AppLocalizations.of(rootNavigatorKey.currentContext!)!;
+AppLocalizations get l10n => AppLocalizations.of(rootNavigatorKey.currentCtx)!;

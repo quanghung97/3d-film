@@ -84,24 +84,19 @@ class ApiException implements Exception {
   }) {
     final response = exception.response;
     final status = response?.statusCode;
-    final body = response?.data;
-    ApiError? apiError;
-    String? message;
-    if (body is Map<String, dynamic>) {
-      message = body['message'] as String?;
-      final rawError = body['error'];
-      if (rawError is Map<String, dynamic>) {
-        apiError = ApiError.fromJson(rawError);
-      }
-    }
+    final parsed = _parseErrorBody(response?.data);
     return ApiException._(
-      message: message ?? exception.message ?? 'Request failed',
+      message:
+          parsed.message ??
+          (response == null && exception.type != DioExceptionType.badResponse
+              ? exception.message ?? ''
+              : ''),
       errorCode: status ?? 0,
-      code: apiError?.code,
-      fields: apiError?.fields ?? const {},
+      code: parsed.code,
+      fields: parsed.fields,
       requestId: response?.headers.value('x-request-id'),
       retryAfter: _retryAfter(response),
-      kind: _kindForDio(exception, status),
+      kind: _kindForDio(exception, status, parsed.code),
       exception: exception,
       networkError: exception,
       stackTrace: stackTrace,
@@ -116,7 +111,7 @@ class ApiException implements Exception {
     String? code,
     Map<String, List<String>>? fields,
   }) => ApiException._(
-    message: errorMessage ?? 'Something went wrong',
+    message: errorMessage ?? '',
     errorCode: errorCode ?? 0,
     code: code,
     fields: fields ?? const {},
@@ -128,10 +123,10 @@ class ApiException implements Exception {
   factory ApiException.fromResponse(ApiResponse<dynamic> response) {
     final error = response.error;
     return ApiException._(
-      message: response.message,
-      code: error?.code,
+      message: _usableString(response.message) ?? '',
+      code: _usableString(error?.code),
       fields: error?.fields ?? const {},
-      kind: _kindForCode(error?.code),
+      kind: _kindForCode(error?.code) ?? ApiExceptionKind.unknown,
     );
   }
 
@@ -146,7 +141,7 @@ class ApiException implements Exception {
 
     if (error is PlatformException) {
       return ApiException._(
-        message: error.message ?? 'Platform exception occurred',
+        message: error.message ?? '',
         kind: ApiExceptionKind.client,
         exception: error,
         stackTrace: stackTrace,
@@ -166,9 +161,14 @@ class ApiException implements Exception {
   /// [AppLocalizations] instance in scope (e.g. `AppLocalizations.of(context)!`)
   /// since this class has no [BuildContext] of its own.
   String displayError(AppLocalizations l10n) {
-    if (message.isNotEmpty) {
-      return message[0].toUpperCase() + message.substring(1);
-    }
+    // Stable app mappings take precedence over backend copy, then kind-level
+    // localization supplies the safe fallback when no message is usable.
+    final localizedCodeMessage = _localizedMessageForCode(l10n, code);
+    if (localizedCodeMessage != null) return localizedCodeMessage;
+
+    final normalizedMessage = _normalizeMessage(message);
+    if (normalizedMessage != null) return normalizedMessage;
+
     return switch (kind) {
       ApiExceptionKind.network => l10n.apiErrorNetwork,
       ApiExceptionKind.timeout => l10n.apiErrorTimeout,
@@ -228,7 +228,54 @@ class ApiException implements Exception {
     return seconds == null ? null : Duration(seconds: seconds);
   }
 
-  static ApiExceptionKind _kindForDio(DioException e, int? status) {
+  static ({String? message, String? code, Map<String, List<String>> fields})
+  _parseErrorBody(Object? body) {
+    if (body is! Map<String, dynamic>) {
+      return (message: null, code: null, fields: const {});
+    }
+
+    // Both supported envelopes use the same precedence: a top-level message
+    // beats a direct error string, and a top-level code beats a nested code.
+    final rawError = body['error'];
+    final apiError = rawError is Map<String, dynamic>
+        ? ApiError.fromJson(rawError)
+        : null;
+
+    return (
+      message: _usableString(body['message']) ?? _usableString(rawError),
+      code: _usableString(body['code']) ?? _usableString(apiError?.code),
+      fields: apiError?.fields ?? const {},
+    );
+  }
+
+  static String? _usableString(Object? value) {
+    if (value is! String) return null;
+    final normalized = value.trim();
+    return normalized.isEmpty ? null : normalized;
+  }
+
+  static String? _normalizeMessage(String value) {
+    final normalized = _usableString(value);
+    if (normalized == null) return null;
+    return normalized[0].toUpperCase() + normalized.substring(1);
+  }
+
+  static String? _localizedMessageForCode(
+    AppLocalizations l10n,
+    String? code,
+  ) => switch (code) {
+    'SRV-001' || 'INTERNAL_SERVER_ERROR' => l10n.apiErrorServer,
+    'AUTH-005' || 'AUTH-006' => l10n.apiErrorUnauthorized,
+    'VAL-001' => l10n.apiErrorValidation,
+    'QUOTA-001' => l10n.apiErrorRateLimited,
+    _ => null,
+  };
+
+  static ApiExceptionKind _kindForDio(
+    DioException e,
+    int? status,
+    String? code,
+  ) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
@@ -245,6 +292,8 @@ class ApiException implements Exception {
         break;
     }
     if (e.error is SocketException) return ApiExceptionKind.network;
+    final backendKind = _kindForCode(code);
+    if (backendKind != null) return backendKind;
     return switch (status) {
       401 => ApiExceptionKind.unauthorized,
       403 => ApiExceptionKind.forbidden,
@@ -252,18 +301,22 @@ class ApiException implements Exception {
       422 => ApiExceptionKind.validation,
       429 => ApiExceptionKind.rateLimited,
       400 => ApiExceptionKind.badRequest,
+      409 => ApiExceptionKind.badRequest,
       final s? when s >= 500 => ApiExceptionKind.server,
       _ => ApiExceptionKind.unknown,
     };
   }
 
-  static ApiExceptionKind _kindForCode(String? code) => switch (code) {
+  static ApiExceptionKind? _kindForCode(String? code) => switch (code) {
     'UNAUTHORIZED' => ApiExceptionKind.unauthorized,
+    'AUTH-005' || 'AUTH-006' => ApiExceptionKind.unauthorized,
     'FORBIDDEN' => ApiExceptionKind.forbidden,
     'NOT_FOUND' => ApiExceptionKind.notFound,
     'VALIDATION_ERROR' => ApiExceptionKind.validation,
-    'INTERNAL_SERVER_ERROR' => ApiExceptionKind.server,
-    _ => ApiExceptionKind.badRequest,
+    'VAL-001' => ApiExceptionKind.validation,
+    'QUOTA-001' => ApiExceptionKind.rateLimited,
+    'INTERNAL_SERVER_ERROR' || 'SRV-001' => ApiExceptionKind.server,
+    _ => null,
   };
 
   @override

@@ -19,10 +19,16 @@ Project-specific `AGENTS.md` and skills override this file.
 - Do not add dependencies unless required and approved.
 - Do not introduce a new state management, routing, styling, networking, or DI convention.
 - Do not manually edit generated files: `*.g.dart`, `*.freezed.dart`, `*.gr.dart`, `*.config.dart`.
+- Add an adjacent Dart doc comment (`///`) to every field in a handwritten
+  request or response model. The comment must explain the field's meaning in
+  the contract, not merely repeat its Dart name. Include wire-key mapping,
+  nullability/default semantics, units, or allowed values when they are not
+  obvious from the declaration.
 - Use `dart format` and project-approved analyze/test commands.
 - Keep widgets small and composable.
 - Avoid expensive work in `build()`.
 - Use lazy builders for long lists.
 - Use `const` where useful.
 - Prefer null-safe code; avoid `!` unless truly guaranteed.
-- Use comments only for non-obvious decisions.
+- Outside request/response field documentation, use comments only for
+  non-obvious decisions.

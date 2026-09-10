@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/home/keys/home_key.dart';
 
 /// Post-auth landing screen.
 ///
@@ -13,16 +15,21 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text('Home'),
+            Text(l10n.homeTitle, key: HomeKey.title),
             SizedBox(height: AppSpacing.lg),
             TextButton(
+              key: HomeKey.viewPaywall,
               onPressed: () => context.push(Routes.paywall),
-              child: const Text('View Paywall'),
+              child: Text(
+                l10n.homeViewPaywall,
+                key: HomeKey.viewPaywallLabel,
+              ),
             ),
           ],
         ),

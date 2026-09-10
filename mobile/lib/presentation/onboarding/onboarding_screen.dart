@@ -1,21 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/app_button.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
-import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/onboarding/address/onboarding_address.dart';
+import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
-import 'package:lifelight/presentation/onboarding/widgets/onboarding_page_indicator.dart';
-import 'package:lifelight/presentation/onboarding/widgets/onboarding_slide.dart';
+import 'package:lifelight/presentation/onboarding/birthdate/onboarding_birthdate.dart';
+import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
 
-/// A 3-slide introduction carousel shown once to a fresh install at
-/// [Routes.onboarding]. "Skip"/finishing the last slide both mark onboarding
-/// as seen (via the app-scoped `AuthBloc`) and continue to [Routes.login].
+/// The entry point for the eight-step astrology onboarding flow.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -24,8 +22,13 @@ class OnboardingScreen extends StatefulWidget {
 }
 
 class _OnboardingScreenState extends State<OnboardingScreen> {
-  final _pageController = PageController();
-  static const _pageCount = 3;
+  late final PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+  }
 
   @override
   void dispose() {
@@ -33,111 +36,179 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.dispose();
   }
 
-  void _onPageChanged(int index) {
-    context.read<OnboardingBloc>().add(OnboardingEvent.pageChanged(index));
-  }
-
-  void _onNext(int currentPage) {
-    if (currentPage == _pageCount - 1) {
-      _finish();
+  void _onContinue(BuildContext context) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    final state = context.read<OnboardingBloc>().state;
+    if (!_canContinue(state)) return;
+    if (state.currentPage >= AppConstants.onboardingBirthTimeStep - 1) {
       return;
     }
+
     _pageController.nextPage(
-      duration: const Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 240),
       curve: Curves.easeOut,
     );
   }
 
-  void _finish() {
-    context.read<AuthBloc>().add(const AuthEvent.onboardingSeen());
-    context.go(Routes.login);
-  }
+  bool _canContinue(OnboardingState state) => switch (state.currentPage) {
+    0 =>
+      state.name.trim().isNotEmpty &&
+          state.gender.name.isNotEmpty &&
+          state.sexualOrientation.name.isNotEmpty,
+    1 => state.birthDate != null,
+    2 => state.birthPlace != null,
+    3 => true,
+    _ => false,
+  };
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final slides = [
-      OnboardingSlide(
-        illustration: Assets.images.imageWelcomeHero.image(height: 200.h),
-        title: l10n.onboardingSlide1Title,
-        description: l10n.onboardingSlide1Description,
-      ),
-      OnboardingSlide(
-        illustration: Assets.images.imageWelcomeHero.image(height: 200.h),
-        title: l10n.onboardingSlide2Title,
-        description: l10n.onboardingSlide2Description,
-      ),
-      OnboardingSlide(
-        illustration: Assets.images.imageWelcomeHero.image(height: 200.h),
-        title: l10n.onboardingSlide3Title,
-        description: l10n.onboardingSlide3Description,
-      ),
-    ];
 
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: const SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        systemNavigationBarColor: Colors.transparent,
+        statusBarIconBrightness: Brightness.light,
+        systemNavigationBarIconBrightness: Brightness.light,
+      ),
+      child: Scaffold(
+        key: OnboardingKey.screen,
+        backgroundColor: Colors.black,
+        resizeToAvoidBottomInset: false,
+        body: Stack(
+          fit: StackFit.expand,
           children: [
-            Align(
-              alignment: Alignment.topRight,
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppSpacing.lg,
-                  vertical: AppSpacing.sm,
-                ),
-                child: TextButton(
-                  onPressed: _finish,
-                  child: Text(
-                    l10n.onboardingSkip,
-                    style: AppTypography.of(context).body.compact,
-                  ),
-                ),
+            Positioned.fill(
+              child: Assets.images.imageOnboardingBackground.image(
+                fit: BoxFit.cover,
               ),
             ),
-            Expanded(
-              child: PageView(
-                controller: _pageController,
-                onPageChanged: _onPageChanged,
-                children: slides,
-              ),
-            ),
-            BlocBuilder<OnboardingBloc, OnboardingState>(
-              buildWhen: (previous, current) =>
-                  previous.currentPage != current.currentPage,
-              builder: (context, state) {
-                return Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.lg),
-                  child: OnboardingPageIndicator(
-                    pageCount: _pageCount,
-                    currentPage: state.currentPage,
-                  ),
-                );
-              },
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                0,
-                AppSpacing.xl,
-                AppSpacing.xl,
-              ),
-              child: BlocBuilder<OnboardingBloc, OnboardingState>(
-                buildWhen: (previous, current) =>
-                    previous.currentPage != current.currentPage,
-                builder: (context, state) {
-                  final isLast = state.currentPage == _pageCount - 1;
-                  return SizedBox(
-                    width: double.infinity,
-                    child: AppButton(
-                      label: isLast
-                          ? l10n.onboardingGetStarted
-                          : l10n.onboardingNext,
-                      size: AppButtonSize.l,
-                      onPressed: () => _onNext(state.currentPage),
+            Column(
+              children: [
+                60.verticalSpace,
+                Expanded(
+                  child: BlocBuilder<OnboardingBloc, OnboardingState>(
+                    buildWhen: (previous, current) =>
+                        previous.currentPage != current.currentPage ||
+                        previous.name != current.name ||
+                        previous.gender != current.gender ||
+                        previous.sexualOrientation !=
+                            current.sexualOrientation ||
+                        previous.birthDate != current.birthDate ||
+                        previous.birthPlace != current.birthPlace ||
+                        previous.birthTimeKnowledge !=
+                            current.birthTimeKnowledge,
+                    builder: (context, state) => PageView(
+                      controller: _pageController,
+                      onPageChanged: (index) {
+                        final bloc = context.read<OnboardingBloc>();
+                        bloc.add(OnboardingEvent.pageChanged(index));
+                        if (index == AppConstants.onboardingBirthDateStep - 1 &&
+                            bloc.state.birthDate == null) {
+                          bloc.add(
+                            OnboardingEvent.birthDateChanged(
+                              AppConstants.onboardingDefaultBirthDate,
+                            ),
+                          );
+                        }
+                      },
+                      children: [
+                        //* Profile Section: Collects identity and orientation details.
+                        OnboardingProfile(
+                          step: AppConstants.onboardingProfileStep,
+                          totalSteps: AppConstants.onboardingTotalSteps,
+                          gender: state.gender,
+                          sexualOrientation: state.sexualOrientation,
+                          onNameChanged: (name) {
+                            context.read<OnboardingBloc>().add(
+                              OnboardingEvent.nameChanged(name),
+                            );
+                          },
+                          onGenderChanged: (gender) {
+                            context.read<OnboardingBloc>().add(
+                              OnboardingEvent.genderChanged(gender),
+                            );
+                          },
+                          onOrientationChanged: (orientation) {
+                            context.read<OnboardingBloc>().add(
+                              OnboardingEvent.orientationChanged(orientation),
+                            );
+                          },
+                        ),
+                        //* Birthdate Section: Collects the user's birth date.
+                        OnboardingBirthDate(
+                          step: AppConstants.onboardingBirthDateStep,
+                          totalSteps: AppConstants.onboardingTotalSteps,
+                          birthDate:
+                              state.birthDate ??
+                              AppConstants.onboardingDefaultBirthDate,
+                          onBirthDateChanged: (birthDate) {
+                            context.read<OnboardingBloc>().add(
+                              OnboardingEvent.birthDateChanged(birthDate),
+                            );
+                          },
+                        ),
+                        //* Address Section: Collects the birthplace used by the birth chart.
+                        OnboardingAddress(
+                          step: AppConstants.onboardingAddressStep,
+                          totalSteps: AppConstants.onboardingTotalSteps,
+                          selectedBirthPlace: state.birthPlace,
+                          onBirthPlaceSelected: (birthPlace) {
+                            context.read<OnboardingBloc>().add(
+                              OnboardingEvent.birthPlaceChanged(birthPlace),
+                            );
+                          },
+                        ),
+                        //* Birth Time Section: Captures whether the exact birth time is known.
+                        OnboardingBirthTime(
+                          step: AppConstants.onboardingBirthTimeStep,
+                          totalSteps: AppConstants.onboardingTotalSteps,
+                          selected: state.birthTimeKnowledge,
+                          onChanged: (knowledge) {
+                            context.read<OnboardingBloc>().add(
+                              OnboardingEvent.birthTimeKnowledgeChanged(
+                                knowledge,
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
-                  );
-                },
-              ),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.only(
+                    left: 20.w,
+                    right: 20.w,
+                    bottom: 40.h,
+                  ),
+                  child: BlocBuilder<OnboardingBloc, OnboardingState>(
+                    buildWhen: (previous, current) =>
+                        previous.currentPage != current.currentPage ||
+                        previous.name != current.name ||
+                        previous.gender != current.gender ||
+                        previous.sexualOrientation !=
+                            current.sexualOrientation ||
+                        previous.birthDate != current.birthDate ||
+                        previous.birthPlace != current.birthPlace ||
+                        previous.birthTimeKnowledge !=
+                            current.birthTimeKnowledge,
+                    builder: (context, state) {
+                      final canContinue = _canContinue(state);
+                      return AppButton(
+                        label: l10n.onboardingContinue,
+                        buttonKey: OnboardingKey.continueButton,
+                        size: AppButtonSize.l,
+                        enabled: canContinue,
+                        onPressed: canContinue
+                            ? () => _onContinue(context)
+                            : null,
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ],
         ),

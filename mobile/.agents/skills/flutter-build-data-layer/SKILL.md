@@ -6,7 +6,8 @@ description: Build or review a Flutter feature's data/domain boundary, including
 # Build a Flutter Data Layer
 
 **Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
-**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or
+component keys, following the owning production structure. and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
 Inspect the repository's existing networking, storage, serialization, result/failure, DI, and naming conventions before writing code. Read only the references relevant to the task:
 
@@ -48,6 +49,10 @@ Put domain-agnostic clients, common failure primitives, and reusable storage inf
 - Make DTOs match wire contracts, including nullable and optional distinctions.
 - Make local models match persistence contracts.
 - Make domain entities express business meaning and invariants.
+- Add an adjacent Dart doc comment (`///`) to every field in a handwritten
+  request or response DTO. Explain the field's semantic role and document
+  wire-key mapping, nullability/default semantics, units/format, or allowed
+  values whenever those details are part of the contract.
 - Prefer mapping extensions colocated with the model they adapt.
 - Keep a short extension in the DTO/model file; place a longer one in an adjacent `<model>_mapping.dart` under the same `models/` area.
 - Do not create a general `mappers/` folder by default.

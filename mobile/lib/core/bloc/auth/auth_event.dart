@@ -9,10 +9,6 @@ sealed class AuthEvent with _$AuthEvent {
   /// Fired by `LoginBloc` after a successful sign-in.
   const factory AuthEvent.loginSucceeded(UserEntity user) = AuthLoginSucceeded;
 
-  /// Fired when the onboarding carousel is skipped or finished, so a later
-  /// cold start goes straight to Welcome/Login instead of Onboarding again.
-  const factory AuthEvent.onboardingSeen() = AuthOnboardingSeen;
-
   /// Fired on sign-out.
   const factory AuthEvent.loggedOut() = AuthLoggedOut;
 }

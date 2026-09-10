@@ -2,7 +2,7 @@
 
 ## Follow the actual contract
 
-Inspect representative responses, API documentation, existing models, and tests. Do not impose a universal `{success, data, message}` envelope. Model each backend's real success, error, metadata, and pagination shapes.
+Inspect representative responses, API documentation, existing models, and tests. Do not impose a universal `{success, data, message}` envelope. Model each backend's real success, error, metadata, and pagination shapes. Add an adjacent Dart doc comment (`///`) to every field in a handwritten request or response model, explaining its contract meaning and relevant wire-key, nullable/default, unit/format, or allowed-value semantics.
 
 ## Translate errors once
 

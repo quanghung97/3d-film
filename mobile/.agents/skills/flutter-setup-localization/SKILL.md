@@ -6,7 +6,8 @@ description: Use when initializing or updating Flutter localization, ARB message
 # Set Up Flutter Localization
 
 **Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
-**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or
+component keys, following the owning production structure. and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
 ## Inspect first
 
@@ -105,7 +106,21 @@ Example:
 
 Use `AppLocalizations.of(context)` from the consuming widget's local context in `build` or `didChangeDependencies`. Match nullability to the generated class (`!` is needed with the current default nullable getter; omit it when `nullable-getter: false` is configured).
 
-The existing global `l10n` getter uses the root navigator context. It is not a reactive subscription for a widget reading it: [inherited lookups register the context used for the lookup](https://api.flutter.dev/flutter/widgets/BuildContext/dependOnInheritedWidgetOfExactType.html). Use local context for UI, subtree overrides, tests, and runtime locale changes. Keep domain/data state locale-independent and translate semantic outcomes in presentation. Do not create a new global root-context accessor or use it before mount.
+The existing global `l10n` getter in `core/i18n/l10n.dart` uses
+`rootNavigatorKey.currentCtx` and is the context-free API for BLoC, services,
+controllers, and callbacks without a `BuildContext`. It is valid only after the
+navigator is mounted. In reactive UI, use a local alias instead:
+
+```dart
+final l10n = AppLocalizations.of(context)!;
+```
+
+The root lookup is not a reactive subscription for the consuming widget:
+[inherited lookups register the context used for the lookup](https://api.flutter.dev/flutter/widgets/BuildContext/dependOnInheritedWidgetOfExactType.html).
+Use local context for UI, subtree overrides, tests, and runtime locale changes.
+Keep domain/data state locale-independent and translate semantic outcomes in
+presentation. Do not create additional global root-context accessors or read
+`l10n` before the navigator is mounted.
 
 ## Locale changes
 

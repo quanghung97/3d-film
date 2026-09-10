@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/keys/app_button_key.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+
+void main() {
+  testWidgets('renders the label', (tester) async {
+    await tester.pumpWidget(
+      _harness(AppButton(label: 'Continue', onPressed: () {})),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(AppButtonKey.label)).data,
+      'Continue',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final variant in AppButtonVariant.values) {
+    for (final size in AppButtonSize.values) {
+      testWidgets('renders $variant at size $size without exception', (
+        tester,
+      ) async {
+        await tester.pumpWidget(
+          _harness(
+            AppButton(
+              label: 'Label',
+              variant: variant,
+              size: size,
+              onPressed: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(AppButtonKey.button), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  testWidgets('invokes onPressed when tapped and enabled', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _harness(AppButton(label: 'Continue', onPressed: () => taps++)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(AppButtonKey.button));
+    await tester.pumpAndSettle();
+
+    expect(taps, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('does not invoke onPressed when disabled', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(
+      _harness(
+        AppButton(label: 'Continue', enabled: false, onPressed: () => taps++),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(AppButtonKey.button), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(taps, 0);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('dims the disabled button to half opacity', (tester) async {
+    await tester.pumpWidget(
+      _harness(AppButton(label: 'Continue', enabled: false, onPressed: () {})),
+    );
+    await tester.pumpAndSettle();
+
+    final opacity = tester.widget<Opacity>(
+      find.ancestor(
+        of: find.byKey(AppButtonKey.button),
+        matching: find.byType(Opacity),
+      ),
+    );
+    expect(opacity.opacity, 0.5);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('keeps full opacity when enabled', (tester) async {
+    await tester.pumpWidget(
+      _harness(AppButton(label: 'Continue', onPressed: () {})),
+    );
+    await tester.pumpAndSettle();
+
+    final opacityFinder = find.ancestor(
+      of: find.byKey(AppButtonKey.button),
+      matching: find.byType(Opacity),
+    );
+    if (opacityFinder.evaluate().isNotEmpty) {
+      expect(tester.widget<Opacity>(opacityFinder).opacity, 1);
+    }
+    expect(tester.takeException(), isNull);
+  });
+}
+
+Widget _harness(Widget child) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.light,
+    home: Scaffold(body: child),
+  ),
+);

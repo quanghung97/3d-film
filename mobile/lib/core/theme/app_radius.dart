@@ -5,6 +5,8 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 /// Each getter is already `.r`-scaled — use it directly (e.g.
 /// `BorderRadius.circular(AppRadius.lg)`) and do NOT re-apply `.r`.
 abstract final class AppRadius {
+  static double get xxs => 2.r;
+
   static double get xs => 4.r;
 
   static double get sm => 8.r;

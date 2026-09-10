@@ -28,28 +28,124 @@ class $AssetsIconsGen {
   /// File path: assets/icons/icon_apple.svg
   SvgGenImage get iconApple => const SvgGenImage('assets/icons/icon_apple.svg');
 
+  /// File path: assets/icons/icon_calendar.svg
+  SvgGenImage get iconCalendar =>
+      const SvgGenImage('assets/icons/icon_calendar.svg');
+
+  /// File path: assets/icons/icon_clock.svg
+  SvgGenImage get iconClock => const SvgGenImage('assets/icons/icon_clock.svg');
+
   /// File path: assets/icons/icon_google.svg
   SvgGenImage get iconGoogle =>
       const SvgGenImage('assets/icons/icon_google.svg');
 
+  /// File path: assets/icons/icon_nav_ask.svg
+  SvgGenImage get iconNavAsk =>
+      const SvgGenImage('assets/icons/icon_nav_ask.svg');
+
+  /// File path: assets/icons/icon_nav_home.png
+  AssetGenImage get iconNavHome =>
+      const AssetGenImage('assets/icons/icon_nav_home.png');
+
+  /// File path: assets/icons/icon_nav_journal.svg
+  SvgGenImage get iconNavJournal =>
+      const SvgGenImage('assets/icons/icon_nav_journal.svg');
+
+  /// File path: assets/icons/icon_nav_profile.svg
+  SvgGenImage get iconNavProfile =>
+      const SvgGenImage('assets/icons/icon_nav_profile.svg');
+
+  /// File path: assets/icons/icon_nav_synastry.svg
+  SvgGenImage get iconNavSynastry =>
+      const SvgGenImage('assets/icons/icon_nav_synastry.svg');
+
+  /// File path: assets/icons/icon_search.svg
+  SvgGenImage get iconSearch =>
+      const SvgGenImage('assets/icons/icon_search.svg');
+
   /// List of all assets
-  List<SvgGenImage> get values => [
+  List<dynamic> get values => [
     iconAppFacebook,
     iconAppLogo,
     iconApple,
+    iconCalendar,
+    iconClock,
     iconGoogle,
+    iconNavAsk,
+    iconNavHome,
+    iconNavJournal,
+    iconNavProfile,
+    iconNavSynastry,
+    iconSearch,
   ];
 }
 
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
+  /// File path: assets/images/image_btn_bg.svg
+  SvgGenImage get imageBtnBg =>
+      const SvgGenImage('assets/images/image_btn_bg.svg');
+
+  /// File path: assets/images/image_card_active.svg
+  SvgGenImage get imageCardActive =>
+      const SvgGenImage('assets/images/image_card_active.svg');
+
+  /// File path: assets/images/image_card_deactive.svg
+  SvgGenImage get imageCardDeactive =>
+      const SvgGenImage('assets/images/image_card_deactive.svg');
+
+  /// File path: assets/images/image_card_select_lock.png
+  AssetGenImage get imageCardSelectLock =>
+      const AssetGenImage('assets/images/image_card_select_lock.png');
+
+  /// File path: assets/images/image_dialog_bg_default.svg
+  SvgGenImage get imageDialogBgDefault =>
+      const SvgGenImage('assets/images/image_dialog_bg_default.svg');
+
+  /// File path: assets/images/image_dialog_bg_lighter.svg
+  SvgGenImage get imageDialogBgLighter =>
+      const SvgGenImage('assets/images/image_dialog_bg_lighter.svg');
+
+  /// File path: assets/images/image_lifemap_lotus.png
+  AssetGenImage get imageLifemapLotus =>
+      const AssetGenImage('assets/images/image_lifemap_lotus.png');
+
+  /// File path: assets/images/image_lifemap_starburst.png
+  AssetGenImage get imageLifemapStarburst =>
+      const AssetGenImage('assets/images/image_lifemap_starburst.png');
+
+  /// File path: assets/images/image_onboarding_background.webp
+  AssetGenImage get imageOnboardingBackground =>
+      const AssetGenImage('assets/images/image_onboarding_background.webp');
+
+  /// File path: assets/images/image_splash_welcome.webp
+  AssetGenImage get imageSplashWelcome =>
+      const AssetGenImage('assets/images/image_splash_welcome.webp');
+
+  /// File path: assets/images/image_welcome_background.webp
+  AssetGenImage get imageWelcomeBackground =>
+      const AssetGenImage('assets/images/image_welcome_background.webp');
+
   /// File path: assets/images/image_welcome_hero.webp
   AssetGenImage get imageWelcomeHero =>
       const AssetGenImage('assets/images/image_welcome_hero.webp');
 
   /// List of all assets
-  List<AssetGenImage> get values => [imageWelcomeHero];
+  List<dynamic> get values => [
+    imageBtnBg,
+    imageCardActive,
+    imageCardDeactive,
+    imageCardSelectLock,
+    imageDialogBgDefault,
+    imageDialogBgLighter,
+    imageLifemapLotus,
+    imageLifemapStarburst,
+    imageOnboardingBackground,
+    imageSplashWelcome,
+    imageWelcomeBackground,
+    imageWelcomeHero,
+  ];
 }
 
 abstract final class Assets {

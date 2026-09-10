@@ -13,7 +13,9 @@ class TermsAgreementLabel extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return Text(
       l10n.loginTermsAgreement,
-      style: AppTypography.of(context).label.small,
+      style: AppTypography.of(
+        context,
+      ).label.small.copyWith(color: Colors.white),
     );
   }
 }

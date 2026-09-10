@@ -9,6 +9,58 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
+  String get appTitle => 'Lifelight';
+
+  @override
+  String get homeTitle => 'Trang chủ';
+
+  @override
+  String get homeViewPaywall => 'Xem gói Premium';
+
+  @override
+  String routeNotFound(String route) {
+    return 'Không tìm thấy: $route';
+  }
+
+  @override
+  String get bottomNavHome => 'Trang chủ';
+
+  @override
+  String get bottomNavAsk => 'Hỏi';
+
+  @override
+  String get bottomNavJournal => 'Nhật ký';
+
+  @override
+  String get bottomNavSynastry => 'Synastry';
+
+  @override
+  String get bottomNavProfile => 'Hồ sơ';
+
+  @override
+  String get cardSelectPro => 'PRO';
+
+  @override
+  String inputCharacterCount(int count, int max) {
+    return '$count/$max ký tự';
+  }
+
+  @override
+  String get loadingHide => 'Ẩn trạng thái tải';
+
+  @override
+  String get paywallPlanWeekly => 'Hàng tuần';
+
+  @override
+  String get paywallPlanMonthly => 'Hàng tháng';
+
+  @override
+  String get paywallPlanAnnual => 'Hàng năm';
+
+  @override
+  String get paywallAnnualTrial => 'Dùng thử miễn phí 3 ngày';
+
+  @override
   String get welcomeTitle => 'Chào mừng';
 
   @override
@@ -51,6 +103,157 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingSlide3Description => 'Đăng nhập để bắt đầu.';
+
+  @override
+  String get onboardingAstrologyAlignment => 'Kết nối chiêm tinh';
+
+  @override
+  String onboardingStepOneOfEight(int step, int total) {
+    return 'Bước $step trên $total';
+  }
+
+  @override
+  String get onboardingProfileTitle => 'Hãy cho chúng tôi biết về bạn';
+
+  @override
+  String get onboardingYourName => 'Tên của bạn *';
+
+  @override
+  String get onboardingNamePlaceholder => 'Nhập tên';
+
+  @override
+  String get onboardingGender => 'Giới tính *';
+
+  @override
+  String get onboardingGenderFemale => 'Nữ';
+
+  @override
+  String get onboardingGenderMale => 'Nam';
+
+  @override
+  String get onboardingGenderPreferNotToSay => 'Không muốn tiết lộ';
+
+  @override
+  String get onboardingSexualOrientation => 'Xu hướng tính dục *';
+
+  @override
+  String get onboardingOrientationStraight => 'Dị tính';
+
+  @override
+  String get onboardingOrientationGayLesbian => 'Đồng tính nam/nữ';
+
+  @override
+  String get onboardingOrientationBisexual => 'Song tính';
+
+  @override
+  String get onboardingOrientationHeterosexuality => 'Dị tính';
+
+  @override
+  String get onboardingOrientationHomosexuality => 'Đồng tính';
+
+  @override
+  String get onboardingOrientationBisexuality => 'Song tính';
+
+  @override
+  String get onboardingOrientationAsexuality => 'Vô tính';
+
+  @override
+  String get onboardingOrientationPreferNotToSay => 'Không muốn tiết lộ';
+
+  @override
+  String get onboardingContinue => 'Tiếp tục';
+
+  @override
+  String get onboardingBirthDateTitle => 'Bạn sinh ngày nào?';
+
+  @override
+  String get onboardingBirthDateCardTitle => 'Cuốn sách ngày sinh';
+
+  @override
+  String get onboardingAddressTitle => 'Bạn sinh ra ở đâu?';
+
+  @override
+  String get onboardingAddressCityLabel => 'Thành phố nơi sinh';
+
+  @override
+  String get onboardingAddressSearchHint => 'Tìm thành phố';
+
+  @override
+  String get onboardingAddressSelect => 'Chọn';
+
+  @override
+  String get onboardingAddressSearchLoading => 'Đang tìm...';
+
+  @override
+  String get onboardingAddressSearchEmpty => 'Không tìm thấy thành phố';
+
+  @override
+  String get onboardingAddressSearchError =>
+      'Không thể tải danh sách thành phố';
+
+  @override
+  String get onboardingBirthTimeTitle =>
+      'Bạn có biết chính xác giờ sinh của mình không?';
+
+  @override
+  String get onboardingBirthTimeKnownTitle => 'Có, tôi biết giờ sinh của mình';
+
+  @override
+  String get onboardingBirthTimeKnownDescription =>
+      'Tính chính xác cung Mọc, các Nakshatra và mở khóa toàn bộ bảng điều khiển Life Map tương tác.';
+
+  @override
+  String get onboardingBirthTimeUnknownTitle =>
+      'Không, tôi không biết giờ sinh';
+
+  @override
+  String get onboardingBirthTimeUnknownDescription =>
+      'Chúng tôi sẽ ước tính theo lúc bình minh. Chế độ Nhật ký vũ trụ sẽ được khởi tạo và bạn có thể hiệu chỉnh sau.';
+
+  @override
+  String get onboardingMonthJanuary => 'Tháng 1';
+
+  @override
+  String get onboardingMonthFebruary => 'Tháng 2';
+
+  @override
+  String get onboardingMonthMarch => 'Tháng 3';
+
+  @override
+  String get onboardingMonthApril => 'Tháng 4';
+
+  @override
+  String get onboardingMonthMay => 'Tháng 5';
+
+  @override
+  String get onboardingMonthJune => 'Tháng 6';
+
+  @override
+  String get onboardingMonthJuly => 'Tháng 7';
+
+  @override
+  String get onboardingMonthAugust => 'Tháng 8';
+
+  @override
+  String get onboardingMonthSeptember => 'Tháng 9';
+
+  @override
+  String get onboardingMonthOctober => 'Tháng 10';
+
+  @override
+  String get onboardingMonthNovember => 'Tháng 11';
+
+  @override
+  String get onboardingMonthDecember => 'Tháng 12';
+
+  @override
+  String get onboardingDatePickerDay => 'Ngày';
+
+  @override
+  String get onboardingDatePickerMonth => 'Tháng';
+
+  @override
+  String get onboardingDatePickerYear => 'Năm';
 
   @override
   String get loginTitle => 'Đăng nhập';
@@ -119,6 +322,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get paywallPurchaseFailed => 'Giao dịch thất bại. Vui lòng thử lại.';
 
   @override
+  String get paywallNoPurchases => 'Không có giao dịch để khôi phục.';
+
+  @override
   String get apiErrorNetwork => 'Không có kết nối internet.';
 
   @override
@@ -146,4 +352,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get apiErrorGeneric => 'Đã có lỗi xảy ra.';
+
+  @override
+  String get welcomeGivingJourneyTitle => 'Bắt đầu hành trình sẻ chia của bạn';
 }

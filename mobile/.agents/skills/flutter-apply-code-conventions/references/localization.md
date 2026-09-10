@@ -8,7 +8,18 @@
 - Use ICU placeholders, plurals, and selects rather than Dart interpolation or locale-code ternaries.
 - Update all maintained locale files or the repository's untranslated-message workflow.
 
-Use `AppLocalizations.of(context)` from the consuming widget in reactive UI, following generated nullability. Root-context getters do not subscribe that widget to locale changes; use local context for runtime switching, subtree overrides, and tests.
+In reactive UI, use a local alias from the consuming widget context, following generated nullability:
+
+```dart
+final l10n = AppLocalizations.of(context)!;
+```
+
+For BLoC, services, controllers, and callbacks without a `BuildContext`, import
+`core/i18n/l10n.dart` and use the existing global `l10n` getter. It resolves
+through `rootNavigatorKey.currentCtx` and is valid only after the navigator is
+mounted. Do not use it inside `build`/`didChangeDependencies`: root-context
+lookups do not subscribe the consuming widget to locale changes, subtree
+overrides, or widget-test localization.
 
 ## Review checklist
 

@@ -14,61 +14,30 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$OnboardingEvent {
 
- int get index;
-/// Create a copy of OnboardingEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$OnboardingEventCopyWith<OnboardingEvent> get copyWith => _$OnboardingEventCopyWithImpl<OnboardingEvent>(this as OnboardingEvent, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingEvent&&(identical(other.index, index) || other.index == index));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingEvent);
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,index);
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'OnboardingEvent(index: $index)';
+  return 'OnboardingEvent()';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $OnboardingEventCopyWith<$Res>  {
-  factory $OnboardingEventCopyWith(OnboardingEvent value, $Res Function(OnboardingEvent) _then) = _$OnboardingEventCopyWithImpl;
-@useResult
-$Res call({
- int index
-});
-
-
-
-
-}
-/// @nodoc
-class _$OnboardingEventCopyWithImpl<$Res>
-    implements $OnboardingEventCopyWith<$Res> {
-  _$OnboardingEventCopyWithImpl(this._self, this._then);
-
-  final OnboardingEvent _self;
-  final $Res Function(OnboardingEvent) _then;
-
-/// Create a copy of OnboardingEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? index = null,}) {
-  return _then(_self.copyWith(
-index: null == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
-as int,
-  ));
-}
-
+class $OnboardingEventCopyWith<$Res>  {
+$OnboardingEventCopyWith(OnboardingEvent _, $Res Function(OnboardingEvent) __);
 }
 
 
@@ -86,11 +55,17 @@ extension OnboardingEventPatterns on OnboardingEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( OnboardingPageChanged value)?  pageChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( OnboardingPageChanged value)?  pageChanged,TResult Function( OnboardingNameChanged value)?  nameChanged,TResult Function( OnboardingGenderChanged value)?  genderChanged,TResult Function( OnboardingOrientationChanged value)?  orientationChanged,TResult Function( OnboardingBirthDateChanged value)?  birthDateChanged,TResult Function( OnboardingBirthPlaceChanged value)?  birthPlaceChanged,TResult Function( OnboardingBirthTimeKnowledgeChanged value)?  birthTimeKnowledgeChanged,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case OnboardingPageChanged() when pageChanged != null:
-return pageChanged(_that);case _:
+return pageChanged(_that);case OnboardingNameChanged() when nameChanged != null:
+return nameChanged(_that);case OnboardingGenderChanged() when genderChanged != null:
+return genderChanged(_that);case OnboardingOrientationChanged() when orientationChanged != null:
+return orientationChanged(_that);case OnboardingBirthDateChanged() when birthDateChanged != null:
+return birthDateChanged(_that);case OnboardingBirthPlaceChanged() when birthPlaceChanged != null:
+return birthPlaceChanged(_that);case OnboardingBirthTimeKnowledgeChanged() when birthTimeKnowledgeChanged != null:
+return birthTimeKnowledgeChanged(_that);case _:
   return orElse();
 
 }
@@ -108,11 +83,17 @@ return pageChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( OnboardingPageChanged value)  pageChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( OnboardingPageChanged value)  pageChanged,required TResult Function( OnboardingNameChanged value)  nameChanged,required TResult Function( OnboardingGenderChanged value)  genderChanged,required TResult Function( OnboardingOrientationChanged value)  orientationChanged,required TResult Function( OnboardingBirthDateChanged value)  birthDateChanged,required TResult Function( OnboardingBirthPlaceChanged value)  birthPlaceChanged,required TResult Function( OnboardingBirthTimeKnowledgeChanged value)  birthTimeKnowledgeChanged,}){
 final _that = this;
 switch (_that) {
 case OnboardingPageChanged():
-return pageChanged(_that);}
+return pageChanged(_that);case OnboardingNameChanged():
+return nameChanged(_that);case OnboardingGenderChanged():
+return genderChanged(_that);case OnboardingOrientationChanged():
+return orientationChanged(_that);case OnboardingBirthDateChanged():
+return birthDateChanged(_that);case OnboardingBirthPlaceChanged():
+return birthPlaceChanged(_that);case OnboardingBirthTimeKnowledgeChanged():
+return birthTimeKnowledgeChanged(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -126,11 +107,17 @@ return pageChanged(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( OnboardingPageChanged value)?  pageChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( OnboardingPageChanged value)?  pageChanged,TResult? Function( OnboardingNameChanged value)?  nameChanged,TResult? Function( OnboardingGenderChanged value)?  genderChanged,TResult? Function( OnboardingOrientationChanged value)?  orientationChanged,TResult? Function( OnboardingBirthDateChanged value)?  birthDateChanged,TResult? Function( OnboardingBirthPlaceChanged value)?  birthPlaceChanged,TResult? Function( OnboardingBirthTimeKnowledgeChanged value)?  birthTimeKnowledgeChanged,}){
 final _that = this;
 switch (_that) {
 case OnboardingPageChanged() when pageChanged != null:
-return pageChanged(_that);case _:
+return pageChanged(_that);case OnboardingNameChanged() when nameChanged != null:
+return nameChanged(_that);case OnboardingGenderChanged() when genderChanged != null:
+return genderChanged(_that);case OnboardingOrientationChanged() when orientationChanged != null:
+return orientationChanged(_that);case OnboardingBirthDateChanged() when birthDateChanged != null:
+return birthDateChanged(_that);case OnboardingBirthPlaceChanged() when birthPlaceChanged != null:
+return birthPlaceChanged(_that);case OnboardingBirthTimeKnowledgeChanged() when birthTimeKnowledgeChanged != null:
+return birthTimeKnowledgeChanged(_that);case _:
   return null;
 
 }
@@ -147,10 +134,16 @@ return pageChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int index)?  pageChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( int index)?  pageChanged,TResult Function( String name)?  nameChanged,TResult Function( Gender gender)?  genderChanged,TResult Function( SexualOrientation orientation)?  orientationChanged,TResult Function( DateTime birthDate)?  birthDateChanged,TResult Function( BirthPlaceEntity birthPlace)?  birthPlaceChanged,TResult Function( BirthTimeKnowledge knowledge)?  birthTimeKnowledgeChanged,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case OnboardingPageChanged() when pageChanged != null:
-return pageChanged(_that.index);case _:
+return pageChanged(_that.index);case OnboardingNameChanged() when nameChanged != null:
+return nameChanged(_that.name);case OnboardingGenderChanged() when genderChanged != null:
+return genderChanged(_that.gender);case OnboardingOrientationChanged() when orientationChanged != null:
+return orientationChanged(_that.orientation);case OnboardingBirthDateChanged() when birthDateChanged != null:
+return birthDateChanged(_that.birthDate);case OnboardingBirthPlaceChanged() when birthPlaceChanged != null:
+return birthPlaceChanged(_that.birthPlace);case OnboardingBirthTimeKnowledgeChanged() when birthTimeKnowledgeChanged != null:
+return birthTimeKnowledgeChanged(_that.knowledge);case _:
   return orElse();
 
 }
@@ -168,10 +161,16 @@ return pageChanged(_that.index);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int index)  pageChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( int index)  pageChanged,required TResult Function( String name)  nameChanged,required TResult Function( Gender gender)  genderChanged,required TResult Function( SexualOrientation orientation)  orientationChanged,required TResult Function( DateTime birthDate)  birthDateChanged,required TResult Function( BirthPlaceEntity birthPlace)  birthPlaceChanged,required TResult Function( BirthTimeKnowledge knowledge)  birthTimeKnowledgeChanged,}) {final _that = this;
 switch (_that) {
 case OnboardingPageChanged():
-return pageChanged(_that.index);}
+return pageChanged(_that.index);case OnboardingNameChanged():
+return nameChanged(_that.name);case OnboardingGenderChanged():
+return genderChanged(_that.gender);case OnboardingOrientationChanged():
+return orientationChanged(_that.orientation);case OnboardingBirthDateChanged():
+return birthDateChanged(_that.birthDate);case OnboardingBirthPlaceChanged():
+return birthPlaceChanged(_that.birthPlace);case OnboardingBirthTimeKnowledgeChanged():
+return birthTimeKnowledgeChanged(_that.knowledge);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -185,10 +184,16 @@ return pageChanged(_that.index);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int index)?  pageChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( int index)?  pageChanged,TResult? Function( String name)?  nameChanged,TResult? Function( Gender gender)?  genderChanged,TResult? Function( SexualOrientation orientation)?  orientationChanged,TResult? Function( DateTime birthDate)?  birthDateChanged,TResult? Function( BirthPlaceEntity birthPlace)?  birthPlaceChanged,TResult? Function( BirthTimeKnowledge knowledge)?  birthTimeKnowledgeChanged,}) {final _that = this;
 switch (_that) {
 case OnboardingPageChanged() when pageChanged != null:
-return pageChanged(_that.index);case _:
+return pageChanged(_that.index);case OnboardingNameChanged() when nameChanged != null:
+return nameChanged(_that.name);case OnboardingGenderChanged() when genderChanged != null:
+return genderChanged(_that.gender);case OnboardingOrientationChanged() when orientationChanged != null:
+return orientationChanged(_that.orientation);case OnboardingBirthDateChanged() when birthDateChanged != null:
+return birthDateChanged(_that.birthDate);case OnboardingBirthPlaceChanged() when birthPlaceChanged != null:
+return birthPlaceChanged(_that.birthPlace);case OnboardingBirthTimeKnowledgeChanged() when birthTimeKnowledgeChanged != null:
+return birthTimeKnowledgeChanged(_that.knowledge);case _:
   return null;
 
 }
@@ -203,11 +208,11 @@ class OnboardingPageChanged implements OnboardingEvent {
   const OnboardingPageChanged(this.index);
   
 
-@override final  int index;
+ final  int index;
 
 /// Create a copy of OnboardingEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
+@JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
 $OnboardingPageChangedCopyWith<OnboardingPageChanged> get copyWith => _$OnboardingPageChangedCopyWithImpl<OnboardingPageChanged>(this, _$identity);
 
@@ -233,7 +238,7 @@ String toString() {
 /// @nodoc
 abstract mixin class $OnboardingPageChangedCopyWith<$Res> implements $OnboardingEventCopyWith<$Res> {
   factory $OnboardingPageChangedCopyWith(OnboardingPageChanged value, $Res Function(OnboardingPageChanged) _then) = _$OnboardingPageChangedCopyWithImpl;
-@override @useResult
+@useResult
 $Res call({
  int index
 });
@@ -252,7 +257,7 @@ class _$OnboardingPageChangedCopyWithImpl<$Res>
 
 /// Create a copy of OnboardingEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? index = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? index = null,}) {
   return _then(OnboardingPageChanged(
 null == index ? _self.index : index // ignore: cast_nullable_to_non_nullable
 as int,
@@ -263,9 +268,414 @@ as int,
 }
 
 /// @nodoc
+
+
+class OnboardingNameChanged implements OnboardingEvent {
+  const OnboardingNameChanged(this.name);
+  
+
+ final  String name;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OnboardingNameChangedCopyWith<OnboardingNameChanged> get copyWith => _$OnboardingNameChangedCopyWithImpl<OnboardingNameChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingNameChanged&&(identical(other.name, name) || other.name == name));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,name);
+
+@override
+String toString() {
+  return 'OnboardingEvent.nameChanged(name: $name)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OnboardingNameChangedCopyWith<$Res> implements $OnboardingEventCopyWith<$Res> {
+  factory $OnboardingNameChangedCopyWith(OnboardingNameChanged value, $Res Function(OnboardingNameChanged) _then) = _$OnboardingNameChangedCopyWithImpl;
+@useResult
+$Res call({
+ String name
+});
+
+
+
+
+}
+/// @nodoc
+class _$OnboardingNameChangedCopyWithImpl<$Res>
+    implements $OnboardingNameChangedCopyWith<$Res> {
+  _$OnboardingNameChangedCopyWithImpl(this._self, this._then);
+
+  final OnboardingNameChanged _self;
+  final $Res Function(OnboardingNameChanged) _then;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? name = null,}) {
+  return _then(OnboardingNameChanged(
+null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class OnboardingGenderChanged implements OnboardingEvent {
+  const OnboardingGenderChanged(this.gender);
+  
+
+ final  Gender gender;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OnboardingGenderChangedCopyWith<OnboardingGenderChanged> get copyWith => _$OnboardingGenderChangedCopyWithImpl<OnboardingGenderChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingGenderChanged&&(identical(other.gender, gender) || other.gender == gender));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,gender);
+
+@override
+String toString() {
+  return 'OnboardingEvent.genderChanged(gender: $gender)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OnboardingGenderChangedCopyWith<$Res> implements $OnboardingEventCopyWith<$Res> {
+  factory $OnboardingGenderChangedCopyWith(OnboardingGenderChanged value, $Res Function(OnboardingGenderChanged) _then) = _$OnboardingGenderChangedCopyWithImpl;
+@useResult
+$Res call({
+ Gender gender
+});
+
+
+
+
+}
+/// @nodoc
+class _$OnboardingGenderChangedCopyWithImpl<$Res>
+    implements $OnboardingGenderChangedCopyWith<$Res> {
+  _$OnboardingGenderChangedCopyWithImpl(this._self, this._then);
+
+  final OnboardingGenderChanged _self;
+  final $Res Function(OnboardingGenderChanged) _then;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? gender = null,}) {
+  return _then(OnboardingGenderChanged(
+null == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
+as Gender,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class OnboardingOrientationChanged implements OnboardingEvent {
+  const OnboardingOrientationChanged(this.orientation);
+  
+
+ final  SexualOrientation orientation;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OnboardingOrientationChangedCopyWith<OnboardingOrientationChanged> get copyWith => _$OnboardingOrientationChangedCopyWithImpl<OnboardingOrientationChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingOrientationChanged&&(identical(other.orientation, orientation) || other.orientation == orientation));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,orientation);
+
+@override
+String toString() {
+  return 'OnboardingEvent.orientationChanged(orientation: $orientation)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OnboardingOrientationChangedCopyWith<$Res> implements $OnboardingEventCopyWith<$Res> {
+  factory $OnboardingOrientationChangedCopyWith(OnboardingOrientationChanged value, $Res Function(OnboardingOrientationChanged) _then) = _$OnboardingOrientationChangedCopyWithImpl;
+@useResult
+$Res call({
+ SexualOrientation orientation
+});
+
+
+
+
+}
+/// @nodoc
+class _$OnboardingOrientationChangedCopyWithImpl<$Res>
+    implements $OnboardingOrientationChangedCopyWith<$Res> {
+  _$OnboardingOrientationChangedCopyWithImpl(this._self, this._then);
+
+  final OnboardingOrientationChanged _self;
+  final $Res Function(OnboardingOrientationChanged) _then;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? orientation = null,}) {
+  return _then(OnboardingOrientationChanged(
+null == orientation ? _self.orientation : orientation // ignore: cast_nullable_to_non_nullable
+as SexualOrientation,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class OnboardingBirthDateChanged implements OnboardingEvent {
+  const OnboardingBirthDateChanged(this.birthDate);
+  
+
+ final  DateTime birthDate;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OnboardingBirthDateChangedCopyWith<OnboardingBirthDateChanged> get copyWith => _$OnboardingBirthDateChangedCopyWithImpl<OnboardingBirthDateChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthDateChanged&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,birthDate);
+
+@override
+String toString() {
+  return 'OnboardingEvent.birthDateChanged(birthDate: $birthDate)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OnboardingBirthDateChangedCopyWith<$Res> implements $OnboardingEventCopyWith<$Res> {
+  factory $OnboardingBirthDateChangedCopyWith(OnboardingBirthDateChanged value, $Res Function(OnboardingBirthDateChanged) _then) = _$OnboardingBirthDateChangedCopyWithImpl;
+@useResult
+$Res call({
+ DateTime birthDate
+});
+
+
+
+
+}
+/// @nodoc
+class _$OnboardingBirthDateChangedCopyWithImpl<$Res>
+    implements $OnboardingBirthDateChangedCopyWith<$Res> {
+  _$OnboardingBirthDateChangedCopyWithImpl(this._self, this._then);
+
+  final OnboardingBirthDateChanged _self;
+  final $Res Function(OnboardingBirthDateChanged) _then;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? birthDate = null,}) {
+  return _then(OnboardingBirthDateChanged(
+null == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
+as DateTime,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class OnboardingBirthPlaceChanged implements OnboardingEvent {
+  const OnboardingBirthPlaceChanged(this.birthPlace);
+  
+
+ final  BirthPlaceEntity birthPlace;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OnboardingBirthPlaceChangedCopyWith<OnboardingBirthPlaceChanged> get copyWith => _$OnboardingBirthPlaceChangedCopyWithImpl<OnboardingBirthPlaceChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthPlaceChanged&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,birthPlace);
+
+@override
+String toString() {
+  return 'OnboardingEvent.birthPlaceChanged(birthPlace: $birthPlace)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OnboardingBirthPlaceChangedCopyWith<$Res> implements $OnboardingEventCopyWith<$Res> {
+  factory $OnboardingBirthPlaceChangedCopyWith(OnboardingBirthPlaceChanged value, $Res Function(OnboardingBirthPlaceChanged) _then) = _$OnboardingBirthPlaceChangedCopyWithImpl;
+@useResult
+$Res call({
+ BirthPlaceEntity birthPlace
+});
+
+
+$BirthPlaceEntityCopyWith<$Res> get birthPlace;
+
+}
+/// @nodoc
+class _$OnboardingBirthPlaceChangedCopyWithImpl<$Res>
+    implements $OnboardingBirthPlaceChangedCopyWith<$Res> {
+  _$OnboardingBirthPlaceChangedCopyWithImpl(this._self, this._then);
+
+  final OnboardingBirthPlaceChanged _self;
+  final $Res Function(OnboardingBirthPlaceChanged) _then;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? birthPlace = null,}) {
+  return _then(OnboardingBirthPlaceChanged(
+null == birthPlace ? _self.birthPlace : birthPlace // ignore: cast_nullable_to_non_nullable
+as BirthPlaceEntity,
+  ));
+}
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BirthPlaceEntityCopyWith<$Res> get birthPlace {
+  
+  return $BirthPlaceEntityCopyWith<$Res>(_self.birthPlace, (value) {
+    return _then(_self.copyWith(birthPlace: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class OnboardingBirthTimeKnowledgeChanged implements OnboardingEvent {
+  const OnboardingBirthTimeKnowledgeChanged(this.knowledge);
+  
+
+ final  BirthTimeKnowledge knowledge;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$OnboardingBirthTimeKnowledgeChangedCopyWith<OnboardingBirthTimeKnowledgeChanged> get copyWith => _$OnboardingBirthTimeKnowledgeChangedCopyWithImpl<OnboardingBirthTimeKnowledgeChanged>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingBirthTimeKnowledgeChanged&&(identical(other.knowledge, knowledge) || other.knowledge == knowledge));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,knowledge);
+
+@override
+String toString() {
+  return 'OnboardingEvent.birthTimeKnowledgeChanged(knowledge: $knowledge)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $OnboardingBirthTimeKnowledgeChangedCopyWith<$Res> implements $OnboardingEventCopyWith<$Res> {
+  factory $OnboardingBirthTimeKnowledgeChangedCopyWith(OnboardingBirthTimeKnowledgeChanged value, $Res Function(OnboardingBirthTimeKnowledgeChanged) _then) = _$OnboardingBirthTimeKnowledgeChangedCopyWithImpl;
+@useResult
+$Res call({
+ BirthTimeKnowledge knowledge
+});
+
+
+
+
+}
+/// @nodoc
+class _$OnboardingBirthTimeKnowledgeChangedCopyWithImpl<$Res>
+    implements $OnboardingBirthTimeKnowledgeChangedCopyWith<$Res> {
+  _$OnboardingBirthTimeKnowledgeChangedCopyWithImpl(this._self, this._then);
+
+  final OnboardingBirthTimeKnowledgeChanged _self;
+  final $Res Function(OnboardingBirthTimeKnowledgeChanged) _then;
+
+/// Create a copy of OnboardingEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? knowledge = null,}) {
+  return _then(OnboardingBirthTimeKnowledgeChanged(
+null == knowledge ? _self.knowledge : knowledge // ignore: cast_nullable_to_non_nullable
+as BirthTimeKnowledge,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$OnboardingState {
 
- int get currentPage;
+ int get currentPage; String get name; Gender get gender; SexualOrientation get sexualOrientation; DateTime? get birthDate; BirthPlaceEntity? get birthPlace; BirthTimeKnowledge get birthTimeKnowledge;
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -276,16 +686,16 @@ $OnboardingStateCopyWith<OnboardingState> get copyWith => _$OnboardingStateCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.name, name) || other.name == name)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentPage);
+int get hashCode => Object.hash(runtimeType,currentPage,name,gender,sexualOrientation,birthDate,birthPlace,birthTimeKnowledge);
 
 @override
 String toString() {
-  return 'OnboardingState(currentPage: $currentPage)';
+  return 'OnboardingState(currentPage: $currentPage, name: $name, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthTimeKnowledge: $birthTimeKnowledge)';
 }
 
 
@@ -296,11 +706,11 @@ abstract mixin class $OnboardingStateCopyWith<$Res>  {
   factory $OnboardingStateCopyWith(OnboardingState value, $Res Function(OnboardingState) _then) = _$OnboardingStateCopyWithImpl;
 @useResult
 $Res call({
- int currentPage
+ int currentPage, String name, Gender gender, SexualOrientation sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, BirthTimeKnowledge birthTimeKnowledge
 });
 
 
-
+$BirthPlaceEntityCopyWith<$Res>? get birthPlace;
 
 }
 /// @nodoc
@@ -313,13 +723,31 @@ class _$OnboardingStateCopyWithImpl<$Res>
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? currentPage = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? currentPage = null,Object? name = null,Object? gender = null,Object? sexualOrientation = null,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthTimeKnowledge = null,}) {
   return _then(_self.copyWith(
 currentPage: null == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
-as int,
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,gender: null == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
+as Gender,sexualOrientation: null == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
+as SexualOrientation,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,birthPlace: freezed == birthPlace ? _self.birthPlace : birthPlace // ignore: cast_nullable_to_non_nullable
+as BirthPlaceEntity?,birthTimeKnowledge: null == birthTimeKnowledge ? _self.birthTimeKnowledge : birthTimeKnowledge // ignore: cast_nullable_to_non_nullable
+as BirthTimeKnowledge,
   ));
 }
+/// Create a copy of OnboardingState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BirthPlaceEntityCopyWith<$Res>? get birthPlace {
+    if (_self.birthPlace == null) {
+    return null;
+  }
 
+  return $BirthPlaceEntityCopyWith<$Res>(_self.birthPlace!, (value) {
+    return _then(_self.copyWith(birthPlace: value));
+  });
+}
 }
 
 
@@ -401,10 +829,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int currentPage)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender gender,  SexualOrientation sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge birthTimeKnowledge)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _OnboardingState() when $default != null:
-return $default(_that.currentPage);case _:
+return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge);case _:
   return orElse();
 
 }
@@ -422,10 +850,10 @@ return $default(_that.currentPage);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int currentPage)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int currentPage,  String name,  Gender gender,  SexualOrientation sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge birthTimeKnowledge)  $default,) {final _that = this;
 switch (_that) {
 case _OnboardingState():
-return $default(_that.currentPage);case _:
+return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -442,10 +870,10 @@ return $default(_that.currentPage);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int currentPage)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int currentPage,  String name,  Gender gender,  SexualOrientation sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge birthTimeKnowledge)?  $default,) {final _that = this;
 switch (_that) {
 case _OnboardingState() when $default != null:
-return $default(_that.currentPage);case _:
+return $default(_that.currentPage,_that.name,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge);case _:
   return null;
 
 }
@@ -457,10 +885,16 @@ return $default(_that.currentPage);case _:
 
 
 class _OnboardingState implements OnboardingState {
-  const _OnboardingState({this.currentPage = 0});
+  const _OnboardingState({this.currentPage = 0, this.name = '', this.gender = Gender.male, this.sexualOrientation = SexualOrientation.bisexual, this.birthDate, this.birthPlace, this.birthTimeKnowledge = BirthTimeKnowledge.known});
   
 
 @override@JsonKey() final  int currentPage;
+@override@JsonKey() final  String name;
+@override@JsonKey() final  Gender gender;
+@override@JsonKey() final  SexualOrientation sexualOrientation;
+@override final  DateTime? birthDate;
+@override final  BirthPlaceEntity? birthPlace;
+@override@JsonKey() final  BirthTimeKnowledge birthTimeKnowledge;
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
@@ -472,16 +906,16 @@ _$OnboardingStateCopyWith<_OnboardingState> get copyWith => __$OnboardingStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _OnboardingState&&(identical(other.currentPage, currentPage) || other.currentPage == currentPage)&&(identical(other.name, name) || other.name == name)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,currentPage);
+int get hashCode => Object.hash(runtimeType,currentPage,name,gender,sexualOrientation,birthDate,birthPlace,birthTimeKnowledge);
 
 @override
 String toString() {
-  return 'OnboardingState(currentPage: $currentPage)';
+  return 'OnboardingState(currentPage: $currentPage, name: $name, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthTimeKnowledge: $birthTimeKnowledge)';
 }
 
 
@@ -492,11 +926,11 @@ abstract mixin class _$OnboardingStateCopyWith<$Res> implements $OnboardingState
   factory _$OnboardingStateCopyWith(_OnboardingState value, $Res Function(_OnboardingState) _then) = __$OnboardingStateCopyWithImpl;
 @override @useResult
 $Res call({
- int currentPage
+ int currentPage, String name, Gender gender, SexualOrientation sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, BirthTimeKnowledge birthTimeKnowledge
 });
 
 
-
+@override $BirthPlaceEntityCopyWith<$Res>? get birthPlace;
 
 }
 /// @nodoc
@@ -509,14 +943,32 @@ class __$OnboardingStateCopyWithImpl<$Res>
 
 /// Create a copy of OnboardingState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? currentPage = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? currentPage = null,Object? name = null,Object? gender = null,Object? sexualOrientation = null,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthTimeKnowledge = null,}) {
   return _then(_OnboardingState(
 currentPage: null == currentPage ? _self.currentPage : currentPage // ignore: cast_nullable_to_non_nullable
-as int,
+as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,gender: null == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
+as Gender,sexualOrientation: null == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
+as SexualOrientation,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,birthPlace: freezed == birthPlace ? _self.birthPlace : birthPlace // ignore: cast_nullable_to_non_nullable
+as BirthPlaceEntity?,birthTimeKnowledge: null == birthTimeKnowledge ? _self.birthTimeKnowledge : birthTimeKnowledge // ignore: cast_nullable_to_non_nullable
+as BirthTimeKnowledge,
   ));
 }
 
+/// Create a copy of OnboardingState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BirthPlaceEntityCopyWith<$Res>? get birthPlace {
+    if (_self.birthPlace == null) {
+    return null;
+  }
 
+  return $BirthPlaceEntityCopyWith<$Res>(_self.birthPlace!, (value) {
+    return _then(_self.copyWith(birthPlace: value));
+  });
+}
 }
 
 // dart format on

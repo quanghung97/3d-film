@@ -5,15 +5,17 @@ import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/go_router_refresh_stream.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/home/home_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
+import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/presentation/splash/splash_screen.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/paywall_screen.dart';
-import 'package:lifelight/presentation/welcome/welcome_screen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 /// Root navigator key shared across the app.
 ///
@@ -21,12 +23,19 @@ import 'package:lifelight/presentation/welcome/welcome_screen.dart';
 /// `AppToast`) can reach the navigator's `BuildContext`.
 final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
+extension NavigatorKeyContext on GlobalKey<NavigatorState> {
+  /// The navigator context used by context-free app accessors.
+  ///
+  /// Call only after the navigator has been mounted.
+  BuildContext get currentCtx => currentContext!;
+}
+
 /// The unauthenticated-reachable paths — freely navigable without the
 /// redirect bouncing an unauthenticated user back to Welcome/Onboarding.
 const Set<String> _unauthenticatedPaths = {
-  Routes.welcome,
   Routes.onboarding,
   Routes.login,
+  Routes.componentAudit,
 };
 
 /// Builds the central [GoRouter], driven by [authBloc] for the redirect.
@@ -43,15 +52,15 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
-        path: Routes.welcome,
-        name: Routes.welcome,
-        builder: (context, state) => const WelcomeScreen(),
-      ),
-      GoRoute(
         path: Routes.onboarding,
         name: Routes.onboarding,
-        builder: (context, state) => BlocProvider<OnboardingBloc>(
-          create: (_) => sl<OnboardingBloc>(),
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider<OnboardingBloc>(create: (_) => sl<OnboardingBloc>()),
+            BlocProvider<AddressSearchBloc>(
+              create: (_) => sl<AddressSearchBloc>(),
+            ),
+          ],
           child: const OnboardingScreen(),
         ),
       ),
@@ -77,9 +86,15 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           child: const PaywallScreen(),
         ),
       ),
+      GoRoute(
+        path: Routes.componentAudit,
+        name: Routes.componentAudit,
+        builder: (context, state) => const ComponentAuditScreen(),
+      ),
     ],
-    errorBuilder: (context, state) =>
-        _PlaceholderScreen('Not found: ${state.uri}'),
+    errorBuilder: (context, state) => _PlaceholderScreen(
+      AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+    ),
   );
 }
 
@@ -88,13 +103,19 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
   return switch (authBloc.state) {
     AuthInitial() || AuthLoading() => Routes.splash,
     AuthAuthenticated() => () {
-      const authenticatedReachable = {Routes.home, Routes.paywall};
+      const authenticatedReachable = {
+        Routes.home,
+        Routes.paywall,
+        Routes.componentAudit,
+      };
       return authenticatedReachable.contains(location) ? null : Routes.home;
     }(),
-    AuthUnauthenticated(:final hasSeenOnboarding) => () {
+    AuthUnauthenticated() => () {
       if (_unauthenticatedPaths.contains(location)) return null;
-      return hasSeenOnboarding ? Routes.welcome : Routes.onboarding;
+      return Routes.login;
     }(),
+
+    AuthOnboardingRequired() => Routes.onboarding,
   };
 }
 

@@ -9,6 +9,58 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get appTitle => 'Mobile';
+
+  @override
+  String get homeTitle => 'Home';
+
+  @override
+  String get homeViewPaywall => 'View Paywall';
+
+  @override
+  String routeNotFound(String route) {
+    return 'Not found: $route';
+  }
+
+  @override
+  String get bottomNavHome => 'Home';
+
+  @override
+  String get bottomNavAsk => 'Ask';
+
+  @override
+  String get bottomNavJournal => 'Journal';
+
+  @override
+  String get bottomNavSynastry => 'Synastry';
+
+  @override
+  String get bottomNavProfile => 'Profile';
+
+  @override
+  String get cardSelectPro => 'PRO';
+
+  @override
+  String inputCharacterCount(int count, int max) {
+    return '$count/$max characters';
+  }
+
+  @override
+  String get loadingHide => 'Hide loading';
+
+  @override
+  String get paywallPlanWeekly => 'Weekly';
+
+  @override
+  String get paywallPlanMonthly => 'Monthly';
+
+  @override
+  String get paywallPlanAnnual => 'Annual';
+
+  @override
+  String get paywallAnnualTrial => '3-day free trial';
+
+  @override
   String get welcomeTitle => 'Welcome';
 
   @override
@@ -51,6 +103,154 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide3Description => 'Sign in to get started.';
+
+  @override
+  String get onboardingAstrologyAlignment => 'Astrology Alignment';
+
+  @override
+  String onboardingStepOneOfEight(int step, int total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get onboardingProfileTitle => 'Tell us about yourself';
+
+  @override
+  String get onboardingYourName => 'Your Name *';
+
+  @override
+  String get onboardingNamePlaceholder => 'Input name';
+
+  @override
+  String get onboardingGender => 'Gender *';
+
+  @override
+  String get onboardingGenderFemale => 'Female';
+
+  @override
+  String get onboardingGenderMale => 'Male';
+
+  @override
+  String get onboardingGenderPreferNotToSay => 'Preferred not to say';
+
+  @override
+  String get onboardingSexualOrientation => 'Sexual Orientation *';
+
+  @override
+  String get onboardingOrientationStraight => 'Straight';
+
+  @override
+  String get onboardingOrientationGayLesbian => 'Gay/Lesbian';
+
+  @override
+  String get onboardingOrientationBisexual => 'Bisexual';
+
+  @override
+  String get onboardingOrientationHeterosexuality => 'Heterosexuality';
+
+  @override
+  String get onboardingOrientationHomosexuality => 'Homosexuality';
+
+  @override
+  String get onboardingOrientationBisexuality => 'Bisexuality';
+
+  @override
+  String get onboardingOrientationAsexuality => 'Asexuality';
+
+  @override
+  String get onboardingOrientationPreferNotToSay => 'Prefer not to say';
+
+  @override
+  String get onboardingContinue => 'Continue';
+
+  @override
+  String get onboardingBirthDateTitle => 'When were you born?';
+
+  @override
+  String get onboardingBirthDateCardTitle => 'The Book of Birth Days';
+
+  @override
+  String get onboardingAddressTitle => 'Where were you born?';
+
+  @override
+  String get onboardingAddressCityLabel => 'City of Birth';
+
+  @override
+  String get onboardingAddressSearchHint => 'Search city';
+
+  @override
+  String get onboardingAddressSelect => 'Select';
+
+  @override
+  String get onboardingAddressSearchLoading => 'Searching...';
+
+  @override
+  String get onboardingAddressSearchEmpty => 'No cities found';
+
+  @override
+  String get onboardingAddressSearchError => 'Unable to load cities';
+
+  @override
+  String get onboardingBirthTimeTitle => 'Do you know your exact birth time?';
+
+  @override
+  String get onboardingBirthTimeKnownTitle => 'Yes, I know my birth time';
+
+  @override
+  String get onboardingBirthTimeKnownDescription =>
+      'Calculates your precise ascendant, lunar mansions (Nakshatras), and unlocks the full interactive Life Map dashboard.';
+
+  @override
+  String get onboardingBirthTimeUnknownTitle => 'No, I don\'t know my time';
+
+  @override
+  String get onboardingBirthTimeUnknownDescription =>
+      'We\'ll approximate sunrise. This initializes your cosmic Journal mode, and we can perform Rectification rituals later to find it.';
+
+  @override
+  String get onboardingMonthJanuary => 'January';
+
+  @override
+  String get onboardingMonthFebruary => 'February';
+
+  @override
+  String get onboardingMonthMarch => 'March';
+
+  @override
+  String get onboardingMonthApril => 'April';
+
+  @override
+  String get onboardingMonthMay => 'May';
+
+  @override
+  String get onboardingMonthJune => 'June';
+
+  @override
+  String get onboardingMonthJuly => 'July';
+
+  @override
+  String get onboardingMonthAugust => 'August';
+
+  @override
+  String get onboardingMonthSeptember => 'September';
+
+  @override
+  String get onboardingMonthOctober => 'October';
+
+  @override
+  String get onboardingMonthNovember => 'November';
+
+  @override
+  String get onboardingMonthDecember => 'December';
+
+  @override
+  String get onboardingDatePickerDay => 'Day';
+
+  @override
+  String get onboardingDatePickerMonth => 'Month';
+
+  @override
+  String get onboardingDatePickerYear => 'Year';
 
   @override
   String get loginTitle => 'Sign in';
@@ -119,6 +319,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get paywallPurchaseFailed => 'Purchase failed. Please try again.';
 
   @override
+  String get paywallNoPurchases => 'No purchases to restore.';
+
+  @override
   String get apiErrorNetwork => 'No internet connection.';
 
   @override
@@ -145,4 +348,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get apiErrorGeneric => 'Something went wrong.';
+
+  @override
+  String get welcomeGivingJourneyTitle => 'Start Your Giving Journey';
 }

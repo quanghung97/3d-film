@@ -15,7 +15,13 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$AuthSessionResponse {
 
-@JsonKey(name: 'id') int get id; String get email;@JsonKey(name: 'firstName') String? get firstName;@JsonKey(name: 'lastName') String? get lastName; String? get image; String? get accessToken; String? get refreshToken;
+/// Short-lived JWT used in the `Authorization: Bearer` header.
+@JsonKey(name: 'access_token') String get accessToken;/// Long-lived token used to obtain a new access-token pair.
+@JsonKey(name: 'refresh_token') String get refreshToken;/// Authentication scheme returned by the backend; currently `Bearer`.
+@JsonKey(name: 'token_type') String get tokenType;/// Access-token lifetime in seconds.
+@JsonKey(name: 'expires_in') int get expiresIn;/// User snapshot associated with the issued token pair.
+ AuthUserResponse get user;/// Entitlement and interpretation-preference snapshot for the user.
+ EntitlementResponse get entitlement;
 /// Create a copy of AuthSessionResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -26,16 +32,16 @@ $AuthSessionResponseCopyWith<AuthSessionResponse> get copyWith => _$AuthSessionR
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.image, image) || other.image == image)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionResponse&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.tokenType, tokenType) || other.tokenType == tokenType)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&(identical(other.user, user) || other.user == user)&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,firstName,lastName,image,accessToken,refreshToken);
+int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,tokenType,expiresIn,user,entitlement);
 
 @override
 String toString() {
-  return 'AuthSessionResponse(id: $id, email: $email, firstName: $firstName, lastName: $lastName, image: $image, accessToken: $accessToken, refreshToken: $refreshToken)';
+  return 'AuthSessionResponse(accessToken: $accessToken, refreshToken: $refreshToken, tokenType: $tokenType, expiresIn: $expiresIn, user: $user, entitlement: $entitlement)';
 }
 
 
@@ -46,11 +52,11 @@ abstract mixin class $AuthSessionResponseCopyWith<$Res>  {
   factory $AuthSessionResponseCopyWith(AuthSessionResponse value, $Res Function(AuthSessionResponse) _then) = _$AuthSessionResponseCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'id') int id, String email,@JsonKey(name: 'firstName') String? firstName,@JsonKey(name: 'lastName') String? lastName, String? image, String? accessToken, String? refreshToken
+@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'refresh_token') String refreshToken,@JsonKey(name: 'token_type') String tokenType,@JsonKey(name: 'expires_in') int expiresIn, AuthUserResponse user, EntitlementResponse entitlement
 });
 
 
-
+$AuthUserResponseCopyWith<$Res> get user;$EntitlementResponseCopyWith<$Res> get entitlement;
 
 }
 /// @nodoc
@@ -63,19 +69,36 @@ class _$AuthSessionResponseCopyWithImpl<$Res>
 
 /// Create a copy of AuthSessionResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? image = freezed,Object? accessToken = freezed,Object? refreshToken = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? refreshToken = null,Object? tokenType = null,Object? expiresIn = null,Object? user = null,Object? entitlement = null,}) {
   return _then(_self.copyWith(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String,firstName: freezed == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
-as String?,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
-as String?,image: freezed == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
-as String?,accessToken: freezed == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
-as String?,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
-as String?,
+accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
+as String,refreshToken: null == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String,tokenType: null == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
+as String,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as AuthUserResponse,entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
+as EntitlementResponse,
   ));
 }
-
+/// Create a copy of AuthSessionResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuthUserResponseCopyWith<$Res> get user {
+  
+  return $AuthUserResponseCopyWith<$Res>(_self.user, (value) {
+    return _then(_self.copyWith(user: value));
+  });
+}/// Create a copy of AuthSessionResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$EntitlementResponseCopyWith<$Res> get entitlement {
+  
+  return $EntitlementResponseCopyWith<$Res>(_self.entitlement, (value) {
+    return _then(_self.copyWith(entitlement: value));
+  });
+}
 }
 
 
@@ -157,10 +180,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'id')  int id,  String email, @JsonKey(name: 'firstName')  String? firstName, @JsonKey(name: 'lastName')  String? lastName,  String? image,  String? accessToken,  String? refreshToken)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token')  String refreshToken, @JsonKey(name: 'token_type')  String tokenType, @JsonKey(name: 'expires_in')  int expiresIn,  AuthUserResponse user,  EntitlementResponse entitlement)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthSessionResponse() when $default != null:
-return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.image,_that.accessToken,_that.refreshToken);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.expiresIn,_that.user,_that.entitlement);case _:
   return orElse();
 
 }
@@ -178,10 +201,10 @@ return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.image,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'id')  int id,  String email, @JsonKey(name: 'firstName')  String? firstName, @JsonKey(name: 'lastName')  String? lastName,  String? image,  String? accessToken,  String? refreshToken)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token')  String refreshToken, @JsonKey(name: 'token_type')  String tokenType, @JsonKey(name: 'expires_in')  int expiresIn,  AuthUserResponse user,  EntitlementResponse entitlement)  $default,) {final _that = this;
 switch (_that) {
 case _AuthSessionResponse():
-return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.image,_that.accessToken,_that.refreshToken);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.expiresIn,_that.user,_that.entitlement);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -198,10 +221,10 @@ return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.image,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'id')  int id,  String email, @JsonKey(name: 'firstName')  String? firstName, @JsonKey(name: 'lastName')  String? lastName,  String? image,  String? accessToken,  String? refreshToken)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'access_token')  String accessToken, @JsonKey(name: 'refresh_token')  String refreshToken, @JsonKey(name: 'token_type')  String tokenType, @JsonKey(name: 'expires_in')  int expiresIn,  AuthUserResponse user,  EntitlementResponse entitlement)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthSessionResponse() when $default != null:
-return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.image,_that.accessToken,_that.refreshToken);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.tokenType,_that.expiresIn,_that.user,_that.entitlement);case _:
   return null;
 
 }
@@ -213,16 +236,21 @@ return $default(_that.id,_that.email,_that.firstName,_that.lastName,_that.image,
 @JsonSerializable(createToJson: false)
 
 class _AuthSessionResponse extends AuthSessionResponse {
-  const _AuthSessionResponse({@JsonKey(name: 'id') required this.id, required this.email, @JsonKey(name: 'firstName') this.firstName, @JsonKey(name: 'lastName') this.lastName, this.image, this.accessToken, this.refreshToken}): super._();
+  const _AuthSessionResponse({@JsonKey(name: 'access_token') required this.accessToken, @JsonKey(name: 'refresh_token') required this.refreshToken, @JsonKey(name: 'token_type') required this.tokenType, @JsonKey(name: 'expires_in') required this.expiresIn, required this.user, required this.entitlement}): super._();
   factory _AuthSessionResponse.fromJson(Map<String, dynamic> json) => _$AuthSessionResponseFromJson(json);
 
-@override@JsonKey(name: 'id') final  int id;
-@override final  String email;
-@override@JsonKey(name: 'firstName') final  String? firstName;
-@override@JsonKey(name: 'lastName') final  String? lastName;
-@override final  String? image;
-@override final  String? accessToken;
-@override final  String? refreshToken;
+/// Short-lived JWT used in the `Authorization: Bearer` header.
+@override@JsonKey(name: 'access_token') final  String accessToken;
+/// Long-lived token used to obtain a new access-token pair.
+@override@JsonKey(name: 'refresh_token') final  String refreshToken;
+/// Authentication scheme returned by the backend; currently `Bearer`.
+@override@JsonKey(name: 'token_type') final  String tokenType;
+/// Access-token lifetime in seconds.
+@override@JsonKey(name: 'expires_in') final  int expiresIn;
+/// User snapshot associated with the issued token pair.
+@override final  AuthUserResponse user;
+/// Entitlement and interpretation-preference snapshot for the user.
+@override final  EntitlementResponse entitlement;
 
 /// Create a copy of AuthSessionResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -234,16 +262,16 @@ _$AuthSessionResponseCopyWith<_AuthSessionResponse> get copyWith => __$AuthSessi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthSessionResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.image, image) || other.image == image)&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthSessionResponse&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.tokenType, tokenType) || other.tokenType == tokenType)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&(identical(other.user, user) || other.user == user)&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,firstName,lastName,image,accessToken,refreshToken);
+int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,tokenType,expiresIn,user,entitlement);
 
 @override
 String toString() {
-  return 'AuthSessionResponse(id: $id, email: $email, firstName: $firstName, lastName: $lastName, image: $image, accessToken: $accessToken, refreshToken: $refreshToken)';
+  return 'AuthSessionResponse(accessToken: $accessToken, refreshToken: $refreshToken, tokenType: $tokenType, expiresIn: $expiresIn, user: $user, entitlement: $entitlement)';
 }
 
 
@@ -254,11 +282,11 @@ abstract mixin class _$AuthSessionResponseCopyWith<$Res> implements $AuthSession
   factory _$AuthSessionResponseCopyWith(_AuthSessionResponse value, $Res Function(_AuthSessionResponse) _then) = __$AuthSessionResponseCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'id') int id, String email,@JsonKey(name: 'firstName') String? firstName,@JsonKey(name: 'lastName') String? lastName, String? image, String? accessToken, String? refreshToken
+@JsonKey(name: 'access_token') String accessToken,@JsonKey(name: 'refresh_token') String refreshToken,@JsonKey(name: 'token_type') String tokenType,@JsonKey(name: 'expires_in') int expiresIn, AuthUserResponse user, EntitlementResponse entitlement
 });
 
 
-
+@override $AuthUserResponseCopyWith<$Res> get user;@override $EntitlementResponseCopyWith<$Res> get entitlement;
 
 }
 /// @nodoc
@@ -271,20 +299,37 @@ class __$AuthSessionResponseCopyWithImpl<$Res>
 
 /// Create a copy of AuthSessionResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? firstName = freezed,Object? lastName = freezed,Object? image = freezed,Object? accessToken = freezed,Object? refreshToken = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? refreshToken = null,Object? tokenType = null,Object? expiresIn = null,Object? user = null,Object? entitlement = null,}) {
   return _then(_AuthSessionResponse(
-id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as int,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
-as String,firstName: freezed == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
-as String?,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
-as String?,image: freezed == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
-as String?,accessToken: freezed == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
-as String?,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
-as String?,
+accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
+as String,refreshToken: null == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String,tokenType: null == tokenType ? _self.tokenType : tokenType // ignore: cast_nullable_to_non_nullable
+as String,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as AuthUserResponse,entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
+as EntitlementResponse,
   ));
 }
 
-
+/// Create a copy of AuthSessionResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuthUserResponseCopyWith<$Res> get user {
+  
+  return $AuthUserResponseCopyWith<$Res>(_self.user, (value) {
+    return _then(_self.copyWith(user: value));
+  });
+}/// Create a copy of AuthSessionResponse
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$EntitlementResponseCopyWith<$Res> get entitlement {
+  
+  return $EntitlementResponseCopyWith<$Res>(_self.entitlement, (value) {
+    return _then(_self.copyWith(entitlement: value));
+  });
+}
 }
 
 // dart format on

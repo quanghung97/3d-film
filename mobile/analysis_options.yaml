@@ -8,6 +8,8 @@ analyzer:
     - "**/*.config.dart"
     - "**/*.mocks.dart"
     - "build/**"
+    - android/**
+    - ios/**
 
   errors:
     invalid_annotation_target: ignore

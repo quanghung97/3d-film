@@ -6,7 +6,8 @@ description: Add or update Freezed and json_serializable DTOs plus Retrofit/Dio 
 # Use Freezed, JSON Serialization, and Retrofit
 
 **Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
-**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or
+component keys, following the owning production structure. and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
 ## Inspect package versions
 
@@ -20,6 +21,16 @@ Read `pubspec.yaml`, the lockfile, build configuration, and neighboring generate
 - Add custom converters only for demonstrated irregularities and test them.
 - Do not add domain behavior to DTOs.
 
+### Document request and response fields
+
+Every field in a handwritten request or response DTO must have an adjacent
+Dart doc comment (`///`) in the source declaration. Describe the field's
+semantic role in the API contract rather than restating its identifier. When
+relevant, include the wire key, nullability or default behavior, units/format,
+and the allowed enum values. Keep comments above annotations so the meaning is
+visible next to the field and is carried into generated documentation where
+the generator supports it. Do not add these comments to generated files.
+
 Follow the neighboring model's Freezed form. For the installed Freezed 3 factory form, use `abstract class` (or `sealed class` for a union). See the [versioned Freezed guide](https://pub.dev/packages/freezed/versions/3.2.5). A declaration shape is:
 
 ```dart
@@ -31,7 +42,10 @@ part 'user_dto.g.dart';
 @freezed
 abstract class UserDto with _$UserDto {
   const factory UserDto({
+    /// Stable user identifier assigned by the backend.
     required String id,
+
+    /// Display name returned for the user-facing profile.
     required String displayName,
   }) = _UserDto;
 

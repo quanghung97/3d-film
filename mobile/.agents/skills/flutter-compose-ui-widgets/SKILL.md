@@ -6,7 +6,7 @@ description: Compose or refactor Flutter screens and reusable widgets using the 
 # Compose Flutter UI Widgets
 
 **Required repository context:** Read [current paths and APIs](../../rules/repository-context.md) before applying examples.
-**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature keys and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
+**Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or component keys, following the owning production structure and using `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
 Inspect the design system, nearby screens, asset pipeline, localization accessor, state-management pattern, and responsive conventions before implementation. Read:
 
@@ -18,7 +18,8 @@ Inspect the design system, nearby screens, asset pipeline, localization accessor
 
 - Prefer application-facing `App*` components and semantic tokens.
 - Use nested semantic APIs such as `appColors.surface.card`, `appColors.text.primary`, and `appTypography.title.medium` when the repository exposes them.
-- Use `context.appColors`, `AppTypography.of(context)`, and `AppLocalizations.of(context)!` in reactive UI so the consuming context subscribes to theme/locale changes.
+- Use `context.appColors`, `AppTypography.of(context)`, and a local `final l10n = AppLocalizations.of(context)!` in reactive UI so the consuming context subscribes to theme/locale changes.
+- For non-reactive BLoC, service, controller, or callback code without a `BuildContext`, import `core/i18n/l10n.dart` and use the existing global `l10n` getter after the navigator is mounted. Never use that root-context getter inside widget `build`/`didChangeDependencies`.
 - Use local context for BLoC/Provider, MediaQuery, LayoutBuilder, text scale, view insets, Navigator/GoRouter, and subtree overrides.
 - Do not introduce `AppTextStyles`, ScreenUtil, a fixed design canvas, or a second token hierarchy when the repository uses another convention.
 
@@ -28,7 +29,20 @@ Inspect the design system, nearby screens, asset pipeline, localization accessor
 - Extract cohesive visual sections or reusable components when complexity or reuse warrants it.
 - Pass feature data and callbacks explicitly into reusable presentation widgets.
 - Keep business calculations out of widgets.
-- Keep trivial private widgets near their only consumer; do not require one public widget per file.
+- Keep trivial private widgets near their only consumer when no explicit or established pattern requires a separate file. Public visibility alone does not require a new file.
+
+### Preserve the component pattern
+
+- Inspect the nearest sibling components and any user-provided target tree before
+  implementation; use them as the file-organization contract.
+- For a component with a root widget, a closed set such as an enum, extensions,
+  and multiple visual pieces, keep the root file as the composition entry point
+  and split the named responsibilities into the requested sibling files or
+  `widgets/` folder.
+- Do not collapse an explicit multi-file structure into one file, even when the
+  resulting code would be shorter.
+- Avoid speculative folders and one-file-per-trivial-helper decomposition when
+  no ownership, reuse, testability, or repository-pattern boundary supports it.
 
 ## Build accessible, adaptive UI
 

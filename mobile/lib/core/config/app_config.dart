@@ -7,22 +7,12 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 /// `main()` calls `dotenv.load()` before anything reads these getters.
 abstract final class AppConfig {
   /// Backend base URL.
-  ///
-  /// Defaults to a temporary placeholder API (https://dummyjson.com) so the
-  /// Retrofit → repository → bloc pipeline is exercised end-to-end before a
-  /// real backend exists.
-  /// TODO(replace-api): point this at the real backend once available.
-  static String get baseUrl {
-    final value = dotenv.env['BASE_URL'];
-    return (value == null || value.isEmpty) ? 'https://dummyjson.com' : value;
-  }
+  static const String baseUrl = String.fromEnvironment('BASE_URL');
 
   /// Google OAuth **Web** client id, passed to `google_sign_in` as
   /// `serverClientId` so the issued id token's `aud` matches the backend's
   /// expected client id. Returns `null` when unset, leaving `google_sign_in`
   /// to fall back to the platform's native client id.
-  static String? get googleServerClientId {
-    final value = dotenv.env['GOOGLE_SERVER_CLIENT_ID'];
-    return (value == null || value.isEmpty) ? null : value;
-  }
+  static const String googleServerClientId =
+      '641080366200-uft5e9rvr9344n6skm3nptlk1k9r3hli.apps.googleusercontent.com';
 }

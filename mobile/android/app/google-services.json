@@ -12,7 +12,12 @@
           "package_name": "com.geniport.lifelight"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "641080366200-uft5e9rvr9344n6skm3nptlk1k9r3hli.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC-9e8gYPfgf1ehkmL54YP2MalmC4keCoU"
@@ -20,7 +25,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "641080366200-uft5e9rvr9344n6skm3nptlk1k9r3hli.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "641080366200-gemp54b5fpnr790d0eafv9rc7m4afdgm.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.geniport.lifelight"
+              }
+            }
+          ]
         }
       }
     }

@@ -98,6 +98,102 @@ abstract class AppLocalizations {
     Locale('vi'),
   ];
 
+  /// Application title shown by the platform
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get appTitle;
+
+  /// Home screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTitle;
+
+  /// Demo link from the Home screen to the Paywall
+  ///
+  /// In en, this message translates to:
+  /// **'View Paywall'**
+  String get homeViewPaywall;
+
+  /// Fallback screen message for an unknown route
+  ///
+  /// In en, this message translates to:
+  /// **'Not found: {route}'**
+  String routeNotFound(String route);
+
+  /// Bottom navigation Home label
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get bottomNavHome;
+
+  /// Bottom navigation Ask label
+  ///
+  /// In en, this message translates to:
+  /// **'Ask'**
+  String get bottomNavAsk;
+
+  /// Bottom navigation Journal label
+  ///
+  /// In en, this message translates to:
+  /// **'Journal'**
+  String get bottomNavJournal;
+
+  /// Bottom navigation Synastry label
+  ///
+  /// In en, this message translates to:
+  /// **'Synastry'**
+  String get bottomNavSynastry;
+
+  /// Bottom navigation Profile label
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get bottomNavProfile;
+
+  /// Paid-tier badge on a selectable card
+  ///
+  /// In en, this message translates to:
+  /// **'PRO'**
+  String get cardSelectPro;
+
+  /// Textarea character counter
+  ///
+  /// In en, this message translates to:
+  /// **'{count}/{max} characters'**
+  String inputCharacterCount(int count, int max);
+
+  /// Debug-only action to dismiss the loading dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Hide loading'**
+  String get loadingHide;
+
+  /// Weekly subscription plan title
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get paywallPlanWeekly;
+
+  /// Monthly subscription plan title
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get paywallPlanMonthly;
+
+  /// Annual subscription plan title
+  ///
+  /// In en, this message translates to:
+  /// **'Annual'**
+  String get paywallPlanAnnual;
+
+  /// Annual subscription trial description
+  ///
+  /// In en, this message translates to:
+  /// **'3-day free trial'**
+  String get paywallAnnualTrial;
+
   /// Hero title on the Welcome screen
   ///
   /// In en, this message translates to:
@@ -181,6 +277,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Sign in to get started.'**
   String get onboardingSlide3Description;
+
+  /// No description provided for @onboardingAstrologyAlignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Astrology Alignment'**
+  String get onboardingAstrologyAlignment;
+
+  /// Current onboarding step progress label
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String onboardingStepOneOfEight(int step, int total);
+
+  /// No description provided for @onboardingProfileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about yourself'**
+  String get onboardingProfileTitle;
+
+  /// No description provided for @onboardingYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Name *'**
+  String get onboardingYourName;
+
+  /// No description provided for @onboardingNamePlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Input name'**
+  String get onboardingNamePlaceholder;
+
+  /// No description provided for @onboardingGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender *'**
+  String get onboardingGender;
+
+  /// No description provided for @onboardingGenderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get onboardingGenderFemale;
+
+  /// No description provided for @onboardingGenderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get onboardingGenderMale;
+
+  /// No description provided for @onboardingGenderPreferNotToSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred not to say'**
+  String get onboardingGenderPreferNotToSay;
+
+  /// No description provided for @onboardingSexualOrientation.
+  ///
+  /// In en, this message translates to:
+  /// **'Sexual Orientation *'**
+  String get onboardingSexualOrientation;
+
+  /// No description provided for @onboardingOrientationStraight.
+  ///
+  /// In en, this message translates to:
+  /// **'Straight'**
+  String get onboardingOrientationStraight;
+
+  /// No description provided for @onboardingOrientationGayLesbian.
+  ///
+  /// In en, this message translates to:
+  /// **'Gay/Lesbian'**
+  String get onboardingOrientationGayLesbian;
+
+  /// No description provided for @onboardingOrientationBisexual.
+  ///
+  /// In en, this message translates to:
+  /// **'Bisexual'**
+  String get onboardingOrientationBisexual;
+
+  /// No description provided for @onboardingOrientationHeterosexuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Heterosexuality'**
+  String get onboardingOrientationHeterosexuality;
+
+  /// No description provided for @onboardingOrientationHomosexuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Homosexuality'**
+  String get onboardingOrientationHomosexuality;
+
+  /// No description provided for @onboardingOrientationBisexuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Bisexuality'**
+  String get onboardingOrientationBisexuality;
+
+  /// No description provided for @onboardingOrientationAsexuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Asexuality'**
+  String get onboardingOrientationAsexuality;
+
+  /// No description provided for @onboardingOrientationPreferNotToSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get onboardingOrientationPreferNotToSay;
+
+  /// No description provided for @onboardingContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get onboardingContinue;
+
+  /// Question title on the onboarding birthdate step
+  ///
+  /// In en, this message translates to:
+  /// **'When were you born?'**
+  String get onboardingBirthDateTitle;
+
+  /// Decorative title above the birthdate wheel picker
+  ///
+  /// In en, this message translates to:
+  /// **'The Book of Birth Days'**
+  String get onboardingBirthDateCardTitle;
+
+  /// No description provided for @onboardingAddressTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where were you born?'**
+  String get onboardingAddressTitle;
+
+  /// No description provided for @onboardingAddressCityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'City of Birth'**
+  String get onboardingAddressCityLabel;
+
+  /// No description provided for @onboardingAddressSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search city'**
+  String get onboardingAddressSearchHint;
+
+  /// No description provided for @onboardingAddressSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get onboardingAddressSelect;
+
+  /// No description provided for @onboardingAddressSearchLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching...'**
+  String get onboardingAddressSearchLoading;
+
+  /// No description provided for @onboardingAddressSearchEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No cities found'**
+  String get onboardingAddressSearchEmpty;
+
+  /// No description provided for @onboardingAddressSearchError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load cities'**
+  String get onboardingAddressSearchError;
+
+  /// No description provided for @onboardingBirthTimeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you know your exact birth time?'**
+  String get onboardingBirthTimeTitle;
+
+  /// No description provided for @onboardingBirthTimeKnownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, I know my birth time'**
+  String get onboardingBirthTimeKnownTitle;
+
+  /// No description provided for @onboardingBirthTimeKnownDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculates your precise ascendant, lunar mansions (Nakshatras), and unlocks the full interactive Life Map dashboard.'**
+  String get onboardingBirthTimeKnownDescription;
+
+  /// No description provided for @onboardingBirthTimeUnknownTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No, I don\'t know my time'**
+  String get onboardingBirthTimeUnknownTitle;
+
+  /// No description provided for @onboardingBirthTimeUnknownDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ll approximate sunrise. This initializes your cosmic Journal mode, and we can perform Rectification rituals later to find it.'**
+  String get onboardingBirthTimeUnknownDescription;
+
+  /// No description provided for @onboardingMonthJanuary.
+  ///
+  /// In en, this message translates to:
+  /// **'January'**
+  String get onboardingMonthJanuary;
+
+  /// No description provided for @onboardingMonthFebruary.
+  ///
+  /// In en, this message translates to:
+  /// **'February'**
+  String get onboardingMonthFebruary;
+
+  /// No description provided for @onboardingMonthMarch.
+  ///
+  /// In en, this message translates to:
+  /// **'March'**
+  String get onboardingMonthMarch;
+
+  /// No description provided for @onboardingMonthApril.
+  ///
+  /// In en, this message translates to:
+  /// **'April'**
+  String get onboardingMonthApril;
+
+  /// No description provided for @onboardingMonthMay.
+  ///
+  /// In en, this message translates to:
+  /// **'May'**
+  String get onboardingMonthMay;
+
+  /// No description provided for @onboardingMonthJune.
+  ///
+  /// In en, this message translates to:
+  /// **'June'**
+  String get onboardingMonthJune;
+
+  /// No description provided for @onboardingMonthJuly.
+  ///
+  /// In en, this message translates to:
+  /// **'July'**
+  String get onboardingMonthJuly;
+
+  /// No description provided for @onboardingMonthAugust.
+  ///
+  /// In en, this message translates to:
+  /// **'August'**
+  String get onboardingMonthAugust;
+
+  /// No description provided for @onboardingMonthSeptember.
+  ///
+  /// In en, this message translates to:
+  /// **'September'**
+  String get onboardingMonthSeptember;
+
+  /// No description provided for @onboardingMonthOctober.
+  ///
+  /// In en, this message translates to:
+  /// **'October'**
+  String get onboardingMonthOctober;
+
+  /// No description provided for @onboardingMonthNovember.
+  ///
+  /// In en, this message translates to:
+  /// **'November'**
+  String get onboardingMonthNovember;
+
+  /// No description provided for @onboardingMonthDecember.
+  ///
+  /// In en, this message translates to:
+  /// **'December'**
+  String get onboardingMonthDecember;
+
+  /// No description provided for @onboardingDatePickerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day'**
+  String get onboardingDatePickerDay;
+
+  /// No description provided for @onboardingDatePickerMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Month'**
+  String get onboardingDatePickerMonth;
+
+  /// No description provided for @onboardingDatePickerYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get onboardingDatePickerYear;
 
   /// Login screen title
   ///
@@ -302,11 +686,17 @@ abstract class AppLocalizations {
   /// **'You\'re all set!'**
   String get paywallPurchaseSuccess;
 
-  /// Fallback error toast when a purchase fails
+  /// Error toast when a purchase fails
   ///
   /// In en, this message translates to:
   /// **'Purchase failed. Please try again.'**
   String get paywallPurchaseFailed;
+
+  /// Error toast when there are no purchases to restore
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases to restore.'**
+  String get paywallNoPurchases;
 
   /// ApiException fallback message for ApiExceptionKind.network
   ///
@@ -361,6 +751,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong.'**
   String get apiErrorGeneric;
+
+  /// No description provided for @welcomeGivingJourneyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Your Giving Journey'**
+  String get welcomeGivingJourneyTitle;
 }
 
 class _AppLocalizationsDelegate

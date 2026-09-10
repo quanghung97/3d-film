@@ -1,0 +1,18 @@
+import 'package:injectable/injectable.dart';
+
+/// Holds the active application language for runtime-only consumers.
+@lazySingleton
+class AppLanguageManager {
+  /// The fallback language used before the persisted preference is restored.
+  static const defaultLanguageCode = 'en';
+
+  String _languageCode = defaultLanguageCode;
+
+  /// The active language code used by backend request interceptors.
+  String get languageCode => _languageCode;
+
+  /// Updates the in-memory language selected by the app-level Bloc listener.
+  void updateLanguage(String languageCode) {
+    _languageCode = languageCode;
+  }
+}

@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
-import 'package:lifelight/common/widgets/app_button.dart';
-import 'package:lifelight/common/widgets/app_loading.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/loading/app_loading.dart';
+import 'package:lifelight/common/widgets/keys/app_button_key.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -82,73 +83,59 @@ void main() {
     },
   );
 
-  testWidgets(
-    'buttons and text honor a local theme override and disabled state',
-    (tester) async {
-      var taps = 0;
-      const customFill = Color(0xFFABCDEF);
-      const customText = Color(0xFF123456);
-      await tester.pumpWidget(
-        _harness(
-          Builder(
-            builder: (context) => Theme(
-              data: Theme.of(context).copyWith(
-                extensions: [
-                  context.appColors.copyWith(
-                    action: context.appColors.action.copyWith(
-                      primary: customFill,
-                    ),
-                  ),
-                ],
-                textTheme: Theme.of(context).textTheme.copyWith(
-                  displayLarge: const TextStyle(
-                    color: customText,
-                    fontSize: 28,
+  testWidgets('a local theme override recolors AppButton and text style', (
+    tester,
+  ) async {
+    var taps = 0;
+    const customFill = Color(0xFFABCDEF);
+    const customText = Color(0xFF123456);
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) => Theme(
+            data: Theme.of(context).copyWith(
+              extensions: [
+                context.appColors.copyWith(
+                  action: context.appColors.action.copyWith(
+                    primary: customFill,
                   ),
                 ),
+              ],
+              textTheme: Theme.of(context).textTheme.copyWith(
+                displayLarge: const TextStyle(color: customText, fontSize: 28),
               ),
-              child: Builder(
-                builder: (context) => AppScaffold(
-                  body: Column(
-                    children: [
-                      Text(
-                        'Local',
-                        style: AppTypography.of(context).title.display,
-                      ),
-                      AppButton(label: 'Enabled', onPressed: () => taps++),
-                      AppButton(
-                        label: 'Disabled',
-                        enabled: false,
-                        onPressed: () => taps++,
-                      ),
-                    ],
-                  ),
+            ),
+            child: Builder(
+              builder: (context) => AppScaffold(
+                body: Column(
+                  children: [
+                    Text(
+                      'Local',
+                      style: AppTypography.of(context).title.display,
+                    ),
+                    AppButton(label: 'Enabled', onPressed: () => taps++),
+                  ],
                 ),
               ),
             ),
           ),
         ),
-      );
-      await tester.pumpAndSettle();
+      ),
+    );
+    await tester.pumpAndSettle();
 
-      expect(tester.widget<Text>(find.text('Local')).style!.color, customText);
-      final buttons = tester
-          .widgetList<FilledButton>(find.byType(FilledButton))
-          .toList();
-      expect(buttons.first.style!.backgroundColor!.resolve({}), customFill);
-      expect(buttons.last.onPressed, isNull);
-      expect(
-        tester.widget<Text>(find.text('Disabled')).style!.color,
-        Theme.of(
-          tester.element(find.text('Disabled')),
-        ).colorScheme.onSurface.withValues(alpha: 0.38),
-      );
-      await tester.tap(find.text('Enabled'));
-      await tester.tap(find.text('Disabled'));
-      expect(taps, 1);
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(tester.widget<Text>(find.text('Local')).style!.color, customText);
+    final ink = tester.widget<Ink>(
+      find.descendant(
+        of: find.byKey(AppButtonKey.button),
+        matching: find.byType(Ink),
+      ),
+    );
+    expect((ink.decoration! as BoxDecoration).color, customFill);
+    await tester.tap(find.byKey(AppButtonKey.button));
+    expect(taps, 1);
+    expect(tester.takeException(), isNull);
+  });
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     testWidgets('feedback and progress render with $mode', (tester) async {

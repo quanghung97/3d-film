@@ -1,0 +1,519 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:lifelight/common/widgets/app_btn_bg.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/card_select/app_card_select.dart';
+import 'package:lifelight/common/widgets/app_card_select_option.dart';
+import 'package:lifelight/common/widgets/app_checkbox.dart';
+import 'package:lifelight/common/widgets/app_chip.dart';
+import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/common/widgets/input/app_input.dart';
+import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
+import 'package:lifelight/common/widgets/app_search_icon.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_radius.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
+
+/// A developer-facing catalogue of every shared design-system widget.
+///
+/// Each entry opens a page rendering that component in **all** of its states at
+/// once, so a design/implementation mismatch is visible without hunting for a
+/// product screen that happens to use it. Not part of any user journey: it is
+/// reached only from the debug entry point on the welcome screen.
+///
+/// Add a component here in the same change that adds the component itself —
+/// an entry missing from this list is a component nobody can eyeball.
+class ComponentAuditScreen extends StatefulWidget {
+  const ComponentAuditScreen({super.key});
+
+  @override
+  State<ComponentAuditScreen> createState() => _ComponentAuditScreenState();
+}
+
+class _ComponentAuditScreenState extends State<ComponentAuditScreen> {
+  bool _onDarkBackdrop = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final entries = _auditEntries;
+
+    return Scaffold(
+      backgroundColor: colors.surface.background,
+      appBar: AppBar(
+        title: const Text('Component audit'),
+        actions: [
+          IconButton(
+            key: ComponentAuditKey.backdropToggle,
+            tooltip: _onDarkBackdrop
+                ? 'Switch to light backdrop'
+                : 'Switch to dark backdrop',
+            icon: Icon(_onDarkBackdrop ? Icons.light_mode : Icons.dark_mode),
+            onPressed: () => setState(() => _onDarkBackdrop = !_onDarkBackdrop),
+          ),
+        ],
+      ),
+      body: ListView.separated(
+        key: ComponentAuditKey.list,
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        itemCount: entries.length,
+        separatorBuilder: (_, _) =>
+            Divider(height: 1, color: colors.border.subtle),
+        itemBuilder: (context, index) {
+          final entry = entries[index];
+          return ListTile(
+            key: ComponentAuditKey.entry(entry.id),
+            title: Text(
+              entry.name,
+              style: AppTypography.of(context).body.emphasis,
+            ),
+            subtitle: Text(
+              entry.summary,
+              style: AppTypography.of(context).body.secondary,
+            ),
+            trailing: Icon(Icons.chevron_right, color: colors.text.secondary),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => _ComponentAuditDetailPage(
+                  entry: entry,
+                  onDarkBackdrop: _onDarkBackdrop,
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Detail page: one component, every state, stacked vertically.
+class _ComponentAuditDetailPage extends StatelessWidget {
+  const _ComponentAuditDetailPage({
+    required this.entry,
+    required this.onDarkBackdrop,
+  });
+
+  final _AuditEntry entry;
+  final bool onDarkBackdrop;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Scaffold(
+      backgroundColor: onDarkBackdrop
+          ? colors.surface.overlay
+          : colors.surface.background,
+      appBar: AppBar(title: Text(entry.name)),
+      body: ListView(
+        key: ComponentAuditKey.detailBody,
+        padding: EdgeInsets.all(AppSpacing.lg),
+        children: [
+          for (final state in entry.states) ...[
+            _StateGroup(
+              label: state.label,
+              note: state.note,
+              child: state.build(context),
+            ),
+            SizedBox(height: AppSpacing.xl),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A labelled swatch around one rendered state.
+class _StateGroup extends StatelessWidget {
+  const _StateGroup({required this.label, required this.child, this.note});
+
+  final String label;
+  final String? note;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          key: ComponentAuditKey.stateGroup(label),
+          style: AppTypography.of(context).label.small.semibold,
+        ),
+        if (note != null) ...[
+          SizedBox(height: 2.h),
+          Text(note!, style: AppTypography.of(context).label.small),
+        ],
+        SizedBox(height: AppSpacing.sm),
+        DecoratedBox(
+          key: ComponentAuditKey.statePreview(label),
+          decoration: BoxDecoration(
+            color: colors.surface.frame,
+            border: Border.all(color: colors.border.subtle),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          child: Padding(padding: EdgeInsets.all(AppSpacing.md), child: child),
+        ),
+      ],
+    );
+  }
+}
+
+/// One component in the catalogue.
+class _AuditEntry {
+  const _AuditEntry({
+    required this.id,
+    required this.name,
+    required this.summary,
+    required this.states,
+  });
+
+  /// Stable id used for this entry's widget key — never the list position.
+  final String id;
+  final String name;
+  final String summary;
+  final List<_AuditState> states;
+}
+
+/// One rendered state within a component's detail page.
+class _AuditState {
+  const _AuditState({required this.label, required this.build, this.note});
+
+  final String label;
+  final String? note;
+  final WidgetBuilder build;
+}
+
+/// The catalogue itself. Every shared widget under `lib/common/widgets/`
+/// should appear here.
+final List<_AuditEntry> _auditEntries = [
+  _AuditEntry(
+    id: 'appButton',
+    name: 'AppButton',
+    summary: '5 variants x 3 sizes, enabled and disabled',
+    states: [
+      for (final variant in AppButtonVariant.values)
+        _AuditState(
+          label: 'Variant: ${variant.name}',
+          note: 'Sizes s / m / l, then disabled',
+          build: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final size in AppButtonSize.values) ...[
+                AppButton(
+                  label: 'Back to home (${size.name})',
+                  variant: variant,
+                  size: size,
+                  onPressed: () {},
+                ),
+                SizedBox(height: AppSpacing.sm),
+              ],
+              AppButton(
+                label: 'Disabled',
+                variant: variant,
+                enabled: false,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appCheckbox',
+    name: 'AppCheckbox',
+    summary: 'On and off, both with the brand gradient border',
+    states: [
+      _AuditState(label: 'Off / On', build: (context) => const _CheckboxDemo()),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appChip',
+    name: 'AppChip',
+    summary: 'Default and selected',
+    states: [
+      _AuditState(
+        label: 'Default / Selected',
+        build: (context) => Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: const [
+            AppChip(label: 'Female', selected: false),
+            AppChip(label: 'Male', selected: true),
+          ],
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appInput',
+    name: 'AppInput',
+    summary: '4 field types, each enabled and disabled',
+    states: [
+      for (final type in AppInputType.values)
+        _AuditState(
+          label: 'Type: ${type.name}',
+          note: 'Enabled, then disabled',
+          build: (context) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppInput(
+                type: type,
+                placeholder: _inputPlaceholder(type),
+                maxLength: type == AppInputType.textarea ? 250 : null,
+              ),
+              SizedBox(height: AppSpacing.sm),
+              AppInput(
+                type: type,
+                placeholder: _inputPlaceholder(type),
+                maxLength: type == AppInputType.textarea ? 250 : null,
+                enabled: false,
+              ),
+            ],
+          ),
+        ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appCardSelect',
+    name: 'AppCardSelect',
+    summary: 'Selected and resting, with and without the PRO badge',
+    states: [
+      _AuditState(
+        label: 'Selected, gated',
+        build: (context) => const AppCardSelect(
+          title: 'Balanced',
+          description: 'Deeper context',
+          selected: true,
+          pro: true,
+        ),
+      ),
+      _AuditState(
+        label: 'Resting, gated',
+        build: (context) => const AppCardSelect(
+          title: 'Balanced',
+          description: 'Deeper context',
+          selected: false,
+          pro: true,
+        ),
+      ),
+      _AuditState(
+        label: 'Resting, ungated',
+        build: (context) => const AppCardSelect(
+          title: 'Balanced',
+          description: 'Deeper context',
+          selected: false,
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appCardSelectOption',
+    name: 'AppCardSelectOption',
+    summary: 'Radio-style option row, selected and default',
+    states: [
+      _AuditState(
+        label: 'Selected / default',
+        note: 'Tap either row to move the selection',
+        build: (context) => const _CardSelectOptionDemo(),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appLifemapCta',
+    name: 'AppLifemapCta',
+    summary: 'Vedic and western CTA cards, with optional subtitle',
+    states: [
+      _AuditState(
+        label: 'Vedic',
+        build: (context) => const AppLifemapCta(title: 'Life map'),
+      ),
+      _AuditState(
+        label: 'Western',
+        note: 'Its illustration deliberately bleeds past the card edge',
+        build: (context) => const AppLifemapCta(
+          title: 'Life map',
+          mode: AppAstrologyMode.western,
+        ),
+      ),
+      _AuditState(
+        label: 'Western, with subtitle (rectification)',
+        build: (context) => const AppLifemapCta(
+          title: 'Rectification',
+          subtitle: 'Cập nhật giờ sinh',
+          mode: AppAstrologyMode.western,
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appBottomNav',
+    name: 'AppBottomNav',
+    summary: '5 tabs; selection is opacity-only',
+    states: [
+      _AuditState(
+        label: 'Each tab selected in turn',
+        note: 'Tap a tab to move the selection',
+        build: (context) => const _BottomNavDemo(),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appSearchIcon',
+    name: 'AppSearchIcon',
+    summary: 'Stroke icon tinted with icon.secondary',
+    states: [
+      _AuditState(
+        label: 'Default (16dp) and enlarged',
+        note: 'Enlarged only to make the stroke weight legible',
+        build: (context) => Row(
+          children: [
+            const AppSearchIcon(),
+            SizedBox(width: AppSpacing.lg),
+            const AppSearchIcon(size: 32),
+          ],
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appBtnBg',
+    name: 'AppBtnBg',
+    summary: 'Decorative double-ring frame',
+    states: [
+      _AuditState(
+        label: 'Figma height (76), stretched to the available width',
+        note:
+            'Figma draws it 358 wide; the gallery gutter is narrower, and '
+            'the frame is designed to stretch, so width is left to the parent',
+        build: (context) => const SizedBox(height: 76, child: AppBtnBg()),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appCardBg',
+    name: 'AppCardBg',
+    summary: 'Card frame, active and deactive',
+    states: [
+      _AuditState(
+        label: 'Active',
+        build: (context) =>
+            const SizedBox(height: 80, child: AppCardBg(isActive: true)),
+      ),
+      _AuditState(
+        label: 'Deactive',
+        build: (context) =>
+            const SizedBox(height: 80, child: AppCardBg(isActive: false)),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appDialogBg',
+    name: 'AppDialogBg',
+    summary: 'Notched dialog frame, normal and lighter',
+    states: [
+      _AuditState(
+        label: 'Lighter',
+        build: (context) =>
+            const SizedBox(height: 110, child: AppDialogBg(isLighter: true)),
+      ),
+      _AuditState(
+        label: 'Normal',
+        build: (context) => const SizedBox(height: 110, child: AppDialogBg()),
+      ),
+    ],
+  ),
+];
+
+/// Figma's own sample copy per field type, so the gallery shows each field
+/// with text that reflects what it is actually for.
+String _inputPlaceholder(AppInputType type) => switch (type) {
+  AppInputType.text => 'Nhap noi dung',
+  AppInputType.calendar => '28 / 09 / 1996',
+  AppInputType.time => '08 : 45 AM',
+  AppInputType.textarea =>
+    'E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.',
+};
+
+/// Option rows need local state so the selection can actually be moved.
+class _CardSelectOptionDemo extends StatefulWidget {
+  const _CardSelectOptionDemo();
+
+  @override
+  State<_CardSelectOptionDemo> createState() => _CardSelectOptionDemoState();
+}
+
+class _CardSelectOptionDemoState extends State<_CardSelectOptionDemo> {
+  int _selected = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    const labels = ['Know exactly', 'Only know approximate time'];
+    return Column(
+      children: [
+        for (var index = 0; index < labels.length; index++) ...[
+          if (index > 0) SizedBox(height: AppSpacing.sm),
+          AppCardSelectOption(
+            label: labels[index],
+            selected: index == _selected,
+            showTrailingIcon: true,
+            onTap: () => setState(() => _selected = index),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// The nav bar is stateless, so the gallery owns the selected index.
+class _BottomNavDemo extends StatefulWidget {
+  const _BottomNavDemo();
+
+  @override
+  State<_BottomNavDemo> createState() => _BottomNavDemoState();
+}
+
+class _BottomNavDemoState extends State<_BottomNavDemo> {
+  int _selected = 0;
+
+  @override
+  Widget build(BuildContext context) => AppBottomNav(
+    selectedIndex: _selected,
+    onTap: (index) => setState(() => _selected = index),
+  );
+}
+
+/// Checkbox needs local state to be tappable in the gallery.
+class _CheckboxDemo extends StatefulWidget {
+  const _CheckboxDemo();
+
+  @override
+  State<_CheckboxDemo> createState() => _CheckboxDemoState();
+}
+
+class _CheckboxDemoState extends State<_CheckboxDemo> {
+  bool _first = false;
+  bool _second = true;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      AppCheckbox(
+        value: _first,
+        onChanged: (value) => setState(() => _first = value),
+      ),
+      SizedBox(width: AppSpacing.lg),
+      AppCheckbox(
+        value: _second,
+        onChanged: (value) => setState(() => _second = value),
+      ),
+      SizedBox(width: AppSpacing.lg),
+      Text('Tap to toggle', style: AppTypography.of(context).label.small),
+    ],
+  );
+}

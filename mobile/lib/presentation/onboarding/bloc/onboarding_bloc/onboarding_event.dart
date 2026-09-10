@@ -4,4 +4,24 @@ part of 'onboarding_bloc.dart';
 sealed class OnboardingEvent with _$OnboardingEvent {
   /// Fired as the `PageView` scrolls, carrying the newly settled page index.
   const factory OnboardingEvent.pageChanged(int index) = OnboardingPageChanged;
+
+  const factory OnboardingEvent.nameChanged(String name) =
+      OnboardingNameChanged;
+
+  const factory OnboardingEvent.genderChanged(Gender gender) =
+      OnboardingGenderChanged;
+
+  const factory OnboardingEvent.orientationChanged(
+    SexualOrientation orientation,
+  ) = OnboardingOrientationChanged;
+
+  const factory OnboardingEvent.birthDateChanged(DateTime birthDate) =
+      OnboardingBirthDateChanged;
+
+  const factory OnboardingEvent.birthPlaceChanged(BirthPlaceEntity birthPlace) =
+      OnboardingBirthPlaceChanged;
+
+  const factory OnboardingEvent.birthTimeKnowledgeChanged(
+    BirthTimeKnowledge knowledge,
+  ) = OnboardingBirthTimeKnowledgeChanged;
 }
