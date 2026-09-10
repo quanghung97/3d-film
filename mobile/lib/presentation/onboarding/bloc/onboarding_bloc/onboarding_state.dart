@@ -12,5 +12,10 @@ abstract class OnboardingState with _$OnboardingState {
     @Default(BirthTimeKnowledge.known) BirthTimeKnowledge birthTimeKnowledge,
     TimeOfDay? birthTime,
     @Default(AppTimePickerPeriod.am) AppTimePickerPeriod birthTimePeriod,
+    @Default(<OnboardingInterest>[
+      OnboardingInterest.spirituality,
+      OnboardingInterest.fengShuiLifestyle,
+    ])
+    List<OnboardingInterest> interests,
   }) = _OnboardingState;
 }

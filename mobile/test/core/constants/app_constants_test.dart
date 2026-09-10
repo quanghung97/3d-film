@@ -11,5 +11,7 @@ void main() {
     expect(AppConstants.onboardingBirthDateStep, 2);
     expect(AppConstants.onboardingAddressStep, 3);
     expect(AppConstants.onboardingBirthTimeStep, 4);
+    expect(AppConstants.onboardingBirthTimePickerStep, 5);
+    expect(AppConstants.onboardingInterestsStep, 6);
   });
 }

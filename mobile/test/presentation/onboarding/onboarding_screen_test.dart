@@ -458,6 +458,93 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('renders step six and toggles multiple interests', (
+    tester,
+  ) async {
+    await _openInterests(tester);
+
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
+      'What draws you most?',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
+      'Step 6 of ${AppConstants.onboardingTotalSteps}',
+    );
+    expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+    expect(find.byKey(OnboardingKey.interestsDescription), findsOneWidget);
+    expect(find.byKey(OnboardingKey.interestsPrompt), findsOneWidget);
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNotNull,
+    );
+
+    for (final value in [
+      'health',
+      'career',
+      'finance',
+      'spirituality',
+      'lovePartnership',
+      'family',
+      'fengShuiLifestyle',
+    ]) {
+      expect(find.byKey(OnboardingKey.interestOption(value)), findsOneWidget);
+    }
+
+    final spirituality = find.byKey(
+      OnboardingKey.interestOption('spirituality'),
+    );
+    final health = find.byKey(OnboardingKey.interestOption('health'));
+    expect(
+      tester.getSemantics(spirituality).flagsCollection.isSelected,
+      Tristate.isTrue,
+    );
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(OnboardingKey.interestOption('fengShuiLifestyle')),
+          )
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+
+    await tester.tap(health);
+    await tester.pump();
+    expect(
+      tester.getSemantics(health).flagsCollection.isSelected,
+      Tristate.isTrue,
+    );
+
+    await tester.tap(spirituality);
+    await tester.pump();
+    expect(
+      tester.getSemantics(spirituality).flagsCollection.isSelected,
+      Tristate.isFalse,
+    );
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .currentPage,
+      AppConstants.onboardingInterestsStep - 1,
+    );
+
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .currentPage,
+      AppConstants.onboardingInterestsStep - 1,
+    );
+    expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('requires either a known time or the unknown-time choice', (
     tester,
   ) async {
@@ -508,6 +595,37 @@ void main() {
 Future<void> _skipCarousel(WidgetTester tester) async {
   await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
   await tester.pumpAndSettle();
+}
+
+Future<void> _openInterests(WidgetTester tester) async {
+  const place = BirthPlaceEntity(
+    placeId: 99,
+    displayName: 'Ho Chi Minh, Vietnam',
+    latitude: 10.8231,
+    longitude: 106.6297,
+    city: 'Ho Chi Minh City',
+    country: 'Vietnam',
+  );
+
+  await tester.pumpWidget(_harness(_FakeBirthPlaceRepository(place)));
+  await tester.pumpAndSettle();
+  await _skipCarousel(tester);
+
+  await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+  await tester.pump();
+  for (var step = 0; step < 2; step++) {
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+  }
+  await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Var');
+  await tester.pump(const Duration(milliseconds: 400));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
+  await tester.pump();
+  for (var step = 0; step < 3; step++) {
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+  }
 }
 
 Widget _harness([IBirthPlaceRepository? repository]) => ScreenUtilPlusInit(

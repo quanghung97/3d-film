@@ -31,4 +31,7 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   const factory OnboardingEvent.birthTimePeriodChanged(
     AppTimePickerPeriod period,
   ) = OnboardingBirthTimePeriodChanged;
+
+  const factory OnboardingEvent.interestToggled(OnboardingInterest interest) =
+      OnboardingInterestToggled;
 }

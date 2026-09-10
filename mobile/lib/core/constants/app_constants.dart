@@ -20,6 +20,9 @@ abstract final class AppConstants {
   /// One-based number of the exact birth-time picker step in the onboarding flow.
   static const int onboardingBirthTimePickerStep = 5;
 
+  /// One-based number of the interests step in the onboarding flow.
+  static const int onboardingInterestsStep = 6;
+
   /// Design fixture used as the initial date shown by the birthdate picker.
   static final DateTime onboardingDefaultBirthDate = DateTime(1996, 7, 16);
 

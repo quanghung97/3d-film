@@ -227,6 +227,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'Activates Journal mode. Rectify your time with a Priest later.';
 
   @override
+  String get onboardingInterestsTitle => 'What draws you most?';
+
+  @override
+  String get onboardingInterestsDescription =>
+      'Select the domain of life you wish to illuminate. This focus guides your free initial cosmic reading.';
+
+  @override
+  String get onboardingInterestsPrompt =>
+      'This will be your main focus on Home.';
+
+  @override
+  String get onboardingInterestHealth => 'Health';
+
+  @override
+  String get onboardingInterestCareer => 'Career';
+
+  @override
+  String get onboardingInterestFinance => 'Finance';
+
+  @override
+  String get onboardingInterestSpirituality => 'Spirituality';
+
+  @override
+  String get onboardingInterestLovePartnership => 'Love/Partnership';
+
+  @override
+  String get onboardingInterestFamily => 'Family';
+
+  @override
+  String get onboardingInterestFengShuiLifestyle => 'Feng Shui/Lifestyle';
+
+  @override
   String get onboardingTimePickerHour => 'Hour';
 
   @override

@@ -229,6 +229,38 @@ class AppLocalizationsVi extends AppLocalizations {
       'Kích hoạt chế độ Nhật ký. Sau này bạn có thể nhờ chuyên gia hiệu chỉnh giờ sinh.';
 
   @override
+  String get onboardingInterestsTitle => 'Điều gì thu hút bạn nhất?';
+
+  @override
+  String get onboardingInterestsDescription =>
+      'Chọn lĩnh vực trong cuộc sống mà bạn muốn soi sáng. Trọng tâm này sẽ dẫn lối cho bài đọc vũ trụ miễn phí đầu tiên của bạn.';
+
+  @override
+  String get onboardingInterestsPrompt =>
+      'Đây sẽ là trọng tâm chính của bạn trên Trang chủ.';
+
+  @override
+  String get onboardingInterestHealth => 'Sức khỏe';
+
+  @override
+  String get onboardingInterestCareer => 'Sự nghiệp';
+
+  @override
+  String get onboardingInterestFinance => 'Tài chính';
+
+  @override
+  String get onboardingInterestSpirituality => 'Tâm linh';
+
+  @override
+  String get onboardingInterestLovePartnership => 'Tình yêu/Đối tác';
+
+  @override
+  String get onboardingInterestFamily => 'Gia đình';
+
+  @override
+  String get onboardingInterestFengShuiLifestyle => 'Phong thủy/Lifestyle';
+
+  @override
   String get onboardingTimePickerHour => 'Giờ';
 
   @override

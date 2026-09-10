@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile_options.dart';
 
 part 'onboarding_event.dart';
@@ -27,6 +28,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingBirthTimeKnowledgeChanged>(_onBirthTimeKnowledgeChanged);
     on<OnboardingBirthTimeChanged>(_onBirthTimeChanged);
     on<OnboardingBirthTimePeriodChanged>(_onBirthTimePeriodChanged);
+    on<OnboardingInterestToggled>(_onInterestToggled);
   }
 
   void _onPageChanged(
@@ -117,5 +119,16 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         birthTimeKnowledge: BirthTimeKnowledge.known,
       ),
     );
+  }
+
+  void _onInterestToggled(
+    OnboardingInterestToggled event,
+    Emitter<OnboardingState> emit,
+  ) {
+    final interests = List<OnboardingInterest>.from(state.interests);
+    if (!interests.remove(event.interest)) {
+      interests.add(event.interest);
+    }
+    emit(state.copyWith(interests: interests));
   }
 }

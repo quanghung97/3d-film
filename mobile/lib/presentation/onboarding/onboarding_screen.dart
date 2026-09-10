@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,6 +13,7 @@ import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_ti
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/birthdate/onboarding_birthdate.dart';
 import 'package:lifelight/presentation/onboarding/carousel/onboarding_carousel.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_interests.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
 
@@ -45,7 +47,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     final state = context.read<OnboardingBloc>().state;
     if (!_canContinue(state)) return;
-    if (state.currentPage >= AppConstants.onboardingBirthTimePickerStep - 1) {
+    if (state.currentPage >= AppConstants.onboardingInterestsStep - 1) {
       return;
     }
 
@@ -70,6 +72,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     4 =>
       state.birthTimeKnowledge == BirthTimeKnowledge.unknown ||
           state.birthTime != null,
+    5 => state.interests.isNotEmpty,
     _ => false,
   };
 
@@ -117,7 +120,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         previous.birthTimeKnowledge !=
                             current.birthTimeKnowledge ||
                         previous.birthTime != current.birthTime ||
-                        previous.birthTimePeriod != current.birthTimePeriod,
+                        previous.birthTimePeriod != current.birthTimePeriod ||
+                        !listEquals(previous.interests, current.interests),
                     builder: (context, state) => PageView(
                       controller: _pageController,
                       onPageChanged: (index) {
@@ -230,6 +234,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             );
                           },
                         ),
+                        //* Interests Section: Selects the life domains for the initial reading.
+                        OnboardingInterests(
+                          step: AppConstants.onboardingInterestsStep,
+                          totalSteps: AppConstants.onboardingTotalSteps,
+                          selected: state.interests,
+                          onInterestToggled: (interest) {
+                            context.read<OnboardingBloc>().add(
+                              OnboardingEvent.interestToggled(interest),
+                            );
+                          },
+                        ),
                       ],
                     ),
                   ),
@@ -252,7 +267,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         previous.birthTimeKnowledge !=
                             current.birthTimeKnowledge ||
                         previous.birthTime != current.birthTime ||
-                        previous.birthTimePeriod != current.birthTimePeriod,
+                        previous.birthTimePeriod != current.birthTimePeriod ||
+                        !listEquals(previous.interests, current.interests),
                     builder: (context, state) {
                       final canContinue = _canContinue(state);
                       return AppButton(

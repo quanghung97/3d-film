@@ -506,6 +506,66 @@ abstract class AppLocalizations {
   /// **'Activates Journal mode. Rectify your time with a Priest later.'**
   String get onboardingBirthTimePickerUnknownDescription;
 
+  /// No description provided for @onboardingInterestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What draws you most?'**
+  String get onboardingInterestsTitle;
+
+  /// No description provided for @onboardingInterestsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the domain of life you wish to illuminate. This focus guides your free initial cosmic reading.'**
+  String get onboardingInterestsDescription;
+
+  /// No description provided for @onboardingInterestsPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'This will be your main focus on Home.'**
+  String get onboardingInterestsPrompt;
+
+  /// No description provided for @onboardingInterestHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get onboardingInterestHealth;
+
+  /// No description provided for @onboardingInterestCareer.
+  ///
+  /// In en, this message translates to:
+  /// **'Career'**
+  String get onboardingInterestCareer;
+
+  /// No description provided for @onboardingInterestFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get onboardingInterestFinance;
+
+  /// No description provided for @onboardingInterestSpirituality.
+  ///
+  /// In en, this message translates to:
+  /// **'Spirituality'**
+  String get onboardingInterestSpirituality;
+
+  /// No description provided for @onboardingInterestLovePartnership.
+  ///
+  /// In en, this message translates to:
+  /// **'Love/Partnership'**
+  String get onboardingInterestLovePartnership;
+
+  /// No description provided for @onboardingInterestFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get onboardingInterestFamily;
+
+  /// No description provided for @onboardingInterestFengShuiLifestyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Feng Shui/Lifestyle'**
+  String get onboardingInterestFengShuiLifestyle;
+
   /// No description provided for @onboardingTimePickerHour.
   ///
   /// In en, this message translates to:

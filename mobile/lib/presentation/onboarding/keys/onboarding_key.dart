@@ -20,6 +20,15 @@ abstract final class OnboardingKey {
   static ValueKey<String> carouselDescription(int index) =>
       ValueKey<String>('onboarding.carouselDescription.$index');
 
+  static const interestsCard = ValueKey<String>('onboarding.interestsCard');
+  static const interestsDescription = ValueKey<String>(
+    'onboarding.interestsDescription',
+  );
+  static const interestsPrompt = ValueKey<String>('onboarding.interestsPrompt');
+
+  static ValueKey<String> interestOption(String value) =>
+      ValueKey<String>('onboarding.interestOption.$value');
+
   static const title = ValueKey<String>('onboarding.title');
   static const stepLabel = ValueKey<String>('onboarding.stepLabel');
   static const profileCard = ValueKey<String>('onboarding.profileCard');

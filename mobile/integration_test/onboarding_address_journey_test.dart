@@ -1,3 +1,5 @@
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -12,13 +14,14 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('completes the first five onboarding steps', (tester) async {
+  testWidgets('completes the first six onboarding steps', (tester) async {
     const place = BirthPlaceEntity(
       placeId: 7,
       displayName: 'Varanasi, Uttar Pradesh, India',
@@ -204,6 +207,40 @@ void main() {
           .state
           .birthTime,
       isNot(AppConstants.onboardingDefaultBirthTime),
+    );
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
+      'What draws you most?',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
+      l10n.onboardingStepOneOfEight(6, AppConstants.onboardingTotalSteps),
+    );
+    expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+    expect(
+      tester
+          .getSemantics(
+            find.byKey(OnboardingKey.interestOption('spirituality')),
+          )
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+    await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(
+      'onboarding-interests',
+    );
+    await tester.tap(find.byKey(OnboardingKey.interestOption('health')));
+    await tester.pump();
+    final interestsState = tester
+        .element(find.byKey(OnboardingKey.screen))
+        .read<OnboardingBloc>()
+        .state;
+    expect(interestsState.interests, contains(OnboardingInterest.health));
+    expect(
+      interestsState.currentPage,
+      AppConstants.onboardingInterestsStep - 1,
     );
     expect(tester.takeException(), isNull);
   });
