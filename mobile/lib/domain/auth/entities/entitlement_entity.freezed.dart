@@ -16,8 +16,8 @@ mixin _$EntitlementEntity {
 
 /// Current entitlement tier, for example `free` or `pro`.
  String get plan;/// User's preferred interpretation style.
- String get preferredInterpretationStyle;/// User's preferred interpretation length.
- String get preferredInterpretationLength;/// Whether the one-time Aha moment has already been consumed.
+ OnboardingReadingVoice get preferredInterpretationStyle;/// User's preferred interpretation length.
+ OnboardingReadingLengthEnum get preferredInterpretationLength;/// Whether the one-time Aha moment has already been consumed.
  bool get ahaConsumed;
 /// Create a copy of EntitlementEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -49,7 +49,7 @@ abstract mixin class $EntitlementEntityCopyWith<$Res>  {
   factory $EntitlementEntityCopyWith(EntitlementEntity value, $Res Function(EntitlementEntity) _then) = _$EntitlementEntityCopyWithImpl;
 @useResult
 $Res call({
- String plan, String preferredInterpretationStyle, String preferredInterpretationLength, bool ahaConsumed
+ String plan, OnboardingReadingVoice preferredInterpretationStyle, OnboardingReadingLengthEnum preferredInterpretationLength, bool ahaConsumed
 });
 
 
@@ -70,8 +70,8 @@ class _$EntitlementEntityCopyWithImpl<$Res>
   return _then(_self.copyWith(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as String,preferredInterpretationStyle: null == preferredInterpretationStyle ? _self.preferredInterpretationStyle : preferredInterpretationStyle // ignore: cast_nullable_to_non_nullable
-as String,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
-as String,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingVoice,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingLengthEnum,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -157,7 +157,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String plan,  String preferredInterpretationStyle,  String preferredInterpretationLength,  bool ahaConsumed)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String plan,  OnboardingReadingVoice preferredInterpretationStyle,  OnboardingReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EntitlementEntity() when $default != null:
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -178,7 +178,7 @@ return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String plan,  String preferredInterpretationStyle,  String preferredInterpretationLength,  bool ahaConsumed)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String plan,  OnboardingReadingVoice preferredInterpretationStyle,  OnboardingReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)  $default,) {final _that = this;
 switch (_that) {
 case _EntitlementEntity():
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -198,7 +198,7 @@ return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String plan,  String preferredInterpretationStyle,  String preferredInterpretationLength,  bool ahaConsumed)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String plan,  OnboardingReadingVoice preferredInterpretationStyle,  OnboardingReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)?  $default,) {final _that = this;
 switch (_that) {
 case _EntitlementEntity() when $default != null:
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -219,9 +219,9 @@ class _EntitlementEntity implements EntitlementEntity {
 /// Current entitlement tier, for example `free` or `pro`.
 @override final  String plan;
 /// User's preferred interpretation style.
-@override final  String preferredInterpretationStyle;
+@override final  OnboardingReadingVoice preferredInterpretationStyle;
 /// User's preferred interpretation length.
-@override final  String preferredInterpretationLength;
+@override final  OnboardingReadingLengthEnum preferredInterpretationLength;
 /// Whether the one-time Aha moment has already been consumed.
 @override final  bool ahaConsumed;
 
@@ -255,7 +255,7 @@ abstract mixin class _$EntitlementEntityCopyWith<$Res> implements $EntitlementEn
   factory _$EntitlementEntityCopyWith(_EntitlementEntity value, $Res Function(_EntitlementEntity) _then) = __$EntitlementEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String plan, String preferredInterpretationStyle, String preferredInterpretationLength, bool ahaConsumed
+ String plan, OnboardingReadingVoice preferredInterpretationStyle, OnboardingReadingLengthEnum preferredInterpretationLength, bool ahaConsumed
 });
 
 
@@ -276,8 +276,8 @@ class __$EntitlementEntityCopyWithImpl<$Res>
   return _then(_EntitlementEntity(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as String,preferredInterpretationStyle: null == preferredInterpretationStyle ? _self.preferredInterpretationStyle : preferredInterpretationStyle // ignore: cast_nullable_to_non_nullable
-as String,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
-as String,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingVoice,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingLengthEnum,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

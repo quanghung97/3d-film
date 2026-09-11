@@ -23,6 +23,7 @@ abstract class OnboardingState with _$OnboardingState {
     OnboardingReadingVoice readingVoice,
     @Default(OnboardingReadingLengthEnum.brief)
     OnboardingReadingLengthEnum readingLength,
+    @Default(false) bool isPro,
   }) = _OnboardingState;
 }
 

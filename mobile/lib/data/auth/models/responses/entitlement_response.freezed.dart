@@ -17,8 +17,8 @@ mixin _$EntitlementResponse {
 
 /// Current entitlement tier, for example `free` or `pro`.
  String get plan;/// User's preferred interpretation style.
-@JsonKey(name: 'preferred_interpretation_style') String get preferredInterpretationStyle;/// User's preferred interpretation length.
-@JsonKey(name: 'preferred_interpretation_length') String get preferredInterpretationLength;/// Whether the one-time Aha moment has already been consumed.
+@JsonKey(name: 'preferred_interpretation_style') OnboardingReadingVoice get preferredInterpretationStyle;/// User's preferred interpretation length.
+@JsonKey(name: 'preferred_interpretation_length') OnboardingReadingLengthEnum get preferredInterpretationLength;/// Whether the one-time Aha moment has already been consumed.
 @JsonKey(name: 'aha_consumed') bool get ahaConsumed;
 /// Create a copy of EntitlementResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -50,7 +50,7 @@ abstract mixin class $EntitlementResponseCopyWith<$Res>  {
   factory $EntitlementResponseCopyWith(EntitlementResponse value, $Res Function(EntitlementResponse) _then) = _$EntitlementResponseCopyWithImpl;
 @useResult
 $Res call({
- String plan,@JsonKey(name: 'preferred_interpretation_style') String preferredInterpretationStyle,@JsonKey(name: 'preferred_interpretation_length') String preferredInterpretationLength,@JsonKey(name: 'aha_consumed') bool ahaConsumed
+ String plan,@JsonKey(name: 'preferred_interpretation_style') OnboardingReadingVoice preferredInterpretationStyle,@JsonKey(name: 'preferred_interpretation_length') OnboardingReadingLengthEnum preferredInterpretationLength,@JsonKey(name: 'aha_consumed') bool ahaConsumed
 });
 
 
@@ -71,8 +71,8 @@ class _$EntitlementResponseCopyWithImpl<$Res>
   return _then(_self.copyWith(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as String,preferredInterpretationStyle: null == preferredInterpretationStyle ? _self.preferredInterpretationStyle : preferredInterpretationStyle // ignore: cast_nullable_to_non_nullable
-as String,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
-as String,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingVoice,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingLengthEnum,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -158,7 +158,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String plan, @JsonKey(name: 'preferred_interpretation_style')  String preferredInterpretationStyle, @JsonKey(name: 'preferred_interpretation_length')  String preferredInterpretationLength, @JsonKey(name: 'aha_consumed')  bool ahaConsumed)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String plan, @JsonKey(name: 'preferred_interpretation_style')  OnboardingReadingVoice preferredInterpretationStyle, @JsonKey(name: 'preferred_interpretation_length')  OnboardingReadingLengthEnum preferredInterpretationLength, @JsonKey(name: 'aha_consumed')  bool ahaConsumed)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EntitlementResponse() when $default != null:
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -179,7 +179,7 @@ return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String plan, @JsonKey(name: 'preferred_interpretation_style')  String preferredInterpretationStyle, @JsonKey(name: 'preferred_interpretation_length')  String preferredInterpretationLength, @JsonKey(name: 'aha_consumed')  bool ahaConsumed)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String plan, @JsonKey(name: 'preferred_interpretation_style')  OnboardingReadingVoice preferredInterpretationStyle, @JsonKey(name: 'preferred_interpretation_length')  OnboardingReadingLengthEnum preferredInterpretationLength, @JsonKey(name: 'aha_consumed')  bool ahaConsumed)  $default,) {final _that = this;
 switch (_that) {
 case _EntitlementResponse():
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -199,7 +199,7 @@ return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String plan, @JsonKey(name: 'preferred_interpretation_style')  String preferredInterpretationStyle, @JsonKey(name: 'preferred_interpretation_length')  String preferredInterpretationLength, @JsonKey(name: 'aha_consumed')  bool ahaConsumed)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String plan, @JsonKey(name: 'preferred_interpretation_style')  OnboardingReadingVoice preferredInterpretationStyle, @JsonKey(name: 'preferred_interpretation_length')  OnboardingReadingLengthEnum preferredInterpretationLength, @JsonKey(name: 'aha_consumed')  bool ahaConsumed)?  $default,) {final _that = this;
 switch (_that) {
 case _EntitlementResponse() when $default != null:
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -220,9 +220,9 @@ class _EntitlementResponse implements EntitlementResponse {
 /// Current entitlement tier, for example `free` or `pro`.
 @override final  String plan;
 /// User's preferred interpretation style.
-@override@JsonKey(name: 'preferred_interpretation_style') final  String preferredInterpretationStyle;
+@override@JsonKey(name: 'preferred_interpretation_style') final  OnboardingReadingVoice preferredInterpretationStyle;
 /// User's preferred interpretation length.
-@override@JsonKey(name: 'preferred_interpretation_length') final  String preferredInterpretationLength;
+@override@JsonKey(name: 'preferred_interpretation_length') final  OnboardingReadingLengthEnum preferredInterpretationLength;
 /// Whether the one-time Aha moment has already been consumed.
 @override@JsonKey(name: 'aha_consumed') final  bool ahaConsumed;
 
@@ -256,7 +256,7 @@ abstract mixin class _$EntitlementResponseCopyWith<$Res> implements $Entitlement
   factory _$EntitlementResponseCopyWith(_EntitlementResponse value, $Res Function(_EntitlementResponse) _then) = __$EntitlementResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String plan,@JsonKey(name: 'preferred_interpretation_style') String preferredInterpretationStyle,@JsonKey(name: 'preferred_interpretation_length') String preferredInterpretationLength,@JsonKey(name: 'aha_consumed') bool ahaConsumed
+ String plan,@JsonKey(name: 'preferred_interpretation_style') OnboardingReadingVoice preferredInterpretationStyle,@JsonKey(name: 'preferred_interpretation_length') OnboardingReadingLengthEnum preferredInterpretationLength,@JsonKey(name: 'aha_consumed') bool ahaConsumed
 });
 
 
@@ -277,8 +277,8 @@ class __$EntitlementResponseCopyWithImpl<$Res>
   return _then(_EntitlementResponse(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as String,preferredInterpretationStyle: null == preferredInterpretationStyle ? _self.preferredInterpretationStyle : preferredInterpretationStyle // ignore: cast_nullable_to_non_nullable
-as String,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
-as String,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingVoice,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingLengthEnum,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

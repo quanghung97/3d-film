@@ -7,6 +7,7 @@ import { Subscription } from '@/modules/payment/entities/subscription.entity';
 import { SubscriptionStatus } from '@/modules/payment/enums';
 import { isSubscriptionActive } from '@/modules/payment/services/subscription-status.util';
 import { User } from '@/modules/users/entities/user.entity';
+import { InterpretationLength } from '@/modules/onboarding/enums';
 
 @Injectable()
 export class SubscriptionExpiryTask {
@@ -120,9 +121,11 @@ export class SubscriptionExpiryTask {
             User,
             {
               id: { $in: downgradedUserIds },
-              preferredInterpretationLength: { $ne: 'brief' },
+              preferredInterpretationLength: {
+                $ne: InterpretationLength.BRIEF,
+              },
             },
-            { preferredInterpretationLength: 'brief' },
+            { preferredInterpretationLength: InterpretationLength.BRIEF },
           );
         }
       }

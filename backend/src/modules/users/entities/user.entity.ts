@@ -1,6 +1,11 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
-import { ProfileGender, SexualOrientation } from '@/modules/onboarding/enums';
+import {
+  InterpretationLength,
+  InterpretationStyle,
+  ProfileGender,
+  SexualOrientation,
+} from '@/modules/onboarding/enums';
 import { UserRole } from '../enums/user-role.enum';
 
 /**
@@ -22,8 +27,10 @@ export class User extends BaseEntity {
   // ⬇ F02 onboarding columns (Task 3) — all additive/defaulted, safe on existing rows.
   gender?: ProfileGender;
   sexualOrientation?: SexualOrientation;
-  preferredInterpretationStyle: string = 'beginner_friendly';
-  preferredInterpretationLength: string = 'brief';
+  preferredInterpretationStyle: InterpretationStyle =
+    InterpretationStyle.BEGINNER_FRIENDLY;
+  preferredInterpretationLength: InterpretationLength =
+    InterpretationLength.BRIEF;
   // MED-2: left unset until OnboardingService.complete() sets it — a
   // not-yet-onboarded user must not read as 'journal' or 'life_map'.
   accessMode?: string; // 'journal' | 'life_map' — set by OnboardingService.complete()

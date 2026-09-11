@@ -1,8 +1,9 @@
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+
+export 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 
 /// The reading lengths available after a user chooses their reading voice.
-enum OnboardingReadingLengthEnum { brief, balanced, deep }
-
 extension OnboardingReadingLengthDisplay on OnboardingReadingLengthEnum {
   String title(AppLocalizations l10n) => switch (this) {
     OnboardingReadingLengthEnum.brief => l10n.onboardingReadingLengthBriefTitle,

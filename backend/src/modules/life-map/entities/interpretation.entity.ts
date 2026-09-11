@@ -3,6 +3,10 @@ import type { PersonaId } from 'public-vedic-sdk';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
 import { EncryptedType } from '@common/database/encrypted.type';
 import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
+import {
+  InterpretationLength,
+  InterpretationStyle,
+} from '@/modules/onboarding/enums';
 
 /**
  * INTERPRETATION — a cached life-map deep-dive (F05, REQ-INTP-003). One row per
@@ -30,9 +34,9 @@ export class Interpretation extends BaseEntity {
    *  cached interpretation. */
   language?: string;
   /** Mirror of the user's preferred style at generation time (denormalized). */
-  interpretationStyle!: string;
+  interpretationStyle!: InterpretationStyle;
   /** Mirror of the user's preferred length at generation time. */
-  interpretationLength!: string;
+  interpretationLength!: InterpretationLength;
   /** Encrypted at rest via EncryptedType (PRIN-006); never returned as plaintext. */
   content!: string;
   /** Snapshot of the cycle/period context the engine drew from. */

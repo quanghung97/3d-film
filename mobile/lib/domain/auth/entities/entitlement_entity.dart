@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 
 part 'entitlement_entity.freezed.dart';
 
@@ -10,10 +11,10 @@ abstract class EntitlementEntity with _$EntitlementEntity {
     required String plan,
 
     /// User's preferred interpretation style.
-    required String preferredInterpretationStyle,
+    required OnboardingReadingVoice preferredInterpretationStyle,
 
     /// User's preferred interpretation length.
-    required String preferredInterpretationLength,
+    required OnboardingReadingLengthEnum preferredInterpretationLength,
 
     /// Whether the one-time Aha moment has already been consumed.
     required bool ahaConsumed,

@@ -13,10 +13,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsValidTimezone } from '@common/validators';
 import { InterpretationDomain } from '@/modules/life-map/enums';
 import {
-  INTERPRETATION_LENGTH_VALUES,
-  INTERPRETATION_STYLE_VALUES,
-} from '../constants';
-import { ProfileGender, SexualOrientation } from '../enums';
+  InterpretationLength,
+  InterpretationStyle,
+  ProfileGender,
+  SexualOrientation,
+} from '../enums';
 
 // `selected_interest` is one of the 5 MVP domain "chips" a user picks during
 // onboarding (docs/srs/06-domains-mvp.md — `summary` is not a chip, so it's
@@ -60,22 +61,22 @@ export class CompleteOnboardingDto {
   sexual_orientation!: SexualOrientation;
 
   @ApiPropertyOptional({
-    enum: INTERPRETATION_STYLE_VALUES,
+    enum: InterpretationStyle,
     example: 'beginner_friendly',
     description: 'Defaults to beginner_friendly when omitted',
   })
   @IsOptional()
-  @IsIn(INTERPRETATION_STYLE_VALUES)
-  preferred_interpretation_style?: string;
+  @IsEnum(InterpretationStyle)
+  preferred_interpretation_style?: InterpretationStyle;
 
   @ApiPropertyOptional({
-    enum: INTERPRETATION_LENGTH_VALUES,
+    enum: InterpretationLength,
     example: 'brief',
     description: 'Free tier is capped to brief regardless of what is sent',
   })
   @IsOptional()
-  @IsIn(INTERPRETATION_LENGTH_VALUES)
-  preferred_interpretation_length?: string;
+  @IsEnum(InterpretationLength)
+  preferred_interpretation_length?: InterpretationLength;
 
   @ApiProperty({ enum: SELECTABLE_INTEREST_VALUES, example: 'career' })
   @IsString()

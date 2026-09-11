@@ -35,6 +35,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingInterestToggled>(_onInterestToggled);
     on<OnboardingReadingVoiceChanged>(_onReadingVoiceChanged);
     on<OnboardingReadingLengthChanged>(_onReadingLengthChanged);
+    on<OnboardingProStatusChanged>(_onProStatusChanged);
   }
 
   void _onPageChanged(
@@ -158,5 +159,12 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     Emitter<OnboardingState> emit,
   ) {
     emit(state.copyWith(readingLength: event.length));
+  }
+
+  void _onProStatusChanged(
+    OnboardingProStatusChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    emit(state.copyWith(isPro: event.isPro));
   }
 }

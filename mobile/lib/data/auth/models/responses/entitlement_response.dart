@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 
 part 'entitlement_response.freezed.dart';
 part 'entitlement_response.g.dart';
@@ -13,11 +14,11 @@ abstract class EntitlementResponse with _$EntitlementResponse {
 
     /// User's preferred interpretation style.
     @JsonKey(name: 'preferred_interpretation_style')
-    required String preferredInterpretationStyle,
+    required OnboardingReadingVoice preferredInterpretationStyle,
 
     /// User's preferred interpretation length.
     @JsonKey(name: 'preferred_interpretation_length')
-    required String preferredInterpretationLength,
+    required OnboardingReadingLengthEnum preferredInterpretationLength,
 
     /// Whether the one-time Aha moment has already been consumed.
     @JsonKey(name: 'aha_consumed') required bool ahaConsumed,

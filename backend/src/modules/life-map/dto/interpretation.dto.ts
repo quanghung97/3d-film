@@ -1,5 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
+import {
+  InterpretationLength,
+  InterpretationStyle,
+} from '@/modules/onboarding/enums';
 
 /** Plain response DTO — returns the (decrypted) cached interpretation content. */
 export class InterpretationDto {
@@ -15,11 +19,11 @@ export class InterpretationDto {
   @ApiProperty({ enum: LifeMapMode })
   mode!: LifeMapMode;
 
-  @ApiProperty({ example: 'beginner_friendly' })
-  interpretationStyle!: string;
+  @ApiProperty({ enum: InterpretationStyle, example: 'beginner_friendly' })
+  interpretationStyle!: InterpretationStyle;
 
-  @ApiProperty({ example: 'brief' })
-  interpretationLength!: string;
+  @ApiProperty({ enum: InterpretationLength, example: 'brief' })
+  interpretationLength!: InterpretationLength;
 
   /** Decrypted interpretation text. */
   @ApiProperty({ example: 'Your chart shows...' })
@@ -33,8 +37,8 @@ export class InterpretationDto {
     timeScope: TimeScope;
     scopeDate: Date;
     mode: LifeMapMode;
-    interpretationStyle: string;
-    interpretationLength: string;
+    interpretationStyle: InterpretationStyle;
+    interpretationLength: InterpretationLength;
     content: string;
     generatedAt: Date;
   }): InterpretationDto {

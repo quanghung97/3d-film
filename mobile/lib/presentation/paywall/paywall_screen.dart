@@ -9,13 +9,13 @@ import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/paywall/entities/plan_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
 import 'package:lifelight/presentation/paywall/widgets/paywall_feature_chips.dart';
 
 /// Premium paywall screen shown at [Routes.paywall].
@@ -35,14 +35,18 @@ class PaywallScreen extends StatelessWidget {
     }
     AppLoading.dismiss(context);
     if (state.purchaseStatus == AppBlocStatus.success) {
-      AppToast.show(message: l10n.paywallPurchaseSuccess);
+      context.pop(true);
     } else if (state.purchaseStatus == AppBlocStatus.failure) {
       final message = switch (state.error?.code) {
         PaywallErrorCode.purchaseFailed => l10n.paywallPurchaseFailed,
         PaywallErrorCode.noPurchases => l10n.paywallNoPurchases,
         _ => state.error?.displayError(l10n) ?? l10n.paywallPurchaseFailed,
       };
-      AppToast.show(message: message, type: AppToastType.error);
+      AppToast.show(
+        message: message,
+        type: AppToastType.error,
+        messageKey: PaywallKey.failureToast,
+      );
     }
   }
 
@@ -120,14 +124,16 @@ class PaywallScreen extends StatelessWidget {
                             // TODO: Replace the hardcoded '7' with the actual trial days from the plan configuration
                             AppButton(
                               label: l10n.startWithProTrial(7),
-                              onPressed: () {
-                                // TODO: Implement the trial start logic
-                              },
+                              buttonKey: PaywallKey.startTrialButton,
+                              onPressed: () => context.read<PaywallBloc>().add(
+                                const PaywallEvent.purchaseRequested(),
+                              ),
                             ),
                             8.verticalSpace,
                             AppButton(
                               label: l10n.continueWithFree,
                               variant: AppButtonVariant.secondary,
+                              buttonKey: PaywallKey.continueWithFreeButton,
                               onPressed: () => context.pop(false),
                             ),
                             8.verticalSpace,
@@ -192,6 +198,7 @@ class PaywallScreen extends StatelessWidget {
         top: 40.h,
         left: 16.w,
         child: IconButton(
+          key: PaywallKey.closeButton,
           onPressed: () => Navigator.pop(context, false),
           icon: Assets.icons.circleXmark.svg(
             color: Colors.white,
@@ -204,9 +211,12 @@ class PaywallScreen extends StatelessWidget {
         top: 40.h,
         right: 16.w,
         child: IconButton(
-          onPressed: () => Navigator.pop(context, false),
+          key: PaywallKey.restoreButton,
+          onPressed: () => context.read<PaywallBloc>().add(
+            const PaywallEvent.restoreRequested(),
+          ),
           icon: Text(
-            l10n.paywallRestore,
+            AppLocalizations.of(context)!.paywallRestore,
             style: context.textTheme.body.compact.medium.copyWith(
               color: context.appColors.text.base.white,
             ),

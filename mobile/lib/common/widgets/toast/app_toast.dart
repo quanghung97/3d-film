@@ -16,11 +16,13 @@ class AppToast extends StatelessWidget {
   const AppToast({
     required this.message,
     this.type = AppToastType.success,
+    this.messageKey,
     super.key,
   });
 
   final String message;
   final AppToastType type;
+  final Key? messageKey;
 
   /// Inserts a toast into the root overlay above all app content. Auto-
   /// dismisses after [duration].
@@ -28,6 +30,7 @@ class AppToast extends StatelessWidget {
     required String message,
     AppToastType type = AppToastType.success,
     Duration duration = const Duration(seconds: 3),
+    Key? messageKey,
   }) {
     final overlayState = rootNavigatorKey.currentState?.overlay;
     if (overlayState == null) return;
@@ -40,7 +43,7 @@ class AppToast extends StatelessWidget {
         right: AppSpacing.lg,
         child: Material(
           color: Colors.transparent,
-          child: AppToast(message: message, type: type),
+          child: AppToast(message: message, type: type, messageKey: messageKey),
         ),
       ),
     );
@@ -67,6 +70,7 @@ class AppToast extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
+                key: messageKey,
                 style: AppTypography.of(context).body.compact.copyWith(
                   color: context.appColors.text.onOverlay,
                 ),

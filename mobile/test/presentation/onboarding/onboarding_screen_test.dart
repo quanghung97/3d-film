@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -873,31 +874,121 @@ void main() {
     await tester.tap(find.byKey(OnboardingKey.readingLengthOption('brief')));
     await tester.pump();
 
-    expect(onboardingBloc.state.readingLength, OnboardingReadingLengthEnum.brief);
+    expect(
+      onboardingBloc.state.readingLength,
+      OnboardingReadingLengthEnum.brief,
+    );
   });
 
   for (final paidOption in [
     OnboardingReadingLengthEnum.balanced,
     OnboardingReadingLengthEnum.deep,
   ]) {
-    testWidgets('opens the paywall for ${paidOption.name} and keeps brief', (
+    testWidgets('selects ${paidOption.name} when the paywall returns true', (
       tester,
     ) async {
       final onboardingBloc = OnboardingBloc();
       addTearDown(onboardingBloc.close);
-      await _openReadingLength(tester, onboardingBloc: onboardingBloc);
+      await _openReadingLength(
+        tester,
+        onboardingBloc: onboardingBloc,
+        paywallResult: true,
+      );
 
       await tester.tap(
         find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
       );
       await tester.pumpAndSettle();
 
-      final paywallTitle = find.byKey(PaywallKey.planTitle('test'));
-      expect(paywallTitle, findsOneWidget);
-      expect(tester.widget<Text>(paywallTitle).data, 'test paywall');
-      expect(onboardingBloc.state.readingLength, OnboardingReadingLengthEnum.brief);
+      final paywallReturn = find.byKey(PaywallKey.planTitle('test'));
+      expect(paywallReturn, findsOneWidget);
+      await tester.tap(paywallReturn);
+      await tester.pumpAndSettle();
+
+      expect(onboardingBloc.state.readingLength, paidOption);
+      expect(onboardingBloc.state.isPro, isTrue);
+      expect(
+        tester
+            .getSemantics(
+              find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
+            )
+            .flagsCollection
+            .isSelected,
+        Tristate.isTrue,
+      );
+      _expectPaidReadingLengthsUnlocked();
+
+      final nextPaidOption = paidOption == OnboardingReadingLengthEnum.balanced
+          ? OnboardingReadingLengthEnum.deep
+          : OnboardingReadingLengthEnum.balanced;
+      await tester.tap(
+        find.byKey(OnboardingKey.readingLengthOption(nextPaidOption.name)),
+      );
+      await tester.pump();
+
+      expect(find.byKey(PaywallKey.planTitle('test')), findsNothing);
+      expect(onboardingBloc.state.readingLength, nextPaidOption);
     });
+
+    testWidgets(
+      'keeps brief when the paywall returns false for ${paidOption.name}',
+      (tester) async {
+        final onboardingBloc = OnboardingBloc();
+        addTearDown(onboardingBloc.close);
+        await _openReadingLength(tester, onboardingBloc: onboardingBloc);
+
+        await tester.tap(
+          find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
+        );
+        await tester.pumpAndSettle();
+
+        final paywallReturn = find.byKey(PaywallKey.planTitle('test'));
+        expect(paywallReturn, findsOneWidget);
+        await tester.tap(paywallReturn);
+        await tester.pumpAndSettle();
+
+        expect(
+          onboardingBloc.state.readingLength,
+          OnboardingReadingLengthEnum.brief,
+        );
+        expect(onboardingBloc.state.isPro, isFalse);
+        expect(
+          tester
+              .getSemantics(
+                find.byKey(OnboardingKey.readingLengthOption('brief')),
+              )
+              .flagsCollection
+              .isSelected,
+          Tristate.isTrue,
+        );
+        _expectPaidReadingLengthsLocked();
+      },
+    );
   }
+
+  testWidgets('selects paid reading lengths without opening paywall for Pro', (
+    tester,
+  ) async {
+    final onboardingBloc = OnboardingBloc();
+    addTearDown(onboardingBloc.close);
+    onboardingBloc.add(const OnboardingEvent.proStatusChanged(true));
+    await tester.pump();
+    await _openReadingLength(tester, onboardingBloc: onboardingBloc);
+
+    for (final paidOption in [
+      OnboardingReadingLengthEnum.balanced,
+      OnboardingReadingLengthEnum.deep,
+    ]) {
+      await tester.tap(
+        find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
+      );
+      await tester.pump();
+
+      expect(onboardingBloc.state.readingLength, paidOption);
+      expect(find.byKey(PaywallKey.planTitle('test')), findsNothing);
+      _expectPaidReadingLengthsUnlocked();
+    }
+  });
 
   testWidgets('keeps the final continue action on reading length', (
     tester,
@@ -959,6 +1050,30 @@ void main() {
   });
 }
 
+void _expectPaidReadingLengthsLocked() {
+  for (final length in [
+    OnboardingReadingLengthEnum.balanced,
+    OnboardingReadingLengthEnum.deep,
+  ]) {
+    expect(
+      find.byKey(OnboardingKey.readingLengthLock(length.name)),
+      findsOneWidget,
+    );
+  }
+}
+
+void _expectPaidReadingLengthsUnlocked() {
+  for (final length in [
+    OnboardingReadingLengthEnum.balanced,
+    OnboardingReadingLengthEnum.deep,
+  ]) {
+    expect(
+      find.byKey(OnboardingKey.readingLengthLock(length.name)),
+      findsNothing,
+    );
+  }
+}
+
 Future<void> _skipCarousel(WidgetTester tester) async {
   await tester.tap(find.byKey(OnboardingKey.carouselSkipButton));
   await tester.pumpAndSettle();
@@ -967,6 +1082,7 @@ Future<void> _skipCarousel(WidgetTester tester) async {
 Future<void> _openInterests(
   WidgetTester tester, {
   OnboardingBloc? onboardingBloc,
+  bool paywallResult = false,
 }) async {
   const place = BirthPlaceEntity(
     placeId: 99,
@@ -981,6 +1097,7 @@ Future<void> _openInterests(
     _harness(
       repository: _FakeBirthPlaceRepository(place),
       onboardingBloc: onboardingBloc,
+      paywallResult: paywallResult,
     ),
   );
   await tester.pumpAndSettle();
@@ -1006,8 +1123,13 @@ Future<void> _openInterests(
 Future<void> _openReadingLength(
   WidgetTester tester, {
   OnboardingBloc? onboardingBloc,
+  bool paywallResult = false,
 }) async {
-  await _openInterests(tester, onboardingBloc: onboardingBloc);
+  await _openInterests(
+    tester,
+    onboardingBloc: onboardingBloc,
+    paywallResult: paywallResult,
+  );
   await tester.tap(find.byKey(OnboardingKey.continueButton));
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(OnboardingKey.continueButton));
@@ -1017,6 +1139,7 @@ Future<void> _openReadingLength(
 Widget _harness({
   IBirthPlaceRepository? repository,
   OnboardingBloc? onboardingBloc,
+  bool paywallResult = false,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp.router(
@@ -1025,6 +1148,7 @@ Widget _harness({
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     routerConfig: GoRouter(
+      navigatorKey: rootNavigatorKey,
       initialLocation: Routes.onboarding,
       routes: [
         GoRoute(
@@ -1046,14 +1170,28 @@ Widget _harness({
         ),
         GoRoute(
           path: Routes.paywall,
-          builder: (context, state) => Scaffold(
-            body: Text('test paywall', key: PaywallKey.planTitle('test')),
-          ),
+          builder: (context, state) =>
+              _TestPaywallScreen(result: paywallResult),
         ),
       ],
     ),
   ),
 );
+
+class _TestPaywallScreen extends StatelessWidget {
+  const _TestPaywallScreen({required this.result});
+
+  final bool result;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: InkWell(
+      key: PaywallKey.planTitle('test'),
+      onTap: () => context.pop(result),
+      child: const Text('test paywall'),
+    ),
+  );
+}
 
 final class _OnboardingEventObserver extends BlocObserver {
   final defaultInitializationEvents = <OnboardingEvent>[];

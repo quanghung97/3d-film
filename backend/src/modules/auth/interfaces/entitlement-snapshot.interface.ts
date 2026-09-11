@@ -1,4 +1,8 @@
 import type { EntitlementTier } from '@common/security/entitlement-reader';
+import type {
+  InterpretationLength,
+  InterpretationStyle,
+} from '@/modules/onboarding/enums';
 
 /**
  * REQ-AUTH-02 — the entitlement snapshot returned alongside the auth envelope
@@ -10,7 +14,7 @@ import type { EntitlementTier } from '@common/security/entitlement-reader';
  */
 export interface EntitlementSnapshot {
   plan: EntitlementTier;
-  preferred_interpretation_style: string;
-  preferred_interpretation_length: string;
+  preferred_interpretation_style: InterpretationStyle;
+  preferred_interpretation_length: InterpretationLength;
   aha_consumed: boolean;
 }

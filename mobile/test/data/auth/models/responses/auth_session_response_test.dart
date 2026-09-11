@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 
 void main() {
   test('parses the backend social auth response envelope', () {
@@ -41,9 +42,12 @@ void main() {
     expect(session.entitlement.plan, 'free');
     expect(
       session.entitlement.preferredInterpretationStyle,
-      'beginner_friendly',
+      OnboardingReadingVoice.beginnerFriendly,
     );
-    expect(session.entitlement.preferredInterpretationLength, 'brief');
+    expect(
+      session.entitlement.preferredInterpretationLength,
+      OnboardingReadingLengthEnum.brief,
+    );
     expect(session.entitlement.ahaConsumed, isFalse);
   });
 }

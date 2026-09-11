@@ -45,4 +45,7 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   const factory OnboardingEvent.readingLengthChanged(
     OnboardingReadingLengthEnum length,
   ) = OnboardingReadingLengthChanged;
+
+  const factory OnboardingEvent.proStatusChanged(bool isPro) =
+      OnboardingProStatusChanged;
 }

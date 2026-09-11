@@ -11,19 +11,23 @@ import 'package:lifelight/gen/assets.gen.dart';
 class OnboardingReadingLengthCard extends StatelessWidget {
   const OnboardingReadingLengthCard({
     required this.cardKey,
+    required this.lockKey,
     required this.title,
     required this.description,
     required this.selected,
     required this.pro,
+    required this.locked,
     required this.onTap,
     super.key,
   });
 
   final Key cardKey;
+  final Key lockKey;
   final String title;
   final String description;
   final bool selected;
   final bool pro;
+  final bool locked;
   final VoidCallback onTap;
 
   @override
@@ -105,12 +109,15 @@ class OnboardingReadingLengthCard extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (pro) ...[
+                        if (locked) ...[
                           SizedBox(width: AppSpacing.sm),
-                          Assets.images.imageCardSelectLock.image(
-                            width: 22.r,
-                            height: 32.r,
-                            fit: BoxFit.contain,
+                          KeyedSubtree(
+                            key: lockKey,
+                            child: Assets.images.imageCardSelectLock.image(
+                              width: 22.r,
+                              height: 32.r,
+                              fit: BoxFit.contain,
+                            ),
                           ),
                         ] else if (selected)
                           Container(

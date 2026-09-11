@@ -21,7 +21,11 @@ import type { PartnerGender } from '@/modules/vedic/interfaces';
 import { UserOnboarding } from '../entities/user-onboarding.entity';
 import { Interest } from '../entities/interest.entity';
 import { Consent } from '../entities/consent.entity';
-import { ProfileGender } from '../enums';
+import {
+  InterpretationLength,
+  InterpretationStyle,
+  ProfileGender,
+} from '../enums';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import type {
   CompleteOnboardingDto,
@@ -157,7 +161,9 @@ export class OnboardingService {
         const isPremium = (await this.entitlement?.isPremium(userId)) ?? false;
         const requestedLength =
           dto.preferred_interpretation_length ??
-          (isPremium ? 'balanced' : 'brief');
+          (isPremium
+            ? InterpretationLength.BALANCED
+            : InterpretationLength.BRIEF);
         const cappedLength = await this.capInterpretationLength(
           userId,
           requestedLength,
@@ -166,7 +172,8 @@ export class OnboardingService {
         user.gender = dto.gender;
         user.sexualOrientation = dto.sexual_orientation;
         user.preferredInterpretationStyle =
-          dto.preferred_interpretation_style ?? 'beginner_friendly';
+          dto.preferred_interpretation_style ??
+          InterpretationStyle.BEGINNER_FRIENDLY;
         user.preferredInterpretationLength = cappedLength;
         user.accessMode = accessMode;
         user.onboardingCompleted = true;
@@ -350,10 +357,13 @@ export class OnboardingService {
    */
   private async capInterpretationLength(
     userId: string,
-    requested: string,
-  ): Promise<string> {
-    if (requested !== 'brief' && !(await this.entitlement?.isPremium(userId))) {
-      return 'brief';
+    requested: InterpretationLength,
+  ): Promise<InterpretationLength> {
+    if (
+      requested !== InterpretationLength.BRIEF &&
+      !(await this.entitlement?.isPremium(userId))
+    ) {
+      return InterpretationLength.BRIEF;
     }
     return requested;
   }

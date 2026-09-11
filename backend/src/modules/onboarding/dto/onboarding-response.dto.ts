@@ -1,5 +1,6 @@
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { BirthDataDto } from './birth-data.dto';
+import { InterpretationLength, InterpretationStyle } from '../enums';
 
 /**
  * Response DTOs — plain classes, no validation decorators (this is the
@@ -15,6 +16,9 @@ export class OnboardingResponseDto {
 }
 
 export class PreferencesResponseDto {
-  preferred_interpretation_style!: string;
-  preferred_interpretation_length!: string;
+  @ApiProperty({ enum: InterpretationStyle, example: 'beginner_friendly' })
+  preferred_interpretation_style!: InterpretationStyle;
+
+  @ApiProperty({ enum: InterpretationLength, example: 'brief' })
+  preferred_interpretation_length!: InterpretationLength;
 }

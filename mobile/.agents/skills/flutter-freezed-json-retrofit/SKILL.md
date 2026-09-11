@@ -1,6 +1,6 @@
 ---
 name: flutter-freezed-json-retrofit
-description: Add or update Freezed and json_serializable DTOs plus Retrofit/Dio API declarations in a Flutter repository that already uses those packages. Use for codegen-backed HTTP request/response models, endpoint annotations, generated-part wiring, and adjacent DTO-to-entity mapping extensions; do not use for manual dependency-free JSON models or repositories without this stack.
+description: Use when adding or updating Freezed and json_serializable DTOs plus Retrofit/Dio API declarations in a Flutter repository that already uses those packages, especially when backend closed value sets must become Dart enums; do not use for manual dependency-free JSON models or repositories without this stack.
 ---
 
 # Use Freezed, JSON Serialization, and Retrofit
@@ -20,6 +20,33 @@ Read `pubspec.yaml`, the lockfile, build configuration, and neighboring generate
 - Use `@JsonKey` only where wire and Dart names or conversion behavior differ.
 - Add custom converters only for demonstrated irregularities and test them.
 - Do not add domain behavior to DTOs.
+
+### Classify closed values before choosing `String`
+
+Before converting a backend payload, inspect the producer's DTO/entity/schema and the existing UI/domain options. For every `String` field, decide whether it is:
+
+- **Free text or an opaque value** — keep `String` for names, IDs, tokens, URLs, dates/timestamps, language codes when the supported catalog is not owned here, and provider/engine values that are intentionally open-ended.
+- **A closed business value set** — use the existing canonical enum for statuses, modes, categories, plans, preferences, and other values whose allowed members are defined by the backend contract.
+
+Do not parse a closed value into a `String` and later branch on literals in a mapping extension. Reuse one enum across the UI and data/domain layers. If the only enum currently lives under `presentation/`, move its declaration to an appropriate domain/shared file and let the UI import it; never make a data model import a presentation file or create a second copy.
+
+Treat the JSON key and the enum value as two separate mappings:
+
+```dart
+enum OnboardingReadingVoice {
+  @JsonValue('digital_soulmate')
+  digitalSoulmate,
+}
+
+@JsonKey(
+  name: 'preferred_interpretation_style',
+)
+required OnboardingReadingVoice preferredInterpretationStyle,
+```
+
+`@JsonKey(name: ...)` maps the object key. Annotate every enum member with `@JsonValue` for the exact backend value, such as `digitalSoulmate` ↔ `digital_soulmate`; do not assume Dart `.name` is the wire value unless the contract proves it. A shared enum file may import `json_annotation` for this serialization metadata; keep localized display extensions in presentation and do not make data models import presentation files. Do not add a hand-written `fromWireValue`/`firstWhere` parser or inline casts in `toEntity()` for a normal closed enum; let `json_serializable` generate the enum map. Use a custom `fromJson` converter only for a genuinely irregular payload that annotations cannot express, and test that exception explicitly.
+
+Choose the unknown-value policy deliberately for each response field. Fail fast for a required value when silently choosing a different business meaning would be unsafe, or add an explicit `unknown` enum member/fallback only when the product has a safe behavior. For optional fields, consider `nullForUndefinedEnumValue` only when null is semantically valid. Test the selected policy; do not let the generator's default behavior be an accidental decision.
 
 ### Document request and response fields
 
@@ -80,7 +107,7 @@ Keep a short mapping extension in the DTO file or move it to an adjacent model-s
 
 ## Test
 
-Test representative JSON, optional/null fields, unknown enum values, custom converters, nested lists/maps, numeric and timestamp irregularities, mapping invariants, endpoint parameter encoding, and repository failure translation. Keep tests under the matching `test/data/<feature>/` path.
+Test representative JSON, exact enum wire values, optional/null fields, the chosen unknown-enum policy, custom converters, nested lists/maps, numeric and timestamp irregularities, mapping invariants, endpoint parameter encoding, and repository failure translation. Keep tests under the matching `test/data/<feature>/` path. When a UI enum is promoted for data/domain reuse, test both the onboarding choices and the API model with the same enum type.
 
 ## Finish
 

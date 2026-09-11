@@ -12,6 +12,7 @@ class OnboardingReadingLength extends StatelessWidget {
     required this.step,
     required this.totalSteps,
     required this.selected,
+    required this.isPro,
     required this.onBriefSelected,
     required this.onPaidOptionSelected,
     super.key,
@@ -20,6 +21,7 @@ class OnboardingReadingLength extends StatelessWidget {
   final int step;
   final int totalSteps;
   final OnboardingReadingLengthEnum selected;
+  final bool isPro;
   final ValueChanged<OnboardingReadingLengthEnum> onBriefSelected;
   final ValueChanged<OnboardingReadingLengthEnum> onPaidOptionSelected;
 
@@ -44,10 +46,12 @@ class OnboardingReadingLength extends StatelessWidget {
               final length = OnboardingReadingLengthEnum.values[index];
               return OnboardingReadingLengthCard(
                 cardKey: OnboardingKey.readingLengthOption(length.name),
+                lockKey: OnboardingKey.readingLengthLock(length.name),
                 title: length.title(l10n),
                 description: length.description(l10n),
                 selected: length == selected,
                 pro: length != OnboardingReadingLengthEnum.brief,
+                locked: length != OnboardingReadingLengthEnum.brief && !isPro,
                 onTap: switch (length) {
                   OnboardingReadingLengthEnum.brief => () => onBriefSelected(
                     length,

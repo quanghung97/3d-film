@@ -31,6 +31,7 @@ import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.en
 import { Interpretation } from '../entities/interpretation.entity';
 import { AhaMoment } from '../entities/aha-moment.entity';
 import { InterpretationDomain, TimeScope, LifeMapMode } from '../enums';
+import { InterpretationLength } from '@/modules/onboarding/enums';
 import { InterpretationSummaryDto, ListInterpretationsQueryDto } from '../dto';
 import { DOMAIN_TOPIC_MAP, LIFE_MAP_PERSONA_ID } from '../constants';
 
@@ -115,8 +116,9 @@ export class LifeMapService {
     // reuse it (isPremium ⟺ tier !== 'free', same underlying subscription read
     // as EntitlementService.isPremium/getTier).
     const length =
-      user.preferredInterpretationLength !== 'brief' && tier === 'free'
-        ? 'brief'
+      user.preferredInterpretationLength !== InterpretationLength.BRIEF &&
+      tier === 'free'
+        ? InterpretationLength.BRIEF
         : user.preferredInterpretationLength;
     // Defaults to VEDIC when the client omits `mode` (backward compatible).
     const mode = args.mode ?? LifeMapMode.VEDIC;

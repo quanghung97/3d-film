@@ -1,15 +1,9 @@
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+
+export 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 
 /// The interpretation voices a user can choose after selecting interests.
-enum OnboardingReadingVoice {
-  digitalSoulmate,
-  warmFriend,
-  practicalCoach,
-  classicJyotishi,
-  poeticStoryteller,
-  beginnerFriendly,
-}
-
 extension OnboardingReadingVoiceDisplayName on OnboardingReadingVoice {
   String title(AppLocalizations l10n) => switch (this) {
     OnboardingReadingVoice.digitalSoulmate =>

@@ -1,7 +1,11 @@
 // @ts-nocheck
-import { validate } from 'class-validator';
+import { getMetadataStorage, validate } from 'class-validator';
 
 import { CompleteOnboardingDto } from '@/modules/onboarding/dto/complete-onboarding.dto';
+import {
+  InterpretationLength,
+  InterpretationStyle,
+} from '@/modules/onboarding/enums';
 
 function validBaseDto(): CompleteOnboardingDto {
   const dto = new CompleteOnboardingDto();
@@ -67,6 +71,35 @@ describe('CompleteOnboardingDto.profile validation', () => {
     dto[field] = value;
 
     expect(await errorsFor(dto)).not.toEqual([]);
+  });
+});
+
+describe('CompleteOnboardingDto.interpretation preferences', () => {
+  it('uses enum validation metadata for the closed preference catalogs', () => {
+    const metadata = getMetadataStorage().getTargetValidationMetadatas(
+      CompleteOnboardingDto,
+      '',
+      true,
+      false,
+    );
+    const validatorFor = (propertyName: string) =>
+      metadata.find(
+        (entry) =>
+          entry.propertyName === propertyName &&
+          entry.type === 'customValidation',
+      );
+
+    const styleValidator = validatorFor('preferred_interpretation_style');
+    const lengthValidator = validatorFor('preferred_interpretation_length');
+
+    expect(Array.isArray(styleValidator.constraints[0])).toBe(false);
+    expect(Object.values(styleValidator.constraints[0])).toEqual(
+      expect.arrayContaining(Object.values(InterpretationStyle)),
+    );
+    expect(Array.isArray(lengthValidator.constraints[0])).toBe(false);
+    expect(Object.values(lengthValidator.constraints[0])).toEqual(
+      expect.arrayContaining(Object.values(InterpretationLength)),
+    );
   });
 });
 

@@ -1,10 +1,7 @@
-import { IsIn, IsOptional } from 'class-validator';
+import { IsEnum, IsOptional } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import {
-  INTERPRETATION_LENGTH_VALUES,
-  INTERPRETATION_STYLE_VALUES,
-} from '../constants';
+import { InterpretationLength, InterpretationStyle } from '../enums';
 
 /**
  * PATCH /users/me/preferences body (REQ-ONBD-005 "change-preferences-in-settings").
@@ -12,13 +9,13 @@ import {
  * `preferred_interpretation_length` to `brief` server-side.
  */
 export class UpdatePreferencesDto {
-  @ApiPropertyOptional({ enum: INTERPRETATION_STYLE_VALUES })
+  @ApiPropertyOptional({ enum: InterpretationStyle })
   @IsOptional()
-  @IsIn(INTERPRETATION_STYLE_VALUES)
-  preferred_interpretation_style?: string;
+  @IsEnum(InterpretationStyle)
+  preferred_interpretation_style?: InterpretationStyle;
 
-  @ApiPropertyOptional({ enum: INTERPRETATION_LENGTH_VALUES })
+  @ApiPropertyOptional({ enum: InterpretationLength })
   @IsOptional()
-  @IsIn(INTERPRETATION_LENGTH_VALUES)
-  preferred_interpretation_length?: string;
+  @IsEnum(InterpretationLength)
+  preferred_interpretation_length?: InterpretationLength;
 }

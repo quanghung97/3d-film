@@ -1,11 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -17,6 +16,7 @@ import 'package:lifelight/presentation/onboarding/birthdate/onboarding_birthdate
 import 'package:lifelight/presentation/onboarding/carousel/onboarding_carousel.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
@@ -103,6 +103,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _onPaidOptionSelected(OnboardingReadingLengthEnum length) async {
+    if (_onboardingBloc.state.isPro) {
+      _onReadingLengthChanged(length);
+      return;
+    }
+
+    final isPro = await context.push<bool>(Routes.paywall) ?? false;
+    if (!mounted || !isPro) return;
+
+    _onboardingBloc.add(const OnboardingEvent.proStatusChanged(true));
+    _onReadingLengthChanged(length);
+  }
+
+  void _onReadingLengthChanged(OnboardingReadingLengthEnum length) {
+    _onboardingBloc.add(OnboardingEvent.readingLengthChanged(length));
   }
 
   @override
@@ -274,21 +291,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               );
                             },
                           ),
-                          OnboardingReadingLength(
-                            step:
-                                AppConstants.onboardingSemanticStepForPhysicalPage(
-                                  AppConstants
-                                      .onboardingReadingLengthPhysicalPage,
-                                ),
-                            totalSteps: AppConstants.onboardingTotalSteps,
-                            selected: state.readingLength,
-                            onBriefSelected: (length) {
-                              context.read<OnboardingBloc>().add(
-                                OnboardingEvent.readingLengthChanged(length),
-                              );
-                            },
-                            onPaidOptionSelected: (_) =>
-                                context.push(Routes.paywall),
+                          BlocBuilder<OnboardingBloc, OnboardingState>(
+                            buildWhen: (previous, current) =>
+                                previous.readingLength !=
+                                    current.readingLength ||
+                                previous.isPro != current.isPro,
+                            builder: (context, state) => OnboardingReadingLength(
+                              step:
+                                  AppConstants.onboardingSemanticStepForPhysicalPage(
+                                    AppConstants
+                                        .onboardingReadingLengthPhysicalPage,
+                                  ),
+                              totalSteps: AppConstants.onboardingTotalSteps,
+                              selected: state.readingLength,
+                              isPro: state.isPro,
+                              onBriefSelected: _onReadingLengthChanged,
+                              onPaidOptionSelected: _onPaidOptionSelected,
+                            ),
                           ),
                         ],
                       ),
