@@ -5,6 +5,30 @@ abstract final class AppConstants {
   /// Number of steps in the astrology onboarding flow.
   static const int onboardingTotalSteps = 8;
 
+  /// One-based physical page number for the profile page.
+  static const int onboardingProfilePhysicalPage = 1;
+
+  /// One-based physical page number for the birthdate page.
+  static const int onboardingBirthDatePhysicalPage = 2;
+
+  /// One-based physical page number for the birthplace page.
+  static const int onboardingAddressPhysicalPage = 3;
+
+  /// One-based physical page number for the birth-time knowledge page.
+  static const int onboardingBirthTimePhysicalPage = 4;
+
+  /// One-based physical page number for the birth-time picker page.
+  static const int onboardingBirthTimePickerPhysicalPage = 5;
+
+  /// One-based physical page number for the interests page.
+  static const int onboardingInterestsPhysicalPage = 6;
+
+  /// One-based physical page number for the reading-voice page.
+  static const int onboardingReadingVoicePhysicalPage = 7;
+
+  /// One-based physical page number for the reading-length page.
+  static const int onboardingReadingLengthPhysicalPage = 8;
+
   /// One-based number of the profile step in the onboarding flow.
   static const int onboardingProfileStep = 1;
 
@@ -22,6 +46,35 @@ abstract final class AppConstants {
 
   /// One-based number of the interests step in the onboarding flow.
   static const int onboardingInterestsStep = 6;
+
+  /// Semantic progress step shown by the reading-voice page.
+  static const int onboardingReadingVoiceStep = 6;
+
+  /// Semantic progress step shown by the reading-length page.
+  static const int onboardingReadingLengthStep = 7;
+
+  /// Maps each physical page to its explicitly displayed semantic progress.
+  static const Map<int, int> onboardingSemanticStepByPhysicalPage = {
+    onboardingProfilePhysicalPage: onboardingProfileStep,
+    onboardingBirthDatePhysicalPage: onboardingBirthDateStep,
+    onboardingAddressPhysicalPage: onboardingAddressStep,
+    onboardingBirthTimePhysicalPage: onboardingBirthTimeStep,
+    onboardingBirthTimePickerPhysicalPage: onboardingBirthTimePickerStep,
+    onboardingInterestsPhysicalPage: onboardingInterestsStep,
+    onboardingReadingVoicePhysicalPage: onboardingReadingVoiceStep,
+    onboardingReadingLengthPhysicalPage: onboardingReadingLengthStep,
+  };
+
+  /// Converts a zero-based [PageView] index to a one-based physical page.
+  static int onboardingPhysicalPageForIndex(int index) => index + 1;
+
+  /// Converts a one-based physical page to its zero-based [PageView] index.
+  static int onboardingPageIndexForPhysicalPage(int physicalPage) =>
+      physicalPage - 1;
+
+  /// Returns the semantic progress step assigned to a physical page.
+  static int onboardingSemanticStepForPhysicalPage(int physicalPage) =>
+      onboardingSemanticStepByPhysicalPage[physicalPage]!;
 
   /// Design fixture used as the initial date shown by the birthdate picker.
   static final DateTime onboardingDefaultBirthDate = DateTime(1996, 7, 16);

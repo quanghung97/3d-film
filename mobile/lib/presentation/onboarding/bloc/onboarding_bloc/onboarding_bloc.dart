@@ -3,9 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
+import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile_options.dart';
 
@@ -32,6 +34,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingBirthTimePeriodChanged>(_onBirthTimePeriodChanged);
     on<OnboardingInterestToggled>(_onInterestToggled);
     on<OnboardingReadingVoiceChanged>(_onReadingVoiceChanged);
+    on<OnboardingReadingLengthChanged>(_onReadingLengthChanged);
   }
 
   void _onPageChanged(
@@ -148,5 +151,12 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     Emitter<OnboardingState> emit,
   ) {
     emit(state.copyWith(readingVoice: event.voice));
+  }
+
+  void _onReadingLengthChanged(
+    OnboardingReadingLengthChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    emit(state.copyWith(readingLength: event.length));
   }
 }

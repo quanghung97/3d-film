@@ -111,7 +111,10 @@ void main() {
     );
     expect(find.byKey(OnboardingKey.addressSearchField), findsOneWidget);
 
-    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Nope');
+    await tester.enterText(
+      find.byKey(OnboardingKey.addressSearchField),
+      'Nope',
+    );
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     final emptySearchMessage = find.byKey(OnboardingKey.addressSearchEmpty);
@@ -139,7 +142,11 @@ void main() {
       OnboardingKey.addressResult(varSuggestions.last.placeId),
     );
     expect(lastSuggestion, findsNothing);
-    await tester.scrollUntilVisible(lastSuggestion, 100, scrollable: resultsList);
+    await tester.scrollUntilVisible(
+      lastSuggestion,
+      100,
+      scrollable: resultsList,
+    );
     expect(lastSuggestion, findsOneWidget);
     final listRect = tester.getRect(resultsList);
     final lastSuggestionRect = tester.getRect(lastSuggestion);
@@ -147,7 +154,10 @@ void main() {
     expect(lastSuggestionRect.top, lessThan(listRect.bottom));
 
     await tester.tap(find.byKey(OnboardingKey.addressSearchField));
-    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Hanoi');
+    await tester.enterText(
+      find.byKey(OnboardingKey.addressSearchField),
+      'Hanoi',
+    );
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
     expect(
@@ -303,7 +313,7 @@ void main() {
     expect(
       tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
       l10n.onboardingStepOneOfEight(
-        AppConstants.onboardingInterestsStep,
+        AppConstants.onboardingReadingVoiceStep,
         AppConstants.onboardingTotalSteps,
       ),
     );
@@ -323,10 +333,7 @@ void main() {
           .readingVoice,
       OnboardingReadingVoice.practicalCoach,
     );
-    await tester.drag(
-      find.byKey(OnboardingKey.title),
-      const Offset(350, 0),
-    );
+    await tester.drag(find.byKey(OnboardingKey.title), const Offset(350, 0));
     await tester.pumpAndSettle();
     expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
     expect(

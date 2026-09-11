@@ -36,6 +36,13 @@ abstract final class OnboardingKey {
   static ValueKey<String> readingVoiceOption(String value) =>
       ValueKey<String>('onboarding.readingVoiceOption.$value');
 
+  static const readingLengthList = ValueKey<String>(
+    'onboarding.readingLengthList',
+  );
+
+  static ValueKey<String> readingLengthOption(String value) =>
+      ValueKey<String>('onboarding.readingLengthOption.$value');
+
   static const title = ValueKey<String>('onboarding.title');
   static const stepLabel = ValueKey<String>('onboarding.stepLabel');
   static const profileCard = ValueKey<String>('onboarding.profileCard');

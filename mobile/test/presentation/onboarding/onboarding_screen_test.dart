@@ -4,18 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
-import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length_options.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
+import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
+import 'package:lifelight/app/router/routes.dart';
 
 void main() {
   late BlocObserver originalBlocObserver;
@@ -762,7 +766,9 @@ void main() {
           .read<OnboardingBloc>()
           .state
           .currentPage,
-      AppConstants.onboardingInterestsStep - 1,
+      AppConstants.onboardingPageIndexForPhysicalPage(
+        AppConstants.onboardingInterestsPhysicalPage,
+      ),
     );
 
     expect(
@@ -771,7 +777,9 @@ void main() {
           .read<OnboardingBloc>()
           .state
           .currentPage,
-      AppConstants.onboardingInterestsStep - 1,
+      AppConstants.onboardingPageIndexForPhysicalPage(
+        AppConstants.onboardingInterestsPhysicalPage,
+      ),
     );
     expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -798,10 +806,7 @@ void main() {
       );
       await tester.pump();
 
-      await tester.drag(
-        find.byKey(OnboardingKey.title),
-        const Offset(350, 0),
-      );
+      await tester.drag(find.byKey(OnboardingKey.title), const Offset(350, 0));
       await tester.pumpAndSettle();
       expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
       expect(
@@ -814,6 +819,95 @@ void main() {
       );
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('reaches reading length after reading voice', (tester) async {
+    await _openReadingLength(tester);
+
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
+      'How detailed should readings be?',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
+      'Step 7 of ${AppConstants.onboardingTotalSteps}',
+    );
+    expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
+    expect(
+      find.byKey(OnboardingKey.readingLengthOption('brief')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(OnboardingKey.readingLengthOption('balanced')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(OnboardingKey.readingLengthOption('deep')),
+      findsOneWidget,
+    );
+    expect(
+      tester
+          .getSemantics(find.byKey(OnboardingKey.readingLengthOption('brief')))
+          .flagsCollection
+          .isSelected,
+      Tristate.isTrue,
+    );
+    for (final option in ['balanced', 'deep']) {
+      expect(
+        tester
+            .getSemantics(find.byKey(OnboardingKey.readingLengthOption(option)))
+            .flagsCollection
+            .isSelected,
+        Tristate.isFalse,
+      );
+    }
+  });
+
+  testWidgets('keeps brief selected when the free reading option is tapped', (
+    tester,
+  ) async {
+    final onboardingBloc = OnboardingBloc();
+    addTearDown(onboardingBloc.close);
+    await _openReadingLength(tester, onboardingBloc: onboardingBloc);
+
+    await tester.tap(find.byKey(OnboardingKey.readingLengthOption('brief')));
+    await tester.pump();
+
+    expect(onboardingBloc.state.readingLength, OnboardingReadingLengthEnum.brief);
+  });
+
+  for (final paidOption in [
+    OnboardingReadingLengthEnum.balanced,
+    OnboardingReadingLengthEnum.deep,
+  ]) {
+    testWidgets('opens the paywall for ${paidOption.name} and keeps brief', (
+      tester,
+    ) async {
+      final onboardingBloc = OnboardingBloc();
+      addTearDown(onboardingBloc.close);
+      await _openReadingLength(tester, onboardingBloc: onboardingBloc);
+
+      await tester.tap(
+        find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
+      );
+      await tester.pumpAndSettle();
+
+      final paywallTitle = find.byKey(PaywallKey.planTitle('test'));
+      expect(paywallTitle, findsOneWidget);
+      expect(tester.widget<Text>(paywallTitle).data, 'test paywall');
+      expect(onboardingBloc.state.readingLength, OnboardingReadingLengthEnum.brief);
+    });
+  }
+
+  testWidgets('keeps the final continue action on reading length', (
+    tester,
+  ) async {
+    await _openReadingLength(tester);
+
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
   });
 
   testWidgets('requires either a known time or the unknown-time choice', (
@@ -870,7 +964,10 @@ Future<void> _skipCarousel(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _openInterests(WidgetTester tester) async {
+Future<void> _openInterests(
+  WidgetTester tester, {
+  OnboardingBloc? onboardingBloc,
+}) async {
   const place = BirthPlaceEntity(
     placeId: 99,
     displayName: 'Ho Chi Minh, Vietnam',
@@ -881,7 +978,10 @@ Future<void> _openInterests(WidgetTester tester) async {
   );
 
   await tester.pumpWidget(
-    _harness(repository: _FakeBirthPlaceRepository(place)),
+    _harness(
+      repository: _FakeBirthPlaceRepository(place),
+      onboardingBloc: onboardingBloc,
+    ),
   );
   await tester.pumpAndSettle();
   await _skipCarousel(tester);
@@ -903,28 +1003,54 @@ Future<void> _openInterests(WidgetTester tester) async {
   }
 }
 
+Future<void> _openReadingLength(
+  WidgetTester tester, {
+  OnboardingBloc? onboardingBloc,
+}) async {
+  await _openInterests(tester, onboardingBloc: onboardingBloc);
+  await tester.tap(find.byKey(OnboardingKey.continueButton));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(OnboardingKey.continueButton));
+  await tester.pumpAndSettle();
+}
+
 Widget _harness({
   IBirthPlaceRepository? repository,
   OnboardingBloc? onboardingBloc,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
+  builder: (context, _) => MaterialApp.router(
     theme: AppTheme.light,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: MultiBlocProvider(
-      providers: [
-        if (onboardingBloc case final bloc?)
-          BlocProvider.value(value: bloc)
-        else
-          BlocProvider(create: (_) => OnboardingBloc()),
-        BlocProvider<AddressSearchBloc>(
-          create: (_) =>
-              AddressSearchBloc(repository ?? _FakeBirthPlaceRepository()),
+    routerConfig: GoRouter(
+      initialLocation: Routes.onboarding,
+      routes: [
+        GoRoute(
+          path: Routes.onboarding,
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              if (onboardingBloc case final bloc?)
+                BlocProvider.value(value: bloc)
+              else
+                BlocProvider(create: (_) => OnboardingBloc()),
+              BlocProvider<AddressSearchBloc>(
+                create: (_) => AddressSearchBloc(
+                  repository ?? _FakeBirthPlaceRepository(),
+                ),
+              ),
+            ],
+            child: const OnboardingScreen(),
+          ),
+        ),
+        GoRoute(
+          path: Routes.paywall,
+          builder: (context, state) => Scaffold(
+            body: Text('test paywall', key: PaywallKey.planTitle('test')),
+          ),
         ),
       ],
-      child: const OnboardingScreen(),
     ),
   ),
 );

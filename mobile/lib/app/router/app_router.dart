@@ -40,15 +40,17 @@ const Set<String> _unauthenticatedPaths = {
   Routes.paywall,
 };
 
-const Set<String> _authOnboardRequiredPaths = {
-  Routes.onboarding,
-  Routes.paywall,
-};
 
 const Set<String> _authenticatedReachable = {
   Routes.home,
   Routes.paywall,
   Routes.componentAudit,
+};
+
+/// Paths an authenticated user still completing onboarding may access.
+const Set<String> _onboardingRequiredPaths = {
+  Routes.onboarding,
+  Routes.paywall,
 };
 
 /// Builds the central [GoRouter], driven by [authBloc] for the redirect.
@@ -126,11 +128,8 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
       return Routes.login;
     }(),
 
-    AuthOnboardingRequired() => () {
-      return _authOnboardRequiredPaths.contains(location)
-          ? null
-          : Routes.onboarding;
-    }(),
+    AuthOnboardingRequired() =>
+      _onboardingRequiredPaths.contains(location) ? null : Routes.onboarding,
   };
 }
 

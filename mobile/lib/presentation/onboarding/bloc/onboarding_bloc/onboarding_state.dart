@@ -21,23 +21,27 @@ abstract class OnboardingState with _$OnboardingState {
     List<OnboardingInterest> interests,
     @Default(OnboardingReadingVoice.digitalSoulmate)
     OnboardingReadingVoice readingVoice,
+    @Default(OnboardingReadingLengthEnum.brief)
+    OnboardingReadingLengthEnum readingLength,
   }) = _OnboardingState;
-
 }
 
 extension OnboardingStateContinue on OnboardingState {
   /// Whether the active onboarding page has all data required to continue.
-  bool get canContinue => switch (currentPage) {
-    0 =>
-      name.trim().isNotEmpty &&
-          gender.name.isNotEmpty &&
-          sexualOrientation.name.isNotEmpty,
-    1 => birthDate != null,
-    2 => birthPlace != null,
-    3 => true,
-    4 => birthTimeKnowledge == BirthTimeKnowledge.unknown || birthTime != null,
-    5 => interests.isNotEmpty,
-    6 => true,
-    _ => false,
-  };
+  bool get canContinue =>
+      switch (AppConstants.onboardingPhysicalPageForIndex(currentPage)) {
+        AppConstants.onboardingProfilePhysicalPage =>
+          name.trim().isNotEmpty &&
+              gender.name.isNotEmpty &&
+              sexualOrientation.name.isNotEmpty,
+        AppConstants.onboardingBirthDatePhysicalPage => birthDate != null,
+        AppConstants.onboardingAddressPhysicalPage => birthPlace != null,
+        AppConstants.onboardingBirthTimePhysicalPage => true,
+        AppConstants.onboardingBirthTimePickerPhysicalPage =>
+          birthTimeKnowledge == BirthTimeKnowledge.unknown || birthTime != null,
+        AppConstants.onboardingInterestsPhysicalPage => interests.isNotEmpty,
+        AppConstants.onboardingReadingVoicePhysicalPage => true,
+        AppConstants.onboardingReadingLengthPhysicalPage => true,
+        _ => false,
+      };
 }

@@ -9,71 +9,81 @@ import 'package:lifelight/domain/paywall/entities/plan_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
 class PlanCard extends StatelessWidget {
-  const PlanCard({required this.planType, required this.isActive, this.fullWidth = false, super.key});
+  const PlanCard({
+    required this.onTap,
+    required this.planType,
+    required this.isActive,
+    this.fullWidth = false,
+    super.key,
+  });
 
   final PlanType planType;
   final bool isActive;
   final bool fullWidth;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Container(
-          width: fullWidth ? double.infinity : null,
-          padding: EdgeInsets.all(18.r),
-          decoration: BoxDecoration(
-            color: context.appColors.bg.unactive.withValues(alpha: 0.06),
-            border: Border.all(
-              color: isActive
-                  ? context.appColors.text.yellow.primary
-                  : context.appColors.border.faint,
+    return InkWell(
+      onTap: onTap,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: fullWidth ? double.infinity : null,
+            padding: EdgeInsets.all(18.r),
+            decoration: BoxDecoration(
+              color: context.appColors.bg.unactive.withValues(alpha: 0.06),
+              border: Border.all(
+                color: isActive
+                    ? context.appColors.text.yellow.primary
+                    : context.appColors.border.faint,
+              ),
+              borderRadius: BorderRadius.circular(context.radius.small),
             ),
-            borderRadius: BorderRadius.circular(context.radius.small),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.proAstrologer,
-                style: context.textTheme.body.text3.medium.copyWith(
-                  color: context.appColors.text.yellow.primary,
-                  fontFamily: AppTokenFontFamilies.serif,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              8.verticalSpace,
-              Text(
-                '\$19',
-                style: context.textTheme.body.text1.semibold.copyWith(
-                  color: context.appColors.text.base.white.withValues(
-                    alpha: 0.8,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.proAstrologer,
+                  style: context.textTheme.body.text3.medium.copyWith(
+                    color: context.appColors.text.yellow.primary,
+                    fontFamily: AppTokenFontFamilies.serif,
                   ),
-                  fontFamily: AppTokenFontFamilies.serif,
+                  textAlign: TextAlign.center,
                 ),
-              ),
-              8.verticalSpace,
-              Text(
-                planType.billingCycle,
-                style: context.textTheme.body.compact.copyWith(
-                  color: context.appColors.text.base.white.withValues(
-                    alpha: 0.8,
+                8.verticalSpace,
+                Text(
+                  '\$19',
+                  style: context.textTheme.body.text1.semibold.copyWith(
+                    color: context.appColors.text.base.white.withValues(
+                      alpha: 0.8,
+                    ),
+                    fontFamily: AppTokenFontFamilies.serif,
                   ),
-                  fontFamily: AppTokenFontFamilies.serif,
                 ),
-                textAlign: TextAlign.center,
-              ),
-            ],
+                8.verticalSpace,
+                Text(
+                  planType.billingCycle,
+                  style: context.textTheme.body.compact.copyWith(
+                    color: context.appColors.text.base.white.withValues(
+                      alpha: 0.8,
+                    ),
+                    fontFamily: AppTokenFontFamilies.serif,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
           ),
-        ),
-        if (isActive)
-          Positioned(
-            top: -8.r,
-            right: -8.r,
-            child: Assets.icons.activeBadge.svg(width: 22.r, height: 22.r),
-          ),
-      ],
+          if (isActive)
+            Positioned(
+              top: -8.r,
+              right: -8.r,
+              child: Assets.icons.activeBadge.svg(width: 22.r, height: 22.r),
+            ),
+        ],
+      ),
     );
   }
 }

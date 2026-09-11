@@ -5,6 +5,7 @@ import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
 
@@ -158,9 +159,32 @@ void main() {
     await bloc.close();
   });
 
-  test('allows continuing from the reading voice page with its default voice', () async {
-    const state = OnboardingState(currentPage: 6);
+  test(
+    'keeps brief by default and updates the transient reading length',
+    () async {
+      final bloc = OnboardingBloc();
 
-    expect(state.canContinue, isTrue);
-  });
+      expect(bloc.state.readingLength, OnboardingReadingLengthEnum.brief);
+
+      bloc.add(
+        const OnboardingEvent.readingLengthChanged(
+          OnboardingReadingLengthEnum.balanced,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.readingLength, OnboardingReadingLengthEnum.balanced);
+
+      await bloc.close();
+    },
+  );
+
+  test(
+    'allows continuing from the reading voice page with its default voice',
+    () async {
+      const state = OnboardingState(currentPage: 6);
+
+      expect(state.canContinue, isTrue);
+    },
+  );
 }

@@ -1,0 +1,137 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/common/widgets/card_select/widgets/app_card_select_pro_badge.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+
+/// Feature-local reading-length card matching the active/deactive Figma frame.
+class OnboardingReadingLengthCard extends StatelessWidget {
+  const OnboardingReadingLengthCard({
+    required this.cardKey,
+    required this.title,
+    required this.description,
+    required this.selected,
+    required this.pro,
+    required this.onTap,
+    super.key,
+  });
+
+  final Key cardKey;
+  final String title;
+  final String description;
+  final bool selected;
+  final bool pro;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final typography = AppTypography.of(context);
+    final borderRadius = BorderRadius.circular(2.r);
+    final titleColor = selected
+        ? colors.text.onPrimary
+        : colors.text.onOverlaySecondary;
+
+    return Semantics(
+      container: true,
+      button: true,
+      selected: selected,
+      label: title,
+      onTap: onTap,
+      child: SizedBox(
+        height: 80.h,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: borderRadius,
+          child: InkWell(
+            key: cardKey,
+            onTap: onTap,
+            borderRadius: borderRadius,
+            child: Semantics(
+              selected: selected,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(vertical: 3.h),
+                      child: AppCardBg(isActive: selected),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      title,
+                                      style: typography.body.emphasis.copyWith(
+                                        color: titleColor,
+                                        fontSize: 16.sp,
+                                        height: 20.48 / 16,
+                                      ),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  if (pro) ...[
+                                    SizedBox(width: AppSpacing.sm),
+                                    AppCardSelectProBadge(selected: selected),
+                                  ],
+                                ],
+                              ),
+                              SizedBox(height: 2.h),
+                              Text(
+                                description,
+                                style: typography.body.compact.copyWith(
+                                  color: selected
+                                      ? colors.text.muted
+                                      : colors.text.onOverlaySecondary,
+                                  fontSize: 14.sp,
+                                  height: 17.92 / 14,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (pro) ...[
+                          SizedBox(width: AppSpacing.sm),
+                          Assets.images.imageCardSelectLock.image(
+                            width: 22.r,
+                            height: 32.r,
+                            fit: BoxFit.contain,
+                          ),
+                        ] else if (selected)
+                          Container(
+                            width: 8.r,
+                            height: 8.r,
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [Color(0xFFA5734A), Color(0xFFE0B177)],
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

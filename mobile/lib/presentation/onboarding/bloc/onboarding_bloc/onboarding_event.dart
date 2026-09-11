@@ -41,4 +41,8 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   const factory OnboardingEvent.readingVoiceChanged(
     OnboardingReadingVoice voice,
   ) = OnboardingReadingVoiceChanged;
+
+  const factory OnboardingEvent.readingLengthChanged(
+    OnboardingReadingLengthEnum length,
+  ) = OnboardingReadingLengthChanged;
 }

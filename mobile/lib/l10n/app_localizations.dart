@@ -626,6 +626,48 @@ abstract class AppLocalizations {
   /// **'Clear, simple explanation'**
   String get onboardingReadingVoiceBeginnerFriendlyDescription;
 
+  /// Heading for the reading-length onboarding page
+  ///
+  /// In en, this message translates to:
+  /// **'How detailed should readings be?'**
+  String get onboardingReadingLengthTitle;
+
+  /// Free reading-length option title
+  ///
+  /// In en, this message translates to:
+  /// **'Brief'**
+  String get onboardingReadingLengthBriefTitle;
+
+  /// Free reading-length option description
+  ///
+  /// In en, this message translates to:
+  /// **'Quick cosmic snapshot'**
+  String get onboardingReadingLengthBriefDescription;
+
+  /// Paid reading-length option title
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get onboardingReadingLengthBalancedTitle;
+
+  /// Paid reading-length option description
+  ///
+  /// In en, this message translates to:
+  /// **'Deeper context'**
+  String get onboardingReadingLengthBalancedDescription;
+
+  /// Paid practical coach reading-length option title
+  ///
+  /// In en, this message translates to:
+  /// **'Practical Coach'**
+  String get onboardingReadingLengthPracticalCoachTitle;
+
+  /// Paid practical coach reading-length option description
+  ///
+  /// In en, this message translates to:
+  /// **'Action-oriented & direct'**
+  String get onboardingReadingLengthPracticalCoachDescription;
+
   /// No description provided for @onboardingTimePickerHour.
   ///
   /// In en, this message translates to:

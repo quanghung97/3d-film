@@ -112,7 +112,10 @@ class PaywallScreen extends StatelessWidget {
                               features: selectedPlanType.features,
                             ),
                             24.verticalSpace,
-                            _buildPlanCardRow(selectedPlanType),
+                            _buildPlanCardRow(
+                              context: context,
+                              selectedPlanType: selectedPlanType,
+                            ),
                             16.verticalSpace,
                             // TODO: Replace the hardcoded '7' with the actual trial days from the plan configuration
                             AppButton(
@@ -151,26 +154,34 @@ class PaywallScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPlanCardRow(PlanType selectedPlanType) {
+  Widget _buildPlanCardRow({
+    required PlanType selectedPlanType,
+    required BuildContext context,
+  }) {
     return SizedBox(
       width: double.infinity,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: List.generate(
-          PlanType.values.length,
-          (index) => Expanded(
+        children: List.generate(PlanType.values.length, (index) {
+          final plan = PlanType.values[index];
+          return Expanded(
             child: Padding(
               padding: EdgeInsets.only(
                 right: index != PlanType.values.length - 1 ? 16.w : 0,
               ),
               child: PlanCard(
                 fullWidth: true,
-                planType: PlanType.values[index],
-                isActive: PlanType.values[index] == selectedPlanType,
+                onTap: () {
+                  context.read<PaywallBloc>().add(
+                    PaywallEvent.planSelected(plan.storeId),
+                  );
+                },
+                planType: plan,
+                isActive: plan == selectedPlanType,
               ),
             ),
-          ),
-        ),
+          );
+        }),
       ),
     );
   }

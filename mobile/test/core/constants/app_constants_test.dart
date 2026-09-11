@@ -14,4 +14,23 @@ void main() {
     expect(AppConstants.onboardingBirthTimePickerStep, 5);
     expect(AppConstants.onboardingInterestsStep, 6);
   });
+
+  test('maps reading pages to their explicit semantic progress', () {
+    expect(AppConstants.onboardingReadingVoicePhysicalPage, 7);
+    expect(AppConstants.onboardingReadingLengthPhysicalPage, 8);
+    expect(AppConstants.onboardingReadingVoiceStep, 6);
+    expect(AppConstants.onboardingReadingLengthStep, 7);
+    expect(
+      AppConstants.onboardingSemanticStepForPhysicalPage(
+        AppConstants.onboardingReadingVoicePhysicalPage,
+      ),
+      AppConstants.onboardingReadingVoiceStep,
+    );
+    expect(
+      AppConstants.onboardingSemanticStepForPhysicalPage(
+        AppConstants.onboardingReadingLengthPhysicalPage,
+      ),
+      AppConstants.onboardingReadingLengthStep,
+    );
+  });
 }

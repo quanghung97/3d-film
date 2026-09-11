@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -14,6 +16,7 @@ import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboardin
 import 'package:lifelight/presentation/onboarding/birthdate/onboarding_birthdate.dart';
 import 'package:lifelight/presentation/onboarding/carousel/onboarding_carousel.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
@@ -62,7 +65,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     final state = _onboardingBloc.state;
     if (!state.canContinue) return;
-    if (state.currentPage >= AppConstants.onboardingInterestsStep) {
+    if (AppConstants.onboardingPhysicalPageForIndex(state.currentPage) >=
+        AppConstants.onboardingReadingLengthPhysicalPage) {
       return;
     }
 
@@ -134,27 +138,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   44.verticalSpace,
                   Expanded(
                     child: BlocBuilder<OnboardingBloc, OnboardingState>(
-                      buildWhen: (previous, current) =>
-                          previous.currentPage != current.currentPage ||
-                          previous.name != current.name ||
-                          previous.gender != current.gender ||
-                          previous.sexualOrientation !=
-                              current.sexualOrientation ||
-                          previous.birthDate != current.birthDate ||
-                          previous.birthPlace != current.birthPlace ||
-                          previous.birthTimeKnowledge !=
-                              current.birthTimeKnowledge ||
-                          previous.birthTime != current.birthTime ||
-                          previous.birthTimePeriod != current.birthTimePeriod ||
-                          previous.readingVoice != current.readingVoice ||
-                          !listEquals(previous.interests, current.interests),
+                      buildWhen: (previous, current) => previous != current,
                       builder: (context, state) => PageView(
                         controller: _pageController,
                         onPageChanged: _onPageChanged,
                         children: [
                           //* Profile Section: Collects identity and orientation details.
                           OnboardingProfile(
-                            step: AppConstants.onboardingProfileStep,
+                            step:
+                                AppConstants.onboardingSemanticStepForPhysicalPage(
+                                  AppConstants.onboardingProfilePhysicalPage,
+                                ),
                             totalSteps: AppConstants.onboardingTotalSteps,
                             name: state.name,
                             gender: state.gender,
@@ -177,7 +171,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           //* Birthdate Section: Collects the user's birth date.
                           OnboardingBirthDate(
-                            step: AppConstants.onboardingBirthDateStep,
+                            step:
+                                AppConstants.onboardingSemanticStepForPhysicalPage(
+                                  AppConstants.onboardingBirthDatePhysicalPage,
+                                ),
                             totalSteps: AppConstants.onboardingTotalSteps,
                             birthDate:
                                 state.birthDate ??
@@ -190,7 +187,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           //* Address Section: Collects the birthplace used by the birth chart.
                           OnboardingAddress(
-                            step: AppConstants.onboardingAddressStep,
+                            step:
+                                AppConstants.onboardingSemanticStepForPhysicalPage(
+                                  AppConstants.onboardingAddressPhysicalPage,
+                                ),
                             totalSteps: AppConstants.onboardingTotalSteps,
                             selectedBirthPlace: state.birthPlace,
                             onBirthPlaceSelected: (birthPlace) {
@@ -201,7 +201,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           //* Birth Time Section: Captures whether the exact birth time is known.
                           OnboardingBirthTime(
-                            step: AppConstants.onboardingBirthTimeStep,
+                            step:
+                                AppConstants.onboardingSemanticStepForPhysicalPage(
+                                  AppConstants.onboardingBirthTimePhysicalPage,
+                                ),
                             totalSteps: AppConstants.onboardingTotalSteps,
                             selected: state.birthTimeKnowledge,
                             onChanged: (knowledge) {
@@ -214,7 +217,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           //* Birth Time Picker Section: Collects the exact time or Journal-mode choice.
                           OnboardingBirthTimePicker(
-                            step: AppConstants.onboardingBirthTimePickerStep,
+                            step:
+                                AppConstants.onboardingSemanticStepForPhysicalPage(
+                                  AppConstants
+                                      .onboardingBirthTimePickerPhysicalPage,
+                                ),
                             totalSteps: AppConstants.onboardingTotalSteps,
                             birthTime:
                                 state.birthTime ??
@@ -240,7 +247,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           //* Interests Section: Selects the life domains for the initial reading.
                           OnboardingInterests(
-                            step: AppConstants.onboardingInterestsStep,
+                            step:
+                                AppConstants.onboardingSemanticStepForPhysicalPage(
+                                  AppConstants.onboardingInterestsPhysicalPage,
+                                ),
                             totalSteps: AppConstants.onboardingTotalSteps,
                             selected: state.interests,
                             onInterestToggled: (interest) {
@@ -251,7 +261,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           ),
                           //* Reading Voice Section: A technical seventh page that remains labeled step six.
                           OnboardingReadingVoiceStep(
-                            step: AppConstants.onboardingInterestsStep,
+                            step:
+                                AppConstants.onboardingSemanticStepForPhysicalPage(
+                                  AppConstants
+                                      .onboardingReadingVoicePhysicalPage,
+                                ),
                             totalSteps: AppConstants.onboardingTotalSteps,
                             selected: state.readingVoice,
                             onChanged: (voice) {
@@ -259,6 +273,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 OnboardingEvent.readingVoiceChanged(voice),
                               );
                             },
+                          ),
+                          OnboardingReadingLength(
+                            step:
+                                AppConstants.onboardingSemanticStepForPhysicalPage(
+                                  AppConstants
+                                      .onboardingReadingLengthPhysicalPage,
+                                ),
+                            totalSteps: AppConstants.onboardingTotalSteps,
+                            selected: state.readingLength,
+                            onBriefSelected: (length) {
+                              context.read<OnboardingBloc>().add(
+                                OnboardingEvent.readingLengthChanged(length),
+                              );
+                            },
+                            onPaidOptionSelected: (_) =>
+                                context.push(Routes.paywall),
                           ),
                         ],
                       ),
@@ -271,20 +301,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       bottom: 40.h,
                     ),
                     child: BlocBuilder<OnboardingBloc, OnboardingState>(
-                      buildWhen: (previous, current) =>
-                          previous.currentPage != current.currentPage ||
-                          previous.name != current.name ||
-                          previous.gender != current.gender ||
-                          previous.sexualOrientation !=
-                              current.sexualOrientation ||
-                          previous.birthDate != current.birthDate ||
-                          previous.birthPlace != current.birthPlace ||
-                          previous.birthTimeKnowledge !=
-                              current.birthTimeKnowledge ||
-                          previous.birthTime != current.birthTime ||
-                          previous.birthTimePeriod != current.birthTimePeriod ||
-                          previous.readingVoice != current.readingVoice ||
-                          !listEquals(previous.interests, current.interests),
+                      buildWhen: (previous, current) => previous != current,
                       builder: (context, state) {
                         final canContinue = state.canContinue;
                         return AppButton(

@@ -296,6 +296,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Clear, simple explanation';
 
   @override
+  String get onboardingReadingLengthTitle => 'How detailed should readings be?';
+
+  @override
+  String get onboardingReadingLengthBriefTitle => 'Brief';
+
+  @override
+  String get onboardingReadingLengthBriefDescription => 'Quick cosmic snapshot';
+
+  @override
+  String get onboardingReadingLengthBalancedTitle => 'Balanced';
+
+  @override
+  String get onboardingReadingLengthBalancedDescription => 'Deeper context';
+
+  @override
+  String get onboardingReadingLengthPracticalCoachTitle => 'Practical Coach';
+
+  @override
+  String get onboardingReadingLengthPracticalCoachDescription =>
+      'Action-oriented & direct';
+
+  @override
   String get onboardingTimePickerHour => 'Hour';
 
   @override

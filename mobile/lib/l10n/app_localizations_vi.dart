@@ -300,6 +300,31 @@ class AppLocalizationsVi extends AppLocalizations {
       'Giải thích rõ ràng, đơn giản';
 
   @override
+  String get onboardingReadingLengthTitle =>
+      'Bạn muốn bài đọc chi tiết đến mức nào?';
+
+  @override
+  String get onboardingReadingLengthBriefTitle => 'Ngắn gọn';
+
+  @override
+  String get onboardingReadingLengthBriefDescription =>
+      'Bức tranh vũ trụ nhanh';
+
+  @override
+  String get onboardingReadingLengthBalancedTitle => 'Cân bằng';
+
+  @override
+  String get onboardingReadingLengthBalancedDescription => 'Ngữ cảnh sâu hơn';
+
+  @override
+  String get onboardingReadingLengthPracticalCoachTitle =>
+      'Người hướng dẫn thực tế';
+
+  @override
+  String get onboardingReadingLengthPracticalCoachDescription =>
+      'Hướng đến hành động & thẳng thắn';
+
+  @override
   String get onboardingTimePickerHour => 'Giờ';
 
   @override
