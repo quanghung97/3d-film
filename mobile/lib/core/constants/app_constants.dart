@@ -29,6 +29,9 @@ abstract final class AppConstants {
   /// One-based physical page number for the reading-length page.
   static const int onboardingReadingLengthPhysicalPage = 8;
 
+  /// One-based physical page number for the consent page.
+  static const int onboardingConsentPhysicalPage = 9;
+
   /// One-based number of the profile step in the onboarding flow.
   static const int onboardingProfileStep = 1;
 
@@ -53,6 +56,9 @@ abstract final class AppConstants {
   /// Semantic progress step shown by the reading-length page.
   static const int onboardingReadingLengthStep = 7;
 
+  /// One-based number shown on the consent page.
+  static const int onboardingConsentStep = 8;
+
   /// Maps each physical page to its explicitly displayed semantic progress.
   static const Map<int, int> onboardingSemanticStepByPhysicalPage = {
     onboardingProfilePhysicalPage: onboardingProfileStep,
@@ -63,6 +69,7 @@ abstract final class AppConstants {
     onboardingInterestsPhysicalPage: onboardingInterestsStep,
     onboardingReadingVoicePhysicalPage: onboardingReadingVoiceStep,
     onboardingReadingLengthPhysicalPage: onboardingReadingLengthStep,
+    onboardingConsentPhysicalPage: onboardingConsentStep,
   };
 
   /// Converts a zero-based [PageView] index to a one-based physical page.
@@ -84,4 +91,7 @@ abstract final class AppConstants {
     hour: 16,
     minute: 0,
   );
+
+  /// Default IANA timezone used until platform timezone detection is wired.
+  static const String onboardingDefaultTimezone = 'Asia/Ho_Chi_Minh';
 }

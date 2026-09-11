@@ -1,15 +1,7 @@
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
-/// The life domains available for the interests step.
-enum OnboardingInterest {
-  health,
-  career,
-  finance,
-  spirituality,
-  lovePartnership,
-  family,
-  fengShuiLifestyle,
-}
+export 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 extension OnboardingInterestDisplayName on OnboardingInterest {
   String displayName(AppLocalizations l10n) => switch (this) {

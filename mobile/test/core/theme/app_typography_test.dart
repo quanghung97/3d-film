@@ -151,6 +151,27 @@ void main() {
     expect(style.height, 1);
     expect(style.letterSpacing, 0);
   });
+
+  testWidgets('provides body text 4 regular', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text4;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 14.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 1);
+    expect(style.letterSpacing, 0);
+  });
 }
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(

@@ -29,10 +29,14 @@ import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
 import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
 import '../../data/onboarding/apis/nominatim_api.dart' as _i645;
+import '../../data/onboarding/apis/onboarding_api.dart' as _i435;
 import '../../data/onboarding/repositories/birth_place_repository_impl.dart'
     as _i1003;
+import '../../data/onboarding/repositories/onboarding_repository_impl.dart'
+    as _i733;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
+import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
     as _i741;
@@ -54,7 +58,6 @@ extension GetItInjectableX on _i174.GetIt {
     final vendorModule = _$VendorModule();
     final socialAuthModule = _$SocialAuthModule();
     final iapModule = _$IapModule();
-    gh.factory<_i402.OnboardingBloc>(() => _i402.OnboardingBloc());
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => networkModule.secureStorage,
     );
@@ -97,17 +100,26 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i435.OnboardingApi>(
+      () => _i435.OnboardingApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i912.PaywallBloc>(
       () => _i912.PaywallBloc(gh<_i525.IIapService>()),
     );
     gh.lazySingleton<_i668.IBirthPlaceRepository>(
       () => _i1003.BirthPlaceRepositoryImpl(gh<_i645.NominatimApi>()),
     );
+    gh.lazySingleton<_i746.IOnboardingRepository>(
+      () => _i733.OnboardingRepositoryImpl(gh<_i435.OnboardingApi>()),
+    );
     gh.factory<_i741.AddressSearchBloc>(
       () => _i741.AddressSearchBloc(gh<_i668.IBirthPlaceRepository>()),
     );
     gh.lazySingleton<_i367.IAuthRepository>(
       () => _i388.AuthRepositoryImpl(gh<_i555.AuthApi>()),
+    );
+    gh.factory<_i402.OnboardingBloc>(
+      () => _i402.OnboardingBloc(gh<_i746.IOnboardingRepository>()),
     );
     gh.lazySingleton<_i138.AuthBloc>(
       () => _i138.AuthBloc(

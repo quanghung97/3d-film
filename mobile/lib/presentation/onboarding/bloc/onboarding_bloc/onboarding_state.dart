@@ -24,6 +24,9 @@ abstract class OnboardingState with _$OnboardingState {
     @Default(OnboardingReadingLengthEnum.brief)
     OnboardingReadingLengthEnum readingLength,
     @Default(false) bool isPro,
+    @Default(false) bool consentAccepted,
+    @Default(AppBlocStatus.initial) AppBlocStatus status,
+    ApiException? error,
   }) = _OnboardingState;
 }
 
@@ -43,6 +46,7 @@ extension OnboardingStateContinue on OnboardingState {
         AppConstants.onboardingInterestsPhysicalPage => interests.isNotEmpty,
         AppConstants.onboardingReadingVoicePhysicalPage => true,
         AppConstants.onboardingReadingLengthPhysicalPage => true,
+        AppConstants.onboardingConsentPhysicalPage => consentAccepted,
         _ => false,
       };
 }

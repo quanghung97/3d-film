@@ -57,6 +57,8 @@ Put domain-agnostic clients, common failure primitives, and reusable storage inf
 - Keep a short extension in the DTO/model file; place a longer one in an adjacent `<model>_mapping.dart` under the same `models/` area.
 - Do not create a general `mappers/` folder by default.
 - Extract a mapper object only when mapping has injected dependencies, substantial policy, or independent behavior.
+- Before adding date/time formatting, normalization, padding, or another deterministic conversion in a repository or BLoC, search `lib/shared/extensions/`. Proactively add or extend a type-specific shared extension when the operation is reusable or part of the wire contract, test it, and use it at the call site; do not duplicate private helpers.
+- Keep closed business values typed from the domain contract through repository interfaces, BLoC state, and data models. Do not use `String` as an intermediate representation for a known set, create a second enum in another layer, or branch on raw literals; promote a presentation-only enum to `domain/` or `shared/` when data must serialize it.
 
 ```dart
 extension UserDtoMapping on UserDto {

@@ -28,7 +28,9 @@ Before converting a backend payload, inspect the producer's DTO/entity/schema an
 - **Free text or an opaque value** — keep `String` for names, IDs, tokens, URLs, dates/timestamps, language codes when the supported catalog is not owned here, and provider/engine values that are intentionally open-ended.
 - **A closed business value set** — use the existing canonical enum for statuses, modes, categories, plans, preferences, and other values whose allowed members are defined by the backend contract.
 
-Do not parse a closed value into a `String` and later branch on literals in a mapping extension. Reuse one enum across the UI and data/domain layers. If the only enum currently lives under `presentation/`, move its declaration to an appropriate domain/shared file and let the UI import it; never make a data model import a presentation file or create a second copy.
+This is non-negotiable for new or modified models: do not declare a closed field as `String` and plan to type it later. Reuse one canonical enum across presentation state, domain entities, repository contracts, and DTO/request fields. If the only enum currently lives under `presentation/`, move its declaration to an appropriate domain/shared file and let the UI import it; never make a data model import a presentation file or create a second copy.
+
+Audit every layer before editing: the BLoC/event state, domain entity/submission, request/response DTO, generated serializer, and tests must all carry the same enum type. A value that is only open-ended or opaque may remain `String`; do not weaken a closed contract merely to avoid updating callers or generated output.
 
 Treat the JSON key and the enum value as two separate mappings:
 

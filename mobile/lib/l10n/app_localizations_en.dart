@@ -156,6 +156,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingContinue => 'Continue';
 
   @override
+  String get onboardingCompleteFailed =>
+      'We couldn\'t complete your profile. Please check your connection and try again.';
+
+  @override
+  String get onboardingConsentTitle => 'Before we begin';
+
+  @override
+  String get onboardingConsentCardTitle => 'Vedic Wisdom & Guidance';
+
+  @override
+  String get onboardingConsentDescription =>
+      'Lifelight delivers calculations and astrological interpretations rooted in Tropical system.\n\nThese calculations are offered solely for self-reflection and personal inquiry. Astrology provides cosmic perspectives, not medical, legal, or absolute financial advice.';
+
+  @override
+  String get onboardingConsentAcknowledgement =>
+      'I agree to the calculations and understand the terms of personal spiritual guidance.';
+
+  @override
+  String get onboardingConsentReadOur => 'Read our ';
+
+  @override
+  String get onboardingTermsOfService => 'Terms of Service';
+
+  @override
+  String get onboardingConsentAnd => ' and ';
+
+  @override
+  String get onboardingPrivacyPolicy => 'Privacy Policy';
+
+  @override
+  String get ahaMomentEyebrow => 'Your Free Celestial Reading';
+
+  @override
+  String get ahaMomentTitle => 'Your First Glimpse';
+
+  @override
+  String get ahaMomentCardTitle => 'Astrology Interpretation';
+
+  @override
+  String get ahaMomentContent =>
+      'At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest wisdom states: \"That which you seek is also seeking you with the speed of light.\"';
+
+  @override
   String get onboardingBirthDateTitle => 'When were you born?';
 
   @override

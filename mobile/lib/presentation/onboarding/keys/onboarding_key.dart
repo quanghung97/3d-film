@@ -51,6 +51,16 @@ abstract final class OnboardingKey {
   static const profileCard = ValueKey<String>('onboarding.profileCard');
   static const nameField = ValueKey<String>('onboarding.nameField');
   static const continueButton = ValueKey<String>('onboarding.continueButton');
+  static const consentCard = ValueKey<String>('onboarding.consentCard');
+  static const consentDescription = ValueKey<String>(
+    'onboarding.consentDescription',
+  );
+  static const consentCheckbox = ValueKey<String>('onboarding.consentCheckbox');
+  static const consentAcknowledgement = ValueKey<String>(
+    'onboarding.consentAcknowledgement',
+  );
+  static const consentTerms = ValueKey<String>('onboarding.consentTerms');
+  static const completionError = ValueKey<String>('onboarding.completionError');
   static const birthDateCard = ValueKey<String>('onboarding.birthDateCard');
   static const birthDateDatePicker = ValueKey<String>(
     'onboarding.birthDateDatePicker',

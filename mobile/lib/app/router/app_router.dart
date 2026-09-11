@@ -7,6 +7,7 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
+import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/home/home_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
@@ -40,10 +41,10 @@ const Set<String> _unauthenticatedPaths = {
   Routes.paywall,
 };
 
-
 const Set<String> _authenticatedReachable = {
   Routes.home,
   Routes.paywall,
+  Routes.ahaMoment,
   Routes.componentAudit,
 };
 
@@ -51,6 +52,7 @@ const Set<String> _authenticatedReachable = {
 const Set<String> _onboardingRequiredPaths = {
   Routes.onboarding,
   Routes.paywall,
+  Routes.ahaMoment,
 };
 
 /// Builds the central [GoRouter], driven by [authBloc] for the redirect.
@@ -100,6 +102,11 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               sl<PaywallBloc>()..add(const PaywallEvent.productsRequested()),
           child: const PaywallScreen(),
         ),
+      ),
+      GoRoute(
+        path: Routes.ahaMoment,
+        name: Routes.ahaMoment,
+        builder: (context, state) => const AhaMomentScreen(),
       ),
       GoRoute(
         path: Routes.componentAudit,

@@ -121,7 +121,6 @@ class PaywallScreen extends StatelessWidget {
                               selectedPlanType: selectedPlanType,
                             ),
                             16.verticalSpace,
-                            // TODO: Replace the hardcoded '7' with the actual trial days from the plan configuration
                             AppButton(
                               label: l10n.startWithProTrial(7),
                               buttonKey: PaywallKey.startTrialButton,

@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_submission.dart';
+import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
@@ -11,7 +14,7 @@ import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dar
 
 void main() {
   test('saves profile data in the onboarding state', () async {
-    final bloc = OnboardingBloc();
+    final bloc = OnboardingBloc(_FakeOnboardingRepository());
 
     bloc.add(const OnboardingEvent.nameChanged('Linh'));
     bloc.add(const OnboardingEvent.genderChanged(Gender.female));
@@ -28,7 +31,7 @@ void main() {
   });
 
   test('marks profile defaults initialized exactly once', () async {
-    final bloc = OnboardingBloc();
+    final bloc = OnboardingBloc(_FakeOnboardingRepository());
 
     bloc.add(const OnboardingEvent.profileDefaultsInitialized());
     await Future<void>.delayed(Duration.zero);
@@ -44,7 +47,7 @@ void main() {
   });
 
   test('saves the birth date in the onboarding state', () async {
-    final bloc = OnboardingBloc();
+    final bloc = OnboardingBloc(_FakeOnboardingRepository());
     final birthDate = DateTime(1996, 7, 17);
 
     bloc.add(OnboardingEvent.birthDateChanged(birthDate));
@@ -56,7 +59,7 @@ void main() {
   });
 
   test('saves the selected birth place in the onboarding state', () async {
-    final bloc = OnboardingBloc();
+    final bloc = OnboardingBloc(_FakeOnboardingRepository());
     const birthPlace = BirthPlaceEntity(
       placeId: 123,
       displayName: 'Ho Chi Minh, Vietnam',
@@ -75,7 +78,7 @@ void main() {
   });
 
   test('marks birth time as unknown', () async {
-    final bloc = OnboardingBloc();
+    final bloc = OnboardingBloc(_FakeOnboardingRepository());
 
     bloc.add(
       const OnboardingEvent.birthTimeKnowledgeChanged(
@@ -92,7 +95,7 @@ void main() {
   test(
     'stores canonical birth time and period when a time is selected',
     () async {
-      final bloc = OnboardingBloc();
+      final bloc = OnboardingBloc(_FakeOnboardingRepository());
 
       bloc.add(
         const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 18, minute: 30)),
@@ -110,7 +113,7 @@ void main() {
   test(
     'changes an existing birth time period without losing minutes',
     () async {
-      final bloc = OnboardingBloc();
+      final bloc = OnboardingBloc(_FakeOnboardingRepository());
       bloc.add(
         const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 9, minute: 42)),
       );
@@ -129,7 +132,7 @@ void main() {
   );
 
   test('toggles onboarding interests in order', () async {
-    final bloc = OnboardingBloc();
+    final bloc = OnboardingBloc(_FakeOnboardingRepository());
 
     bloc.add(const OnboardingEvent.interestToggled(OnboardingInterest.career));
     await Future<void>.delayed(Duration.zero);
@@ -145,7 +148,7 @@ void main() {
   });
 
   test('saves the selected reading voice', () async {
-    final bloc = OnboardingBloc();
+    final bloc = OnboardingBloc(_FakeOnboardingRepository());
 
     bloc.add(
       const OnboardingEvent.readingVoiceChanged(
@@ -162,7 +165,7 @@ void main() {
   test(
     'keeps brief by default and updates the transient reading length',
     () async {
-      final bloc = OnboardingBloc();
+      final bloc = OnboardingBloc(_FakeOnboardingRepository());
 
       expect(bloc.state.readingLength, OnboardingReadingLengthEnum.brief);
 
@@ -187,4 +190,73 @@ void main() {
       expect(state.canContinue, isTrue);
     },
   );
+
+  test(
+    'requires consent before continuing from the final onboarding step',
+    () async {
+      final bloc = OnboardingBloc(_FakeOnboardingRepository());
+
+      bloc.add(const OnboardingEvent.pageChanged(8));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.canContinue, isFalse);
+
+      bloc.add(const OnboardingEvent.consentChanged(true));
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.canContinue, isTrue);
+
+      await bloc.close();
+    },
+  );
+
+  test('submits onboarding data and emits success', () async {
+    final repository = _FakeOnboardingRepository();
+    final bloc = OnboardingBloc(repository);
+    const birthPlace = BirthPlaceEntity(
+      placeId: 123,
+      displayName: 'Ho Chi Minh, Vietnam',
+      latitude: 10.8231,
+      longitude: 106.6297,
+      city: 'Ho Chi Minh City',
+      country: 'Vietnam',
+    );
+
+    bloc
+      ..add(const OnboardingEvent.nameChanged('Linh'))
+      ..add(OnboardingEvent.birthDateChanged(DateTime(1996, 7, 17)))
+      ..add(const OnboardingEvent.birthPlaceChanged(birthPlace))
+      ..add(
+        const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 16, minute: 0)),
+      )
+      ..add(const OnboardingEvent.pageChanged(8))
+      ..add(const OnboardingEvent.consentChanged(true));
+    await Future<void>.delayed(Duration.zero);
+
+    bloc.add(const OnboardingEvent.completeRequested());
+    await Future<void>.delayed(Duration.zero);
+
+    expect(bloc.state.status, AppBlocStatus.success);
+    expect(repository.submission, isNotNull);
+    expect(repository.submission?.name, 'Linh');
+    expect(
+      repository.submission?.sexualOrientation,
+      SexualOrientation.heterosexuality,
+    );
+    expect(
+      repository.submission?.selectedInterest,
+      OnboardingInterest.spirituality,
+    );
+    expect(repository.submission?.tosAccepted, isTrue);
+    expect(repository.submission?.financeDisclaimerShown, isTrue);
+
+    await bloc.close();
+  });
+}
+
+final class _FakeOnboardingRepository implements IOnboardingRepository {
+  OnboardingSubmission? submission;
+
+  @override
+  Future<void> complete(OnboardingSubmission value) async {
+    submission = value;
+  }
 }

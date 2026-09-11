@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
@@ -7,11 +8,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
+import 'package:lifelight/common/widgets/keys/app_loading_key.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_submission.dart';
+import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
+import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
@@ -112,7 +119,7 @@ void main() {
   testWidgets('renders the profile step and updates selected options', (
     tester,
   ) async {
-    final onboardingBloc = OnboardingBloc();
+    final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
     addTearDown(onboardingBloc.close);
     await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
     await tester.pumpAndSettle();
@@ -326,7 +333,7 @@ void main() {
   ) async {
     final observer = _OnboardingEventObserver();
     Bloc.observer = observer;
-    final onboardingBloc = OnboardingBloc();
+    final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
     addTearDown(onboardingBloc.close);
     await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
     await tester.pumpAndSettle();
@@ -867,7 +874,7 @@ void main() {
   testWidgets('keeps brief selected when the free reading option is tapped', (
     tester,
   ) async {
-    final onboardingBloc = OnboardingBloc();
+    final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
     addTearDown(onboardingBloc.close);
     await _openReadingLength(tester, onboardingBloc: onboardingBloc);
 
@@ -887,7 +894,7 @@ void main() {
     testWidgets('selects ${paidOption.name} when the paywall returns true', (
       tester,
     ) async {
-      final onboardingBloc = OnboardingBloc();
+      final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
       addTearDown(onboardingBloc.close);
       await _openReadingLength(
         tester,
@@ -933,7 +940,7 @@ void main() {
     testWidgets(
       'keeps brief when the paywall returns false for ${paidOption.name}',
       (tester) async {
-        final onboardingBloc = OnboardingBloc();
+        final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
         addTearDown(onboardingBloc.close);
         await _openReadingLength(tester, onboardingBloc: onboardingBloc);
 
@@ -969,7 +976,7 @@ void main() {
   testWidgets('selects paid reading lengths without opening paywall for Pro', (
     tester,
   ) async {
-    final onboardingBloc = OnboardingBloc();
+    final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
     addTearDown(onboardingBloc.close);
     onboardingBloc.add(const OnboardingEvent.proStatusChanged(true));
     await tester.pump();
@@ -990,15 +997,98 @@ void main() {
     }
   });
 
-  testWidgets('keeps the final continue action on reading length', (
+  testWidgets('shows consent as step eight and opens the aha moment', (
     tester,
   ) async {
-    await _openReadingLength(tester);
+    final onboardingRepository = _FakeOnboardingRepository();
+    await _openReadingLength(
+      tester,
+      onboardingRepository: onboardingRepository,
+    );
 
     await tester.tap(find.byKey(OnboardingKey.continueButton));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(OnboardingKey.readingLengthList), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.title)).data,
+      'Before we begin',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.stepLabel)).data,
+      'Step 8 of ${AppConstants.onboardingTotalSteps}',
+    );
+    expect(find.byKey(OnboardingKey.consentCard), findsOneWidget);
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNull,
+    );
+
+    await tester.ensureVisible(find.byKey(OnboardingKey.consentCheckbox));
+    await tester.tap(find.byKey(OnboardingKey.consentCheckbox));
+    await tester.pump();
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNotNull,
+    );
+
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+
+    expect(onboardingRepository.submission, isNotNull);
+    expect(find.text('Your First Glimpse'), findsOneWidget);
+  });
+
+  testWidgets('shows completion loading and dismisses it before aha moment', (
+    tester,
+  ) async {
+    final onboardingRepository = _CompletingOnboardingRepository();
+    await _openReadingLength(
+      tester,
+      onboardingRepository: onboardingRepository,
+    );
+
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(OnboardingKey.consentCheckbox));
+    await tester.tap(find.byKey(OnboardingKey.consentCheckbox));
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pump();
+
+    expect(find.byKey(AppLoadingKey.hideButton), findsOneWidget);
+    expect(find.byKey(AhaMomentKey.screen), findsNothing);
+
+    onboardingRepository.completeRequest();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(AppLoadingKey.hideButton), findsNothing);
+    expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
+  });
+
+  testWidgets('shows a localized, user-safe message when completion fails', (
+    tester,
+  ) async {
+    await _openReadingLength(
+      tester,
+      onboardingRepository: _FailingOnboardingRepository(),
+    );
+
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(OnboardingKey.consentCheckbox));
+    await tester.tap(find.byKey(OnboardingKey.consentCheckbox));
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(OnboardingKey.completionError), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(OnboardingKey.completionError)).data,
+      'Something went wrong.',
+    );
+    expect(find.byKey(AhaMomentKey.screen), findsNothing);
+
+    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('requires either a known time or the unknown-time choice', (
@@ -1082,6 +1172,7 @@ Future<void> _skipCarousel(WidgetTester tester) async {
 Future<void> _openInterests(
   WidgetTester tester, {
   OnboardingBloc? onboardingBloc,
+  IOnboardingRepository? onboardingRepository,
   bool paywallResult = false,
 }) async {
   const place = BirthPlaceEntity(
@@ -1097,6 +1188,7 @@ Future<void> _openInterests(
     _harness(
       repository: _FakeBirthPlaceRepository(place),
       onboardingBloc: onboardingBloc,
+      onboardingRepository: onboardingRepository,
       paywallResult: paywallResult,
     ),
   );
@@ -1123,11 +1215,13 @@ Future<void> _openInterests(
 Future<void> _openReadingLength(
   WidgetTester tester, {
   OnboardingBloc? onboardingBloc,
+  IOnboardingRepository? onboardingRepository,
   bool paywallResult = false,
 }) async {
   await _openInterests(
     tester,
     onboardingBloc: onboardingBloc,
+    onboardingRepository: onboardingRepository,
     paywallResult: paywallResult,
   );
   await tester.tap(find.byKey(OnboardingKey.continueButton));
@@ -1139,6 +1233,7 @@ Future<void> _openReadingLength(
 Widget _harness({
   IBirthPlaceRepository? repository,
   OnboardingBloc? onboardingBloc,
+  IOnboardingRepository? onboardingRepository,
   bool paywallResult = false,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
@@ -1158,7 +1253,11 @@ Widget _harness({
               if (onboardingBloc case final bloc?)
                 BlocProvider.value(value: bloc)
               else
-                BlocProvider(create: (_) => OnboardingBloc()),
+                BlocProvider(
+                  create: (_) => OnboardingBloc(
+                    onboardingRepository ?? _FakeOnboardingRepository(),
+                  ),
+                ),
               BlocProvider<AddressSearchBloc>(
                 create: (_) => AddressSearchBloc(
                   repository ?? _FakeBirthPlaceRepository(),
@@ -1172,6 +1271,10 @@ Widget _harness({
           path: Routes.paywall,
           builder: (context, state) =>
               _TestPaywallScreen(result: paywallResult),
+        ),
+        GoRoute(
+          path: Routes.ahaMoment,
+          builder: (context, state) => const AhaMomentScreen(),
         ),
       ],
     ),
@@ -1216,4 +1319,29 @@ final class _FakeBirthPlaceRepository implements IBirthPlaceRepository {
   @override
   Future<List<BirthPlaceEntity>> searchCities(String query) async =>
       place == null ? const [] : [place!];
+}
+
+final class _FakeOnboardingRepository implements IOnboardingRepository {
+  OnboardingSubmission? submission;
+
+  @override
+  Future<void> complete(OnboardingSubmission value) async {
+    submission = value;
+  }
+}
+
+final class _CompletingOnboardingRepository implements IOnboardingRepository {
+  final _completion = Completer<void>();
+
+  @override
+  Future<void> complete(OnboardingSubmission value) => _completion.future;
+
+  void completeRequest() => _completion.complete();
+}
+
+final class _FailingOnboardingRepository implements IOnboardingRepository {
+  @override
+  Future<void> complete(OnboardingSubmission value) async {
+    throw ApiException.customError();
+  }
 }

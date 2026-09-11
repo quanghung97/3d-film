@@ -3,13 +3,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_submission.dart';
+import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile_options.dart';
+import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 part 'onboarding_event.dart';
 part 'onboarding_state.dart';
@@ -21,7 +26,7 @@ part 'onboarding_bloc.freezed.dart';
 /// resolved via `sl<OnboardingBloc>()` at the route boundary.
 @injectable
 class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
-  OnboardingBloc() : super(const OnboardingState()) {
+  OnboardingBloc(this._onboardingRepository) : super(const OnboardingState()) {
     on<OnboardingPageChanged>(_onPageChanged);
     on<OnboardingNameChanged>(_onNameChanged);
     on<OnboardingGenderChanged>(_onGenderChanged);
@@ -36,7 +41,11 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingReadingVoiceChanged>(_onReadingVoiceChanged);
     on<OnboardingReadingLengthChanged>(_onReadingLengthChanged);
     on<OnboardingProStatusChanged>(_onProStatusChanged);
+    on<OnboardingConsentChanged>(_onConsentChanged);
+    on<OnboardingCompleteRequested>(_onCompleteRequested);
   }
+
+  final IOnboardingRepository _onboardingRepository;
 
   void _onPageChanged(
     OnboardingPageChanged event,
@@ -167,4 +176,83 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   ) {
     emit(state.copyWith(isPro: event.isPro));
   }
+
+  void _onConsentChanged(
+    OnboardingConsentChanged event,
+    Emitter<OnboardingState> emit,
+  ) {
+    emit(state.copyWith(consentAccepted: event.accepted));
+  }
+
+  Future<void> _onCompleteRequested(
+    OnboardingCompleteRequested event,
+    Emitter<OnboardingState> emit,
+  ) async {
+    if (state.status == AppBlocStatus.loading || !state.consentAccepted) {
+      return;
+    }
+
+    final submission = _submissionFromState();
+    if (submission == null) {
+      emit(
+        state.copyWith(
+          status: AppBlocStatus.failure,
+          error: ApiException.customError(),
+        ),
+      );
+      return;
+    }
+
+    emit(state.copyWith(status: AppBlocStatus.loading, error: null));
+    try {
+      await _onboardingRepository.complete(submission);
+      emit(state.copyWith(status: AppBlocStatus.success));
+    } on ApiException catch (error) {
+      emit(state.copyWith(status: AppBlocStatus.failure, error: error));
+    } catch (error, stackTrace) {
+      emit(
+        state.copyWith(
+          status: AppBlocStatus.failure,
+          error: ApiException.error(error, stackTrace),
+        ),
+      );
+    }
+  }
+
+  OnboardingSubmission? _submissionFromState() {
+    final birthDate = state.birthDate;
+    final birthPlace = state.birthPlace;
+    final birthTime = state.birthTime;
+    final selectedInterest = _selectedInterest();
+    final birthTimeKnown = state.birthTimeKnowledge == BirthTimeKnowledge.known;
+
+    if (birthDate == null ||
+        birthPlace == null ||
+        (birthTimeKnown && birthTime == null)) {
+      return null;
+    }
+
+    return OnboardingSubmission(
+      name: state.name.trim(),
+      gender: state.gender,
+      sexualOrientation: state.sexualOrientation,
+      preferredInterpretationStyle: state.readingVoice,
+      preferredInterpretationLength: state.readingLength,
+      selectedInterest: selectedInterest,
+      birthTimeKnown: birthTimeKnown,
+      birthDate: birthDate.toYYYYMMDD(),
+      birthTime: birthTimeKnown ? birthTime!.toHHMMSS() : null,
+      birthCity:
+          birthPlace.city ?? birthPlace.displayName.split(',').first.trim(),
+      timezone: AppConstants.onboardingDefaultTimezone,
+      birthLatitude: birthTimeKnown ? birthPlace.latitude : null,
+      birthLongitude: birthTimeKnown ? birthPlace.longitude : null,
+      tosAccepted: state.consentAccepted,
+      financeDisclaimerShown: state.consentAccepted,
+    );
+  }
+
+  OnboardingInterest _selectedInterest() => state.interests.isEmpty
+      ? OnboardingInterest.spirituality
+      : state.interests.first;
 }

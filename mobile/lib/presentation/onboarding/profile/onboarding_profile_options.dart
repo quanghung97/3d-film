@@ -1,7 +1,7 @@
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
-/// The gender values collected by the onboarding profile step.
-enum Gender { male, female, preferNotToSay }
+export 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 extension GenderDisplayName on Gender {
   String displayName(AppLocalizations l10n) => switch (this) {
@@ -11,21 +11,12 @@ extension GenderDisplayName on Gender {
   };
 }
 
-extension GenderWireValue on Gender {
-  String get toWireValue => switch (this) {
+extension GenderOptionKey on Gender {
+  String get optionKey => switch (this) {
     Gender.male => 'male',
     Gender.female => 'female',
     Gender.preferNotToSay => 'prefer_not_to_say',
   };
-}
-
-/// The sexual-orientation values collected by the onboarding profile step.
-enum SexualOrientation {
-  heterosexuality,
-  homosexuality,
-  bisexuality,
-  asexuality,
-  preferNotToSay,
 }
 
 extension SexualOrientationDisplayName on SexualOrientation {
@@ -40,8 +31,8 @@ extension SexualOrientationDisplayName on SexualOrientation {
   };
 }
 
-extension SexualOrientationWireValue on SexualOrientation {
-  String get toWireValue => switch (this) {
+extension SexualOrientationOptionKey on SexualOrientation {
+  String get optionKey => switch (this) {
     SexualOrientation.heterosexuality => 'heterosexuality',
     SexualOrientation.homosexuality => 'homosexuality',
     SexualOrientation.bisexuality => 'bisexuality',

@@ -41,14 +41,14 @@ void main() {
     );
   });
 
-  test('maps canonical enum members to API wire values', () {
-    expect(Gender.male.toWireValue, 'male');
-    expect(Gender.female.toWireValue, 'female');
-    expect(Gender.preferNotToSay.toWireValue, 'prefer_not_to_say');
-    expect(SexualOrientation.heterosexuality.toWireValue, 'heterosexuality');
-    expect(SexualOrientation.homosexuality.toWireValue, 'homosexuality');
-    expect(SexualOrientation.bisexuality.toWireValue, 'bisexuality');
-    expect(SexualOrientation.asexuality.toWireValue, 'asexuality');
-    expect(SexualOrientation.preferNotToSay.toWireValue, 'prefer_not_to_say');
+  test('provides stable option keys for profile enums', () {
+    expect(Gender.male.optionKey, 'male');
+    expect(Gender.female.optionKey, 'female');
+    expect(Gender.preferNotToSay.optionKey, 'prefer_not_to_say');
+    expect(SexualOrientation.heterosexuality.optionKey, 'heterosexuality');
+    expect(SexualOrientation.homosexuality.optionKey, 'homosexuality');
+    expect(SexualOrientation.bisexuality.optionKey, 'bisexuality');
+    expect(SexualOrientation.asexuality.optionKey, 'asexuality');
+    expect(SexualOrientation.preferNotToSay.optionKey, 'prefer_not_to_say');
   });
 }

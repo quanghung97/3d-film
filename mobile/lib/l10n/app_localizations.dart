@@ -374,6 +374,84 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get onboardingContinue;
 
+  /// No description provided for @onboardingCompleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t complete your profile. Please check your connection and try again.'**
+  String get onboardingCompleteFailed;
+
+  /// No description provided for @onboardingConsentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before we begin'**
+  String get onboardingConsentTitle;
+
+  /// No description provided for @onboardingConsentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vedic Wisdom & Guidance'**
+  String get onboardingConsentCardTitle;
+
+  /// No description provided for @onboardingConsentDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Lifelight delivers calculations and astrological interpretations rooted in Tropical system.\n\nThese calculations are offered solely for self-reflection and personal inquiry. Astrology provides cosmic perspectives, not medical, legal, or absolute financial advice.'**
+  String get onboardingConsentDescription;
+
+  /// No description provided for @onboardingConsentAcknowledgement.
+  ///
+  /// In en, this message translates to:
+  /// **'I agree to the calculations and understand the terms of personal spiritual guidance.'**
+  String get onboardingConsentAcknowledgement;
+
+  /// No description provided for @onboardingConsentReadOur.
+  ///
+  /// In en, this message translates to:
+  /// **'Read our '**
+  String get onboardingConsentReadOur;
+
+  /// No description provided for @onboardingTermsOfService.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get onboardingTermsOfService;
+
+  /// No description provided for @onboardingConsentAnd.
+  ///
+  /// In en, this message translates to:
+  /// **' and '**
+  String get onboardingConsentAnd;
+
+  /// No description provided for @onboardingPrivacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get onboardingPrivacyPolicy;
+
+  /// No description provided for @ahaMomentEyebrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Free Celestial Reading'**
+  String get ahaMomentEyebrow;
+
+  /// No description provided for @ahaMomentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your First Glimpse'**
+  String get ahaMomentTitle;
+
+  /// No description provided for @ahaMomentCardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Astrology Interpretation'**
+  String get ahaMomentCardTitle;
+
+  /// No description provided for @ahaMomentContent.
+  ///
+  /// In en, this message translates to:
+  /// **'At the exact moment of your birth, the cosmic alignment initiated a powerful spiritual path in the house of relationships and devotion.\n\nThe Priest wisdom states: \"That which you seek is also seeking you with the speed of light.\"'**
+  String get ahaMomentContent;
+
   /// Question title on the onboarding birthdate step
   ///
   /// In en, this message translates to:

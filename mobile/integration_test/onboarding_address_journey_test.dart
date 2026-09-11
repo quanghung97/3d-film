@@ -10,6 +10,8 @@ import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_submission.dart';
+import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
@@ -374,7 +376,9 @@ Widget _harness(IBirthPlaceRepository repository) => ScreenUtilPlusInit(
     supportedLocales: AppLocalizations.supportedLocales,
     home: MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => OnboardingBloc()),
+        BlocProvider(
+          create: (_) => OnboardingBloc(_FakeOnboardingRepository()),
+        ),
         BlocProvider<AddressSearchBloc>(
           create: (_) => AddressSearchBloc(repository),
         ),
@@ -400,4 +404,9 @@ final class _FakeBirthPlaceRepository implements IBirthPlaceRepository {
         'Hanoi' => hanoiSuggestions,
         _ => varSuggestions,
       };
+}
+
+final class _FakeOnboardingRepository implements IOnboardingRepository {
+  @override
+  Future<void> complete(OnboardingSubmission submission) async {}
 }

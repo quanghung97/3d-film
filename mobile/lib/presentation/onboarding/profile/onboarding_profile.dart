@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/profile/widgets/onboarding_profile_card.dart';
 import 'package:lifelight/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
 import 'onboarding_profile_options.dart';
@@ -31,6 +31,8 @@ class OnboardingProfile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Column(
       children: [
         OnboardingProfileHeader(

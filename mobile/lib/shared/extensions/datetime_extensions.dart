@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
 
 /// Central formatting extensions for [DateTime]. All display/wire date
@@ -6,11 +7,11 @@ import 'package:lifelight/shared/extensions/num_extensions.dart';
 /// `date-time-formatting.md`).
 extension DateTimeX on DateTime {
   /// Wire format `yyyy-MM-dd`, e.g. `DateTime(2026, 3, 5)` → `"2026-03-05"`.
-  String get toYYYYMMDD {
+  String toYYYYMMDD({String pattern = '-'}) {
     final y = year.toString().padLeft(4, '0');
     final m = month.toTwoDigits;
     final d = day.toTwoDigits;
-    return '$y-$m-$d';
+    return '$y$pattern$m$pattern$d';
   }
 
   /// This date as `dd/MM/yyyy`, e.g. `DateTime(2026, 1, 2)` → `"02/01/2026"`.
@@ -23,4 +24,15 @@ extension DateTimeX on DateTime {
 
   /// This time-of-day as 24h `HH:mm`, e.g. `DateTime(..., 9, 7)` → `"09:07"`.
   String get toHHMM => '${hour.toTwoDigits}:${minute.toTwoDigits}';
+}
+
+/// Formatting extensions for [TimeOfDay] values sent to the API.
+extension TimeOfDayX on TimeOfDay {
+  /// Wire format `HH:mm:ss`, e.g. `TimeOfDay(hour: 9, minute: 7)` →
+  /// `"09:07:00"`.
+  String toHHMMSS({String pattern = ':'}) {
+    final h = hour.toTwoDigits;
+    final m = minute.toTwoDigits;
+    return '$h$pattern$m${pattern}00';
+  }
 }

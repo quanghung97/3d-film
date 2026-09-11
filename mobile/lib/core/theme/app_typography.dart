@@ -99,6 +99,11 @@ final class AppBodyTypography {
     letterSpacing: 0,
   );
   TextStyle get text3 => _text.bodyLarge!.copyWith(height: 1, letterSpacing: 0);
+  TextStyle get text4 => _text.bodyMedium!.copyWith(
+    height: 1,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
   TextStyle get text5 => _text.bodySmall!.copyWith(
     height: 1,
     fontWeight: FontWeight.w400,

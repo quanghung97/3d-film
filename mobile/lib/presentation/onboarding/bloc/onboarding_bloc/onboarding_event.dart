@@ -48,4 +48,10 @@ sealed class OnboardingEvent with _$OnboardingEvent {
 
   const factory OnboardingEvent.proStatusChanged(bool isPro) =
       OnboardingProStatusChanged;
+
+  const factory OnboardingEvent.consentChanged(bool accepted) =
+      OnboardingConsentChanged;
+
+  const factory OnboardingEvent.completeRequested() =
+      OnboardingCompleteRequested;
 }

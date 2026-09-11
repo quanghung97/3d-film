@@ -156,6 +156,49 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingContinue => 'Tiếp tục';
 
   @override
+  String get onboardingCompleteFailed =>
+      'Không thể hoàn tất hồ sơ của bạn. Vui lòng kiểm tra kết nối và thử lại.';
+
+  @override
+  String get onboardingConsentTitle => 'Trước khi bắt đầu';
+
+  @override
+  String get onboardingConsentCardTitle => 'Trí tuệ và hướng dẫn Vệ Đà';
+
+  @override
+  String get onboardingConsentDescription =>
+      'Lifelight cung cấp các phép tính và luận giải chiêm tinh dựa trên hệ Tropical.\n\nNhững phép tính này chỉ nhằm mục đích tự suy ngẫm và khám phá bản thân. Chiêm tinh mang đến góc nhìn vũ trụ, không thay thế cho tư vấn y tế, pháp lý hoặc lời khuyên tài chính tuyệt đối.';
+
+  @override
+  String get onboardingConsentAcknowledgement =>
+      'Tôi đồng ý với các phép tính và hiểu các điều khoản của hoạt động hướng dẫn tâm linh cá nhân.';
+
+  @override
+  String get onboardingConsentReadOur => 'Đọc ';
+
+  @override
+  String get onboardingTermsOfService => 'Điều khoản dịch vụ';
+
+  @override
+  String get onboardingConsentAnd => ' và ';
+
+  @override
+  String get onboardingPrivacyPolicy => 'Chính sách bảo mật';
+
+  @override
+  String get ahaMomentEyebrow => 'Bài đọc vũ trụ miễn phí của bạn';
+
+  @override
+  String get ahaMomentTitle => 'Góc nhìn đầu tiên';
+
+  @override
+  String get ahaMomentCardTitle => 'Luận giải chiêm tinh';
+
+  @override
+  String get ahaMomentContent =>
+      'Vào chính khoảnh khắc bạn chào đời, sự sắp đặt của vũ trụ đã mở ra một con đường tâm linh mạnh mẽ trong lĩnh vực các mối quan hệ và lòng tận tâm.\n\nTrí tuệ của The Priest nhắn nhủ: \"Điều bạn tìm kiếm cũng đang tìm kiếm bạn với tốc độ ánh sáng.\"';
+
+  @override
   String get onboardingBirthDateTitle => 'Bạn sinh ngày nào?';
 
   @override

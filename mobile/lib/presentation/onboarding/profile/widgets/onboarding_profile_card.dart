@@ -122,8 +122,8 @@ class OnboardingProfileCard extends StatelessWidget {
     Gender selected,
     ValueChanged<Gender> onChanged,
   ) => OnboardingProfileOptionChip(
-    optionKey: OnboardingKey.genderOption(value.toWireValue),
-    semanticsKey: OnboardingKey.genderOptionSemantics(value.toWireValue),
+    optionKey: OnboardingKey.genderOption(value.optionKey),
+    semanticsKey: OnboardingKey.genderOptionSemantics(value.optionKey),
     label: value.displayName(l10n),
     width: width,
     selected: value == selected,
@@ -137,8 +137,8 @@ class OnboardingProfileCard extends StatelessWidget {
     SexualOrientation selected,
     ValueChanged<SexualOrientation> onChanged,
   ) => OnboardingProfileOptionChip(
-    optionKey: OnboardingKey.orientationOption(value.toWireValue),
-    semanticsKey: OnboardingKey.orientationOptionSemantics(value.toWireValue),
+    optionKey: OnboardingKey.orientationOption(value.optionKey),
+    semanticsKey: OnboardingKey.orientationOptionSemantics(value.optionKey),
     label: value.displayName(l10n),
     width: width,
     selected: value == selected,
