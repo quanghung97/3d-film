@@ -165,6 +165,9 @@ abstract final class OnboardingKey {
   static const birthTimePickerUnknownDescription = ValueKey<String>(
     'onboarding.birthTimePickerUnknownDescription',
   );
+  static const journalModeToast = ValueKey<String>(
+    'onboarding.journalModeToast',
+  );
 
   static ValueKey<String> genderOption(String value) =>
       ValueKey<String>('onboarding.genderOption.$value');

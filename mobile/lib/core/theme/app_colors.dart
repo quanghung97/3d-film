@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/generated/app_colors.g.dart' as generated;
 
 /// Application semantics. Only this layer knows the exported Figma names.
 @immutable
 final class AppColors extends ThemeExtension<AppColors> {
+  /// Gradient used by the Terms of Service and Privacy Policy links.
+  static const termsPrivacyGradient = AppGradients.primaryBorder;
+
   const AppColors({
     required this.bg,
     required this.text,

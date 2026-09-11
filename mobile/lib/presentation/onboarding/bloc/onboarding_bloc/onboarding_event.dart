@@ -2,7 +2,8 @@ part of 'onboarding_bloc.dart';
 
 @freezed
 sealed class OnboardingEvent with _$OnboardingEvent {
-  /// Fired as the `PageView` scrolls, carrying the newly settled page index.
+  /// Fired as the `PageView` settles, carrying the newly accessed page index.
+  /// The BLoC hydrates page-owned defaults while preserving existing selections.
   const factory OnboardingEvent.pageChanged(int index) = OnboardingPageChanged;
 
   const factory OnboardingEvent.nameChanged(String name) =

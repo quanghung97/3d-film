@@ -51,7 +51,29 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     OnboardingPageChanged event,
     Emitter<OnboardingState> emit,
   ) {
-    emit(state.copyWith(currentPage: event.index));
+    var nextState = state.copyWith(currentPage: event.index);
+    final physicalPage = AppConstants.onboardingPhysicalPageForIndex(
+      event.index,
+    );
+
+    if (physicalPage == AppConstants.onboardingBirthDatePhysicalPage &&
+        nextState.birthDate == null) {
+      nextState = nextState.copyWith(
+        birthDate: AppConstants.onboardingDefaultBirthDate,
+      );
+    }
+
+    if (physicalPage == AppConstants.onboardingBirthTimePickerPhysicalPage &&
+        nextState.birthTimeKnowledge == BirthTimeKnowledge.known) {
+      final birthTime =
+          nextState.birthTime ?? AppConstants.onboardingDefaultBirthTime;
+      nextState = nextState.copyWith(
+        birthTime: birthTime,
+        birthTimePeriod: AppTimePickerPeriod.fromHour(birthTime.hour),
+      );
+    }
+
+    emit(nextState);
   }
 
   void _onNameChanged(
@@ -245,8 +267,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       birthCity:
           birthPlace.city ?? birthPlace.displayName.split(',').first.trim(),
       timezone: AppConstants.onboardingDefaultTimezone,
-      birthLatitude: birthTimeKnown ? birthPlace.latitude : null,
-      birthLongitude: birthTimeKnown ? birthPlace.longitude : null,
+      birthLatitude: birthPlace.latitude,
+      birthLongitude: birthPlace.longitude,
       tosAccepted: state.consentAccepted,
       financeDisclaimerShown: state.consentAccepted,
     );

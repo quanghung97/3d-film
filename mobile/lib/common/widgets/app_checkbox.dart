@@ -6,8 +6,10 @@ import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 
 /// A 20x20 checkbox with a brand-gradient border, matching Figma's
-/// `checkbox` (On/Off) component. Off is an outline over a faint fill;
-/// On fills the whole box with the gradient and draws a white checkmark.
+/// `checkbox` (On/Off) component.
+///
+/// - Off: gradient border only, transparent background.
+/// - On: gradient fill with a white checkmark.
 class AppCheckbox extends StatelessWidget {
   const AppCheckbox({required this.value, required this.onChanged, super.key});
 
@@ -17,40 +19,86 @@ class AppCheckbox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
-    final borderRadius = BorderRadius.circular(AppRadius.xs);
     final size = 20.r;
+    final borderRadius = AppRadius.xs;
+    final borderWidth = 1.5.r;
 
     return Semantics(
       checked: value,
       child: GestureDetector(
         key: AppCheckboxKey.checkbox,
         onTap: () => onChanged(!value),
-        child: Container(
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            // Both states stroke with the brand gradient; only the inner
-            // fill differs (see below), so the border is unconditional.
-            gradient: AppGradients.primaryBorder,
-            borderRadius: borderRadius,
-          ),
-          padding: EdgeInsets.all(1.5.r),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: value ? null : colors.surface.muted,
-              gradient: value ? AppGradients.primaryBorder : null,
-              borderRadius: BorderRadius.circular(AppRadius.xs - 1.5.r),
-            ),
-            child: value
-                ? Icon(
-                    Icons.check,
-                    size: size * 0.5,
-                    color: colors.text.onOverlay,
-                  )
-                : null,
-          ),
+          child: value
+              ? DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: AppGradients.primaryBorder,
+                    borderRadius: BorderRadius.circular(borderRadius),
+                  ),
+                  child: Center(
+                    child: Icon(
+                      Icons.check,
+                      size: size * 0.5,
+                      color: colors.text.onOverlay,
+                    ),
+                  ),
+                )
+              : CustomPaint(
+                  painter: _GradientBorderPainter(
+                    gradient: AppGradients.primaryBorder,
+                    borderRadius: borderRadius,
+                    borderWidth: borderWidth,
+                  ),
+                ),
         ),
       ),
     );
+  }
+}
+
+class _GradientBorderPainter extends CustomPainter {
+  const _GradientBorderPainter({
+    required this.gradient,
+    required this.borderRadius,
+    required this.borderWidth,
+  });
+
+  final Gradient gradient;
+  final double borderRadius;
+  final double borderWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final inset = borderWidth / 2;
+
+    final rect = Rect.fromLTWH(
+      inset,
+      inset,
+      size.width - borderWidth,
+      size.height - borderWidth,
+    );
+
+    final paint = Paint()
+      ..shader = gradient.createShader(Offset.zero & size)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = borderWidth
+      ..isAntiAlias = true;
+
+    final rRect = RRect.fromRectAndRadius(
+      rect,
+      Radius.circular(borderRadius - inset),
+    );
+
+    canvas.drawRRect(rRect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _GradientBorderPainter oldDelegate) {
+    return oldDelegate.gradient != gradient ||
+        oldDelegate.borderRadius != borderRadius ||
+        oldDelegate.borderWidth != borderWidth;
   }
 }

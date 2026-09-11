@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submission.dart';
 import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
@@ -76,6 +77,48 @@ void main() {
 
     await bloc.close();
   });
+
+  test(
+    'hydrates page defaults into the onboarding state when accessed',
+    () async {
+      final bloc = OnboardingBloc(_FakeOnboardingRepository());
+
+      bloc.add(
+        const OnboardingEvent.pageChanged(
+          AppConstants.onboardingBirthDatePhysicalPage - 1,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.birthDate, AppConstants.onboardingDefaultBirthDate);
+
+      bloc.add(
+        const OnboardingEvent.pageChanged(
+          AppConstants.onboardingBirthTimePickerPhysicalPage - 1,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.birthTime, AppConstants.onboardingDefaultBirthTime);
+      expect(bloc.state.birthTimePeriod, AppTimePickerPeriod.pm);
+
+      bloc.add(
+        const OnboardingEvent.birthTimeChanged(TimeOfDay(hour: 9, minute: 42)),
+      );
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(
+        const OnboardingEvent.pageChanged(
+          AppConstants.onboardingBirthTimePickerPhysicalPage - 1,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.birthTime, const TimeOfDay(hour: 9, minute: 42));
+      expect(bloc.state.birthTimePeriod, AppTimePickerPeriod.am);
+
+      await bloc.close();
+    },
+  );
 
   test('marks birth time as unknown', () async {
     final bloc = OnboardingBloc(_FakeOnboardingRepository());
@@ -250,6 +293,46 @@ void main() {
 
     await bloc.close();
   });
+
+  test(
+    'keeps selected birthplace coordinates when birth time is unknown',
+    () async {
+      final repository = _FakeOnboardingRepository();
+      final bloc = OnboardingBloc(repository);
+      const birthPlace = BirthPlaceEntity(
+        placeId: 238529713,
+        displayName: 'Hà Nội, Việt Nam',
+        latitude: 21.0283334,
+        longitude: 105.854041,
+        city: 'Hà Nội',
+        country: 'Việt Nam',
+      );
+
+      bloc
+        ..add(const OnboardingEvent.nameChanged('dal'))
+        ..add(OnboardingEvent.birthDateChanged(DateTime(1996, 7, 16)))
+        ..add(const OnboardingEvent.birthPlaceChanged(birthPlace))
+        ..add(
+          const OnboardingEvent.birthTimeKnowledgeChanged(
+            BirthTimeKnowledge.unknown,
+          ),
+        )
+        ..add(const OnboardingEvent.pageChanged(8))
+        ..add(const OnboardingEvent.consentChanged(true));
+      await Future<void>.delayed(Duration.zero);
+
+      bloc.add(const OnboardingEvent.completeRequested());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.status, AppBlocStatus.success);
+      expect(repository.submission?.birthTimeKnown, isFalse);
+      expect(repository.submission?.birthTime, isNull);
+      expect(repository.submission?.birthLatitude, 21.0283334);
+      expect(repository.submission?.birthLongitude, 105.854041);
+
+      await bloc.close();
+    },
+  );
 }
 
 final class _FakeOnboardingRepository implements IOnboardingRepository {

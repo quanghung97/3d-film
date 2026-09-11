@@ -704,6 +704,61 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'shows journal mode toast without leaving the birth time picker',
+    (tester) async {
+      const place = BirthPlaceEntity(
+        placeId: 99,
+        displayName: 'Ho Chi Minh, Vietnam',
+        latitude: 10.8231,
+        longitude: 106.6297,
+        city: 'Ho Chi Minh City',
+        country: 'Vietnam',
+      );
+      await tester.pumpWidget(
+        _harness(repository: _FakeBirthPlaceRepository(place)),
+      );
+      await tester.pumpAndSettle();
+      await _skipCarousel(tester);
+
+      await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(OnboardingKey.addressSearchField),
+        'Var',
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pump();
+
+      final bloc = tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>();
+      expect(bloc.state.currentPage, 4);
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
+      final toast = find.byKey(OnboardingKey.journalModeToast);
+      expect(toast, findsOneWidget);
+      expect(tester.widget<Text>(toast).data, 'TODO: Journal mode');
+      expect(tester.takeException(), isNull);
+
+      await tester.pump(const Duration(seconds: 3));
+    },
+  );
+
   testWidgets('renders step six and toggles multiple interests', (
     tester,
   ) async {

@@ -79,6 +79,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _onboardingBloc.add(const OnboardingEvent.completeRequested());
       return;
     }
+    if (physicalPage == AppConstants.onboardingBirthTimePickerPhysicalPage &&
+        state.birthTimeKnowledge == BirthTimeKnowledge.unknown) {
+      AppToast.show(
+        message: 'TODO: Journal mode',
+        type: AppToastType.info,
+        messageKey: OnboardingKey.journalModeToast,
+      );
+      return;
+    }
     if (physicalPage >= AppConstants.onboardingConsentPhysicalPage) {
       return;
     }
@@ -95,27 +104,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _onPageChanged(int index) {
     _onboardingBloc.add(OnboardingEvent.pageChanged(index));
-
-    //* Ensure default values for birth date and birth time if not set
-    if (index == AppConstants.onboardingBirthDateStep - 1 &&
-        _onboardingBloc.state.birthDate == null) {
-      _onboardingBloc.add(
-        OnboardingEvent.birthDateChanged(
-          AppConstants.onboardingDefaultBirthDate,
-        ),
-      );
-    }
-
-    //* Ensure default values for birth time if not set
-    if (index == AppConstants.onboardingBirthTimePickerStep - 1 &&
-        _onboardingBloc.state.birthTimeKnowledge == BirthTimeKnowledge.known &&
-        _onboardingBloc.state.birthTime == null) {
-      _onboardingBloc.add(
-        const OnboardingEvent.birthTimeChanged(
-          AppConstants.onboardingDefaultBirthTime,
-        ),
-      );
-    }
   }
 
   Future<void> _onPaidOptionSelected(OnboardingReadingLengthEnum length) async {

@@ -1,0 +1,54 @@
+import 'package:flutter/material.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+
+/// Terms of Service and Privacy Policy links shown below the acknowledgement.
+class OnboardingConsentTermsSection extends StatelessWidget {
+  const OnboardingConsentTermsSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.appColors;
+    final typography = AppTypography.of(context);
+
+    return Text.rich(
+      TextSpan(
+        text: l10n.onboardingConsentReadOur,
+        style: typography.body.text5.copyWith(color: colors.text.secondary),
+        children: [
+          _consentGradientLink(
+            l10n.onboardingTermsOfService,
+            typography.body.text5,
+          ),
+          TextSpan(text: l10n.onboardingConsentAnd),
+          _consentGradientLink(
+            l10n.onboardingPrivacyPolicy,
+            typography.body.text5,
+          ),
+        ],
+      ),
+      key: OnboardingKey.consentTerms,
+    );
+  }
+}
+
+WidgetSpan _consentGradientLink(String text, TextStyle textStyle) => WidgetSpan(
+  alignment: PlaceholderAlignment.baseline,
+  baseline: TextBaseline.alphabetic,
+  child: ShaderMask(
+    blendMode: BlendMode.srcIn,
+    shaderCallback: (bounds) =>
+        AppColors.termsPrivacyGradient.createShader(bounds),
+    child: Text(
+      text,
+      style: textStyle.copyWith(
+        color: Colors.white,
+        decoration: TextDecoration.underline,
+        decorationColor: Colors.white,
+      ),
+    ),
+  ),
+);

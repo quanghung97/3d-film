@@ -4,6 +4,13 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 
 void main() {
+  test('exposes the Terms and Privacy brand gradient', () {
+    expect(AppColors.termsPrivacyGradient.colors, const [
+      Color(0xFFA5734A),
+      Color(0xFFE0B177),
+    ]);
+  });
+
   testWidgets('exposes the scaffold background color', (tester) async {
     late Color scaffoldColor;
 
