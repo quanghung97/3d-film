@@ -433,13 +433,13 @@ return unauthenticated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserEntity user)?  authenticated,TResult Function()?  onboardingRequired,TResult Function()?  unauthenticated,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserEntity user)?  authenticated,TResult Function( UserEntity user)?  onboardingRequired,TResult Function()?  unauthenticated,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
 return loading();case AuthAuthenticated() when authenticated != null:
 return authenticated(_that.user);case AuthOnboardingRequired() when onboardingRequired != null:
-return onboardingRequired();case AuthUnauthenticated() when unauthenticated != null:
+return onboardingRequired(_that.user);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated();case _:
   return orElse();
 
@@ -458,13 +458,13 @@ return unauthenticated();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserEntity user)  authenticated,required TResult Function()  onboardingRequired,required TResult Function()  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserEntity user)  authenticated,required TResult Function( UserEntity user)  onboardingRequired,required TResult Function()  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthInitial():
 return initial();case AuthLoading():
 return loading();case AuthAuthenticated():
 return authenticated(_that.user);case AuthOnboardingRequired():
-return onboardingRequired();case AuthUnauthenticated():
+return onboardingRequired(_that.user);case AuthUnauthenticated():
 return unauthenticated();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -479,13 +479,13 @@ return unauthenticated();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserEntity user)?  authenticated,TResult? Function()?  onboardingRequired,TResult? Function()?  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserEntity user)?  authenticated,TResult? Function( UserEntity user)?  onboardingRequired,TResult? Function()?  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
 return loading();case AuthAuthenticated() when authenticated != null:
 return authenticated(_that.user);case AuthOnboardingRequired() when onboardingRequired != null:
-return onboardingRequired();case AuthUnauthenticated() when unauthenticated != null:
+return onboardingRequired(_that.user);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated();case _:
   return null;
 
@@ -637,33 +637,76 @@ $UserEntityCopyWith<$Res> get user {
 
 
 class AuthOnboardingRequired implements AuthState {
-  const AuthOnboardingRequired();
+  const AuthOnboardingRequired(this.user);
   
 
+ final  UserEntity user;
 
-
+/// Create a copy of AuthState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthOnboardingRequiredCopyWith<AuthOnboardingRequired> get copyWith => _$AuthOnboardingRequiredCopyWithImpl<AuthOnboardingRequired>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingRequired);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingRequired&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,user);
 
 @override
 String toString() {
-  return 'AuthState.onboardingRequired()';
+  return 'AuthState.onboardingRequired(user: $user)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $AuthOnboardingRequiredCopyWith<$Res> implements $AuthStateCopyWith<$Res> {
+  factory $AuthOnboardingRequiredCopyWith(AuthOnboardingRequired value, $Res Function(AuthOnboardingRequired) _then) = _$AuthOnboardingRequiredCopyWithImpl;
+@useResult
+$Res call({
+ UserEntity user
+});
 
 
+$UserEntityCopyWith<$Res> get user;
+
+}
+/// @nodoc
+class _$AuthOnboardingRequiredCopyWithImpl<$Res>
+    implements $AuthOnboardingRequiredCopyWith<$Res> {
+  _$AuthOnboardingRequiredCopyWithImpl(this._self, this._then);
+
+  final AuthOnboardingRequired _self;
+  final $Res Function(AuthOnboardingRequired) _then;
+
+/// Create a copy of AuthState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? user = null,}) {
+  return _then(AuthOnboardingRequired(
+null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserEntity,
+  ));
+}
+
+/// Create a copy of AuthState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserEntityCopyWith<$Res> get user {
+  
+  return $UserEntityCopyWith<$Res>(_self.user, (value) {
+    return _then(_self.copyWith(user: value));
+  });
+}
+}
 
 /// @nodoc
 

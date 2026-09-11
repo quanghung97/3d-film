@@ -187,5 +187,44 @@
   "apiErrorValidation": "Vui lòng kiểm tra lại các trường được đánh dấu.",
   "apiErrorRateLimited": "Quá nhiều yêu cầu. Vui lòng thử lại sau.",
   "apiErrorGeneric": "Đã có lỗi xảy ra.",
-  "welcomeGivingJourneyTitle": "Bắt đầu hành trình sẻ chia của bạn"
+  "welcomeGivingJourneyTitle": "Bắt đầu hành trình sẻ chia của bạn",
+  "apiErrorConflict": "Thao tác này không phù hợp với trạng thái hiện tại. Vui lòng tải lại và thử lại.",
+  "apiErrorLocked": "Thao tác này đang tạm thời bị khóa. Vui lòng thử lại sau.",
+
+  "apiErrorAuthInvalidSession": "Phiên hiện tại không còn hợp lệ. Vui lòng thử lại.",
+  "apiErrorAuthIdentityConflict": "Phương thức đăng nhập này đã được liên kết với một tài khoản khác.",
+  "apiErrorAuthAccessRestricted": "Tài khoản của bạn hiện không thể truy cập tính năng này.",
+  "apiErrorAuthJournalLocked": "Nhật ký đang tạm khóa do nhập sai quá nhiều lần. Vui lòng thử lại sau.",
+  "apiErrorAuthInvalidSocialCredential": "Không thể xác minh thông tin đăng nhập mạng xã hội. Vui lòng đăng nhập lại.",
+  "apiErrorAuthSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+  "apiErrorAuthProviderAlreadyLinked": "Tài khoản mạng xã hội này đã được liên kết với một tài khoản khác.",
+  "apiErrorAuthLastSignInMethod": "Bạn không thể xóa phương thức đăng nhập duy nhất. Hãy thêm một phương thức đăng nhập khác trước.",
+
+  "apiErrorPaymentUnsupported": "Phương thức thanh toán này hiện chưa được hỗ trợ.",
+  "apiErrorPaymentInvalidReceipt": "Không thể xác minh giao dịch này. Vui lòng thử lại.",
+  "apiErrorPaymentExpiredReceipt": "Giao dịch này không còn hiệu lực.",
+  "apiErrorPaymentProductMismatch": "Sản phẩm đã mua không khớp với gói đã chọn.",
+  "apiErrorPaymentPlanNotFound": "Không tìm thấy gói đăng ký tương ứng với giao dịch này.",
+  "apiErrorPaymentVerificationLimit": "Bạn đã thử xác minh giao dịch quá nhiều lần. Vui lòng thử lại sau.",
+  "apiErrorPaymentGatewayUnavailable": "Dịch vụ thanh toán đang tạm thời không khả dụng. Vui lòng thử lại sau.",
+  "apiErrorPaymentInvalid": "Không thể xác thực thông tin thanh toán.",
+  "apiErrorPaymentPending": "Giao dịch của bạn vẫn đang được xử lý. Vui lòng thử lại sau ít phút.",
+  "apiErrorPaymentEntitlementFailed": "Không thể kích hoạt quyền lợi từ giao dịch này. Vui lòng thử lại.",
+  "apiErrorSubscriptionOwnedByAnotherAccount": "Gói đăng ký này đã được liên kết với một tài khoản khác.",
+
+  "apiErrorAffirmationLimit": "Bạn đã sử dụng hết lượt tạo lại lời khẳng định trong hôm nay.",
+  "apiErrorPremiumRequired": "Tính năng này yêu cầu gói Premium.",
+  "apiErrorQuotaExceeded": "Bạn đã đạt giới hạn sử dụng hiện tại. Vui lòng thử lại sau.",
+  "apiErrorStoryQuotaExceeded": "Bạn đã sử dụng hết lượt tạo story.",
+
+  "apiErrorResourceNotFound": "Không tìm thấy nội dung này hoặc nội dung không còn khả dụng.",
+  "apiErrorInvalidResourceState": "Không thể thực hiện thao tác này với trạng thái hiện tại.",
+
+  "apiErrorTooManyGoals": "Bạn chỉ có thể chọn tối đa 3 mục tiêu.",
+  "apiErrorGoalTooLong": "Mục tiêu quá dài. Vui lòng rút gọn nội dung.",
+  "apiErrorContentTooShort": "Vui lòng nhập ít nhất 50 ký tự.",
+
+  "apiErrorStorage": "Không thể tải lên hoặc truy cập tệp này. Vui lòng thử lại.",
+  "apiErrorAiUnavailable": "Dịch vụ luận giải đang tạm thời không khả dụng. Vui lòng thử lại sau.",
+  "apiErrorJobDispatch": "Không thể bắt đầu yêu cầu này. Vui lòng thử lại."
 }

@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
+import 'package:lifelight/core/constants/app_status_code_constants.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
@@ -21,6 +23,8 @@ enum ApiExceptionKind {
   validation,
   rateLimited,
   badRequest,
+  conflict,
+  locked,
   server,
   unknown,
 }
@@ -122,11 +126,13 @@ class ApiException implements Exception {
   /// business call failed.
   factory ApiException.fromResponse(ApiResponse<dynamic> response) {
     final error = response.error;
+    final code = _usableString(error?.code);
+
     return ApiException._(
       message: _usableString(response.message) ?? '',
-      code: _usableString(error?.code),
+      code: code,
       fields: error?.fields ?? const {},
-      kind: _kindForCode(error?.code) ?? ApiExceptionKind.unknown,
+      kind: _kindForCode(code: code) ?? ApiExceptionKind.unknown,
     );
   }
 
@@ -161,13 +167,15 @@ class ApiException implements Exception {
   /// [AppLocalizations] instance in scope (e.g. `AppLocalizations.of(context)!`)
   /// since this class has no [BuildContext] of its own.
   String displayError(AppLocalizations l10n) {
-    // Stable app mappings take precedence over backend copy, then kind-level
-    // localization supplies the safe fallback when no message is usable.
     final localizedCodeMessage = _localizedMessageForCode(l10n, code);
-    if (localizedCodeMessage != null) return localizedCodeMessage;
+    if (localizedCodeMessage != null) {
+      return localizedCodeMessage;
+    }
 
     final normalizedMessage = _normalizeMessage(message);
-    if (normalizedMessage != null) return normalizedMessage;
+    if (normalizedMessage != null) {
+      return normalizedMessage;
+    }
 
     return switch (kind) {
       ApiExceptionKind.network => l10n.apiErrorNetwork,
@@ -178,6 +186,8 @@ class ApiException implements Exception {
       ApiExceptionKind.notFound => l10n.apiErrorNotFound,
       ApiExceptionKind.validation => l10n.apiErrorValidation,
       ApiExceptionKind.rateLimited => l10n.apiErrorRateLimited,
+      ApiExceptionKind.conflict => l10n.apiErrorConflict,
+      ApiExceptionKind.locked => l10n.apiErrorLocked,
       ApiExceptionKind.badRequest ||
       ApiExceptionKind.client ||
       ApiExceptionKind.cancelled ||
@@ -194,6 +204,8 @@ class ApiException implements Exception {
   bool get isNetwork => kind == ApiExceptionKind.network;
   bool get isServerError => kind == ApiExceptionKind.server;
   bool get isCancelled => kind == ApiExceptionKind.cancelled;
+  bool get isConflict => kind == ApiExceptionKind.conflict;
+  bool get isLocked => kind == ApiExceptionKind.locked;
 
   /// Validation messages for [field] (422 responses), empty when none.
   List<String> errorsFor(String field) => fields[field] ?? const [];
@@ -260,64 +272,248 @@ class ApiException implements Exception {
     return normalized[0].toUpperCase() + normalized.substring(1);
   }
 
-  static String? _localizedMessageForCode(
-    AppLocalizations l10n,
-    String? code,
-  ) => switch (code) {
-    'SRV-001' || 'INTERNAL_SERVER_ERROR' => l10n.apiErrorServer,
-    'AUTH-005' || 'AUTH-006' => l10n.apiErrorUnauthorized,
-    'VAL-001' => l10n.apiErrorValidation,
-    'QUOTA-001' => l10n.apiErrorRateLimited,
-    _ => null,
-  };
+  static String? _localizedMessageForCode(AppLocalizations l10n, String? code) {
+    return switch (code) {
+      // Auth
+      AppErrorCodeConstants.invalidSession => l10n.apiErrorAuthInvalidSession,
+
+      AppErrorCodeConstants.identityConflict =>
+        l10n.apiErrorAuthIdentityConflict,
+
+      AppErrorCodeConstants.accessRestricted =>
+        l10n.apiErrorAuthAccessRestricted,
+
+      AppErrorCodeConstants.journalTemporarilyLocked =>
+        l10n.apiErrorAuthJournalLocked,
+
+      AppErrorCodeConstants.invalidSocialCredential =>
+        l10n.apiErrorAuthInvalidSocialCredential,
+
+      AppErrorCodeConstants.invalidRefreshToken =>
+        l10n.apiErrorAuthSessionExpired,
+
+      AppErrorCodeConstants.providerAlreadyLinked =>
+        l10n.apiErrorAuthProviderAlreadyLinked,
+
+      AppErrorCodeConstants.lastSignInMethod =>
+        l10n.apiErrorAuthLastSignInMethod,
+
+      // Payment
+      AppErrorCodeConstants.unsupportedPayment =>
+        l10n.apiErrorPaymentUnsupported,
+
+      AppErrorCodeConstants.invalidReceipt =>
+        l10n.apiErrorPaymentInvalidReceipt,
+
+      AppErrorCodeConstants.expiredReceipt =>
+        l10n.apiErrorPaymentExpiredReceipt,
+
+      AppErrorCodeConstants.productMismatch =>
+        l10n.apiErrorPaymentProductMismatch,
+
+      AppErrorCodeConstants.planNotFound => l10n.apiErrorPaymentPlanNotFound,
+
+      AppErrorCodeConstants.paymentVerificationLimit =>
+        l10n.apiErrorPaymentVerificationLimit,
+
+      AppErrorCodeConstants.paymentGatewayUnavailable =>
+        l10n.apiErrorPaymentGatewayUnavailable,
+
+      AppErrorCodeConstants.invalidPaymentSignature =>
+        l10n.apiErrorPaymentInvalid,
+
+      AppErrorCodeConstants.subscriptionNotReady => l10n.apiErrorPaymentPending,
+
+      AppErrorCodeConstants.entitlementTicketFailed =>
+        l10n.apiErrorPaymentEntitlementFailed,
+
+      AppErrorCodeConstants.subscriptionOwnedByAnotherAccount =>
+        l10n.apiErrorSubscriptionOwnedByAnotherAccount,
+
+      // Premium / quota
+      AppErrorCodeConstants.affirmationRegenerationLimit =>
+        l10n.apiErrorAffirmationLimit,
+
+      AppErrorCodeConstants.premiumRequired => l10n.apiErrorPremiumRequired,
+
+      AppErrorCodeConstants.quotaExceeded => l10n.apiErrorQuotaExceeded,
+
+      AppErrorCodeConstants.storyQuotaExceeded =>
+        l10n.apiErrorStoryQuotaExceeded,
+
+      // Resource
+      AppErrorCodeConstants.resourceNotFound => l10n.apiErrorResourceNotFound,
+
+      AppErrorCodeConstants.invalidResourceState =>
+        l10n.apiErrorInvalidResourceState,
+
+      // Validation
+      AppErrorCodeConstants.validationFailed => l10n.apiErrorValidation,
+
+      AppErrorCodeConstants.tooManyGoals => l10n.apiErrorTooManyGoals,
+
+      AppErrorCodeConstants.goalTooLong => l10n.apiErrorGoalTooLong,
+
+      AppErrorCodeConstants.contentTooShort => l10n.apiErrorContentTooShort,
+
+      // Infrastructure
+      AppErrorCodeConstants.storageFailure => l10n.apiErrorStorage,
+
+      AppErrorCodeConstants.aiUnavailable => l10n.apiErrorAiUnavailable,
+
+      AppErrorCodeConstants.jobDispatchFailed => l10n.apiErrorJobDispatch,
+
+      AppErrorCodeConstants.internalServerError => l10n.apiErrorServer,
+
+      _ => null,
+    };
+  }
 
   static ApiExceptionKind _kindForDio(
-    DioException e,
+    DioException exception,
     int? status,
     String? code,
   ) {
-    switch (e.type) {
+    switch (exception.type) {
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.sendTimeout:
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.transformTimeout:
         return ApiExceptionKind.timeout;
+
       case DioExceptionType.cancel:
         return ApiExceptionKind.cancelled;
+
       case DioExceptionType.connectionError:
         return ApiExceptionKind.network;
+
       case DioExceptionType.badCertificate:
       case DioExceptionType.badResponse:
       case DioExceptionType.unknown:
         break;
     }
-    if (e.error is SocketException) return ApiExceptionKind.network;
-    final backendKind = _kindForCode(code);
-    if (backendKind != null) return backendKind;
+
+    if (exception.error is SocketException) {
+      return ApiExceptionKind.network;
+    }
+
+    final backendKind = _kindForCode(code: code, statusCode: status);
+
+    if (backendKind != null) {
+      return backendKind;
+    }
+
     return switch (status) {
-      401 => ApiExceptionKind.unauthorized,
-      403 => ApiExceptionKind.forbidden,
-      404 => ApiExceptionKind.notFound,
-      422 => ApiExceptionKind.validation,
-      429 => ApiExceptionKind.rateLimited,
-      400 => ApiExceptionKind.badRequest,
-      409 => ApiExceptionKind.badRequest,
-      final s? when s >= 500 => ApiExceptionKind.server,
+      AppStatusCodeConstants.badRequest => ApiExceptionKind.badRequest,
+
+      AppStatusCodeConstants.unauthorized => ApiExceptionKind.unauthorized,
+
+      AppStatusCodeConstants.paymentRequired => ApiExceptionKind.rateLimited,
+
+      AppStatusCodeConstants.forbidden => ApiExceptionKind.forbidden,
+
+      AppStatusCodeConstants.notFound => ApiExceptionKind.notFound,
+
+      AppStatusCodeConstants.conflict => ApiExceptionKind.conflict,
+
+      AppStatusCodeConstants.unprocessableEntity => ApiExceptionKind.validation,
+
+      AppStatusCodeConstants.locked => ApiExceptionKind.locked,
+
+      AppStatusCodeConstants.tooManyRequests => ApiExceptionKind.rateLimited,
+
+      final status? when AppStatusCodeConstants.isServerError(status) =>
+        ApiExceptionKind.server,
+
       _ => ApiExceptionKind.unknown,
     };
   }
 
-  static ApiExceptionKind? _kindForCode(String? code) => switch (code) {
-    'UNAUTHORIZED' => ApiExceptionKind.unauthorized,
-    'AUTH-005' || 'AUTH-006' => ApiExceptionKind.unauthorized,
-    'FORBIDDEN' => ApiExceptionKind.forbidden,
-    'NOT_FOUND' => ApiExceptionKind.notFound,
-    'VALIDATION_ERROR' => ApiExceptionKind.validation,
-    'VAL-001' => ApiExceptionKind.validation,
-    'QUOTA-001' => ApiExceptionKind.rateLimited,
-    'INTERNAL_SERVER_ERROR' || 'SRV-001' => ApiExceptionKind.server,
-    _ => null,
-  };
+  static ApiExceptionKind? _kindForCode({
+    required String? code,
+    int? statusCode,
+  }) {
+    return switch (code) {
+      // -------------------------------------------------------------------------
+      // Authentication
+      // -------------------------------------------------------------------------
+
+      AppErrorCodeConstants.invalidSession => ApiExceptionKind.unauthorized,
+
+      AppErrorCodeConstants.identityConflict => ApiExceptionKind.conflict,
+
+      // AUTH-003 can currently return either 401 or 403, but semantically this
+      // is access restriction rather than an expired authentication session.
+      AppErrorCodeConstants.accessRestricted => ApiExceptionKind.forbidden,
+
+      AppErrorCodeConstants.journalTemporarilyLocked => ApiExceptionKind.locked,
+
+      AppErrorCodeConstants.invalidSocialCredential =>
+        ApiExceptionKind.unauthorized,
+
+      AppErrorCodeConstants.invalidRefreshToken =>
+        ApiExceptionKind.unauthorized,
+
+      AppErrorCodeConstants.providerAlreadyLinked ||
+      AppErrorCodeConstants.lastSignInMethod => ApiExceptionKind.conflict,
+
+      // -------------------------------------------------------------------------
+      // Payment
+      // -------------------------------------------------------------------------
+      AppErrorCodeConstants.unsupportedPayment ||
+      AppErrorCodeConstants.invalidReceipt ||
+      AppErrorCodeConstants.expiredReceipt ||
+      AppErrorCodeConstants.productMismatch ||
+      AppErrorCodeConstants.invalidPaymentSignature =>
+        ApiExceptionKind.badRequest,
+
+      AppErrorCodeConstants.planNotFound => ApiExceptionKind.notFound,
+
+      AppErrorCodeConstants.paymentVerificationLimit =>
+        ApiExceptionKind.rateLimited,
+
+      AppErrorCodeConstants.paymentGatewayUnavailable ||
+      AppErrorCodeConstants.subscriptionNotReady ||
+      AppErrorCodeConstants.entitlementTicketFailed => ApiExceptionKind.server,
+
+      AppErrorCodeConstants.subscriptionOwnedByAnotherAccount =>
+        ApiExceptionKind.conflict,
+
+      // -------------------------------------------------------------------------
+      // Quota / premium
+      // -------------------------------------------------------------------------
+      AppErrorCodeConstants.affirmationRegenerationLimit ||
+      AppErrorCodeConstants.quotaExceeded ||
+      AppErrorCodeConstants.storyQuotaExceeded => ApiExceptionKind.rateLimited,
+
+      AppErrorCodeConstants.premiumRequired => ApiExceptionKind.forbidden,
+
+      // -------------------------------------------------------------------------
+      // Resource
+      // -------------------------------------------------------------------------
+      AppErrorCodeConstants.resourceNotFound => ApiExceptionKind.notFound,
+
+      AppErrorCodeConstants.invalidResourceState => ApiExceptionKind.conflict,
+
+      // -------------------------------------------------------------------------
+      // Validation
+      // -------------------------------------------------------------------------
+      AppErrorCodeConstants.validationFailed ||
+      AppErrorCodeConstants.tooManyGoals ||
+      AppErrorCodeConstants.goalTooLong ||
+      AppErrorCodeConstants.contentTooShort => ApiExceptionKind.validation,
+
+      // -------------------------------------------------------------------------
+      // Server / infrastructure
+      // -------------------------------------------------------------------------
+      AppErrorCodeConstants.storageFailure ||
+      AppErrorCodeConstants.aiUnavailable ||
+      AppErrorCodeConstants.jobDispatchFailed ||
+      AppErrorCodeConstants.internalServerError => ApiExceptionKind.server,
+
+      _ => null,
+    };
+  }
 
   @override
   String toString() =>

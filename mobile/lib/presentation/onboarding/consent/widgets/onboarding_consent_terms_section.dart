@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:lifelight/shared/utils/app_utils.dart';
 
 /// Terms of Service and Privacy Policy links shown below the acknowledgement.
 class OnboardingConsentTermsSection extends StatelessWidget {
@@ -22,11 +24,13 @@ class OnboardingConsentTermsSection extends StatelessWidget {
           _consentGradientLink(
             l10n.onboardingTermsOfService,
             typography.body.text5,
+            onTap: () => AppUtils.openUrl(AppConstants.termsOfServiceLink),
           ),
           TextSpan(text: l10n.onboardingConsentAnd),
           _consentGradientLink(
             l10n.onboardingPrivacyPolicy,
             typography.body.text5,
+            onTap: () => AppUtils.openUrl(AppConstants.privacyPolicyLink),
           ),
         ],
       ),
@@ -35,19 +39,26 @@ class OnboardingConsentTermsSection extends StatelessWidget {
   }
 }
 
-WidgetSpan _consentGradientLink(String text, TextStyle textStyle) => WidgetSpan(
+WidgetSpan _consentGradientLink(
+  String text,
+  TextStyle textStyle, {
+  required VoidCallback onTap,
+}) => WidgetSpan(
   alignment: PlaceholderAlignment.baseline,
   baseline: TextBaseline.alphabetic,
-  child: ShaderMask(
-    blendMode: BlendMode.srcIn,
-    shaderCallback: (bounds) =>
-        AppColors.termsPrivacyGradient.createShader(bounds),
-    child: Text(
-      text,
-      style: textStyle.copyWith(
-        color: Colors.white,
-        decoration: TextDecoration.underline,
-        decorationColor: Colors.white,
+  child: GestureDetector(
+    onTap: onTap,
+    child: ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: (bounds) =>
+          AppColors.termsPrivacyGradient.createShader(bounds),
+      child: Text(
+        text,
+        style: textStyle.copyWith(
+          color: Colors.white,
+          decoration: TextDecoration.underline,
+          decorationColor: Colors.white,
+        ),
       ),
     ),
   ),

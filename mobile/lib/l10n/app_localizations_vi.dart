@@ -593,4 +593,132 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get welcomeGivingJourneyTitle => 'Bắt đầu hành trình sẻ chia của bạn';
+
+  @override
+  String get apiErrorConflict =>
+      'Thao tác này không phù hợp với trạng thái hiện tại. Vui lòng tải lại và thử lại.';
+
+  @override
+  String get apiErrorLocked =>
+      'Thao tác này đang tạm thời bị khóa. Vui lòng thử lại sau.';
+
+  @override
+  String get apiErrorAuthInvalidSession =>
+      'Phiên hiện tại không còn hợp lệ. Vui lòng thử lại.';
+
+  @override
+  String get apiErrorAuthIdentityConflict =>
+      'Phương thức đăng nhập này đã được liên kết với một tài khoản khác.';
+
+  @override
+  String get apiErrorAuthAccessRestricted =>
+      'Tài khoản của bạn hiện không thể truy cập tính năng này.';
+
+  @override
+  String get apiErrorAuthJournalLocked =>
+      'Nhật ký đang tạm khóa do nhập sai quá nhiều lần. Vui lòng thử lại sau.';
+
+  @override
+  String get apiErrorAuthInvalidSocialCredential =>
+      'Không thể xác minh thông tin đăng nhập mạng xã hội. Vui lòng đăng nhập lại.';
+
+  @override
+  String get apiErrorAuthSessionExpired =>
+      'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+
+  @override
+  String get apiErrorAuthProviderAlreadyLinked =>
+      'Tài khoản mạng xã hội này đã được liên kết với một tài khoản khác.';
+
+  @override
+  String get apiErrorAuthLastSignInMethod =>
+      'Bạn không thể xóa phương thức đăng nhập duy nhất. Hãy thêm một phương thức đăng nhập khác trước.';
+
+  @override
+  String get apiErrorPaymentUnsupported =>
+      'Phương thức thanh toán này hiện chưa được hỗ trợ.';
+
+  @override
+  String get apiErrorPaymentInvalidReceipt =>
+      'Không thể xác minh giao dịch này. Vui lòng thử lại.';
+
+  @override
+  String get apiErrorPaymentExpiredReceipt =>
+      'Giao dịch này không còn hiệu lực.';
+
+  @override
+  String get apiErrorPaymentProductMismatch =>
+      'Sản phẩm đã mua không khớp với gói đã chọn.';
+
+  @override
+  String get apiErrorPaymentPlanNotFound =>
+      'Không tìm thấy gói đăng ký tương ứng với giao dịch này.';
+
+  @override
+  String get apiErrorPaymentVerificationLimit =>
+      'Bạn đã thử xác minh giao dịch quá nhiều lần. Vui lòng thử lại sau.';
+
+  @override
+  String get apiErrorPaymentGatewayUnavailable =>
+      'Dịch vụ thanh toán đang tạm thời không khả dụng. Vui lòng thử lại sau.';
+
+  @override
+  String get apiErrorPaymentInvalid =>
+      'Không thể xác thực thông tin thanh toán.';
+
+  @override
+  String get apiErrorPaymentPending =>
+      'Giao dịch của bạn vẫn đang được xử lý. Vui lòng thử lại sau ít phút.';
+
+  @override
+  String get apiErrorPaymentEntitlementFailed =>
+      'Không thể kích hoạt quyền lợi từ giao dịch này. Vui lòng thử lại.';
+
+  @override
+  String get apiErrorSubscriptionOwnedByAnotherAccount =>
+      'Gói đăng ký này đã được liên kết với một tài khoản khác.';
+
+  @override
+  String get apiErrorAffirmationLimit =>
+      'Bạn đã sử dụng hết lượt tạo lại lời khẳng định trong hôm nay.';
+
+  @override
+  String get apiErrorPremiumRequired => 'Tính năng này yêu cầu gói Premium.';
+
+  @override
+  String get apiErrorQuotaExceeded =>
+      'Bạn đã đạt giới hạn sử dụng hiện tại. Vui lòng thử lại sau.';
+
+  @override
+  String get apiErrorStoryQuotaExceeded => 'Bạn đã sử dụng hết lượt tạo story.';
+
+  @override
+  String get apiErrorResourceNotFound =>
+      'Không tìm thấy nội dung này hoặc nội dung không còn khả dụng.';
+
+  @override
+  String get apiErrorInvalidResourceState =>
+      'Không thể thực hiện thao tác này với trạng thái hiện tại.';
+
+  @override
+  String get apiErrorTooManyGoals => 'Bạn chỉ có thể chọn tối đa 3 mục tiêu.';
+
+  @override
+  String get apiErrorGoalTooLong =>
+      'Mục tiêu quá dài. Vui lòng rút gọn nội dung.';
+
+  @override
+  String get apiErrorContentTooShort => 'Vui lòng nhập ít nhất 50 ký tự.';
+
+  @override
+  String get apiErrorStorage =>
+      'Không thể tải lên hoặc truy cập tệp này. Vui lòng thử lại.';
+
+  @override
+  String get apiErrorAiUnavailable =>
+      'Dịch vụ luận giải đang tạm thời không khả dụng. Vui lòng thử lại sau.';
+
+  @override
+  String get apiErrorJobDispatch =>
+      'Không thể bắt đầu yêu cầu này. Vui lòng thử lại.';
 }

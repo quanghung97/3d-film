@@ -2,6 +2,9 @@ part of 'onboarding_bloc.dart';
 
 @freezed
 sealed class OnboardingEvent with _$OnboardingEvent {
+  const factory OnboardingEvent.initialized({UserEntity? user}) =
+      OnboardingInitialized;
+
   /// Fired as the `PageView` settles, carrying the newly accessed page index.
   /// The BLoC hydrates page-owned defaults while preserving existing selections.
   const factory OnboardingEvent.pageChanged(int index) = OnboardingPageChanged;
@@ -36,8 +39,10 @@ sealed class OnboardingEvent with _$OnboardingEvent {
     AppTimePickerPeriod period,
   ) = OnboardingBirthTimePeriodChanged;
 
-  const factory OnboardingEvent.interestToggled(OnboardingInterest interest) =
-      OnboardingInterestToggled;
+  const factory OnboardingEvent.interestToggled({
+    OnboardingInterest? interest,
+    List<OnboardingInterest>? interests,
+  }) = OnboardingInterestToggled;
 
   const factory OnboardingEvent.readingVoiceChanged(
     OnboardingReadingVoice voice,

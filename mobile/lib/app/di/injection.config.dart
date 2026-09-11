@@ -34,9 +34,12 @@ import '../../data/onboarding/repositories/birth_place_repository_impl.dart'
     as _i1003;
 import '../../data/onboarding/repositories/onboarding_repository_impl.dart'
     as _i733;
+import '../../data/user/apis/user_api.dart' as _i802;
+import '../../data/user/repositories/user_repository_iml.dart' as _i677;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
+import '../../domain/user/i_user_repository.dart' as _i553;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
     as _i741;
@@ -103,11 +106,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i435.OnboardingApi>(
       () => _i435.OnboardingApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i802.UserApi>(
+      () => _i802.UserApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i912.PaywallBloc>(
       () => _i912.PaywallBloc(gh<_i525.IIapService>()),
     );
     gh.lazySingleton<_i668.IBirthPlaceRepository>(
       () => _i1003.BirthPlaceRepositoryImpl(gh<_i645.NominatimApi>()),
+    );
+    gh.lazySingleton<_i553.IUserRepository>(
+      () => _i677.UserRepositoryImpl(gh<_i802.UserApi>()),
     );
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(gh<_i435.OnboardingApi>()),
@@ -125,6 +134,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i138.AuthBloc(
         gh<_i367.IAuthRepository>(),
         gh<_i541.LocalAuthSessionStore>(),
+        gh<_i553.IUserRepository>(),
       ),
     );
     gh.factory<_i507.LoginBloc>(

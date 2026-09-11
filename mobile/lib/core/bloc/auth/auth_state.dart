@@ -12,7 +12,8 @@ sealed class AuthState with _$AuthState {
   /// A valid session exists.
   const factory AuthState.authenticated(UserEntity user) = AuthAuthenticated;
 
-  const factory AuthState.onboardingRequired() = AuthOnboardingRequired;
+  const factory AuthState.onboardingRequired(UserEntity user) =
+      AuthOnboardingRequired;
 
   /// No valid session
   const factory AuthState.unauthenticated() = AuthUnauthenticated;
@@ -21,4 +22,10 @@ sealed class AuthState with _$AuthState {
 extension AuthStateX on AuthState {
   bool get isAuthenticated => this is AuthAuthenticated;
   bool get isUnauthenticated => this is AuthUnauthenticated;
+
+  UserEntity? get user => this is AuthAuthenticated
+      ? (this as AuthAuthenticated).user
+      : this is AuthOnboardingRequired
+      ? (this as AuthOnboardingRequired).user
+      : null;
 }

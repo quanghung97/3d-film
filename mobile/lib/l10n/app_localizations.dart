@@ -1171,6 +1171,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start Your Giving Journey'**
   String get welcomeGivingJourneyTitle;
+
+  /// No description provided for @apiErrorConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This action conflicts with the current state. Please refresh and try again.'**
+  String get apiErrorConflict;
+
+  /// No description provided for @apiErrorLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This action is temporarily locked. Please try again later.'**
+  String get apiErrorLocked;
+
+  /// No description provided for @apiErrorAuthInvalidSession.
+  ///
+  /// In en, this message translates to:
+  /// **'This session is no longer valid. Please try again.'**
+  String get apiErrorAuthInvalidSession;
+
+  /// No description provided for @apiErrorAuthIdentityConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in method is already associated with another account.'**
+  String get apiErrorAuthIdentityConflict;
+
+  /// No description provided for @apiErrorAuthAccessRestricted.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account currently cannot access this feature.'**
+  String get apiErrorAuthAccessRestricted;
+
+  /// No description provided for @apiErrorAuthJournalLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal is temporarily locked after too many incorrect attempts. Please try again later.'**
+  String get apiErrorAuthJournalLocked;
+
+  /// No description provided for @apiErrorAuthInvalidSocialCredential.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t verify your social sign-in. Please sign in again.'**
+  String get apiErrorAuthInvalidSocialCredential;
+
+  /// No description provided for @apiErrorAuthSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in again.'**
+  String get apiErrorAuthSessionExpired;
+
+  /// No description provided for @apiErrorAuthProviderAlreadyLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'This social account is already linked to another account.'**
+  String get apiErrorAuthProviderAlreadyLinked;
+
+  /// No description provided for @apiErrorAuthLastSignInMethod.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t remove your only sign-in method. Add another sign-in method first.'**
+  String get apiErrorAuthLastSignInMethod;
+
+  /// No description provided for @apiErrorPaymentUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment method is not supported.'**
+  String get apiErrorPaymentUnsupported;
+
+  /// No description provided for @apiErrorPaymentInvalidReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t verify this purchase. Please try again.'**
+  String get apiErrorPaymentInvalidReceipt;
+
+  /// No description provided for @apiErrorPaymentExpiredReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'This purchase is no longer active.'**
+  String get apiErrorPaymentExpiredReceipt;
+
+  /// No description provided for @apiErrorPaymentProductMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The purchased product does not match the selected plan.'**
+  String get apiErrorPaymentProductMismatch;
+
+  /// No description provided for @apiErrorPaymentPlanNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find the subscription plan for this purchase.'**
+  String get apiErrorPaymentPlanNotFound;
+
+  /// No description provided for @apiErrorPaymentVerificationLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many purchase verification attempts. Please try again later.'**
+  String get apiErrorPaymentVerificationLimit;
+
+  /// No description provided for @apiErrorPaymentGatewayUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment service is temporarily unavailable. Please try again later.'**
+  String get apiErrorPaymentGatewayUnavailable;
+
+  /// No description provided for @apiErrorPaymentInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t validate the payment information.'**
+  String get apiErrorPaymentInvalid;
+
+  /// No description provided for @apiErrorPaymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your purchase is still being processed. Please try again shortly.'**
+  String get apiErrorPaymentPending;
+
+  /// No description provided for @apiErrorPaymentEntitlementFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t activate your purchase. Please try again.'**
+  String get apiErrorPaymentEntitlementFailed;
+
+  /// No description provided for @apiErrorSubscriptionOwnedByAnotherAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription is already linked to another account.'**
+  String get apiErrorSubscriptionOwnedByAnotherAccount;
+
+  /// No description provided for @apiErrorAffirmationLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached today\'s affirmation regeneration limit.'**
+  String get apiErrorAffirmationLimit;
+
+  /// No description provided for @apiErrorPremiumRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature requires a Premium subscription.'**
+  String get apiErrorPremiumRequired;
+
+  /// No description provided for @apiErrorQuotaExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached the current usage limit. Please try again later.'**
+  String get apiErrorQuotaExceeded;
+
+  /// No description provided for @apiErrorStoryQuotaExceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached your story limit.'**
+  String get apiErrorStoryQuotaExceeded;
+
+  /// No description provided for @apiErrorResourceNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This item could not be found or is no longer available.'**
+  String get apiErrorResourceNotFound;
+
+  /// No description provided for @apiErrorInvalidResourceState.
+  ///
+  /// In en, this message translates to:
+  /// **'This action isn\'t available in the item\'s current state.'**
+  String get apiErrorInvalidResourceState;
+
+  /// No description provided for @apiErrorTooManyGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'You can select up to 3 goals.'**
+  String get apiErrorTooManyGoals;
+
+  /// No description provided for @apiErrorGoalTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal is too long. Please shorten it.'**
+  String get apiErrorGoalTooLong;
+
+  /// No description provided for @apiErrorContentTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter at least 50 characters.'**
+  String get apiErrorContentTooShort;
+
+  /// No description provided for @apiErrorStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t upload or access this file. Please try again.'**
+  String get apiErrorStorage;
+
+  /// No description provided for @apiErrorAiUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The reading service is temporarily unavailable. Please try again later.'**
+  String get apiErrorAiUnavailable;
+
+  /// No description provided for @apiErrorJobDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t start this request. Please try again.'**
+  String get apiErrorJobDispatch;
 }
 
 class _AppLocalizationsDelegate

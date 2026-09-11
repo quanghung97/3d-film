@@ -1,5 +1,8 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
 
 part 'auth_user_response.freezed.dart';
 part 'auth_user_response.g.dart';
@@ -21,15 +24,40 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// Preferred language stored for the user.
     required String language,
 
-    /// User-facing display name, when the provider/account has one.
+    /// User-facing display name, when available.
     String? name,
 
-    /// Profile image URL, when the provider/account has one.
+    /// Profile image URL, when available.
     @JsonKey(name: 'avatar_url') String? avatarUrl,
 
     /// Entry mode selected during onboarding (`journal` or `life_map`).
-    /// Null means the user has not selected an access mode yet.
     @JsonKey(name: 'access_mode') String? accessMode,
+
+    // -------------------------------------------------------------------------
+    // Onboarding profile
+    // -------------------------------------------------------------------------
+    Gender? gender,
+
+    @JsonKey(name: 'sexual_orientation') SexualOrientation? sexualOrientation,
+
+    @JsonKey(name: 'birth_date') DateTime? birthDate,
+
+    @JsonKey(name: 'birth_time_knowledge')
+    BirthTimeKnowledge? birthTimeKnowledge,
+
+    @JsonKey(name: 'birth_hour') int? birthHour,
+
+    @JsonKey(name: 'birth_minute') int? birthMinute,
+
+    List<OnboardingInterest>? interests,
+
+    @JsonKey(name: 'reading_voice') OnboardingReadingVoice? readingVoice,
+
+    @JsonKey(name: 'reading_length') OnboardingReadingLengthEnum? readingLength,
+
+    @JsonKey(name: 'is_pro') @Default(false) bool isPro,
+
+    @JsonKey(name: 'consent_accepted') @Default(false) bool consentAccepted,
   }) = _AuthUserResponse;
 
   factory AuthUserResponse.fromJson(Map<String, dynamic> json) =>
@@ -39,15 +67,28 @@ abstract class AuthUserResponse with _$AuthUserResponse {
 extension AuthUserResponseMapping on AuthUserResponse {
   /// Maps the backend user snapshot to the domain user.
   ///
-  /// The `/auth/social` response does not include an email field, so
-  /// [UserEntity.email] remains null for this flow.
-  UserEntity toEntity() => UserEntity(
-    id: userId,
-    isNewUser: isNewUser,
-    hasCompletedOnboarding: hasCompletedOnboarding,
-    language: language,
-    accessMode: accessMode,
-    name: name,
-    avatarUrl: avatarUrl,
-  );
+  /// The auth response currently does not expose email, therefore
+  /// [UserEntity.email] remains null.
+  UserEntity toEntity() {
+    return UserEntity(
+      id: userId,
+      isNewUser: isNewUser,
+      hasCompletedOnboarding: hasCompletedOnboarding,
+      language: language,
+      accessMode: accessMode,
+      name: name,
+      avatarUrl: avatarUrl,
+      gender: gender,
+      sexualOrientation: sexualOrientation,
+      birthDate: birthDate,
+      birthTimeKnowledge: birthTimeKnowledge,
+      birthHour: birthHour,
+      birthMinute: birthMinute,
+      interests: interests,
+      readingVoice: readingVoice,
+      readingLength: readingLength,
+      isPro: isPro,
+      consentAccepted: consentAccepted,
+    );
+  }
 }

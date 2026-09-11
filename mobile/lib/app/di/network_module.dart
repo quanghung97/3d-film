@@ -32,7 +32,9 @@ abstract class NetworkModule {
         contentType: Headers.jsonContentType,
       ),
     );
-    dio.interceptors.add(TokenInterceptor(store));
+    dio.interceptors.add(
+      TokenInterceptor(dio: dio, refreshDio: dio, store: store),
+    );
     dio.interceptors.add(AcceptLanguageInterceptor(appLanguageManager));
     if (kDebugMode) dio.interceptors.add(_logger());
     return dio;

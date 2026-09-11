@@ -10,8 +10,10 @@ import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/address/onboarding_address.dart';
@@ -40,25 +42,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final PageController _pageController;
   late final ValueNotifier<bool> _showCarousel;
   late final OnboardingBloc _onboardingBloc;
+  late final UserEntity? _initialUser;
 
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
-    _showCarousel = ValueNotifier<bool>(true);
+
     _onboardingBloc = context.read<OnboardingBloc>();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      if (_onboardingBloc.state.profileDefaultsInitialized) return;
-      _onboardingBloc
-        ..add(const OnboardingEvent.genderChanged(Gender.male))
-        ..add(
-          const OnboardingEvent.orientationChanged(
-            SexualOrientation.heterosexuality,
-          ),
-        )
-        ..add(const OnboardingEvent.profileDefaultsInitialized());
-    });
+    _initialUser = context.read<AuthBloc>().state.user;
+
+    final initialPageIndex = _initialUser?.targetOnboardingPageIndex ?? -1;
+    _pageController = PageController(initialPage: initialPageIndex);
+    _showCarousel = ValueNotifier(
+      _initialUser == null || initialPageIndex <= 0,
+    );
+
+    _onboardingBloc.add(OnboardingEvent.initialized(user: _initialUser));
   }
 
   @override
@@ -311,7 +310,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                               selected: state.interests,
                               onInterestToggled: (interest) {
                                 _onboardingBloc.add(
-                                  OnboardingEvent.interestToggled(interest),
+                                  OnboardingEvent.interestToggled(
+                                    interest: interest,
+                                  ),
                                 );
                               },
                             ),

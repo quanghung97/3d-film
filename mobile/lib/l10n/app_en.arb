@@ -285,5 +285,43 @@
   "@apiErrorRateLimited": {"description": "ApiException fallback message for ApiExceptionKind.rateLimited"},
   "apiErrorGeneric": "Something went wrong.",
   "@apiErrorGeneric": {"description": "ApiException fallback message for badRequest, client, cancelled, and unknown kinds"},
-  "welcomeGivingJourneyTitle": "Start Your Giving Journey"
+  "welcomeGivingJourneyTitle": "Start Your Giving Journey",
+  "apiErrorConflict": "This action conflicts with the current state. Please refresh and try again.",
+  "apiErrorLocked": "This action is temporarily locked. Please try again later.",
+  "apiErrorAuthInvalidSession": "This session is no longer valid. Please try again.",
+  "apiErrorAuthIdentityConflict": "This sign-in method is already associated with another account.",
+  "apiErrorAuthAccessRestricted": "Your account currently cannot access this feature.",
+  "apiErrorAuthJournalLocked": "Your journal is temporarily locked after too many incorrect attempts. Please try again later.",
+  "apiErrorAuthInvalidSocialCredential": "We couldn't verify your social sign-in. Please sign in again.",
+  "apiErrorAuthSessionExpired": "Your session has expired. Please sign in again.",
+  "apiErrorAuthProviderAlreadyLinked": "This social account is already linked to another account.",
+  "apiErrorAuthLastSignInMethod": "You can't remove your only sign-in method. Add another sign-in method first.",
+
+  "apiErrorPaymentUnsupported": "This payment method is not supported.",
+  "apiErrorPaymentInvalidReceipt": "We couldn't verify this purchase. Please try again.",
+  "apiErrorPaymentExpiredReceipt": "This purchase is no longer active.",
+  "apiErrorPaymentProductMismatch": "The purchased product does not match the selected plan.",
+  "apiErrorPaymentPlanNotFound": "We couldn't find the subscription plan for this purchase.",
+  "apiErrorPaymentVerificationLimit": "Too many purchase verification attempts. Please try again later.",
+  "apiErrorPaymentGatewayUnavailable": "The payment service is temporarily unavailable. Please try again later.",
+  "apiErrorPaymentInvalid": "We couldn't validate the payment information.",
+  "apiErrorPaymentPending": "Your purchase is still being processed. Please try again shortly.",
+  "apiErrorPaymentEntitlementFailed": "We couldn't activate your purchase. Please try again.",
+  "apiErrorSubscriptionOwnedByAnotherAccount": "This subscription is already linked to another account.",
+
+  "apiErrorAffirmationLimit": "You've reached today's affirmation regeneration limit.",
+  "apiErrorPremiumRequired": "This feature requires a Premium subscription.",
+  "apiErrorQuotaExceeded": "You've reached the current usage limit. Please try again later.",
+  "apiErrorStoryQuotaExceeded": "You've reached your story limit.",
+
+  "apiErrorResourceNotFound": "This item could not be found or is no longer available.",
+  "apiErrorInvalidResourceState": "This action isn't available in the item's current state.",
+
+  "apiErrorTooManyGoals": "You can select up to 3 goals.",
+  "apiErrorGoalTooLong": "This goal is too long. Please shorten it.",
+  "apiErrorContentTooShort": "Please enter at least 50 characters.",
+
+  "apiErrorStorage": "We couldn't upload or access this file. Please try again.",
+  "apiErrorAiUnavailable": "The reading service is temporarily unavailable. Please try again later.",
+  "apiErrorJobDispatch": "We couldn't start this request. Please try again."
 }

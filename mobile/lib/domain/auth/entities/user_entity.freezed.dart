@@ -22,7 +22,14 @@ mixin _$UserEntity {
  String? get accessMode;/// Optional contact email when the current domain source provides one.
  String? get email;/// User-facing display name.
  String? get name;/// URL of the user's profile image, when available.
- String? get avatarUrl;
+ String? get avatarUrl;// -------------------------------------------------------------------------
+// Onboarding profile
+// -------------------------------------------------------------------------
+ Gender? get gender; SexualOrientation? get sexualOrientation; DateTime? get birthDate; BirthPlaceEntity? get birthPlace; BirthTimeKnowledge? get birthTimeKnowledge;/// Birth hour in 24-hour format: 0...23.
+ int? get birthHour;/// Birth minute: 0...59.
+ int? get birthMinute; List<OnboardingInterest>? get interests; OnboardingReadingVoice? get readingVoice; OnboardingReadingLengthEnum? get readingLength;/// Whether the user currently has Pro entitlement.
+ bool get isPro;/// Whether required onboarding consent has been accepted.
+ bool get consentAccepted;
 /// Create a copy of UserEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,16 +40,16 @@ $UserEntityCopyWith<UserEntity> get copyWith => _$UserEntityCopyWithImpl<UserEnt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthHour, birthHour) || other.birthHour == birthHour)&&(identical(other.birthMinute, birthMinute) || other.birthMinute == birthMinute)&&const DeepCollectionEquality().equals(other.interests, interests)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingLength, readingLength) || other.readingLength == readingLength)&&(identical(other.isPro, isPro) || other.isPro == isPro)&&(identical(other.consentAccepted, consentAccepted) || other.consentAccepted == consentAccepted));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,isNewUser,hasCompletedOnboarding,language,accessMode,email,name,avatarUrl);
+int get hashCode => Object.hashAll([runtimeType,id,isNewUser,hasCompletedOnboarding,language,accessMode,email,name,avatarUrl,gender,sexualOrientation,birthDate,birthPlace,birthTimeKnowledge,birthHour,birthMinute,const DeepCollectionEquality().hash(interests),readingVoice,readingLength,isPro,consentAccepted]);
 
 @override
 String toString() {
-  return 'UserEntity(id: $id, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, accessMode: $accessMode, email: $email, name: $name, avatarUrl: $avatarUrl)';
+  return 'UserEntity(id: $id, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, accessMode: $accessMode, email: $email, name: $name, avatarUrl: $avatarUrl, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthTimeKnowledge: $birthTimeKnowledge, birthHour: $birthHour, birthMinute: $birthMinute, interests: $interests, readingVoice: $readingVoice, readingLength: $readingLength, isPro: $isPro, consentAccepted: $consentAccepted)';
 }
 
 
@@ -53,11 +60,11 @@ abstract mixin class $UserEntityCopyWith<$Res>  {
   factory $UserEntityCopyWith(UserEntity value, $Res Function(UserEntity) _then) = _$UserEntityCopyWithImpl;
 @useResult
 $Res call({
- String id, bool isNewUser, bool hasCompletedOnboarding, String language, String? accessMode, String? email, String? name, String? avatarUrl
+ String id, bool isNewUser, bool hasCompletedOnboarding, String language, String? accessMode, String? email, String? name, String? avatarUrl, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, BirthTimeKnowledge? birthTimeKnowledge, int? birthHour, int? birthMinute, List<OnboardingInterest>? interests, OnboardingReadingVoice? readingVoice, OnboardingReadingLengthEnum? readingLength, bool isPro, bool consentAccepted
 });
 
 
-
+$BirthPlaceEntityCopyWith<$Res>? get birthPlace;
 
 }
 /// @nodoc
@@ -70,7 +77,7 @@ class _$UserEntityCopyWithImpl<$Res>
 
 /// Create a copy of UserEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? isNewUser = null,Object? hasCompletedOnboarding = null,Object? language = null,Object? accessMode = freezed,Object? email = freezed,Object? name = freezed,Object? avatarUrl = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? isNewUser = null,Object? hasCompletedOnboarding = null,Object? language = null,Object? accessMode = freezed,Object? email = freezed,Object? name = freezed,Object? avatarUrl = freezed,Object? gender = freezed,Object? sexualOrientation = freezed,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthTimeKnowledge = freezed,Object? birthHour = freezed,Object? birthMinute = freezed,Object? interests = freezed,Object? readingVoice = freezed,Object? readingLength = freezed,Object? isPro = null,Object? consentAccepted = null,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,isNewUser: null == isNewUser ? _self.isNewUser : isNewUser // ignore: cast_nullable_to_non_nullable
@@ -80,10 +87,34 @@ as String,accessMode: freezed == accessMode ? _self.accessMode : accessMode // i
 as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
+as Gender?,sexualOrientation: freezed == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
+as SexualOrientation?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,birthPlace: freezed == birthPlace ? _self.birthPlace : birthPlace // ignore: cast_nullable_to_non_nullable
+as BirthPlaceEntity?,birthTimeKnowledge: freezed == birthTimeKnowledge ? _self.birthTimeKnowledge : birthTimeKnowledge // ignore: cast_nullable_to_non_nullable
+as BirthTimeKnowledge?,birthHour: freezed == birthHour ? _self.birthHour : birthHour // ignore: cast_nullable_to_non_nullable
+as int?,birthMinute: freezed == birthMinute ? _self.birthMinute : birthMinute // ignore: cast_nullable_to_non_nullable
+as int?,interests: freezed == interests ? _self.interests : interests // ignore: cast_nullable_to_non_nullable
+as List<OnboardingInterest>?,readingVoice: freezed == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingVoice?,readingLength: freezed == readingLength ? _self.readingLength : readingLength // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingLengthEnum?,isPro: null == isPro ? _self.isPro : isPro // ignore: cast_nullable_to_non_nullable
+as bool,consentAccepted: null == consentAccepted ? _self.consentAccepted : consentAccepted // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
+/// Create a copy of UserEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BirthPlaceEntityCopyWith<$Res>? get birthPlace {
+    if (_self.birthPlace == null) {
+    return null;
+  }
 
+  return $BirthPlaceEntityCopyWith<$Res>(_self.birthPlace!, (value) {
+    return _then(_self.copyWith(birthPlace: value));
+  });
+}
 }
 
 
@@ -165,10 +196,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  String? accessMode,  String? email,  String? name,  String? avatarUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  String? accessMode,  String? email,  String? name,  String? avatarUrl,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge? birthTimeKnowledge,  int? birthHour,  int? birthMinute,  List<OnboardingInterest>? interests,  OnboardingReadingVoice? readingVoice,  OnboardingReadingLengthEnum? readingLength,  bool isPro,  bool consentAccepted)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserEntity() when $default != null:
-return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.accessMode,_that.email,_that.name,_that.avatarUrl);case _:
+return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.accessMode,_that.email,_that.name,_that.avatarUrl,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted);case _:
   return orElse();
 
 }
@@ -186,10 +217,10 @@ return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.lang
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  String? accessMode,  String? email,  String? name,  String? avatarUrl)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  String? accessMode,  String? email,  String? name,  String? avatarUrl,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge? birthTimeKnowledge,  int? birthHour,  int? birthMinute,  List<OnboardingInterest>? interests,  OnboardingReadingVoice? readingVoice,  OnboardingReadingLengthEnum? readingLength,  bool isPro,  bool consentAccepted)  $default,) {final _that = this;
 switch (_that) {
 case _UserEntity():
-return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.accessMode,_that.email,_that.name,_that.avatarUrl);case _:
+return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.accessMode,_that.email,_that.name,_that.avatarUrl,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +237,10 @@ return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.lang
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  String? accessMode,  String? email,  String? name,  String? avatarUrl)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  String? accessMode,  String? email,  String? name,  String? avatarUrl,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  BirthPlaceEntity? birthPlace,  BirthTimeKnowledge? birthTimeKnowledge,  int? birthHour,  int? birthMinute,  List<OnboardingInterest>? interests,  OnboardingReadingVoice? readingVoice,  OnboardingReadingLengthEnum? readingLength,  bool isPro,  bool consentAccepted)?  $default,) {final _that = this;
 switch (_that) {
 case _UserEntity() when $default != null:
-return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.accessMode,_that.email,_that.name,_that.avatarUrl);case _:
+return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.accessMode,_that.email,_that.name,_that.avatarUrl,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthPlace,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.isPro,_that.consentAccepted);case _:
   return null;
 
 }
@@ -221,7 +252,7 @@ return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.lang
 
 
 class _UserEntity implements UserEntity {
-  const _UserEntity({required this.id, required this.isNewUser, required this.hasCompletedOnboarding, required this.language, this.accessMode, this.email, this.name, this.avatarUrl});
+  const _UserEntity({required this.id, required this.isNewUser, required this.hasCompletedOnboarding, required this.language, this.accessMode, this.email, this.name, this.avatarUrl, this.gender, this.sexualOrientation, this.birthDate, this.birthPlace, this.birthTimeKnowledge, this.birthHour, this.birthMinute, final  List<OnboardingInterest>? interests, this.readingVoice, this.readingLength, this.isPro = false, this.consentAccepted = false}): _interests = interests;
   
 
 /// Stable user identifier assigned by the backend.
@@ -240,6 +271,33 @@ class _UserEntity implements UserEntity {
 @override final  String? name;
 /// URL of the user's profile image, when available.
 @override final  String? avatarUrl;
+// -------------------------------------------------------------------------
+// Onboarding profile
+// -------------------------------------------------------------------------
+@override final  Gender? gender;
+@override final  SexualOrientation? sexualOrientation;
+@override final  DateTime? birthDate;
+@override final  BirthPlaceEntity? birthPlace;
+@override final  BirthTimeKnowledge? birthTimeKnowledge;
+/// Birth hour in 24-hour format: 0...23.
+@override final  int? birthHour;
+/// Birth minute: 0...59.
+@override final  int? birthMinute;
+ final  List<OnboardingInterest>? _interests;
+@override List<OnboardingInterest>? get interests {
+  final value = _interests;
+  if (value == null) return null;
+  if (_interests is EqualUnmodifiableListView) return _interests;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
+@override final  OnboardingReadingVoice? readingVoice;
+@override final  OnboardingReadingLengthEnum? readingLength;
+/// Whether the user currently has Pro entitlement.
+@override@JsonKey() final  bool isPro;
+/// Whether required onboarding consent has been accepted.
+@override@JsonKey() final  bool consentAccepted;
 
 /// Create a copy of UserEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -251,16 +309,16 @@ _$UserEntityCopyWith<_UserEntity> get copyWith => __$UserEntityCopyWithImpl<_Use
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.avatarUrl, avatarUrl) || other.avatarUrl == avatarUrl)&&(identical(other.gender, gender) || other.gender == gender)&&(identical(other.sexualOrientation, sexualOrientation) || other.sexualOrientation == sexualOrientation)&&(identical(other.birthDate, birthDate) || other.birthDate == birthDate)&&(identical(other.birthPlace, birthPlace) || other.birthPlace == birthPlace)&&(identical(other.birthTimeKnowledge, birthTimeKnowledge) || other.birthTimeKnowledge == birthTimeKnowledge)&&(identical(other.birthHour, birthHour) || other.birthHour == birthHour)&&(identical(other.birthMinute, birthMinute) || other.birthMinute == birthMinute)&&const DeepCollectionEquality().equals(other._interests, _interests)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingLength, readingLength) || other.readingLength == readingLength)&&(identical(other.isPro, isPro) || other.isPro == isPro)&&(identical(other.consentAccepted, consentAccepted) || other.consentAccepted == consentAccepted));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,isNewUser,hasCompletedOnboarding,language,accessMode,email,name,avatarUrl);
+int get hashCode => Object.hashAll([runtimeType,id,isNewUser,hasCompletedOnboarding,language,accessMode,email,name,avatarUrl,gender,sexualOrientation,birthDate,birthPlace,birthTimeKnowledge,birthHour,birthMinute,const DeepCollectionEquality().hash(_interests),readingVoice,readingLength,isPro,consentAccepted]);
 
 @override
 String toString() {
-  return 'UserEntity(id: $id, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, accessMode: $accessMode, email: $email, name: $name, avatarUrl: $avatarUrl)';
+  return 'UserEntity(id: $id, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, accessMode: $accessMode, email: $email, name: $name, avatarUrl: $avatarUrl, gender: $gender, sexualOrientation: $sexualOrientation, birthDate: $birthDate, birthPlace: $birthPlace, birthTimeKnowledge: $birthTimeKnowledge, birthHour: $birthHour, birthMinute: $birthMinute, interests: $interests, readingVoice: $readingVoice, readingLength: $readingLength, isPro: $isPro, consentAccepted: $consentAccepted)';
 }
 
 
@@ -271,11 +329,11 @@ abstract mixin class _$UserEntityCopyWith<$Res> implements $UserEntityCopyWith<$
   factory _$UserEntityCopyWith(_UserEntity value, $Res Function(_UserEntity) _then) = __$UserEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String id, bool isNewUser, bool hasCompletedOnboarding, String language, String? accessMode, String? email, String? name, String? avatarUrl
+ String id, bool isNewUser, bool hasCompletedOnboarding, String language, String? accessMode, String? email, String? name, String? avatarUrl, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, BirthPlaceEntity? birthPlace, BirthTimeKnowledge? birthTimeKnowledge, int? birthHour, int? birthMinute, List<OnboardingInterest>? interests, OnboardingReadingVoice? readingVoice, OnboardingReadingLengthEnum? readingLength, bool isPro, bool consentAccepted
 });
 
 
-
+@override $BirthPlaceEntityCopyWith<$Res>? get birthPlace;
 
 }
 /// @nodoc
@@ -288,7 +346,7 @@ class __$UserEntityCopyWithImpl<$Res>
 
 /// Create a copy of UserEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? isNewUser = null,Object? hasCompletedOnboarding = null,Object? language = null,Object? accessMode = freezed,Object? email = freezed,Object? name = freezed,Object? avatarUrl = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? isNewUser = null,Object? hasCompletedOnboarding = null,Object? language = null,Object? accessMode = freezed,Object? email = freezed,Object? name = freezed,Object? avatarUrl = freezed,Object? gender = freezed,Object? sexualOrientation = freezed,Object? birthDate = freezed,Object? birthPlace = freezed,Object? birthTimeKnowledge = freezed,Object? birthHour = freezed,Object? birthMinute = freezed,Object? interests = freezed,Object? readingVoice = freezed,Object? readingLength = freezed,Object? isPro = null,Object? consentAccepted = null,}) {
   return _then(_UserEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,isNewUser: null == isNewUser ? _self.isNewUser : isNewUser // ignore: cast_nullable_to_non_nullable
@@ -298,11 +356,35 @@ as String,accessMode: freezed == accessMode ? _self.accessMode : accessMode // i
 as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
-as String?,
+as String?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
+as Gender?,sexualOrientation: freezed == sexualOrientation ? _self.sexualOrientation : sexualOrientation // ignore: cast_nullable_to_non_nullable
+as SexualOrientation?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,birthPlace: freezed == birthPlace ? _self.birthPlace : birthPlace // ignore: cast_nullable_to_non_nullable
+as BirthPlaceEntity?,birthTimeKnowledge: freezed == birthTimeKnowledge ? _self.birthTimeKnowledge : birthTimeKnowledge // ignore: cast_nullable_to_non_nullable
+as BirthTimeKnowledge?,birthHour: freezed == birthHour ? _self.birthHour : birthHour // ignore: cast_nullable_to_non_nullable
+as int?,birthMinute: freezed == birthMinute ? _self.birthMinute : birthMinute // ignore: cast_nullable_to_non_nullable
+as int?,interests: freezed == interests ? _self._interests : interests // ignore: cast_nullable_to_non_nullable
+as List<OnboardingInterest>?,readingVoice: freezed == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingVoice?,readingLength: freezed == readingLength ? _self.readingLength : readingLength // ignore: cast_nullable_to_non_nullable
+as OnboardingReadingLengthEnum?,isPro: null == isPro ? _self.isPro : isPro // ignore: cast_nullable_to_non_nullable
+as bool,consentAccepted: null == consentAccepted ? _self.consentAccepted : consentAccepted // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
+/// Create a copy of UserEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$BirthPlaceEntityCopyWith<$Res>? get birthPlace {
+    if (_self.birthPlace == null) {
+    return null;
+  }
 
+  return $BirthPlaceEntityCopyWith<$Res>(_self.birthPlace!, (value) {
+    return _then(_self.copyWith(birthPlace: value));
+  });
+}
 }
 
 // dart format on

@@ -6,6 +6,7 @@ import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submission.dart';
 import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
@@ -27,6 +28,7 @@ part 'onboarding_bloc.freezed.dart';
 @injectable
 class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   OnboardingBloc(this._onboardingRepository) : super(const OnboardingState()) {
+    on<OnboardingInitialized>(_onInitialized);
     on<OnboardingPageChanged>(_onPageChanged);
     on<OnboardingNameChanged>(_onNameChanged);
     on<OnboardingGenderChanged>(_onGenderChanged);
@@ -47,6 +49,45 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
 
   final IOnboardingRepository _onboardingRepository;
 
+  void _onInitialized(
+    OnboardingInitialized event,
+    Emitter<OnboardingState> emit,
+  ) {
+    final user = event.user;
+
+    if (user == null) {
+      emit(state.copyWith(profileDefaultsInitialized: true));
+      return;
+    }
+
+    final birthTime = user.birthHour != null && user.birthMinute != null
+        ? TimeOfDay(hour: user.birthHour!, minute: user.birthMinute!)
+        : null;
+
+    emit(
+      state.copyWith(
+        currentPage: user.targetOnboardingPageIndex,
+        name: user.name ?? '',
+        gender: user.gender ?? Gender.male,
+        sexualOrientation:
+            user.sexualOrientation ?? SexualOrientation.heterosexuality,
+        birthDate: user.birthDate,
+        birthPlace: user.birthPlace,
+        birthTimeKnowledge: user.birthTimeKnowledge ?? BirthTimeKnowledge.known,
+        birthTime: birthTime,
+        birthTimePeriod: (user.birthHour ?? 0) >= 12
+            ? AppTimePickerPeriod.pm
+            : AppTimePickerPeriod.am,
+        interests: user.interests ?? state.interests,
+        readingVoice: user.readingVoice ?? state.readingVoice,
+        readingLength: user.readingLength ?? state.readingLength,
+        isPro: user.isPro,
+        consentAccepted: user.consentAccepted,
+        profileDefaultsInitialized: true,
+      ),
+    );
+  }
+
   void _onPageChanged(
     OnboardingPageChanged event,
     Emitter<OnboardingState> emit,
@@ -59,7 +100,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     if (physicalPage == AppConstants.onboardingBirthDatePhysicalPage &&
         nextState.birthDate == null) {
       nextState = nextState.copyWith(
-        birthDate: AppConstants.onboardingDefaultBirthDate,
+        birthDate: state.birthDate ?? AppConstants.onboardingDefaultBirthDate,
       );
     }
 
@@ -68,8 +109,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       final birthTime =
           nextState.birthTime ?? AppConstants.onboardingDefaultBirthTime;
       nextState = nextState.copyWith(
-        birthTime: birthTime,
-        birthTimePeriod: AppTimePickerPeriod.fromHour(birthTime.hour),
+        birthTime: state.birthTime ?? birthTime,
+        birthTimePeriod: state.birthTimePeriod,
       );
     }
 
@@ -171,11 +212,19 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     OnboardingInterestToggled event,
     Emitter<OnboardingState> emit,
   ) {
-    final interests = List<OnboardingInterest>.from(state.interests);
-    if (!interests.remove(event.interest)) {
-      interests.add(event.interest);
+    if (event.interests?.isNotEmpty == true) {
+      emit(state.copyWith(interests: event.interests ?? []));
+
+      return;
     }
-    emit(state.copyWith(interests: interests));
+
+    if (event.interest != null) {
+      final interests = List<OnboardingInterest>.from(state.interests);
+      if (!interests.remove(event.interest)) {
+        interests.add(event.interest!);
+      }
+      emit(state.copyWith(interests: interests));
+    }
   }
 
   void _onReadingVoiceChanged(

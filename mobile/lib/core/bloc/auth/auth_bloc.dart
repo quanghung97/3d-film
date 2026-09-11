@@ -1,9 +1,15 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/domain/user/i_user_repository.dart';
+import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -20,7 +26,7 @@ part 'auth_bloc.freezed.dart';
 /// at the app root and reused across every route.
 @lazySingleton
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc(this._authRepository, this._localAuthSession)
+  AuthBloc(this._authRepository, this._localAuthSession, this._userRepository)
     : super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
     on<AuthLoginSucceeded>(_onLoginSucceeded);
@@ -29,6 +35,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   final IAuthRepository _authRepository;
   final LocalAuthSessionStore _localAuthSession;
+  final IUserRepository _userRepository;
 
   Future<void> _onStartupRequested(
     AuthStartupRequested event,
@@ -36,9 +43,23 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   ) async {
     emit(const AuthState.loading());
 
-    final session = await _localAuthSession.read();
-    if (session != null) {
-      add(AuthEvent.loginSucceeded(session.cachedUser));
+    UserEntity? user;
+
+    try {
+      //* Fetch user data by API user/me
+      user = await _userRepository.fetchMe();
+    } on ApiException catch (e) {
+      if (e.isUnauthorized) {
+        emit(const AuthState.unauthenticated());
+        return;
+      }
+
+      final session = await _localAuthSession.read();
+      user = session?.cachedUser;
+    }
+
+    if (user != null) {
+      add(AuthEvent.loginSucceeded(user));
       return;
     }
 
@@ -52,7 +73,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     // Check that user has complete onboarding before marking as authenticated.
 
     if (!event.user.hasCompletedOnboarding) {
-      emit(const AuthState.onboardingRequired());
+      emit(AuthState.onboardingRequired(event.user));
       return;
     }
 
@@ -72,3 +93,53 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthState.unauthenticated());
   }
 }
+
+const mockUserStep1 = UserEntity(
+  id: 'user_001',
+  isNewUser: true,
+  hasCompletedOnboarding: false,
+  language: 'en',
+  name: 'John Doe',
+  gender: Gender.male,
+  sexualOrientation: SexualOrientation.heterosexuality,
+);
+
+final mockUserStep2 = mockUserStep1.copyWith(birthDate: DateTime(1995, 8, 20));
+
+final mockUserStep3 = mockUserStep2.copyWith(birthPlace: mockBirthPlace);
+
+final mockUserStep4 = mockUserStep3.copyWith(
+  birthTimeKnowledge: BirthTimeKnowledge.known,
+  birthHour: 8,
+  birthMinute: 30,
+);
+
+final mockUserStep5 = mockUserStep4.copyWith(
+  interests: const [
+    OnboardingInterest.spirituality,
+    OnboardingInterest.fengShuiLifestyle,
+  ],
+);
+
+final mockUserStep6 = mockUserStep5.copyWith(
+  readingVoice: OnboardingReadingVoice.digitalSoulmate,
+);
+
+final mockUserStep7 = mockUserStep6.copyWith(
+  readingLength: OnboardingReadingLengthEnum.brief,
+);
+
+final mockUserStep8 = mockUserStep7.copyWith(
+  isNewUser: false,
+  consentAccepted: true,
+  hasCompletedOnboarding: true,
+);
+
+const mockBirthPlace = BirthPlaceEntity(
+  placeId: 158874958,
+  displayName: 'Hanoi, Vietnam',
+  latitude: 21.028511,
+  longitude: 105.804817,
+  city: 'Hanoi',
+  country: 'Vietnam',
+);

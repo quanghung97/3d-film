@@ -584,4 +584,132 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeGivingJourneyTitle => 'Start Your Giving Journey';
+
+  @override
+  String get apiErrorConflict =>
+      'This action conflicts with the current state. Please refresh and try again.';
+
+  @override
+  String get apiErrorLocked =>
+      'This action is temporarily locked. Please try again later.';
+
+  @override
+  String get apiErrorAuthInvalidSession =>
+      'This session is no longer valid. Please try again.';
+
+  @override
+  String get apiErrorAuthIdentityConflict =>
+      'This sign-in method is already associated with another account.';
+
+  @override
+  String get apiErrorAuthAccessRestricted =>
+      'Your account currently cannot access this feature.';
+
+  @override
+  String get apiErrorAuthJournalLocked =>
+      'Your journal is temporarily locked after too many incorrect attempts. Please try again later.';
+
+  @override
+  String get apiErrorAuthInvalidSocialCredential =>
+      'We couldn\'t verify your social sign-in. Please sign in again.';
+
+  @override
+  String get apiErrorAuthSessionExpired =>
+      'Your session has expired. Please sign in again.';
+
+  @override
+  String get apiErrorAuthProviderAlreadyLinked =>
+      'This social account is already linked to another account.';
+
+  @override
+  String get apiErrorAuthLastSignInMethod =>
+      'You can\'t remove your only sign-in method. Add another sign-in method first.';
+
+  @override
+  String get apiErrorPaymentUnsupported =>
+      'This payment method is not supported.';
+
+  @override
+  String get apiErrorPaymentInvalidReceipt =>
+      'We couldn\'t verify this purchase. Please try again.';
+
+  @override
+  String get apiErrorPaymentExpiredReceipt =>
+      'This purchase is no longer active.';
+
+  @override
+  String get apiErrorPaymentProductMismatch =>
+      'The purchased product does not match the selected plan.';
+
+  @override
+  String get apiErrorPaymentPlanNotFound =>
+      'We couldn\'t find the subscription plan for this purchase.';
+
+  @override
+  String get apiErrorPaymentVerificationLimit =>
+      'Too many purchase verification attempts. Please try again later.';
+
+  @override
+  String get apiErrorPaymentGatewayUnavailable =>
+      'The payment service is temporarily unavailable. Please try again later.';
+
+  @override
+  String get apiErrorPaymentInvalid =>
+      'We couldn\'t validate the payment information.';
+
+  @override
+  String get apiErrorPaymentPending =>
+      'Your purchase is still being processed. Please try again shortly.';
+
+  @override
+  String get apiErrorPaymentEntitlementFailed =>
+      'We couldn\'t activate your purchase. Please try again.';
+
+  @override
+  String get apiErrorSubscriptionOwnedByAnotherAccount =>
+      'This subscription is already linked to another account.';
+
+  @override
+  String get apiErrorAffirmationLimit =>
+      'You\'ve reached today\'s affirmation regeneration limit.';
+
+  @override
+  String get apiErrorPremiumRequired =>
+      'This feature requires a Premium subscription.';
+
+  @override
+  String get apiErrorQuotaExceeded =>
+      'You\'ve reached the current usage limit. Please try again later.';
+
+  @override
+  String get apiErrorStoryQuotaExceeded => 'You\'ve reached your story limit.';
+
+  @override
+  String get apiErrorResourceNotFound =>
+      'This item could not be found or is no longer available.';
+
+  @override
+  String get apiErrorInvalidResourceState =>
+      'This action isn\'t available in the item\'s current state.';
+
+  @override
+  String get apiErrorTooManyGoals => 'You can select up to 3 goals.';
+
+  @override
+  String get apiErrorGoalTooLong => 'This goal is too long. Please shorten it.';
+
+  @override
+  String get apiErrorContentTooShort => 'Please enter at least 50 characters.';
+
+  @override
+  String get apiErrorStorage =>
+      'We couldn\'t upload or access this file. Please try again.';
+
+  @override
+  String get apiErrorAiUnavailable =>
+      'The reading service is temporarily unavailable. Please try again later.';
+
+  @override
+  String get apiErrorJobDispatch =>
+      'We couldn\'t start this request. Please try again.';
 }
