@@ -20,11 +20,11 @@ class OnboardingProfileCard extends StatelessWidget {
   });
 
   final String name;
-  final Gender gender;
-  final SexualOrientation sexualOrientation;
+  final Gender? gender;
+  final SexualOrientation? sexualOrientation;
   final ValueChanged<String> onNameChanged;
-  final ValueChanged<Gender> onGenderChanged;
-  final ValueChanged<SexualOrientation> onOrientationChanged;
+  final ValueChanged<Gender?> onGenderChanged;
+  final ValueChanged<SexualOrientation?> onOrientationChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -104,14 +104,16 @@ class OnboardingProfileCard extends StatelessWidget {
   double _genderOptionWidth(Gender value) => switch (value) {
     Gender.male => 65,
     Gender.female => 79,
+    Gender.other => 73,
     Gender.preferNotToSay => 148,
   };
 
   double _orientationOptionWidth(SexualOrientation value) => switch (value) {
-    SexualOrientation.heterosexuality => 138,
-    SexualOrientation.homosexuality => 132,
-    SexualOrientation.bisexuality => 105,
-    SexualOrientation.asexuality => 101,
+    SexualOrientation.heterosexual => 138,
+    SexualOrientation.homosexual => 132,
+    SexualOrientation.bisexual => 105,
+    SexualOrientation.queer => 80,
+    SexualOrientation.other => 73,
     SexualOrientation.preferNotToSay => 143,
   };
 
@@ -119,29 +121,29 @@ class OnboardingProfileCard extends StatelessWidget {
     Gender value,
     AppLocalizations l10n,
     double width,
-    Gender selected,
-    ValueChanged<Gender> onChanged,
+    Gender? selected,
+    ValueChanged<Gender?> onChanged,
   ) => OnboardingProfileOptionChip(
     optionKey: OnboardingKey.genderOption(value.optionKey),
     semanticsKey: OnboardingKey.genderOptionSemantics(value.optionKey),
     label: value.displayName(l10n),
     width: width,
     selected: value == selected,
-    onTap: () => onChanged(value),
+    onTap: () => onChanged(selected == value ? null : value),
   );
 
   Widget _orientationOption(
     SexualOrientation value,
     AppLocalizations l10n,
     double width,
-    SexualOrientation selected,
-    ValueChanged<SexualOrientation> onChanged,
+    SexualOrientation? selected,
+    ValueChanged<SexualOrientation?> onChanged,
   ) => OnboardingProfileOptionChip(
     optionKey: OnboardingKey.orientationOption(value.optionKey),
     semanticsKey: OnboardingKey.orientationOptionSemantics(value.optionKey),
     label: value.displayName(l10n),
     width: width,
     selected: value == selected,
-    onTap: () => onChanged(value),
+    onTap: () => onChanged(selected == value ? null : value),
   );
 }

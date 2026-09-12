@@ -5,10 +5,13 @@ import 'package:lifelight/app/app.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
 
 void main() {
@@ -20,6 +23,7 @@ void main() {
     final authBloc = AuthBloc(
       _UnusedAuthRepository(),
       LocalAuthSessionStore(_InMemorySecureStore()),
+      _UnusedUserRepository(),
     );
     addTearDown(languageBloc.close);
     addTearDown(authBloc.close);
@@ -75,4 +79,9 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String language,
     String? timezone,
   }) => throw UnimplementedError();
+}
+
+final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> fetchMe() async => throw ApiException.customError();
 }

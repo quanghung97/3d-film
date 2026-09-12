@@ -1,0 +1,199 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
+import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
+import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/data/onboarding/apis/onboarding_api.dart';
+import 'package:lifelight/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
+import 'package:lifelight/data/onboarding/repositories/onboarding_repository_impl.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
+
+void main() {
+  test(
+    'maps an intermediate checkpoint envelope to a canonical user',
+    () async {
+      final api = _RecordingOnboardingApi();
+      final repository = OnboardingRepositoryImpl(api);
+
+      final result = await repository.submit(
+        _submission(OnboardingCheckpoint.profile),
+      );
+
+      expect(api.intermediateRequest?.toJson(), {
+        'checkpoint': 'profile',
+        'name': 'Linh',
+        'gender': 'female',
+        'sexual_orientation': 'bisexual',
+      });
+      expect(
+        result.when(intermediate: (user) => user.id, finalSession: (_) => null),
+        'user-1',
+      );
+    },
+  );
+
+  test('maps consent to the raw final auth session response', () async {
+    final api = _RecordingOnboardingApi();
+    final repository = OnboardingRepositoryImpl(api);
+
+    final result = await repository.submit(
+      _submission(OnboardingCheckpoint.consent),
+    );
+
+    expect(api.consentRequest?.toJson(), {
+      'checkpoint': 'consent',
+      'tos_accepted': true,
+      'finance_disclaimer_shown': true,
+    });
+    expect(
+      result.when(
+        intermediate: (_) => null,
+        finalSession: (session) => session.accessToken,
+      ),
+      'final-access-token',
+    );
+  });
+
+  test('keeps API failures as ApiException', () async {
+    final api = _RecordingOnboardingApi()..error = StateError('offline');
+    final repository = OnboardingRepositoryImpl(api);
+
+    await expectLater(
+      repository.submit(_submission(OnboardingCheckpoint.birthDate)),
+      throwsA(isA<ApiException>()),
+    );
+  });
+
+  test(
+    'translates an unsuccessful intermediate envelope to ApiException',
+    () async {
+      final api = _RecordingOnboardingApi()
+        ..intermediateResponse = const ApiResponse(
+          success: false,
+          message: 'The checkpoint is invalid',
+          error: ApiError(code: 'VAL-001'),
+        );
+      final repository = OnboardingRepositoryImpl(api);
+
+      await expectLater(
+        repository.submit(_submission(OnboardingCheckpoint.birthDate)),
+        throwsA(
+          isA<ApiException>()
+              .having((error) => error.code, 'code', 'VAL-001')
+              .having(
+                (error) => error.message,
+                'message',
+                'The checkpoint is invalid',
+              ),
+        ),
+      );
+    },
+  );
+
+  test(
+    'rejects a successful intermediate envelope without canonical user data',
+    () async {
+      final api = _RecordingOnboardingApi()
+        ..intermediateResponse = const ApiResponse(
+          success: true,
+          message: 'Onboarding checkpoint saved',
+        );
+      final repository = OnboardingRepositoryImpl(api);
+
+      await expectLater(
+        repository.submit(_submission(OnboardingCheckpoint.birthDate)),
+        throwsA(
+          isA<ApiException>().having(
+            (error) => error.message,
+            'message',
+            'The onboarding checkpoint response did not include a user.',
+          ),
+        ),
+      );
+    },
+  );
+}
+
+OnboardingCheckpointSubmission _submission(OnboardingCheckpoint checkpoint) {
+  return OnboardingCheckpointSubmission(
+    checkpoint: checkpoint,
+    name: 'Linh',
+    gender: Gender.female,
+    sexualOrientation: SexualOrientation.bisexual,
+    birthDate: DateTime(1996, 7, 17),
+    birthCity: 'Hanoi',
+    timezone: 'Asia/Ho_Chi_Minh',
+    birthLatitude: 21.0285,
+    birthLongitude: 105.8542,
+    birthTimeKnowledge: BirthTimeKnowledge.known,
+    birthTime: '16:00:00',
+    selectedInterest: OnboardingInterest.career,
+    readingVoice: OnboardingReadingVoice.beginnerFriendly,
+    readingLength: OnboardingReadingLengthEnum.brief,
+    tosAccepted: true,
+    financeDisclaimerShown: true,
+  );
+}
+
+final class _RecordingOnboardingApi implements OnboardingApi {
+  OnboardingCheckpointRequest? intermediateRequest;
+  OnboardingCheckpointRequest? consentRequest;
+  ApiResponse<AuthUserResponse>? intermediateResponse;
+  Object? error;
+
+  @override
+  Future<ApiResponse<AuthUserResponse>> submitIntermediate(
+    OnboardingCheckpointRequest request,
+  ) async {
+    intermediateRequest = request;
+    if (error != null) throw error!;
+    return intermediateResponse ??
+        ApiResponse(
+          success: true,
+          message: 'Onboarding checkpoint saved',
+          data: AuthUserResponse.fromJson(_userJson()),
+        );
+  }
+
+  @override
+  Future<AuthSessionResponse> submitConsent(
+    OnboardingCheckpointRequest request,
+  ) async {
+    consentRequest = request;
+    if (error != null) throw error!;
+    return AuthSessionResponse.fromJson({
+      'access_token': 'final-access-token',
+      'refresh_token': 'final-refresh-token',
+      'token_type': 'Bearer',
+      'expires_in': 3600,
+      'user': _userJson(),
+      'entitlement': _entitlementJson(),
+    });
+  }
+}
+
+Map<String, dynamic> _userJson() => {
+  'user_id': 'user-1',
+  'is_new_user': false,
+  'has_completed_onboarding': false,
+  'language': 'vi',
+  'email': 'linh@example.com',
+  'name': 'Linh',
+  'avatar_url': null,
+  'access_mode': null,
+  'gender': 'female',
+  'sexual_orientation': 'bisexual',
+  'is_pro': false,
+  'consent_accepted': false,
+};
+
+Map<String, dynamic> _entitlementJson() => {
+  'plan': 'free',
+  'preferred_interpretation_style': 'beginner_friendly',
+  'preferred_interpretation_length': 'brief',
+  'aha_consumed': false,
+};

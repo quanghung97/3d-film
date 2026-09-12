@@ -42,7 +42,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
             body: OnboardingInterestsCard(
-              selected: [OnboardingInterest.spirituality],
+              selected: [OnboardingInterest.spiritual],
               onInterestToggled: _noop,
             ),
           ),
@@ -58,7 +58,9 @@ void main() {
           ?.color,
       descriptionColor,
     );
-    expect(tester.widget<Divider>(find.byType(Divider)).color, dividerColor);
+    final divider = find.byKey(OnboardingKey.interestsDivider);
+    expect(divider, findsOneWidget);
+    expect(tester.widget<Divider>(divider).color, dividerColor);
     expect(
       tester
           .widget<Text>(find.byKey(OnboardingKey.interestsPrompt))
@@ -67,6 +69,51 @@ void main() {
       promptColor,
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders exactly the five MVP interests', (tester) async {
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          theme: AppTheme.light,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: const Scaffold(
+            body: OnboardingInterestsCard(
+              selected: [OnboardingInterest.spiritual],
+              onInterestToggled: _noop,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    const mvpInterests = ['health', 'career', 'finance', 'spiritual', 'love'];
+    final catalog = find.byKey(OnboardingKey.interestsCatalog);
+    expect(catalog, findsOneWidget);
+    expect(
+      tester.widget<Wrap>(catalog).children,
+      hasLength(mvpInterests.length),
+    );
+    for (final interest in mvpInterests) {
+      expect(
+        find.byKey(OnboardingKey.interestOption(interest)),
+        findsOneWidget,
+      );
+    }
+    for (final removedInterest in [
+      'spirituality',
+      'lovePartnership',
+      'family',
+      'fengShuiLifestyle',
+    ]) {
+      expect(
+        find.byKey(OnboardingKey.interestOption(removedInterest)),
+        findsNothing,
+      );
+    }
   });
 }
 

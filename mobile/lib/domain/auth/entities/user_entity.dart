@@ -1,9 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
-import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
 
 part 'user_entity.freezed.dart';
 
@@ -44,7 +42,17 @@ abstract class UserEntity with _$UserEntity {
 
     DateTime? birthDate,
 
-    BirthPlaceEntity? birthPlace,
+    /// Partial birthplace city from the canonical server snapshot.
+    String? birthCity,
+
+    /// Partial birthplace IANA timezone from the canonical server snapshot.
+    String? birthTimezone,
+
+    /// Partial birthplace latitude in decimal degrees, when available.
+    double? birthLatitude,
+
+    /// Partial birthplace longitude in decimal degrees, when available.
+    double? birthLongitude,
 
     BirthTimeKnowledge? birthTimeKnowledge,
 
@@ -65,79 +73,25 @@ abstract class UserEntity with _$UserEntity {
 
     /// Whether required onboarding consent has been accepted.
     @Default(false) bool consentAccepted,
+
+    /// Provenance of the current name, if the backend has recorded one.
+    UserNameSource? nameSource,
+
+    /// Sole durable proof that the user submitted the Profile checkpoint.
+    DateTime? profileSubmittedAt,
+
+    /// Last successfully persisted checkpoint, retained only for audit display.
+    OnboardingCheckpoint? lastSubmittedCheckpoint,
+
+    /// Authoritative server-derived resume target; null after completion.
+    OnboardingCheckpoint? nextRequiredCheckpoint,
   }) = _UserEntity;
 }
 
-extension UserEntityX on UserEntity {
-  int get targetOnboardingPageIndex {
-    // Step 1 — Profile
-    if (gender == null || sexualOrientation == null) {
-      return AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingProfilePhysicalPage,
-      );
-    }
-
-    // Step 2 — Birth date
-    if (birthDate == null) {
-      return AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingBirthDatePhysicalPage,
-      );
-    }
-
-    // Step 3 — Birth place
-    if (birthPlace == null) {
-      return AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingAddressPhysicalPage,
-      );
-    }
-
-    // Step 4 — Birth-time knowledge
-    if (birthTimeKnowledge == null) {
-      return AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingBirthTimePhysicalPage,
-      );
-    }
-
-    // User knows their exact birth time but has not entered it yet.
-    if (birthTimeKnowledge == BirthTimeKnowledge.known &&
-        (birthHour == null || birthMinute == null)) {
-      return AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingBirthTimePickerPhysicalPage,
-      );
-    }
-
-    // Step 5 — Interests
-    if (interests == null || interests!.isEmpty) {
-      return AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingInterestsPhysicalPage,
-      );
-    }
-
-    // Step 6 — Reading voice
-    if (readingVoice == null) {
-      return AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingReadingVoicePhysicalPage,
-      );
-    }
-
-    // Step 7 — Reading length
-    if (readingLength == null) {
-      return AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingReadingLengthPhysicalPage,
-      );
-    }
-
-    // Step 8 — Consent
-    if (!consentAccepted) {
-      return AppConstants.onboardingPageIndexForPhysicalPage(
-        AppConstants.onboardingConsentPhysicalPage,
-      );
-    }
-
-    // Data is complete. Normally AuthBloc should not route this user
-    // into onboarding anymore.
-    return AppConstants.onboardingPageIndexForPhysicalPage(
-      AppConstants.onboardingConsentPhysicalPage,
-    );
-  }
+/// Source of the canonical profile name supplied by the backend.
+enum UserNameSource {
+  @JsonValue('social_default')
+  socialDefault,
+  @JsonValue('onboarding')
+  onboarding,
 }

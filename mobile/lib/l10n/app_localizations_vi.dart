@@ -132,6 +132,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get onboardingGenderMale => 'Nam';
 
   @override
+  String get onboardingGenderOther => 'Khác';
+
+  @override
   String get onboardingGenderPreferNotToSay => 'Không muốn nêu';
 
   @override
@@ -145,6 +148,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get onboardingOrientationBisexuality => 'Song tính';
+
+  @override
+  String get onboardingOrientationQueer => 'Queer';
+
+  @override
+  String get onboardingOrientationOther => 'Khác';
 
   @override
   String get onboardingOrientationAsexuality => 'Vô tính';

@@ -60,16 +60,20 @@ void main() {
       ),
     );
 
-    final termsText = tester.widget<Text>(
-      find.byKey(OnboardingKey.consentTerms),
-    );
-    final linkSpans = (termsText.textSpan! as TextSpan).children!
-        .whereType<WidgetSpan>()
-        .toList();
+    for (final link in [
+      find.byKey(OnboardingKey.consentTermsLink),
+      find.byKey(OnboardingKey.consentPrivacyLink),
+    ]) {
+      expect(link, findsOneWidget);
+      expect(tester.widget<GestureDetector>(link).onTap, isNotNull);
+    }
 
-    expect(linkSpans, hasLength(2));
-    for (final linkSpan in linkSpans) {
-      final shaderMask = linkSpan.child as ShaderMask;
+    for (final gradient in [
+      find.byKey(OnboardingKey.consentTermsGradient),
+      find.byKey(OnboardingKey.consentPrivacyGradient),
+    ]) {
+      expect(gradient, findsOneWidget);
+      final shaderMask = tester.widget<ShaderMask>(gradient);
       expect(
         shaderMask.shaderCallback(const Rect.fromLTWH(0, 0, 100, 20)),
         isA<Shader>(),

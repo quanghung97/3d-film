@@ -18,20 +18,32 @@ import { CustomerChartResolverService } from '../../../src/modules/identity/serv
 
 const STAMP = Date.now();
 
-const validBody = {
-  name: 'Alice',
-  gender: 'female',
-  sexual_orientation: 'heterosexuality',
-  selected_interest: 'career',
-  birth_time_known: true,
-  birth_date: '1990-01-01',
-  birth_time: '10:30:00',
-  birth_city: 'Hanoi',
-  timezone: 'Asia/Ho_Chi_Minh',
-  birth_latitude: 21.0285,
-  birth_longitude: 105.8542,
-  tos_accepted: true,
-  finance_disclaimer_shown: true,
+const checkpointBodies = {
+  profile: {
+    checkpoint: 'profile',
+    name: 'Alice',
+    gender: 'female',
+    sexual_orientation: 'heterosexual',
+  },
+  birthDate: { checkpoint: 'birthDate', birth_date: '1990-01-01' },
+  birthPlace: {
+    checkpoint: 'birthPlace',
+    birth_city: 'Hanoi',
+    timezone: 'Asia/Ho_Chi_Minh',
+    birth_latitude: 21.0285,
+    birth_longitude: 105.8542,
+  },
+  preferences: {
+    checkpoint: 'preferences',
+    selected_interest: 'career',
+    reading_voice: 'beginner_friendly',
+  },
+  readingLength: { checkpoint: 'readingLength', reading_length: 'brief' },
+  consent: {
+    checkpoint: 'consent',
+    tos_accepted: true,
+    finance_disclaimer_shown: true,
+  },
 };
 
 describe('Onboarding (e2e)', () => {
@@ -47,6 +59,37 @@ describe('Onboarding (e2e)', () => {
   let noBirthTimeUserId: string;
   let noBirthTimeToken: string;
   const seededUserIds: string[] = [];
+
+  async function submitCheckpoint(authToken: string, body: Record<string, unknown>) {
+    return request(app.getHttpServer())
+      .patch('/api/v1/onboarding')
+      .set('Authorization', 'Bearer ' + authToken)
+      .send(body)
+      .expect(200);
+  }
+
+  async function completeOnboarding(authToken: string, timeKnown: boolean) {
+    const profile = await submitCheckpoint(authToken, checkpointBodies.profile);
+    expect(profile.body).toMatchObject({
+      success: true,
+      data: { next_required_checkpoint: 'birthDate' },
+    });
+    await submitCheckpoint(authToken, checkpointBodies.birthDate);
+    await submitCheckpoint(authToken, checkpointBodies.birthPlace);
+    await submitCheckpoint(authToken, {
+      checkpoint: 'birthTimeKnowledge',
+      birth_time_knowledge: timeKnown ? 'known' : 'unknown',
+    });
+    if (timeKnown) {
+      await submitCheckpoint(authToken, {
+        checkpoint: 'birthTime',
+        birth_time: '10:30:00',
+      });
+    }
+    await submitCheckpoint(authToken, checkpointBodies.preferences);
+    await submitCheckpoint(authToken, checkpointBodies.readingLength);
+    return submitCheckpoint(authToken, checkpointBodies.consent);
+  }
 
   async function createUser(em, suffix: string) {
     const user = em.create(
@@ -124,31 +167,33 @@ describe('Onboarding (e2e)', () => {
     await app.close();
   });
 
-  it('POST /api/v1/onboarding/complete (no JWT) -> 401', async () => {
+  it('PATCH /api/v1/onboarding (no JWT) -> 401', async () => {
     await request(app.getHttpServer())
-      .post('/api/v1/onboarding/complete')
-      .send(validBody)
+      .patch('/api/v1/onboarding')
+      .send(checkpointBodies.profile)
       .expect(401);
   });
 
-  it('POST /api/v1/onboarding/complete with an invalid body -> 400', async () => {
+  it('PATCH /api/v1/onboarding rejects an invalid profile checkpoint with 400', async () => {
     await request(app.getHttpServer())
-      .post('/api/v1/onboarding/complete')
-      .set('Authorization', `Bearer ${token}`)
-      .send({ ...validBody, tos_accepted: false })
+      .patch('/api/v1/onboarding')
+      .set('Authorization', 'Bearer ' + token)
+      .send({ checkpoint: 'profile', name: '' })
       .expect(400);
   });
 
-  it('POST /api/v1/onboarding/complete: writes rows and calls identity.bootstrap when birth_time_known=true', async () => {
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/onboarding/complete')
-      .set('Authorization', `Bearer ${token}`)
-      .send(validBody)
-      .expect(200);
+  it('PATCH /api/v1/onboarding completes the known-time checkpoint flow and issues a full session', async () => {
+    const res = await completeOnboarding(token, true);
 
-    expect(res.body).toEqual({
-      onboarding_completed: true,
-      access_mode: 'life_map',
+    expect(res.body).toMatchObject({
+      access_token: expect.any(String),
+      refresh_token: expect.any(String),
+      user: {
+        has_completed_onboarding: true,
+        access_mode: 'life_map',
+        birth_hour: 10,
+        birth_minute: 30,
+      },
     });
     expect(identityMock.bootstrap).toHaveBeenCalledWith(
       userId,
@@ -162,39 +207,38 @@ describe('Onboarding (e2e)', () => {
     expect(interest?.interestKey).toBe('career');
     const consents = await em.find(Consent, { userId });
     expect(consents).toHaveLength(2);
-    // PRIN-004 — birth_time_known=true never writes BirthData directly.
     const birthData = await em.findOne(BirthData, { ownerUserId: userId });
-    expect(birthData).toBeNull();
+    expect(birthData).toMatchObject({
+      birthDate: '1990-01-01',
+      birthTime: '10:30:00',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      timeVerified: true,
+    });
   });
 
-  it('birth-data-immutable: a second POST /api/v1/onboarding/complete is rejected with 403 AUTH-003', async () => {
+  it('rejects a consent checkpoint after onboarding is complete with 403 AUTH-003', async () => {
     await request(app.getHttpServer())
-      .post('/api/v1/onboarding/complete')
-      .set('Authorization', `Bearer ${token}`)
-      .send(validBody)
+      .patch('/api/v1/onboarding')
+      .set('Authorization', 'Bearer ' + token)
+      .send(checkpointBodies.consent)
       .expect(403);
   });
 
-  it('POST /api/v1/onboarding/complete with birth_time_known=false: skips identity.bootstrap and writes BirthData directly', async () => {
+  it('PATCH /api/v1/onboarding completes the unknown-time branch without chart bootstrap', async () => {
     identityMock.bootstrap.mockClear();
 
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/onboarding/complete')
-      .set('Authorization', `Bearer ${noBirthTimeToken}`)
-      .send({ ...validBody, birth_time_known: false, birth_time: undefined })
-      .expect(200);
+    const res = await completeOnboarding(noBirthTimeToken, false);
 
     expect(res.body).toMatchObject({
-      onboarding_completed: true,
-      access_mode: 'journal',
-    });
-    // The unknown-time path writes BirthData directly, then `complete()`
-    // re-reads and surfaces it (no chartId/chartResult yet).
-    expect(res.body.birthData).toMatchObject({
-      birthDate: '1990-01-01',
-      birthCity: 'Hanoi',
-      timezone: 'Asia/Ho_Chi_Minh',
-      timeVerified: false,
+      access_token: expect.any(String),
+      refresh_token: expect.any(String),
+      user: {
+        has_completed_onboarding: true,
+        access_mode: 'journal',
+        birth_hour: null,
+        birth_minute: null,
+      },
     });
     expect(identityMock.bootstrap).not.toHaveBeenCalled();
 
@@ -202,10 +246,14 @@ describe('Onboarding (e2e)', () => {
     const birthData = await em.findOne(BirthData, {
       ownerUserId: noBirthTimeUserId,
     });
-    expect(birthData).not.toBeNull();
+    expect(birthData).toMatchObject({
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      timeVerified: false,
+    });
     expect(birthData?.birthTime).toBeNull();
   });
-
   it('PATCH /api/v1/users/me/preferences (no JWT) -> 401', async () => {
     await request(app.getHttpServer())
       .patch('/api/v1/users/me/preferences')
@@ -230,11 +278,11 @@ describe('Onboarding (e2e)', () => {
     });
   });
 
-  it('old-onboarding-route-gone: POST /api/v1/users/onboarding no longer exists (404)', async () => {
+  it('old-onboarding-route-gone: POST /api/v1/onboarding/complete no longer exists (404)', async () => {
     await request(app.getHttpServer())
-      .post('/api/v1/users/onboarding')
+      .post('/api/v1/onboarding/complete')
       .set('Authorization', `Bearer ${secondToken}`)
-      .send({ self_description: 'x'.repeat(60) })
+      .send(checkpointBodies.profile)
       .expect(404);
   });
 });

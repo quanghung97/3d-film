@@ -2,10 +2,8 @@ import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
 
 /**
- * USER_ONBOARDING — the one-time record of how a user completed F02
- * onboarding. 1:1 with User (`userId`), written once by
- * `OnboardingService.complete()` inside the same transaction as the `User`
- * column updates, the `Interest`, and the `Consent` rows.
+ * USER_ONBOARDING — the durable partial record for F02 onboarding. It is 1:1
+ * with User (`userId`) and starts at the submitted Profile checkpoint.
  *
  * `entryMode` mirrors `User.accessMode` at completion time (`journal` when
  * `birthTimeKnown` is false, `life_map` otherwise, per REQ-BIRTH-001) — kept
@@ -16,12 +14,15 @@ import { BaseEntity, baseEntitySchema } from '@common/entities';
  */
 export class UserOnboarding extends BaseEntity {
   userId!: string;
-  entryMode!: string; // 'journal' | 'life_map'
-  selectedInterest!: string;
-  birthTimeKnown!: boolean;
-  tosAccepted!: boolean;
-  financeDisclaimerShown!: boolean;
-  completedAt!: Date;
+  entryMode?: string; // 'journal' | 'life_map'
+  selectedInterest?: string;
+  birthTimeKnown?: boolean;
+  tosAccepted?: boolean;
+  financeDisclaimerShown?: boolean;
+  completedAt?: Date;
+  profileSubmittedAt?: Date;
+  lastSubmittedCheckpoint?: string;
+  readingLengthSubmittedAt?: Date;
 }
 
 export const userOnboardingSchema = new EntitySchema<
@@ -36,14 +37,38 @@ export const userOnboardingSchema = new EntitySchema<
   ],
   properties: {
     userId: { type: 'uuid', fieldName: 'user_id' },
-    entryMode: { type: 'text', fieldName: 'entry_mode' },
-    selectedInterest: { type: 'text', fieldName: 'selected_interest' },
-    birthTimeKnown: { type: 'boolean', fieldName: 'birth_time_known' },
-    tosAccepted: { type: 'boolean', fieldName: 'tos_accepted' },
+    entryMode: { type: 'text', fieldName: 'entry_mode', nullable: true },
+    selectedInterest: {
+      type: 'text',
+      fieldName: 'selected_interest',
+      nullable: true,
+    },
+    birthTimeKnown: {
+      type: 'boolean',
+      fieldName: 'birth_time_known',
+      nullable: true,
+    },
+    tosAccepted: { type: 'boolean', fieldName: 'tos_accepted', nullable: true },
     financeDisclaimerShown: {
       type: 'boolean',
       fieldName: 'finance_disclaimer_shown',
+      nullable: true,
     },
-    completedAt: { type: 'Date', fieldName: 'completed_at' },
+    completedAt: { type: 'Date', fieldName: 'completed_at', nullable: true },
+    profileSubmittedAt: {
+      type: 'Date',
+      fieldName: 'profile_submitted_at',
+      nullable: true,
+    },
+    lastSubmittedCheckpoint: {
+      type: 'text',
+      fieldName: 'last_submitted_checkpoint',
+      nullable: true,
+    },
+    readingLengthSubmittedAt: {
+      type: 'Date',
+      fieldName: 'reading_length_submitted_at',
+      nullable: true,
+    },
   },
 });

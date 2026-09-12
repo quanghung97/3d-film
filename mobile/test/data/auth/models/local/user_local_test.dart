@@ -1,27 +1,87 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/local/user_local.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
-  test('preserves user onboarding data in the local cache', () {
-    final user = UserLocal.fromJson({
-      'id': 'user-1',
-      'email': null,
-      'name': 'Nguyen Van A',
-      'avatar_url': null,
-      'is_new_user': true,
-      'has_completed_onboarding': false,
-      'language': 'vi',
-      'access_mode': 'journal',
-    });
+  test('losslessly round-trips every canonical onboarding resume field', () {
+    final entity = UserEntity(
+      id: 'user-1',
+      isNewUser: false,
+      hasCompletedOnboarding: false,
+      language: 'vi',
+      accessMode: 'journal',
+      email: 'linh@example.com',
+      name: 'Linh',
+      nameSource: UserNameSource.onboarding,
+      avatarUrl: 'https://example.com/linh.png',
+      gender: Gender.other,
+      sexualOrientation: SexualOrientation.queer,
+      birthDate: DateTime.utc(1996, 7, 17),
+      birthCity: 'Hanoi',
+      birthTimezone: 'Asia/Ho_Chi_Minh',
+      birthLatitude: 21.0285,
+      birthLongitude: 105.8542,
+      birthTimeKnowledge: BirthTimeKnowledge.known,
+      birthHour: 16,
+      birthMinute: 0,
+      interests: const [OnboardingInterest.career],
+      readingVoice: OnboardingReadingVoice.beginnerFriendly,
+      readingLength: OnboardingReadingLengthEnum.brief,
+      isPro: true,
+      profileSubmittedAt: DateTime.utc(2026, 9, 11, 3),
+      lastSubmittedCheckpoint: OnboardingCheckpoint.birthDate,
+      nextRequiredCheckpoint: OnboardingCheckpoint.birthPlace,
+    );
+    final local = UserLocal.fromEntity(entity);
+    final roundTripped = UserLocal.fromJson(local.toJson()).toEntity();
 
-    expect(user.toEntity().isNewUser, isTrue);
-    expect(user.toEntity().hasCompletedOnboarding, isFalse);
-    expect(user.toEntity().language, 'vi');
-    expect(user.toEntity().accessMode, 'journal');
-    expect(user.toJson()['is_new_user'], isTrue);
-    expect(user.toJson()['has_completed_onboarding'], isFalse);
-    expect(user.toJson()['language'], 'vi');
-    expect(user.toJson()['access_mode'], 'journal');
+    expect(roundTripped, entity);
+    expect(local.toJson()['name_source'], 'onboarding');
+    expect(local.toJson()['birth_city'], 'Hanoi');
+    expect(local.toJson()['next_required_checkpoint'], 'birthPlace');
+    expect(local.toJson()['is_pro'], isTrue);
+  });
+
+  test('serializes every nullable canonical resume field as null', () {
+    const entity = UserEntity(
+      id: 'user-1',
+      isNewUser: false,
+      hasCompletedOnboarding: false,
+      language: 'en',
+    );
+    final local = UserLocal.fromEntity(entity);
+    final json = local.toJson();
+
+    for (final key in [
+      'access_mode',
+      'email',
+      'name',
+      'name_source',
+      'avatar_url',
+      'gender',
+      'sexual_orientation',
+      'birth_date',
+      'birth_city',
+      'birth_timezone',
+      'birth_latitude',
+      'birth_longitude',
+      'birth_time_knowledge',
+      'birth_hour',
+      'birth_minute',
+      'interests',
+      'reading_voice',
+      'reading_length',
+      'profile_submitted_at',
+      'last_submitted_checkpoint',
+      'next_required_checkpoint',
+    ]) {
+      expect(json, containsPair(key, isNull));
+    }
+
+    expect(UserLocal.fromJson(json).toEntity(), entity);
   });
 
   test(

@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
+import { DECORATORS } from '@nestjs/swagger';
 
 import { OnboardingController } from '@/modules/onboarding/controllers/onboarding.controller';
 import { OnboardingService } from '@/modules/onboarding/services/onboarding.service';
@@ -11,7 +12,7 @@ const USER_ID = '11111111-1111-1111-1111-111111111111';
 describe('OnboardingController', () => {
   let controller: OnboardingController;
   const onboardingService = {
-    complete: jest.fn(),
+    update: jest.fn(),
     updatePreferences: jest.fn(),
   };
 
@@ -27,15 +28,33 @@ describe('OnboardingController', () => {
     controller = moduleRef.get(OnboardingController);
   });
 
-  describe('POST onboarding/complete', () => {
-    it('delegates to OnboardingService.complete with the caller id and dto', async () => {
-      const dto = { name: 'Alice' };
-      const expected = { onboarding_completed: true, access_mode: 'life_map' };
-      onboardingService.complete.mockResolvedValue(expected);
+  describe('PATCH onboarding', () => {
+    it('documents the two 200 response variants', () => {
+      const responses = Reflect.getMetadata(
+        DECORATORS.API_RESPONSE,
+        OnboardingController.prototype.update,
+      );
 
-      const result = await controller.complete(USER_ID, dto);
+      expect(responses[200].description).toContain(
+        'profile through readingLength: canonical standard envelope',
+      );
+      expect(responses[200].description).toContain(
+        'consent: raw full auth session',
+      );
+    });
 
-      expect(onboardingService.complete).toHaveBeenCalledWith(USER_ID, dto);
+    it('delegates the declared checkpoint to OnboardingService.update', async () => {
+      const dto = { checkpoint: 'profile', name: 'Alice' };
+      const expected = {
+        success: true,
+        message: 'Onboarding checkpoint saved',
+        data: { next_required_checkpoint: 'birthDate' },
+      };
+      onboardingService.update.mockResolvedValue(expected);
+
+      const result = await controller.update(USER_ID, dto);
+
+      expect(onboardingService.update).toHaveBeenCalledWith(USER_ID, dto);
       expect(result).toBe(expected);
     });
   });

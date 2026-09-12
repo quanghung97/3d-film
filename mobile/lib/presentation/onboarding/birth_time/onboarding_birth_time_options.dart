@@ -1,7 +1,8 @@
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
-/// The user's confidence about knowing their exact birth time.
-enum BirthTimeKnowledge { known, unknown }
+export 'package:lifelight/domain/onboarding/entities/onboarding_options.dart'
+    show BirthTimeKnowledge;
 
 extension BirthTimeKnowledgeDisplayName on BirthTimeKnowledge {
   String displayName(AppLocalizations l10n) => switch (this) {

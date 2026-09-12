@@ -6,6 +6,7 @@ import { PaymentModule } from '@/modules/payment/payment.module';
 import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
 import { consentSchema } from '@/modules/onboarding/entities/consent.entity';
 import { interestSchema } from '@/modules/onboarding/entities/interest.entity';
+import { userOnboardingSchema } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { userSchema } from './entities/user.entity';
 import { userOAuthIdentitySchema } from './entities/user-oauth-identity.entity';
 import { UsersController } from './controllers/users.controller';
@@ -22,6 +23,7 @@ import { UsersService } from './services/users.service';
       birthDataSchema,
       interestSchema,
       consentSchema,
+      userOnboardingSchema,
     ]),
     // SecurityModule is @Global (JwtAuthGuard strategy); imported for clarity.
     SecurityModule,

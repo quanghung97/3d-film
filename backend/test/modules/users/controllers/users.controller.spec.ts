@@ -38,7 +38,12 @@ describe('UsersController', () => {
       const expected = {
         success: true,
         message: 'User profile retrieved',
-        data: { user_id: 'user-1' },
+        data: {
+          user_id: 'user-1',
+          email: 'user@example.com',
+          name_source: 'onboarding',
+          next_required_checkpoint: 'birthDate',
+        },
       };
       usersService.getMe.mockResolvedValue(expected);
 

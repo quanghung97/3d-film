@@ -1,8 +1,10 @@
-import 'package:lifelight/domain/onboarding/entities/onboarding_submission.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
 
 /// Backend operations owned by the onboarding flow.
 abstract interface class IOnboardingRepository {
-  /// Completes onboarding. The implementation surfaces transport and backend
-  /// failures as the app's canonical API exception.
-  Future<void> complete(OnboardingSubmission submission);
+  /// Persists one checkpoint and returns the authoritative server result.
+  Future<OnboardingSubmitResult> submit(
+    OnboardingCheckpointSubmission submission,
+  );
 }

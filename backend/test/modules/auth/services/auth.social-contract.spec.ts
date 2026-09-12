@@ -8,6 +8,7 @@ import { SocialVerifierService } from '@/modules/auth/services/social-verifier.s
 import { TokenService } from '@/common/security/services/token.service';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
+import { UsersService } from '@/modules/users/services/users.service';
 import { Language } from '@/common/enums';
 import { SocialAuthDto } from '@/modules/auth/dto';
 
@@ -80,6 +81,15 @@ describe('POST /auth/social contract — user.is_new_user', () => {
     generateToken: jest.fn(() => 'signed.jwt.token'),
     generateRefreshToken: jest.fn(() => 'signed.refresh.token'),
   };
+  const users = {
+    getCanonicalSnapshot: jest.fn((userId: string) =>
+      Promise.resolve({
+        user_id: userId,
+        has_completed_onboarding: false,
+        language: 'vi',
+      }),
+    ),
+  };
 
   const buildService = async (em: unknown) => {
     const moduleRef = await Test.createTestingModule({
@@ -88,6 +98,7 @@ describe('POST /auth/social contract — user.is_new_user', () => {
         { provide: SocialVerifierService, useValue: verifier },
         { provide: TokenService, useValue: tokenService },
         { provide: EntityManager, useValue: em },
+        { provide: UsersService, useValue: users },
         { provide: 'APP_CONFIG', useValue: { jwt: { expiresIn: 3600 } } },
       ],
     }).compile();

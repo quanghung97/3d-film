@@ -8,11 +8,8 @@ extension OnboardingInterestDisplayName on OnboardingInterest {
     OnboardingInterest.health => l10n.onboardingInterestHealth,
     OnboardingInterest.career => l10n.onboardingInterestCareer,
     OnboardingInterest.finance => l10n.onboardingInterestFinance,
-    OnboardingInterest.spirituality => l10n.onboardingInterestSpirituality,
-    OnboardingInterest.lovePartnership =>
+    OnboardingInterest.spiritual => l10n.onboardingInterestSpirituality,
+    OnboardingInterest.love =>
       l10n.onboardingInterestLovePartnership,
-    OnboardingInterest.family => l10n.onboardingInterestFamily,
-    OnboardingInterest.fengShuiLifestyle =>
-      l10n.onboardingInterestFengShuiLifestyle,
   };
 }

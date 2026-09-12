@@ -1,9 +1,11 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  NotFoundException,
+} from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import {
   CustomerChartResolverService,
@@ -126,15 +128,24 @@ describe('CustomerChartResolverService', () => {
   });
 
   describe('bootstrap', () => {
-    it('creates the customer + chart via VedicRestClient and persists BirthData with both ids cached', async () => {
+    it('creates the customer + chart via VedicRestClient and returns the ref without mutating BirthData', async () => {
       findOrCreateCustomer.mockResolvedValue('cust-1');
       createChart.mockResolvedValue({
         id: 'chart-1',
         result: { planets: ['Sun', 'Moon'] },
       });
-      const created = { id: 'bd-1' };
-      create.mockReturnValue(created);
-      flush.mockResolvedValue(undefined);
+      const birthData = {
+        ownerUserId: 'u1',
+        birthDate: '1980-01-01',
+        birthTime: '08:00:00',
+        birthCity: 'Old City',
+        timezone: 'UTC',
+        customerId: 'old-customer',
+        chartId: 'old-chart',
+        chartResult: { planets: ['Mars'] },
+        timeVerified: false,
+      };
+      findOne.mockResolvedValue(birthData);
 
       const result = await service.bootstrap('u1', {
         name: 'Alice',
@@ -156,79 +167,49 @@ describe('CustomerChartResolverService', () => {
           place: 'Hanoi',
         }),
       );
-      expect(create).toHaveBeenCalledWith(
-        BirthData,
-        expect.objectContaining({
-          ownerUserId: 'u1',
-          customerId: 'cust-1',
-          chartId: 'chart-1',
-          chartResult: { planets: ['Sun', 'Moon'] },
-          // bootstrap() always represents a real, known birth time (PRIN-004),
-          // so it must set timeVerified same as updateBirthTime() does.
-          timeVerified: true,
-        }),
-        { partial: true },
-      );
-      expect(persist).toHaveBeenCalledWith(created);
-      expect(flush).toHaveBeenCalled();
+      expect(findOne).not.toHaveBeenCalled();
+      expect(create).not.toHaveBeenCalled();
+      expect(persist).not.toHaveBeenCalled();
+      expect(flush).not.toHaveBeenCalled();
+      expect(birthData).toEqual({
+        ownerUserId: 'u1',
+        birthDate: '1980-01-01',
+        birthTime: '08:00:00',
+        birthCity: 'Old City',
+        timezone: 'UTC',
+        customerId: 'old-customer',
+        chartId: 'old-chart',
+        chartResult: { planets: ['Mars'] },
+        timeVerified: false,
+      });
       expect(result).toEqual({
         customerId: 'cust-1',
         chartId: 'chart-1',
         chartResult: { planets: ['Sun', 'Moon'] },
       });
     });
-
-    it('returns the winning row instead of leaking UniqueConstraintViolationException on a concurrent double-insert', async () => {
-      findOrCreateCustomer.mockResolvedValue('cust-1');
-      createChart.mockResolvedValue({ id: 'chart-1', result: {} });
-      create.mockReturnValue({ id: 'bd-1' });
-      flush.mockRejectedValue(
-        new UniqueConstraintViolationException('duplicate'),
-      );
-      findOne.mockResolvedValue({
-        ownerUserId: 'u1',
-        customerId: 'winner-cust',
-        chartId: 'winner-chart',
-      });
-
-      const result = await service.bootstrap('u1', {
-        name: 'Alice',
-        gender: 'female',
-        birthDate: '1990-01-01',
-        birthTime: '10:00:00',
-        birthCity: 'Hanoi',
-        timezone: 'Asia/Ho_Chi_Minh',
-      });
-
-      expect(result).toEqual({
-        customerId: 'winner-cust',
-        chartId: 'winner-chart',
-      });
-    });
-
-    it('throws ConflictException on a unique violation when the winning row cannot be found', async () => {
-      findOrCreateCustomer.mockResolvedValue('cust-1');
-      createChart.mockResolvedValue({ id: 'chart-1', result: {} });
-      create.mockReturnValue({ id: 'bd-1' });
-      flush.mockRejectedValue(
-        new UniqueConstraintViolationException('duplicate'),
-      );
-      findOne.mockResolvedValue(null);
-
-      await expect(
-        service.bootstrap('u1', {
-          name: 'Alice',
-          gender: 'female',
-          birthDate: '1990-01-01',
-          birthTime: '10:00:00',
-          birthCity: 'Hanoi',
-          timezone: 'Asia/Ho_Chi_Minh',
-        }),
-      ).rejects.toBeInstanceOf(ConflictException);
-    });
   });
 
   describe('updateBirthTime', () => {
+    it('rejects an incomplete partial BirthData row before creating a chart', async () => {
+      findOne.mockResolvedValue({
+        ownerUserId: 'u1',
+        birthDate: '1990-01-01',
+        birthCity: undefined,
+        timezone: 'Asia/Ho_Chi_Minh',
+      });
+
+      await expect(
+        service.updateBirthTime('u1', {
+          birthTime: '11:30:00',
+          gender: 'female',
+        }),
+      ).rejects.toBeInstanceOf(BadRequestException);
+
+      expect(findOrCreateCustomer).not.toHaveBeenCalled();
+      expect(createChart).not.toHaveBeenCalled();
+    });
+
     it('re-creates the chart via VedicRestClient.createChart and stores the new chartId', async () => {
       const birthData = {
         ownerUserId: 'u1',
@@ -237,6 +218,8 @@ describe('CustomerChartResolverService', () => {
         birthDate: '1990-01-01',
         birthCity: 'Hanoi',
         timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21.0285,
+        longitude: 105.8542,
       };
       findOne.mockResolvedValue(birthData);
       createChart.mockResolvedValue({
@@ -289,6 +272,8 @@ describe('CustomerChartResolverService', () => {
         birthDate: '1990-01-01',
         birthCity: 'Hanoi',
         timezone: 'Asia/Ho_Chi_Minh',
+        latitude: 21.0285,
+        longitude: 105.8542,
       };
       findOne.mockResolvedValue(birthData);
       findOrCreateCustomer.mockResolvedValue('cust-new');

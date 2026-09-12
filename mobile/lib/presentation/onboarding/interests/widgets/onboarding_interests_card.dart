@@ -55,6 +55,7 @@ class OnboardingInterestsCard extends StatelessWidget {
                   ),
                   SizedBox(height: 16.36.h),
                   Divider(
+                    key: OnboardingKey.interestsDivider,
                     height: 1,
                     thickness: 1,
                     color: colors.border.secondary,
@@ -73,28 +74,15 @@ class OnboardingInterestsCard extends StatelessWidget {
                   SizedBox(height: 12.h),
                   //* Interest Options Section: Allows multiple domains to be selected.
                   Wrap(
+                    key: OnboardingKey.interestsCatalog,
                     spacing: 8.w,
                     runSpacing: 8.h,
                     children: [
                       _interestOption(OnboardingInterest.health, 93, l10n),
                       _interestOption(OnboardingInterest.career, 99, l10n),
                       _interestOption(OnboardingInterest.finance, 94, l10n),
-                      _interestOption(
-                        OnboardingInterest.spirituality,
-                        91,
-                        l10n,
-                      ),
-                      _interestOption(
-                        OnboardingInterest.lovePartnership,
-                        147,
-                        l10n,
-                      ),
-                      _interestOption(OnboardingInterest.family, 88, l10n),
-                      _interestOption(
-                        OnboardingInterest.fengShuiLifestyle,
-                        174,
-                        l10n,
-                      ),
+                      _interestOption(OnboardingInterest.spiritual, 91, l10n),
+                      _interestOption(OnboardingInterest.love, 147, l10n),
                     ],
                   ),
                 ],

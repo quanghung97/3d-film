@@ -8,12 +8,14 @@ import { SocialVerifierService } from '@/modules/auth/services/social-verifier.s
 import { TokenService } from '@/common/security/services/token.service';
 import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 import { User } from '@/modules/users/entities/user.entity';
+import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
 import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
 import { AppException } from '@/common/exceptions';
 import { Language } from '@/common/enums';
 import { SocialAuthDto } from '@/modules/auth/dto';
 import { LinkProviderDto } from '@/modules/auth/dto';
+import { UsersService } from '@/modules/users/services/users.service';
 
 /**
  * Build a fake EntityManager whose `transactional` runs the callback against a
@@ -73,6 +75,42 @@ const baseDto: SocialAuthDto = {
   language: Language.VI,
 };
 
+function canonicalSnapshot(
+  userId: string,
+  overrides: Record<string, unknown> = {},
+) {
+  return {
+    user_id: userId,
+    is_new_user: false,
+    has_completed_onboarding: false,
+    language: 'vi',
+    email: 'a@example.com',
+    name: null,
+    name_source: null,
+    avatar_url: null,
+    access_mode: null,
+    gender: null,
+    sexual_orientation: null,
+    birth_date: null,
+    birth_city: null,
+    birth_timezone: null,
+    birth_latitude: null,
+    birth_longitude: null,
+    birth_time_knowledge: null,
+    birth_hour: null,
+    birth_minute: null,
+    interests: [],
+    reading_voice: 'beginner_friendly',
+    reading_length: 'brief',
+    consent_accepted: false,
+    profile_submitted_at: null,
+    last_submitted_checkpoint: null,
+    next_required_checkpoint: 'profile',
+    is_pro: false,
+    ...overrides,
+  };
+}
+
 describe('AuthService.social', () => {
   let verifier: { verify: jest.Mock };
   let tokenService: {
@@ -80,6 +118,7 @@ describe('AuthService.social', () => {
     generateRefreshToken: jest.Mock;
     verifyRefreshToken: jest.Mock;
   };
+  let users: { getCanonicalSnapshot: jest.Mock };
 
   const buildService = async (em: unknown, entitlementReader?: unknown) => {
     const moduleRef = await Test.createTestingModule({
@@ -89,6 +128,7 @@ describe('AuthService.social', () => {
         { provide: TokenService, useValue: tokenService },
         { provide: EntityManager, useValue: em },
         { provide: 'APP_CONFIG', useValue: { jwt: { expiresIn: 3600 } } },
+        { provide: UsersService, useValue: users },
         // REQ-AUTH-02: ENTITLEMENT_READER is @Optional() on AuthService — most
         // tests omit it (undefined injected) to prove the 'free' fallback;
         // pass entitlementReader explicitly to test a resolved tier.
@@ -110,6 +150,11 @@ describe('AuthService.social', () => {
       generateToken: jest.fn(() => 'signed.jwt.token'),
       generateRefreshToken: jest.fn(() => 'signed.refresh.token'),
       verifyRefreshToken: jest.fn(),
+    };
+    users = {
+      getCanonicalSnapshot: jest.fn((userId: string) =>
+        Promise.resolve(canonicalSnapshot(userId)),
+      ),
     };
   });
 
@@ -159,11 +204,30 @@ describe('AuthService.social', () => {
 
       expect(result.user.has_completed_onboarding).toBe(false);
       // REQ-AUTH-02: a not-yet-onboarded new user has no access_mode yet
-      // (MED-2 — set only by OnboardingService.complete()).
+      // (MED-2 — set only by onboarding consent).
       expect(result.user.access_mode).toBeNull();
       // No ENTITLEMENT_READER provided in this test's module → @Optional()
       // fallback to the 'free' tier.
       expect(result.entitlement.plan).toBe('free');
+    });
+
+    it('records social_default provenance when a provider creates the display name', async () => {
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({
+          providerUserId: 'g-123',
+          email: 'A@Example.COM ',
+          displayName: 'Provider Alice',
+        }),
+      );
+      const { em, created } = buildEm(() => null);
+      const service = await buildService(em);
+
+      await service.social(baseDto);
+
+      expect(created.find((entry) => entry.entity === User)?.data).toMatchObject({
+        name: 'Provider Alice',
+        nameSource: 'social_default',
+      });
     });
 
     it('REQ-AUTH-02: returns the full entitlement snapshot + access_mode for a returning user', async () => {
@@ -190,6 +254,12 @@ describe('AuthService.social', () => {
         if (entity === User && w.id === 'user-uuid') return user;
         return null;
       });
+      users.getCanonicalSnapshot.mockResolvedValue(
+        canonicalSnapshot('user-uuid', {
+          has_completed_onboarding: true,
+          access_mode: 'life_map',
+        }),
+      );
       const service = await buildService(em);
 
       const result = await service.social(baseDto);
@@ -346,6 +416,9 @@ describe('AuthService.social', () => {
         if (entity === User && w.id === 'user-uuid') return user;
         return null;
       });
+      users.getCanonicalSnapshot.mockResolvedValue(
+        canonicalSnapshot('user-uuid', { has_completed_onboarding: true }),
+      );
       const service = await buildService(em);
 
       const result = await service.social(baseDto);
@@ -388,6 +461,77 @@ describe('AuthService.social', () => {
       expect(user.email).toBe('fb@example.com');
       expect(txEm.flush).toHaveBeenCalled();
       expect(result.user.is_new_user).toBe(false);
+    });
+
+    it('marks an existing provider-name backfill as social_default when Profile has not been submitted', async () => {
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
+        providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
+        email: 'a@example.com',
+        language: 'vi',
+        deletedAt: undefined,
+        name: null,
+        nameSource: undefined,
+      };
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({ providerUserId: 'g-123', displayName: 'Provider Alice' }),
+      );
+      const { em } = buildEm((entity, where) => {
+        const w = where as { providerUserId?: string; id?: string };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        if (entity === UserOnboarding) return null;
+        return null;
+      });
+      const service = await buildService(em);
+
+      await service.social(baseDto);
+
+      expect(user).toMatchObject({
+        name: 'Provider Alice',
+        nameSource: 'social_default',
+      });
+    });
+
+    it('never replaces an onboarding-authored name when a provider later returns one', async () => {
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
+        providerUserId: 'g-123',
+      };
+      const user = {
+        id: 'user-uuid',
+        email: 'a@example.com',
+        language: 'vi',
+        deletedAt: undefined,
+        name: 'Onboarding Alice',
+        nameSource: 'onboarding',
+      };
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({ providerUserId: 'g-123', displayName: 'Provider Alice' }),
+      );
+      const { em } = buildEm((entity, where) => {
+        const w = where as { providerUserId?: string; id?: string };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        if (entity === UserOnboarding)
+          return { userId: 'user-uuid', profileSubmittedAt: new Date() };
+        return null;
+      });
+      const service = await buildService(em);
+
+      await service.social(baseDto);
+
+      expect(user).toMatchObject({
+        name: 'Onboarding Alice',
+        nameSource: 'onboarding',
+      });
     });
 
     it('clears deletedAt for a soft-deleted user within the 30-day window and returns the user', async () => {
@@ -608,6 +752,12 @@ describe('AuthService.social', () => {
         preferredInterpretationLength: 'brief',
         ahaConsumed: false,
       });
+      users.getCanonicalSnapshot.mockResolvedValue(
+        canonicalSnapshot('user-uuid', {
+          access_mode: 'journal',
+          has_completed_onboarding: true,
+        }),
+      );
       const service = await buildService(em);
 
       const result = await service.refresh('old.refresh.token');
@@ -689,6 +839,45 @@ describe('AuthService.social', () => {
 
       expect(mockUser.journalPinLockedUntil).toBe(lockedUntil);
       expect(em.flush).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('issueSession()', () => {
+    it('issues a full token pair with the canonical user snapshot after consent', async () => {
+      const user = {
+        id: 'completed-user',
+        email: 'a@example.com',
+        language: 'vi',
+        role: 'user',
+        onboardingCompleted: true,
+        preferredInterpretationStyle: 'warm_friend',
+        preferredInterpretationLength: 'balanced',
+        ahaConsumed: false,
+      };
+      const canonical = {
+        ...(await users.getCanonicalSnapshot(user.id)),
+        user_id: user.id,
+        has_completed_onboarding: true,
+        access_mode: 'journal',
+        next_required_checkpoint: null,
+      };
+      users.getCanonicalSnapshot.mockResolvedValue(canonical);
+      const { em } = buildEm(() => null);
+      em.findOne.mockResolvedValue(user);
+      const service = await buildService(em, {
+        getTier: jest.fn(() => Promise.resolve('free')),
+      });
+
+      const result = await service.issueSession(user.id);
+
+      expect(tokenService.generateToken).toHaveBeenCalledWith(
+        expect.objectContaining({ sub: user.id, email: user.email }),
+      );
+      expect(tokenService.generateRefreshToken).toHaveBeenCalledWith({
+        sub: user.id,
+      });
+      expect(result.user).toEqual({ ...canonical, is_new_user: false });
+      expect(result.entitlement).toMatchObject({ plan: 'free' });
     });
   });
 

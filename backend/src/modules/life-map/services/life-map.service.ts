@@ -287,7 +287,7 @@ export class LifeMapService {
     // #11 — journal-mode users have no chart yet: `getOrHeal` (called deeper
     // in generateDeepDive) throws NotFoundException for them, and the
     // UserOnboarding lookup below is wasted too. Bail out before either.
-    // Both onboarding.complete() and rectification.apply() (the two callers)
+    // Both onboarding consent and rectification.apply() (the two callers)
     // set `accessMode` before triggering this, so it's already current here.
     if (user.accessMode === 'journal') {
       return null;
@@ -304,7 +304,7 @@ export class LifeMapService {
     // Generated BEFORE acquiring the lock/opening the transaction below — a
     // deep-dive engine call is a slow outbound network round trip, and
     // holding a DB row lock across it would replicate the same
-    // lock-across-network-call issue OnboardingService.complete() avoids.
+    // lock-across-network-call issue onboarding consent avoids.
     const content = await this.generateDeepDive({
       userId,
       user,

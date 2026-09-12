@@ -3,13 +3,13 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
-import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -30,6 +30,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     : super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
     on<AuthLoginSucceeded>(_onLoginSucceeded);
+    on<AuthOnboardingSnapshotUpdated>(_onOnboardingSnapshotUpdated);
+    on<AuthOnboardingSessionSaved>(_onOnboardingSessionSaved);
     on<AuthLoggedOut>(_onLoggedOut);
   }
 
@@ -80,6 +82,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthState.authenticated(event.user));
   }
 
+  void _onOnboardingSnapshotUpdated(
+    AuthOnboardingSnapshotUpdated event,
+    Emitter<AuthState> emit,
+  ) {
+    emit(AuthState.onboardingRequired(event.user));
+  }
+
+  void _onOnboardingSessionSaved(
+    AuthOnboardingSessionSaved event,
+    Emitter<AuthState> emit,
+  ) {
+    emit(AuthState.authenticated(event.session.user));
+  }
+
   Future<void> _onLoggedOut(
     AuthLoggedOut event,
     Emitter<AuthState> emit,
@@ -101,12 +117,16 @@ const mockUserStep1 = UserEntity(
   language: 'en',
   name: 'John Doe',
   gender: Gender.male,
-  sexualOrientation: SexualOrientation.heterosexuality,
+  sexualOrientation: SexualOrientation.heterosexual,
 );
 
 final mockUserStep2 = mockUserStep1.copyWith(birthDate: DateTime(1995, 8, 20));
 
-final mockUserStep3 = mockUserStep2.copyWith(birthPlace: mockBirthPlace);
+final mockUserStep3 = mockUserStep2.copyWith(
+  birthCity: mockBirthPlace.city,
+  birthLatitude: mockBirthPlace.latitude,
+  birthLongitude: mockBirthPlace.longitude,
+);
 
 final mockUserStep4 = mockUserStep3.copyWith(
   birthTimeKnowledge: BirthTimeKnowledge.known,
@@ -115,10 +135,7 @@ final mockUserStep4 = mockUserStep3.copyWith(
 );
 
 final mockUserStep5 = mockUserStep4.copyWith(
-  interests: const [
-    OnboardingInterest.spirituality,
-    OnboardingInterest.fengShuiLifestyle,
-  ],
+  interests: const [OnboardingInterest.spiritual],
 );
 
 final mockUserStep6 = mockUserStep5.copyWith(

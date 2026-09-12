@@ -16,10 +16,10 @@ import { BaseEntity, baseEntitySchema } from '@common/entities';
 export class BirthData extends BaseEntity {
   ownerUserId?: string;
   ownerProfileId?: string;
-  birthDate!: string; // YYYY-MM-DD
+  birthDate?: string; // YYYY-MM-DD
   birthTime?: string; // HH:MM:SS — unknown when the user doesn't know their birth time
-  birthCity!: string;
-  timezone!: string;
+  birthCity?: string;
+  timezone?: string;
   // core-vedic's /partner/charts AND its rectifyBirthTime gRPC both REQUIRE
   // latitude/longitude (it does not geocode from birthCity/timezone — confirmed
   // by live integration). These are persisted here so every downstream partner
@@ -54,10 +54,10 @@ export const birthDataSchema = new EntitySchema<BirthData, BaseEntity>({
       fieldName: 'owner_profile_id',
       nullable: true,
     },
-    birthDate: { type: 'date', fieldName: 'birth_date' },
+    birthDate: { type: 'date', fieldName: 'birth_date', nullable: true },
     birthTime: { type: 'time', fieldName: 'birth_time', nullable: true },
-    birthCity: { type: 'text', fieldName: 'birth_city' },
-    timezone: { type: 'string' },
+    birthCity: { type: 'text', fieldName: 'birth_city', nullable: true },
+    timezone: { type: 'string', nullable: true },
     latitude: { type: 'float', fieldName: 'latitude', nullable: true },
     longitude: { type: 'float', fieldName: 'longitude', nullable: true },
     timeVerified: {

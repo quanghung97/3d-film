@@ -55,12 +55,14 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStartupRequested value)?  startupRequested,TResult Function( AuthLoginSucceeded value)?  loginSucceeded,TResult Function( AuthLoggedOut value)?  loggedOut,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStartupRequested value)?  startupRequested,TResult Function( AuthLoginSucceeded value)?  loginSucceeded,TResult Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult Function( AuthLoggedOut value)?  loggedOut,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
 return startupRequested(_that);case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that);case AuthLoggedOut() when loggedOut != null:
+return loginSucceeded(_that);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
+return onboardingSnapshotUpdated(_that);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
+return onboardingSessionSaved(_that);case AuthLoggedOut() when loggedOut != null:
 return loggedOut(_that);case _:
   return orElse();
 
@@ -79,12 +81,14 @@ return loggedOut(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStartupRequested value)  startupRequested,required TResult Function( AuthLoginSucceeded value)  loginSucceeded,required TResult Function( AuthLoggedOut value)  loggedOut,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStartupRequested value)  startupRequested,required TResult Function( AuthLoginSucceeded value)  loginSucceeded,required TResult Function( AuthOnboardingSnapshotUpdated value)  onboardingSnapshotUpdated,required TResult Function( AuthOnboardingSessionSaved value)  onboardingSessionSaved,required TResult Function( AuthLoggedOut value)  loggedOut,}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested():
 return startupRequested(_that);case AuthLoginSucceeded():
-return loginSucceeded(_that);case AuthLoggedOut():
+return loginSucceeded(_that);case AuthOnboardingSnapshotUpdated():
+return onboardingSnapshotUpdated(_that);case AuthOnboardingSessionSaved():
+return onboardingSessionSaved(_that);case AuthLoggedOut():
 return loggedOut(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -99,12 +103,14 @@ return loggedOut(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStartupRequested value)?  startupRequested,TResult? Function( AuthLoginSucceeded value)?  loginSucceeded,TResult? Function( AuthLoggedOut value)?  loggedOut,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStartupRequested value)?  startupRequested,TResult? Function( AuthLoginSucceeded value)?  loginSucceeded,TResult? Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult? Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult? Function( AuthLoggedOut value)?  loggedOut,}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
 return startupRequested(_that);case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that);case AuthLoggedOut() when loggedOut != null:
+return loginSucceeded(_that);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
+return onboardingSnapshotUpdated(_that);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
+return onboardingSessionSaved(_that);case AuthLoggedOut() when loggedOut != null:
 return loggedOut(_that);case _:
   return null;
 
@@ -122,11 +128,13 @@ return loggedOut(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  startupRequested,TResult Function( UserEntity user)?  loginSucceeded,TResult Function()?  loggedOut,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  startupRequested,TResult Function( UserEntity user)?  loginSucceeded,TResult Function( UserEntity user)?  onboardingSnapshotUpdated,TResult Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult Function()?  loggedOut,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
 return startupRequested();case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that.user);case AuthLoggedOut() when loggedOut != null:
+return loginSucceeded(_that.user);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
+return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
+return onboardingSessionSaved(_that.session);case AuthLoggedOut() when loggedOut != null:
 return loggedOut();case _:
   return orElse();
 
@@ -145,11 +153,13 @@ return loggedOut();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  startupRequested,required TResult Function( UserEntity user)  loginSucceeded,required TResult Function()  loggedOut,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  startupRequested,required TResult Function( UserEntity user)  loginSucceeded,required TResult Function( UserEntity user)  onboardingSnapshotUpdated,required TResult Function( AuthSessionEntity session)  onboardingSessionSaved,required TResult Function()  loggedOut,}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested():
 return startupRequested();case AuthLoginSucceeded():
-return loginSucceeded(_that.user);case AuthLoggedOut():
+return loginSucceeded(_that.user);case AuthOnboardingSnapshotUpdated():
+return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved():
+return onboardingSessionSaved(_that.session);case AuthLoggedOut():
 return loggedOut();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -164,11 +174,13 @@ return loggedOut();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  startupRequested,TResult? Function( UserEntity user)?  loginSucceeded,TResult? Function()?  loggedOut,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  startupRequested,TResult? Function( UserEntity user)?  loginSucceeded,TResult? Function( UserEntity user)?  onboardingSnapshotUpdated,TResult? Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult? Function()?  loggedOut,}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
 return startupRequested();case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that.user);case AuthLoggedOut() when loggedOut != null:
+return loginSucceeded(_that.user);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
+return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
+return onboardingSessionSaved(_that.session);case AuthLoggedOut() when loggedOut != null:
 return loggedOut();case _:
   return null;
 
@@ -280,6 +292,156 @@ $UserEntityCopyWith<$Res> get user {
   
   return $UserEntityCopyWith<$Res>(_self.user, (value) {
     return _then(_self.copyWith(user: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class AuthOnboardingSnapshotUpdated implements AuthEvent {
+  const AuthOnboardingSnapshotUpdated(this.user);
+  
+
+ final  UserEntity user;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthOnboardingSnapshotUpdatedCopyWith<AuthOnboardingSnapshotUpdated> get copyWith => _$AuthOnboardingSnapshotUpdatedCopyWithImpl<AuthOnboardingSnapshotUpdated>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingSnapshotUpdated&&(identical(other.user, user) || other.user == user));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,user);
+
+@override
+String toString() {
+  return 'AuthEvent.onboardingSnapshotUpdated(user: $user)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthOnboardingSnapshotUpdatedCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $AuthOnboardingSnapshotUpdatedCopyWith(AuthOnboardingSnapshotUpdated value, $Res Function(AuthOnboardingSnapshotUpdated) _then) = _$AuthOnboardingSnapshotUpdatedCopyWithImpl;
+@useResult
+$Res call({
+ UserEntity user
+});
+
+
+$UserEntityCopyWith<$Res> get user;
+
+}
+/// @nodoc
+class _$AuthOnboardingSnapshotUpdatedCopyWithImpl<$Res>
+    implements $AuthOnboardingSnapshotUpdatedCopyWith<$Res> {
+  _$AuthOnboardingSnapshotUpdatedCopyWithImpl(this._self, this._then);
+
+  final AuthOnboardingSnapshotUpdated _self;
+  final $Res Function(AuthOnboardingSnapshotUpdated) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? user = null,}) {
+  return _then(AuthOnboardingSnapshotUpdated(
+null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserEntity,
+  ));
+}
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserEntityCopyWith<$Res> get user {
+  
+  return $UserEntityCopyWith<$Res>(_self.user, (value) {
+    return _then(_self.copyWith(user: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class AuthOnboardingSessionSaved implements AuthEvent {
+  const AuthOnboardingSessionSaved(this.session);
+  
+
+ final  AuthSessionEntity session;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthOnboardingSessionSavedCopyWith<AuthOnboardingSessionSaved> get copyWith => _$AuthOnboardingSessionSavedCopyWithImpl<AuthOnboardingSessionSaved>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingSessionSaved&&(identical(other.session, session) || other.session == session));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,session);
+
+@override
+String toString() {
+  return 'AuthEvent.onboardingSessionSaved(session: $session)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthOnboardingSessionSavedCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $AuthOnboardingSessionSavedCopyWith(AuthOnboardingSessionSaved value, $Res Function(AuthOnboardingSessionSaved) _then) = _$AuthOnboardingSessionSavedCopyWithImpl;
+@useResult
+$Res call({
+ AuthSessionEntity session
+});
+
+
+$AuthSessionEntityCopyWith<$Res> get session;
+
+}
+/// @nodoc
+class _$AuthOnboardingSessionSavedCopyWithImpl<$Res>
+    implements $AuthOnboardingSessionSavedCopyWith<$Res> {
+  _$AuthOnboardingSessionSavedCopyWithImpl(this._self, this._then);
+
+  final AuthOnboardingSessionSaved _self;
+  final $Res Function(AuthOnboardingSessionSaved) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? session = null,}) {
+  return _then(AuthOnboardingSessionSaved(
+null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
+as AuthSessionEntity,
+  ));
+}
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuthSessionEntityCopyWith<$Res> get session {
+  
+  return $AuthSessionEntityCopyWith<$Res>(_self.session, (value) {
+    return _then(_self.copyWith(session: value));
   });
 }
 }

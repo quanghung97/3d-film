@@ -326,6 +326,12 @@ abstract class AppLocalizations {
   /// **'Male'**
   String get onboardingGenderMale;
 
+  /// No description provided for @onboardingGenderOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get onboardingGenderOther;
+
   /// No description provided for @onboardingGenderPreferNotToSay.
   ///
   /// In en, this message translates to:
@@ -355,6 +361,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Bisexuality'**
   String get onboardingOrientationBisexuality;
+
+  /// No description provided for @onboardingOrientationQueer.
+  ///
+  /// In en, this message translates to:
+  /// **'Queer'**
+  String get onboardingOrientationQueer;
+
+  /// No description provided for @onboardingOrientationOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get onboardingOrientationOther;
 
   /// No description provided for @onboardingOrientationAsexuality.
   ///

@@ -9,6 +9,7 @@ import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/user/i_user_repository.dart';
 
 void main() {
   testWidgets(
@@ -20,7 +21,7 @@ void main() {
       addTearDown(authBloc.close);
       addTearDown(router.dispose);
 
-      authBloc.setState(const AuthState.onboardingRequired());
+      authBloc.setState(const AuthState.onboardingRequired(_onboardingUser));
 
       expect(await _redirectFor(router, context, Routes.paywall), isNull);
       expect(await _redirectFor(router, context, Routes.onboarding), isNull);
@@ -38,6 +39,10 @@ void main() {
       );
       expect(
         await _redirectFor(router, context, Routes.componentAudit),
+        Routes.onboarding,
+      );
+      expect(
+        await _redirectFor(router, context, Routes.ahaMoment),
         Routes.onboarding,
       );
       expect(await _redirectFor(router, context, '/other'), Routes.onboarding);
@@ -116,6 +121,13 @@ const _user = UserEntity(
   language: 'en',
 );
 
+const _onboardingUser = UserEntity(
+  id: 'onboarding-user-id',
+  isNewUser: true,
+  hasCompletedOnboarding: false,
+  language: 'en',
+);
+
 final class _RedirectCase {
   const _RedirectCase(this.authState, this.location, this.expectedRedirect);
 
@@ -129,6 +141,7 @@ final class _TestAuthBloc extends AuthBloc {
     : super(
         _UnusedAuthRepository(),
         LocalAuthSessionStore(_InMemorySecureStore()),
+        _UnusedUserRepository(),
       );
 
   void setState(AuthState state) => emit(state);
@@ -156,4 +169,9 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String language,
     String? timezone,
   }) => throw UnimplementedError();
+}
+
+final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> fetchMe() => throw UnimplementedError();
 }

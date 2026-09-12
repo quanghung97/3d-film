@@ -6,7 +6,7 @@ import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 part 'auth_session_response.freezed.dart';
 part 'auth_session_response.g.dart';
 
-/// Response envelope returned by `POST /auth/social` and `POST /auth/refresh`.
+/// Response envelope returned by auth token endpoints and final consent.
 @Freezed(fromJson: true, toJson: false)
 abstract class AuthSessionResponse with _$AuthSessionResponse {
   const AuthSessionResponse._();

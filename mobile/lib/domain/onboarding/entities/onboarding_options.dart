@@ -6,20 +6,24 @@ enum Gender {
   male,
   @JsonValue('female')
   female,
+  @JsonValue('other')
+  other,
   @JsonValue('prefer_not_to_say')
   preferNotToSay,
 }
 
 /// Sexual-orientation values collected by the onboarding profile step.
 enum SexualOrientation {
-  @JsonValue('heterosexuality')
-  heterosexuality,
-  @JsonValue('homosexuality')
-  homosexuality,
-  @JsonValue('bisexuality')
-  bisexuality,
-  @JsonValue('asexuality')
-  asexuality,
+  @JsonValue('heterosexual')
+  heterosexual,
+  @JsonValue('homosexual')
+  homosexual,
+  @JsonValue('bisexual')
+  bisexual,
+  @JsonValue('queer')
+  queer,
+  @JsonValue('other')
+  other,
   @JsonValue('prefer_not_to_say')
   preferNotToSay,
 }
@@ -32,14 +36,16 @@ enum OnboardingInterest {
   career,
   @JsonValue('finance')
   finance,
-  @JsonValue('spiritual')
-  spirituality,
   @JsonValue('love')
-  lovePartnership,
-  // The onboarding UI keeps these choices distinct while the current API
-  // groups both under the supported spiritual domain.
+  love,
   @JsonValue('spiritual')
-  family,
-  @JsonValue('spiritual')
-  fengShuiLifestyle,
+  spiritual,
+}
+
+/// The user's explicit answer about knowing their exact birth time.
+enum BirthTimeKnowledge {
+  @JsonValue('known')
+  known,
+  @JsonValue('unknown')
+  unknown,
 }

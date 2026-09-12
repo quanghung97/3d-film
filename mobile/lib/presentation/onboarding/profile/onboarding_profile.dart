@@ -23,11 +23,11 @@ class OnboardingProfile extends StatelessWidget {
   final int step;
   final int totalSteps;
   final String name;
-  final Gender gender;
-  final SexualOrientation sexualOrientation;
+  final Gender? gender;
+  final SexualOrientation? sexualOrientation;
   final ValueChanged<String> onNameChanged;
-  final ValueChanged<Gender> onGenderChanged;
-  final ValueChanged<SexualOrientation> onOrientationChanged;
+  final ValueChanged<Gender?> onGenderChanged;
+  final ValueChanged<SexualOrientation?> onOrientationChanged;
 
   @override
   Widget build(BuildContext context) {

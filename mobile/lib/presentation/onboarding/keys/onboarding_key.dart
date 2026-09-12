@@ -24,7 +24,13 @@ abstract final class OnboardingKey {
   static const interestsDescription = ValueKey<String>(
     'onboarding.interestsDescription',
   );
+  static const interestsDivider = ValueKey<String>(
+    'onboarding.interestsDivider',
+  );
   static const interestsPrompt = ValueKey<String>('onboarding.interestsPrompt');
+  static const interestsCatalog = ValueKey<String>(
+    'onboarding.interestsCatalog',
+  );
 
   static ValueKey<String> interestOption(String value) =>
       ValueKey<String>('onboarding.interestOption.$value');
@@ -50,7 +56,10 @@ abstract final class OnboardingKey {
   static const stepLabel = ValueKey<String>('onboarding.stepLabel');
   static const profileCard = ValueKey<String>('onboarding.profileCard');
   static const nameField = ValueKey<String>('onboarding.nameField');
+  static const pageView = ValueKey<String>('onboarding.pageView');
   static const continueButton = ValueKey<String>('onboarding.continueButton');
+  static const continueLoading = ValueKey<String>('onboarding.continueLoading');
+  static const continueError = ValueKey<String>('onboarding.continueError');
   static const consentCard = ValueKey<String>('onboarding.consentCard');
   static const consentDescription = ValueKey<String>(
     'onboarding.consentDescription',
@@ -60,6 +69,18 @@ abstract final class OnboardingKey {
     'onboarding.consentAcknowledgement',
   );
   static const consentTerms = ValueKey<String>('onboarding.consentTerms');
+  static const consentTermsLink = ValueKey<String>(
+    'onboarding.consentTermsLink',
+  );
+  static const consentTermsGradient = ValueKey<String>(
+    'onboarding.consentTermsGradient',
+  );
+  static const consentPrivacyLink = ValueKey<String>(
+    'onboarding.consentPrivacyLink',
+  );
+  static const consentPrivacyGradient = ValueKey<String>(
+    'onboarding.consentPrivacyGradient',
+  );
   static const completionError = ValueKey<String>('onboarding.completionError');
   static const birthDateCard = ValueKey<String>('onboarding.birthDateCard');
   static const birthDateDatePicker = ValueKey<String>(

@@ -7,6 +7,7 @@ extension GenderDisplayName on Gender {
   String displayName(AppLocalizations l10n) => switch (this) {
     Gender.male => l10n.onboardingGenderMale,
     Gender.female => l10n.onboardingGenderFemale,
+    Gender.other => l10n.onboardingGenderOther,
     Gender.preferNotToSay => l10n.onboardingGenderPreferNotToSay,
   };
 }
@@ -15,17 +16,19 @@ extension GenderOptionKey on Gender {
   String get optionKey => switch (this) {
     Gender.male => 'male',
     Gender.female => 'female',
+    Gender.other => 'other',
     Gender.preferNotToSay => 'prefer_not_to_say',
   };
 }
 
 extension SexualOrientationDisplayName on SexualOrientation {
   String displayName(AppLocalizations l10n) => switch (this) {
-    SexualOrientation.heterosexuality =>
+    SexualOrientation.heterosexual =>
       l10n.onboardingOrientationHeterosexuality,
-    SexualOrientation.homosexuality => l10n.onboardingOrientationHomosexuality,
-    SexualOrientation.bisexuality => l10n.onboardingOrientationBisexuality,
-    SexualOrientation.asexuality => l10n.onboardingOrientationAsexuality,
+    SexualOrientation.homosexual => l10n.onboardingOrientationHomosexuality,
+    SexualOrientation.bisexual => l10n.onboardingOrientationBisexuality,
+    SexualOrientation.queer => l10n.onboardingOrientationQueer,
+    SexualOrientation.other => l10n.onboardingOrientationOther,
     SexualOrientation.preferNotToSay =>
       l10n.onboardingOrientationPreferNotToSay,
   };
@@ -33,10 +36,11 @@ extension SexualOrientationDisplayName on SexualOrientation {
 
 extension SexualOrientationOptionKey on SexualOrientation {
   String get optionKey => switch (this) {
-    SexualOrientation.heterosexuality => 'heterosexuality',
-    SexualOrientation.homosexuality => 'homosexuality',
-    SexualOrientation.bisexuality => 'bisexuality',
-    SexualOrientation.asexuality => 'asexuality',
+    SexualOrientation.heterosexual => 'heterosexual',
+    SexualOrientation.homosexual => 'homosexual',
+    SexualOrientation.bisexual => 'bisexual',
+    SexualOrientation.queer => 'queer',
+    SexualOrientation.other => 'other',
     SexualOrientation.preferNotToSay => 'prefer_not_to_say',
   };
 }

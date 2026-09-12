@@ -52,9 +52,9 @@ class OnboardingBirthDateCard extends StatelessWidget {
                       fontWeight: FontWeight.w400,
                     ),
                   ),
-                  SizedBox(height: 16.36.h),
+                  SizedBox(height: 16.h),
                   const Divider(height: 1, thickness: 1, color: lineColor),
-                  SizedBox(height: 16.36.h),
+                  SizedBox(height: 16.h),
                   //* Birthdate Picker Section: Selects day, month and year.
                   AppDatePicker(
                     key: OnboardingKey.birthDateDatePicker,
@@ -67,7 +67,7 @@ class OnboardingBirthDateCard extends StatelessWidget {
                     monthSelectedValueKey: OnboardingKey.birthDateMonthValue,
                     yearSelectedValueKey: OnboardingKey.birthDateYearValue,
                   ),
-                  SizedBox(height: 16.36.h),
+                  SizedBox(height: 16.h),
                   const Divider(height: 1, thickness: 1, color: lineColor),
                 ],
               ),

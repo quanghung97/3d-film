@@ -12,11 +12,11 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   const factory OnboardingEvent.nameChanged(String name) =
       OnboardingNameChanged;
 
-  const factory OnboardingEvent.genderChanged(Gender gender) =
+  const factory OnboardingEvent.genderChanged(Gender? gender) =
       OnboardingGenderChanged;
 
   const factory OnboardingEvent.orientationChanged(
-    SexualOrientation orientation,
+    SexualOrientation? orientation,
   ) = OnboardingOrientationChanged;
 
   const factory OnboardingEvent.profileDefaultsInitialized() =
@@ -58,6 +58,7 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   const factory OnboardingEvent.consentChanged(bool accepted) =
       OnboardingConsentChanged;
 
-  const factory OnboardingEvent.completeRequested() =
-      OnboardingCompleteRequested;
+  /// Persists the checkpoint represented by the active physical page.
+  const factory OnboardingEvent.continueRequested() =
+      OnboardingContinueRequested;
 }

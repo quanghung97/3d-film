@@ -10,12 +10,14 @@ import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 import type { EntitlementReader } from '@common/security/entitlement-reader';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { Consent } from '@/modules/onboarding/entities/consent.entity';
-import { Interest } from '@/modules/onboarding/entities/interest.entity';
+import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserActionStatus } from '../enums';
 import type {
   AppConfigResult,
+  CanonicalUserSnapshot,
   DeleteAccountResult,
+  NextRequiredCheckpoint,
   UserMeResult,
 } from '../interfaces';
 
@@ -34,42 +36,105 @@ export class UsersService {
    * Return the authenticated user's persisted profile in the mobile API shape.
    */
   async getMe(userId: string): Promise<UserMeResult> {
-    const user = await this.em.findOne(User, { id: userId });
+    const snapshot = await this.getCanonicalSnapshot(userId);
+
+    return {
+      success: true,
+      message: 'User profile retrieved',
+      data: snapshot,
+    };
+  }
+
+  /**
+   * Build the authoritative current-user snapshot shared by user-me,
+   * onboarding checkpoints, and final session issuance.
+   */
+  async getCanonicalSnapshot(userId: string): Promise<CanonicalUserSnapshot> {
+    const user = await this.em.findOne(
+      User,
+      { id: userId },
+      {
+        fields: [
+          'id',
+          'language',
+          'email',
+          'name',
+          'nameSource',
+          'avatarUrl',
+          'accessMode',
+          'gender',
+          'sexualOrientation',
+          'onboardingCompleted',
+          'preferredInterpretationStyle',
+          'preferredInterpretationLength',
+        ],
+      },
+    );
     if (!user) {
       throw new UnauthorizedException('No valid JWT token provided');
     }
 
-    const [birthData, interests, consents, isPro] = await Promise.all([
-      this.em.findOne(BirthData, { ownerUserId: userId }),
-      this.em.find(Interest, { userId }),
-      this.em.find(Consent, { userId }),
+    const [birthData, onboarding, consents, isPro] = await Promise.all([
+      this.em.findOne(
+        BirthData,
+        { ownerUserId: userId },
+        {
+          fields: [
+            'birthDate',
+            'birthTime',
+            'birthCity',
+            'timezone',
+            'latitude',
+            'longitude',
+          ],
+        },
+      ),
+      this.em.findOne(UserOnboarding, { userId }),
+      this.em.find(Consent, {
+        userId,
+        consentType: { $in: ['tos', 'finance_disclaimer'] },
+      }),
       this.entitlementReader.isPremium(userId),
     ]);
     const birthTime = this.mapBirthTime(birthData?.birthTime);
 
     return {
-      success: true,
-      message: 'User profile retrieved',
-      data: {
-        user_id: user.id,
-        is_new_user: false,
-        has_completed_onboarding: user.onboardingCompleted,
-        language: user.language,
-        name: user.name ?? null,
-        avatar_url: user.avatarUrl ?? null,
-        access_mode: user.accessMode ?? null,
-        gender: user.gender ?? null,
-        sexual_orientation: user.sexualOrientation ?? null,
-        birth_date: birthData?.birthDate ?? null,
-        birth_time_knowledge: birthTime.knowledge,
-        birth_hour: birthTime.hour,
-        birth_minute: birthTime.minute,
-        interests: interests.map((interest) => interest.interestKey),
-        reading_voice: user.preferredInterpretationStyle ?? null,
-        reading_length: user.preferredInterpretationLength ?? null,
-        is_pro: isPro,
-        consent_accepted: this.hasRequiredConsent(consents),
-      },
+      user_id: user.id,
+      is_new_user: false,
+      has_completed_onboarding: user.onboardingCompleted,
+      language: user.language,
+      email: user.email ?? null,
+      name: user.name ?? null,
+      name_source: user.nameSource ?? null,
+      avatar_url: user.avatarUrl ?? null,
+      access_mode: user.accessMode ?? null,
+      gender: user.gender ?? null,
+      sexual_orientation: user.sexualOrientation ?? null,
+      birth_date: birthData?.birthDate ?? null,
+      birth_city: birthData?.birthCity ?? null,
+      birth_timezone: birthData?.timezone ?? null,
+      birth_latitude: birthData?.latitude ?? null,
+      birth_longitude: birthData?.longitude ?? null,
+      birth_time_knowledge: this.mapBirthTimeKnowledge(
+        onboarding?.birthTimeKnown,
+      ),
+      birth_hour: birthTime.hour,
+      birth_minute: birthTime.minute,
+      interests: onboarding?.selectedInterest
+        ? [onboarding.selectedInterest]
+        : [],
+      reading_voice: user.preferredInterpretationStyle ?? null,
+      reading_length: user.preferredInterpretationLength ?? null,
+      consent_accepted: this.hasRequiredConsent(consents),
+      profile_submitted_at:
+        onboarding?.profileSubmittedAt?.toISOString() ?? null,
+      last_submitted_checkpoint: onboarding?.lastSubmittedCheckpoint ?? null,
+      next_required_checkpoint: this.getNextRequiredCheckpoint(
+        user,
+        onboarding,
+        birthData,
+      ),
+      is_pro: isPro,
     };
   }
 
@@ -100,24 +165,80 @@ export class UsersService {
   }
 
   private mapBirthTime(birthTime?: string): {
-    knowledge: 'known' | 'unknown' | null;
     hour: number | null;
     minute: number | null;
   } {
-    if (birthTime === undefined) {
-      return { knowledge: null, hour: null, minute: null };
-    }
-
     if (!birthTime) {
-      return { knowledge: 'unknown', hour: null, minute: null };
+      return { hour: null, minute: null };
     }
 
     const [hour, minute] = birthTime.split(':').map(Number);
     return {
-      knowledge: 'known',
       hour: Number.isFinite(hour) ? hour : null,
       minute: Number.isFinite(minute) ? minute : null,
     };
+  }
+
+  private mapBirthTimeKnowledge(
+    birthTimeKnown?: boolean,
+  ): 'known' | 'unknown' | null {
+    if (birthTimeKnown === undefined || birthTimeKnown === null) {
+      return null;
+    }
+
+    return birthTimeKnown ? 'known' : 'unknown';
+  }
+
+  private getNextRequiredCheckpoint(
+    user: Pick<User, 'onboardingCompleted' | 'preferredInterpretationStyle'>,
+    onboarding: UserOnboarding | null,
+    birthData: Pick<
+      BirthData,
+      'birthDate' | 'birthCity' | 'timezone' | 'birthTime'
+    > | null,
+  ): NextRequiredCheckpoint {
+    if (user.onboardingCompleted) {
+      return null;
+    }
+
+    if (!onboarding?.profileSubmittedAt) {
+      return 'profile';
+    }
+
+    if (!birthData?.birthDate) {
+      return 'birthDate';
+    }
+
+    if (!birthData.birthCity || !birthData.timezone) {
+      return 'birthPlace';
+    }
+
+    if (onboarding.birthTimeKnown == null) {
+      return 'birthTimeKnowledge';
+    }
+
+    // The canonical unknown marker plus the latest time-knowledge checkpoint
+    // means this branch was revised; retained preferences need reconfirmation.
+    if (
+      onboarding.birthTimeKnown === false &&
+      onboarding.lastSubmittedCheckpoint === 'birthTimeKnowledge'
+    ) {
+      return 'preferences';
+    }
+
+    if (onboarding.birthTimeKnown && !birthData.birthTime) {
+      return 'birthTime';
+    }
+
+    if (!user.preferredInterpretationStyle || !onboarding.selectedInterest) {
+      return 'preferences';
+    }
+
+    if (!onboarding.readingLengthSubmittedAt) {
+      return 'readingLength';
+    }
+
+    return 'consent';
   }
 
   private hasRequiredConsent(

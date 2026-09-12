@@ -1,5 +1,8 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 part 'user_local.g.dart';
 
@@ -10,13 +13,32 @@ part 'user_local.g.dart';
 class UserLocal {
   UserLocal({
     required this.id,
-    this.email,
-    this.name,
-    this.avatarUrl,
     @JsonKey(defaultValue: false) this.isNewUser = false,
     @JsonKey(defaultValue: false) this.hasCompletedOnboarding = false,
     @JsonKey(defaultValue: 'en') this.language = 'en',
     this.accessMode,
+    this.email,
+    this.name,
+    this.nameSource,
+    this.avatarUrl,
+    this.gender,
+    this.sexualOrientation,
+    this.birthDate,
+    this.birthCity,
+    this.birthTimezone,
+    this.birthLatitude,
+    this.birthLongitude,
+    this.birthTimeKnowledge,
+    this.birthHour,
+    this.birthMinute,
+    this.interests,
+    this.readingVoice,
+    this.readingLength,
+    @JsonKey(defaultValue: false) this.isPro = false,
+    @JsonKey(defaultValue: false) this.consentAccepted = false,
+    this.profileSubmittedAt,
+    this.lastSubmittedCheckpoint,
+    this.nextRequiredCheckpoint,
   });
 
   factory UserLocal.fromJson(Map<String, dynamic> json) =>
@@ -24,23 +46,61 @@ class UserLocal {
 
   factory UserLocal.fromEntity(UserEntity entity) => UserLocal(
     id: entity.id,
-    email: entity.email,
-    name: entity.name,
-    avatarUrl: entity.avatarUrl,
     isNewUser: entity.isNewUser,
     hasCompletedOnboarding: entity.hasCompletedOnboarding,
     language: entity.language,
     accessMode: entity.accessMode,
+    email: entity.email,
+    name: entity.name,
+    nameSource: entity.nameSource,
+    avatarUrl: entity.avatarUrl,
+    gender: entity.gender,
+    sexualOrientation: entity.sexualOrientation,
+    birthDate: entity.birthDate,
+    birthCity: entity.birthCity,
+    birthTimezone: entity.birthTimezone,
+    birthLatitude: entity.birthLatitude,
+    birthLongitude: entity.birthLongitude,
+    birthTimeKnowledge: entity.birthTimeKnowledge,
+    birthHour: entity.birthHour,
+    birthMinute: entity.birthMinute,
+    interests: entity.interests,
+    readingVoice: entity.readingVoice,
+    readingLength: entity.readingLength,
+    isPro: entity.isPro,
+    consentAccepted: entity.consentAccepted,
+    profileSubmittedAt: entity.profileSubmittedAt,
+    lastSubmittedCheckpoint: entity.lastSubmittedCheckpoint,
+    nextRequiredCheckpoint: entity.nextRequiredCheckpoint,
   );
 
   final String id;
-  final String? email;
-  final String? name;
-  final String? avatarUrl;
   final bool isNewUser;
   final bool hasCompletedOnboarding;
   final String language;
   final String? accessMode;
+  final String? email;
+  final String? name;
+  final UserNameSource? nameSource;
+  final String? avatarUrl;
+  final Gender? gender;
+  final SexualOrientation? sexualOrientation;
+  final DateTime? birthDate;
+  final String? birthCity;
+  final String? birthTimezone;
+  final double? birthLatitude;
+  final double? birthLongitude;
+  final BirthTimeKnowledge? birthTimeKnowledge;
+  final int? birthHour;
+  final int? birthMinute;
+  final List<OnboardingInterest>? interests;
+  final OnboardingReadingVoice? readingVoice;
+  final OnboardingReadingLengthEnum? readingLength;
+  final bool isPro;
+  final bool consentAccepted;
+  final DateTime? profileSubmittedAt;
+  final OnboardingCheckpoint? lastSubmittedCheckpoint;
+  final OnboardingCheckpoint? nextRequiredCheckpoint;
 
   Map<String, dynamic> toJson() => _$UserLocalToJson(this);
 
@@ -52,6 +112,25 @@ class UserLocal {
     accessMode: accessMode,
     email: email,
     name: name,
+    nameSource: nameSource,
     avatarUrl: avatarUrl,
+    gender: gender,
+    sexualOrientation: sexualOrientation,
+    birthDate: birthDate,
+    birthCity: birthCity,
+    birthTimezone: birthTimezone,
+    birthLatitude: birthLatitude,
+    birthLongitude: birthLongitude,
+    birthTimeKnowledge: birthTimeKnowledge,
+    birthHour: birthHour,
+    birthMinute: birthMinute,
+    interests: interests,
+    readingVoice: readingVoice,
+    readingLength: readingLength,
+    isPro: isPro,
+    consentAccepted: consentAccepted,
+    profileSubmittedAt: profileSubmittedAt,
+    lastSubmittedCheckpoint: lastSubmittedCheckpoint,
+    nextRequiredCheckpoint: nextRequiredCheckpoint,
   );
 }

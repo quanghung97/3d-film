@@ -132,6 +132,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGenderMale => 'Male';
 
   @override
+  String get onboardingGenderOther => 'Other';
+
+  @override
   String get onboardingGenderPreferNotToSay => 'Preferred not to say';
 
   @override
@@ -145,6 +148,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingOrientationBisexuality => 'Bisexuality';
+
+  @override
+  String get onboardingOrientationQueer => 'Queer';
+
+  @override
+  String get onboardingOrientationOther => 'Other';
 
   @override
   String get onboardingOrientationAsexuality => 'Asexuality';

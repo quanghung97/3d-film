@@ -1,11 +1,9 @@
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { VedicRestClient } from '../../vedic/services/vedic-rest-client.service';
 import { BirthData } from '../entities/birth-data.entity';
@@ -54,7 +52,7 @@ export class CustomerChartResolverService {
     private readonly vedic: VedicRestClient,
   ) {}
 
-  /** First-time customer + chart creation for a user (called by onboarding, Task 3). */
+  /** First-time customer + chart creation for a user during onboarding completion. */
   async bootstrap(
     userId: string,
     birth: BootstrapBirthInput,
@@ -65,8 +63,7 @@ export class CustomerChartResolverService {
     // the partner API only accepts it when `gender === 'other'`, and our
     // onboarding enum (heterosexual/homosexual/queer/…) has no lossless
     // mapping onto its accepted set (gay/lesbian/bisexual/…). It is still
-    // persisted locally on the User row. See
-    // CompleteOnboardingDto's documented contract.
+    // persisted locally on the User row. See the onboarding checkpoint contract.
     const customerId = await this.vedic.findOrCreateCustomer({
       name: birth.name,
       gender: birth.gender,
@@ -81,55 +78,6 @@ export class CustomerChartResolverService {
       timezone: birth.timezone,
       gender: birth.gender,
     });
-
-    const birthData = this.em.create(
-      BirthData,
-      {
-        ownerUserId: userId,
-        birthDate: birth.birthDate,
-        birthTime: birth.birthTime,
-        birthCity: birth.birthCity,
-        timezone: birth.timezone,
-        // Persist coordinates core-vedic requires at every chart/rectify call
-        // (it does no geocoding). Read back in rectify turns and apply().
-        latitude: birth.latitude,
-        longitude: birth.longitude,
-        customerId,
-        chartId: chart.id,
-        // Persist the full native chart verbatim (mirrors SynastryTurn.result).
-        // NOT a secret, unlike the sealed narrative text — surfaced on demand.
-        chartResult: chart.result,
-        // bootstrap() only ever runs for a real, known birth time (PRIN-004 —
-        // never fake one), unlike updateBirthTime()'s rectification-applied
-        // time. Both paths represent a verified time, so both must set the
-        // flag — this one just previously didn't.
-        timeVerified: true,
-      },
-      { partial: true },
-    );
-    this.em.persist(birthData);
-
-    try {
-      await this.em.flush();
-    } catch (err) {
-      if (err instanceof UniqueConstraintViolationException) {
-        // Concurrent bootstrap() for the same user lost the race on
-        // birth_data's owner_user_id unique constraint. The REST calls above
-        // already ran twice (wasteful but harmless — core-vedic is
-        // idempotent on find-or-create), so return the winner's row instead
-        // of leaking the raw MikroORM exception.
-        const existing = await this.em.findOne(BirthData, {
-          ownerUserId: userId,
-        });
-        if (existing?.customerId && existing?.chartId) {
-          return { customerId: existing.customerId, chartId: existing.chartId };
-        }
-        throw new ConflictException(
-          `birth_data already exists for user ${userId}`,
-        );
-      }
-      throw err;
-    }
 
     return {
       customerId,
@@ -197,6 +145,18 @@ export class CustomerChartResolverService {
     if (!birthData) {
       throw new NotFoundException(
         `No bootstrapped chart found for user ${userId}`,
+      );
+    }
+
+    if (
+      !birthData.birthDate ||
+      !birthData.birthCity ||
+      !birthData.timezone ||
+      birthData.latitude == null ||
+      birthData.longitude == null
+    ) {
+      throw new BadRequestException(
+        'Birth data is incomplete for chart creation',
       );
     }
 

@@ -6,17 +6,22 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
-import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { AppException } from '@common/exceptions';
+import { advisoryLockKeys } from '@common/sqs/helpers';
 import {
   ENTITLEMENT_READER,
   type EntitlementReader,
 } from '@common/security/entitlement-reader';
 import { User } from '@/modules/users/entities/user.entity';
+import { UsersService } from '@/modules/users/services/users.service';
+import { UserNameSource } from '@/modules/users/enums';
+import type { CanonicalUserSnapshot } from '@/modules/users/interfaces';
+import { AuthService } from '@/modules/auth/services/auth.service';
+import type { SocialAuthResult } from '@/modules/auth/interfaces';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
-import { BirthDataDto } from '../dto/birth-data.dto';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import type { BootstrapBirthInput } from '@/modules/identity/interfaces';
 import type { PartnerGender } from '@/modules/vedic/interfaces';
 import { UserOnboarding } from '../entities/user-onboarding.entity';
 import { Interest } from '../entities/interest.entity';
@@ -25,14 +30,15 @@ import {
   InterpretationLength,
   InterpretationStyle,
   ProfileGender,
+  OnboardingCheckpoint,
 } from '../enums';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import type {
-  CompleteOnboardingDto,
-  OnboardingResponseDto,
   PreferencesResponseDto,
+  UpdateOnboardingDto,
   UpdatePreferencesDto,
 } from '../dto';
+import type { OnboardingCheckpointResult } from '../interfaces';
 
 /**
  * `USER.gender` (`male|female|prefer_not_to_say`) → the partner API's
@@ -45,10 +51,7 @@ function mapGender(gender: ProfileGender): PartnerGender {
     : 'other';
 }
 
-/**
- * OnboardingService (F02) — `POST /onboarding/complete` and
- * `PATCH /users/me/preferences`.
- */
+/** Onboarding checkpoint persistence and post-onboarding preferences. */
 @Injectable()
 export class OnboardingService {
   private readonly logger = new Logger(OnboardingService.name);
@@ -60,187 +63,447 @@ export class OnboardingService {
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement: EntitlementReader | null,
     private readonly lifeMap: LifeMapService,
+    private readonly users: UsersService,
+    private readonly auth: AuthService,
   ) {}
 
-  /**
-   * Establishes BirthData (directly or via `identity.bootstrap`), then writes
-   * User's new columns + UserOnboarding + Interest + Consent in one fast
-   * DB-only transaction. Guarded by `onboarding_completed` so a second call —
-   * the only way BIRTH_DATA could otherwise be re-written — is rejected with
-   * AUTH-003 before any *transactional* write happens (REQ-BIRTH-001
-   * birth-data-immutable); a cheap pre-check below additionally skips the
-   * birth-chart step itself on a sequential double-submit.
-   */
-  async complete(
+  /** Persist a single onboarding checkpoint without advancing client state locally. */
+  async update(
     userId: string,
-    dto: CompleteOnboardingDto,
-  ): Promise<OnboardingResponseDto> {
-    const accessMode = dto.birth_time_known ? 'life_map' : 'journal';
-    const now = new Date();
+    dto: UpdateOnboardingDto,
+  ): Promise<OnboardingCheckpointResult | SocialAuthResult> {
+    const current = await this.users.getCanonicalSnapshot(userId);
+    this.assertCheckpointCanBeSubmitted(
+      dto.checkpoint,
+      current.next_required_checkpoint,
+    );
 
-    // Cheap pre-check ahead of the (possibly network-bound) birth-chart step
-    // below — skips paying for identity.bootstrap()'s 2 core-vedic REST calls
-    // on an already-completed account. NOT itself sufficient to close the
-    // double-submit race (two concurrent first calls both pass this check) —
-    // the UniqueConstraintViolationException catch around the transaction
-    // below closes that window.
-    const caller = await this.em.findOne(User, { id: userId });
-    if (!caller) {
-      throw new UnauthorizedException('No valid JWT token provided');
-    }
-    if (caller.onboardingCompleted) {
-      throw new AppException('AUTH-003', 403);
+    if (dto.checkpoint === OnboardingCheckpoint.CONSENT) {
+      return this.completeConsent(userId, dto, current);
     }
 
-    // PRIN-004 — never fake a birth time. `bootstrap()` always creates a
-    // chart, so it's only called when a real time was collected; otherwise
-    // BirthData is written directly with birthTime left unset.
-    //
-    // Runs BEFORE the transaction below (perf): this step used to run
-    // *inside* it, holding Postgres row locks across identity.bootstrap()'s
-    // two outbound core-vedic network calls (findOrCreateCustomer,
-    // createChart). MikroORM propagates an open transaction ambiently
-    // (AsyncLocalStorage-based TransactionContext) to ANY EntityManager call
-    // made in the same async chain — including
-    // CustomerChartResolverService's own separately-injected EntityManager —
-    // so that lock hold was real, not just for the local DB writes. Moving
-    // this step out is safe: both branches below self-heal on a retry
-    // (UniqueConstraintViolationException caught, existing row returned —
-    // mirrors `bootstrap()`'s own handling), and `onboardingCompleted` is
-    // only ever flipped to true in the DB-only transaction that follows, so a
-    // failure here never marks onboarding complete without a birth
-    // chart/BirthData already in place.
-    let birthDataDto: BirthDataDto;
-    if (dto.birth_time_known) {
-      // Known latency tradeoff (Task 3 resolved decisions): this is still a
-      // synchronous REST round trip on the request path — no saga/outbox for
-      // this path in the MVP. sexual_orientation is intentionally NOT
-      // forwarded (see mapGender's doc comment above).
-      const ref = await this.identity.bootstrap(userId, {
-        name: dto.name,
-        gender: mapGender(dto.gender),
-        birthDate: dto.birth_date,
-        birthTime: dto.birth_time!,
-        birthCity: dto.birth_city,
-        timezone: dto.timezone,
-        latitude: dto.birth_latitude,
-        longitude: dto.birth_longitude,
-      });
-      // Built from bootstrap()'s in-memory return value + the request DTO —
-      // no redundant post-transaction BirthData re-query (previously this
-      // method re-read the row it had just written).
-      birthDataDto = this.toBirthDataDto({
-        birthDate: dto.birth_date,
-        birthTime: dto.birth_time,
-        birthCity: dto.birth_city,
-        timezone: dto.timezone,
-        timeVerified: true, // bootstrap() only ever runs for a known, real time
-        chartId: ref.chartId,
-        customerId: ref.customerId,
-        chartResult: ref.chartResult,
-      });
-    } else {
-      const birthData = await this.createBirthDataDirect(userId, dto);
-      birthDataDto = this.toBirthDataDto(birthData);
+    switch (dto.checkpoint) {
+      case OnboardingCheckpoint.PROFILE:
+        await this.saveProfile(userId, dto);
+        break;
+      case OnboardingCheckpoint.BIRTH_DATE:
+        await this.saveBirthDate(userId, dto);
+        break;
+      case OnboardingCheckpoint.BIRTH_PLACE:
+        await this.saveBirthPlace(userId, dto);
+        break;
+      case OnboardingCheckpoint.BIRTH_TIME_KNOWLEDGE:
+        await this.saveBirthTimeKnowledge(userId, dto);
+        break;
+      case OnboardingCheckpoint.BIRTH_TIME:
+        await this.saveBirthTime(userId, dto);
+        break;
+      case OnboardingCheckpoint.PREFERENCES:
+        await this.savePreferences(userId, dto);
+        break;
+      case OnboardingCheckpoint.READING_LENGTH:
+        await this.saveReadingLength(userId, dto);
+        break;
+      default:
+        throw new AppException('VAL-001', 400);
     }
 
-    try {
-      await this.em.transactional(async (tx) => {
-        const user = await tx.findOne(User, { id: userId });
-        if (!user) {
-          throw new UnauthorizedException('No valid JWT token provided');
-        }
-        if (user.onboardingCompleted) {
-          throw new AppException('AUTH-003', 403);
-        }
+    return {
+      success: true,
+      message: 'Onboarding checkpoint saved',
+      data: await this.users.getCanonicalSnapshot(userId),
+    };
+  }
 
-        // HIGH-03: when the client doesn't send an explicit length, the default
-        // must reflect the user's tier at onboarding time — Free defaults to
-        // 'brief' (matches the cap below), Pro/Lifetime default to 'balanced'
-        // (REQ-ONBD-005), not a hardcoded 'brief' for everyone.
-        const isPremium = (await this.entitlement?.isPremium(userId)) ?? false;
-        const requestedLength =
-          dto.preferred_interpretation_length ??
-          (isPremium
-            ? InterpretationLength.BALANCED
-            : InterpretationLength.BRIEF);
-        const cappedLength = await this.capInterpretationLength(
-          userId,
-          requestedLength,
-        );
+  private async saveProfile(
+    userId: string,
+    dto: UpdateOnboardingDto,
+  ): Promise<void> {
+    await this.em.transactional(async (tx) => {
+      await this.lockOnboardingMutation(tx, userId);
+      const user = await tx.findOne(User, { id: userId });
+      if (!user) {
+        throw new UnauthorizedException('No valid JWT token provided');
+      }
+      if (user.onboardingCompleted) {
+        throw new AppException('AUTH-003', 403);
+      }
 
-        user.gender = dto.gender;
-        user.sexualOrientation = dto.sexual_orientation;
-        user.preferredInterpretationStyle =
-          dto.preferred_interpretation_style ??
-          InterpretationStyle.BEGINNER_FRIENDLY;
-        user.preferredInterpretationLength = cappedLength;
-        user.accessMode = accessMode;
-        user.onboardingCompleted = true;
-        // HIGH-04: display name was only ever persisted on the life_map branch
-        // below (via identity.bootstrap) — the journal-only branch never wrote
-        // it, leaving the name blank for that flow. Persist it here, once, for
-        // both branches.
-        if (dto.name) {
-          user.name = dto.name;
-        }
+      const name = dto.name?.trim();
+      if (!name) {
+        throw new AppException('VAL-001', 400);
+      }
 
-        const onboarding = tx.create(
-          UserOnboarding,
-          {
-            userId,
-            entryMode: accessMode,
-            selectedInterest: dto.selected_interest,
-            birthTimeKnown: dto.birth_time_known,
-            tosAccepted: dto.tos_accepted,
-            financeDisclaimerShown: dto.finance_disclaimer_shown,
-            completedAt: now,
-          },
-          { partial: true },
-        );
+      let onboarding = await tx.findOne(UserOnboarding, { userId });
+      if (!onboarding) {
+        onboarding = tx.create(UserOnboarding, { userId }, { partial: true });
         tx.persist(onboarding);
+      }
 
-        const interest = tx.create(
+      user.name = name;
+      user.nameSource = UserNameSource.ONBOARDING;
+      if (dto.gender !== undefined) {
+        Object.assign(user, { gender: dto.gender });
+      }
+      if (dto.sexual_orientation !== undefined) {
+        Object.assign(user, { sexualOrientation: dto.sexual_orientation });
+      }
+      onboarding.profileSubmittedAt ??= new Date();
+      onboarding.lastSubmittedCheckpoint = OnboardingCheckpoint.PROFILE;
+      await tx.flush();
+    });
+  }
+
+  private async saveBirthDate(
+    userId: string,
+    dto: UpdateOnboardingDto,
+  ): Promise<void> {
+    await this.em.transactional(async (tx) => {
+      await this.lockOnboardingMutation(tx, userId);
+      const user = await tx.findOne(User, { id: userId });
+      if (!user) {
+        throw new UnauthorizedException('No valid JWT token provided');
+      }
+      if (user.onboardingCompleted) {
+        throw new AppException('AUTH-003', 403);
+      }
+
+      const onboarding = await tx.findOne(UserOnboarding, { userId });
+      if (!onboarding?.profileSubmittedAt || !dto.birth_date) {
+        throw new AppException('VAL-001', 400);
+      }
+
+      let birthData = await tx.findOne(BirthData, { ownerUserId: userId });
+      if (!birthData) {
+        birthData = tx.create(BirthData, { ownerUserId: userId }, { partial: true });
+        tx.persist(birthData);
+      }
+      birthData.birthDate = dto.birth_date;
+      onboarding.lastSubmittedCheckpoint = OnboardingCheckpoint.BIRTH_DATE;
+      await tx.flush();
+    });
+  }
+
+  private async saveBirthPlace(
+    userId: string,
+    dto: UpdateOnboardingDto,
+  ): Promise<void> {
+    await this.em.transactional(async (tx) => {
+      await this.lockOnboardingMutation(tx, userId);
+      const user = await tx.findOne(User, { id: userId });
+      const onboarding = await tx.findOne(UserOnboarding, { userId });
+      if (!user) {
+        throw new UnauthorizedException('No valid JWT token provided');
+      }
+      if (user.onboardingCompleted) {
+        throw new AppException('AUTH-003', 403);
+      }
+      if (!onboarding?.profileSubmittedAt || !dto.birth_city?.trim() || !dto.timezone) {
+        throw new AppException('VAL-001', 400);
+      }
+      if ((dto.birth_latitude == null) !== (dto.birth_longitude == null)) {
+        throw new AppException('VAL-001', 400);
+      }
+
+      let birthData = await tx.findOne(BirthData, { ownerUserId: userId });
+      if (!birthData) {
+        birthData = tx.create(BirthData, { ownerUserId: userId }, { partial: true });
+        tx.persist(birthData);
+      }
+      birthData.birthCity = dto.birth_city.trim();
+      birthData.timezone = dto.timezone;
+      birthData.latitude = dto.birth_latitude;
+      birthData.longitude = dto.birth_longitude;
+      onboarding.lastSubmittedCheckpoint = OnboardingCheckpoint.BIRTH_PLACE;
+      await tx.flush();
+    });
+  }
+
+  private async saveBirthTimeKnowledge(
+    userId: string,
+    dto: UpdateOnboardingDto,
+  ): Promise<void> {
+    await this.em.transactional(async (tx) => {
+      await this.lockOnboardingMutation(tx, userId);
+      const user = await tx.findOne(User, { id: userId });
+      const onboarding = await tx.findOne(UserOnboarding, { userId });
+      const birthData = await tx.findOne(BirthData, { ownerUserId: userId });
+      if (!user) {
+        throw new UnauthorizedException('No valid JWT token provided');
+      }
+      if (user.onboardingCompleted) {
+        throw new AppException('AUTH-003', 403);
+      }
+      if (
+        !onboarding?.profileSubmittedAt ||
+        !birthData?.birthDate ||
+        !birthData.birthCity ||
+        !birthData.timezone ||
+        !dto.birth_time_knowledge
+      ) {
+        throw new AppException('VAL-001', 400);
+      }
+
+      onboarding.birthTimeKnown = dto.birth_time_knowledge === 'known';
+      if (!onboarding.birthTimeKnown) {
+        birthData.birthTime = undefined;
+        birthData.timeVerified = false;
+      }
+      onboarding.lastSubmittedCheckpoint =
+        OnboardingCheckpoint.BIRTH_TIME_KNOWLEDGE;
+      await tx.flush();
+    });
+  }
+
+  private async saveBirthTime(
+    userId: string,
+    dto: UpdateOnboardingDto,
+  ): Promise<void> {
+    await this.em.transactional(async (tx) => {
+      await this.lockOnboardingMutation(tx, userId);
+      const user = await tx.findOne(User, { id: userId });
+      const onboarding = await tx.findOne(UserOnboarding, { userId });
+      const birthData = await tx.findOne(BirthData, { ownerUserId: userId });
+      if (!user) {
+        throw new UnauthorizedException('No valid JWT token provided');
+      }
+      if (user.onboardingCompleted) {
+        throw new AppException('AUTH-003', 403);
+      }
+      if (!onboarding?.birthTimeKnown || !birthData || !dto.birth_time) {
+        throw new AppException('VAL-001', 400);
+      }
+
+      birthData.birthTime = dto.birth_time;
+      onboarding.lastSubmittedCheckpoint = OnboardingCheckpoint.BIRTH_TIME;
+      await tx.flush();
+    });
+  }
+
+  private async savePreferences(
+    userId: string,
+    dto: UpdateOnboardingDto,
+  ): Promise<void> {
+    await this.em.transactional(async (tx) => {
+      await this.lockOnboardingMutation(tx, userId);
+      const user = await tx.findOne(User, { id: userId });
+      const onboarding = await tx.findOne(UserOnboarding, { userId });
+      if (!user) {
+        throw new UnauthorizedException('No valid JWT token provided');
+      }
+      if (user.onboardingCompleted) {
+        throw new AppException('AUTH-003', 403);
+      }
+      if (
+        !onboarding?.profileSubmittedAt ||
+        !dto.selected_interest ||
+        !dto.reading_voice
+      ) {
+        throw new AppException('VAL-001', 400);
+      }
+
+      await tx.nativeDelete(Interest, { userId });
+      tx.persist(
+        tx.create(
           Interest,
           { userId, interestKey: dto.selected_interest },
           { partial: true },
-        );
-        tx.persist(interest);
+        ),
+      );
+      onboarding.selectedInterest = dto.selected_interest;
+      onboarding.lastSubmittedCheckpoint = OnboardingCheckpoint.PREFERENCES;
+      user.preferredInterpretationStyle = dto.reading_voice;
+      await tx.flush();
+    });
+  }
 
-        const consents = [
+  private async saveReadingLength(
+    userId: string,
+    dto: UpdateOnboardingDto,
+  ): Promise<void> {
+    if (!dto.reading_length) {
+      throw new AppException('VAL-001', 400);
+    }
+    const cappedLength = await this.capInterpretationLength(
+      userId,
+      dto.reading_length,
+    );
+
+    await this.em.transactional(async (tx) => {
+      await this.lockOnboardingMutation(tx, userId);
+      const user = await tx.findOne(User, { id: userId });
+      const onboarding = await tx.findOne(UserOnboarding, { userId });
+      if (!user) {
+        throw new UnauthorizedException('No valid JWT token provided');
+      }
+      if (user.onboardingCompleted) {
+        throw new AppException('AUTH-003', 403);
+      }
+      if (!onboarding?.selectedInterest || !onboarding.profileSubmittedAt) {
+        throw new AppException('VAL-001', 400);
+      }
+
+      user.preferredInterpretationLength = cappedLength;
+      onboarding.readingLengthSubmittedAt = new Date();
+      onboarding.lastSubmittedCheckpoint = OnboardingCheckpoint.READING_LENGTH;
+      await tx.flush();
+    });
+  }
+
+  private assertCheckpointCanBeSubmitted(
+    checkpoint: OnboardingCheckpoint,
+    nextRequired: string | null,
+  ): void {
+    if (nextRequired == null) {
+      throw new AppException('AUTH-003', 403);
+    }
+
+    const order: OnboardingCheckpoint[] = [
+      OnboardingCheckpoint.PROFILE,
+      OnboardingCheckpoint.BIRTH_DATE,
+      OnboardingCheckpoint.BIRTH_PLACE,
+      OnboardingCheckpoint.BIRTH_TIME_KNOWLEDGE,
+      OnboardingCheckpoint.BIRTH_TIME,
+      OnboardingCheckpoint.PREFERENCES,
+      OnboardingCheckpoint.READING_LENGTH,
+      OnboardingCheckpoint.CONSENT,
+    ];
+    if (order.indexOf(checkpoint) > order.indexOf(nextRequired as OnboardingCheckpoint)) {
+      throw new AppException('VAL-001', 400);
+    }
+  }
+
+  private async lockOnboardingMutation(
+    tx: EntityManager,
+    userId: string,
+  ): Promise<void> {
+    const [lockA, lockB] = advisoryLockKeys(`onboarding-consent:${userId}`);
+    await tx
+      .getConnection()
+      .execute(
+        'select pg_advisory_xact_lock(?, ?)',
+        [lockA, lockB],
+        'all',
+        tx.getTransactionContext(),
+      );
+  }
+
+  private async completeConsent(
+    userId: string,
+    dto: UpdateOnboardingDto,
+    snapshot: CanonicalUserSnapshot,
+  ): Promise<SocialAuthResult> {
+    this.assertConsentPrerequisites(snapshot, dto);
+
+    // The partner calls may take seconds. Keep them outside the final database
+    // lock, then revalidate every persisted prerequisite after acquiring it.
+    let bootstrapInput: BootstrapBirthInput | null = null;
+    if (snapshot.birth_time_knowledge === 'known') {
+      bootstrapInput = {
+        name: snapshot.name!,
+        gender: mapGender(
+          (snapshot.gender as ProfileGender | null) ?? ProfileGender.OTHER,
+        ),
+        birthDate: snapshot.birth_date!,
+        birthTime: this.formatBirthTime(
+          snapshot.birth_hour,
+          snapshot.birth_minute,
+        ),
+        birthCity: snapshot.birth_city!,
+        timezone: snapshot.birth_timezone!,
+        latitude: snapshot.birth_latitude ?? undefined,
+        longitude: snapshot.birth_longitude ?? undefined,
+      };
+    }
+    const chartRef = bootstrapInput
+      ? await this.identity.bootstrap(userId, bootstrapInput)
+      : null;
+
+    await this.em.transactional(async (tx) => {
+      // PostgreSQL advisory locks are the narrowest way to serialize this
+      // per-user, multi-row completion decision without holding a lock during
+      // the preceding partner chart bootstrap.
+      await this.lockOnboardingMutation(tx, userId);
+
+      const [user, onboarding, birthData, interests] = await Promise.all([
+        tx.findOne(User, { id: userId }),
+        tx.findOne(UserOnboarding, { userId }),
+        tx.findOne(BirthData, { ownerUserId: userId }),
+        tx.find(Interest, { userId }),
+      ]);
+      this.assertPersistedConsentPrerequisites(
+        user,
+        onboarding,
+        birthData,
+        interests,
+        dto,
+      );
+      // The assertion above throws for either missing row; retain this narrow
+      // check so TypeScript can safely use their persisted fields below.
+      if (!onboarding || !birthData) {
+        throw new AppException('VAL-001', 400);
+      }
+      if (bootstrapInput) {
+        if (
+          !chartRef ||
+          !this.matchesBootstrapInput(
+            user,
+            onboarding,
+            birthData,
+            bootstrapInput,
+          )
+        ) {
+          throw new AppException('VAL-001', 400);
+        }
+      } else if (onboarding.birthTimeKnown) {
+        throw new AppException('VAL-001', 400);
+      }
+
+      const accessMode = onboarding.birthTimeKnown ? 'life_map' : 'journal';
+      const now = new Date();
+      user.onboardingCompleted = true;
+      user.accessMode = accessMode;
+      onboarding.entryMode = accessMode;
+      onboarding.tosAccepted = true;
+      onboarding.financeDisclaimerShown = true;
+      onboarding.completedAt = now;
+      onboarding.lastSubmittedCheckpoint = OnboardingCheckpoint.CONSENT;
+      if (chartRef) {
+        birthData.customerId = chartRef.customerId;
+        birthData.chartId = chartRef.chartId;
+        birthData.chartResult = chartRef.chartResult;
+        birthData.timeVerified = true;
+      } else {
+        birthData.timeVerified = false;
+      }
+
+      tx.persist([
+        tx.create(
+          Consent,
           {
             userId,
             consentType: 'tos',
-            granted: dto.tos_accepted,
+            granted: true,
             grantedAt: now,
           },
+          { partial: true },
+        ),
+        tx.create(
+          Consent,
           {
             userId,
             consentType: 'finance_disclaimer',
-            granted: dto.finance_disclaimer_shown,
+            granted: true,
             grantedAt: now,
           },
-        ].map((c) => tx.create(Consent, c, { partial: true }));
-        tx.persist(consents);
+          { partial: true },
+        ),
+      ]);
+      await tx.flush();
+    });
 
-        await tx.flush();
-      });
-    } catch (err) {
-      if (err instanceof UniqueConstraintViolationException) {
-        // Double-submit: a concurrent second call's UserOnboarding insert
-        // (user_onboardings_user_id_unique) hits this once the winner has
-        // already committed onboardingCompleted=true. Surface the same
-        // AUTH-003 the sequential pre-check above throws, instead of leaking
-        // a raw 500.
-        throw new AppException('AUTH-003', 403);
-      }
-      throw err;
-    }
-
-    // Fire-and-forget AHA_MOMENT generation (F05). Isolated: any failure must
-    // NOT roll back or fail onboarding, so it's swallowed here — but logged,
-    // so a failure is still visible instead of disappearing silently. Runs
-    // after the onboarding transaction commits.
+    // Preserve the pre-existing best-effort Aha generation behavior. It is
+    // intentionally outside the completed transaction and cannot undo consent.
     void this.lifeMap.generateAhaMoment(userId).catch((err: unknown) => {
       this.logger.warn(
         `generateAhaMoment failed for user ${userId} after onboarding: ${
@@ -249,79 +512,114 @@ export class OnboardingService {
       );
     });
 
-    return {
-      onboarding_completed: true,
-      access_mode: accessMode,
-      birthData: birthDataDto,
-    };
+    return this.auth.issueSession(userId);
   }
 
-  /**
-   * birth_time_known=false — writes BirthData directly (no chart, birthTime
-   * left unset). Own UniqueConstraintViolationException handling (mirrors
-   * `CustomerChartResolverService.bootstrap()`'s pattern) since this now runs
-   * outside `complete()`'s DB transaction.
-   */
-  private async createBirthDataDirect(
-    userId: string,
-    dto: CompleteOnboardingDto,
-  ): Promise<BirthData> {
-    const birthData = this.em.create(
-      BirthData,
-      {
-        ownerUserId: userId,
-        birthDate: dto.birth_date,
-        birthCity: dto.birth_city,
-        timezone: dto.timezone,
-      },
-      { partial: true },
-    );
-    this.em.persist(birthData);
-    try {
-      await this.em.flush();
-    } catch (err) {
-      if (err instanceof UniqueConstraintViolationException) {
-        // Concurrent complete() calls for the same user lost the race on
-        // birth_data's owner_user_id unique constraint — return the winner's
-        // row instead of leaking the raw MikroORM exception.
-        const existing = await this.em.findOne(BirthData, {
-          ownerUserId: userId,
-        });
-        if (existing) {
-          return existing;
-        }
-      }
-      throw err;
+  private assertConsentPrerequisites(
+    snapshot: CanonicalUserSnapshot,
+    dto: UpdateOnboardingDto,
+  ): void {
+    if (
+      dto.tos_accepted !== true ||
+      dto.finance_disclaimer_shown !== true ||
+      snapshot.next_required_checkpoint !== OnboardingCheckpoint.CONSENT ||
+      !snapshot.profile_submitted_at ||
+      !snapshot.name ||
+      !snapshot.birth_date ||
+      !snapshot.birth_city ||
+      !snapshot.birth_timezone ||
+      !snapshot.birth_time_knowledge ||
+      snapshot.interests.length !== 1 ||
+      !snapshot.reading_voice ||
+      !snapshot.reading_length
+    ) {
+      throw new AppException('VAL-001', 400);
     }
-    return birthData;
+
+    if (
+      snapshot.birth_time_knowledge === 'known' &&
+      (snapshot.birth_hour == null ||
+        snapshot.birth_minute == null ||
+        snapshot.birth_latitude == null ||
+        snapshot.birth_longitude == null)
+    ) {
+      throw new AppException('VAL-001', 400);
+    }
   }
 
-  private toBirthDataDto(b: {
-    birthDate?: string;
-    birthTime?: string;
-    birthCity?: string;
-    timezone?: string;
-    timeVerified?: boolean;
-    chartId?: string;
-    customerId?: string;
-    chartResult?: unknown;
-  }): BirthDataDto {
-    const d = new BirthDataDto();
-    d.birthDate = b.birthDate;
-    d.birthTime = b.birthTime;
-    d.birthCity = b.birthCity;
-    d.timezone = b.timezone;
-    d.timeVerified = b.timeVerified;
-    d.chartId = b.chartId;
-    d.customerId = b.customerId;
-    d.chartResult = b.chartResult;
-    return d;
+  private matchesBootstrapInput(
+    user: User,
+    onboarding: UserOnboarding,
+    birthData: BirthData,
+    input: BootstrapBirthInput,
+  ): boolean {
+    return (
+      onboarding.birthTimeKnown === true &&
+      user.name === input.name &&
+      mapGender(
+        (user.gender as ProfileGender | null) ?? ProfileGender.OTHER,
+      ) === input.gender &&
+      birthData.birthDate === input.birthDate &&
+      birthData.birthTime === input.birthTime &&
+      birthData.birthCity === input.birthCity &&
+      birthData.timezone === input.timezone &&
+      birthData.latitude === input.latitude &&
+      birthData.longitude === input.longitude
+    );
+  }
+
+  private assertPersistedConsentPrerequisites(
+    user: User | null,
+    onboarding: UserOnboarding | null,
+    birthData: BirthData | null,
+    interests: Interest[],
+    dto: UpdateOnboardingDto,
+  ): asserts user is User {
+    if (!user) {
+      throw new UnauthorizedException('No valid JWT token provided');
+    }
+    if (user.onboardingCompleted) {
+      throw new AppException('AUTH-003', 403);
+    }
+    if (
+      dto.tos_accepted !== true ||
+      dto.finance_disclaimer_shown !== true ||
+      !user.name ||
+      !user.preferredInterpretationStyle ||
+      !user.preferredInterpretationLength ||
+      !onboarding?.profileSubmittedAt ||
+      onboarding.birthTimeKnown == null ||
+      !onboarding.selectedInterest ||
+      !onboarding.readingLengthSubmittedAt ||
+      !birthData?.birthDate ||
+      !birthData.birthCity ||
+      !birthData.timezone ||
+      interests.length !== 1 ||
+      interests[0]?.interestKey !== onboarding.selectedInterest
+    ) {
+      throw new AppException('VAL-001', 400);
+    }
+    if (
+      onboarding.birthTimeKnown &&
+      (!birthData.birthTime ||
+        birthData.latitude == null ||
+        birthData.longitude == null)
+    ) {
+      throw new AppException('VAL-001', 400);
+    }
+  }
+
+  private formatBirthTime(hour: number | null, minute: number | null): string {
+    if (hour == null || minute == null) {
+      throw new AppException('VAL-001', 400);
+    }
+    return `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`;
   }
 
   /**
    * Post-onboarding style/length change (REQ-ONBD-005
    * change-preferences-in-settings). No IAP/entitlement purchase check — the
-   * only gating is the Free-tier length cap, same rule as `complete()`.
+   * only gating is the Free-tier length cap, same rule as onboarding `readingLength`.
    */
   async updatePreferences(
     userId: string,

@@ -12,7 +12,12 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
       isNewUser: json['is_new_user'] as bool,
       hasCompletedOnboarding: json['has_completed_onboarding'] as bool,
       language: json['language'] as String,
+      email: json['email'] as String?,
       name: json['name'] as String?,
+      nameSource: $enumDecodeNullable(
+        _$UserNameSourceEnumMap,
+        json['name_source'],
+      ),
       avatarUrl: json['avatar_url'] as String?,
       accessMode: json['access_mode'] as String?,
       gender: $enumDecodeNullable(_$GenderEnumMap, json['gender']),
@@ -23,6 +28,10 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
       birthDate: json['birth_date'] == null
           ? null
           : DateTime.parse(json['birth_date'] as String),
+      birthCity: json['birth_city'] as String?,
+      birthTimezone: json['birth_timezone'] as String?,
+      birthLatitude: (json['birth_latitude'] as num?)?.toDouble(),
+      birthLongitude: (json['birth_longitude'] as num?)?.toDouble(),
       birthTimeKnowledge: $enumDecodeNullable(
         _$BirthTimeKnowledgeEnumMap,
         json['birth_time_knowledge'],
@@ -42,19 +51,37 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
       ),
       isPro: json['is_pro'] as bool? ?? false,
       consentAccepted: json['consent_accepted'] as bool? ?? false,
+      profileSubmittedAt: json['profile_submitted_at'] == null
+          ? null
+          : DateTime.parse(json['profile_submitted_at'] as String),
+      lastSubmittedCheckpoint: $enumDecodeNullable(
+        _$OnboardingCheckpointEnumMap,
+        json['last_submitted_checkpoint'],
+      ),
+      nextRequiredCheckpoint: $enumDecodeNullable(
+        _$OnboardingCheckpointEnumMap,
+        json['next_required_checkpoint'],
+      ),
     );
+
+const _$UserNameSourceEnumMap = {
+  UserNameSource.socialDefault: 'social_default',
+  UserNameSource.onboarding: 'onboarding',
+};
 
 const _$GenderEnumMap = {
   Gender.male: 'male',
   Gender.female: 'female',
+  Gender.other: 'other',
   Gender.preferNotToSay: 'prefer_not_to_say',
 };
 
 const _$SexualOrientationEnumMap = {
-  SexualOrientation.heterosexuality: 'heterosexuality',
-  SexualOrientation.homosexuality: 'homosexuality',
-  SexualOrientation.bisexuality: 'bisexuality',
-  SexualOrientation.asexuality: 'asexuality',
+  SexualOrientation.heterosexual: 'heterosexual',
+  SexualOrientation.homosexual: 'homosexual',
+  SexualOrientation.bisexual: 'bisexual',
+  SexualOrientation.queer: 'queer',
+  SexualOrientation.other: 'other',
   SexualOrientation.preferNotToSay: 'prefer_not_to_say',
 };
 
@@ -67,10 +94,8 @@ const _$OnboardingInterestEnumMap = {
   OnboardingInterest.health: 'health',
   OnboardingInterest.career: 'career',
   OnboardingInterest.finance: 'finance',
-  OnboardingInterest.spirituality: 'spiritual',
-  OnboardingInterest.lovePartnership: 'love',
-  OnboardingInterest.family: 'spiritual',
-  OnboardingInterest.fengShuiLifestyle: 'spiritual',
+  OnboardingInterest.love: 'love',
+  OnboardingInterest.spiritual: 'spiritual',
 };
 
 const _$OnboardingReadingVoiceEnumMap = {
@@ -86,4 +111,15 @@ const _$OnboardingReadingLengthEnumEnumMap = {
   OnboardingReadingLengthEnum.brief: 'brief',
   OnboardingReadingLengthEnum.balanced: 'balanced',
   OnboardingReadingLengthEnum.deep: 'deep',
+};
+
+const _$OnboardingCheckpointEnumMap = {
+  OnboardingCheckpoint.profile: 'profile',
+  OnboardingCheckpoint.birthDate: 'birthDate',
+  OnboardingCheckpoint.birthPlace: 'birthPlace',
+  OnboardingCheckpoint.birthTimeKnowledge: 'birthTimeKnowledge',
+  OnboardingCheckpoint.birthTime: 'birthTime',
+  OnboardingCheckpoint.preferences: 'preferences',
+  OnboardingCheckpoint.readingLength: 'readingLength',
+  OnboardingCheckpoint.consent: 'consent',
 };

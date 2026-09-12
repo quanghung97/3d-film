@@ -24,12 +24,16 @@ class OnboardingConsentTermsSection extends StatelessWidget {
           _consentGradientLink(
             l10n.onboardingTermsOfService,
             typography.body.text5,
+            linkKey: OnboardingKey.consentTermsLink,
+            gradientKey: OnboardingKey.consentTermsGradient,
             onTap: () => AppUtils.openUrl(AppConstants.termsOfServiceLink),
           ),
           TextSpan(text: l10n.onboardingConsentAnd),
           _consentGradientLink(
             l10n.onboardingPrivacyPolicy,
             typography.body.text5,
+            linkKey: OnboardingKey.consentPrivacyLink,
+            gradientKey: OnboardingKey.consentPrivacyGradient,
             onTap: () => AppUtils.openUrl(AppConstants.privacyPolicyLink),
           ),
         ],
@@ -42,13 +46,17 @@ class OnboardingConsentTermsSection extends StatelessWidget {
 WidgetSpan _consentGradientLink(
   String text,
   TextStyle textStyle, {
+  required Key linkKey,
+  required Key gradientKey,
   required VoidCallback onTap,
 }) => WidgetSpan(
   alignment: PlaceholderAlignment.baseline,
   baseline: TextBaseline.alphabetic,
   child: GestureDetector(
+    key: linkKey,
     onTap: onTap,
     child: ShaderMask(
+      key: gradientKey,
       blendMode: BlendMode.srcIn,
       shaderCallback: (bounds) =>
           AppColors.termsPrivacyGradient.createShader(bounds),

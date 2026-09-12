@@ -6,15 +6,16 @@ import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submission.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
 import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
-import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_options.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_interests_options.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length_options.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
-import 'package:lifelight/presentation/onboarding/profile/onboarding_profile_options.dart';
+import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 part 'onboarding_event.dart';
@@ -27,7 +28,8 @@ part 'onboarding_bloc.freezed.dart';
 /// resolved via `sl<OnboardingBloc>()` at the route boundary.
 @injectable
 class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
-  OnboardingBloc(this._onboardingRepository) : super(const OnboardingState()) {
+  OnboardingBloc(this._onboardingRepository, this._localAuthSession)
+    : super(const OnboardingState()) {
     on<OnboardingInitialized>(_onInitialized);
     on<OnboardingPageChanged>(_onPageChanged);
     on<OnboardingNameChanged>(_onNameChanged);
@@ -44,55 +46,37 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingReadingLengthChanged>(_onReadingLengthChanged);
     on<OnboardingProStatusChanged>(_onProStatusChanged);
     on<OnboardingConsentChanged>(_onConsentChanged);
-    on<OnboardingCompleteRequested>(_onCompleteRequested);
+    on<OnboardingContinueRequested>(_onContinueRequested);
   }
 
   final IOnboardingRepository _onboardingRepository;
+  final LocalAuthSessionStore _localAuthSession;
 
   void _onInitialized(
     OnboardingInitialized event,
     Emitter<OnboardingState> emit,
   ) {
     final user = event.user;
-
     if (user == null) {
       emit(state.copyWith(profileDefaultsInitialized: true));
       return;
     }
 
-    final birthTime = user.birthHour != null && user.birthMinute != null
-        ? TimeOfDay(hour: user.birthHour!, minute: user.birthMinute!)
-        : null;
-
-    emit(
-      state.copyWith(
-        currentPage: user.targetOnboardingPageIndex,
-        name: user.name ?? '',
-        gender: user.gender ?? Gender.male,
-        sexualOrientation:
-            user.sexualOrientation ?? SexualOrientation.heterosexuality,
-        birthDate: user.birthDate,
-        birthPlace: user.birthPlace,
-        birthTimeKnowledge: user.birthTimeKnowledge ?? BirthTimeKnowledge.known,
-        birthTime: birthTime,
-        birthTimePeriod: (user.birthHour ?? 0) >= 12
-            ? AppTimePickerPeriod.pm
-            : AppTimePickerPeriod.am,
-        interests: user.interests ?? state.interests,
-        readingVoice: user.readingVoice ?? state.readingVoice,
-        readingLength: user.readingLength ?? state.readingLength,
-        isPro: user.isPro,
-        consentAccepted: user.consentAccepted,
-        profileDefaultsInitialized: true,
-      ),
-    );
+    emit(_stateFromUser(user, status: AppBlocStatus.initial));
   }
 
   void _onPageChanged(
     OnboardingPageChanged event,
     Emitter<OnboardingState> emit,
   ) {
-    var nextState = state.copyWith(currentPage: event.index);
+    final clearsFailure =
+        state.status == AppBlocStatus.failure &&
+        event.index != state.currentPage;
+    var nextState = state.copyWith(
+      currentPage: event.index,
+      status: clearsFailure ? AppBlocStatus.initial : state.status,
+      error: clearsFailure ? null : state.error,
+    );
     final physicalPage = AppConstants.onboardingPhysicalPageForIndex(
       event.index,
     );
@@ -100,17 +84,17 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     if (physicalPage == AppConstants.onboardingBirthDatePhysicalPage &&
         nextState.birthDate == null) {
       nextState = nextState.copyWith(
-        birthDate: state.birthDate ?? AppConstants.onboardingDefaultBirthDate,
+        birthDate: AppConstants.onboardingDefaultBirthDate,
       );
     }
 
     if (physicalPage == AppConstants.onboardingBirthTimePickerPhysicalPage &&
-        nextState.birthTimeKnowledge == BirthTimeKnowledge.known) {
-      final birthTime =
-          nextState.birthTime ?? AppConstants.onboardingDefaultBirthTime;
+        nextState.birthTimeKnowledge == BirthTimeKnowledge.known &&
+        nextState.birthTime == null) {
+      const birthTime = AppConstants.onboardingDefaultBirthTime;
       nextState = nextState.copyWith(
-        birthTime: state.birthTime ?? birthTime,
-        birthTimePeriod: state.birthTimePeriod,
+        birthTime: birthTime,
+        birthTimePeriod: AppTimePickerPeriod.fromHour(birthTime.hour),
       );
     }
 
@@ -157,14 +141,32 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     OnboardingBirthPlaceChanged event,
     Emitter<OnboardingState> emit,
   ) {
-    emit(state.copyWith(birthPlace: event.birthPlace));
+    final city = event.birthPlace.city?.trim();
+    emit(
+      state.copyWith(
+        birthPlace: event.birthPlace,
+        birthCity: city?.isNotEmpty == true
+            ? city
+            : event.birthPlace.displayName,
+        birthTimezone: AppConstants.onboardingDefaultTimezone,
+        birthLatitude: event.birthPlace.latitude,
+        birthLongitude: event.birthPlace.longitude,
+      ),
+    );
   }
 
   void _onBirthTimeKnowledgeChanged(
     OnboardingBirthTimeKnowledgeChanged event,
     Emitter<OnboardingState> emit,
   ) {
-    emit(state.copyWith(birthTimeKnowledge: event.knowledge));
+    emit(
+      state.copyWith(
+        birthTimeKnowledge: event.knowledge,
+        birthTime: event.knowledge == BirthTimeKnowledge.unknown
+            ? null
+            : state.birthTime,
+      ),
+    );
   }
 
   void _onBirthTimeChanged(
@@ -212,19 +214,14 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     OnboardingInterestToggled event,
     Emitter<OnboardingState> emit,
   ) {
-    if (event.interests?.isNotEmpty == true) {
-      emit(state.copyWith(interests: event.interests ?? []));
-
-      return;
-    }
-
-    if (event.interest != null) {
-      final interests = List<OnboardingInterest>.from(state.interests);
-      if (!interests.remove(event.interest)) {
-        interests.add(event.interest!);
-      }
-      emit(state.copyWith(interests: interests));
-    }
+    final requestedInterests = event.interests;
+    final interest =
+        event.interest ??
+        (requestedInterests != null && requestedInterests.isNotEmpty
+            ? requestedInterests.first
+            : null);
+    if (interest == null) return;
+    emit(state.copyWith(interests: [interest]));
   }
 
   void _onReadingVoiceChanged(
@@ -255,11 +252,26 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     emit(state.copyWith(consentAccepted: event.accepted));
   }
 
-  Future<void> _onCompleteRequested(
-    OnboardingCompleteRequested event,
+  Future<void> _onContinueRequested(
+    OnboardingContinueRequested event,
     Emitter<OnboardingState> emit,
   ) async {
-    if (state.status == AppBlocStatus.loading || !state.consentAccepted) {
+    if (state.isSubmitting || state.hasFinalSessionResult) return;
+
+    final physicalPage = AppConstants.onboardingPhysicalPageForIndex(
+      state.currentPage,
+    );
+    if (physicalPage == AppConstants.onboardingInterestsPhysicalPage) {
+      emit(
+        state.copyWith(
+          currentPage: AppConstants.onboardingPageIndexForPhysicalPage(
+            AppConstants.onboardingReadingVoicePhysicalPage,
+          ),
+          status: AppBlocStatus.initial,
+          error: null,
+          submitResult: null,
+        ),
+      );
       return;
     }
 
@@ -269,61 +281,242 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         state.copyWith(
           status: AppBlocStatus.failure,
           error: ApiException.customError(),
+          submittingCheckpoint: null,
+          submitResult: null,
         ),
       );
       return;
     }
 
-    emit(state.copyWith(status: AppBlocStatus.loading, error: null));
+    emit(
+      state.copyWith(
+        status: AppBlocStatus.loading,
+        submittingCheckpoint: submission.checkpoint,
+        submitResult: null,
+        error: null,
+      ),
+    );
+
     try {
-      await _onboardingRepository.complete(submission);
-      emit(state.copyWith(status: AppBlocStatus.success));
+      final result = await _onboardingRepository.submit(submission);
+      if (emit.isDone) return;
+
+      await result.when(
+        intermediate: (user) async {
+          if (!user.hasCompletedOnboarding &&
+              user.nextRequiredCheckpoint == null) {
+            throw ApiException.customError(
+              errorMessage: 'The onboarding response is missing its next step.',
+            );
+          }
+
+          try {
+            await _localAuthSession.updateCachedUser(user);
+          } catch (_) {
+            // The remote checkpoint has succeeded. Keep its canonical snapshot
+            // in memory so the user can continue without replaying the write.
+          }
+          if (emit.isDone) return;
+
+          emit(
+            _stateFromUser(
+              user,
+              status: AppBlocStatus.success,
+              submitResult: result,
+            ),
+          );
+        },
+        finalSession: (session) async {
+          try {
+            await _localAuthSession.save(session);
+          } catch (error, stackTrace) {
+            if (emit.isDone) return;
+
+            emit(
+              _stateFromUser(
+                session.user,
+                status: AppBlocStatus.failure,
+                submitResult: result,
+              ).copyWith(error: ApiException.error(error, stackTrace)),
+            );
+            return;
+          }
+          if (emit.isDone) return;
+
+          emit(
+            _stateFromUser(
+              session.user,
+              status: AppBlocStatus.success,
+              submitResult: result,
+            ),
+          );
+        },
+      );
     } on ApiException catch (error) {
-      emit(state.copyWith(status: AppBlocStatus.failure, error: error));
+      if (emit.isDone) return;
+      emit(
+        state.copyWith(
+          status: AppBlocStatus.failure,
+          error: error,
+          submittingCheckpoint: null,
+          submitResult: null,
+        ),
+      );
     } catch (error, stackTrace) {
+      if (emit.isDone) return;
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
           error: ApiException.error(error, stackTrace),
+          submittingCheckpoint: null,
+          submitResult: null,
         ),
       );
     }
   }
 
-  OnboardingSubmission? _submissionFromState() {
-    final birthDate = state.birthDate;
-    final birthPlace = state.birthPlace;
-    final birthTime = state.birthTime;
-    final selectedInterest = _selectedInterest();
-    final birthTimeKnown = state.birthTimeKnowledge == BirthTimeKnowledge.known;
-
-    if (birthDate == null ||
-        birthPlace == null ||
-        (birthTimeKnown && birthTime == null)) {
-      return null;
-    }
-
-    return OnboardingSubmission(
-      name: state.name.trim(),
-      gender: state.gender,
-      sexualOrientation: state.sexualOrientation,
-      preferredInterpretationStyle: state.readingVoice,
-      preferredInterpretationLength: state.readingLength,
-      selectedInterest: selectedInterest,
-      birthTimeKnown: birthTimeKnown,
-      birthDate: birthDate.toYYYYMMDD(),
-      birthTime: birthTimeKnown ? birthTime!.toHHMMSS() : null,
-      birthCity:
-          birthPlace.city ?? birthPlace.displayName.split(',').first.trim(),
-      timezone: AppConstants.onboardingDefaultTimezone,
-      birthLatitude: birthPlace.latitude,
-      birthLongitude: birthPlace.longitude,
-      tosAccepted: state.consentAccepted,
-      financeDisclaimerShown: state.consentAccepted,
+  OnboardingCheckpointSubmission? _submissionFromState() {
+    final physicalPage = AppConstants.onboardingPhysicalPageForIndex(
+      state.currentPage,
     );
+    final city = state.birthCity?.trim();
+    final selectedInterest = state.interests.length == 1
+        ? state.interests.first
+        : null;
+
+    return switch (physicalPage) {
+      AppConstants.onboardingProfilePhysicalPage
+          when state.name.trim().isNotEmpty =>
+        OnboardingCheckpointSubmission(
+          checkpoint: OnboardingCheckpoint.profile,
+          name: state.name.trim(),
+          gender: state.gender,
+          sexualOrientation: state.sexualOrientation,
+        ),
+      AppConstants.onboardingBirthDatePhysicalPage
+          when state.birthDate != null =>
+        OnboardingCheckpointSubmission(
+          checkpoint: OnboardingCheckpoint.birthDate,
+          birthDate: state.birthDate,
+        ),
+      AppConstants.onboardingAddressPhysicalPage
+          when city?.isNotEmpty == true &&
+              state.birthTimezone?.isNotEmpty == true =>
+        OnboardingCheckpointSubmission(
+          checkpoint: OnboardingCheckpoint.birthPlace,
+          birthCity: city,
+          timezone: state.birthTimezone,
+          birthLatitude: state.birthLatitude,
+          birthLongitude: state.birthLongitude,
+        ),
+      AppConstants.onboardingBirthTimePhysicalPage =>
+        OnboardingCheckpointSubmission(
+          checkpoint: OnboardingCheckpoint.birthTimeKnowledge,
+          birthTimeKnowledge: state.birthTimeKnowledge,
+        ),
+      AppConstants.onboardingBirthTimePickerPhysicalPage
+          when state.birthTimeKnowledge == BirthTimeKnowledge.unknown =>
+        const OnboardingCheckpointSubmission(
+          checkpoint: OnboardingCheckpoint.birthTimeKnowledge,
+          birthTimeKnowledge: BirthTimeKnowledge.unknown,
+        ),
+      AppConstants.onboardingBirthTimePickerPhysicalPage
+          when state.birthTimeKnowledge == BirthTimeKnowledge.known &&
+              state.birthTime != null =>
+        OnboardingCheckpointSubmission(
+          checkpoint: OnboardingCheckpoint.birthTime,
+          birthTime: state.birthTime!.toHHMMSS(),
+        ),
+      AppConstants.onboardingReadingVoicePhysicalPage
+          when selectedInterest != null =>
+        OnboardingCheckpointSubmission(
+          checkpoint: OnboardingCheckpoint.preferences,
+          selectedInterest: selectedInterest,
+          readingVoice: state.readingVoice,
+        ),
+      AppConstants.onboardingReadingLengthPhysicalPage =>
+        OnboardingCheckpointSubmission(
+          checkpoint: OnboardingCheckpoint.readingLength,
+          readingLength: state.readingLength,
+        ),
+      AppConstants.onboardingConsentPhysicalPage when state.consentAccepted =>
+        const OnboardingCheckpointSubmission(
+          checkpoint: OnboardingCheckpoint.consent,
+          tosAccepted: true,
+          financeDisclaimerShown: true,
+        ),
+      _ => null,
+    };
   }
 
-  OnboardingInterest _selectedInterest() => state.interests.isEmpty
-      ? OnboardingInterest.spirituality
-      : state.interests.first;
+  OnboardingState _stateFromUser(
+    UserEntity user, {
+    required AppBlocStatus status,
+    OnboardingSubmitResult? submitResult,
+  }) {
+    final canonicalBirthTime =
+        user.birthHour != null && user.birthMinute != null
+        ? TimeOfDay(hour: user.birthHour!, minute: user.birthMinute!)
+        : null;
+    final targetPage = OnboardingCheckpointPage.pageIndexFor(
+      user.nextRequiredCheckpoint,
+    );
+    final targetPhysicalPage = targetPage == null
+        ? null
+        : AppConstants.onboardingPhysicalPageForIndex(targetPage);
+    // `birth_time_knowledge` is an explicit saved answer, never a guess. An
+    // unanswered canonical value keeps whatever the user has already chosen
+    // in this session rather than being overwritten with a fabricated one.
+    final birthTimeKnowledge =
+        user.birthTimeKnowledge ?? state.birthTimeKnowledge;
+    final birthDate =
+        user.birthDate ??
+        (targetPhysicalPage == AppConstants.onboardingBirthDatePhysicalPage
+            ? AppConstants.onboardingDefaultBirthDate
+            : null);
+    final birthTime =
+        canonicalBirthTime ??
+        (targetPhysicalPage ==
+                    AppConstants.onboardingBirthTimePickerPhysicalPage &&
+                birthTimeKnowledge == BirthTimeKnowledge.known
+            ? AppConstants.onboardingDefaultBirthTime
+            : null);
+
+    return state.copyWith(
+      currentPage: targetPage ?? state.currentPage,
+      // `email` is identity data, never a Profile-completion signal, so it must
+      // not hydrate the submitted display name.
+      name: user.name ?? state.name,
+      gender: user.gender,
+      sexualOrientation: user.sexualOrientation,
+      birthDate: birthDate,
+      // A canonical snapshot does not contain the geocoder identity needed by
+      // BirthPlaceEntity. Keep its partial place fields separately instead.
+      birthPlace: null,
+      birthCity: user.birthCity,
+      birthTimezone: user.birthTimezone,
+      birthLatitude: user.birthLatitude,
+      birthLongitude: user.birthLongitude,
+      birthTimeKnowledge: birthTimeKnowledge,
+      birthTime: birthTime,
+      birthTimePeriod: birthTime == null
+          ? state.birthTimePeriod
+          : AppTimePickerPeriod.fromHour(birthTime.hour),
+      // The backend sends an empty list, not null, until `preferences` is
+      // submitted, so an empty canonical list means "not answered yet" and
+      // must not wipe the local selection.
+      interests: user.interests?.isNotEmpty == true
+          ? user.interests!
+          : state.interests,
+      readingVoice: user.readingVoice ?? state.readingVoice,
+      readingLength: user.readingLength ?? state.readingLength,
+      isPro: user.isPro,
+      consentAccepted: user.consentAccepted,
+      profileDefaultsInitialized: true,
+      status: status,
+      submittingCheckpoint: null,
+      submitResult: submitResult,
+      error: null,
+    );
+  }
 }

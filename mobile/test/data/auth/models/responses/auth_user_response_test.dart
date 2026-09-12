@@ -1,0 +1,98 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+
+void main() {
+  test('maps every canonical resume field and preserves nulls', () {
+    final response = AuthUserResponse.fromJson({
+      'user_id': 'user-1',
+      'is_new_user': false,
+      'has_completed_onboarding': false,
+      'language': 'vi',
+      'email': 'linh@example.com',
+      'name': 'Linh',
+      'name_source': 'onboarding',
+      'avatar_url': null,
+      'access_mode': null,
+      'gender': 'female',
+      'sexual_orientation': null,
+      'birth_date': '1996-07-17',
+      'birth_city': 'Hanoi',
+      'birth_timezone': 'Asia/Ho_Chi_Minh',
+      'birth_latitude': 21.0285,
+      'birth_longitude': 105.8542,
+      'birth_time_knowledge': 'known',
+      'birth_hour': 16,
+      'birth_minute': 0,
+      'interests': ['career'],
+      'reading_voice': 'beginner_friendly',
+      'reading_length': 'brief',
+      'is_pro': true,
+      'consent_accepted': false,
+      'profile_submitted_at': '2026-09-11T03:00:00.000Z',
+      'last_submitted_checkpoint': 'birthDate',
+      'next_required_checkpoint': 'birthPlace',
+    });
+    final user = response.toEntity();
+
+    expect(user.email, 'linh@example.com');
+    expect(user.nameSource.toString(), 'UserNameSource.onboarding');
+    expect(user.profileSubmittedAt, DateTime.parse('2026-09-11T03:00:00.000Z'));
+    expect(
+      user.lastSubmittedCheckpoint.toString(),
+      'OnboardingCheckpoint.birthDate',
+    );
+    expect(
+      user.nextRequiredCheckpoint.toString(),
+      'OnboardingCheckpoint.birthPlace',
+    );
+    expect(user.birthCity, 'Hanoi');
+    expect(user.birthTimezone, 'Asia/Ho_Chi_Minh');
+    expect(user.birthLatitude, 21.0285);
+    expect(user.birthLongitude, 105.8542);
+    expect(user.birthHour, 16);
+    expect(user.birthMinute, 0);
+    expect(user.interests, [OnboardingInterest.career]);
+    expect(user.isPro, isTrue);
+    expect(user.consentAccepted, isFalse);
+    expect(user.sexualOrientation, isNull);
+    expect(user.avatarUrl, isNull);
+  });
+
+  test('uses exactly the F02 closed profile and interest values', () {
+    expect(Gender.values.map((value) => value.name), [
+      'male',
+      'female',
+      'other',
+      'preferNotToSay',
+    ]);
+    expect(SexualOrientation.values.map((value) => value.name), [
+      'heterosexual',
+      'homosexual',
+      'bisexual',
+      'queer',
+      'other',
+      'preferNotToSay',
+    ]);
+    expect(OnboardingInterest.values.map((value) => value.name), [
+      'health',
+      'career',
+      'finance',
+      'love',
+      'spiritual',
+    ]);
+  });
+
+  test('fails fast when a response contains an unsupported closed enum', () {
+    expect(
+      () => AuthUserResponse.fromJson({
+        'user_id': 'user-1',
+        'is_new_user': false,
+        'has_completed_onboarding': false,
+        'language': 'vi',
+        'gender': 'unsupported',
+      }),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+}

@@ -7,6 +7,8 @@ import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
 import { IdentityModule } from '@/modules/identity/identity.module';
 import { PaymentModule } from '@/modules/payment/payment.module';
 import { LifeMapModule } from '@/modules/life-map/life-map.module';
+import { UsersModule } from '@/modules/users/users.module';
+import { AuthModule } from '@/modules/auth/auth.module';
 
 import { userOnboardingSchema } from './entities/user-onboarding.entity';
 import { interestSchema } from './entities/interest.entity';
@@ -37,6 +39,8 @@ import { OnboardingService } from './services/onboarding.service';
     IdentityModule,
     PaymentModule,
     LifeMapModule,
+    UsersModule,
+    AuthModule,
     SecurityModule,
   ],
   controllers: [OnboardingController],

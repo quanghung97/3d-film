@@ -6,7 +6,7 @@ import {
   ProfileGender,
   SexualOrientation,
 } from '@/modules/onboarding/enums';
-import { UserRole } from '../enums/user-role.enum';
+import { UserNameSource, UserRole } from '../enums';
 
 /**
  * USER — account created/loaded via social OAuth (docs/design/database/user.md).
@@ -20,6 +20,8 @@ export class User extends BaseEntity {
   language!: string;
   /** Display name, seeded from the first social provider that supplies one. */
   name?: string | null;
+  /** Whether the current display name came from social identity or Profile. */
+  nameSource?: UserNameSource;
   /** Avatar URL, seeded from the first social provider that supplies one. */
   avatarUrl?: string | null;
   timezone!: string;
@@ -31,9 +33,9 @@ export class User extends BaseEntity {
     InterpretationStyle.BEGINNER_FRIENDLY;
   preferredInterpretationLength: InterpretationLength =
     InterpretationLength.BRIEF;
-  // MED-2: left unset until OnboardingService.complete() sets it — a
+  // MED-2: left unset until the onboarding consent checkpoint sets it — a
   // not-yet-onboarded user must not read as 'journal' or 'life_map'.
-  accessMode?: string; // 'journal' | 'life_map' — set by OnboardingService.complete()
+  accessMode?: string; // 'journal' | 'life_map' — set by onboarding consent
   onboardingCompleted: boolean = false;
   journalAiOptin: boolean = false;
   journalPinHash?: string;
@@ -70,6 +72,7 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
     email: { type: 'string', nullable: true },
     language: { type: 'string' },
     name: { type: 'string', fieldName: 'name', nullable: true },
+    nameSource: { type: 'text', fieldName: 'name_source', nullable: true },
     avatarUrl: { type: 'string', fieldName: 'avatar_url', nullable: true },
     timezone: { type: 'string', default: 'UTC' },
     role: { type: 'string', default: UserRole.USER, nullable: false },

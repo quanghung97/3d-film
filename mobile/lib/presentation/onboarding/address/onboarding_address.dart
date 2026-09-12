@@ -15,6 +15,7 @@ class OnboardingAddress extends StatefulWidget {
     required this.totalSteps,
     required this.onBirthPlaceSelected,
     this.selectedBirthPlace,
+    this.initialBirthCity,
     super.key,
   });
 
@@ -26,6 +27,9 @@ class OnboardingAddress extends StatefulWidget {
 
   /// Existing selection restored from the owning onboarding BLoC.
   final BirthPlaceEntity? selectedBirthPlace;
+
+  /// Canonical saved city when the server snapshot has no geocoder identity.
+  final String? initialBirthCity;
 
   /// Persists a place after the user selects a suggestion.
   final ValueChanged<BirthPlaceEntity> onBirthPlaceSelected;
@@ -43,7 +47,7 @@ class _OnboardingAddressState extends State<OnboardingAddress> {
   void initState() {
     super.initState();
     _controller = TextEditingController(
-      text: widget.selectedBirthPlace?.displayName,
+      text: widget.selectedBirthPlace?.displayName ?? widget.initialBirthCity,
     );
     _focusNode = FocusNode();
     _searchBloc = context.read<AddressSearchBloc>();
@@ -57,6 +61,14 @@ class _OnboardingAddressState extends State<OnboardingAddress> {
       _controller.value = TextEditingValue(
         text: place.displayName,
         selection: TextSelection.collapsed(offset: place.displayName.length),
+      );
+    } else if (place == null &&
+        widget.initialBirthCity != oldWidget.initialBirthCity &&
+        widget.initialBirthCity != null) {
+      final city = widget.initialBirthCity!;
+      _controller.value = TextEditingValue(
+        text: city,
+        selection: TextSelection.collapsed(offset: city.length),
       );
     }
   }

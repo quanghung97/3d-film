@@ -52,7 +52,6 @@ const Set<String> _authenticatedReachable = {
 const Set<String> _onboardingRequiredPaths = {
   Routes.onboarding,
   Routes.paywall,
-  Routes.ahaMoment,
 };
 
 /// Builds the central [GoRouter], driven by [authBloc] for the redirect.

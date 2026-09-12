@@ -9,18 +9,25 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/common/widgets/keys/app_loading_key.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_submission.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
 import 'package:lifelight/domain/onboarding/i_onboarding_repository.dart';
+import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
-import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
-import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length_options.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
@@ -52,16 +59,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(OnboardingKey.carousel), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Image &&
-            widget.image is AssetImage &&
-            (widget.image as AssetImage).assetName ==
-                'assets/images/image_welcome_background.webp',
-      ),
-      findsOneWidget,
-    );
     expect(find.byKey(OnboardingKey.carouselArtwork(0)), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(OnboardingKey.carouselTitle(0))).data,
@@ -119,7 +116,7 @@ void main() {
   testWidgets('renders the profile step and updates selected options', (
     tester,
   ) async {
-    final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
+    final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
     addTearDown(onboardingBloc.close);
     await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
     await tester.pumpAndSettle();
@@ -144,22 +141,28 @@ void main() {
 
     final male = find.byKey(OnboardingKey.genderOption('male'));
     final female = find.byKey(OnboardingKey.genderOption('female'));
-    final heterosexuality = find.byKey(
-      OnboardingKey.orientationOption('heterosexuality'),
+    final heterosexual = find.byKey(
+      OnboardingKey.orientationOption('heterosexual'),
     );
-    final homosexuality = find.byKey(
-      OnboardingKey.orientationOption('homosexuality'),
+    final homosexual = find.byKey(
+      OnboardingKey.orientationOption('homosexual'),
     );
     final preferNotToSayGender = find.byKey(
       OnboardingKey.genderOption('prefer_not_to_say'),
     );
-    final genderOptions = [male, female, preferNotToSayGender];
+    final genderOptions = [
+      male,
+      female,
+      find.byKey(OnboardingKey.genderOption('other')),
+      preferNotToSayGender,
+    ];
     for (final option in [
       ...genderOptions,
-      heterosexuality,
-      homosexuality,
-      find.byKey(OnboardingKey.orientationOption('bisexuality')),
-      find.byKey(OnboardingKey.orientationOption('asexuality')),
+      heterosexual,
+      homosexual,
+      find.byKey(OnboardingKey.orientationOption('bisexual')),
+      find.byKey(OnboardingKey.orientationOption('queer')),
+      find.byKey(OnboardingKey.orientationOption('other')),
       find.byKey(OnboardingKey.orientationOption('prefer_not_to_say')),
     ]) {
       expect(option, findsOneWidget);
@@ -170,7 +173,7 @@ void main() {
           .getSemantics(find.byKey(OnboardingKey.genderOptionSemantics('male')))
           .flagsCollection
           .isSelected,
-      Tristate.isTrue,
+      Tristate.isFalse,
     );
     expect(
       tester
@@ -181,24 +184,22 @@ void main() {
           .isSelected,
       Tristate.isFalse,
     );
-    expect(tester.widget<InkWell>(heterosexuality).onTap, isNotNull);
+    expect(tester.widget<InkWell>(heterosexual).onTap, isNotNull);
     expect(
       tester
           .getSemantics(
             find.byKey(
-              OnboardingKey.orientationOptionSemantics('heterosexuality'),
+              OnboardingKey.orientationOptionSemantics('heterosexual'),
             ),
           )
           .flagsCollection
           .isSelected,
-      Tristate.isTrue,
+      Tristate.isFalse,
     );
     expect(
       tester
           .getSemantics(
-            find.byKey(
-              OnboardingKey.orientationOptionSemantics('homosexuality'),
-            ),
+            find.byKey(OnboardingKey.orientationOptionSemantics('homosexual')),
           )
           .flagsCollection
           .isSelected,
@@ -226,19 +227,17 @@ void main() {
       Tristate.isFalse,
     );
 
-    await tester.tap(homosexuality);
+    await tester.tap(homosexual);
     await tester.pump();
 
     expect(
       onboardingBloc.state.sexualOrientation,
-      SexualOrientation.homosexuality,
+      SexualOrientation.homosexual,
     );
     expect(
       tester
           .getSemantics(
-            find.byKey(
-              OnboardingKey.orientationOptionSemantics('homosexuality'),
-            ),
+            find.byKey(OnboardingKey.orientationOptionSemantics('homosexual')),
           )
           .flagsCollection
           .isSelected,
@@ -271,18 +270,18 @@ void main() {
 
     for (final option in [
       (
-        finder: find.byKey(OnboardingKey.orientationOption('bisexuality')),
+        finder: find.byKey(OnboardingKey.orientationOption('bisexual')),
         semantics: find.byKey(
-          OnboardingKey.orientationOptionSemantics('bisexuality'),
+          OnboardingKey.orientationOptionSemantics('bisexual'),
         ),
-        orientation: SexualOrientation.bisexuality,
+        orientation: SexualOrientation.bisexual,
       ),
       (
-        finder: find.byKey(OnboardingKey.orientationOption('asexuality')),
+        finder: find.byKey(OnboardingKey.orientationOption('queer')),
         semantics: find.byKey(
-          OnboardingKey.orientationOptionSemantics('asexuality'),
+          OnboardingKey.orientationOptionSemantics('queer'),
         ),
-        orientation: SexualOrientation.asexuality,
+        orientation: SexualOrientation.queer,
       ),
       (
         finder: find.byKey(
@@ -294,11 +293,11 @@ void main() {
         orientation: SexualOrientation.preferNotToSay,
       ),
       (
-        finder: heterosexuality,
+        finder: heterosexual,
         semantics: find.byKey(
-          OnboardingKey.orientationOptionSemantics('heterosexuality'),
+          OnboardingKey.orientationOptionSemantics('heterosexual'),
         ),
-        orientation: SexualOrientation.heterosexuality,
+        orientation: SexualOrientation.heterosexual,
       ),
     ]) {
       await tester.tap(option.finder);
@@ -331,30 +330,17 @@ void main() {
   testWidgets('does not reset selected profile options when remounted', (
     tester,
   ) async {
-    final observer = _OnboardingEventObserver();
-    Bloc.observer = observer;
-    final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
+    final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
     addTearDown(onboardingBloc.close);
     await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
     await tester.pumpAndSettle();
     await _skipCarousel(tester);
 
-    expect(
-      observer.defaultInitializationEvents,
-      orderedEquals([
-        const OnboardingEvent.genderChanged(Gender.male),
-        const OnboardingEvent.orientationChanged(
-          SexualOrientation.heterosexuality,
-        ),
-        const OnboardingEvent.profileDefaultsInitialized(),
-      ]),
-    );
-
     await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
     await tester.tap(
       find.byKey(OnboardingKey.genderOption('prefer_not_to_say')),
     );
-    await tester.tap(find.byKey(OnboardingKey.orientationOption('asexuality')));
+    await tester.tap(find.byKey(OnboardingKey.orientationOption('queer')));
     await tester.pump();
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -363,18 +349,6 @@ void main() {
     await tester.pumpAndSettle();
     await _skipCarousel(tester);
 
-    expect(
-      observer.defaultInitializationEvents,
-      orderedEquals([
-        const OnboardingEvent.genderChanged(Gender.male),
-        const OnboardingEvent.orientationChanged(
-          SexualOrientation.heterosexuality,
-        ),
-        const OnboardingEvent.profileDefaultsInitialized(),
-        const OnboardingEvent.genderChanged(Gender.preferNotToSay),
-        const OnboardingEvent.orientationChanged(SexualOrientation.asexuality),
-      ]),
-    );
     expect(
       tester
           .widget<TextField>(find.byKey(OnboardingKey.nameField))
@@ -387,10 +361,7 @@ void main() {
       isNotNull,
     );
     expect(onboardingBloc.state.gender, Gender.preferNotToSay);
-    expect(
-      onboardingBloc.state.sexualOrientation,
-      SexualOrientation.asexuality,
-    );
+    expect(onboardingBloc.state.sexualOrientation, SexualOrientation.queer);
     expect(
       tester
           .getSemantics(
@@ -405,7 +376,7 @@ void main() {
     expect(
       tester
           .getSemantics(
-            find.byKey(OnboardingKey.orientationOptionSemantics('asexuality')),
+            find.byKey(OnboardingKey.orientationOptionSemantics('queer')),
           )
           .flagsCollection
           .isSelected,
@@ -471,7 +442,6 @@ void main() {
       tester.widget<Text>(find.byKey(OnboardingKey.birthDateMonthValue)).data,
       'July',
     );
-    expect(find.text('August'), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(OnboardingKey.birthDateYearValue)).data,
       '1996',
@@ -704,64 +674,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'shows journal mode toast without leaving the birth time picker',
-    (tester) async {
-      const place = BirthPlaceEntity(
-        placeId: 99,
-        displayName: 'Ho Chi Minh, Vietnam',
-        latitude: 10.8231,
-        longitude: 106.6297,
-        city: 'Ho Chi Minh City',
-        country: 'Vietnam',
-      );
-      await tester.pumpWidget(
-        _harness(repository: _FakeBirthPlaceRepository(place)),
-      );
-      await tester.pumpAndSettle();
-      await _skipCarousel(tester);
-
-      await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
-      await tester.pump();
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(OnboardingKey.addressSearchField),
-        'Var',
-      );
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.addressResult(place.placeId)));
-      await tester.pump();
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
-      await tester.pump();
-      await tester.tap(find.byKey(OnboardingKey.continueButton));
-      await tester.pump();
-
-      final bloc = tester
-          .element(find.byKey(OnboardingKey.screen))
-          .read<OnboardingBloc>();
-      expect(bloc.state.currentPage, 4);
-      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
-      final toast = find.byKey(OnboardingKey.journalModeToast);
-      expect(toast, findsOneWidget);
-      expect(tester.widget<Text>(toast).data, 'TODO: Journal mode');
-      expect(tester.takeException(), isNull);
-
-      await tester.pump(const Duration(seconds: 3));
-    },
-  );
-
-  testWidgets('renders step six and toggles multiple interests', (
-    tester,
-  ) async {
+  testWidgets('renders step six with one selected interest', (tester) async {
     await _openInterests(tester);
 
     expect(
@@ -780,33 +693,14 @@ void main() {
       isNotNull,
     );
 
-    for (final value in [
-      'health',
-      'career',
-      'finance',
-      'spirituality',
-      'lovePartnership',
-      'family',
-      'fengShuiLifestyle',
-    ]) {
+    for (final value in ['health', 'career', 'finance', 'spiritual', 'love']) {
       expect(find.byKey(OnboardingKey.interestOption(value)), findsOneWidget);
     }
 
-    final spirituality = find.byKey(
-      OnboardingKey.interestOption('spirituality'),
-    );
+    final spiritual = find.byKey(OnboardingKey.interestOption('spiritual'));
     final health = find.byKey(OnboardingKey.interestOption('health'));
     expect(
-      tester.getSemantics(spirituality).flagsCollection.isSelected,
-      Tristate.isTrue,
-    );
-    expect(
-      tester
-          .getSemantics(
-            find.byKey(OnboardingKey.interestOption('fengShuiLifestyle')),
-          )
-          .flagsCollection
-          .isSelected,
+      tester.getSemantics(spiritual).flagsCollection.isSelected,
       Tristate.isTrue,
     );
 
@@ -817,10 +711,8 @@ void main() {
       Tristate.isTrue,
     );
 
-    await tester.tap(spirituality);
-    await tester.pump();
     expect(
-      tester.getSemantics(spirituality).flagsCollection.isSelected,
+      tester.getSemantics(spiritual).flagsCollection.isSelected,
       Tristate.isFalse,
     );
     expect(
@@ -848,10 +740,114 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'keeps an exact-time picker unknown choice local until Continue submits it',
+    (tester) async {
+      final authBloc = _TestAuthBloc()
+        ..setState(
+          AuthState.onboardingRequired(
+            _initialCanonicalUser.copyWith(
+              birthTimeKnowledge: BirthTimeKnowledge.known,
+              birthHour: 4,
+              birthMinute: 0,
+              nextRequiredCheckpoint: OnboardingCheckpoint.birthTime,
+            ),
+          ),
+        );
+      final onboardingRepository = _FakeOnboardingRepository();
+      final onboardingBloc = _newOnboardingBloc(onboardingRepository);
+      addTearDown(authBloc.close);
+      addTearDown(onboardingBloc.close);
+      await tester.pumpWidget(
+        _harness(onboardingBloc: onboardingBloc, authBloc: authBloc),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
+
+      await tester.tap(find.byKey(OnboardingKey.birthTimePickerUnknownChip));
+      await tester.pump();
+
+      expect(onboardingRepository.submissions, isEmpty);
+      expect(
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNotNull,
+      );
+
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+
+      final submission = onboardingRepository.submissions.single;
+      expect(submission.checkpoint, OnboardingCheckpoint.birthTimeKnowledge);
+      expect(submission.birthTimeKnowledge, BirthTimeKnowledge.unknown);
+      expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'fans one canonical intermediate result to cache, onboarding state, and AuthBloc',
+    (tester) async {
+      final sessionStore = _TrackingScreenSessionStore();
+      final onboardingRepository = _DeferredOnboardingRepository();
+      final onboardingBloc = _newOnboardingBloc(
+        onboardingRepository,
+        sessionStore: sessionStore,
+      );
+      final authBloc = _TestAuthBloc();
+      addTearDown(authBloc.close);
+      addTearDown(onboardingBloc.close);
+      await tester.pumpWidget(
+        _harness(onboardingBloc: onboardingBloc, authBloc: authBloc),
+      );
+      await tester.pumpAndSettle();
+      await _skipCarousel(tester);
+
+      await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pump();
+
+      final canonical = _initialCanonicalUser.copyWith(
+        name: 'Canonical Linh',
+        birthCity: 'Hanoi',
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+        birthLatitude: 21.0285,
+        birthLongitude: 105.8048,
+        interests: const [OnboardingInterest.career],
+        nextRequiredCheckpoint: OnboardingCheckpoint.birthTimeKnowledge,
+      );
+      onboardingRepository.complete(
+        OnboardingSubmitResult.intermediate(canonical),
+      );
+      await tester.pumpAndSettle();
+
+      expect(sessionStore.updatedUsers, hasLength(1));
+      expect(sessionStore.updatedUsers.single, same(canonical));
+      expect(onboardingBloc.state.name, canonical.name);
+      expect(onboardingBloc.state.birthCity, canonical.birthCity);
+      expect(onboardingBloc.state.interests, canonical.interests);
+      expect(
+        onboardingBloc.state.currentPage,
+        AppConstants.onboardingPageIndexForPhysicalPage(
+          AppConstants.onboardingBirthTimePhysicalPage,
+        ),
+      );
+      expect(find.byKey(OnboardingKey.birthTimeCard), findsOneWidget);
+
+      final authState = authBloc.state;
+      expect(authState, isA<AuthOnboardingRequired>());
+      expect((authState as AuthOnboardingRequired).user, same(canonical));
+    },
+  );
+
   testWidgets('returns from reading voice to the step six interests view', (
     tester,
   ) async {
     await _openInterests(tester);
+
+    await tester.drag(find.byKey(OnboardingKey.title), const Offset(-350, 0));
+    await tester.pumpAndSettle();
+    expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
 
     for (var visit = 0; visit < 3; visit++) {
       await tester.tap(find.byKey(OnboardingKey.continueButton));
@@ -929,7 +925,7 @@ void main() {
   testWidgets('keeps brief selected when the free reading option is tapped', (
     tester,
   ) async {
-    final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
+    final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
     addTearDown(onboardingBloc.close);
     await _openReadingLength(tester, onboardingBloc: onboardingBloc);
 
@@ -949,7 +945,7 @@ void main() {
     testWidgets('selects ${paidOption.name} when the paywall returns true', (
       tester,
     ) async {
-      final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
+      final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
       addTearDown(onboardingBloc.close);
       await _openReadingLength(
         tester,
@@ -995,7 +991,7 @@ void main() {
     testWidgets(
       'keeps brief when the paywall returns false for ${paidOption.name}',
       (tester) async {
-        final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
+        final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
         addTearDown(onboardingBloc.close);
         await _openReadingLength(tester, onboardingBloc: onboardingBloc);
 
@@ -1031,11 +1027,11 @@ void main() {
   testWidgets('selects paid reading lengths without opening paywall for Pro', (
     tester,
   ) async {
-    final onboardingBloc = OnboardingBloc(_FakeOnboardingRepository());
+    final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
     addTearDown(onboardingBloc.close);
+    await _openReadingLength(tester, onboardingBloc: onboardingBloc);
     onboardingBloc.add(const OnboardingEvent.proStatusChanged(true));
     await tester.pump();
-    await _openReadingLength(tester, onboardingBloc: onboardingBloc);
 
     for (final paidOption in [
       OnboardingReadingLengthEnum.balanced,
@@ -1052,7 +1048,7 @@ void main() {
     }
   });
 
-  testWidgets('shows consent as step eight and opens the aha moment', (
+  testWidgets('submits consent and lets Auth state drive completion', (
     tester,
   ) async {
     final onboardingRepository = _FakeOnboardingRepository();
@@ -1086,69 +1082,242 @@ void main() {
       isNotNull,
     );
 
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-
-    expect(onboardingRepository.submission, isNotNull);
-    expect(find.text('Your First Glimpse'), findsOneWidget);
-  });
-
-  testWidgets('shows completion loading and dismisses it before aha moment', (
-    tester,
-  ) async {
-    final onboardingRepository = _CompletingOnboardingRepository();
-    await _openReadingLength(
-      tester,
-      onboardingRepository: onboardingRepository,
-    );
+    // Completion pushes the one-time Aha moment over this screen, so capture
+    // the AuthBloc while the onboarding element is still mounted.
+    final authBloc = tester
+        .element(find.byKey(OnboardingKey.screen))
+        .read<AuthBloc>();
 
     await tester.tap(find.byKey(OnboardingKey.continueButton));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(OnboardingKey.consentCheckbox));
-    await tester.tap(find.byKey(OnboardingKey.consentCheckbox));
-    await tester.pump();
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pump();
 
-    expect(find.byKey(AppLoadingKey.hideButton), findsOneWidget);
-    expect(find.byKey(AhaMomentKey.screen), findsNothing);
-
-    onboardingRepository.completeRequest();
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(AppLoadingKey.hideButton), findsNothing);
-    expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
-  });
-
-  testWidgets('shows a localized, user-safe message when completion fails', (
-    tester,
-  ) async {
-    await _openReadingLength(
-      tester,
-      onboardingRepository: _FailingOnboardingRepository(),
-    );
-
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byKey(OnboardingKey.consentCheckbox));
-    await tester.tap(find.byKey(OnboardingKey.consentCheckbox));
-    await tester.pump();
-    await tester.tap(find.byKey(OnboardingKey.continueButton));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(OnboardingKey.completionError), findsOneWidget);
     expect(
-      tester.widget<Text>(find.byKey(OnboardingKey.completionError)).data,
-      'Something went wrong.',
+      onboardingRepository.submission?.checkpoint,
+      OnboardingCheckpoint.consent,
     );
-    expect(find.byKey(AhaMomentKey.screen), findsNothing);
-
-    await tester.pump(const Duration(seconds: 3));
+    expect(authBloc.state.isAuthenticated, isTrue);
   });
 
-  testWidgets('requires either a known time or the unknown-time choice', (
+  testWidgets('shows keyed inline loading for the submitting page only', (
     tester,
   ) async {
+    final onboardingRepository = _DeferredOnboardingRepository();
+    final onboardingBloc = _newOnboardingBloc(onboardingRepository);
+    addTearDown(onboardingBloc.close);
+    await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
+    await tester.pumpAndSettle();
+    await _skipCarousel(tester);
+
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pump();
+
+    expect(find.byKey(OnboardingKey.continueLoading), findsOneWidget);
+    expect(find.byKey(AppLoadingKey.hideButton), findsNothing);
+    expect(
+      tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+      isNull,
+    );
+    expect(
+      tester.widget<PageView>(find.byKey(OnboardingKey.pageView)).physics,
+      isA<NeverScrollableScrollPhysics>(),
+    );
+
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pump();
+    expect(onboardingRepository.submissions, hasLength(1));
+
+    onboardingRepository.complete(
+      const OnboardingSubmitResult.intermediate(
+        UserEntity(
+          id: 'user-1',
+          isNewUser: false,
+          hasCompletedOnboarding: false,
+          language: 'vi',
+          nextRequiredCheckpoint: OnboardingCheckpoint.birthDate,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(OnboardingKey.continueLoading), findsNothing);
+    expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
+  });
+
+  testWidgets(
+    'does not replay an intermediate snapshot into AuthBloc after a backward swipe',
+    (tester) async {
+      final observer = _AuthEventObserver();
+      Bloc.observer = observer;
+      final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
+      addTearDown(onboardingBloc.close);
+      await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
+      await tester.pumpAndSettle();
+      await _skipCarousel(tester);
+
+      await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
+      expect(observer.snapshotUpdateCount, 1);
+
+      await tester.drag(
+        find.byKey(OnboardingKey.pageView),
+        const Offset(350, 0),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
+      expect(observer.snapshotUpdateCount, 1);
+    },
+  );
+
+  testWidgets(
+    'does not mutate profile controls while the profile checkpoint is pending',
+    (tester) async {
+      final onboardingRepository = _DeferredOnboardingRepository();
+      final onboardingBloc = _newOnboardingBloc(onboardingRepository);
+      addTearDown(() async {
+        if (!onboardingRepository.isCompleted) {
+          onboardingRepository.complete(
+            const OnboardingSubmitResult.intermediate(
+              UserEntity(
+                id: 'user-1',
+                isNewUser: false,
+                hasCompletedOnboarding: false,
+                language: 'vi',
+                nextRequiredCheckpoint: OnboardingCheckpoint.birthDate,
+              ),
+            ),
+          );
+        }
+        await onboardingBloc.close();
+      });
+      await tester.pumpWidget(_harness(onboardingBloc: onboardingBloc));
+      await tester.pumpAndSettle();
+      await _skipCarousel(tester);
+
+      await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+      await tester.pump();
+      final genderBeforeSubmit = onboardingBloc.state.gender;
+      final orientationBeforeSubmit = onboardingBloc.state.sexualOrientation;
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pump();
+
+      expect(onboardingBloc.state.isSubmitting, isTrue);
+      await tester.tap(
+        find.byKey(OnboardingKey.genderOption('female')),
+        warnIfMissed: false,
+      );
+      await tester.tap(
+        find.byKey(OnboardingKey.orientationOption('homosexual')),
+        warnIfMissed: false,
+      );
+      await tester.pump();
+
+      expect(onboardingBloc.state.gender, genderBeforeSubmit);
+      expect(onboardingBloc.state.sexualOrientation, orientationBeforeSubmit);
+
+      onboardingRepository.complete(
+        const OnboardingSubmitResult.intermediate(
+          UserEntity(
+            id: 'user-1',
+            isNewUser: false,
+            hasCompletedOnboarding: false,
+            language: 'vi',
+            nextRequiredCheckpoint: OnboardingCheckpoint.birthDate,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+    },
+  );
+
+  testWidgets('rejects an idle forward swipe without sending a checkpoint', (
+    tester,
+  ) async {
+    final onboardingRepository = _FakeOnboardingRepository();
+    await tester.pumpWidget(
+      _harness(onboardingRepository: onboardingRepository),
+    );
+    await tester.pumpAndSettle();
+    await _skipCarousel(tester);
+
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.pump();
+    await tester.drag(
+      find.byKey(OnboardingKey.pageView),
+      const Offset(-350, 0),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
+    expect(onboardingRepository.submissions, isEmpty);
+  });
+
+  testWidgets(
+    'shows a keyed retryable error and keeps the failed page active',
+    (tester) async {
+      await tester.pumpWidget(
+        _harness(onboardingRepository: _FailingOnboardingRepository()),
+      );
+      await tester.pumpAndSettle();
+      await _skipCarousel(tester);
+
+      await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+      await tester.pump();
+      await tester.tap(find.byKey(OnboardingKey.continueButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(OnboardingKey.continueError), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(OnboardingKey.continueError)).data,
+        'Something went wrong.',
+      );
+      expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
+      expect(
+        tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
+        isNotNull,
+      );
+    },
+  );
+
+  testWidgets('clears a failed checkpoint error after navigating backward', (
+    tester,
+  ) async {
+    final onboardingRepository = _FakeOnboardingRepository(
+      failCheckpoint: OnboardingCheckpoint.birthDate,
+    );
+    await tester.pumpWidget(
+      _harness(onboardingRepository: onboardingRepository),
+    );
+    await tester.pumpAndSettle();
+    await _skipCarousel(tester);
+
+    await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+    await tester.pump();
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
+
+    await tester.tap(find.byKey(OnboardingKey.continueButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(OnboardingKey.continueError), findsOneWidget);
+
+    await tester.drag(find.byKey(OnboardingKey.pageView), const Offset(350, 0));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
+    expect(find.byKey(OnboardingKey.continueError), findsNothing);
+  });
+
+  testWidgets('skips the picker after the server accepts an unknown time', (
+    tester,
+  ) async {
+    final onboardingRepository = _FakeOnboardingRepository();
     const place = BirthPlaceEntity(
       placeId: 99,
       displayName: 'Ho Chi Minh, Vietnam',
@@ -1158,7 +1327,10 @@ void main() {
       country: 'Vietnam',
     );
     await tester.pumpWidget(
-      _harness(repository: _FakeBirthPlaceRepository(place)),
+      _harness(
+        repository: _FakeBirthPlaceRepository(place),
+        onboardingRepository: onboardingRepository,
+      ),
     );
     await tester.pumpAndSettle();
     await _skipCarousel(tester);
@@ -1178,13 +1350,45 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(OnboardingKey.birthTimeNoOption));
     await tester.pump();
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .currentPage,
+      AppConstants.onboardingPageIndexForPhysicalPage(
+        AppConstants.onboardingBirthTimePhysicalPage,
+      ),
+    );
+    expect(
+      tester
+          .element(find.byKey(OnboardingKey.screen))
+          .read<OnboardingBloc>()
+          .state
+          .birthTimeKnowledge,
+      BirthTimeKnowledge.unknown,
+    );
     await tester.tap(find.byKey(OnboardingKey.continueButton));
     await tester.pumpAndSettle();
 
     final bloc = tester
         .element(find.byKey(OnboardingKey.screen))
         .read<OnboardingBloc>();
-    expect(find.byKey(OnboardingKey.birthTimePickerCard), findsOneWidget);
+    expect(
+      onboardingRepository.submission?.checkpoint,
+      OnboardingCheckpoint.birthTimeKnowledge,
+    );
+    expect(
+      onboardingRepository.submission?.birthTimeKnowledge,
+      BirthTimeKnowledge.unknown,
+    );
+    expect(
+      bloc.state.currentPage,
+      AppConstants.onboardingPageIndexForPhysicalPage(
+        AppConstants.onboardingInterestsPhysicalPage,
+      ),
+    );
+    expect(find.byKey(OnboardingKey.interestsCard), findsOneWidget);
     expect(bloc.state.birthTime, isNull);
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
@@ -1288,6 +1492,7 @@ Future<void> _openReadingLength(
 Widget _harness({
   IBirthPlaceRepository? repository,
   OnboardingBloc? onboardingBloc,
+  AuthBloc? authBloc,
   IOnboardingRepository? onboardingRepository,
   bool paywallResult = false,
 }) => ScreenUtilPlusInit(
@@ -1305,11 +1510,15 @@ Widget _harness({
           path: Routes.onboarding,
           builder: (context, state) => MultiBlocProvider(
             providers: [
+              if (authBloc case final bloc?)
+                BlocProvider<AuthBloc>.value(value: bloc)
+              else
+                BlocProvider<AuthBloc>(create: (_) => _TestAuthBloc()),
               if (onboardingBloc case final bloc?)
                 BlocProvider.value(value: bloc)
               else
                 BlocProvider(
-                  create: (_) => OnboardingBloc(
+                  create: (_) => _newOnboardingBloc(
                     onboardingRepository ?? _FakeOnboardingRepository(),
                   ),
                 ),
@@ -1326,10 +1535,6 @@ Widget _harness({
           path: Routes.paywall,
           builder: (context, state) =>
               _TestPaywallScreen(result: paywallResult),
-        ),
-        GoRoute(
-          path: Routes.ahaMoment,
-          builder: (context, state) => const AhaMomentScreen(),
         ),
       ],
     ),
@@ -1351,21 +1556,6 @@ class _TestPaywallScreen extends StatelessWidget {
   );
 }
 
-final class _OnboardingEventObserver extends BlocObserver {
-  final defaultInitializationEvents = <OnboardingEvent>[];
-
-  @override
-  void onEvent(Bloc<dynamic, dynamic> bloc, Object? event) {
-    super.onEvent(bloc, event);
-    if (bloc is OnboardingBloc &&
-        (event is OnboardingGenderChanged ||
-            event is OnboardingOrientationChanged ||
-            event is OnboardingProfileDefaultsInitialized)) {
-      defaultInitializationEvents.add(event as OnboardingEvent);
-    }
-  }
-}
-
 final class _FakeBirthPlaceRepository implements IBirthPlaceRepository {
   _FakeBirthPlaceRepository([this.place]);
 
@@ -1377,26 +1567,255 @@ final class _FakeBirthPlaceRepository implements IBirthPlaceRepository {
 }
 
 final class _FakeOnboardingRepository implements IOnboardingRepository {
-  OnboardingSubmission? submission;
+  _FakeOnboardingRepository({this.failCheckpoint});
+
+  final OnboardingCheckpoint? failCheckpoint;
+  OnboardingCheckpointSubmission? submission;
+  final submissions = <OnboardingCheckpointSubmission>[];
+  UserEntity _canonicalUser = _initialCanonicalUser;
 
   @override
-  Future<void> complete(OnboardingSubmission value) async {
+  Future<OnboardingSubmitResult> submit(
+    OnboardingCheckpointSubmission value,
+  ) async {
     submission = value;
+    submissions.add(value);
+    if (value.checkpoint == failCheckpoint) {
+      throw ApiException.customError();
+    }
+
+    final result = _resultFor(value, previousUser: _canonicalUser);
+    result.when(
+      intermediate: (user) => _canonicalUser = user,
+      finalSession: (_) {},
+    );
+    return result;
   }
 }
 
-final class _CompletingOnboardingRepository implements IOnboardingRepository {
-  final _completion = Completer<void>();
+final class _DeferredOnboardingRepository implements IOnboardingRepository {
+  final _response = Completer<OnboardingSubmitResult>();
+  final submissions = <OnboardingCheckpointSubmission>[];
+
+  bool get isCompleted => _response.isCompleted;
 
   @override
-  Future<void> complete(OnboardingSubmission value) => _completion.future;
+  Future<OnboardingSubmitResult> submit(
+    OnboardingCheckpointSubmission submission,
+  ) {
+    submissions.add(submission);
+    return _response.future;
+  }
 
-  void completeRequest() => _completion.complete();
+  void complete(OnboardingSubmitResult result) => _response.complete(result);
 }
 
 final class _FailingOnboardingRepository implements IOnboardingRepository {
   @override
-  Future<void> complete(OnboardingSubmission value) async {
+  Future<OnboardingSubmitResult> submit(
+    OnboardingCheckpointSubmission value,
+  ) async {
     throw ApiException.customError();
   }
+}
+
+OnboardingBloc _newOnboardingBloc(
+  IOnboardingRepository repository, {
+  LocalAuthSessionStore? sessionStore,
+}) => OnboardingBloc(repository, sessionStore ?? _ScreenSessionStore());
+
+OnboardingSubmitResult _resultFor(
+  OnboardingCheckpointSubmission submission, {
+  required UserEntity previousUser,
+}) {
+  final checkpoint = submission.checkpoint;
+  if (checkpoint == OnboardingCheckpoint.consent) {
+    return _finalSessionResult;
+  }
+
+  final isProfile = checkpoint == OnboardingCheckpoint.profile;
+  final isBirthDate = checkpoint == OnboardingCheckpoint.birthDate;
+  final isBirthPlace = checkpoint == OnboardingCheckpoint.birthPlace;
+  final isBirthTimeKnowledge =
+      checkpoint == OnboardingCheckpoint.birthTimeKnowledge;
+  final isBirthTime = checkpoint == OnboardingCheckpoint.birthTime;
+  final isPreferences = checkpoint == OnboardingCheckpoint.preferences;
+  final isReadingLength = checkpoint == OnboardingCheckpoint.readingLength;
+  final birthTimeParts = submission.birthTime?.split(':') ?? const <String>[];
+  final submittedBirthHour = birthTimeParts.length == 3
+      ? int.tryParse(birthTimeParts[0])
+      : null;
+  final submittedBirthMinute = birthTimeParts.length == 3
+      ? int.tryParse(birthTimeParts[1])
+      : null;
+  final clearsBirthTime =
+      isBirthTimeKnowledge &&
+      submission.birthTimeKnowledge == BirthTimeKnowledge.unknown;
+
+  return OnboardingSubmitResult.intermediate(
+    previousUser.copyWith(
+      name: isProfile
+          ? submission.name ?? previousUser.name
+          : previousUser.name,
+      gender: isProfile ? submission.gender : previousUser.gender,
+      sexualOrientation: isProfile
+          ? submission.sexualOrientation
+          : previousUser.sexualOrientation,
+      birthDate: isBirthDate ? submission.birthDate : previousUser.birthDate,
+      birthCity: isBirthPlace ? submission.birthCity : previousUser.birthCity,
+      birthTimezone: isBirthPlace
+          ? submission.timezone
+          : previousUser.birthTimezone,
+      birthLatitude: isBirthPlace
+          ? submission.birthLatitude
+          : previousUser.birthLatitude,
+      birthLongitude: isBirthPlace
+          ? submission.birthLongitude
+          : previousUser.birthLongitude,
+      birthTimeKnowledge: isBirthTimeKnowledge
+          ? submission.birthTimeKnowledge
+          : previousUser.birthTimeKnowledge,
+      birthHour: clearsBirthTime
+          ? null
+          : isBirthTime && submittedBirthHour != null
+          ? submittedBirthHour
+          : previousUser.birthHour,
+      birthMinute: clearsBirthTime
+          ? null
+          : isBirthTime && submittedBirthMinute != null
+          ? submittedBirthMinute
+          : previousUser.birthMinute,
+      interests: isPreferences && submission.selectedInterest != null
+          ? [submission.selectedInterest!]
+          : previousUser.interests,
+      readingVoice: isPreferences
+          ? submission.readingVoice ?? previousUser.readingVoice
+          : previousUser.readingVoice,
+      readingLength: isReadingLength
+          ? submission.readingLength ?? previousUser.readingLength
+          : previousUser.readingLength,
+      nameSource: isProfile
+          ? UserNameSource.onboarding
+          : previousUser.nameSource,
+      profileSubmittedAt: isProfile
+          ? DateTime.utc(2026, 9, 11)
+          : previousUser.profileSubmittedAt,
+      lastSubmittedCheckpoint: checkpoint,
+      nextRequiredCheckpoint: switch (checkpoint) {
+        OnboardingCheckpoint.profile => OnboardingCheckpoint.birthDate,
+        OnboardingCheckpoint.birthDate => OnboardingCheckpoint.birthPlace,
+        OnboardingCheckpoint.birthPlace =>
+          OnboardingCheckpoint.birthTimeKnowledge,
+        OnboardingCheckpoint.birthTimeKnowledge =>
+          submission.birthTimeKnowledge == BirthTimeKnowledge.unknown
+              ? OnboardingCheckpoint.preferences
+              : OnboardingCheckpoint.birthTime,
+        OnboardingCheckpoint.birthTime => OnboardingCheckpoint.preferences,
+        OnboardingCheckpoint.preferences => OnboardingCheckpoint.readingLength,
+        OnboardingCheckpoint.readingLength => OnboardingCheckpoint.consent,
+        OnboardingCheckpoint.consent => null,
+      },
+    ),
+  );
+}
+
+const _initialCanonicalUser = UserEntity(
+  id: 'user-1',
+  isNewUser: false,
+  hasCompletedOnboarding: false,
+  language: 'vi',
+  // The backend sends an empty list, not null, before `preferences` is
+  // submitted. Mirror that wire shape so the fake cannot drift from it.
+  interests: <OnboardingInterest>[],
+);
+
+const _finalUser = UserEntity(
+  id: 'user-1',
+  isNewUser: false,
+  hasCompletedOnboarding: true,
+  language: 'vi',
+);
+
+const _finalSessionResult = OnboardingSubmitResult.finalSession(
+  AuthSessionEntity(
+    accessToken: 'access',
+    refreshToken: 'refresh',
+    user: _finalUser,
+    isNewUser: false,
+    hasCompletedOnboarding: true,
+    language: 'vi',
+    entitlement: EntitlementEntity(
+      plan: 'free',
+      preferredInterpretationStyle: OnboardingReadingVoice.digitalSoulmate,
+      preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
+      ahaConsumed: false,
+    ),
+  ),
+);
+
+final class _TestAuthBloc extends AuthBloc {
+  _TestAuthBloc()
+    : super(
+        _UnusedAuthRepository(),
+        LocalAuthSessionStore(_NoopSecureStore()),
+        _UnusedUserRepository(),
+      );
+
+  void setState(AuthState state) => emit(state);
+}
+
+final class _AuthEventObserver extends BlocObserver {
+  int snapshotUpdateCount = 0;
+
+  @override
+  void onEvent(Bloc<dynamic, dynamic> bloc, Object? event) {
+    super.onEvent(bloc, event);
+    if (bloc is AuthBloc && event is AuthOnboardingSnapshotUpdated) {
+      snapshotUpdateCount += 1;
+    }
+  }
+}
+
+final class _ScreenSessionStore extends LocalAuthSessionStore {
+  _ScreenSessionStore() : super(_NoopSecureStore());
+}
+
+final class _TrackingScreenSessionStore extends LocalAuthSessionStore {
+  _TrackingScreenSessionStore() : super(_NoopSecureStore());
+
+  final updatedUsers = <UserEntity>[];
+
+  @override
+  Future<void> updateCachedUser(UserEntity user) async {
+    updatedUsers.add(user);
+  }
+}
+
+final class _NoopSecureStore implements SecureStore {
+  @override
+  Future<void> delete(String key) async {}
+
+  @override
+  Future<String?> read(String key) async => null;
+
+  @override
+  Future<void> write(String key, String value) async {}
+}
+
+final class _UnusedAuthRepository implements IAuthRepository {
+  @override
+  Future<AuthSessionEntity> loginWithSocial({
+    required String provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> logout() => throw UnimplementedError();
+}
+
+final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> fetchMe() => throw UnimplementedError();
 }

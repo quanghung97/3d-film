@@ -1,24 +1,48 @@
+import type { UserNameSource } from '../enums';
+
+export type NextRequiredCheckpoint =
+  | 'profile'
+  | 'birthDate'
+  | 'birthPlace'
+  | 'birthTimeKnowledge'
+  | 'birthTime'
+  | 'preferences'
+  | 'readingLength'
+  | 'consent'
+  | null;
+
+export interface CanonicalUserSnapshot {
+  user_id: string;
+  is_new_user: boolean;
+  has_completed_onboarding: boolean;
+  language: string;
+  email: string | null;
+  name: string | null;
+  name_source: UserNameSource | null;
+  avatar_url: string | null;
+  access_mode: string | null;
+  gender: string | null;
+  sexual_orientation: string | null;
+  birth_date: string | null;
+  birth_city: string | null;
+  birth_timezone: string | null;
+  birth_latitude: number | null;
+  birth_longitude: number | null;
+  birth_time_knowledge: 'known' | 'unknown' | null;
+  birth_hour: number | null;
+  birth_minute: number | null;
+  interests: string[];
+  reading_voice: string | null;
+  reading_length: string | null;
+  consent_accepted: boolean;
+  profile_submitted_at: string | null;
+  last_submitted_checkpoint: string | null;
+  next_required_checkpoint: NextRequiredCheckpoint;
+  is_pro: boolean;
+}
+
 export interface UserMeResult {
   success: true;
   message: 'User profile retrieved';
-  data: {
-    user_id: string;
-    is_new_user: boolean;
-    has_completed_onboarding: boolean;
-    language: string;
-    name: string | null;
-    avatar_url: string | null;
-    access_mode: string | null;
-    gender: string | null;
-    sexual_orientation: string | null;
-    birth_date: string | null;
-    birth_time_knowledge: 'known' | 'unknown' | null;
-    birth_hour: number | null;
-    birth_minute: number | null;
-    interests: string[];
-    reading_voice: string | null;
-    reading_length: string | null;
-    is_pro: boolean;
-    consent_accepted: boolean;
-  };
+  data: CanonicalUserSnapshot;
 }

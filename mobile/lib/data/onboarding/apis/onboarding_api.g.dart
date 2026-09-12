@@ -20,27 +20,61 @@ class _OnboardingApi implements OnboardingApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<OnboardingCompleteResponse> complete(
-    CompleteOnboardingRequest request,
+  Future<ApiResponse<AuthUserResponse>> submitIntermediate(
+    OnboardingCheckpointRequest request,
   ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    final _data = request;
-    final _options = _setStreamType<OnboardingCompleteResponse>(
-      Options(method: 'POST', headers: _headers, extra: _extra)
+    final _data = <String, dynamic>{};
+    _data.addAll(request.toJson());
+    final _options = _setStreamType<ApiResponse<AuthUserResponse>>(
+      Options(method: 'PATCH', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/onboarding/complete',
+            '/onboarding',
             queryParameters: queryParameters,
             data: _data,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late OnboardingCompleteResponse _value;
+    late ApiResponse<AuthUserResponse> _value;
     try {
-      _value = OnboardingCompleteResponse.fromJson(_result.data!);
+      _value = ApiResponse<AuthUserResponse>.fromJson(
+        _result.data!,
+        (json) => AuthUserResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<AuthSessionResponse> submitConsent(
+    OnboardingCheckpointRequest request,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    final _data = <String, dynamic>{};
+    _data.addAll(request.toJson());
+    final _options = _setStreamType<AuthSessionResponse>(
+      Options(method: 'PATCH', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/onboarding',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late AuthSessionResponse _value;
+    try {
+      _value = AuthSessionResponse.fromJson(_result.data!);
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;

@@ -128,7 +128,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i388.AuthRepositoryImpl(gh<_i555.AuthApi>()),
     );
     gh.factory<_i402.OnboardingBloc>(
-      () => _i402.OnboardingBloc(gh<_i746.IOnboardingRepository>()),
+      () => _i402.OnboardingBloc(
+        gh<_i746.IOnboardingRepository>(),
+        gh<_i541.LocalAuthSessionStore>(),
+      ),
     );
     gh.lazySingleton<_i138.AuthBloc>(
       () => _i138.AuthBloc(

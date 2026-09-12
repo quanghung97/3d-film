@@ -19,29 +19,27 @@ class OnboardingConsentCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return ConstrainedBox(
       key: OnboardingKey.consentCard,
-      width: double.infinity,
-      height: 388.h,
+      constraints: BoxConstraints(minHeight: 388.h),
       child: Stack(
         children: [
           const Positioned.fill(child: AppDialogBg()),
-          Positioned.fill(
-            child: Container(
-              padding: EdgeInsets.fromLTRB(24.w, 54.h, 24.w, 24.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const OnboardingConsentIntroSection(),
-                  SizedBox(height: 16.h),
-                  OnboardingConsentAcknowledgementSection(
-                    accepted: accepted,
-                    onAcceptedChanged: onAcceptedChanged,
-                  ),
-                  SizedBox(height: 14.h),
-                  const OnboardingConsentTermsSection(),
-                ],
-              ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(24.w, 54.h, 24.w, 24.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const OnboardingConsentIntroSection(),
+                SizedBox(height: 16.h),
+                OnboardingConsentAcknowledgementSection(
+                  accepted: accepted,
+                  onAcceptedChanged: onAcceptedChanged,
+                ),
+                SizedBox(height: 14.h),
+                const OnboardingConsentTermsSection(),
+              ],
             ),
           ),
         ],

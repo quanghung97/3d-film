@@ -7,6 +7,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { UsersService } from '@/modules/users/services/users.service';
 import { User } from '@/modules/users/entities/user.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
+import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { Interest } from '@/modules/onboarding/entities/interest.entity';
 import { Consent } from '@/modules/onboarding/entities/consent.entity';
 import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
@@ -20,15 +21,19 @@ const USER_ID = '11111111-1111-1111-1111-111111111111';
 function buildEm(
   options: {
     findOneImpl?: (entity: unknown, where: unknown) => unknown;
-    findImpl?: (entity: unknown, where: unknown) => unknown[];
+    findImpl?: (
+      entity: unknown,
+      where: unknown,
+      findOptions?: unknown,
+    ) => unknown[];
   } = {},
 ) {
   const em = {
     findOne: jest.fn((entity: unknown, where: unknown) =>
       Promise.resolve(options.findOneImpl?.(entity, where) ?? null),
     ),
-    find: jest.fn((entity: unknown, where: unknown) =>
-      Promise.resolve(options.findImpl?.(entity, where) ?? []),
+    find: jest.fn((entity: unknown, where: unknown, findOptions?: unknown) =>
+      Promise.resolve(options.findImpl?.(entity, where, findOptions) ?? []),
     ),
     flush: jest.fn(() => Promise.resolve()),
   };
@@ -95,7 +100,9 @@ describe('UsersService.getMe', () => {
     const user = {
       id: USER_ID,
       language: 'vi',
+      email: 'linh@example.com',
       name: 'Nguyen Van A',
+      nameSource: 'onboarding',
       avatarUrl: null,
       accessMode: 'journal',
       gender: 'male',
@@ -108,8 +115,19 @@ describe('UsersService.getMe', () => {
       ownerUserId: USER_ID,
       birthDate: '1990-01-01',
       birthTime: '08:30:00',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      latitude: 21.0285,
+      longitude: 105.8542,
     };
-    const interests = [{ userId: USER_ID, interestKey: 'career' }];
+    const onboarding = {
+      userId: USER_ID,
+      birthTimeKnown: true,
+      selectedInterest: 'career',
+      profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+      lastSubmittedCheckpoint: 'readingLength',
+    };
+    const interests = [{ userId: USER_ID, interestKey: 'health' }];
     const consents = [
       { userId: USER_ID, consentType: 'tos', granted: true },
       {
@@ -123,6 +141,7 @@ describe('UsersService.getMe', () => {
       findOneImpl: (entity) => {
         if (entity === User) return user;
         if (entity === BirthData) return birthData;
+        if (entity === UserOnboarding) return onboarding;
         return null;
       },
       findImpl: (entity) => {
@@ -141,24 +160,104 @@ describe('UsersService.getMe', () => {
         is_new_user: false,
         has_completed_onboarding: true,
         language: 'vi',
+        email: 'linh@example.com',
         name: 'Nguyen Van A',
+        name_source: 'onboarding',
         avatar_url: null,
         access_mode: 'journal',
         gender: 'male',
         sexual_orientation: 'heterosexuality',
         birth_date: '1990-01-01',
+        birth_city: 'Hanoi',
+        birth_timezone: 'Asia/Ho_Chi_Minh',
+        birth_latitude: 21.0285,
+        birth_longitude: 105.8542,
         birth_time_knowledge: 'known',
         birth_hour: 8,
         birth_minute: 30,
         interests: ['career'],
         reading_voice: 'beginner_friendly',
         reading_length: 'brief',
-        is_pro: true,
         consent_accepted: true,
+        profile_submitted_at: '2026-09-11T03:00:00.000Z',
+        last_submitted_checkpoint: 'readingLength',
+        next_required_checkpoint: null,
+        is_pro: true,
       },
     });
 
     expect(entitlement.isPremium).toHaveBeenCalledWith(USER_ID);
+  });
+
+  it('projects only canonical snapshot fields and excludes the journal PIN and chart payload', async () => {
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      email: 'linh@example.com',
+      name: 'Linh',
+      nameSource: 'onboarding',
+      avatarUrl: 'https://example.com/avatar.png',
+      accessMode: 'journal',
+      gender: 'female',
+      sexualOrientation: 'heterosexuality',
+      onboardingCompleted: false,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const birthData = {
+      birthDate: '1990-01-01',
+      birthTime: '08:30:00',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+      latitude: 21.0285,
+      longitude: 105.8542,
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => {
+        if (entity === User) return user;
+        if (entity === BirthData) return birthData;
+        return null;
+      },
+    });
+    const service = await buildService(em);
+
+    await service.getCanonicalSnapshot(USER_ID);
+
+    const userOptions = em.findOne.mock.calls.find(
+      ([entity]) => entity === User,
+    )?.[2];
+    const birthDataOptions = em.findOne.mock.calls.find(
+      ([entity]) => entity === BirthData,
+    )?.[2];
+
+    expect(userOptions).toEqual({
+      fields: [
+        'id',
+        'language',
+        'email',
+        'name',
+        'nameSource',
+        'avatarUrl',
+        'accessMode',
+        'gender',
+        'sexualOrientation',
+        'onboardingCompleted',
+        'preferredInterpretationStyle',
+        'preferredInterpretationLength',
+      ],
+    });
+    expect(birthDataOptions).toEqual({
+      fields: [
+        'birthDate',
+        'birthTime',
+        'birthCity',
+        'timezone',
+        'latitude',
+        'longitude',
+      ],
+    });
+    expect(userOptions.fields).not.toContain('journalPinHash');
+    expect(birthDataOptions.fields).not.toContain('chartResult');
   });
 
   it('returns empty optional collections and null birth fields before onboarding', async () => {
@@ -182,13 +281,305 @@ describe('UsersService.getMe', () => {
     const result = await service.getMe(USER_ID);
 
     expect(result.data).toMatchObject({
+      email: null,
+      name_source: null,
       birth_date: null,
+      birth_city: null,
+      birth_timezone: null,
+      birth_latitude: null,
+      birth_longitude: null,
       birth_time_knowledge: null,
       birth_hour: null,
       birth_minute: null,
       interests: [],
       consent_accepted: false,
+      profile_submitted_at: null,
+      last_submitted_checkpoint: null,
+      next_required_checkpoint: 'profile',
     });
+  });
+
+  it('keeps social defaults and identity email distinct from a submitted Profile', async () => {
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      email: 'social@example.com',
+      name: 'Social default',
+      nameSource: 'social_default',
+      onboardingCompleted: false,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const onboarding = { userId: USER_ID, profileSubmittedAt: undefined };
+    const { em } = buildEm({
+      findOneImpl: (entity) => {
+        if (entity === User) return user;
+        if (entity === UserOnboarding) return onboarding;
+        return null;
+      },
+    });
+    const service = await buildService(em);
+
+    const snapshot = await service.getCanonicalSnapshot(USER_ID);
+
+    expect(snapshot).toMatchObject({
+      email: 'social@example.com',
+      name: 'Social default',
+      name_source: 'social_default',
+      profile_submitted_at: null,
+      next_required_checkpoint: 'profile',
+    });
+  });
+
+  it('returns preferences when known-to-unknown follows persisted preferences and reading length', async () => {
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      onboardingCompleted: false,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const onboarding = {
+      userId: USER_ID,
+      profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+      birthTimeKnown: false,
+      selectedInterest: 'career',
+      readingLengthSubmittedAt: new Date('2026-09-11T03:05:00.000Z'),
+      lastSubmittedCheckpoint: 'birthTimeKnowledge',
+    };
+    const birthData = {
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => {
+        if (entity === User) return user;
+        if (entity === UserOnboarding) return onboarding;
+        if (entity === BirthData) return birthData;
+        return null;
+      },
+    });
+    const service = await buildService(em);
+
+    await expect(service.getCanonicalSnapshot(USER_ID)).resolves.toMatchObject({
+      birth_time_knowledge: 'unknown',
+      interests: ['career'],
+      reading_voice: 'beginner_friendly',
+      reading_length: 'brief',
+      next_required_checkpoint: 'preferences',
+    });
+  });
+
+  it('requires birth time when unknown-to-known has no saved time despite persisted later progress', async () => {
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      onboardingCompleted: false,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const onboarding = {
+      userId: USER_ID,
+      profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+      birthTimeKnown: true,
+      selectedInterest: 'career',
+      readingLengthSubmittedAt: new Date('2026-09-11T03:05:00.000Z'),
+      lastSubmittedCheckpoint: 'birthTimeKnowledge',
+    };
+    const birthData = {
+      birthDate: '1990-01-01',
+      birthCity: 'Hanoi',
+      timezone: 'Asia/Ho_Chi_Minh',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => {
+        if (entity === User) return user;
+        if (entity === UserOnboarding) return onboarding;
+        if (entity === BirthData) return birthData;
+        return null;
+      },
+    });
+    const service = await buildService(em);
+
+    await expect(service.getCanonicalSnapshot(USER_ID)).resolves.toMatchObject({
+      birth_time_knowledge: 'known',
+      next_required_checkpoint: 'birthTime',
+    });
+  });
+
+  it.each([
+    ['Profile marker is absent', {}, null, 'profile'],
+    [
+      'birth date is absent',
+      { profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z') },
+      null,
+      'birthDate',
+    ],
+    [
+      'birth place is absent',
+      { profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z') },
+      { birthDate: '1990-01-01' },
+      'birthPlace',
+    ],
+    [
+      'birth-time knowledge is absent',
+      { profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z') },
+      {
+        birthDate: '1990-01-01',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+      },
+      'birthTimeKnowledge',
+    ],
+    [
+      'known birth time has not been submitted',
+      {
+        profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+        birthTimeKnown: true,
+      },
+      {
+        birthDate: '1990-01-01',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+      },
+      'birthTime',
+    ],
+    [
+      'unknown birth time skips the picker',
+      {
+        profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+        birthTimeKnown: false,
+      },
+      {
+        birthDate: '1990-01-01',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+      },
+      'preferences',
+    ],
+    [
+      'selected interest is absent after a complete time branch',
+      {
+        profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+        birthTimeKnown: true,
+      },
+      {
+        birthDate: '1990-01-01',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+        birthTime: '08:30:00',
+      },
+      'preferences',
+    ],
+    [
+      'reading length waits for explicit submission despite the default preference',
+      {
+        profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+        birthTimeKnown: false,
+        selectedInterest: 'career',
+      },
+      {
+        birthDate: '1990-01-01',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+      },
+      'readingLength',
+    ],
+    [
+      'consent follows an explicit reading-length submission',
+      {
+        profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+        birthTimeKnown: false,
+        selectedInterest: 'career',
+        readingLengthSubmittedAt: new Date('2026-09-11T03:05:00.000Z'),
+      },
+      {
+        birthDate: '1990-01-01',
+        birthCity: 'Hanoi',
+        timezone: 'Asia/Ho_Chi_Minh',
+      },
+      'consent',
+    ],
+  ])(
+    'derives %s from canonical checkpoint data',
+    async (_scenario, onboardingOverrides, birthData, expected) => {
+      const user = {
+        id: USER_ID,
+        language: 'en',
+        onboardingCompleted: false,
+        preferredInterpretationStyle: 'beginner_friendly',
+        preferredInterpretationLength: 'brief',
+      };
+      const onboarding = { userId: USER_ID, ...onboardingOverrides };
+      const { em } = buildEm({
+        findOneImpl: (entity) => {
+          if (entity === User) return user;
+          if (entity === UserOnboarding) return onboarding;
+          if (entity === BirthData) return birthData;
+          return null;
+        },
+      });
+      const service = await buildService(em);
+
+      await expect(service.getCanonicalSnapshot(USER_ID)).resolves.toMatchObject(
+        {
+          next_required_checkpoint: expected,
+        },
+      );
+    },
+  );
+
+  it('returns null next checkpoint after completion', async () => {
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      onboardingCompleted: true,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => (entity === User ? user : null),
+    });
+    const service = await buildService(em);
+
+    await expect(service.getCanonicalSnapshot(USER_ID)).resolves.toMatchObject({
+      next_required_checkpoint: null,
+    });
+  });
+
+  it('wraps the reusable canonical snapshot in the standard getMe envelope without interest queries', async () => {
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      onboardingCompleted: false,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const onboarding = {
+      userId: USER_ID,
+      selectedInterest: 'career',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => {
+        if (entity === User) return user;
+        if (entity === UserOnboarding) return onboarding;
+        return null;
+      },
+    });
+    const service = await buildService(em);
+
+    const snapshot = await service.getCanonicalSnapshot(USER_ID);
+    jest.clearAllMocks();
+    const result = await service.getMe(USER_ID);
+
+    expect(result).toEqual({
+      success: true,
+      message: 'User profile retrieved',
+      data: snapshot,
+    });
+    expect(snapshot.interests).toEqual(['career']);
+    expect(em.find.mock.calls.filter(([entity]) => entity === Interest)).toHaveLength(0);
   });
 
   it('requires both mandatory consent rows for consent_accepted', async () => {
@@ -211,6 +602,49 @@ describe('UsersService.getMe', () => {
     const result = await service.getMe(USER_ID);
 
     expect(result.data.consent_accepted).toBe(false);
+  });
+
+  it('checks both mandatory consent types when unrelated consent rows exist', async () => {
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      onboardingCompleted: true,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const consents = [
+      { userId: USER_ID, consentType: 'ai_journal', granted: true },
+      { userId: USER_ID, consentType: 'tos', granted: true },
+      {
+        userId: USER_ID,
+        consentType: 'finance_disclaimer',
+        granted: true,
+      },
+    ];
+    const { em } = buildEm({
+      findOneImpl: (entity) => (entity === User ? user : null),
+      findImpl: (entity, where, findOptions) => {
+        if (entity !== Consent) return [];
+
+        const requiredTypes = where?.consentType?.$in;
+        if (requiredTypes) {
+          return consents.filter((consent) =>
+            requiredTypes.includes(consent.consentType),
+          );
+        }
+
+        return findOptions?.limit ? consents.slice(0, findOptions.limit) : consents;
+      },
+    });
+    const service = await buildService(em);
+
+    const result = await service.getMe(USER_ID);
+
+    expect(result.data.consent_accepted).toBe(true);
+    expect(em.find).toHaveBeenCalledWith(Consent, {
+      userId: USER_ID,
+      consentType: { $in: ['tos', 'finance_disclaimer'] },
+    });
   });
 
   it('throws UnauthorizedException when the JWT user no longer exists', async () => {

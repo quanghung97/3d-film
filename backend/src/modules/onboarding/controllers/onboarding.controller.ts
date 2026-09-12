@@ -4,7 +4,6 @@ import {
   HttpCode,
   HttpStatus,
   Patch,
-  Post,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -19,14 +18,15 @@ import { CurrentUserId } from '@common/decorators';
 
 import { OnboardingService } from '../services/onboarding.service';
 import {
-  CompleteOnboardingDto,
-  OnboardingResponseDto,
   PreferencesResponseDto,
+  UpdateOnboardingDto,
   UpdatePreferencesDto,
 } from '../dto';
+import type { OnboardingCheckpointResult } from '../interfaces';
+import type { SocialAuthResult } from '@/modules/auth/interfaces';
 
 /**
- * F02 routes: `POST /onboarding/complete` and `PATCH /users/me/preferences`
+ * F02 routes: `PATCH /onboarding` and `PATCH /users/me/preferences`
  * (the latter lives here, not in `users`, per
  * docs/specs/planning/vedic-partner-architecture/2026-08-21-api-contract.md
  * — "onboarding module (interpretation style/length only)"). No `@Controller`
@@ -39,15 +39,20 @@ import {
 export class OnboardingController {
   constructor(private readonly onboardingService: OnboardingService) {}
 
-  @Post('onboarding/complete')
+  @Patch('onboarding')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary:
-      'Complete F02 onboarding: profile + birth data + interests + consents',
+      'Persist one F02 onboarding checkpoint',
   })
   @ApiResponse({
     status: 200,
-    description: 'onboarding_completed + access_mode',
+    description:
+      'profile through readingLength: canonical standard envelope',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'consent: raw full auth session',
   })
   @ApiResponse({
     status: 400,
@@ -58,11 +63,11 @@ export class OnboardingController {
     status: 403,
     description: 'AUTH-003 — onboarding already completed',
   })
-  complete(
+  update(
     @CurrentUserId() userId: string,
-    @Body() dto: CompleteOnboardingDto,
-  ): Promise<OnboardingResponseDto> {
-    return this.onboardingService.complete(userId, dto);
+    @Body() dto: UpdateOnboardingDto,
+  ): Promise<OnboardingCheckpointResult | SocialAuthResult> {
+    return this.onboardingService.update(userId, dto);
   }
 
   @Patch('users/me/preferences')

@@ -12,8 +12,11 @@ import {
 } from '@common/security/entitlement-reader';
 import type { AppConfig } from '@/config/app.config';
 import { User } from '@/modules/users/entities/user.entity';
+import { UsersService } from '@/modules/users/services/users.service';
+import { UserNameSource } from '@/modules/users/enums';
 import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
 import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
+import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
 import type { SocialAuthDto, LinkProviderDto } from '../dto';
 import type {
@@ -59,6 +62,7 @@ export class AuthService {
     @Optional()
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement: EntitlementReader | null,
+    private readonly users: UsersService,
   ) {}
 
   async social(
@@ -120,8 +124,17 @@ export class AuthService {
             // this is the durable place we keep them.
             const providerName = this.deriveName(identity);
             const providerAvatar = identity.avatarUrl ?? null;
-            if (providerName && !owner.name) {
+            const onboarding =
+              providerName && !owner.name
+                ? await tx.findOne(UserOnboarding, { userId: owner.id })
+                : null;
+            if (
+              providerName &&
+              !owner.name &&
+              !onboarding?.profileSubmittedAt
+            ) {
               owner.name = providerName;
+              owner.nameSource = UserNameSource.SOCIAL_DEFAULT;
               shouldFlush = true;
             }
             if (providerAvatar && !owner.avatarUrl) {
@@ -197,13 +210,17 @@ export class AuthService {
       // UniqueConstraintViolationException on flush — recover idempotently by
       // loading the now-existing identity instead of surfacing a 500.
       try {
+        const providerName = this.deriveName(identity);
         const created = tx.create(
           User,
           {
             email,
             language: dto.language,
             timezone: dto.timezone ?? 'UTC',
-            name: this.deriveName(identity),
+            name: providerName,
+            nameSource: providerName
+              ? UserNameSource.SOCIAL_DEFAULT
+              : undefined,
             avatarUrl: identity.avatarUrl ?? null,
           },
           { partial: true },
@@ -274,36 +291,7 @@ export class AuthService {
       throw new AppException('AUTH-006', 401);
     }
 
-    // A brand-new user can never have completed onboarding.
-    const hasCompletedOnboarding = isNewUser ? false : user.onboardingCompleted;
-
-    const access_token = this.tokenService.generateToken({
-      sub: user.id,
-      email: user.email ?? null,
-      type: this.deriveTokenType(user),
-      language: user.language,
-    });
-
-    const refresh_token = this.tokenService.generateRefreshToken({
-      sub: user.id,
-    });
-
-    return {
-      access_token,
-      refresh_token,
-      token_type: 'Bearer',
-      expires_in: this.config.jwt.expiresIn,
-      user: {
-        user_id: user.id,
-        is_new_user: isNewUser,
-        has_completed_onboarding: hasCompletedOnboarding,
-        language: user.language,
-        name: user.name ?? null,
-        avatar_url: user.avatarUrl ?? null,
-        access_mode: user.accessMode ?? null,
-      },
-      entitlement: await this.buildEntitlementSnapshot(user),
-    };
+    return this.buildSession(user, isNewUser);
   }
 
   /**
@@ -332,35 +320,23 @@ export class AuthService {
     // brute-force the PIN. Only social() (which re-verifies a fresh IdP
     // id_token) may clear this lock — see REQ-JOUR-001 there.
 
-    const hasCompletedOnboarding = user.onboardingCompleted;
+    return this.buildSession(user, false);
+  }
 
-    const access_token = this.tokenService.generateToken({
-      sub: user.id,
-      email: user.email ?? null,
-      type: this.deriveTokenType(user),
-      language: user.language,
-    });
+  /**
+   * Issue a normal full-scope session after a completed onboarding transaction.
+   */
+  async issueSession(userId: string): Promise<SocialAuthResult> {
+    const user = await this.em.findOne(
+      User,
+      { id: userId },
+      { filters: { softDelete: false } },
+    );
+    if (!user || user.deletedAt) {
+      throw new AppException('AUTH-006', 401);
+    }
 
-    const new_refresh_token = this.tokenService.generateRefreshToken({
-      sub: user.id,
-    });
-
-    return {
-      access_token,
-      refresh_token: new_refresh_token,
-      token_type: 'Bearer',
-      expires_in: this.config.jwt.expiresIn,
-      user: {
-        user_id: user.id,
-        is_new_user: false,
-        has_completed_onboarding: hasCompletedOnboarding,
-        language: user.language,
-        name: user.name ?? null,
-        avatar_url: user.avatarUrl ?? null,
-        access_mode: user.accessMode ?? null,
-      },
-      entitlement: await this.buildEntitlementSnapshot(user),
-    };
+    return this.buildSession(user, false);
   }
 
   /**
@@ -438,8 +414,17 @@ export class AuthService {
       // missing — same source of truth as social()'s Case 1.
       const providerName = this.deriveName(identity);
       const providerAvatar = identity.avatarUrl ?? null;
-      if (providerName && !current.name) {
+      const onboarding =
+        providerName && !current.name
+          ? await tx.findOne(UserOnboarding, { userId: current.id })
+          : null;
+      if (
+        providerName &&
+        !current.name &&
+        !onboarding?.profileSubmittedAt
+      ) {
         current.name = providerName;
+        current.nameSource = UserNameSource.SOCIAL_DEFAULT;
       }
       if (providerAvatar && !current.avatarUrl) {
         current.avatarUrl = providerAvatar;
@@ -526,6 +511,31 @@ export class AuthService {
    */
   private deriveTokenType(user: User): 'admin' | 'user' {
     return user.role === UserRole.ADMIN ? 'admin' : 'user';
+  }
+
+  private async buildSession(
+    user: User,
+    isNewUser: boolean,
+  ): Promise<SocialAuthResult> {
+    const canonicalUser = await this.users.getCanonicalSnapshot(user.id);
+    const access_token = this.tokenService.generateToken({
+      sub: user.id,
+      email: user.email ?? null,
+      type: this.deriveTokenType(user),
+      language: user.language,
+    });
+    const refresh_token = this.tokenService.generateRefreshToken({
+      sub: user.id,
+    });
+
+    return {
+      access_token,
+      refresh_token,
+      token_type: 'Bearer',
+      expires_in: this.config.jwt.expiresIn,
+      user: { ...canonicalUser, is_new_user: isNewUser },
+      entitlement: await this.buildEntitlementSnapshot(user),
+    };
   }
 
   private normalizeEmail(email?: string): string | null {
