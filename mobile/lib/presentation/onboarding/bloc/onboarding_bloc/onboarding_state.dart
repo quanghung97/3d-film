@@ -7,7 +7,6 @@ abstract class OnboardingState with _$OnboardingState {
     @Default('') String name,
     Gender? gender,
     SexualOrientation? sexualOrientation,
-    @Default(false) bool profileDefaultsInitialized,
     DateTime? birthDate,
     BirthPlaceEntity? birthPlace,
     String? birthCity,

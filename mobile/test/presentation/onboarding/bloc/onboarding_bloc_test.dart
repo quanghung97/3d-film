@@ -368,13 +368,16 @@ void main() {
 
     expect(repository.submissions, hasLength(1));
     expect(store.savedSessions, [session]);
-    expect(bloc.state.status, AppBlocStatus.failure);
-    expect(bloc.state.error, isNotNull);
     expect(
       bloc.state.submitResult,
       OnboardingSubmitResult.finalSession(session),
     );
     expect(bloc.state.canContinue, isFalse);
+
+    // The remote mutation already succeeded, so the session is authoritative:
+    // a local cache write failure must not strand the user on the consent
+    // page with onboarding complete on the server.
+    expect(bloc.state.status, AppBlocStatus.success);
 
     bloc.add(const OnboardingEvent.continueRequested());
     await _settleBloc();

@@ -35,7 +35,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     on<OnboardingNameChanged>(_onNameChanged);
     on<OnboardingGenderChanged>(_onGenderChanged);
     on<OnboardingOrientationChanged>(_onOrientationChanged);
-    on<OnboardingProfileDefaultsInitialized>(_onProfileDefaultsInitialized);
     on<OnboardingBirthDateChanged>(_onBirthDateChanged);
     on<OnboardingBirthPlaceChanged>(_onBirthPlaceChanged);
     on<OnboardingBirthTimeKnowledgeChanged>(_onBirthTimeKnowledgeChanged);
@@ -57,10 +56,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     Emitter<OnboardingState> emit,
   ) {
     final user = event.user;
-    if (user == null) {
-      emit(state.copyWith(profileDefaultsInitialized: true));
-      return;
-    }
+    if (user == null) return;
 
     emit(_stateFromUser(user, status: AppBlocStatus.initial));
   }
@@ -120,14 +116,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     Emitter<OnboardingState> emit,
   ) {
     emit(state.copyWith(sexualOrientation: event.orientation));
-  }
-
-  void _onProfileDefaultsInitialized(
-    OnboardingProfileDefaultsInitialized event,
-    Emitter<OnboardingState> emit,
-  ) {
-    if (state.profileDefaultsInitialized) return;
-    emit(state.copyWith(profileDefaultsInitialized: true));
   }
 
   void _onBirthDateChanged(
@@ -329,17 +317,11 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         finalSession: (session) async {
           try {
             await _localAuthSession.save(session);
-          } catch (error, stackTrace) {
-            if (emit.isDone) return;
-
-            emit(
-              _stateFromUser(
-                session.user,
-                status: AppBlocStatus.failure,
-                submitResult: result,
-              ).copyWith(error: ApiException.error(error, stackTrace)),
-            );
-            return;
+          } catch (_) {
+            // Onboarding is already complete on the server and the session is
+            // authoritative. Persisting it locally is best-effort: failing here
+            // must not strand the user on consent with no way forward, so carry
+            // the result in memory and let Auth advance.
           }
           if (emit.isDone) return;
 
@@ -512,7 +494,6 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       readingLength: user.readingLength ?? state.readingLength,
       isPro: user.isPro,
       consentAccepted: user.consentAccepted,
-      profileDefaultsInitialized: true,
       status: status,
       submittingCheckpoint: null,
       submitResult: submitResult,

@@ -19,9 +19,6 @@ sealed class OnboardingEvent with _$OnboardingEvent {
     SexualOrientation? orientation,
   ) = OnboardingOrientationChanged;
 
-  const factory OnboardingEvent.profileDefaultsInitialized() =
-      OnboardingProfileDefaultsInitialized;
-
   const factory OnboardingEvent.birthDateChanged(DateTime birthDate) =
       OnboardingBirthDateChanged;
 
