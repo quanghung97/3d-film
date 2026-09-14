@@ -18,7 +18,6 @@ import type {
   CanonicalUserSnapshot,
   DeleteAccountResult,
   NextRequiredCheckpoint,
-  UserMeResult,
 } from '../interfaces';
 
 /**
@@ -35,14 +34,8 @@ export class UsersService {
   /**
    * Return the authenticated user's persisted profile in the mobile API shape.
    */
-  async getMe(userId: string): Promise<UserMeResult> {
-    const snapshot = await this.getCanonicalSnapshot(userId);
-
-    return {
-      success: true,
-      message: 'User profile retrieved',
-      data: snapshot,
-    };
+  async getMe(userId: string): Promise<CanonicalUserSnapshot> {
+    return this.getCanonicalSnapshot(userId);
   }
 
   /**

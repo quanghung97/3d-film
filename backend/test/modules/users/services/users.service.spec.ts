@@ -153,10 +153,7 @@ describe('UsersService.getMe', () => {
     const service = await buildService(em, entitlement);
 
     await expect(service.getMe(USER_ID)).resolves.toEqual({
-      success: true,
-      message: 'User profile retrieved',
-      data: {
-        user_id: USER_ID,
+      user_id: USER_ID,
         is_new_user: false,
         has_completed_onboarding: true,
         language: 'vi',
@@ -182,8 +179,7 @@ describe('UsersService.getMe', () => {
         profile_submitted_at: '2026-09-11T03:00:00.000Z',
         last_submitted_checkpoint: 'readingLength',
         next_required_checkpoint: null,
-        is_pro: true,
-      },
+      is_pro: true,
     });
 
     expect(entitlement.isPremium).toHaveBeenCalledWith(USER_ID);
@@ -280,7 +276,7 @@ describe('UsersService.getMe', () => {
 
     const result = await service.getMe(USER_ID);
 
-    expect(result.data).toMatchObject({
+    expect(result).toMatchObject({
       email: null,
       name_source: null,
       birth_date: null,
@@ -573,11 +569,7 @@ describe('UsersService.getMe', () => {
     jest.clearAllMocks();
     const result = await service.getMe(USER_ID);
 
-    expect(result).toEqual({
-      success: true,
-      message: 'User profile retrieved',
-      data: snapshot,
-    });
+    expect(result).toEqual(snapshot);
     expect(snapshot.interests).toEqual(['career']);
     expect(em.find.mock.calls.filter(([entity]) => entity === Interest)).toHaveLength(0);
   });
@@ -601,7 +593,7 @@ describe('UsersService.getMe', () => {
 
     const result = await service.getMe(USER_ID);
 
-    expect(result.data.consent_accepted).toBe(false);
+    expect(result.consent_accepted).toBe(false);
   });
 
   it('checks both mandatory consent types when unrelated consent rows exist', async () => {
@@ -640,7 +632,7 @@ describe('UsersService.getMe', () => {
 
     const result = await service.getMe(USER_ID);
 
-    expect(result.data.consent_accepted).toBe(true);
+    expect(result.consent_accepted).toBe(true);
     expect(em.find).toHaveBeenCalledWith(Consent, {
       userId: USER_ID,
       consentType: { $in: ['tos', 'finance_disclaimer'] },

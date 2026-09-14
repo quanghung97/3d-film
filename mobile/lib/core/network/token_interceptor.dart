@@ -6,6 +6,8 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_status_code_constants.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
+import 'package:lifelight/data/core/api_response.dart';
 
 /// Adds the current access token to authenticated requests.
 ///
@@ -168,18 +170,26 @@ class TokenInterceptor extends Interceptor {
           extra: const {_skipAuthKey: true, _skipRefreshKey: true},
         ),
       );
-
-      final data = response.data;
-
-      if (data == null) {
+      final body = response.data;
+      if (body == null) {
         completer.complete(false);
         return false;
       }
 
-      final newAccessToken = data['access_token'] as String?;
-      final newRefreshToken = data['refresh_token'] as String?;
+      final envelope = ApiResponse<AuthSessionResponse>.fromJson(
+        body,
+        (json) => AuthSessionResponse.fromJson(json as Map<String, dynamic>),
+      );
+      final session = envelope.success ? envelope.data : null;
+      if (session == null) {
+        completer.complete(false);
+        return false;
+      }
 
-      if (newAccessToken == null || newAccessToken.isEmpty) {
+      final newAccessToken = session.accessToken;
+      final newRefreshToken = session.refreshToken;
+
+      if (newAccessToken.isEmpty) {
         completer.complete(false);
         return false;
       }
@@ -187,7 +197,7 @@ class TokenInterceptor extends Interceptor {
       await _store.write(accessTokenKey, newAccessToken);
 
       // Support refresh-token rotation.
-      if (newRefreshToken != null && newRefreshToken.isNotEmpty) {
+      if (newRefreshToken.isNotEmpty) {
         await _store.write(refreshTokenKey, newRefreshToken);
       }
 

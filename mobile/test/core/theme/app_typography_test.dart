@@ -152,6 +152,29 @@ void main() {
     expect(style.letterSpacing, 0);
   });
 
+  testWidgets('provides normal-face body text through context.textTheme', (
+    tester,
+  ) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.normal.text5;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.normal);
+    expect(style.fontSize, 12.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 1);
+    expect(style.letterSpacing, 0);
+  });
+
   testWidgets('provides body text 4 regular', (tester) async {
     late TextStyle style;
 

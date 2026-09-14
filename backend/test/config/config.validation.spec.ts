@@ -64,6 +64,32 @@ describe('config.validation - FIREBASE_CREDENTIALS_BASE64 (optional)', () => {
   });
 });
 
+describe('config.validation - Apple App Store Server API credentials', () => {
+  it('keeps Apple Server API credentials optional at boot for lazy Store claims', () => {
+    expect(() => validate({ ...fullValidFixture })).not.toThrow();
+  });
+
+  it('accepts all three separately named Apple Server API credentials', () => {
+    expect(() =>
+      validate({
+        ...fullValidFixture,
+        APPLE_APP_STORE_ISSUER_ID: 'issuer-id',
+        APPLE_APP_STORE_KEY_ID: 'key-id',
+        APPLE_APP_STORE_PRIVATE_KEY_BASE64: 'server-api-key',
+      }),
+    ).not.toThrow();
+  });
+
+  it('accepts a numeric Apple app identifier and rejects a non-numeric value', () => {
+    expect(() =>
+      validate({ ...fullValidFixture, APPLE_APP_STORE_APPLE_ID: '123456789' }),
+    ).not.toThrow();
+    expect(() =>
+      validate({ ...fullValidFixture, APPLE_APP_STORE_APPLE_ID: 'not-a-number' }),
+    ).toThrow();
+  });
+});
+
 describe('config.validation - STORAGE_* fields', () => {
   it('validates successfully with all STORAGE_* vars present', () => {
     expect(() => validate({ ...fullValidFixture })).not.toThrow();

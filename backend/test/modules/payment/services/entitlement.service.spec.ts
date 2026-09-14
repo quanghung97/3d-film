@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 import { EntityManager } from '@mikro-orm/postgresql';
 
 import { EntitlementService } from '@/modules/payment/services/entitlement.service';
+import { PaymentStateService } from '@/modules/payment/services/payment-state.service';
 import { SubscriptionStatus } from '@/modules/payment/enums';
 import { PaymentEnvironment } from '@common/enums';
 import type { AppConfig } from '@/config/app.config';
@@ -100,6 +101,39 @@ describe('EntitlementService', () => {
     ]);
 
     await expect(service.isPremium('u1')).resolves.toBe(false);
+  });
+
+  it('keeps a canonical free Store state authoritative over a legacy lifetime row', async () => {
+    const paymentState = {
+      getSnapshot: jest.fn().mockResolvedValue({
+        entitlement: { plan: 'free' },
+        subscription: {
+          provider: 'google',
+          status: 'expired',
+        },
+      }),
+    };
+    const moduleRef = await Test.createTestingModule({
+      providers: [
+        EntitlementService,
+        { provide: EntityManager, useValue: { find } },
+        { provide: 'APP_CONFIG', useValue: config },
+        { provide: PaymentStateService, useValue: paymentState },
+      ],
+    }).compile();
+    const canonicalService = moduleRef.get(EntitlementService);
+    find.mockResolvedValue([
+      {
+        planId: 'p_lifetime',
+        status: SubscriptionStatus.ACTIVE,
+        currentPeriodEnd: new Date(Date.now() + dayMs),
+        updatedAt: new Date(),
+      },
+    ]);
+
+    await expect(canonicalService.getTier('u1')).resolves.toBe('free');
+    expect(paymentState.getSnapshot).toHaveBeenCalledWith('u1');
+    expect(find).not.toHaveBeenCalled();
   });
 
   it('keeps a canceled subscription premium while still inside the paid period', async () => {

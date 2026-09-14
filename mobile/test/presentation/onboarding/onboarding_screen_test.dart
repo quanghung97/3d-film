@@ -19,6 +19,8 @@ import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
@@ -942,54 +944,8 @@ void main() {
     OnboardingReadingLengthEnum.balanced,
     OnboardingReadingLengthEnum.deep,
   ]) {
-    testWidgets('selects ${paidOption.name} when the paywall returns true', (
-      tester,
-    ) async {
-      final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
-      addTearDown(onboardingBloc.close);
-      await _openReadingLength(
-        tester,
-        onboardingBloc: onboardingBloc,
-        paywallResult: true,
-      );
-
-      await tester.tap(
-        find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
-      );
-      await tester.pumpAndSettle();
-
-      final paywallReturn = find.byKey(PaywallKey.planTitle('test'));
-      expect(paywallReturn, findsOneWidget);
-      await tester.tap(paywallReturn);
-      await tester.pumpAndSettle();
-
-      expect(onboardingBloc.state.readingLength, paidOption);
-      expect(onboardingBloc.state.isPro, isTrue);
-      expect(
-        tester
-            .getSemantics(
-              find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
-            )
-            .flagsCollection
-            .isSelected,
-        Tristate.isTrue,
-      );
-      _expectPaidReadingLengthsUnlocked();
-
-      final nextPaidOption = paidOption == OnboardingReadingLengthEnum.balanced
-          ? OnboardingReadingLengthEnum.deep
-          : OnboardingReadingLengthEnum.balanced;
-      await tester.tap(
-        find.byKey(OnboardingKey.readingLengthOption(nextPaidOption.name)),
-      );
-      await tester.pump();
-
-      expect(find.byKey(PaywallKey.planTitle('test')), findsNothing);
-      expect(onboardingBloc.state.readingLength, nextPaidOption);
-    });
-
     testWidgets(
-      'keeps brief when the paywall returns false for ${paidOption.name}',
+      'retains ${paidOption.name} without opening the paywall before Aha',
       (tester) async {
         final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
         addTearDown(onboardingBloc.close);
@@ -998,22 +954,15 @@ void main() {
         await tester.tap(
           find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
 
-        final paywallReturn = find.byKey(PaywallKey.planTitle('test'));
-        expect(paywallReturn, findsOneWidget);
-        await tester.tap(paywallReturn);
-        await tester.pumpAndSettle();
-
-        expect(
-          onboardingBloc.state.readingLength,
-          OnboardingReadingLengthEnum.brief,
-        );
+        expect(onboardingBloc.state.readingLength, paidOption);
         expect(onboardingBloc.state.isPro, isFalse);
+        expect(find.byKey(PaywallKey.planTitle('test')), findsNothing);
         expect(
           tester
               .getSemantics(
-                find.byKey(OnboardingKey.readingLengthOption('brief')),
+                find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
               )
               .flagsCollection
               .isSelected,
@@ -1745,7 +1694,7 @@ const _finalSessionResult = OnboardingSubmitResult.finalSession(
     hasCompletedOnboarding: true,
     language: 'vi',
     entitlement: EntitlementEntity(
-      plan: 'free',
+      plan: PaymentPlan.free,
       preferredInterpretationStyle: OnboardingReadingVoice.digitalSoulmate,
       preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
       ahaConsumed: false,
@@ -1759,6 +1708,7 @@ final class _TestAuthBloc extends AuthBloc {
         _UnusedAuthRepository(),
         LocalAuthSessionStore(_NoopSecureStore()),
         _UnusedUserRepository(),
+        _FreePaymentRepository(),
       );
 
   void setState(AuthState state) => emit(state);
@@ -1818,4 +1768,26 @@ final class _UnusedAuthRepository implements IAuthRepository {
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+}
+
+final class _FreePaymentRepository implements IPaymentRepository {
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() async =>
+      const PaymentStateSnapshotEntity(
+        entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+      );
+
+  @override
+  Future<PaymentStateSnapshotEntity> restore({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PaymentStateSnapshotEntity> verify({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
 }

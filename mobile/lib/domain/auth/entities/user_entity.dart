@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
@@ -68,8 +69,8 @@ abstract class UserEntity with _$UserEntity {
 
     OnboardingReadingLengthEnum? readingLength,
 
-    /// Whether the user currently has Pro entitlement.
-    @Default(false) bool isPro,
+    /// Server-resolved entitlement tier.
+    @Default(PaymentPlan.free) PaymentPlan plan,
 
     /// Whether required onboarding consent has been accepted.
     @Default(false) bool consentAccepted,

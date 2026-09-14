@@ -2,19 +2,28 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import { google, type androidpublisher_v3 } from 'googleapis';
 import { OAuth2Client, type TokenPayload } from 'google-auth-library';
+import { createHash, createHmac } from 'crypto';
 
 import { AppException } from '@common/exceptions';
 import type { AppConfig } from '@/config/app.config';
 
 import { PaymentProvider } from '../../enums';
+import { StorePaymentProvider } from '../../enums';
+import {
+  isStoreProductId,
+  STORE_PRODUCT_BILLING_PERIOD,
+} from '../../constants';
 import type {
   PaymentGatewayAdapter,
   RawWebhook,
+  VerifyStorePurchaseInput,
   VerifyPurchaseInput,
 } from '../payment-gateway.adapter';
 import type {
   NormalizedSubscription,
   NormalizedWebhookEvent,
+  StoreSubscriptionStatus,
+  VerifiedStoreSubscription,
 } from '../../interfaces';
 
 const ANDROID_PUBLISHER_SCOPE =
@@ -131,7 +140,7 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
         this.logger.warn(
           `Google product purchase verification failed: ${this.errMsg(err)}`,
         );
-        throw new AppException('PAY-002', 400);
+        throw new AppException('PAY-001', 400);
       }
 
       return this.toNormalizedLifetimePurchase(
@@ -152,10 +161,70 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       this.logger.warn(
         `Google subscription verification failed: ${this.errMsg(err)}`,
       );
-      throw new AppException('PAY-002', 400);
+      throw new AppException('PAY-001', 400);
     }
 
     return this.toNormalizedSubscription(data, input.receiptData);
+  }
+
+  async verifyStorePurchase(
+    input: VerifyStorePurchaseInput,
+  ): Promise<VerifiedStoreSubscription> {
+    const snapshot = await this.fetchStoreSubscription(
+      input.receiptData,
+      input.productRef,
+    );
+    if (!snapshot) {
+      throw new AppException('PAY-003', 409);
+    }
+    return snapshot;
+  }
+
+  async refetchStoreSubscription(
+    purchaseToken: string,
+  ): Promise<VerifiedStoreSubscription | null> {
+    if (!purchaseToken) {
+      throw new AppException('PAY-001', 400);
+    }
+    return this.fetchStoreSubscription(purchaseToken);
+  }
+
+  private async fetchStoreSubscription(
+    purchaseToken: string,
+    requestedProductId?: string,
+  ): Promise<VerifiedStoreSubscription | null> {
+    if (!this.config.google.packageName) {
+      throw new AppException('PAY-001', 503);
+    }
+
+    let data: androidpublisher_v3.Schema$SubscriptionPurchaseV2;
+    try {
+      const response = await this.getPublisher().purchases.subscriptionsv2.get({
+        packageName: this.config.google.packageName,
+        token: purchaseToken,
+      });
+      data = response.data;
+    } catch (err) {
+      const status = (err as { response?: { status?: number } })?.response
+        ?.status;
+      this.logger.warn(
+        `Google Store claim verification failed (${status ?? 'unknown'})`,
+      );
+      throw new AppException(
+        'PAY-001',
+        status === 400 || status === 404 ? 400 : 503,
+      );
+    }
+
+    if (data.subscriptionState === 'SUBSCRIPTION_STATE_PENDING') {
+      return null;
+    }
+
+    return this.toVerifiedStoreSubscription(
+      data,
+      purchaseToken,
+      requestedProductId,
+    );
   }
 
   async parseWebhook(raw: RawWebhook): Promise<NormalizedWebhookEvent> {
@@ -164,9 +233,12 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
 
     const decoded = this.decodeRtdnPayload(raw.body);
     if (!decoded) {
-      throw new AppException('PAY-008', 400);
+      throw new AppException('PAY-001', 400);
     }
     const { payload, messageId } = decoded;
+    if (!messageId) {
+      throw new AppException('PAY-001', 400);
+    }
 
     const notif = payload.subscriptionNotification;
     if (!notif) {
@@ -176,7 +248,7 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       // can't collide.
       return {
         provider: PaymentProvider.GOOGLE,
-        eventId: messageId || `test_${payload.eventTimeMillis ?? ''}`,
+        eventId: messageId,
         eventType: 'unknown',
         providerSubscriptionId: '',
         occurredAt: this.eventTime(payload),
@@ -184,9 +256,12 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
     }
 
     const eventType = this.mapNotificationType(notif.notificationType);
+    if (typeof notif.purchaseToken !== 'string' || !notif.purchaseToken.trim()) {
+      throw new AppException('PAY-001', 400);
+    }
     return {
       provider: PaymentProvider.GOOGLE,
-      eventId: `${notif.purchaseToken}_${notif.notificationType}_${messageId}`,
+      eventId: messageId,
       eventType,
       providerSubscriptionId: notif.purchaseToken,
       occurredAt: this.eventTime(payload),
@@ -198,15 +273,12 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
   }
 
   private async verifyPushToken(raw: RawWebhook): Promise<void> {
-    // RTDN hardening: the expected `aud` is the live webhook request URL (passed
-    // in by the controller), and the expected `email` is the service account's
-    // `client_email` from GOOGLE_SERVICE_ACCOUNT_JSON_BASE64 — both are derived,
-    // no separate env vars.
-    const audience = raw.url;
+    // RTDN hardening: audience is deployment configuration, never a request
+    // value an attacker can influence through Host/X-Forwarded-* headers.
+    const audience = this.config.google.rtdnOidcAudience;
     const serviceAccountEmail = this.getRtdnServiceAccountEmail();
     if (!audience || !serviceAccountEmail) {
-      // Fail closed: never trust a webhook whose expected identity is unset.
-      throw new AppException('PAY-008', 401);
+      throw new AppException('PAY-001', 401);
     }
 
     const authHeader =
@@ -216,7 +288,7 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       ? header.slice('Bearer '.length)
       : undefined;
     if (!token) {
-      throw new AppException('PAY-008', 401);
+      throw new AppException('PAY-001', 401);
     }
 
     let payload: TokenPayload | null;
@@ -227,24 +299,25 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       });
       payload = ticket.getPayload() ?? null;
     } catch (err) {
-      this.logger.warn(
-        `Google RTDN token verification failed: ${this.errMsg(err)}`,
-      );
-      throw new AppException('PAY-008', 401);
+      this.logger.warn('Google RTDN token verification failed');
+      throw new AppException('PAY-001', 401);
     }
 
     // Bind the token to this app and to the Google-signed RTDN service account.
     if (payload?.aud !== audience) {
-      throw new AppException('PAY-008', 401);
+      throw new AppException('PAY-001', 401);
     }
-    if (!payload.iss?.endsWith('accounts.google.com')) {
-      throw new AppException('PAY-008', 401);
+    if (
+      payload?.iss !== 'accounts.google.com' &&
+      payload?.iss !== 'https://accounts.google.com'
+    ) {
+      throw new AppException('PAY-001', 401);
     }
     if (
       payload.email !== serviceAccountEmail ||
       payload.email_verified !== true
     ) {
-      throw new AppException('PAY-008', 401);
+      throw new AppException('PAY-001', 401);
     }
   }
 
@@ -273,6 +346,129 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
       isTrial: Boolean(lineItem?.offerDetails?.offerId),
       rawReceipt,
     };
+  }
+
+  private toVerifiedStoreSubscription(
+    data: androidpublisher_v3.Schema$SubscriptionPurchaseV2,
+    currentPurchaseToken: string,
+    requestedProductId?: string,
+  ): VerifiedStoreSubscription {
+    const lineItem = data.lineItems?.[0];
+    const currentProductId = lineItem?.productId ?? undefined;
+    const expiryTime = lineItem?.expiryTime ?? undefined;
+    const startTime = data.startTime ?? undefined;
+    const latestTransactionId =
+      lineItem?.latestSuccessfulOrderId ?? data.latestOrderId ?? undefined;
+    if (
+      !isStoreProductId(currentProductId) ||
+      (requestedProductId !== undefined &&
+        currentProductId !== requestedProductId) ||
+      !expiryTime ||
+      !startTime ||
+      !latestTransactionId
+    ) {
+      throw new AppException('PAY-001', 400);
+    }
+
+    const currentPeriodStart = new Date(startTime);
+    const currentPeriodEnd = new Date(expiryTime);
+    if (
+      Number.isNaN(currentPeriodStart.getTime()) ||
+      Number.isNaN(currentPeriodEnd.getTime())
+    ) {
+      throw new AppException('PAY-001', 400);
+    }
+
+    const mappedStatus = this.toStoreStatus(data.subscriptionState ?? '');
+    const requestedPendingProductId =
+      lineItem?.deferredItemReplacement?.productId ?? null;
+    if (
+      requestedPendingProductId !== null &&
+      !isStoreProductId(requestedPendingProductId)
+    ) {
+      throw new AppException('PAY-001', 400);
+    }
+    const linkedPurchaseToken = data.linkedPurchaseToken ?? null;
+    const aliases = [
+      { purchaseToken: currentPurchaseToken, isCurrent: true },
+      ...(linkedPurchaseToken && linkedPurchaseToken !== currentPurchaseToken
+        ? [{ purchaseToken: linkedPurchaseToken, isCurrent: false }]
+        : []),
+    ];
+    const snapshot = {
+      provider: StorePaymentProvider.GOOGLE,
+      providerSubscriptionId: latestTransactionId,
+      providerLineageKey: createHmac('sha256', this.config.encryption.key)
+        .update(linkedPurchaseToken ?? currentPurchaseToken)
+        .digest('hex'),
+      productRef: currentProductId,
+      currentProductId,
+      billingPeriod: STORE_PRODUCT_BILLING_PERIOD[currentProductId],
+      status: mappedStatus.status,
+      isEntitling: mappedStatus.isEntitling,
+      currentPeriodStart,
+      currentPeriodEnd,
+      autoRenewing: Boolean(lineItem?.autoRenewingPlan?.autoRenewEnabled),
+      pendingProductId: requestedPendingProductId,
+      pendingEffectiveAt: requestedPendingProductId ? currentPeriodEnd : null,
+      latestTransactionId,
+      // SubscriptionPurchaseV2 has no Store-issued monotonic update marker.
+      // currentPeriodEnd remains an entitlement-period fact only.
+      storeSnapshotAt: null,
+      storeSnapshotId: latestTransactionId,
+      revokedAt: null,
+      revocationReason: null,
+      isTrial: Boolean(lineItem?.offerDetails?.offerId),
+      googleTokenAliases: aliases,
+    } satisfies Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>;
+
+    return {
+      ...snapshot,
+      storeSnapshotHash: this.snapshotHash(snapshot),
+    };
+  }
+
+  private toStoreStatus(state: string): {
+    status: StoreSubscriptionStatus;
+    isEntitling: boolean;
+  } {
+    switch (state) {
+      case 'SUBSCRIPTION_STATE_ACTIVE':
+        return { status: 'active', isEntitling: true };
+      case 'SUBSCRIPTION_STATE_IN_GRACE_PERIOD':
+        return { status: 'grace_period', isEntitling: true };
+      case 'SUBSCRIPTION_STATE_CANCELED':
+        return { status: 'active', isEntitling: true };
+      case 'SUBSCRIPTION_STATE_ON_HOLD':
+      case 'SUBSCRIPTION_STATE_PAUSED':
+        return { status: 'billing_retry', isEntitling: false };
+      case 'SUBSCRIPTION_STATE_EXPIRED':
+        return { status: 'expired', isEntitling: false };
+      default:
+        throw new AppException('PAY-001', 400);
+    }
+  }
+
+  private snapshotHash(
+    snapshot: Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>,
+  ): string {
+    const {
+      googleTokenAliases: _googleTokenAliases,
+      storeSnapshotAt: _storeSnapshotAt,
+      storeSnapshotId: _storeSnapshotId,
+      ...state
+    } = snapshot;
+    return createHash('sha256')
+      .update(
+        JSON.stringify({
+          ...state,
+          currentPeriodStart: state.currentPeriodStart.toISOString(),
+          currentPeriodEnd: state.currentPeriodEnd.toISOString(),
+          pendingEffectiveAt: state.pendingEffectiveAt?.toISOString() ?? null,
+          revokedAt: state.revokedAt?.toISOString() ?? null,
+        }),
+      )
+      .digest('hex');
   }
 
   /**

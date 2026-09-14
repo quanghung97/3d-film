@@ -152,6 +152,60 @@ abstract class AppLocalizations {
   /// **'Profile'**
   String get bottomNavProfile;
 
+  /// Ask The Priest screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Ask The Priest'**
+  String get askPriestTitle;
+
+  /// Remaining daily questions
+  ///
+  /// In en, this message translates to:
+  /// **'1 of 1 remaining today'**
+  String get askPriestRemainingToday;
+
+  /// Sacred letter editor title
+  ///
+  /// In en, this message translates to:
+  /// **'The Sacred Letter'**
+  String get askPriestLetterTitle;
+
+  /// Question field placeholder title
+  ///
+  /// In en, this message translates to:
+  /// **'Write your heart\'s question...'**
+  String get askPriestQuestionPlaceholder;
+
+  /// Question field placeholder description
+  ///
+  /// In en, this message translates to:
+  /// **'Seek guidance on life\'s path, spiritual blocks, or cosmic alignments. The Priest will read your cosmic weather and seal a personalized Vedic remedy.'**
+  String get askPriestQuestionDescription;
+
+  /// Ask The Priest question character counter
+  ///
+  /// In en, this message translates to:
+  /// **'{count} / {max} characters'**
+  String askPriestCharacterCount(int count, int max);
+
+  /// Submit question button label
+  ///
+  /// In en, this message translates to:
+  /// **'Send Letter'**
+  String get askPriestSendLetter;
+
+  /// Cancel question button label
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get askPriestCancel;
+
+  /// Ask The Priest reply timing note
+  ///
+  /// In en, this message translates to:
+  /// **'Replies are sealed and arrive within 24 hours'**
+  String get askPriestReplyNote;
+
   /// Paid-tier badge on a selectable card
   ///
   /// In en, this message translates to:
@@ -1387,6 +1441,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We couldn\'t start this request. Please try again.'**
   String get apiErrorJobDispatch;
+
+  /// No description provided for @journalPinSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Protect Your Journal'**
+  String get journalPinSetupTitle;
+
+  /// No description provided for @journalPinSetupDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a 6-digit PIN to seal your private reflections in the cosmic vault.'**
+  String get journalPinSetupDescription;
+
+  /// No description provided for @journalPinConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Your PIN'**
+  String get journalPinConfirmTitle;
+
+  /// No description provided for @journalPinConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your 6-digit PIN again to make sure you remember it.'**
+  String get journalPinConfirmDescription;
+
+  /// No description provided for @journalPinRequiredHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN is required each time you open Journal.'**
+  String get journalPinRequiredHint;
+
+  /// No description provided for @journalPinMismatchError.
+  ///
+  /// In en, this message translates to:
+  /// **'PINs don’t match. Please try again.'**
+  String get journalPinMismatchError;
+
+  /// No description provided for @journalPinSetupFailedError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to set your PIN. Please try again.'**
+  String get journalPinSetupFailedError;
+
+  /// No description provided for @journalPinDeleteSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete digit'**
+  String get journalPinDeleteSemantics;
+
+  /// Ask letter inbox title
+  ///
+  /// In en, this message translates to:
+  /// **'Your Letters'**
+  String get askLetterListTitle;
+
+  /// Ask letter inbox subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Vedic counsel inbox'**
+  String get askLetterListSubtitle;
+
+  /// Header for Ask letters created today
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get askLetterListToday;
+
+  /// Header for Ask letters created yesterday
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get askLetterListYesterday;
+
+  /// Empty Ask letter inbox message
+  ///
+  /// In en, this message translates to:
+  /// **'Your letters will appear here.'**
+  String get askLetterListEmpty;
+
+  /// Accessible label for the Ask letter compose action
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the Priest'**
+  String get askLetterListComposeSemantics;
+
+  /// Processing overlay title after submitting an Ask letter
+  ///
+  /// In en, this message translates to:
+  /// **'The Priest is reading your letter...'**
+  String get askPriestProcessingTitle;
+
+  /// Processing overlay description after submitting an Ask letter
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your Vedic cosmic alignment report and sealing your reply in sacred wax.'**
+  String get askPriestProcessingDescription;
+
+  /// Action returning from Ask processing to the letter list
+  ///
+  /// In en, this message translates to:
+  /// **'Back to list'**
+  String get askPriestBackToList;
 }
 
 class _AppLocalizationsDelegate

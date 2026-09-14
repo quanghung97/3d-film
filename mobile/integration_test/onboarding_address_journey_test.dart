@@ -16,6 +16,8 @@ import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
@@ -446,7 +448,7 @@ AuthSessionEntity _completedSession() {
     hasCompletedOnboarding: true,
     language: 'en',
     entitlement: EntitlementEntity(
-      plan: 'free',
+      plan: PaymentPlan.free,
       preferredInterpretationStyle: OnboardingReadingVoice.practicalCoach,
       preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
       ahaConsumed: false,
@@ -489,7 +491,12 @@ final class _JourneyAuthBloc extends AuthBloc {
   _JourneyAuthBloc({
     required LocalAuthSessionStore sessionStore,
     UserEntity? initialUser,
-  }) : super(_UnusedAuthRepository(), sessionStore, _UnusedUserRepository()) {
+  }) : super(
+         _UnusedAuthRepository(),
+         sessionStore,
+         _UnusedUserRepository(),
+         _UnusedPaymentRepository(),
+       ) {
     if (initialUser != null) {
       emit(AuthState.onboardingRequired(initialUser));
     }
@@ -534,4 +541,24 @@ final class _UnusedAuthRepository implements IAuthRepository {
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+}
+
+final class _UnusedPaymentRepository implements IPaymentRepository {
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() =>
+      throw UnimplementedError();
+
+  @override
+  Future<PaymentStateSnapshotEntity> restore({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PaymentStateSnapshotEntity> verify({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
 }

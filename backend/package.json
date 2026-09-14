@@ -17,7 +17,7 @@
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
     "db:schema:update": "npx ts-node -r tsconfig-paths/register ./node_modules/.bin/mikro-orm schema:update --run",
-    "db:schema:dump": "npx ts-node -r tsconfig-paths/register ./node_modules/.bin/mikro-orm schema:update --dump",
+    "db:schema:dump": "npx ts-node -r tsconfig-paths/register ./node_modules/.bin/mikro-orm schema:update --dump --config src/config/mikro-orm.config.ts",
     "db:migration:create": "npx ts-node -r tsconfig-paths/register ./node_modules/.bin/mikro-orm migration:create --config src/config/mikro-orm.config.ts",
     "db:migration:up": "npx ts-node -r tsconfig-paths/register ./node_modules/.bin/mikro-orm migration:up --config src/config/mikro-orm.config.ts",
     "db:migration:prod": "MIKRO_ORM_CLI_PREFER_TS=false node ./node_modules/.bin/mikro-orm migration:up --config dist/config/mikro-orm.config.js",
@@ -30,7 +30,8 @@
     "test:watch": "node --experimental-vm-modules node_modules/.bin/jest --watch",
     "test:cov": "node --experimental-vm-modules node_modules/.bin/jest --coverage",
     "test:debug": "node --inspect-brk --experimental-vm-modules -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "test:e2e": "jest --config ./test/jest-e2e.json"
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "test:e2e:store-schema": "STORE_SCHEMA_TEST_DATABASE=true jest --config ./test/jest-e2e.json test/modules/payment/payment-store.e2e-spec.ts"
   },
   "dependencies": {
     "@apple/app-store-server-library": "^3.1.0",

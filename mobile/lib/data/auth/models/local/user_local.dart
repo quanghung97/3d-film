@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -67,7 +68,7 @@ class UserLocal {
     interests: entity.interests,
     readingVoice: entity.readingVoice,
     readingLength: entity.readingLength,
-    isPro: entity.isPro,
+    isPro: entity.plan == PaymentPlan.pro,
     consentAccepted: entity.consentAccepted,
     profileSubmittedAt: entity.profileSubmittedAt,
     lastSubmittedCheckpoint: entity.lastSubmittedCheckpoint,
@@ -127,7 +128,7 @@ class UserLocal {
     interests: interests,
     readingVoice: readingVoice,
     readingLength: readingLength,
-    isPro: isPro,
+    plan: isPro ? PaymentPlan.pro : PaymentPlan.free,
     consentAccepted: consentAccepted,
     profileSubmittedAt: profileSubmittedAt,
     lastSubmittedCheckpoint: lastSubmittedCheckpoint,

@@ -7,6 +7,10 @@ import { subscriptionSchema } from './entities/subscription.entity';
 import { planSchema } from './entities/plan.entity';
 import { webhookEventSchema } from './entities/webhook-event.entity';
 import { subscriptionOwnershipLogSchema } from './entities/subscription-ownership-log.entity';
+import { subscriptionLineageSchema } from './entities/subscription-lineage.entity';
+import { subscriptionGoogleTokenAliasSchema } from './entities/subscription-google-token-alias.entity';
+import { subscriptionOwnershipEventSchema } from './entities/subscription-ownership-event.entity';
+import { subscriptionTransactionEventSchema } from './entities/subscription-transaction-event.entity';
 import { PAYMENT_GATEWAY_ADAPTER } from './adapters/payment-gateway.adapter';
 import { PaymentGatewayRegistry } from './adapters/payment-gateway.registry';
 import { AppleAdapter } from './adapters/apple/apple.adapter';
@@ -16,6 +20,8 @@ import { PlanService } from './services/plan.service';
 import { SubscriptionService } from './services/subscription.service';
 import { EntitlementService } from './services/entitlement.service';
 import { EntitlementTicketService } from './services/entitlement-ticket.service';
+import { StoreClaimService } from './services/store-claim.service';
+import { PaymentStateService } from './services/payment-state.service';
 import { PaymentController } from './controllers/payment.controller';
 import { PaymentWebhookController } from './controllers/payment-webhook.controller';
 import { EntitlementController } from './controllers/entitlement.controller';
@@ -24,6 +30,8 @@ const services = [
   SubscriptionService,
   EntitlementService,
   EntitlementTicketService,
+  PaymentStateService,
+  StoreClaimService,
 ];
 
 // NestJS's ClassProvider has no real `multi` support (three providers under the
@@ -40,6 +48,10 @@ const adapterClasses = [AppleAdapter, GoogleAdapter, StripeAdapter];
       planSchema,
       webhookEventSchema,
       subscriptionOwnershipLogSchema,
+      subscriptionLineageSchema,
+      subscriptionGoogleTokenAliasSchema,
+      subscriptionOwnershipEventSchema,
+      subscriptionTransactionEventSchema,
     ]),
     SecurityModule,
   ],
@@ -54,7 +66,7 @@ const adapterClasses = [AppleAdapter, GoogleAdapter, StripeAdapter];
     PaymentGatewayRegistry,
     {
       provide: ENTITLEMENT_READER,
-      useClass: EntitlementService,
+      useExisting: EntitlementService,
     },
     {
       provide: PAYMENT_GATEWAY_ADAPTER,

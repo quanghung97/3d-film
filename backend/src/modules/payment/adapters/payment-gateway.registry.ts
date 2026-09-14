@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
-import { PaymentProvider } from '../enums';
+import { PaymentProvider, StorePaymentProvider } from '../enums';
 import { AppException } from '@common/exceptions';
 import {
   PAYMENT_GATEWAY_ADAPTER,
@@ -32,5 +32,17 @@ export class PaymentGatewayRegistry {
       throw new AppException('PAY-001', 400);
     }
     return adapter;
+  }
+
+  /** Resolve only Store-backed adapters; Stripe is never a claim provider. */
+  resolveStore(provider: StorePaymentProvider | string): PaymentGatewayAdapter {
+    if (
+      provider !== StorePaymentProvider.APPLE &&
+      provider !== StorePaymentProvider.GOOGLE
+    ) {
+      throw new AppException('PAY-001', 400);
+    }
+
+    return this.resolve(provider as unknown as PaymentProvider);
   }
 }

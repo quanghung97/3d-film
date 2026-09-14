@@ -13,9 +13,15 @@ abstract final class Routes {
   /// Post-auth landing screen.
   static const String home = '/home';
 
+  static const String askPriest = '/ask-the-priest';
+
+  static const String askLetterList = '/ask-letters';
+
   static const String paywall = '/paywall';
 
   static const String ahaMoment = '/aha-moment';
+
+  static const String pinSetup = '/pin-setup';
 
   /// Developer-only design-system gallery, reached from the welcome screen.
   /// Not part of any user journey.

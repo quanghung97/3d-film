@@ -6,8 +6,28 @@ sealed class AuthEvent with _$AuthEvent {
   /// Fired once on app start to resolve the cold-start landing screen.
   const factory AuthEvent.startupRequested() = AuthStartupRequested;
 
-  /// Fired by `LoginBloc` after a successful sign-in.
+  /// Adopts a verified persisted auth session before refreshing payment state.
+  const factory AuthEvent.sessionAdopted(AuthSessionEntity session) =
+      AuthSessionAdopted;
+
+  /// Adopts a user after login or session restoration, then refreshes payment state.
   const factory AuthEvent.loginSucceeded(UserEntity user) = AuthLoginSucceeded;
+
+  /// Refetches the payment state for an already authenticated account.
+  const factory AuthEvent.entitlementRefreshRequested() =
+      AuthEntitlementRefreshRequested;
+
+  /// Applies a verified payment snapshot only for its original account/request.
+  const factory AuthEvent.entitlementSnapshotReceived({
+    required String userId,
+    required int requestId,
+    required PaymentStateSnapshotEntity snapshot,
+  }) = AuthEntitlementSnapshotReceived;
+
+  /// Applies a verified paywall result to the current authenticated session.
+  const factory AuthEvent.entitlementSnapshotApplied(
+    PaymentStateSnapshotEntity snapshot,
+  ) = AuthEntitlementSnapshotApplied;
 
   /// Applies a canonical intermediate onboarding snapshot without changing the
   /// route-facing onboarding-required state shape.

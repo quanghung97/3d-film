@@ -97,4 +97,9 @@ abstract final class AppConstants {
 
   static const String privacyPolicyLink = 'https://geniport.com/privacy';
   static const String termsOfServiceLink = 'https://geniport.com/terms';
+
+
+  //* PIN SETUP
+  /// Max number of the PIN setup
+  static const int pinSetupMaxLength = 6;
 }

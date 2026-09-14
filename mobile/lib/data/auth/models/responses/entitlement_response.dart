@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
@@ -9,8 +10,8 @@ part 'entitlement_response.g.dart';
 @Freezed(fromJson: true, toJson: false)
 abstract class EntitlementResponse with _$EntitlementResponse {
   const factory EntitlementResponse({
-    /// Current entitlement tier, for example `free` or `pro`.
-    required String plan,
+    /// Server entitlement: `free` or `pro`; unknown values do not grant Pro.
+    @JsonKey(unknownEnumValue: PaymentPlan.free) required PaymentPlan plan,
 
     /// User's preferred interpretation style.
     @JsonKey(name: 'preferred_interpretation_style')

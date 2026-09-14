@@ -6,8 +6,12 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/payment/i_payment_repository.dart';
+import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
@@ -32,7 +36,7 @@ void main() {
 
   testWidgets('returns true after a successful purchase', (tester) async {
     final iap = _FakeIapService();
-    final paywallBloc = PaywallBloc(iap);
+    final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
     addTearDown(paywallBloc.close);
     addTearDown(iap.dispose);
     final purchaseResult = await _pumpPaywall(tester, paywallBloc);
@@ -42,19 +46,25 @@ void main() {
     iap.emitPurchase(
       const IapPurchase(
         status: IapPurchaseStatus.purchased,
-        productId: _productId,
+        provider: StorePaymentProvider.google,
+        productId: StoreProductId.monthly,
+        receiptData: 'opaque-proof',
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 50));
 
-    expect(await purchaseResult, isTrue);
+    expect(paywallBloc.state.purchaseStatus, AppBlocStatus.success);
+    expect(
+      (await purchaseResult.timeout(const Duration(seconds: 1)))?.verified,
+      isTrue,
+    );
   });
 
   testWidgets('shows a keyed error toast when a purchase fails', (
     tester,
   ) async {
     final iap = _FakeIapService();
-    final paywallBloc = PaywallBloc(iap);
+    final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
     addTearDown(paywallBloc.close);
     addTearDown(iap.dispose);
     await _pumpPaywall(tester, paywallBloc);
@@ -62,28 +72,74 @@ void main() {
     await tester.tap(find.byKey(PaywallKey.startTrialButton));
     await tester.pump();
     iap.emitPurchase(
-      const IapPurchase(status: IapPurchaseStatus.error, productId: _productId),
+      const IapPurchase(
+        status: IapPurchaseStatus.error,
+        provider: StorePaymentProvider.google,
+        productId: StoreProductId.monthly,
+      ),
     );
     await tester.pump();
 
     expect(find.byKey(PaywallKey.failureToast), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });
+
+  testWidgets(
+    'renders each Store-localized price inside a vertically scrollable paywall',
+    (tester) async {
+      final iap = _FakeIapService();
+      final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+      addTearDown(paywallBloc.close);
+      addTearDown(iap.dispose);
+      await _pumpPaywall(tester, paywallBloc);
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(
+                PaywallKey.planPrice(StoreProductId.monthly.wireValue),
+              ),
+            )
+            .data,
+        r'$9.99',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(PaywallKey.planPrice(StoreProductId.annual.wireValue)),
+            )
+            .data,
+        r'$99.99',
+      );
+    expect(
+      tester
+          .widget<SingleChildScrollView>(find.byKey(PaywallKey.scrollView))
+          .scrollDirection,
+      Axis.vertical,
+    );
+    expect(
+      tester
+          .widget<SingleChildScrollView>(
+            find.byKey(PaywallKey.featureChipsScroll),
+          )
+          .scrollDirection,
+      Axis.horizontal,
+    );
+    },
+  );
 }
 
-const _productId = 'com.geniport.lifelight.monthly';
-
 const _product = IapProduct(
-  id: _productId,
+  productId: StoreProductId.monthly,
   title: 'Monthly',
   priceDisplay: r'$9.99',
 );
 
-Future<Future<bool?>> _pumpPaywall(
+Future<Future<PaywallResult?>> _pumpPaywall(
   WidgetTester tester,
   PaywallBloc paywallBloc,
 ) async {
-  final purchaseResult = Completer<bool?>();
+  final purchaseResult = Completer<PaywallResult?>();
   await tester.pumpWidget(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
@@ -122,7 +178,7 @@ Future<Future<bool?>> _pumpPaywall(
 class _PaywallLauncher extends StatefulWidget {
   const _PaywallLauncher({required this.onResult});
 
-  final ValueChanged<bool?> onResult;
+  final ValueChanged<PaywallResult?> onResult;
 
   @override
   State<_PaywallLauncher> createState() => _PaywallLauncherState();
@@ -133,7 +189,7 @@ class _PaywallLauncherState extends State<_PaywallLauncher> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      widget.onResult(await context.push<bool>('/paywall'));
+      widget.onResult(await context.push<PaywallResult>('/paywall'));
     });
   }
 
@@ -150,13 +206,55 @@ final class _FakeIapService implements IIapService {
   @override
   Future<void> buy(IapProduct product) async {}
 
+  @override
+  Future<void> changeSubscription(IapProduct product) async {}
+
   void emitPurchase(IapPurchase purchase) => _purchaseController.add(purchase);
 
   Future<void> dispose() => _purchaseController.close();
 
   @override
-  Future<List<IapProduct>> queryProducts() async => const [_product];
+  Future<List<IapProduct>> queryProducts() async => const [
+    _product,
+    IapProduct(
+      productId: StoreProductId.annual,
+      title: 'Yearly',
+      priceDisplay: r'$99.99',
+    ),
+  ];
 
   @override
-  Future<void> restorePurchases() async {}
+  Future<List<IapPurchase>> restorePurchases() async => const [];
+
+  @override
+  Future<void> completePurchase(IapPurchase purchase) async {}
+}
+
+final class _ProPaymentRepository implements IPaymentRepository {
+  @override
+  Future<PaymentStateSnapshotEntity> verify({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) async => const PaymentStateSnapshotEntity(
+    entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+  );
+
+  @override
+  Future<PaymentStateSnapshotEntity> restore({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => verify(
+    provider: provider,
+    productRef: productRef,
+    receiptData: receiptData,
+  );
+
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() => verify(
+    provider: StorePaymentProvider.google,
+    productRef: StoreProductId.monthly,
+    receiptData: 'unused',
+  );
 }

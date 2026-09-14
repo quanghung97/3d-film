@@ -1,0 +1,83 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'payment_state_snapshot_model.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+_PaymentStateSnapshotModel _$PaymentStateSnapshotModelFromJson(
+  Map<String, dynamic> json,
+) => _PaymentStateSnapshotModel(
+  entitlement: PaymentEntitlementModel.fromJson(
+    json['entitlement'] as Map<String, dynamic>,
+  ),
+  subscription: json['subscription'] == null
+      ? null
+      : PaymentSubscriptionSnapshotModel.fromJson(
+          json['subscription'] as Map<String, dynamic>,
+        ),
+);
+
+_PaymentEntitlementModel _$PaymentEntitlementModelFromJson(
+  Map<String, dynamic> json,
+) => _PaymentEntitlementModel(
+  plan: $enumDecode(_$PaymentPlanEnumMap, json['plan']),
+);
+
+const _$PaymentPlanEnumMap = {PaymentPlan.free: 'free', PaymentPlan.pro: 'pro'};
+
+_PaymentSubscriptionSnapshotModel _$PaymentSubscriptionSnapshotModelFromJson(
+  Map<String, dynamic> json,
+) => _PaymentSubscriptionSnapshotModel(
+  provider: $enumDecode(_$StorePaymentProviderEnumMap, json['provider']),
+  currentProductId: $enumDecode(
+    _$StoreProductIdEnumMap,
+    json['currentProductId'],
+  ),
+  billingPeriod: $enumDecode(
+    _$StoreBillingPeriodEnumMap,
+    json['billingPeriod'],
+  ),
+  status: $enumDecode(_$StoreSubscriptionStatusEnumMap, json['status']),
+  currentPeriodStart: json['currentPeriodStart'] as String,
+  currentPeriodEnd: json['currentPeriodEnd'] as String,
+  autoRenewing: json['autoRenewing'] as bool,
+  pendingProductId: $enumDecodeNullable(
+    _$StoreProductIdEnumMap,
+    json['pendingProductId'],
+  ),
+  pendingEffectiveAt: json['pendingEffectiveAt'] as String?,
+);
+
+const _$StorePaymentProviderEnumMap = {
+  StorePaymentProvider.apple: 'apple',
+  StorePaymentProvider.google: 'google',
+};
+
+const _$StoreProductIdEnumMap = {
+  StoreProductId.monthly: 'com.geniport.lifelight.monthly',
+  StoreProductId.annual: 'com.geniport.lifelight.annual',
+};
+
+const _$StoreBillingPeriodEnumMap = {
+  StoreBillingPeriod.monthly: 'monthly',
+  StoreBillingPeriod.yearly: 'yearly',
+};
+
+const _$StoreSubscriptionStatusEnumMap = {
+  StoreSubscriptionStatus.active: 'active',
+  StoreSubscriptionStatus.gracePeriod: 'grace_period',
+  StoreSubscriptionStatus.billingRetry: 'billing_retry',
+  StoreSubscriptionStatus.expired: 'expired',
+  StoreSubscriptionStatus.revoked: 'revoked',
+  StoreSubscriptionStatus.superseded: 'superseded',
+};
+
+_PaymentClaimResponseModel _$PaymentClaimResponseModelFromJson(
+  Map<String, dynamic> json,
+) => _PaymentClaimResponseModel(
+  snapshot: PaymentStateSnapshotModel.fromJson(
+    json['snapshot'] as Map<String, dynamic>,
+  ),
+);

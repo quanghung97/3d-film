@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/auth/apis/auth_api.dart';
 import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
@@ -27,7 +28,7 @@ class AuthRepositoryImpl implements IAuthRepository {
           timezone: timezone,
         ),
       );
-      return response.toEntity();
+      return response.requireData().toEntity();
     } catch (e, st) {
       throw ApiException.error(e, st);
     }

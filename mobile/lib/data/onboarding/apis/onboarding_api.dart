@@ -22,7 +22,7 @@ abstract class OnboardingApi {
   );
 
   @PATCH('/onboarding')
-  Future<AuthSessionResponse> submitConsent(
+  Future<ApiResponse<AuthSessionResponse>> submitConsent(
     @Body() OnboardingCheckpointRequest request,
   );
 }

@@ -54,6 +54,10 @@ export interface AppConfig {
   apple: {
     clientId: string;
     privateKeyBase64: string | undefined;
+    appStoreIssuerId: string | undefined;
+    appStoreKeyId: string | undefined;
+    appStorePrivateKey: string | undefined;
+    appAppleId: number | undefined;
     bundleId: string;
     allowSandboxInProd: boolean;
   };
@@ -63,6 +67,7 @@ export interface AppConfig {
     clientId: string;
     packageName: string;
     serviceAccountJsonBase64: string | undefined;
+    rtdnOidcAudience: string | undefined;
   };
 
   // Facebook
@@ -194,6 +199,31 @@ export const appConfigFactory = (
         'APPLE_PRIVATE_KEY_BASE64',
         undefined,
       ),
+      appStoreIssuerId: getEnvVar<string | undefined>(
+        configService,
+        'APPLE_APP_STORE_ISSUER_ID',
+        undefined,
+      ),
+      appStoreKeyId: getEnvVar<string | undefined>(
+        configService,
+        'APPLE_APP_STORE_KEY_ID',
+        undefined,
+      ),
+      appStorePrivateKey: (() => {
+        const encoded = getEnvVar<string | undefined>(
+          configService,
+          'APPLE_APP_STORE_PRIVATE_KEY_BASE64',
+          undefined,
+        );
+        return encoded
+          ? Buffer.from(encoded, 'base64').toString('utf-8')
+          : undefined;
+      })(),
+      appAppleId: getEnvVar<number | undefined>(
+        configService,
+        'APPLE_APP_STORE_APPLE_ID',
+        undefined,
+      ),
       bundleId: getEnvVar(configService, 'APPLE_BUNDLE_ID', ''),
       allowSandboxInProd: getEnvVar(
         configService,
@@ -208,6 +238,11 @@ export const appConfigFactory = (
       serviceAccountJsonBase64: getEnvVar<string | undefined>(
         configService,
         'GOOGLE_SERVICE_ACCOUNT_JSON_BASE64',
+        undefined,
+      ),
+      rtdnOidcAudience: getEnvVar<string | undefined>(
+        configService,
+        'GOOGLE_RTDN_OIDC_AUDIENCE',
         undefined,
       ),
     },

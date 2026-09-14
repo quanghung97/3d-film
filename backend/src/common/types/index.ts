@@ -6,7 +6,8 @@ export type TenantContext = {
 };
 
 export type ApiResponse<T> = {
-  data: T;
+  success: true;
   message: string;
-  statusCode: number;
+  data: T | null;
+  meta?: Record<string, unknown>;
 };

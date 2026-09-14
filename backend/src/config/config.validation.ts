@@ -177,6 +177,20 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   APPLE_PRIVATE_KEY_BASE64?: string;
+  /** App Store Server API issuer, key, and signing key; checked lazily by IAP. */
+  @IsString()
+  @IsOptional()
+  APPLE_APP_STORE_ISSUER_ID?: string;
+  @IsString()
+  @IsOptional()
+  APPLE_APP_STORE_KEY_ID?: string;
+  @IsString()
+  @IsOptional()
+  APPLE_APP_STORE_PRIVATE_KEY_BASE64?: string;
+  /** Numeric App Store Connect app identifier required for production JWS checks. */
+  @IsNumber()
+  @IsOptional()
+  APPLE_APP_STORE_APPLE_ID?: number;
   @IsString()
   @IsOptional()
   APPLE_BUNDLE_ID?: string;
@@ -192,11 +206,14 @@ export class EnvironmentVariables {
   @IsOptional()
   GOOGLE_PACKAGE_NAME?: string;
   /** Google service-account JSON base64-encoded (.json → b64). Its `client_email`
-   * is used to verify the Pub/Sub RTDN OIDC push token — no separate email/audience
-   * var is needed (the audience is the live webhook request URL). */
+   * is used to verify the Pub/Sub RTDN OIDC push token. */
   @IsString()
   @IsOptional()
   GOOGLE_SERVICE_ACCOUNT_JSON_BASE64?: string;
+  /** Fixed Pub/Sub push audience. Never derive this from the request URL. */
+  @IsString()
+  @IsOptional()
+  GOOGLE_RTDN_OIDC_AUDIENCE?: string;
 
   // ── Facebook ───────────────────────────────────────────────────────
   @IsString()

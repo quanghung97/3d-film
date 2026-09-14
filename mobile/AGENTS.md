@@ -5,12 +5,34 @@ Scope: this Flutter package, either at the checkout root or under `mobile/`.
 Before planning or editing:
 - Read `../AGENTS.md` when present, then this file. In a standalone checkout,
   this file is the entrypoint; do not stop because parent instructions are absent.
-- Read `.agents/rules/rules.md` (Flutter/Dart coding rules — style, state management, routing, theming, testing) and follow it for all mobile code. Edit it only in canonical `.agents/rules/`; `.claude/rules/rules.md` is a generated mirror.
-- If this subrepo has skills, inspect them and load the mobile skills relevant to the task. Discover from the path your harness reads — Claude Code: `.claude/skills/` (synced mirror); Codex: `.agents/skills/` (canonical). Edit skills only in canonical `.agents/skills/`.
-- For delegated/subagent work, the prompt and final report must list this `AGENTS.md` file plus the mobile skills inspected/used, or explicitly state that no mobile skill applies.
-- Do not accept mobile subagent work that omits this local instruction/local skill evidence.
-- Inspect the mobile toolchain files before assuming framework, package manager, emulator, or build commands.
+
+- Read `.agents/rules/rules.md` (Flutter/Dart coding rules — style, state
+  management, routing, theming, testing) and follow it for all mobile code.
+  Edit it only in canonical `.agents/rules/`; `.claude/rules/rules.md` is a
+  generated mirror.
+
+- Discover the available mobile skills, but do not read every skill by default.
+  Select and read only the skill(s) relevant to the current task.
+  Discover skills from the path used by the current harness:
+  - Claude Code: `.claude/skills/` (synced mirror)
+  - Codex: `.agents/skills/` (canonical)
+  Read a skill's instructions only when its name/description indicates that it
+  applies to the task, or when another instruction explicitly requires it.
+  Do not load unrelated skills for general context, completeness, or precaution.
+  Edit skills only in canonical `.agents/skills/`.
+
+- For delegated/subagent work, the prompt and final report must list this
+  `AGENTS.md` file plus the mobile skills actually inspected/used, or explicitly
+  state that no mobile skill applies.
+
+- Do not accept mobile subagent work that omits this local instruction/local
+  skill evidence.
+
+- Inspect the mobile toolchain files before assuming framework, package manager,
+  emulator, or build commands.
+
 - Run commands from the directory containing this package's `pubspec.yaml`.
+
 - Read `.agents/rules/repository-context.md` to distinguish current paths/APIs
   from target architecture examples in skills.
 

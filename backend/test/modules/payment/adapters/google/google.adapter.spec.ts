@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
+import { createHmac } from 'crypto';
 
 import { PaymentEnvironment } from '@common/enums';
 import type { AppConfig } from '@/config/app.config';
@@ -57,6 +58,7 @@ const RTDN_AUDIENCE = 'https://example.com/api/v1/payments/webhooks/google';
 const RTDN_SA_EMAIL = 'rtdn-push@harness.iam.gserviceaccount.com';
 
 const config = {
+  encryption: { key: 'google-lineage-hmac-test-key' },
   google: {
     clientId: 'g.client',
     packageName: 'com.example.harness',
@@ -64,6 +66,7 @@ const config = {
     serviceAccountJsonBase64: Buffer.from(
       JSON.stringify({ client_email: RTDN_SA_EMAIL, private_key: 'KEY' }),
     ).toString('base64'),
+    rtdnOidcAudience: RTDN_AUDIENCE,
   },
   payment: { environment: PaymentEnvironment.SANDBOX, gracePeriodDays: 16 },
 } as unknown as AppConfig;
@@ -141,7 +144,7 @@ describe('GoogleAdapter', () => {
       expect(result.currentPeriodEnd).toEqual(new Date(expiry));
     });
 
-    it('throws PAY-002 when the AndroidPublisher lookup fails', async () => {
+    it('throws PAY-001 when the AndroidPublisher lookup fails', async () => {
       subscriptionsV2Get.mockRejectedValue(new Error('404 not found'));
 
       await expect(
@@ -149,15 +152,180 @@ describe('GoogleAdapter', () => {
           receiptData: 'forged-token',
           productRef: 'premium_monthly',
         }),
-      ).rejects.toMatchObject({ code: 'PAY-002' });
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+
+    it('does not log the Google purchase token when the Store lookup fails', async () => {
+      const logger = pinoLoggerStub();
+      const a = new GoogleAdapter(logger, config);
+      const purchaseToken = 'sensitive-google-purchase-token';
+      subscriptionsV2Get.mockRejectedValue(
+        Object.assign(new Error(`request failed for ${purchaseToken}`), {
+          response: { status: 503 },
+        }),
+      );
+
+      await expect(a.refetchStoreSubscription(purchaseToken)).rejects.toMatchObject(
+        { code: 'PAY-001', status: 503 },
+      );
+
+      expect(logger.warn).toHaveBeenCalled();
+      expect(logger.warn.mock.calls.flat().join(' ')).not.toContain(
+        purchaseToken,
+      );
+    });
+  });
+
+  describe('verifyStorePurchase', () => {
+    it('throws PAY-001/503 when the configured Google package is missing', async () => {
+      const noPackage = {
+        ...config,
+        google: { ...config.google, packageName: '' },
+      };
+      const a = new GoogleAdapter(pinoLoggerStub(), noPackage);
+
+      await expect(
+        a.verifyStorePurchase({
+          receiptData: 'current-verified-token',
+          productRef: 'com.geniport.lifelight.monthly',
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 503 });
+    });
+
+    it('maps a pending Google purchase to PAY-003/409', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: { subscriptionState: 'SUBSCRIPTION_STATE_PENDING' },
+      });
+
+      await expect(
+        adapter.verifyStorePurchase({
+          receiptData: 'current-verified-token',
+          productRef: 'com.geniport.lifelight.monthly',
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-003', status: 409 });
+    });
+
+    it('HMACs the canonical Google purchase-token lineage outside the snapshot', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          linkedPurchaseToken: 'older-verified-token',
+          lineItems: [
+            {
+              productId: 'com.geniport.lifelight.annual',
+              expiryTime: '2027-09-01T00:00:00.000Z',
+              latestSuccessfulOrderId: 'GPA.1234-5678',
+              autoRenewingPlan: { autoRenewEnabled: true },
+            },
+          ],
+        },
+      });
+
+      const result = await adapter.verifyStorePurchase({
+        receiptData: 'current-verified-token',
+        productRef: 'com.geniport.lifelight.annual',
+      });
+
+      expect(subscriptionsV2Get).toHaveBeenCalledWith({
+        packageName: 'com.example.harness',
+        token: 'current-verified-token',
+      });
+      const expectedProviderLineageKey = createHmac(
+        'sha256',
+        config.encryption.key,
+      )
+        .update('older-verified-token')
+        .digest('hex');
+      expect(result).toMatchObject({
+        provider: 'google',
+        providerSubscriptionId: 'GPA.1234-5678',
+        providerLineageKey: expectedProviderLineageKey,
+        currentProductId: 'com.geniport.lifelight.annual',
+        billingPeriod: 'yearly',
+        status: 'active',
+        isEntitling: true,
+      });
+      expect(result.googleTokenAliases).toEqual([
+        { purchaseToken: 'current-verified-token', isCurrent: true },
+        { purchaseToken: 'older-verified-token', isCurrent: false },
+      ]);
+      expect(result.storeSnapshotAt).toBeNull();
+      expect(result.currentPeriodEnd).toEqual(
+        new Date('2027-09-01T00:00:00.000Z'),
+      );
+      const { googleTokenAliases: _googleTokenAliases, ...snapshot } = result;
+      expect(JSON.stringify(snapshot)).not.toContain('current-verified-token');
+      expect(JSON.stringify(snapshot)).not.toContain('older-verified-token');
+      expect(result).not.toHaveProperty('receiptData');
+      expect(result).not.toHaveProperty('rawReceipt');
+    });
+
+    it('rejects mismatched and unapproved Store product IDs', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          lineItems: [
+            {
+              productId: 'com.geniport.lifelight.monthly',
+              expiryTime: '2026-10-01T00:00:00.000Z',
+            },
+          ],
+        },
+      });
+
+      await expect(
+        adapter.verifyStorePurchase({
+          receiptData: 'current-verified-token',
+          productRef: 'com.geniport.lifelight.annual',
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+
+    it('refetches the current Store snapshot from an authenticated RTDN purchase token', async () => {
+      subscriptionsV2Get.mockResolvedValue({
+        data: {
+          subscriptionState: 'SUBSCRIPTION_STATE_ACTIVE',
+          startTime: '2026-09-01T00:00:00.000Z',
+          latestOrderId: 'GPA.1234-5678',
+          linkedPurchaseToken: 'older-verified-token',
+          lineItems: [
+            {
+              productId: 'com.geniport.lifelight.monthly',
+              expiryTime: '2026-10-01T00:00:00.000Z',
+              latestSuccessfulOrderId: 'GPA.1234-5678',
+              autoRenewingPlan: { autoRenewEnabled: true },
+            },
+          ],
+        },
+      });
+
+      const result = await adapter.refetchStoreSubscription('rtdn-token');
+
+      expect(subscriptionsV2Get).toHaveBeenCalledWith({
+        packageName: 'com.example.harness',
+        token: 'rtdn-token',
+      });
+      expect(result).toMatchObject({
+        provider: 'google',
+        currentProductId: 'com.geniport.lifelight.monthly',
+        googleTokenAliases: expect.arrayContaining([
+          { purchaseToken: 'rtdn-token', isCurrent: true },
+          { purchaseToken: 'older-verified-token', isCurrent: false },
+        ]),
+      });
     });
   });
 
   describe('parseWebhook', () => {
-    const rtdnBody = (data: object) =>
+    const rtdnBody = (data: object, messageId = 'pubsub-message-1') =>
       JSON.stringify({
         message: {
           data: Buffer.from(JSON.stringify(data)).toString('base64'),
+          messageId,
         },
       });
 
@@ -182,12 +350,36 @@ describe('GoogleAdapter', () => {
       });
       expect(event).toMatchObject({
         provider: PaymentProvider.GOOGLE,
+        eventId: 'pubsub-message-1',
         eventType: 'renewed',
         providerSubscriptionId: 'tok-1',
       });
     });
 
-    it('throws PAY-008 when the OIDC token is invalid (forged webhook)', async () => {
+    it('uses the fixed configured OIDC audience instead of the incoming request URL', async () => {
+      verifyIdToken.mockResolvedValue({ getPayload: () => validRtdnPayload() });
+
+      await expect(
+        adapter.parseWebhook({
+          body: rtdnBody({
+            subscriptionNotification: {
+              notificationType: 2,
+              purchaseToken: 'tok-1',
+              subscriptionId: 'com.geniport.lifelight.monthly',
+            },
+          }),
+          headers: { authorization: 'Bearer signed.oidc.jwt' },
+          url: 'https://attacker.example.com/payments/webhooks/google',
+        }),
+      ).resolves.toMatchObject({ providerSubscriptionId: 'tok-1' });
+
+      expect(verifyIdToken).toHaveBeenCalledWith({
+        idToken: 'signed.oidc.jwt',
+        audience: RTDN_AUDIENCE,
+      });
+    });
+
+    it('throws PAY-001 when the OIDC token is invalid (forged webhook)', async () => {
       verifyIdToken.mockRejectedValue(new Error('invalid token'));
 
       await expect(
@@ -202,10 +394,33 @@ describe('GoogleAdapter', () => {
           headers: { authorization: 'Bearer forged' },
           url: RTDN_AUDIENCE,
         }),
-      ).rejects.toMatchObject({ code: 'PAY-008' });
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 401 });
     });
 
-    it('throws PAY-008 when the Authorization header is missing', async () => {
+    it('does not log the bearer token when OIDC verification fails', async () => {
+      const logger = pinoLoggerStub();
+      const a = new GoogleAdapter(logger, config);
+      const bearerToken = 'sensitive-bearer-jwt';
+      verifyIdToken.mockRejectedValue(new Error(`invalid ${bearerToken}`));
+
+      await expect(
+        a.parseWebhook({
+          body: rtdnBody({
+            subscriptionNotification: {
+              notificationType: 2,
+              purchaseToken: 'tok-1',
+            },
+          }),
+          headers: { authorization: `Bearer ${bearerToken}` },
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 401 });
+
+      expect(logger.warn.mock.calls.flat().join(' ')).not.toContain(
+        bearerToken,
+      );
+    });
+
+    it('throws PAY-001 when the Authorization header is missing', async () => {
       await expect(
         adapter.parseWebhook({
           body: rtdnBody({
@@ -218,7 +433,7 @@ describe('GoogleAdapter', () => {
           headers: {},
           url: RTDN_AUDIENCE,
         }),
-      ).rejects.toMatchObject({ code: 'PAY-008' });
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 401 });
     });
 
     it('acknowledges a test notification (no subscriptionNotification) as a no-op', async () => {
@@ -231,10 +446,26 @@ describe('GoogleAdapter', () => {
       });
 
       expect(event.providerSubscriptionId).toBe('');
-      expect(event.eventId).toContain('test_');
+      expect(event.eventId).toBe('pubsub-message-1');
     });
 
-    it('throws PAY-008 when the RTDN envelope cannot be decoded', async () => {
+    it('rejects a subscription notification without a purchase token', async () => {
+      verifyIdToken.mockResolvedValue({ getPayload: () => validRtdnPayload() });
+
+      await expect(
+        adapter.parseWebhook({
+          body: rtdnBody({
+            subscriptionNotification: {
+              notificationType: 2,
+              subscriptionId: 'com.geniport.lifelight.monthly',
+            },
+          }),
+          headers: { authorization: 'Bearer signed.oidc.jwt' },
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+
+    it('throws PAY-001 when the RTDN envelope cannot be decoded', async () => {
       verifyIdToken.mockResolvedValue({ getPayload: () => validRtdnPayload() });
 
       await expect(
@@ -243,7 +474,29 @@ describe('GoogleAdapter', () => {
           headers: { authorization: 'Bearer signed.oidc.jwt' },
           url: RTDN_AUDIENCE,
         }),
-      ).rejects.toMatchObject({ code: 'PAY-008' });
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+
+    it('rejects an authenticated RTDN without a Pub/Sub messageId', async () => {
+      verifyIdToken.mockResolvedValue({ getPayload: () => validRtdnPayload() });
+
+      await expect(
+        adapter.parseWebhook({
+          body: JSON.stringify({
+            message: {
+              data: Buffer.from(
+                JSON.stringify({
+                  subscriptionNotification: {
+                    notificationType: 2,
+                    purchaseToken: 'tok-1',
+                  },
+                }),
+              ).toString('base64'),
+            },
+          }),
+          headers: { authorization: 'Bearer signed.oidc.jwt' },
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
     });
 
     it.each([
@@ -371,6 +624,7 @@ describe('GoogleAdapter', () => {
       JSON.stringify({
         message: {
           data: Buffer.from(JSON.stringify(data)).toString('base64'),
+          messageId: 'pubsub-message-1',
         },
       });
 
@@ -390,7 +644,7 @@ describe('GoogleAdapter', () => {
         url: RTDN_AUDIENCE,
       });
 
-    it('throws PAY-008 when the service-account JSON is missing (email cannot be derived, fail-closed)', async () => {
+    it('throws PAY-001 when the service-account JSON is missing (email cannot be derived, fail-closed)', async () => {
       const noConfig = {
         ...config,
         google: {
@@ -401,13 +655,14 @@ describe('GoogleAdapter', () => {
       const a = new GoogleAdapter(pinoLoggerStub(), noConfig);
 
       await expect(parseWith(a, validRtdnPayload())).rejects.toMatchObject({
-        code: 'PAY-008',
+        code: 'PAY-001',
         status: 401,
       });
     });
 
-    it('throws PAY-008 when the webhook request URL is missing (fail-closed)', async () => {
+    it('uses the configured audience when the webhook request URL is missing', async () => {
       const a = new GoogleAdapter(pinoLoggerStub(), config);
+      verifyIdToken.mockResolvedValue({ getPayload: () => validRtdnPayload() });
 
       await expect(
         a.parseWebhook({
@@ -420,10 +675,10 @@ describe('GoogleAdapter', () => {
           }),
           headers: { authorization: 'Bearer signed.oidc.jwt' },
         }),
-      ).rejects.toMatchObject({ code: 'PAY-008', status: 401 });
+      ).resolves.toMatchObject({ providerSubscriptionId: 'tok-1' });
     });
 
-    it('throws PAY-008 when the audience does not match', async () => {
+    it('throws PAY-001 when the audience does not match', async () => {
       verifyIdToken.mockResolvedValue({
         getPayload: () => ({
           ...validRtdnPayload(),
@@ -434,12 +689,12 @@ describe('GoogleAdapter', () => {
       await expect(
         parseWith(adapter, validRtdnPayload()),
       ).rejects.toMatchObject({
-        code: 'PAY-008',
+        code: 'PAY-001',
         status: 401,
       });
     });
 
-    it('throws PAY-008 when the service-account email does not match', async () => {
+    it('throws PAY-001 when the service-account email does not match', async () => {
       verifyIdToken.mockResolvedValue({
         getPayload: () => ({
           ...validRtdnPayload(),
@@ -450,12 +705,12 @@ describe('GoogleAdapter', () => {
       await expect(
         parseWith(adapter, validRtdnPayload()),
       ).rejects.toMatchObject({
-        code: 'PAY-008',
+        code: 'PAY-001',
         status: 401,
       });
     });
 
-    it('throws PAY-008 when the email is missing or not verified', async () => {
+    it('throws PAY-001 when the email is missing or not verified', async () => {
       verifyIdToken.mockResolvedValue({
         getPayload: () => ({
           ...validRtdnPayload(),
@@ -467,7 +722,7 @@ describe('GoogleAdapter', () => {
       await expect(
         parseWith(adapter, validRtdnPayload()),
       ).rejects.toMatchObject({
-        code: 'PAY-008',
+        code: 'PAY-001',
         status: 401,
       });
 
@@ -478,7 +733,7 @@ describe('GoogleAdapter', () => {
       await expect(
         parseWith(adapter, validRtdnPayload()),
       ).rejects.toMatchObject({
-        code: 'PAY-008',
+        code: 'PAY-001',
         status: 401,
       });
     });

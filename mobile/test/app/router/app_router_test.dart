@@ -9,6 +9,8 @@ import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 
 void main() {
@@ -105,6 +107,7 @@ const _redirectCases = <_RedirectCase>[
   _RedirectCase(AuthState.initial(), Routes.home, Routes.splash),
   _RedirectCase(AuthState.loading(), Routes.login, Routes.splash),
   _RedirectCase(AuthState.authenticated(_user), Routes.home, null),
+  _RedirectCase(AuthState.authenticated(_user), Routes.askPriest, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.paywall, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.componentAudit, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.onboarding, Routes.home),
@@ -142,6 +145,7 @@ final class _TestAuthBloc extends AuthBloc {
         _UnusedAuthRepository(),
         LocalAuthSessionStore(_InMemorySecureStore()),
         _UnusedUserRepository(),
+        _UnusedPaymentRepository(),
       );
 
   void setState(AuthState state) => emit(state);
@@ -174,4 +178,24 @@ final class _UnusedAuthRepository implements IAuthRepository {
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+}
+
+final class _UnusedPaymentRepository implements IPaymentRepository {
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() =>
+      throw UnimplementedError();
+
+  @override
+  Future<PaymentStateSnapshotEntity> restore({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PaymentStateSnapshotEntity> verify({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
 }

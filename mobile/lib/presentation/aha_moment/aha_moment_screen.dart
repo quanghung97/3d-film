@@ -8,9 +8,19 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
 
+/// Route arguments for the first-reading continuation.
+final class AhaMomentRouteArgs {
+  const AhaMomentRouteArgs({required this.openPaywallAfterContinue});
+
+  /// Whether the deferred paid reading selection should resume at the paywall.
+  final bool openPaywallAfterContinue;
+}
+
 /// Static first-reading screen shown immediately after onboarding.
 class AhaMomentScreen extends StatelessWidget {
-  const AhaMomentScreen({super.key});
+  const AhaMomentScreen({this.onContinue, super.key});
+
+  final VoidCallback? onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +68,19 @@ class AhaMomentScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 107.h),
                   const _AhaMomentCard(),
+                  if (onContinue != null) ...[
+                    SizedBox(height: 20.h),
+                    TextButton(
+                      key: AhaMomentKey.continueButton,
+                      onPressed: onContinue,
+                      child: Text(
+                        l10n.onboardingContinue,
+                        style: typography.body.text1.copyWith(
+                          color: context.appColors.text.accent,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

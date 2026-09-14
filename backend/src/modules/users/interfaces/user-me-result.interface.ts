@@ -40,9 +40,3 @@ export interface CanonicalUserSnapshot {
   next_required_checkpoint: NextRequiredCheckpoint;
   is_pro: boolean;
 }
-
-export interface UserMeResult {
-  success: true;
-  message: 'User profile retrieved';
-  data: CanonicalUserSnapshot;
-}

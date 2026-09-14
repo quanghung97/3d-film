@@ -10,10 +10,19 @@ final class AppTypography {
         Theme.of(context).textTheme,
         Theme.of(context).colorScheme.onSurfaceVariant,
       ),
+      normal = AppBodyTypography(
+        Theme.of(
+          context,
+        ).textTheme.apply(fontFamily: AppTokenFontFamilies.normal),
+        Theme.of(context).colorScheme.onSurfaceVariant,
+      ),
       label = AppLabelTypography(Theme.of(context).textTheme);
 
   final AppTitleTypography title;
   final AppBodyTypography body;
+
+  /// Body scale rendered with the design system's normal face (Manjari).
+  final AppBodyTypography normal;
   final AppLabelTypography label;
 
   /// Build only after ScreenUtilPlusInit has initialized the existing canvas.

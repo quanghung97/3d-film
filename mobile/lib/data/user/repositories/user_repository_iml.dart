@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/data/user/apis/user_api.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -14,9 +15,7 @@ class UserRepositoryImpl implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() async {
     try {
-      final response = await _api.fetchMe();
-      return response.data?.toEntity() ??
-          (throw ApiException.error('User data is null', StackTrace.current));
+      return (await _api.fetchMe()).requireData().toEntity();
     } catch (e, st) {
       throw ApiException.error(e, st);
     }

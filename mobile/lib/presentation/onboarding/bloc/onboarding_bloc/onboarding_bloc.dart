@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -315,8 +316,11 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           );
         },
         finalSession: (session) async {
+          final sanitizedSession = session.copyWith(
+            user: session.user.copyWith(plan: PaymentPlan.free),
+          );
           try {
-            await _localAuthSession.save(session);
+            await _localAuthSession.save(sanitizedSession);
           } catch (_) {
             // Onboarding is already complete on the server and the session is
             // authoritative. Persisting it locally is best-effort: failing here
@@ -327,9 +331,11 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
 
           emit(
             _stateFromUser(
-              session.user,
+              sanitizedSession.user,
               status: AppBlocStatus.success,
-              submitResult: result,
+              submitResult: OnboardingSubmitResult.finalSession(
+                sanitizedSession,
+              ),
             ),
           );
         },
@@ -492,7 +498,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           : state.interests,
       readingVoice: user.readingVoice ?? state.readingVoice,
       readingLength: user.readingLength ?? state.readingLength,
-      isPro: user.isPro,
+      isPro: user.plan == PaymentPlan.pro,
       consentAccepted: user.consentAccepted,
       status: status,
       submittingCheckpoint: null,

@@ -108,11 +108,7 @@ export class OnboardingService {
         throw new AppException('VAL-001', 400);
     }
 
-    return {
-      success: true,
-      message: 'Onboarding checkpoint saved',
-      data: await this.users.getCanonicalSnapshot(userId),
-    };
+    return this.users.getCanonicalSnapshot(userId);
   }
 
   private async saveProfile(

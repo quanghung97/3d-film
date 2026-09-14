@@ -8,4 +8,5 @@ abstract final class AhaMomentKey {
   static const card = ValueKey<String>('ahaMoment.card');
   static const cardTitle = ValueKey<String>('ahaMoment.cardTitle');
   static const content = ValueKey<String>('ahaMoment.content');
+  static const continueButton = ValueKey<String>('ahaMoment.continueButton');
 }

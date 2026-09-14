@@ -194,6 +194,45 @@ void main() {
     expect(unknown.displayError(AppLocalizationsEn()), 'Something went wrong.');
   });
 
+  test('classifies approved Store claim codes by their contract status', () {
+    final invalidClaim = ApiException.error(
+      _dioException(
+        statusCode: 400,
+        data: {'error': 'Invalid Store proof', 'code': 'PAY-001'},
+      ),
+    );
+    final retryableClaim = ApiException.error(
+      _dioException(
+        statusCode: 503,
+        data: {'error': 'Store unavailable', 'code': 'PAY-001'},
+      ),
+    );
+    final foreignOwner = ApiException.error(
+      _dioException(
+        statusCode: 409,
+        data: {'error': 'Owned by another account', 'code': 'PAY-002'},
+      ),
+    );
+    final pendingPurchase = ApiException.error(
+      _dioException(
+        statusCode: 409,
+        data: {'error': 'Pending Store purchase', 'code': 'PAY-003'},
+      ),
+    );
+    final quota = ApiException.error(
+      _dioException(
+        statusCode: 429,
+        data: {'error': 'Try later', 'code': 'QUOTA-001'},
+      ),
+    );
+
+    expect(invalidClaim.kind, ApiExceptionKind.badRequest);
+    expect(retryableClaim.kind, ApiExceptionKind.server);
+    expect(foreignOwner.kind, ApiExceptionKind.conflict);
+    expect(pendingPurchase.kind, ApiExceptionKind.conflict);
+    expect(quota.kind, ApiExceptionKind.rateLimited);
+  });
+
   test('classifies transport failures independently of response parsing', () {
     expect(
       ApiException.error(

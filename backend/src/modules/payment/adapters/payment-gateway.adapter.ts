@@ -2,6 +2,7 @@ import type { PaymentProvider } from '../enums';
 import type {
   NormalizedSubscription,
   NormalizedWebhookEvent,
+  VerifiedStoreSubscription,
 } from '../interfaces';
 
 /**
@@ -16,6 +17,12 @@ export interface VerifyPurchaseInput {
    * this (it must call a different API for a one-time purchase); Apple
    * self-detects via the transaction's own `type` field and ignores it. */
   isLifetime?: boolean;
+}
+
+export interface VerifyStorePurchaseInput {
+  receiptData: string;
+  productRef: string;
+  orderId?: string;
 }
 
 /**
@@ -49,9 +56,6 @@ export interface RawWebhook {
   body: string | Buffer;
   signature?: string;
   headers: Record<string, string | string[] | undefined>;
-  /** Full request URL. Used by the Google adapter as the expected RTDN OIDC
-   * token `aud` (the Pub/Sub push endpoint). Optional — Set by the controller. */
-  url?: string;
 }
 
 /**
@@ -69,6 +73,23 @@ export interface PaymentGatewayAdapter {
    * Stripe adapter does NOT implement this — returns void.
    */
   verifyPurchase?(input: VerifyPurchaseInput): Promise<NormalizedSubscription>;
+
+  /**
+   * Canonical Apple/Google verification for authenticated Store claims. The
+   * result is a complete direct-Store snapshot and never contains client proof
+   * material.
+   */
+  verifyStorePurchase?(
+    input: VerifyStorePurchaseInput,
+  ): Promise<VerifiedStoreSubscription>;
+
+  /**
+   * Fetch the current Store state after an authenticated provider signal. A
+   * `null` result is a valid non-terminal Store state that must not be applied.
+   */
+  refetchStoreSubscription?(
+    providerReference: string,
+  ): Promise<VerifiedStoreSubscription | null>;
 
   /**
    * Stripe-style: create a checkout session. Apple/Google do NOT implement this.

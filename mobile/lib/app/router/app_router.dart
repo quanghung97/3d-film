@@ -9,14 +9,20 @@ import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/home/home_screen.dart';
+import 'package:lifelight/presentation/ask_priest/ask_priest_screen.dart';
+import 'package:lifelight/presentation/ask_priest/bloc/ask_priest_bloc.dart';
+import 'package:lifelight/presentation/ask_letter_list/ask_letter_list_screen.dart';
+import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
+import 'package:lifelight/presentation/pin_setup/pin_setup_screen.dart';
 import 'package:lifelight/presentation/splash/splash_screen.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/paywall_screen.dart';
+import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
 /// Root navigator key shared across the app.
@@ -39,13 +45,17 @@ const Set<String> _unauthenticatedPaths = {
   Routes.login,
   Routes.componentAudit,
   Routes.paywall,
+  Routes.pinSetup,
 };
 
 const Set<String> _authenticatedReachable = {
   Routes.home,
+  Routes.askLetterList,
+  Routes.askPriest,
   Routes.paywall,
   Routes.ahaMoment,
   Routes.componentAudit,
+  Routes.pinSetup,
 };
 
 /// Paths an authenticated user still completing onboarding may access.
@@ -85,27 +95,76 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         name: Routes.login,
         builder: (context, state) => BlocProvider<LoginBloc>(
           create: (_) => sl<LoginBloc>(),
-          child: const LoginScreen(),
+          child: LoginScreen(
+            returnLocation: state.extra == Routes.paywall
+                ? Routes.paywall
+                : null,
+          ),
         ),
       ),
       GoRoute(
         path: Routes.home,
         name: Routes.home,
-        builder: (context, state) => const HomeScreen(),
+        builder: (context, state) =>
+            HomeScreen(onAskPressed: () => context.push(Routes.askLetterList)),
+      ),
+      GoRoute(
+        path: Routes.askLetterList,
+        name: Routes.askLetterList,
+        builder: (context, state) => BlocProvider<AskLetterListBloc>(
+          create: (_) =>
+              sl<AskLetterListBloc>()..add(const AskLetterListEvent.started()),
+          child: const AskLetterListScreen(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.askPriest,
+        name: Routes.askPriest,
+        builder: (context, state) => BlocProvider<AskPriestBloc>(
+          create: (_) => sl<AskPriestBloc>(),
+          child: const AskThePriestScreen(),
+        ),
       ),
       GoRoute(
         path: Routes.paywall,
         name: Routes.paywall,
-        builder: (context, state) => BlocProvider<PaywallBloc>(
-          create: (_) =>
-              sl<PaywallBloc>()..add(const PaywallEvent.productsRequested()),
-          child: const PaywallScreen(),
-        ),
+        builder: (context, state) {
+          final trigger = state.extra is PaywallTrigger
+              ? state.extra! as PaywallTrigger
+              : PaywallTrigger.ordinary;
+          return BlocProvider<PaywallBloc>(
+            create: (_) =>
+                sl<PaywallBloc>()..add(const PaywallEvent.productsRequested()),
+            child: PaywallScreen(trigger: trigger),
+          );
+        },
       ),
       GoRoute(
         path: Routes.ahaMoment,
         name: Routes.ahaMoment,
-        builder: (context, state) => const AhaMomentScreen(),
+        builder: (context, state) {
+          final args = state.extra is AhaMomentRouteArgs
+              ? state.extra! as AhaMomentRouteArgs
+              : const AhaMomentRouteArgs(openPaywallAfterContinue: false);
+          return AhaMomentScreen(
+            onContinue: () async {
+              if (!args.openPaywallAfterContinue) {
+                context.pop();
+                return;
+              }
+              final result = await context.push<PaywallResult>(
+                Routes.paywall,
+                extra: PaywallTrigger.onboarding,
+              );
+              if (context.mounted) context.pop(result);
+            },
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.pinSetup,
+        name: Routes.pinSetup,
+        builder: (context, state) => const PinSetupScreen(),
       ),
       GoRoute(
         path: Routes.componentAudit,

@@ -1,8 +1,26 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/responses/entitlement_response.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 
 void main() {
+  for (final entry in {
+    'free': PaymentPlan.free,
+    'pro': PaymentPlan.pro,
+    'unknown': PaymentPlan.free,
+  }.entries) {
+    test('maps ${entry.key} to the canonical entitlement enum', () {
+      final response = EntitlementResponse.fromJson({
+        'plan': entry.key,
+        'preferred_interpretation_style': 'digital_soulmate',
+        'preferred_interpretation_length': 'brief',
+        'aha_consumed': false,
+      });
+      expect(response.plan, entry.value);
+      expect(response.toEntity().plan, entry.value);
+    });
+  }
+
   test('decodes every interpretation style wire value into its enum', () {
     const wireValues = <OnboardingReadingVoice, String>{
       OnboardingReadingVoice.digitalSoulmate: 'digital_soulmate',

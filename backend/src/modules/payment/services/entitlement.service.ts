@@ -1,4 +1,4 @@
-import { Injectable, Inject } from '@nestjs/common';
+import { Injectable, Inject, Optional } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import type {
   EntitlementReader,
@@ -9,6 +9,7 @@ import { Subscription } from '../entities/subscription.entity';
 import { Plan } from '../entities/plan.entity';
 import { isSubscriptionActive } from './subscription-status.util';
 import { LIFETIME_PLAN_SLUG } from '../constants';
+import { PaymentStateService } from './payment-state.service';
 
 // Short-lived per-user cache of the resolved active-subscription lookup.
 // Keeps the hot entitlement read (QuotaService.limitFor / SynastryWalletService
@@ -42,11 +43,12 @@ export class EntitlementService implements EntitlementReader {
   constructor(
     private readonly em: EntityManager,
     @Inject('APP_CONFIG') private readonly config: AppConfig,
+    @Optional() private readonly paymentState?: PaymentStateService,
   ) {}
 
   async isPremium(userId: string): Promise<boolean> {
     const entry = await this.getCachedEntry(userId);
-    return entry.sub !== null;
+    return entry.tier === 'pro' || entry.sub !== null;
   }
 
   /**
@@ -96,11 +98,19 @@ export class EntitlementService implements EntitlementReader {
       return cached;
     }
 
-    const sub = await this.resolveActiveSubscription(userId);
-    const entry: CacheEntry = {
-      sub,
-      expiresAt: Date.now() + PREMIUM_CACHE_TTL_MS,
-    };
+    const canonicalState = this.paymentState
+      ? await this.paymentState.getSnapshot(userId)
+      : undefined;
+    const entry = canonicalState?.subscription
+      ? {
+          sub: null,
+          tier: canonicalState.entitlement.plan,
+          expiresAt: Date.now() + PREMIUM_CACHE_TTL_MS,
+        }
+      : {
+          sub: await this.resolveActiveSubscription(userId),
+          expiresAt: Date.now() + PREMIUM_CACHE_TTL_MS,
+        };
     this.cache.set(userId, entry);
     if (this.cache.size > PREMIUM_CACHE_MAX) {
       const oldest = this.cache.keys().next().value;

@@ -186,7 +186,9 @@ describe('AllExceptionsFilter — locale-aware translation (resolver-chain prece
     filter.catch(new AppException('QUOTA-002', 429), host);
 
     expect(captured.statusCode).toBe(429);
-    expect((captured.body as { error: string }).error).toBe('Đã đạt giới hạn');
+    expect(
+      (captured.body as { message: string }).message,
+    ).toBe('Đã đạt giới hạn');
   });
 
   it('simulated resolved locale "en" (anon, or invalid header → fallback): error message is English', () => {
@@ -201,7 +203,7 @@ describe('AllExceptionsFilter — locale-aware translation (resolver-chain prece
     filter.catch(new AppException('QUOTA-002', 429), host);
 
     expect(captured.statusCode).toBe(429);
-    expect((captured.body as { error: string }).error).toBe(
+    expect((captured.body as { message: string }).message).toBe(
       'You have reached your limit',
     );
   });

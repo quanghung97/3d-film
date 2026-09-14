@@ -11,8 +11,8 @@ export 'app_bottom_nav_destination.dart';
 
 /// The app's bottom navigation bar (Figma `bottom-nav`).
 ///
-/// Presentational only — it reports taps and does not navigate, since the
-/// destinations beyond Home have no routes yet.
+/// Presentational only — it reports taps and leaves destination behavior to the
+/// parent screen and router.
 ///
 /// Selection is expressed purely by opacity (1.0 selected, 0.3 otherwise);
 /// Figma uses one tint for both states with no pill or color change.

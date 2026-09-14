@@ -267,11 +267,9 @@ describe('OnboardingService.update', () => {
       userId: USER_ID,
       lastSubmittedCheckpoint: 'profile',
     });
-    expect(result).toEqual({
-      success: true,
-      message: 'Onboarding checkpoint saved',
-      data: await users.getCanonicalSnapshot.mock.results[0].value,
-    });
+    expect(result).toEqual(
+      await users.getCanonicalSnapshot.mock.results[0].value,
+    );
     expect(auth.issueSession).not.toHaveBeenCalled();
   });
 
@@ -434,8 +432,7 @@ describe('OnboardingService.update', () => {
     });
     expect(user.name).toBe('Alice');
     expect(result).toMatchObject({
-      success: true,
-      data: { next_required_checkpoint: 'birthPlace' },
+      next_required_checkpoint: 'birthPlace',
     });
   });
 

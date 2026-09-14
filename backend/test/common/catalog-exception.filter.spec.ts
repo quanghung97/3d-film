@@ -81,8 +81,10 @@ describe('AllExceptionsFilter (catalog envelope, i18n)', () => {
 
     expect(captured.statusCode).toBe(429);
     expect(captured.body).toEqual({
-      error: 'Quota exceeded',
-      code: 'QUOTA-002',
+      success: false,
+      message: 'Quota exceeded',
+      data: null,
+      error: { code: 'QUOTA-002', fields: {} },
     });
     expect(translateFn).toHaveBeenCalledWith(
       'errors.QUOTA-002',
@@ -132,8 +134,10 @@ describe('AllExceptionsFilter (catalog envelope, i18n)', () => {
 
     expect(captured.statusCode).toBe(401);
     expect(captured.body).toEqual({
-      error: 'Internal server error', // SRV-001 message
-      code: 'AUTH-999', // original code preserved
+      success: false,
+      message: 'Internal server error', // SRV-001 message
+      data: null,
+      error: { code: 'AUTH-999', fields: {} }, // original code preserved
     });
     expect(translateFn).toHaveBeenCalledWith(
       'errors.SRV-001',
@@ -141,15 +145,17 @@ describe('AllExceptionsFilter (catalog envelope, i18n)', () => {
     );
   });
 
-  it('maps a built-in NotFoundException to status 404, code SRV-001, with i18n message', () => {
+  it('maps a built-in NotFoundException to status 404 and RES-001', () => {
     const { host, captured } = buildHost();
 
     filter.catch(new NotFoundException('nope'), host);
 
     expect(captured.statusCode).toBe(404);
     expect(captured.body).toEqual({
-      error: 'Internal server error',
-      code: 'SRV-001',
+      success: false,
+      message: 'errors.RES-001',
+      data: null,
+      error: { code: 'RES-001', fields: {} },
     });
     const body = captured.body as Record<string, unknown>;
     expect(body.stack).toBeUndefined();
@@ -162,8 +168,10 @@ describe('AllExceptionsFilter (catalog envelope, i18n)', () => {
 
     expect(captured.statusCode).toBe(500);
     expect(captured.body).toMatchObject({
-      error: 'Internal server error',
-      code: 'SRV-001',
+      success: false,
+      message: 'Internal server error',
+      data: null,
+      error: { code: 'SRV-001', fields: {} },
     });
     const body = captured.body as Record<string, unknown>;
     expect(body.stack).toBeUndefined();
@@ -177,8 +185,10 @@ describe('AllExceptionsFilter (catalog envelope, i18n)', () => {
 
     expect(captured.statusCode).toBe(401);
     expect(captured.body).toEqual({
-      error: 'Token invalid',
-      code: 'AUTH-005',
+      success: false,
+      message: 'Token invalid',
+      data: null,
+      error: { code: 'AUTH-005', fields: {} },
     });
   });
 
@@ -204,8 +214,10 @@ describe('AllExceptionsFilter (catalog envelope, i18n)', () => {
     ).not.toThrow();
     // Fake translate is lang-agnostic, so QUOTA-002 still resolves to its mapped string.
     expect(captured.body).toEqual({
-      error: 'Quota exceeded',
-      code: 'QUOTA-002',
+      success: false,
+      message: 'Quota exceeded',
+      data: null,
+      error: { code: 'QUOTA-002', fields: {} },
     });
 
     i18nModule.I18nContext.current = original;
@@ -239,8 +251,10 @@ describe('AllExceptionsFilter (catalog envelope, i18n)', () => {
 
     expect(captured.statusCode).toBe(429);
     expect(captured.body).toEqual({
-      error: 'Quota exceeded',
-      code: 'QUOTA-002',
+      success: false,
+      message: 'Quota exceeded',
+      data: null,
+      error: { code: 'QUOTA-002', fields: {} },
     });
 
     // The critical assertion: translate was called with lang: 'vi' — not undefined or 'en'.
@@ -270,8 +284,10 @@ describe('AllExceptionsFilter (catalog envelope, i18n)', () => {
     filter.catch(new AppException('QUOTA-002', 429), host);
 
     expect(captured.body).toEqual({
-      error: 'Quota exceeded',
-      code: 'QUOTA-002',
+      success: false,
+      message: 'Quota exceeded',
+      data: null,
+      error: { code: 'QUOTA-002', fields: {} },
     });
 
     const [, opts] = translateFn.mock.calls[0] as [string, { lang?: string }];

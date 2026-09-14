@@ -110,7 +110,7 @@ void main() {
           isA<ApiException>().having(
             (error) => error.message,
             'message',
-            'The onboarding checkpoint response did not include a user.',
+            'The server response is missing its data payload.',
           ),
         ),
       );
@@ -160,19 +160,23 @@ final class _RecordingOnboardingApi implements OnboardingApi {
   }
 
   @override
-  Future<AuthSessionResponse> submitConsent(
+  Future<ApiResponse<AuthSessionResponse>> submitConsent(
     OnboardingCheckpointRequest request,
   ) async {
     consentRequest = request;
     if (error != null) throw error!;
-    return AuthSessionResponse.fromJson({
-      'access_token': 'final-access-token',
-      'refresh_token': 'final-refresh-token',
-      'token_type': 'Bearer',
-      'expires_in': 3600,
-      'user': _userJson(),
-      'entitlement': _entitlementJson(),
-    });
+    return ApiResponse(
+      success: true,
+      message: 'Onboarding completed',
+      data: AuthSessionResponse.fromJson({
+        'access_token': 'final-access-token',
+        'refresh_token': 'final-refresh-token',
+        'token_type': 'Bearer',
+        'expires_in': 3600,
+        'user': _userJson(),
+        'entitlement': _entitlementJson(),
+      }),
+    );
   }
 }
 

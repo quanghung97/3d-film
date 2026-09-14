@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -729,7 +730,7 @@ AuthSessionEntity _session() {
     hasCompletedOnboarding: true,
     language: 'vi',
     entitlement: const EntitlementEntity(
-      plan: 'free',
+      plan: PaymentPlan.free,
       preferredInterpretationStyle: OnboardingReadingVoice.digitalSoulmate,
       preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
       ahaConsumed: false,

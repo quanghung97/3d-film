@@ -5,6 +5,7 @@ import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 
@@ -42,8 +43,13 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         language: event.language,
         timezone: event.timezone,
       );
-      await _localAuthSession.save(session);
-      emit(state.copyWith(status: AppBlocStatus.success, user: session.user));
+      final resolvedSession = session.copyWith(
+        user: session.user.copyWith(plan: session.entitlement.plan),
+      );
+      await _localAuthSession.save(resolvedSession);
+      emit(
+        state.copyWith(status: AppBlocStatus.success, session: resolvedSession),
+      );
     } on ApiException catch (e) {
       emit(state.copyWith(status: AppBlocStatus.failure, error: e));
     } catch (e) {

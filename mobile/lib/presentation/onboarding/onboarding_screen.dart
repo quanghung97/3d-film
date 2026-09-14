@@ -27,6 +27,7 @@ import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_l
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
+import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 
 /// The entry point for the eight-step astrology onboarding flow.
 class OnboardingScreen extends StatefulWidget {
@@ -116,10 +117,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return;
     }
 
-    final isPro = await context.push<bool>(Routes.paywall) ?? false;
-    if (!mounted || !isPro) return;
-
-    _onboardingBloc.add(const OnboardingEvent.proStatusChanged(true));
+    // Keep the user's paid preference in the onboarding flow. The Store action
+    // is intentionally deferred until the first personal Aha Moment is shown.
     _onReadingLengthChanged(length);
   }
 
@@ -142,15 +141,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         // Resolve the router before the authenticated transition unmounts this
         // screen, so the push below still has a valid delegate.
         final router = GoRouter.of(context);
-        context.read<AuthBloc>().add(
-          AuthEvent.onboardingSessionSaved(session),
-        );
+        context.read<AuthBloc>().add(AuthEvent.onboardingSessionSaved(session));
         // Stack the one-time Aha moment over the authenticated destination
         // once that redirect has settled; pushing in the same frame would be
         // discarded by the stack rebuild. Push (not go) keeps the back gesture
         // working, since the Aha screen has no exit control of its own.
         WidgetsBinding.instance.addPostFrameCallback(
-          (_) => router.push(Routes.ahaMoment),
+          (_) => router.push(
+            Routes.ahaMoment,
+            extra: AhaMomentRouteArgs(
+              openPaywallAfterContinue:
+                  !state.isPro &&
+                  state.readingLength != OnboardingReadingLengthEnum.brief,
+            ),
+          ),
         );
       },
     );

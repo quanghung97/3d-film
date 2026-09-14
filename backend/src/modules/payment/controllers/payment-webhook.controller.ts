@@ -1,22 +1,18 @@
-import {
-  Controller,
-  Post,
-  Param,
-  Req,
-  Headers,
-  HttpCode,
-  ParseEnumPipe,
-} from '@nestjs/common';
+import { Controller, Headers, HttpCode, Post, Req } from '@nestjs/common';
+import { SkipThrottle } from '@nestjs/throttler';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import type { Request } from 'express';
+import { SkipApiEnvelope } from '@common/decorators';
 import { AppException } from '@common/exceptions';
 
-import { PaymentProvider } from '../enums';
+import { PaymentProvider, StorePaymentProvider } from '../enums';
 import { PaymentGatewayRegistry } from '../adapters/payment-gateway.registry';
+import type { RawWebhook } from '../adapters/payment-gateway.adapter';
+import type { NormalizedWebhookEvent } from '../interfaces';
+import { StoreClaimService } from '../services/store-claim.service';
 import { SubscriptionService } from '../services/subscription.service';
 import { EntitlementService } from '../services/entitlement.service';
-import type { RawWebhook } from '../adapters/payment-gateway.adapter';
 
 @ApiTags('Payments Webhooks')
 @Controller('payments/webhooks')
@@ -25,59 +21,119 @@ export class PaymentWebhookController {
     @InjectPinoLogger(PaymentWebhookController.name)
     private readonly logger: PinoLogger,
     private readonly registry: PaymentGatewayRegistry,
+    private readonly storeClaimService: StoreClaimService,
     private readonly subscriptionService: SubscriptionService,
     private readonly entitlement: EntitlementService,
   ) {}
 
-  @Post(':provider')
+  @Post('apple')
+  @SkipApiEnvelope()
   @HttpCode(200)
-  @ApiOperation({ summary: 'Receive a provider webhook' })
-  @ApiResponse({ status: 200, description: 'Webhook processed' })
-  @ApiResponse({ status: 400, description: 'Invalid payload or signature' })
-  async handleWebhook(
-    @Param('provider', new ParseEnumPipe(PaymentProvider))
-    provider: PaymentProvider,
+  @SkipThrottle()
+  @ApiOperation({ summary: 'Receive an authenticated Apple Store notification' })
+  @ApiResponse({ status: 200, description: 'Webhook processed or ignored' })
+  @ApiResponse({ status: 400, description: 'PAY-001 malformed Store payload' })
+  @ApiResponse({ status: 401, description: 'PAY-001 failed Apple authentication' })
+  @ApiResponse({ status: 503, description: 'PAY-001 retryable Store failure' })
+  handleAppleWebhook(
     @Req() req: Request,
     @Headers() headers: Record<string, string | string[] | undefined>,
   ) {
-    const adapter = this.registry.resolve(provider);
+    return this.handleStoreWebhook(StorePaymentProvider.APPLE, req, headers);
+  }
 
-    // Use rawBody (Buffer) when available — required for Stripe HMAC signature
-    // verification which must run against the exact bytes before any JSON parsing.
-    const rawBody = (req as Request & { rawBody?: Buffer }).rawBody;
-    const raw: RawWebhook = {
-      body: rawBody ?? (req.body as string | Buffer),
-      headers,
-      // Full request URL — Google RTDN's OIDC `aud` claim is the push endpoint
-      // URL, so we verify the token against the URL it was actually posted to.
-      url: `${req.protocol}://${req.get('host')}${req.originalUrl.split('?')[0]}`,
-    };
+  @Post('google')
+  @SkipApiEnvelope()
+  @HttpCode(200)
+  @SkipThrottle()
+  @ApiOperation({ summary: 'Receive an authenticated Google RTDN notification' })
+  @ApiResponse({ status: 200, description: 'Webhook processed or ignored' })
+  @ApiResponse({ status: 400, description: 'PAY-001 malformed Store payload' })
+  @ApiResponse({ status: 401, description: 'PAY-001 failed Google authentication' })
+  @ApiResponse({ status: 503, description: 'PAY-001 retryable Store failure' })
+  handleGoogleWebhook(
+    @Req() req: Request,
+    @Headers() headers: Record<string, string | string[] | undefined>,
+  ) {
+    return this.handleStoreWebhook(StorePaymentProvider.GOOGLE, req, headers);
+  }
 
-    let event;
-    try {
-      event = await adapter.parseWebhook(raw);
-    } catch (err) {
-      // adapter.parseWebhook already maps known failures to AppException —
-      // preserve that code; only wrap genuinely unexpected errors.
-      if (err instanceof AppException) throw err;
-      this.logger.warn(
-        `Webhook parse failed for ${provider}: ${
-          err instanceof Error ? err.message : String(err)
-        }`,
-      );
-      throw new AppException('PAY-008', 400);
-    }
-
-    // Atomic claim + apply: a unique violation (already processed) returns 200
-    // silently; a failed apply rolls back the claim so the provider retries.
+  @Post('stripe')
+  @SkipApiEnvelope()
+  @HttpCode(200)
+  @SkipThrottle()
+  @ApiOperation({ summary: 'Receive a legacy Stripe webhook' })
+  @ApiResponse({ status: 200, description: 'Webhook processed or ignored' })
+  @ApiResponse({ status: 400, description: 'Invalid payload or signature' })
+  async handleStripeWebhook(
+    @Req() req: Request,
+    @Headers() headers: Record<string, string | string[] | undefined>,
+  ) {
+    const adapter = this.registry.resolve(PaymentProvider.STRIPE);
+    const event = await this.parseWebhook(
+      adapter.parseWebhook.bind(adapter),
+      PaymentProvider.STRIPE,
+      this.rawWebhook(req, headers),
+    );
     const result = await this.subscriptionService.processWebhook(
-      provider,
+      PaymentProvider.STRIPE,
       event,
     );
     if (result.status === 'ok' && event.userId) {
       await this.entitlement.invalidate(event.userId);
     }
-
     return { status: result.status };
+  }
+
+  private async handleStoreWebhook(
+    provider: StorePaymentProvider,
+    req: Request,
+    headers: Record<string, string | string[] | undefined>,
+  ) {
+    const adapter = this.registry.resolveStore(provider);
+    const event = await this.parseWebhook(
+      adapter.parseWebhook.bind(adapter),
+      provider,
+      this.rawWebhook(req, headers),
+    );
+    if (!adapter.refetchStoreSubscription) {
+      throw new AppException('PAY-001', 503);
+    }
+
+    const result = await this.storeClaimService.processStoreWebhook(
+      provider,
+      event,
+      () => adapter.refetchStoreSubscription!(event.providerSubscriptionId),
+    );
+    return { status: result.status };
+  }
+
+  private rawWebhook(
+    req: Request,
+    headers: Record<string, string | string[] | undefined>,
+  ): RawWebhook {
+    const rawBody = (req as Request & { rawBody?: Buffer }).rawBody;
+    return {
+      body: rawBody ?? (req.body as string | Buffer),
+      headers,
+    };
+  }
+
+  private async parseWebhook(
+    parse: (raw: RawWebhook) => Promise<NormalizedWebhookEvent>,
+    provider: PaymentProvider | StorePaymentProvider,
+    raw: RawWebhook,
+  ): Promise<NormalizedWebhookEvent> {
+    try {
+      return await parse(raw);
+    } catch (error) {
+      if (error instanceof AppException) throw error;
+      this.logger.warn(
+        `Webhook parse failed for ${provider}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+      throw new AppException('PAY-001', 400);
+    }
   }
 }

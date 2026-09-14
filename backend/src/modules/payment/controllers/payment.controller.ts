@@ -1,5 +1,18 @@
-import { Controller, Get, Post, Body, UseGuards } from '@nestjs/common';
-import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiBearerAuth,
+  ApiOperation,
+  ApiResponse,
+} from '@nestjs/swagger';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
 import { CurrentUserId } from '@common/decorators';
@@ -11,9 +24,21 @@ import { SubscriptionService } from '../services/subscription.service';
 import { EntitlementService } from '../services/entitlement.service';
 import { VerifyPurchaseDto } from '../dto/verify-purchase.dto';
 import { CreateCheckoutDto } from '../dto/create-checkout.dto';
+import {
+  PaymentStateSnapshotDto,
+  StoreClaimResultDto,
+} from '../dto';
+import type { StoreClaimDto } from '../dto';
 import { PlanDto } from '../dto/plan.dto';
 import type { SubscriptionDto } from '../dto/subscription.dto';
-import { PAYMENT_CONSTANTS, LIFETIME_PLAN_SLUG } from '../constants';
+import {
+  isStoreProductId,
+  PAYMENT_CONSTANTS,
+  LIFETIME_PLAN_SLUG,
+} from '../constants';
+import { StorePaymentProvider } from '../enums';
+import { StoreClaimService } from '../services/store-claim.service';
+import { PaymentStateService } from '../services/payment-state.service';
 import type {
   VerifyPurchaseInput,
   CreateCheckoutInput,
@@ -29,6 +54,8 @@ export class PaymentController {
     private readonly planService: PlanService,
     private readonly subscriptionService: SubscriptionService,
     private readonly entitlement: EntitlementService,
+    private readonly storeClaim: StoreClaimService,
+    private readonly paymentState: PaymentStateService,
   ) {}
 
   @Post('verify')
@@ -40,41 +67,72 @@ export class PaymentController {
   })
   @UseGuards(ThrottlerGuard)
   @ApiOperation({ summary: 'Verify an IAP purchase (Apple/Google)' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    type: StoreClaimResultDto,
+    description: 'Verified Store claim and canonical entitlement snapshot',
+  })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'PAY-001' })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'PAY-002 or PAY-003',
+  })
+  @ApiResponse({
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    description: 'PAY-001',
+  })
+  @HttpCode(HttpStatus.OK)
   async verify(
     @CurrentUserId() userId: string,
     @Body() dto: VerifyPurchaseDto,
-  ): Promise<SubscriptionDto> {
-    const adapter = this.registry.resolve(dto.provider);
-    if (!adapter.verifyPurchase) {
-      throw new AppException('PAY-001', 400);
-    }
+  ): Promise<StoreClaimResultDto> {
+    this.assertStoreClaimInput(dto);
+    return this.storeClaim.claim(userId, dto);
+  }
 
-    // HIGH-26: resolve isLifetime up front (cheap — PlanService caches the
-    // catalog) so the adapter knows which verification API to call for a
-    // one-time purchase. Non-throwing: an uncatalogued productRef still
-    // reaches the adapter as before and fails PAY-005 later inside
-    // SubscriptionService.verifyAndActivate, same as pre-fix behavior.
-    const plan = await this.planService.findPlanForProduct(
-      dto.provider,
-      dto.productRef,
-    );
-    const input: VerifyPurchaseInput = {
-      receiptData: dto.receiptData,
-      productRef: dto.productRef,
-      orderId: dto.orderId,
-      isLifetime: plan?.slug === LIFETIME_PLAN_SLUG,
-    };
+  @Post('restore')
+  @Throttle({
+    default: {
+      limit: PAYMENT_CONSTANTS.VERIFY_RATE_LIMIT_PER_MIN,
+      ttl: 60_000,
+    },
+  })
+  @UseGuards(ThrottlerGuard)
+  @ApiOperation({ summary: 'Restore a verified Apple or Google purchase' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    type: StoreClaimResultDto,
+    description: 'Verified Store restore and canonical entitlement snapshot',
+  })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'PAY-001' })
+  @ApiResponse({
+    status: HttpStatus.CONFLICT,
+    description: 'PAY-002 or PAY-003',
+  })
+  @ApiResponse({
+    status: HttpStatus.SERVICE_UNAVAILABLE,
+    description: 'PAY-001',
+  })
+  @HttpCode(HttpStatus.OK)
+  async restore(
+    @CurrentUserId() userId: string,
+    @Body() dto: VerifyPurchaseDto,
+  ): Promise<StoreClaimResultDto> {
+    this.assertStoreClaimInput(dto);
+    return this.storeClaim.claim(userId, dto);
+  }
 
-    const normalized = await adapter.verifyPurchase(input);
-
-    const result = await this.subscriptionService.verifyAndActivate(
-      userId,
-      normalized,
-      dto.productRef,
-    );
-
-    await this.entitlement.invalidate(userId);
-    return result;
+  @Get('entitlement')
+  @ApiOperation({ summary: 'Get the canonical Store entitlement state' })
+  @ApiResponse({
+    status: HttpStatus.OK,
+    type: PaymentStateSnapshotDto,
+    description: 'Canonical Store entitlement snapshot',
+  })
+  async getEntitlement(
+    @CurrentUserId() userId: string,
+  ): Promise<PaymentStateSnapshotDto> {
+    return this.paymentState.getSnapshot(userId);
   }
 
   @Post('checkout')
@@ -118,5 +176,15 @@ export class PaymentController {
   @ApiOperation({ summary: 'List all plans' })
   async getPlans(): Promise<PlanDto[]> {
     return this.planService.findAll();
+  }
+
+  private assertStoreClaimInput(dto: StoreClaimDto): void {
+    if (
+      (dto.provider !== StorePaymentProvider.APPLE &&
+        dto.provider !== StorePaymentProvider.GOOGLE) ||
+      !isStoreProductId(dto.productRef)
+    ) {
+      throw new AppException('PAY-001', 400);
+    }
   }
 }

@@ -41,4 +41,27 @@ void main() {
     expect(find.text('Your First Glimpse'), findsOneWidget);
     expect(find.text('Astrology Interpretation'), findsOneWidget);
   });
+
+  testWidgets('exposes a keyed continuation after the first glimpse', (
+    tester,
+  ) async {
+    var continued = false;
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          theme: AppTheme.light,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AhaMomentScreen(onContinue: () => continued = true),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(AhaMomentKey.continueButton));
+
+    expect(continued, isTrue);
+  });
 }

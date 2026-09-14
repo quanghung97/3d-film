@@ -1,0 +1,878 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'payment_state_snapshot_entity.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$PaymentEntitlementEntity {
+
+/// Backend-derived Free or Pro tier; the sole mobile access decision.
+ PaymentPlan get plan;
+/// Create a copy of PaymentEntitlementEntity
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PaymentEntitlementEntityCopyWith<PaymentEntitlementEntity> get copyWith => _$PaymentEntitlementEntityCopyWithImpl<PaymentEntitlementEntity>(this as PaymentEntitlementEntity, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentEntitlementEntity&&(identical(other.plan, plan) || other.plan == plan));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,plan);
+
+@override
+String toString() {
+  return 'PaymentEntitlementEntity(plan: $plan)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PaymentEntitlementEntityCopyWith<$Res>  {
+  factory $PaymentEntitlementEntityCopyWith(PaymentEntitlementEntity value, $Res Function(PaymentEntitlementEntity) _then) = _$PaymentEntitlementEntityCopyWithImpl;
+@useResult
+$Res call({
+ PaymentPlan plan
+});
+
+
+
+
+}
+/// @nodoc
+class _$PaymentEntitlementEntityCopyWithImpl<$Res>
+    implements $PaymentEntitlementEntityCopyWith<$Res> {
+  _$PaymentEntitlementEntityCopyWithImpl(this._self, this._then);
+
+  final PaymentEntitlementEntity _self;
+  final $Res Function(PaymentEntitlementEntity) _then;
+
+/// Create a copy of PaymentEntitlementEntity
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? plan = null,}) {
+  return _then(_self.copyWith(
+plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
+as PaymentPlan,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [PaymentEntitlementEntity].
+extension PaymentEntitlementEntityPatterns on PaymentEntitlementEntity {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PaymentEntitlementEntity value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PaymentEntitlementEntity() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PaymentEntitlementEntity value)  $default,){
+final _that = this;
+switch (_that) {
+case _PaymentEntitlementEntity():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PaymentEntitlementEntity value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PaymentEntitlementEntity() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentPlan plan)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PaymentEntitlementEntity() when $default != null:
+return $default(_that.plan);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentPlan plan)  $default,) {final _that = this;
+switch (_that) {
+case _PaymentEntitlementEntity():
+return $default(_that.plan);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentPlan plan)?  $default,) {final _that = this;
+switch (_that) {
+case _PaymentEntitlementEntity() when $default != null:
+return $default(_that.plan);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _PaymentEntitlementEntity implements PaymentEntitlementEntity {
+  const _PaymentEntitlementEntity({required this.plan});
+  
+
+/// Backend-derived Free or Pro tier; the sole mobile access decision.
+@override final  PaymentPlan plan;
+
+/// Create a copy of PaymentEntitlementEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PaymentEntitlementEntityCopyWith<_PaymentEntitlementEntity> get copyWith => __$PaymentEntitlementEntityCopyWithImpl<_PaymentEntitlementEntity>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentEntitlementEntity&&(identical(other.plan, plan) || other.plan == plan));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,plan);
+
+@override
+String toString() {
+  return 'PaymentEntitlementEntity(plan: $plan)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PaymentEntitlementEntityCopyWith<$Res> implements $PaymentEntitlementEntityCopyWith<$Res> {
+  factory _$PaymentEntitlementEntityCopyWith(_PaymentEntitlementEntity value, $Res Function(_PaymentEntitlementEntity) _then) = __$PaymentEntitlementEntityCopyWithImpl;
+@override @useResult
+$Res call({
+ PaymentPlan plan
+});
+
+
+
+
+}
+/// @nodoc
+class __$PaymentEntitlementEntityCopyWithImpl<$Res>
+    implements _$PaymentEntitlementEntityCopyWith<$Res> {
+  __$PaymentEntitlementEntityCopyWithImpl(this._self, this._then);
+
+  final _PaymentEntitlementEntity _self;
+  final $Res Function(_PaymentEntitlementEntity) _then;
+
+/// Create a copy of PaymentEntitlementEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? plan = null,}) {
+  return _then(_PaymentEntitlementEntity(
+plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
+as PaymentPlan,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$PaymentSubscriptionSnapshotEntity {
+
+/// Store that verified this subscription snapshot.
+ StorePaymentProvider get provider;/// Current approved Store product reported by the backend.
+ StoreProductId get currentProductId;/// Explicit monthly or yearly mapping for [currentProductId].
+ StoreBillingPeriod get billingPeriod;/// Server-normalized lifecycle status for billing display only.
+ StoreSubscriptionStatus get status;/// UTC ISO-8601 start of the current or most-recent verified period.
+ String get currentPeriodStart;/// UTC ISO-8601 end of the current or most-recent verified period.
+ String get currentPeriodEnd;/// Store-confirmed renewal preference; false does not independently mean Free.
+ bool get autoRenewing;/// Store-confirmed next product, null when no scheduled change exists.
+ StoreProductId? get pendingProductId;/// UTC ISO-8601 effective instant for [pendingProductId], otherwise null.
+ String? get pendingEffectiveAt;
+/// Create a copy of PaymentSubscriptionSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PaymentSubscriptionSnapshotEntityCopyWith<PaymentSubscriptionSnapshotEntity> get copyWith => _$PaymentSubscriptionSnapshotEntityCopyWithImpl<PaymentSubscriptionSnapshotEntity>(this as PaymentSubscriptionSnapshotEntity, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentSubscriptionSnapshotEntity&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.currentProductId, currentProductId) || other.currentProductId == currentProductId)&&(identical(other.billingPeriod, billingPeriod) || other.billingPeriod == billingPeriod)&&(identical(other.status, status) || other.status == status)&&(identical(other.currentPeriodStart, currentPeriodStart) || other.currentPeriodStart == currentPeriodStart)&&(identical(other.currentPeriodEnd, currentPeriodEnd) || other.currentPeriodEnd == currentPeriodEnd)&&(identical(other.autoRenewing, autoRenewing) || other.autoRenewing == autoRenewing)&&(identical(other.pendingProductId, pendingProductId) || other.pendingProductId == pendingProductId)&&(identical(other.pendingEffectiveAt, pendingEffectiveAt) || other.pendingEffectiveAt == pendingEffectiveAt));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,provider,currentProductId,billingPeriod,status,currentPeriodStart,currentPeriodEnd,autoRenewing,pendingProductId,pendingEffectiveAt);
+
+@override
+String toString() {
+  return 'PaymentSubscriptionSnapshotEntity(provider: $provider, currentProductId: $currentProductId, billingPeriod: $billingPeriod, status: $status, currentPeriodStart: $currentPeriodStart, currentPeriodEnd: $currentPeriodEnd, autoRenewing: $autoRenewing, pendingProductId: $pendingProductId, pendingEffectiveAt: $pendingEffectiveAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PaymentSubscriptionSnapshotEntityCopyWith<$Res>  {
+  factory $PaymentSubscriptionSnapshotEntityCopyWith(PaymentSubscriptionSnapshotEntity value, $Res Function(PaymentSubscriptionSnapshotEntity) _then) = _$PaymentSubscriptionSnapshotEntityCopyWithImpl;
+@useResult
+$Res call({
+ StorePaymentProvider provider, StoreProductId currentProductId, StoreBillingPeriod billingPeriod, StoreSubscriptionStatus status, String currentPeriodStart, String currentPeriodEnd, bool autoRenewing, StoreProductId? pendingProductId, String? pendingEffectiveAt
+});
+
+
+
+
+}
+/// @nodoc
+class _$PaymentSubscriptionSnapshotEntityCopyWithImpl<$Res>
+    implements $PaymentSubscriptionSnapshotEntityCopyWith<$Res> {
+  _$PaymentSubscriptionSnapshotEntityCopyWithImpl(this._self, this._then);
+
+  final PaymentSubscriptionSnapshotEntity _self;
+  final $Res Function(PaymentSubscriptionSnapshotEntity) _then;
+
+/// Create a copy of PaymentSubscriptionSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? currentProductId = null,Object? billingPeriod = null,Object? status = null,Object? currentPeriodStart = null,Object? currentPeriodEnd = null,Object? autoRenewing = null,Object? pendingProductId = freezed,Object? pendingEffectiveAt = freezed,}) {
+  return _then(_self.copyWith(
+provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
+as StorePaymentProvider,currentProductId: null == currentProductId ? _self.currentProductId : currentProductId // ignore: cast_nullable_to_non_nullable
+as StoreProductId,billingPeriod: null == billingPeriod ? _self.billingPeriod : billingPeriod // ignore: cast_nullable_to_non_nullable
+as StoreBillingPeriod,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as StoreSubscriptionStatus,currentPeriodStart: null == currentPeriodStart ? _self.currentPeriodStart : currentPeriodStart // ignore: cast_nullable_to_non_nullable
+as String,currentPeriodEnd: null == currentPeriodEnd ? _self.currentPeriodEnd : currentPeriodEnd // ignore: cast_nullable_to_non_nullable
+as String,autoRenewing: null == autoRenewing ? _self.autoRenewing : autoRenewing // ignore: cast_nullable_to_non_nullable
+as bool,pendingProductId: freezed == pendingProductId ? _self.pendingProductId : pendingProductId // ignore: cast_nullable_to_non_nullable
+as StoreProductId?,pendingEffectiveAt: freezed == pendingEffectiveAt ? _self.pendingEffectiveAt : pendingEffectiveAt // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [PaymentSubscriptionSnapshotEntity].
+extension PaymentSubscriptionSnapshotEntityPatterns on PaymentSubscriptionSnapshotEntity {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PaymentSubscriptionSnapshotEntity value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PaymentSubscriptionSnapshotEntity() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PaymentSubscriptionSnapshotEntity value)  $default,){
+final _that = this;
+switch (_that) {
+case _PaymentSubscriptionSnapshotEntity():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PaymentSubscriptionSnapshotEntity value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PaymentSubscriptionSnapshotEntity() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StorePaymentProvider provider,  StoreProductId currentProductId,  StoreBillingPeriod billingPeriod,  StoreSubscriptionStatus status,  String currentPeriodStart,  String currentPeriodEnd,  bool autoRenewing,  StoreProductId? pendingProductId,  String? pendingEffectiveAt)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PaymentSubscriptionSnapshotEntity() when $default != null:
+return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.status,_that.currentPeriodStart,_that.currentPeriodEnd,_that.autoRenewing,_that.pendingProductId,_that.pendingEffectiveAt);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StorePaymentProvider provider,  StoreProductId currentProductId,  StoreBillingPeriod billingPeriod,  StoreSubscriptionStatus status,  String currentPeriodStart,  String currentPeriodEnd,  bool autoRenewing,  StoreProductId? pendingProductId,  String? pendingEffectiveAt)  $default,) {final _that = this;
+switch (_that) {
+case _PaymentSubscriptionSnapshotEntity():
+return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.status,_that.currentPeriodStart,_that.currentPeriodEnd,_that.autoRenewing,_that.pendingProductId,_that.pendingEffectiveAt);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StorePaymentProvider provider,  StoreProductId currentProductId,  StoreBillingPeriod billingPeriod,  StoreSubscriptionStatus status,  String currentPeriodStart,  String currentPeriodEnd,  bool autoRenewing,  StoreProductId? pendingProductId,  String? pendingEffectiveAt)?  $default,) {final _that = this;
+switch (_that) {
+case _PaymentSubscriptionSnapshotEntity() when $default != null:
+return $default(_that.provider,_that.currentProductId,_that.billingPeriod,_that.status,_that.currentPeriodStart,_that.currentPeriodEnd,_that.autoRenewing,_that.pendingProductId,_that.pendingEffectiveAt);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _PaymentSubscriptionSnapshotEntity implements PaymentSubscriptionSnapshotEntity {
+  const _PaymentSubscriptionSnapshotEntity({required this.provider, required this.currentProductId, required this.billingPeriod, required this.status, required this.currentPeriodStart, required this.currentPeriodEnd, required this.autoRenewing, this.pendingProductId, this.pendingEffectiveAt});
+  
+
+/// Store that verified this subscription snapshot.
+@override final  StorePaymentProvider provider;
+/// Current approved Store product reported by the backend.
+@override final  StoreProductId currentProductId;
+/// Explicit monthly or yearly mapping for [currentProductId].
+@override final  StoreBillingPeriod billingPeriod;
+/// Server-normalized lifecycle status for billing display only.
+@override final  StoreSubscriptionStatus status;
+/// UTC ISO-8601 start of the current or most-recent verified period.
+@override final  String currentPeriodStart;
+/// UTC ISO-8601 end of the current or most-recent verified period.
+@override final  String currentPeriodEnd;
+/// Store-confirmed renewal preference; false does not independently mean Free.
+@override final  bool autoRenewing;
+/// Store-confirmed next product, null when no scheduled change exists.
+@override final  StoreProductId? pendingProductId;
+/// UTC ISO-8601 effective instant for [pendingProductId], otherwise null.
+@override final  String? pendingEffectiveAt;
+
+/// Create a copy of PaymentSubscriptionSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PaymentSubscriptionSnapshotEntityCopyWith<_PaymentSubscriptionSnapshotEntity> get copyWith => __$PaymentSubscriptionSnapshotEntityCopyWithImpl<_PaymentSubscriptionSnapshotEntity>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentSubscriptionSnapshotEntity&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.currentProductId, currentProductId) || other.currentProductId == currentProductId)&&(identical(other.billingPeriod, billingPeriod) || other.billingPeriod == billingPeriod)&&(identical(other.status, status) || other.status == status)&&(identical(other.currentPeriodStart, currentPeriodStart) || other.currentPeriodStart == currentPeriodStart)&&(identical(other.currentPeriodEnd, currentPeriodEnd) || other.currentPeriodEnd == currentPeriodEnd)&&(identical(other.autoRenewing, autoRenewing) || other.autoRenewing == autoRenewing)&&(identical(other.pendingProductId, pendingProductId) || other.pendingProductId == pendingProductId)&&(identical(other.pendingEffectiveAt, pendingEffectiveAt) || other.pendingEffectiveAt == pendingEffectiveAt));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,provider,currentProductId,billingPeriod,status,currentPeriodStart,currentPeriodEnd,autoRenewing,pendingProductId,pendingEffectiveAt);
+
+@override
+String toString() {
+  return 'PaymentSubscriptionSnapshotEntity(provider: $provider, currentProductId: $currentProductId, billingPeriod: $billingPeriod, status: $status, currentPeriodStart: $currentPeriodStart, currentPeriodEnd: $currentPeriodEnd, autoRenewing: $autoRenewing, pendingProductId: $pendingProductId, pendingEffectiveAt: $pendingEffectiveAt)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PaymentSubscriptionSnapshotEntityCopyWith<$Res> implements $PaymentSubscriptionSnapshotEntityCopyWith<$Res> {
+  factory _$PaymentSubscriptionSnapshotEntityCopyWith(_PaymentSubscriptionSnapshotEntity value, $Res Function(_PaymentSubscriptionSnapshotEntity) _then) = __$PaymentSubscriptionSnapshotEntityCopyWithImpl;
+@override @useResult
+$Res call({
+ StorePaymentProvider provider, StoreProductId currentProductId, StoreBillingPeriod billingPeriod, StoreSubscriptionStatus status, String currentPeriodStart, String currentPeriodEnd, bool autoRenewing, StoreProductId? pendingProductId, String? pendingEffectiveAt
+});
+
+
+
+
+}
+/// @nodoc
+class __$PaymentSubscriptionSnapshotEntityCopyWithImpl<$Res>
+    implements _$PaymentSubscriptionSnapshotEntityCopyWith<$Res> {
+  __$PaymentSubscriptionSnapshotEntityCopyWithImpl(this._self, this._then);
+
+  final _PaymentSubscriptionSnapshotEntity _self;
+  final $Res Function(_PaymentSubscriptionSnapshotEntity) _then;
+
+/// Create a copy of PaymentSubscriptionSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? provider = null,Object? currentProductId = null,Object? billingPeriod = null,Object? status = null,Object? currentPeriodStart = null,Object? currentPeriodEnd = null,Object? autoRenewing = null,Object? pendingProductId = freezed,Object? pendingEffectiveAt = freezed,}) {
+  return _then(_PaymentSubscriptionSnapshotEntity(
+provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
+as StorePaymentProvider,currentProductId: null == currentProductId ? _self.currentProductId : currentProductId // ignore: cast_nullable_to_non_nullable
+as StoreProductId,billingPeriod: null == billingPeriod ? _self.billingPeriod : billingPeriod // ignore: cast_nullable_to_non_nullable
+as StoreBillingPeriod,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as StoreSubscriptionStatus,currentPeriodStart: null == currentPeriodStart ? _self.currentPeriodStart : currentPeriodStart // ignore: cast_nullable_to_non_nullable
+as String,currentPeriodEnd: null == currentPeriodEnd ? _self.currentPeriodEnd : currentPeriodEnd // ignore: cast_nullable_to_non_nullable
+as String,autoRenewing: null == autoRenewing ? _self.autoRenewing : autoRenewing // ignore: cast_nullable_to_non_nullable
+as bool,pendingProductId: freezed == pendingProductId ? _self.pendingProductId : pendingProductId // ignore: cast_nullable_to_non_nullable
+as StoreProductId?,pendingEffectiveAt: freezed == pendingEffectiveAt ? _self.pendingEffectiveAt : pendingEffectiveAt // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$PaymentStateSnapshotEntity {
+
+/// Server-calculated entitlement used for every Free/Pro access decision.
+ PaymentEntitlementEntity get entitlement;/// Latest verified Store subscription, null before any Store lineage exists.
+ PaymentSubscriptionSnapshotEntity? get subscription;
+/// Create a copy of PaymentStateSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PaymentStateSnapshotEntityCopyWith<PaymentStateSnapshotEntity> get copyWith => _$PaymentStateSnapshotEntityCopyWithImpl<PaymentStateSnapshotEntity>(this as PaymentStateSnapshotEntity, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentStateSnapshotEntity&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,entitlement,subscription);
+
+@override
+String toString() {
+  return 'PaymentStateSnapshotEntity(entitlement: $entitlement, subscription: $subscription)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PaymentStateSnapshotEntityCopyWith<$Res>  {
+  factory $PaymentStateSnapshotEntityCopyWith(PaymentStateSnapshotEntity value, $Res Function(PaymentStateSnapshotEntity) _then) = _$PaymentStateSnapshotEntityCopyWithImpl;
+@useResult
+$Res call({
+ PaymentEntitlementEntity entitlement, PaymentSubscriptionSnapshotEntity? subscription
+});
+
+
+$PaymentEntitlementEntityCopyWith<$Res> get entitlement;$PaymentSubscriptionSnapshotEntityCopyWith<$Res>? get subscription;
+
+}
+/// @nodoc
+class _$PaymentStateSnapshotEntityCopyWithImpl<$Res>
+    implements $PaymentStateSnapshotEntityCopyWith<$Res> {
+  _$PaymentStateSnapshotEntityCopyWithImpl(this._self, this._then);
+
+  final PaymentStateSnapshotEntity _self;
+  final $Res Function(PaymentStateSnapshotEntity) _then;
+
+/// Create a copy of PaymentStateSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? entitlement = null,Object? subscription = freezed,}) {
+  return _then(_self.copyWith(
+entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
+as PaymentEntitlementEntity,subscription: freezed == subscription ? _self.subscription : subscription // ignore: cast_nullable_to_non_nullable
+as PaymentSubscriptionSnapshotEntity?,
+  ));
+}
+/// Create a copy of PaymentStateSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PaymentEntitlementEntityCopyWith<$Res> get entitlement {
+  
+  return $PaymentEntitlementEntityCopyWith<$Res>(_self.entitlement, (value) {
+    return _then(_self.copyWith(entitlement: value));
+  });
+}/// Create a copy of PaymentStateSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PaymentSubscriptionSnapshotEntityCopyWith<$Res>? get subscription {
+    if (_self.subscription == null) {
+    return null;
+  }
+
+  return $PaymentSubscriptionSnapshotEntityCopyWith<$Res>(_self.subscription!, (value) {
+    return _then(_self.copyWith(subscription: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [PaymentStateSnapshotEntity].
+extension PaymentStateSnapshotEntityPatterns on PaymentStateSnapshotEntity {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PaymentStateSnapshotEntity value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PaymentStateSnapshotEntity() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PaymentStateSnapshotEntity value)  $default,){
+final _that = this;
+switch (_that) {
+case _PaymentStateSnapshotEntity():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PaymentStateSnapshotEntity value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PaymentStateSnapshotEntity() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PaymentStateSnapshotEntity() when $default != null:
+return $default(_that.entitlement,_that.subscription);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription)  $default,) {final _that = this;
+switch (_that) {
+case _PaymentStateSnapshotEntity():
+return $default(_that.entitlement,_that.subscription);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription)?  $default,) {final _that = this;
+switch (_that) {
+case _PaymentStateSnapshotEntity() when $default != null:
+return $default(_that.entitlement,_that.subscription);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _PaymentStateSnapshotEntity extends PaymentStateSnapshotEntity {
+  const _PaymentStateSnapshotEntity({required this.entitlement, this.subscription}): super._();
+  
+
+/// Server-calculated entitlement used for every Free/Pro access decision.
+@override final  PaymentEntitlementEntity entitlement;
+/// Latest verified Store subscription, null before any Store lineage exists.
+@override final  PaymentSubscriptionSnapshotEntity? subscription;
+
+/// Create a copy of PaymentStateSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PaymentStateSnapshotEntityCopyWith<_PaymentStateSnapshotEntity> get copyWith => __$PaymentStateSnapshotEntityCopyWithImpl<_PaymentStateSnapshotEntity>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentStateSnapshotEntity&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,entitlement,subscription);
+
+@override
+String toString() {
+  return 'PaymentStateSnapshotEntity(entitlement: $entitlement, subscription: $subscription)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PaymentStateSnapshotEntityCopyWith<$Res> implements $PaymentStateSnapshotEntityCopyWith<$Res> {
+  factory _$PaymentStateSnapshotEntityCopyWith(_PaymentStateSnapshotEntity value, $Res Function(_PaymentStateSnapshotEntity) _then) = __$PaymentStateSnapshotEntityCopyWithImpl;
+@override @useResult
+$Res call({
+ PaymentEntitlementEntity entitlement, PaymentSubscriptionSnapshotEntity? subscription
+});
+
+
+@override $PaymentEntitlementEntityCopyWith<$Res> get entitlement;@override $PaymentSubscriptionSnapshotEntityCopyWith<$Res>? get subscription;
+
+}
+/// @nodoc
+class __$PaymentStateSnapshotEntityCopyWithImpl<$Res>
+    implements _$PaymentStateSnapshotEntityCopyWith<$Res> {
+  __$PaymentStateSnapshotEntityCopyWithImpl(this._self, this._then);
+
+  final _PaymentStateSnapshotEntity _self;
+  final $Res Function(_PaymentStateSnapshotEntity) _then;
+
+/// Create a copy of PaymentStateSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? entitlement = null,Object? subscription = freezed,}) {
+  return _then(_PaymentStateSnapshotEntity(
+entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
+as PaymentEntitlementEntity,subscription: freezed == subscription ? _self.subscription : subscription // ignore: cast_nullable_to_non_nullable
+as PaymentSubscriptionSnapshotEntity?,
+  ));
+}
+
+/// Create a copy of PaymentStateSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PaymentEntitlementEntityCopyWith<$Res> get entitlement {
+  
+  return $PaymentEntitlementEntityCopyWith<$Res>(_self.entitlement, (value) {
+    return _then(_self.copyWith(entitlement: value));
+  });
+}/// Create a copy of PaymentStateSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PaymentSubscriptionSnapshotEntityCopyWith<$Res>? get subscription {
+    if (_self.subscription == null) {
+    return null;
+  }
+
+  return $PaymentSubscriptionSnapshotEntityCopyWith<$Res>(_self.subscription!, (value) {
+    return _then(_self.copyWith(subscription: value));
+  });
+}
+}
+
+// dart format on

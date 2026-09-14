@@ -53,7 +53,7 @@ class _OnboardingApi implements OnboardingApi {
   }
 
   @override
-  Future<AuthSessionResponse> submitConsent(
+  Future<ApiResponse<AuthSessionResponse>> submitConsent(
     OnboardingCheckpointRequest request,
   ) async {
     final _extra = <String, dynamic>{};
@@ -61,7 +61,7 @@ class _OnboardingApi implements OnboardingApi {
     final _headers = <String, dynamic>{};
     final _data = <String, dynamic>{};
     _data.addAll(request.toJson());
-    final _options = _setStreamType<AuthSessionResponse>(
+    final _options = _setStreamType<ApiResponse<AuthSessionResponse>>(
       Options(method: 'PATCH', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -72,9 +72,12 @@ class _OnboardingApi implements OnboardingApi {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late AuthSessionResponse _value;
+    late ApiResponse<AuthSessionResponse> _value;
     try {
-      _value = AuthSessionResponse.fromJson(_result.data!);
+      _value = ApiResponse<AuthSessionResponse>.fromJson(
+        _result.data!,
+        (json) => AuthSessionResponse.fromJson(json as Map<String, dynamic>),
+      );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;

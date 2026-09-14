@@ -14,7 +14,7 @@ abstract class ApiResponse<T> with _$ApiResponse<T> {
     required bool success,
     required String message,
     T? data,
-    PaginationMeta? meta,
+    ApiPaginationMeta? meta,
     ApiError? error,
   }) = _ApiResponse<T>;
 
@@ -24,17 +24,37 @@ abstract class ApiResponse<T> with _$ApiResponse<T> {
   ) => _$ApiResponseFromJson(json, fromJsonT);
 }
 
+/// Pagination metadata supporting both offset and cursor API responses.
 @freezed
-abstract class PaginationMeta with _$PaginationMeta {
-  const factory PaginationMeta({
-    required int page,
+abstract class ApiPaginationMeta with _$ApiPaginationMeta {
+  const factory ApiPaginationMeta({
+    /// Maximum number of rows requested in either pagination mode.
     required int limit,
-    required int total,
-    required int totalPages,
-  }) = _PaginationMeta;
 
-  factory PaginationMeta.fromJson(Map<String, dynamic> json) =>
-      _$PaginationMetaFromJson(json);
+    /// Whether a later page exists.
+    required bool hasNextPage,
+
+    /// Whether an earlier page exists.
+    required bool hasPrevPage,
+
+    /// Offset page number; null for cursor pagination.
+    int? page,
+
+    /// Total count when the backend computes it; cursor mode may omit it.
+    int? total,
+
+    /// Offset page count; null for cursor pagination.
+    int? totalPages,
+
+    /// First cursor token; null for offset pagination or an empty page.
+    String? startCursor,
+
+    /// Last cursor token; null for offset pagination or an empty page.
+    String? endCursor,
+  }) = _ApiPaginationMeta;
+
+  factory ApiPaginationMeta.fromJson(Map<String, dynamic> json) =>
+      _$ApiPaginationMetaFromJson(json);
 }
 
 @freezed
