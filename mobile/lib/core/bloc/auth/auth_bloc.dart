@@ -76,7 +76,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
 
     if (user case final currentUser?) {
-      _emitUserState(emit, currentUser);
+      _emitUserState(emit, currentUser, isColdStartSession: true);
       add(const AuthEvent.entitlementRefreshRequested());
       return;
     }
@@ -98,7 +98,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } catch (_) {
       // The server-resolved session remains authoritative in memory.
     }
-    _emitUserState(emit, user);
+    _emitUserState(emit, user, isColdStartSession: false);
   }
 
   Future<void> _onEntitlementRefreshRequested(
@@ -180,13 +180,23 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     UserEntity user, {
     PaymentStateSnapshotEntity? paymentState,
     ApiException? entitlementRefreshError,
+    bool? isColdStartSession,
   }) {
+    final shouldUseColdStartProfileCheck =
+        isColdStartSession ??
+        switch (state) {
+          AuthOnboardingRequired(:final isColdStartSession) =>
+            isColdStartSession,
+          _ => false,
+        };
+
     if (!user.hasCompletedOnboarding) {
       emit(
         AuthState.onboardingRequired(
           user,
           paymentState: paymentState,
           entitlementRefreshError: entitlementRefreshError,
+          isColdStartSession: shouldUseColdStartProfileCheck,
         ),
       );
       return;
@@ -205,7 +215,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLoginSucceeded event,
     Emitter<AuthState> emit,
   ) async {
-    _emitUserState(emit, event.user);
+    _emitUserState(emit, event.user, isColdStartSession: false);
   }
 
   void _onOnboardingSnapshotUpdated(
@@ -222,7 +232,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final user = event.session.user.copyWith(
       plan: event.session.entitlement.plan,
     );
-    _emitUserState(emit, user);
+    _emitUserState(emit, user, isColdStartSession: false);
   }
 
   Future<void> _onLoggedOut(

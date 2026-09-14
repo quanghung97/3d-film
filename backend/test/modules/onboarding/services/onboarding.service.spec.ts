@@ -273,7 +273,7 @@ describe('OnboardingService.update', () => {
     expect(auth.issueSession).not.toHaveBeenCalled();
   });
 
-  it('clears optional Profile values only when the checkpoint explicitly submits null', async () => {
+  it('rejects a Profile checkpoint when gender or orientation is missing', async () => {
     const user: Record<string, unknown> = {
       id: USER_ID,
       onboardingCompleted: false,
@@ -293,15 +293,17 @@ describe('OnboardingService.update', () => {
     };
     const service = await buildCheckpointService(em, users);
 
-    await service.update(USER_ID, {
-      checkpoint: 'profile',
-      name: 'Alice',
-      gender: null,
-      sexual_orientation: null,
-    });
+    await expect(
+      service.update(USER_ID, {
+        checkpoint: 'profile',
+        name: 'Alice',
+        gender: null,
+        sexual_orientation: null,
+      }),
+    ).rejects.toMatchObject({ code: 'VAL-001', status: 400 });
 
-    expect(user.gender).toBeNull();
-    expect(user.sexualOrientation).toBeNull();
+    expect(user.gender).toBe('female');
+    expect(user.sexualOrientation).toBe('queer');
   });
 
   it('ignores known fields from other checkpoints in a full Profile snapshot', async () => {

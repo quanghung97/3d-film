@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -8,19 +10,42 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
 
-/// Route arguments for the first-reading continuation.
+/// Route arguments for the post-onboarding first-reading transition.
 final class AhaMomentRouteArgs {
-  const AhaMomentRouteArgs({required this.openPaywallAfterContinue});
+  const AhaMomentRouteArgs({required this.openPaywallAfterDelay});
 
-  /// Whether the deferred paid reading selection should resume at the paywall.
-  final bool openPaywallAfterContinue;
+  /// Whether the mandatory delay should be followed by the onboarding paywall.
+  final bool openPaywallAfterDelay;
 }
 
-/// Static first-reading screen shown immediately after onboarding.
-class AhaMomentScreen extends StatelessWidget {
-  const AhaMomentScreen({this.onContinue, super.key});
+/// First-reading screen shown during the post-onboarding transition.
+class AhaMomentScreen extends StatefulWidget {
+  const AhaMomentScreen({this.onDelayComplete, super.key});
 
-  final VoidCallback? onContinue;
+  /// Called once after the mandatory first-reading delay completes.
+  final VoidCallback? onDelayComplete;
+
+  @override
+  State<AhaMomentScreen> createState() => _AhaMomentScreenState();
+}
+
+class _AhaMomentScreenState extends State<AhaMomentScreen> {
+  Timer? _delayTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    final callback = widget.onDelayComplete;
+    if (callback != null) {
+      _delayTimer = Timer(const Duration(seconds: 2), callback);
+    }
+  }
+
+  @override
+  void dispose() {
+    _delayTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,19 +93,6 @@ class AhaMomentScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 107.h),
                   const _AhaMomentCard(),
-                  if (onContinue != null) ...[
-                    SizedBox(height: 20.h),
-                    TextButton(
-                      key: AhaMomentKey.continueButton,
-                      onPressed: onContinue,
-                      child: Text(
-                        l10n.onboardingContinue,
-                        style: typography.body.text1.copyWith(
-                          color: context.appColors.text.accent,
-                        ),
-                      ),
-                    ),
-                  ],
                 ],
               ),
             ),

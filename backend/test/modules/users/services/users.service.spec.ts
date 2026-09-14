@@ -327,11 +327,40 @@ describe('UsersService.getMe', () => {
     });
   });
 
+  it('keeps Profile as the next checkpoint when submitted profile data is incomplete', async () => {
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      name: 'Alice',
+      gender: 'female',
+      sexualOrientation: null,
+      onboardingCompleted: false,
+    };
+    const onboarding = {
+      userId: USER_ID,
+      profileSubmittedAt: new Date('2026-09-11T03:00:00.000Z'),
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => {
+        if (entity === User) return user;
+        if (entity === UserOnboarding) return onboarding;
+        return null;
+      },
+    });
+    const service = await buildService(em);
+
+    await expect(service.getCanonicalSnapshot(USER_ID)).resolves.toMatchObject({
+      next_required_checkpoint: 'profile',
+    });
+  });
+
   it('returns preferences when known-to-unknown follows persisted preferences and reading length', async () => {
     const user = {
       id: USER_ID,
       language: 'en',
       onboardingCompleted: false,
+      gender: 'female',
+      sexualOrientation: 'heterosexual',
       preferredInterpretationStyle: 'beginner_friendly',
       preferredInterpretationLength: 'brief',
     };
@@ -372,6 +401,8 @@ describe('UsersService.getMe', () => {
       id: USER_ID,
       language: 'en',
       onboardingCompleted: false,
+      gender: 'female',
+      sexualOrientation: 'heterosexual',
       preferredInterpretationStyle: 'beginner_friendly',
       preferredInterpretationLength: 'brief',
     };
@@ -504,6 +535,8 @@ describe('UsersService.getMe', () => {
         id: USER_ID,
         language: 'en',
         onboardingCompleted: false,
+        gender: 'female',
+        sexualOrientation: 'heterosexual',
         preferredInterpretationStyle: 'beginner_friendly',
         preferredInterpretationLength: 'brief',
       };

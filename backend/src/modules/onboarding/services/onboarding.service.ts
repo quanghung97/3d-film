@@ -126,7 +126,7 @@ export class OnboardingService {
       }
 
       const name = dto.name?.trim();
-      if (!name) {
+      if (!name || !dto.gender || !dto.sexual_orientation) {
         throw new AppException('VAL-001', 400);
       }
 

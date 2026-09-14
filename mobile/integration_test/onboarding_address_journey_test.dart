@@ -42,16 +42,16 @@ void main() {
       final sessionStore = _TrackingLocalAuthSessionStore();
       final resumedUser = _incompleteUser(
         name: 'Linh',
+        birthDate: DateTime(1996, 9, 14),
         birthCity: 'Hanoi',
         birthTimezone: 'Asia/Ho_Chi_Minh',
         birthTimeKnowledge: BirthTimeKnowledge.known,
-        birthHour: 4,
-        birthMinute: 0,
         nextRequiredCheckpoint: OnboardingCheckpoint.birthTime,
       );
       final authBloc = _JourneyAuthBloc(
         sessionStore: sessionStore,
         initialUser: resumedUser,
+        isColdStartSession: true,
       );
       final onboardingRepository = _ScriptedOnboardingRepository({
         OnboardingCheckpoint.birthTimeKnowledge:
@@ -249,6 +249,8 @@ void main() {
       expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
 
       await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+      await tester.tap(find.byKey(OnboardingKey.genderOption('female')));
+      await tester.tap(find.byKey(OnboardingKey.orientationOption('queer')));
       await tester.pump();
       await _continue(tester);
       expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
@@ -410,25 +412,31 @@ UserEntity _incompleteUser({
   List<OnboardingInterest>? interests,
   OnboardingReadingVoice? readingVoice,
   OnboardingReadingLengthEnum? readingLength,
-}) => UserEntity(
-  id: 'user-1',
-  isNewUser: false,
-  hasCompletedOnboarding: false,
-  language: 'en',
-  name: name,
-  birthDate: birthDate,
-  birthCity: birthCity,
-  birthTimezone: birthTimezone,
-  birthLatitude: birthLatitude,
-  birthLongitude: birthLongitude,
-  birthTimeKnowledge: birthTimeKnowledge,
-  birthHour: birthHour,
-  birthMinute: birthMinute,
-  interests: interests,
-  readingVoice: readingVoice,
-  readingLength: readingLength,
-  nextRequiredCheckpoint: nextRequiredCheckpoint,
-);
+}) {
+  final isProfile = nextRequiredCheckpoint == OnboardingCheckpoint.profile;
+  return UserEntity(
+    id: 'user-1',
+    isNewUser: false,
+    hasCompletedOnboarding: false,
+    language: 'en',
+    name: name ?? (isProfile ? null : 'Linh'),
+    gender: isProfile ? null : Gender.female,
+    sexualOrientation: isProfile ? null : SexualOrientation.queer,
+    profileSubmittedAt: isProfile ? null : DateTime.utc(2026, 9, 14),
+    birthDate: birthDate,
+    birthCity: birthCity,
+    birthTimezone: birthTimezone,
+    birthLatitude: birthLatitude,
+    birthLongitude: birthLongitude,
+    birthTimeKnowledge: birthTimeKnowledge,
+    birthHour: birthHour,
+    birthMinute: birthMinute,
+    interests: interests,
+    readingVoice: readingVoice,
+    readingLength: readingLength,
+    nextRequiredCheckpoint: nextRequiredCheckpoint,
+  );
+}
 
 AuthSessionEntity _completedSession() {
   const completedUser = UserEntity(
@@ -491,6 +499,7 @@ final class _JourneyAuthBloc extends AuthBloc {
   _JourneyAuthBloc({
     required LocalAuthSessionStore sessionStore,
     UserEntity? initialUser,
+    bool isColdStartSession = false,
   }) : super(
          _UnusedAuthRepository(),
          sessionStore,
@@ -498,7 +507,12 @@ final class _JourneyAuthBloc extends AuthBloc {
          _UnusedPaymentRepository(),
        ) {
     if (initialUser != null) {
-      emit(AuthState.onboardingRequired(initialUser));
+      emit(
+        AuthState.onboardingRequired(
+          initialUser,
+          isColdStartSession: isColdStartSession,
+        ),
+      );
     }
   }
 }

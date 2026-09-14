@@ -302,6 +302,109 @@ export class EnvironmentVariables {
   VEDIC_GRPC_STREAM_IDLE_TIMEOUT_MS: number = 120000;
 }
 
+const configured = (value: unknown) =>
+  typeof value === 'string' ? value.trim().length > 0 : value !== undefined;
+
+const decodeBase64 = (value: string, key: string) => {
+  const normalized = value.trim();
+  const decoded = Buffer.from(normalized, 'base64');
+  if (
+    !normalized ||
+    !decoded.length ||
+    decoded.toString('base64').replace(/=+$/, '') !==
+      normalized.replace(/=+$/, '')
+  ) {
+    throw new Error(`Config validation error: ${key} must be valid base64`);
+  }
+  return decoded.toString('utf8');
+};
+
+const validateStoreConfiguration = (config: EnvironmentVariables) => {
+  const appleKeys = [
+    'APPLE_APP_STORE_ISSUER_ID',
+    'APPLE_APP_STORE_KEY_ID',
+    'APPLE_APP_STORE_PRIVATE_KEY_BASE64',
+    'APPLE_BUNDLE_ID',
+  ] as const;
+  // Bundle/package names may be present for OAuth/mobile configuration even when
+  // Store payments are intentionally disabled. Server Store credentials opt in.
+  const appleConfigured = [
+    config.APPLE_APP_STORE_ISSUER_ID,
+    config.APPLE_APP_STORE_KEY_ID,
+    config.APPLE_APP_STORE_PRIVATE_KEY_BASE64,
+    config.APPLE_APP_STORE_APPLE_ID,
+  ].some(configured);
+
+  if (appleConfigured) {
+    for (const key of appleKeys) {
+      if (!configured(config[key])) {
+        throw new Error(
+          `Config validation error: ${key} is required when Apple Store is configured`,
+        );
+      }
+    }
+    const privateKey = decodeBase64(
+      config.APPLE_APP_STORE_PRIVATE_KEY_BASE64!,
+      'APPLE_APP_STORE_PRIVATE_KEY_BASE64',
+    );
+    if (!/-----BEGIN (?:EC )?PRIVATE KEY-----/.test(privateKey)) {
+      throw new Error(
+        'Config validation error: APPLE_APP_STORE_PRIVATE_KEY_BASE64 must decode to a private key PEM',
+      );
+    }
+    if (
+      config.PAYMENT_ENVIRONMENT === PaymentEnvironment.PRODUCTION &&
+      (!Number.isInteger(config.APPLE_APP_STORE_APPLE_ID) ||
+        config.APPLE_APP_STORE_APPLE_ID! <= 0)
+    ) {
+      throw new Error(
+        'Config validation error: APPLE_APP_STORE_APPLE_ID must be a positive integer in production',
+      );
+    }
+  }
+
+  const googleKeys = [
+    'GOOGLE_PACKAGE_NAME',
+    'GOOGLE_SERVICE_ACCOUNT_JSON_BASE64',
+    'GOOGLE_RTDN_OIDC_AUDIENCE',
+  ] as const;
+  const googleConfigured = [
+    config.GOOGLE_SERVICE_ACCOUNT_JSON_BASE64,
+    config.GOOGLE_RTDN_OIDC_AUDIENCE,
+  ].some(configured);
+
+  if (googleConfigured) {
+    for (const key of googleKeys) {
+      if (!configured(config[key])) {
+        throw new Error(
+          `Config validation error: ${key} is required when Google Store is configured`,
+        );
+      }
+    }
+    let serviceAccount: Record<string, unknown>;
+    try {
+      serviceAccount = JSON.parse(
+        decodeBase64(
+          config.GOOGLE_SERVICE_ACCOUNT_JSON_BASE64!,
+          'GOOGLE_SERVICE_ACCOUNT_JSON_BASE64',
+        ),
+      );
+    } catch {
+      throw new Error(
+        'Config validation error: GOOGLE_SERVICE_ACCOUNT_JSON_BASE64 must decode to service-account JSON',
+      );
+    }
+    if (
+      !configured(serviceAccount.client_email) ||
+      !configured(serviceAccount.private_key)
+    ) {
+      throw new Error(
+        'Config validation error: GOOGLE_SERVICE_ACCOUNT_JSON_BASE64 must include client_email and private_key',
+      );
+    }
+  }
+};
+
 export function validate(
   config: Record<string, unknown>,
 ): EnvironmentVariables {
@@ -320,5 +423,6 @@ export function validate(
     throw new Error(`Config validation error: ${errorMessage}`);
   }
 
+  validateStoreConfiguration(validatedConfig);
   return validatedConfig;
 }

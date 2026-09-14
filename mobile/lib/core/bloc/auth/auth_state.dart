@@ -21,6 +21,8 @@ sealed class AuthState with _$AuthState {
     UserEntity user, {
     PaymentStateSnapshotEntity? paymentState,
     ApiException? entitlementRefreshError,
+    /// True only when this onboarding state came from startup restoration.
+    @Default(false) bool isColdStartSession,
   }) = AuthOnboardingRequired;
 
   /// No valid session

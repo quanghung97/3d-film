@@ -183,7 +183,13 @@ export class UsersService {
   }
 
   private getNextRequiredCheckpoint(
-    user: Pick<User, 'onboardingCompleted' | 'preferredInterpretationStyle'>,
+    user: Pick<
+      User,
+      | 'onboardingCompleted'
+      | 'preferredInterpretationStyle'
+      | 'gender'
+      | 'sexualOrientation'
+    >,
     onboarding: UserOnboarding | null,
     birthData: Pick<
       BirthData,
@@ -194,7 +200,11 @@ export class UsersService {
       return null;
     }
 
-    if (!onboarding?.profileSubmittedAt) {
+    if (
+      !onboarding?.profileSubmittedAt ||
+      !user.gender ||
+      !user.sexualOrientation
+    ) {
       return 'profile';
     }
 

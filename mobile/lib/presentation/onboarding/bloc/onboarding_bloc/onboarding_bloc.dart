@@ -293,7 +293,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       await result.when(
         intermediate: (user) async {
           if (!user.hasCompletedOnboarding &&
-              user.nextRequiredCheckpoint == null) {
+              user.computedNextRequiredCheckpoint == null) {
             throw ApiException.customError(
               errorMessage: 'The onboarding response is missing its next step.',
             );
@@ -312,6 +312,10 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
               user,
               status: AppBlocStatus.success,
               submitResult: result,
+              targetCheckpoint: _nextCheckpointAfterSubmission(
+                submission,
+                user,
+              ),
             ),
           );
         },
@@ -374,7 +378,9 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
 
     return switch (physicalPage) {
       AppConstants.onboardingProfilePhysicalPage
-          when state.name.trim().isNotEmpty =>
+          when state.name.trim().isNotEmpty &&
+              state.gender != null &&
+              state.sexualOrientation != null =>
         OnboardingCheckpointSubmission(
           checkpoint: OnboardingCheckpoint.profile,
           name: state.name.trim(),
@@ -389,7 +395,10 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         ),
       AppConstants.onboardingAddressPhysicalPage
           when city?.isNotEmpty == true &&
-              state.birthTimezone?.isNotEmpty == true =>
+              state.birthTimezone?.trim().isNotEmpty == true &&
+              ((state.birthLatitude == null && state.birthLongitude == null) ||
+                  (state.birthLatitude != null &&
+                      state.birthLongitude != null)) =>
         OnboardingCheckpointSubmission(
           checkpoint: OnboardingCheckpoint.birthPlace,
           birthCity: city,
@@ -437,17 +446,36 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     };
   }
 
+  OnboardingCheckpoint? _nextCheckpointAfterSubmission(
+    OnboardingCheckpointSubmission submission,
+    UserEntity user,
+  ) => switch (submission.checkpoint) {
+    OnboardingCheckpoint.profile => OnboardingCheckpoint.birthDate,
+    OnboardingCheckpoint.birthDate => OnboardingCheckpoint.birthPlace,
+    OnboardingCheckpoint.birthPlace =>
+      OnboardingCheckpoint.birthTimeKnowledge,
+    OnboardingCheckpoint.birthTimeKnowledge =>
+      submission.birthTimeKnowledge == BirthTimeKnowledge.unknown
+          ? OnboardingCheckpoint.preferences
+          : OnboardingCheckpoint.birthTime,
+    OnboardingCheckpoint.birthTime => OnboardingCheckpoint.preferences,
+    OnboardingCheckpoint.preferences => OnboardingCheckpoint.readingLength,
+    OnboardingCheckpoint.readingLength => OnboardingCheckpoint.consent,
+    OnboardingCheckpoint.consent => user.computedNextRequiredCheckpoint,
+  };
+
   OnboardingState _stateFromUser(
     UserEntity user, {
     required AppBlocStatus status,
     OnboardingSubmitResult? submitResult,
+    OnboardingCheckpoint? targetCheckpoint,
   }) {
     final canonicalBirthTime =
         user.birthHour != null && user.birthMinute != null
         ? TimeOfDay(hour: user.birthHour!, minute: user.birthMinute!)
         : null;
     final targetPage = OnboardingCheckpointPage.pageIndexFor(
-      user.nextRequiredCheckpoint,
+      targetCheckpoint ?? user.computedNextRequiredCheckpoint,
     );
     final targetPhysicalPage = targetPage == null
         ? null
@@ -475,8 +503,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       // `email` is identity data, never a Profile-completion signal, so it must
       // not hydrate the submitted display name.
       name: user.name ?? state.name,
-      gender: user.gender,
-      sexualOrientation: user.sexualOrientation,
+      gender: user.gender ?? state.gender,
+      sexualOrientation: user.sexualOrientation ?? state.sexualOrientation,
       birthDate: birthDate,
       // A canonical snapshot does not contain the geocoder identity needed by
       // BirthPlaceEntity. Keep its partial place fields separately instead.

@@ -36,7 +36,8 @@ mixin _$UserEntity {
  bool get consentAccepted;/// Provenance of the current name, if the backend has recorded one.
  UserNameSource? get nameSource;/// Sole durable proof that the user submitted the Profile checkpoint.
  DateTime? get profileSubmittedAt;/// Last successfully persisted checkpoint, retained only for audit display.
- OnboardingCheckpoint? get lastSubmittedCheckpoint;/// Authoritative server-derived resume target; null after completion.
+ OnboardingCheckpoint? get lastSubmittedCheckpoint;/// Server-provided resume hint retained for transport compatibility.
+/// Mobile navigation uses [computedNextRequiredCheckpoint] instead.
  OnboardingCheckpoint? get nextRequiredCheckpoint;
 /// Create a copy of UserEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -314,7 +315,8 @@ class _UserEntity implements UserEntity {
 @override final  DateTime? profileSubmittedAt;
 /// Last successfully persisted checkpoint, retained only for audit display.
 @override final  OnboardingCheckpoint? lastSubmittedCheckpoint;
-/// Authoritative server-derived resume target; null after completion.
+/// Server-provided resume hint retained for transport compatibility.
+/// Mobile navigation uses [computedNextRequiredCheckpoint] instead.
 @override final  OnboardingCheckpoint? nextRequiredCheckpoint;
 
 /// Create a copy of UserEntity

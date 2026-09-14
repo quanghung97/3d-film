@@ -42,10 +42,10 @@ void main() {
     expect(find.text('Astrology Interpretation'), findsOneWidget);
   });
 
-  testWidgets('exposes a keyed continuation after the first glimpse', (
+  testWidgets('waits two seconds before completing without a Continue button', (
     tester,
   ) async {
-    var continued = false;
+    var completed = 0;
     await tester.pumpWidget(
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
@@ -54,14 +54,42 @@ void main() {
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
-          home: AhaMomentScreen(onContinue: () => continued = true),
+          home: AhaMomentScreen(onDelayComplete: () => completed++),
         ),
       ),
     );
-    await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(AhaMomentKey.continueButton));
+    expect(find.byKey(AhaMomentKey.continueButton), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1999));
+    expect(completed, 0);
+    expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
 
-    expect(continued, isTrue);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(completed, 1);
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(completed, 1);
+  });
+
+  testWidgets('cancels the delayed completion when disposed', (tester) async {
+    var completed = 0;
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          theme: AppTheme.light,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: AhaMomentScreen(onDelayComplete: () => completed++),
+        ),
+      ),
+    );
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 2));
+
+    expect(completed, 0);
   });
 }

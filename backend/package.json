@@ -24,7 +24,7 @@
     "db:migration:down": "npx ts-node -r tsconfig-paths/register ./node_modules/.bin/mikro-orm migration:down --config src/config/mikro-orm.config.ts",
     "db:migration:pending": "npx ts-node -r tsconfig-paths/register ./node_modules/.bin/mikro-orm migration:pending --config src/config/mikro-orm.config.ts",
     "db:migration:list": "npx ts-node -r tsconfig-paths/register ./node_modules/.bin/mikro-orm migration:list --config src/config/mikro-orm.config.ts",
-    "db:fresh": "npx ts-node -r tsconfig-paths/register ./node_modules/.bin/mikro-orm schema:fresh --run",
+    "db:fresh": "npx ts-node -r tsconfig-paths/register ./node_modules/.bin/mikro-orm schema:fresh --run --config src/config/mikro-orm.config.ts",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "node --experimental-vm-modules node_modules/.bin/jest",
     "test:watch": "node --experimental-vm-modules node_modules/.bin/jest --watch",

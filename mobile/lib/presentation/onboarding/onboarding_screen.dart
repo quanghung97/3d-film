@@ -11,13 +11,16 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/address/onboarding_address.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_picker.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
 import 'package:lifelight/presentation/onboarding/birthdate/onboarding_birthdate.dart';
 import 'package:lifelight/presentation/onboarding/carousel/onboarding_carousel.dart';
 import 'package:lifelight/presentation/onboarding/consent/onboarding_consent.dart';
@@ -42,6 +45,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final ValueNotifier<bool> _showCarousel;
   late final OnboardingBloc _onboardingBloc;
   late final UserEntity? _initialUser;
+  late final int _initialPageCount;
+  late final bool _shouldLogout;
   int? _programmaticPageTarget;
 
   @override
@@ -49,10 +54,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.initState();
 
     _onboardingBloc = context.read<OnboardingBloc>();
-    _initialUser = context.read<AuthBloc>().state.user;
+    final authState = context.read<AuthBloc>().state;
+    _initialUser = authState.user;
+    final initialPage = OnboardingCheckpointPage.pageIndexFor(
+      _initialUser?.computedNextRequiredCheckpoint,
+    );
+    _initialPageCount = (initialPage ?? 0) + 1;
+    _shouldLogout =
+        authState is AuthOnboardingRequired &&
+        authState.isColdStartSession &&
+        _initialUser?.computedNextRequiredCheckpoint ==
+            OnboardingCheckpoint.profile;
 
     _pageController = PageController();
-    _showCarousel = ValueNotifier(_initialUser == null);
+    _showCarousel = ValueNotifier(!_shouldLogout && _initialUser == null);
+
+    if (_shouldLogout) {
+      context.read<AuthBloc>().add(const AuthEvent.loggedOut());
+      return;
+    }
 
     _onboardingBloc.add(OnboardingEvent.initialized(user: _initialUser));
   }
@@ -73,6 +93,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _onCarouselComplete() {
     _showCarousel.value = false;
+  }
+
+  List<Widget> _visiblePages(OnboardingState state, List<Widget> pages) {
+    final currentPageCount = state.currentPage + 1;
+    final visiblePageCount = currentPageCount > _initialPageCount
+        ? currentPageCount
+        : _initialPageCount;
+    return pages.take(visiblePageCount).toList(growable: false);
   }
 
   void _onPageChanged(int index) {
@@ -138,6 +166,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         AuthEvent.onboardingSnapshotUpdated(user),
       ),
       finalSession: (session) {
+        final isPro = session.entitlement.plan == PaymentPlan.pro;
         // Resolve the router before the authenticated transition unmounts this
         // screen, so the push below still has a valid delegate.
         final router = GoRouter.of(context);
@@ -149,11 +178,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => router.push(
             Routes.ahaMoment,
-            extra: AhaMomentRouteArgs(
-              openPaywallAfterContinue:
-                  !state.isPro &&
-                  state.readingLength != OnboardingReadingLengthEnum.brief,
-            ),
+            extra: AhaMomentRouteArgs(openPaywallAfterDelay: !isPro),
           ),
         );
       },
@@ -162,6 +187,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_shouldLogout) return const SizedBox.shrink();
+
     final l10n = AppLocalizations.of(context)!;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -213,7 +240,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ? const NeverScrollableScrollPhysics()
                                   : const PageScrollPhysics(),
                               onPageChanged: _onPageChanged,
-                              children: [
+                              children: _visiblePages(state, [
                                 //* Profile Section: Collects identity and orientation details.
                                 OnboardingProfile(
                                   step:
@@ -396,7 +423,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     );
                                   },
                                 ),
-                              ],
+                              ]),
                             ),
                           ),
                         ),

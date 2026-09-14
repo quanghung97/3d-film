@@ -31,32 +31,29 @@ export class PgThrottlerStorage implements ThrottlerStorage {
     _blockDuration: number,
     _throttlerName: string,
   ): Promise<ThrottlerStorageRecord> {
-    // Throttling temporarily disabled: bypass the upsert and always report
-    // 0 hits so ThrottlerGuard never blocks requests.
-    // const ttlMs = ttl;
-    // const result = await this.em
-    //   .getConnection()
-    //   .execute<Array<{ count: number; ttl_seconds: number }>>(
-    //     `INSERT INTO throttle_hits (key, expires_at, count)
-    //    VALUES (?, now() + (? * interval '1 millisecond'), 1)
-    //    ON CONFLICT (key) DO UPDATE
-    //      SET count = CASE
-    //            WHEN throttle_hits.expires_at < now() THEN 1
-    //            ELSE throttle_hits.count + 1
-    //          END,
-    //          expires_at = CASE
-    //            WHEN throttle_hits.expires_at < now() THEN now() + (? * interval '1 millisecond')
-    //            ELSE throttle_hits.expires_at
-    //          END
-    //    RETURNING count,
-    //              GREATEST(0, EXTRACT(EPOCH FROM (expires_at - now()))::int * 1000) AS ttl_seconds`,
-    //     [key, ttlMs, ttlMs],
-    //   );
+    const result = await this.em
+      .getConnection()
+      .execute<Array<{ count: number; ttl_ms: number }>>(
+        `INSERT INTO throttle_hits (key, expires_at, count)
+       VALUES (?, now() + (? * interval '1 millisecond'), 1)
+       ON CONFLICT (key) DO UPDATE
+         SET count = CASE
+               WHEN throttle_hits.expires_at < now() THEN 1
+               ELSE throttle_hits.count + 1
+             END,
+             expires_at = CASE
+               WHEN throttle_hits.expires_at < now() THEN now() + (? * interval '1 millisecond')
+               ELSE throttle_hits.expires_at
+             END
+       RETURNING count,
+                 GREATEST(0, EXTRACT(EPOCH FROM (expires_at - now()))::int * 1000) AS ttl_ms`,
+        [key, ttl, ttl],
+      );
+    const row = result[0];
 
-    // const row = result[0];
     return {
-      totalHits: 0,
-      timeToExpire: ttl,
+      totalHits: row.count,
+      timeToExpire: row.ttl_ms,
       isBlocked: false,
       timeToBlockExpire: 0,
     };

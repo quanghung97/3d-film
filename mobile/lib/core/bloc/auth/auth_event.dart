@@ -6,7 +6,7 @@ sealed class AuthEvent with _$AuthEvent {
   /// Fired once on app start to resolve the cold-start landing screen.
   const factory AuthEvent.startupRequested() = AuthStartupRequested;
 
-  /// Adopts a verified persisted auth session before refreshing payment state.
+  /// Adopts a verified auth session after login before refreshing payment state.
   const factory AuthEvent.sessionAdopted(AuthSessionEntity session) =
       AuthSessionAdopted;
 

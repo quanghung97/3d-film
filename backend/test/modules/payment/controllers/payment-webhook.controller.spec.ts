@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
+import { THROTTLER_SKIP } from '@nestjs/throttler/dist/throttler.constants';
 import type { Request } from 'express';
 
 import { PaymentWebhookController } from '@/modules/payment/controllers/payment-webhook.controller';
@@ -35,6 +36,27 @@ describe('PaymentWebhookController', () => {
       ],
     }).compile();
     controller = moduleRef.get(PaymentWebhookController);
+  });
+
+  it('subjects Apple and Google webhooks to the global throttler while Stripe remains exempt', () => {
+    expect(
+      Reflect.getMetadata(
+        `${THROTTLER_SKIP}default`,
+        PaymentWebhookController.prototype.handleAppleWebhook,
+      ),
+    ).toBeUndefined();
+    expect(
+      Reflect.getMetadata(
+        `${THROTTLER_SKIP}default`,
+        PaymentWebhookController.prototype.handleGoogleWebhook,
+      ),
+    ).toBeUndefined();
+    expect(
+      Reflect.getMetadata(
+        `${THROTTLER_SKIP}default`,
+        PaymentWebhookController.prototype.handleStripeWebhook,
+      ),
+    ).toBe(true);
   });
 
   it('handles Apple at its static route with verified parsing and a fresh Store refetch', async () => {

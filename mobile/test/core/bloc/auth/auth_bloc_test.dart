@@ -6,6 +6,7 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/network/token_interceptor.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
@@ -34,6 +35,65 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(bloc.state, const AuthState.onboardingRequired(updatedUser));
+      await bloc.close();
+    },
+  );
+
+  test(
+    'marks an incomplete restored session as a cold-start session',
+    () async {
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: true,
+        hasCompletedOnboarding: false,
+        language: 'vi',
+      );
+      final bloc = _bloc(
+        store: _RestoredSessionStore(user),
+        userRepository: _StartupUserRepository(user),
+      );
+
+      bloc.add(const AuthEvent.startupRequested());
+      await bloc.stream.firstWhere((state) => state is AuthOnboardingRequired);
+
+      expect((bloc.state as AuthOnboardingRequired).isColdStartSession, isTrue);
+      await Future<void>.delayed(Duration.zero);
+      await bloc.close();
+    },
+  );
+
+  test(
+    'does not mark an incomplete session adopted after login as cold start',
+    () async {
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: true,
+        hasCompletedOnboarding: false,
+        language: 'vi',
+      );
+      const session = AuthSessionEntity(
+        accessToken: 'access',
+        refreshToken: 'refresh',
+        user: user,
+        isNewUser: true,
+        hasCompletedOnboarding: false,
+        language: 'vi',
+        entitlement: EntitlementEntity(
+          plan: PaymentPlan.free,
+          preferredInterpretationStyle: OnboardingReadingVoice.digitalSoulmate,
+          preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
+          ahaConsumed: false,
+        ),
+      );
+      final bloc = _bloc();
+
+      bloc.add(const AuthEvent.sessionAdopted(session));
+      await bloc.stream.firstWhere((state) => state is AuthOnboardingRequired);
+
+      expect(
+        (bloc.state as AuthOnboardingRequired).isColdStartSession,
+        isFalse,
+      );
       await bloc.close();
     },
   );
@@ -302,6 +362,29 @@ void main() {
     await bloc.close();
   });
 
+  test('logged out clears the local tokens and cached user', () async {
+    final secureStore = _MutableSecureStore({
+      TokenInterceptor.accessTokenKey: 'access',
+      TokenInterceptor.refreshTokenKey: 'refresh',
+      'app.user': '{}',
+    });
+    final logoutRepository = _LogoutAuthRepository();
+    final bloc = AuthBloc(
+      logoutRepository,
+      LocalAuthSessionStore(secureStore),
+      _UnusedUserRepository(),
+      _PaymentRepository(),
+    );
+
+    bloc.add(const AuthEvent.loggedOut());
+    await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+    expect(logoutRepository.logoutCalls, 1);
+    expect(secureStore.values, isEmpty);
+    expect(bloc.state, const AuthState.unauthenticated());
+    await bloc.close();
+  });
+
   test(
     'keeps the previous verified entitlement and exposes a failed refresh',
     () async {
@@ -344,10 +427,11 @@ void main() {
 AuthBloc _bloc({
   LocalAuthSessionStore? store,
   IPaymentRepository? paymentRepository,
+  IUserRepository? userRepository,
 }) => AuthBloc(
   _UnusedAuthRepository(),
   store ?? LocalAuthSessionStore(_InMemorySecureStore()),
-  _UnusedUserRepository(),
+  userRepository ?? _UnusedUserRepository(),
   paymentRepository ?? _PaymentRepository(),
 );
 
@@ -367,6 +451,28 @@ final class _UnusedAuthRepository implements IAuthRepository {
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+}
+
+final class _StartupUserRepository implements IUserRepository {
+  _StartupUserRepository(this.user);
+
+  final UserEntity user;
+
+  @override
+  Future<UserEntity> fetchMe() async => user;
+}
+
+final class _RestoredSessionStore extends LocalAuthSessionStore {
+  _RestoredSessionStore(this.user) : super(_InMemorySecureStore());
+
+  final UserEntity user;
+
+  @override
+  Future<LocalAuthSession> read() async => LocalAuthSession(
+    accessToken: 'access',
+    refreshToken: 'refresh',
+    cachedUser: user,
+  );
 }
 
 final class _PaymentRepository implements IPaymentRepository {
@@ -452,6 +558,42 @@ final class _InMemorySecureStore implements SecureStore {
 
   @override
   Future<void> write(String key, String value) async {}
+}
+
+final class _MutableSecureStore implements SecureStore {
+  _MutableSecureStore(Map<String, String> values) : values = Map.of(values);
+
+  final Map<String, String> values;
+
+  @override
+  Future<void> delete(String key) async {
+    values.remove(key);
+  }
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async {
+    values[key] = value;
+  }
+}
+
+final class _LogoutAuthRepository implements IAuthRepository {
+  int logoutCalls = 0;
+
+  @override
+  Future<void> logout() async {
+    logoutCalls++;
+  }
+
+  @override
+  Future<AuthSessionEntity> loginWithSocial({
+    required String provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+  }) => throw UnimplementedError();
 }
 
 final class _SocialAuthService implements ISocialAuthService {

@@ -61,12 +61,157 @@ void main() {
     expect(OnboardingCheckpointPage.pageIndexFor(null), isNull);
   });
 
-  test('keeps profile choices nullable while a name enables Continue', () {
+  test('requires name, gender, and orientation before Continue', () {
     const state = OnboardingState(name: 'Linh');
 
     expect(state.gender, isNull);
     expect(state.sexualOrientation, isNull);
-    expect(state.canContinue, isTrue);
+    expect(state.canContinue, isFalse);
+    expect(
+      state.copyWith(gender: Gender.female).canContinue,
+      isFalse,
+    );
+    expect(
+      state
+          .copyWith(
+            gender: Gender.female,
+            sexualOrientation: SexualOrientation.queer,
+          )
+          .canContinue,
+      isTrue,
+    );
+  });
+
+  test('computes the next checkpoint from UserEntity data', () {
+    final profile = _user(next: OnboardingCheckpoint.profile);
+    final birthDate = _user(next: OnboardingCheckpoint.birthDate);
+    final birthPlace = _user(next: OnboardingCheckpoint.birthPlace);
+    final birthTimeKnowledge = _user(
+      next: OnboardingCheckpoint.birthTimeKnowledge,
+    );
+    final birthTime = _user(next: OnboardingCheckpoint.birthTime);
+    final preferences = _user(next: OnboardingCheckpoint.preferences);
+    final readingLength = _user(next: OnboardingCheckpoint.readingLength);
+    final consent = _user(next: OnboardingCheckpoint.consent);
+
+    expect(profile.computedNextRequiredCheckpoint, OnboardingCheckpoint.profile);
+    expect(
+      birthDate.computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.birthDate,
+    );
+    expect(
+      birthPlace.computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.birthPlace,
+    );
+    expect(
+      birthTimeKnowledge.computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.birthTimeKnowledge,
+    );
+    expect(
+      birthTime.computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.birthTime,
+    );
+    expect(
+      preferences.computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.preferences,
+    );
+    expect(
+      readingLength.computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.readingLength,
+    );
+    expect(
+      consent.computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.consent,
+    );
+    expect(
+      consent.copyWith(hasCompletedOnboarding: true).computedNextRequiredCheckpoint,
+      isNull,
+    );
+    expect(
+      consent.copyWith(gender: null).computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.profile,
+    );
+  });
+
+  test('validates the required data for every onboarding step', () {
+    expect(const OnboardingState().canContinue, isFalse);
+    expect(
+      const OnboardingState(
+        currentPage: 1,
+      ).canContinue,
+      isFalse,
+    );
+    expect(
+      const OnboardingState(
+        currentPage: 1,
+        birthDate: null,
+      ).canContinue,
+      isFalse,
+    );
+    expect(
+      OnboardingState(
+        currentPage: 1,
+        birthDate: DateTime(1996, 7, 17),
+      ).canContinue,
+      isTrue,
+    );
+    expect(
+      const OnboardingState(
+        currentPage: 2,
+        birthCity: 'Hanoi',
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+        birthLatitude: 21.0285,
+      ).canContinue,
+      isFalse,
+    );
+    expect(
+      const OnboardingState(
+        currentPage: 2,
+        birthCity: 'Hanoi',
+        birthTimezone: 'Asia/Ho_Chi_Minh',
+      ).canContinue,
+      isTrue,
+    );
+    expect(
+      const OnboardingState(currentPage: 4).canContinue,
+      isFalse,
+    );
+    expect(
+      const OnboardingState(
+        currentPage: 4,
+        birthTimeKnowledge: BirthTimeKnowledge.unknown,
+      ).canContinue,
+      isTrue,
+    );
+    expect(
+      const OnboardingState(
+        currentPage: 5,
+        interests: <OnboardingInterest>[],
+      ).canContinue,
+      isFalse,
+    );
+    expect(
+      const OnboardingState(
+        currentPage: 5,
+        interests: <OnboardingInterest>[OnboardingInterest.career],
+      ).canContinue,
+      isTrue,
+    );
+    expect(
+      const OnboardingState(
+        currentPage: 6,
+        interests: <OnboardingInterest>[],
+      ).canContinue,
+      isFalse,
+    );
+    expect(
+      const OnboardingState(currentPage: 8).canContinue,
+      isFalse,
+    );
+    expect(
+      const OnboardingState(currentPage: 8, consentAccepted: true).canContinue,
+      isTrue,
+    );
   });
 
   test('submits only the active profile checkpoint', () async {
@@ -77,16 +222,38 @@ void main() {
     );
     final bloc = _bloc(repository);
 
-    bloc
-      ..add(const OnboardingEvent.nameChanged('Linh'))
-      ..add(const OnboardingEvent.continueRequested());
+    bloc.add(const OnboardingEvent.nameChanged('Linh'));
+    await _settleBloc();
+    bloc.add(const OnboardingEvent.genderChanged(Gender.female));
+    await _settleBloc();
+    bloc.add(const OnboardingEvent.orientationChanged(SexualOrientation.queer));
+    await _settleBloc();
+    bloc.add(const OnboardingEvent.continueRequested());
     await _settleBloc();
 
     final submission = repository.submissions.single;
     expect(submission.checkpoint, OnboardingCheckpoint.profile);
     expect(submission.name, 'Linh');
-    expect(submission.gender, isNull);
+    expect(submission.gender, Gender.female);
+    expect(submission.sexualOrientation, SexualOrientation.queer);
     expect(submission.birthDate, isNull);
+    expect(bloc.state.currentPage, 1);
+
+    await bloc.close();
+  });
+
+  test('advances only to the next step after a checkpoint submission', () async {
+    final repository = _ScriptedOnboardingRepository(
+      onSubmit: (_) async => OnboardingSubmitResult.intermediate(
+        _user(next: OnboardingCheckpoint.consent),
+      ),
+    );
+    final bloc = _bloc(repository);
+
+    await _completeProfileInputs(bloc);
+    bloc.add(const OnboardingEvent.continueRequested());
+    await _settleBloc();
+
     expect(bloc.state.currentPage, 1);
 
     await bloc.close();
@@ -396,8 +563,8 @@ void main() {
     final store = _TrackingLocalAuthSessionStore();
     final bloc = _bloc(repository, store: store);
 
+    await _completeProfileInputs(bloc);
     bloc
-      ..add(const OnboardingEvent.nameChanged('Linh'))
       ..add(const OnboardingEvent.continueRequested())
       ..add(const OnboardingEvent.continueRequested());
     await _settleBloc();
@@ -443,9 +610,8 @@ void main() {
     );
     final bloc = _bloc(repository);
 
-    bloc
-      ..add(const OnboardingEvent.nameChanged('Linh'))
-      ..add(const OnboardingEvent.continueRequested());
+    await _completeProfileInputs(bloc);
+    bloc.add(const OnboardingEvent.continueRequested());
     await _settleBloc();
 
     expect(bloc.state.status, AppBlocStatus.failure);
@@ -501,9 +667,8 @@ void main() {
       final store = _TrackingLocalAuthSessionStore(failUpdates: true);
       final bloc = _bloc(repository, store: store);
 
-      bloc
-        ..add(const OnboardingEvent.nameChanged('Linh'))
-        ..add(const OnboardingEvent.continueRequested());
+      await _completeProfileInputs(bloc);
+      bloc.add(const OnboardingEvent.continueRequested());
       await _settleBloc();
 
       expect(repository.submissions, hasLength(1));
@@ -601,7 +766,7 @@ void main() {
         repository.submissions.single.checkpoint,
         OnboardingCheckpoint.profile,
       );
-      expect(bloc.state.currentPage, 7);
+      expect(bloc.state.currentPage, 1);
       expect(bloc.state.interests, [OnboardingInterest.finance]);
       expect(bloc.state.readingVoice, OnboardingReadingVoice.practicalCoach);
 
@@ -690,33 +855,93 @@ Future<void> _settleBloc() async {
   await Future<void>.delayed(Duration.zero);
 }
 
+Future<void> _completeProfileInputs(OnboardingBloc bloc) async {
+  bloc.add(const OnboardingEvent.nameChanged('Linh'));
+  await _settleBloc();
+  bloc.add(const OnboardingEvent.genderChanged(Gender.female));
+  await _settleBloc();
+  bloc.add(const OnboardingEvent.orientationChanged(SexualOrientation.queer));
+  await _settleBloc();
+}
+
 UserEntity _user({
   OnboardingCheckpoint? next,
   String? name,
   String? email,
+  Gender? gender,
+  SexualOrientation? sexualOrientation,
+  DateTime? birthDate,
   String? birthCity,
   String? birthTimezone,
   double? birthLatitude,
   double? birthLongitude,
   BirthTimeKnowledge? birthTimeKnowledge,
+  int? birthHour,
+  int? birthMinute,
   List<OnboardingInterest>? interests,
   OnboardingReadingVoice? readingVoice,
-}) => UserEntity(
-  id: 'user-1',
-  isNewUser: false,
-  hasCompletedOnboarding: false,
-  language: 'vi',
-  name: name,
-  email: email,
-  birthCity: birthCity,
-  birthTimezone: birthTimezone,
-  birthLatitude: birthLatitude,
-  birthLongitude: birthLongitude,
-  birthTimeKnowledge: birthTimeKnowledge,
-  interests: interests,
-  readingVoice: readingVoice,
-  nextRequiredCheckpoint: next,
-);
+  OnboardingReadingLengthEnum? readingLength,
+}) {
+  final nextIndex = next?.index ?? -1;
+  bool completed(OnboardingCheckpoint checkpoint) =>
+      next != null && nextIndex > checkpoint.index;
+  final profileCompleted = completed(OnboardingCheckpoint.profile);
+  final birthDateCompleted = completed(OnboardingCheckpoint.birthDate);
+  final placeCompleted = completed(OnboardingCheckpoint.birthPlace);
+  final timeKnowledgeCompleted = completed(
+    OnboardingCheckpoint.birthTimeKnowledge,
+  );
+  final preferencesCompleted = completed(OnboardingCheckpoint.preferences);
+  final readingLengthCompleted = completed(OnboardingCheckpoint.readingLength);
+  final resolvedKnowledge =
+      birthTimeKnowledge ??
+      (next == OnboardingCheckpoint.birthTime
+          ? BirthTimeKnowledge.known
+          : timeKnowledgeCompleted
+          ? BirthTimeKnowledge.unknown
+          : null);
+  final resolvedInterests =
+      interests ?? (preferencesCompleted ? const [OnboardingInterest.spiritual] : null);
+  final resolvedReadingVoice =
+      readingVoice ??
+      (preferencesCompleted ? OnboardingReadingVoice.digitalSoulmate : null);
+
+  return UserEntity(
+    id: 'user-1',
+    isNewUser: false,
+    hasCompletedOnboarding: false,
+    language: 'vi',
+    name: name ?? (profileCompleted ? 'Linh' : null),
+    email: email,
+    gender: gender ?? (profileCompleted ? Gender.male : null),
+    sexualOrientation: sexualOrientation ??
+        (profileCompleted ? SexualOrientation.heterosexual : null),
+    profileSubmittedAt: profileCompleted
+        ? DateTime.utc(2026, 9, 11)
+        : null,
+    birthDate: birthDate ??
+        (birthDateCompleted ? DateTime.utc(1990, 1, 1) : null),
+    birthCity: birthCity ?? (placeCompleted ? 'Hanoi' : null),
+    birthTimezone: birthTimezone ??
+        (placeCompleted ? 'Asia/Ho_Chi_Minh' : null),
+    birthLatitude: birthLatitude,
+    birthLongitude: birthLongitude,
+    birthTimeKnowledge: resolvedKnowledge,
+    birthHour: birthHour ??
+        (preferencesCompleted && resolvedKnowledge == BirthTimeKnowledge.known
+            ? 8
+            : null),
+    birthMinute: birthMinute ??
+        (preferencesCompleted && resolvedKnowledge == BirthTimeKnowledge.known
+            ? 30
+            : null),
+    interests: resolvedInterests,
+    readingVoice: resolvedReadingVoice,
+    readingLength: readingLength ??
+        (readingLengthCompleted ? OnboardingReadingLengthEnum.brief : null),
+    nextRequiredCheckpoint: next,
+  );
+}
 
 AuthSessionEntity _session() {
   final user = _user(

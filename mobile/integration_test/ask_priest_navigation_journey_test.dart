@@ -98,7 +98,7 @@ void main() {
 }
 
 final class _AskRepository implements IAskRepository {
-  var getTurnsCalls = 0;
+  int getTurnsCalls = 0;
 
   @override
   Future<List<AskTurnEntity>> getTurns() async {

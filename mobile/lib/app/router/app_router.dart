@@ -41,7 +41,6 @@ extension NavigatorKeyContext on GlobalKey<NavigatorState> {
 /// The unauthenticated-reachable paths — freely navigable without the
 /// redirect bouncing an unauthenticated user back to Welcome/Onboarding.
 const Set<String> _unauthenticatedPaths = {
-  Routes.onboarding,
   Routes.login,
   Routes.componentAudit,
   Routes.paywall,
@@ -145,11 +144,13 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         builder: (context, state) {
           final args = state.extra is AhaMomentRouteArgs
               ? state.extra! as AhaMomentRouteArgs
-              : const AhaMomentRouteArgs(openPaywallAfterContinue: false);
+              : null;
+          if (args == null) return const AhaMomentScreen();
+
           return AhaMomentScreen(
-            onContinue: () async {
-              if (!args.openPaywallAfterContinue) {
-                context.pop();
+            onDelayComplete: () async {
+              if (!args.openPaywallAfterDelay) {
+                if (context.mounted) context.pop();
                 return;
               }
               final result = await context.push<PaywallResult>(

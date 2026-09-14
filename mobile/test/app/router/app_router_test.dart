@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
@@ -12,8 +15,94 @@ import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
+import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:lifelight/presentation/home/keys/home_key.dart';
+import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
+import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
 
 void main() {
+  setUp(() {
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.devicePixelRatio = 1;
+    view.physicalSize = const Size(390, 844);
+    addTearDown(() {
+      view.resetPhysicalSize();
+      view.resetDevicePixelRatio();
+    });
+  });
+
+  testWidgets('a Pro onboarding Aha moment returns to Home after two seconds', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.screen), findsOneWidget);
+
+    router.push(
+      Routes.ahaMoment,
+      extra: const AhaMomentRouteArgs(openPaywallAfterDelay: false),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 1999));
+    expect(find.byKey(AhaMomentKey.screen), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(AhaMomentKey.screen), findsNothing);
+    expect(find.byKey(HomeKey.screen), findsOneWidget);
+    expect(router.routeInformationProvider.value.uri.path, Routes.home);
+  });
+
+  testWidgets(
+    'a free onboarding Aha moment opens Paywall after two seconds and Continue Free reaches Home',
+    (tester) async {
+      await sl.reset();
+      sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+      addTearDown(sl.reset);
+
+      final authBloc = _TestAuthBloc();
+      final router = buildAppRouter(authBloc);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(_routerHarness(router));
+      authBloc.setState(const AuthState.authenticated(_user));
+      await tester.pumpAndSettle();
+
+      router.push(
+        Routes.ahaMoment,
+        extra: const AhaMomentRouteArgs(openPaywallAfterDelay: true),
+      );
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 1999));
+      expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
+
+      await tester.pump(const Duration(milliseconds: 1));
+      await tester.pump();
+      expect(find.byKey(PaywallKey.continueWithFreeButton), findsOneWidget);
+
+      await tester.tap(find.byKey(PaywallKey.continueWithFreeButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(PaywallKey.continueWithFreeButton), findsNothing);
+      expect(find.byKey(AhaMomentKey.screen), findsNothing);
+      expect(find.byKey(HomeKey.screen), findsOneWidget);
+      expect(router.routeInformationProvider.value.uri.path, Routes.home);
+    },
+  );
+
   testWidgets(
     'allows onboarding-required users to reach onboarding and paywall only',
     (tester) async {
@@ -70,6 +159,17 @@ void main() {
   });
 }
 
+Widget _routerHarness(GoRouter router) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp.router(
+    theme: AppTheme.light,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: router,
+  ),
+);
+
 Future<BuildContext> _buildContext(WidgetTester tester) async {
   late BuildContext buildContext;
 
@@ -111,7 +211,7 @@ const _redirectCases = <_RedirectCase>[
   _RedirectCase(AuthState.authenticated(_user), Routes.paywall, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.componentAudit, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.onboarding, Routes.home),
-  _RedirectCase(AuthState.unauthenticated(), Routes.onboarding, null),
+  _RedirectCase(AuthState.unauthenticated(), Routes.onboarding, Routes.login),
   _RedirectCase(AuthState.unauthenticated(), Routes.login, null),
   _RedirectCase(AuthState.unauthenticated(), Routes.componentAudit, null),
   _RedirectCase(AuthState.unauthenticated(), Routes.home, Routes.login),
@@ -198,4 +298,35 @@ final class _UnusedPaymentRepository implements IPaymentRepository {
     required StoreProductId productRef,
     required String receiptData,
   }) => throw UnimplementedError();
+}
+
+final class _TestPaywallBloc extends PaywallBloc {
+  _TestPaywallBloc() : super(_TestIapService(), _UnusedPaymentRepository());
+}
+
+final class _TestIapService implements IIapService {
+  @override
+  Future<List<IapProduct>> queryProducts() async => [
+    for (final productId in StoreProductId.values)
+      IapProduct(
+        productId: productId,
+        title: productId.wireValue,
+        priceDisplay: '\$0.00',
+      ),
+  ];
+
+  @override
+  Stream<IapPurchase> get purchaseUpdates => const Stream.empty();
+
+  @override
+  Future<void> buy(IapProduct product) async {}
+
+  @override
+  Future<void> changeSubscription(IapProduct product) async {}
+
+  @override
+  Future<List<IapPurchase>> restorePurchases() async => const [];
+
+  @override
+  Future<void> completePurchase(IapPurchase purchase) async {}
 }

@@ -65,28 +65,90 @@ describe('config.validation - FIREBASE_CREDENTIALS_BASE64 (optional)', () => {
 });
 
 describe('config.validation - Apple App Store Server API credentials', () => {
-  it('keeps Apple Server API credentials optional at boot for lazy Store claims', () => {
-    expect(() => validate({ ...fullValidFixture })).not.toThrow();
-  });
-
-  it('accepts all three separately named Apple Server API credentials', () => {
+  it('keeps Store credentials absent at boot while bundle/package configuration remains valid', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        APPLE_APP_STORE_ISSUER_ID: 'issuer-id',
-        APPLE_APP_STORE_KEY_ID: 'key-id',
-        APPLE_APP_STORE_PRIVATE_KEY_BASE64: 'server-api-key',
+        APPLE_BUNDLE_ID: 'com.example.lifelight',
+        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
       }),
     ).not.toThrow();
   });
 
-  it('accepts a numeric Apple app identifier and rejects a non-numeric value', () => {
+  it('rejects a partial Apple Store configuration', () => {
     expect(() =>
-      validate({ ...fullValidFixture, APPLE_APP_STORE_APPLE_ID: '123456789' }),
+      validate({
+        ...fullValidFixture,
+        APPLE_APP_STORE_ISSUER_ID: 'issuer-id',
+      }),
+    ).toThrow(/APPLE_APP_STORE_KEY_ID/);
+  });
+
+  it('rejects malformed configured Google service-account credentials without exposing them', () => {
+    const secret = 'not-a-service-account-secret';
+
+    expect(() =>
+      validate({
+        ...fullValidFixture,
+        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
+        GOOGLE_SERVICE_ACCOUNT_JSON_BASE64: secret,
+        GOOGLE_RTDN_OIDC_AUDIENCE: 'https://example.com/webhooks/google',
+      }),
+    ).toThrow(/GOOGLE_SERVICE_ACCOUNT_JSON_BASE64/);
+    expect(() =>
+      validate({
+        ...fullValidFixture,
+        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
+        GOOGLE_SERVICE_ACCOUNT_JSON_BASE64: secret,
+        GOOGLE_RTDN_OIDC_AUDIENCE: 'https://example.com/webhooks/google',
+      }),
+    ).not.toThrow(secret);
+  });
+
+  it('accepts complete Apple Store credentials and requires an app ID in production', () => {
+    const appleStoreConfig = {
+      APPLE_APP_STORE_ISSUER_ID: 'issuer-id',
+      APPLE_APP_STORE_KEY_ID: 'key-id',
+      APPLE_APP_STORE_PRIVATE_KEY_BASE64: Buffer.from(
+        '-----BEGIN PRIVATE KEY-----\nkey\n-----END PRIVATE KEY-----',
+      ).toString('base64'),
+      APPLE_BUNDLE_ID: 'com.example.lifelight',
+    };
+
+    expect(() =>
+      validate({ ...fullValidFixture, ...appleStoreConfig }),
     ).not.toThrow();
     expect(() =>
-      validate({ ...fullValidFixture, APPLE_APP_STORE_APPLE_ID: 'not-a-number' }),
-    ).toThrow();
+      validate({
+        ...fullValidFixture,
+        ...appleStoreConfig,
+        PAYMENT_ENVIRONMENT: 'production',
+      }),
+    ).toThrow(/APPLE_APP_STORE_APPLE_ID/);
+    expect(() =>
+      validate({
+        ...fullValidFixture,
+        ...appleStoreConfig,
+        PAYMENT_ENVIRONMENT: 'production',
+        APPLE_APP_STORE_APPLE_ID: '123456789',
+      }),
+    ).not.toThrow();
+  });
+
+  it('accepts complete Google Store credentials', () => {
+    expect(() =>
+      validate({
+        ...fullValidFixture,
+        GOOGLE_PACKAGE_NAME: 'com.example.lifelight',
+        GOOGLE_SERVICE_ACCOUNT_JSON_BASE64: Buffer.from(
+          JSON.stringify({
+            client_email: 'store@example.iam.gserviceaccount.com',
+            private_key: 'private-key',
+          }),
+        ).toString('base64'),
+        GOOGLE_RTDN_OIDC_AUDIENCE: 'https://example.com/webhooks/google',
+      }),
+    ).not.toThrow();
   });
 });
 

@@ -42,7 +42,10 @@ extension OnboardingStateContinue on OnboardingState {
     if (hasFinalSessionResult) return false;
 
     return switch (AppConstants.onboardingPhysicalPageForIndex(currentPage)) {
-      AppConstants.onboardingProfilePhysicalPage => name.trim().isNotEmpty,
+      AppConstants.onboardingProfilePhysicalPage =>
+        name.trim().isNotEmpty &&
+            gender != null &&
+            sexualOrientation != null,
       AppConstants.onboardingBirthDatePhysicalPage => birthDate != null,
       AppConstants.onboardingAddressPhysicalPage =>
         birthCity?.trim().isNotEmpty == true &&
