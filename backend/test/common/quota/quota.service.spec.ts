@@ -222,24 +222,6 @@ describe('QuotaService', () => {
       expect(store.counters.get(key)).toBe(1);
     });
 
-    it('does not grant a larger quota when an obsolete Lifetime tier is returned', async () => {
-      const store = makeStore();
-      const entitlement = {
-        isPremium: jest.fn().mockResolvedValue(true),
-        getTier: jest.fn().mockResolvedValue('lifetime'),
-        invalidate: jest.fn(),
-      } as EntitlementReader;
-      const service = new QuotaService(store, entitlement);
-      const now = new Date('2026-06-16T10:00:00.000Z');
-
-      await expect(
-        service.checkAndReserve({ userId: 'legacy-user' }, 'rectification-monthly', now),
-      ).resolves.toBeUndefined();
-      await expect(
-        service.checkAndReserve({ userId: 'legacy-user' }, 'rectification-monthly', now),
-      ).rejects.toBeInstanceOf(AppException);
-    });
-
 
     it('sets a TTL (end-of-month) on the key when a reservation succeeds', async () => {
       const { service, store } = makePremiumService();

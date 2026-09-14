@@ -52,7 +52,7 @@ function makeEm(overrides: Record<string, jest.Mock> = {}) {
 }
 
 const FREE_READER = { getTier: jest.fn().mockResolvedValue('free') };
-const PAID_READER = { getTier: jest.fn().mockResolvedValue('lifetime') };
+const PAID_READER = { getTier: jest.fn().mockResolvedValue('pro') };
 
 describe('SynastryWalletService', () => {
   let em: any;
@@ -244,7 +244,7 @@ describe('SynastryWalletService', () => {
       expect(em.flush).toHaveBeenCalled();
     });
 
-    it('seeds a fresh PRO/LIFETIME wallet to the paid base turn cap (4)', async () => {
+    it('seeds a fresh Pro wallet to the paid base turn cap (4)', async () => {
       em.findOne.mockResolvedValue(null);
       const svc = new SynastryWalletService(em, PAID_READER as any);
       const wallet = await svc.ensureWallet('u1');

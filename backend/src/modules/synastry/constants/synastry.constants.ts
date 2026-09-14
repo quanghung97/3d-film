@@ -2,10 +2,10 @@
  * Synastry (F11) module-level limits and schedules.
  *
  * Turn/profile caps are tier-derived (free vs paid). Paid = `pro` or
- * `lifetime` entitlement. The yearly top-up adds a fixed block with no cap.
+ * `pro` entitlement. The yearly top-up adds a fixed block with no cap.
  */
 
-/** Base turn allowance: free tier gets 1, paid (pro/lifetime) gets 4. */
+/** Base turn allowance: Free tier gets 1; Pro gets 4. */
 export const SYNASTRY_FREE_TURN_CAP = 1;
 export const SYNASTRY_PAID_TURN_CAP = 4;
 

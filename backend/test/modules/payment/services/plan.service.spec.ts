@@ -20,7 +20,10 @@ describe('PlanService', () => {
       features: { core: true },
       slug: 'monthly',
       sortOrder: 1,
-      productRefs: { stripe: ['price_monthly'] },
+      productRefs: {
+        apple: ['com.geniport.lifelight.monthly'],
+        google: ['com.geniport.lifelight.monthly'],
+      },
     } as Plan,
     {
       id: 'p2',
@@ -30,7 +33,10 @@ describe('PlanService', () => {
       features: { core: true, save: true },
       slug: 'yearly',
       sortOrder: 2,
-      productRefs: { stripe: ['price_yearly'], apple: ['com.app.yearly'] },
+      productRefs: {
+        apple: ['com.geniport.lifelight.annual'],
+        google: ['com.geniport.lifelight.annual'],
+      },
     } as Plan,
   ];
 
@@ -96,17 +102,48 @@ describe('PlanService', () => {
     it('returns the plan matching the provider product ref', async () => {
       find.mockResolvedValue(plansFixture);
 
-      const result = await service.mapProductToPlan('apple', 'com.app.yearly');
+      const result = await service.mapProductToPlan(
+        'apple',
+        'com.geniport.lifelight.annual',
+      );
 
       expect(result).toEqual(plansFixture[1]);
     });
 
     it('throws PAY-005 when no plan matches', async () => {
-      find.mockResolvedValue(plansFixture);
+      find.mockResolvedValue([
+        {
+          ...plansFixture[0],
+          productRefs: {
+            apple: ['com.geniport.lifelight.monthly'],
+            google: [],
+          },
+        },
+      ]);
 
       await expect(
-        service.mapProductToPlan('google', 'unknown_sku'),
+        service.mapProductToPlan(
+          'google',
+          'com.geniport.lifelight.monthly',
+        ),
       ).rejects.toMatchObject({ code: 'PAY-005' });
+    });
+
+    it.each([
+      ['apple', 'com.geniport.lifelight.weekly'],
+      ['google', 'lifetime_unlock'],
+      ['apple', 'mock_product'],
+    ])('rejects a retired product even when a legacy catalog row contains %s/%s', async (provider, productRef) => {
+      find.mockResolvedValue([
+        {
+          ...plansFixture[0],
+          productRefs: { [provider]: [productRef] },
+        },
+      ]);
+
+      await expect(
+        service.mapProductToPlan(provider, productRef),
+      ).rejects.toMatchObject({ code: 'PAY-001' });
     });
   });
 });

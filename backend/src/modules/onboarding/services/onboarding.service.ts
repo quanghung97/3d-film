@@ -645,7 +645,7 @@ export class OnboardingService {
 
   /**
    * REQ-ONBD-005 — Free tier is capped to `brief` regardless of what was
-   * requested; Pro/Lifetime may pick any of the 3 lengths. No entitlement
+   * requested; Pro may pick any of the 3 lengths. No entitlement
    * reader wired (e.g. a unit test without PaymentModule) fails safe to the
    * cap, same as `QuotaService`'s `@Optional()` pattern.
    */

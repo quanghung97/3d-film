@@ -12,11 +12,6 @@ export interface VerifyPurchaseInput {
   receiptData: string;
   productRef: string;
   orderId?: string;
-  /** HIGH-26: resolved by the controller from the Plan catalog (`plan.slug
-   * === 'lifetime'`) BEFORE calling the adapter. Only Google currently reads
-   * this (it must call a different API for a one-time purchase); Apple
-   * self-detects via the transaction's own `type` field and ignores it. */
-  isLifetime?: boolean;
 }
 
 export interface VerifyStorePurchaseInput {
@@ -34,10 +29,6 @@ export interface CreateCheckoutInput {
   successUrl?: string;
   cancelUrl?: string;
   metadata?: Record<string, string>;
-  /** HIGH-26: resolved by the controller from the Plan catalog (`plan.slug
-   * === 'lifetime'`) BEFORE calling the adapter. Stripe reads this to pick
-   * `mode: 'payment'` (one-time) instead of `mode: 'subscription'`. */
-  isLifetime?: boolean;
 }
 
 /**

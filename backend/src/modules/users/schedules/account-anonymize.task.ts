@@ -58,9 +58,9 @@ export class AccountAnonymizeTask {
           'run',
         );
 
-        // BEH-8: flip the anonymized users' still-live subscriptions to EXPIRED
-        // (same transaction, same user set) so a deleted account stops reporting
-        // premium. Read the target user ids before the user_oauth_identities
+        // Expire only legacy projections. Canonical Store entitlement is owned
+        // by the lineage aggregate, so this task must not mutate it. Read the
+        // target user ids before the user_oauth_identities
         // UPDATE below rewrites provider_user_id to the 'del_' sentinel.
         const anonUsers = await conn.execute<{ id: string }[]>(
           `SELECT "id" FROM "users" u
@@ -79,6 +79,7 @@ export class AccountAnonymizeTask {
             Subscription,
             {
               userId: { $in: anonUsers.map((u) => u.id) },
+              lineageId: null,
               status: {
                 $in: [
                   SubscriptionStatus.ACTIVE,

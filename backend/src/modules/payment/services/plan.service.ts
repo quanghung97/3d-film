@@ -3,6 +3,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { AppException } from '@common/exceptions';
 import { Plan } from '../entities/plan.entity';
 import type { PlanDto } from '../dto';
+import { isStoreProductId } from '../constants';
 import type { PaymentProvider } from '../enums';
 
 // #52: same TTL-cache shape as EntitlementService's PREMIUM_CACHE_TTL_MS, but
@@ -27,7 +28,13 @@ export class PlanService {
       {},
       { orderBy: { sortOrder: 'ASC' } },
     );
-    this.plans = plans.map((plan) => this.toPlanDto(plan));
+    this.plans = plans
+      .map((plan) => this.toPlanDto(plan))
+      .filter((plan) =>
+        Object.values(plan.productRefs ?? {}).some((refs) =>
+          refs.some((productRef) => isStoreProductId(productRef)),
+        ),
+      );
     this.plansExpiresAt = Date.now() + PLAN_CACHE_TTL_MS;
     return this.plans;
   }
@@ -36,33 +43,18 @@ export class PlanService {
     provider: PaymentProvider,
     productRef: string,
   ): Promise<PlanDto> {
-    const plan = await this.findPlanForProduct(provider, productRef);
+    if (!isStoreProductId(productRef)) {
+      throw new AppException('PAY-001', 400);
+    }
+
+    const plans = await this.findAll();
+    const plan = plans.find((candidate) =>
+      candidate.productRefs?.[provider]?.includes(productRef),
+    );
     if (!plan) {
       throw new AppException('PAY-005', 404);
     }
     return plan;
-  }
-
-  /**
-   * HIGH-26: non-throwing lookup used by PaymentController to resolve the
-   * `isLifetime` signal before calling an adapter. Returns `null` instead of
-   * throwing PAY-005 so an uncatalogued productRef doesn't newly reject a
-   * verify/checkout call that previously reached the adapter unchecked —
-   * that validation still happens where it always did (mapProductToPlan,
-   * inside SubscriptionService.verifyAndActivate for the verify path).
-   */
-  async findPlanForProduct(
-    provider: PaymentProvider,
-    productRef: string,
-  ): Promise<PlanDto | null> {
-    const plans = await this.findAll();
-    for (const plan of plans) {
-      const refs = plan.productRefs?.[provider];
-      if (refs?.includes(productRef)) {
-        return plan;
-      }
-    }
-    return null;
   }
 
   private toPlanDto(plan: Plan): PlanDto {

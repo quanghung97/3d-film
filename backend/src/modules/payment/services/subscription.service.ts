@@ -52,8 +52,6 @@ export class SubscriptionService {
     }
 
     // Anti-replay: if currentPeriodEnd is already in the past, reject.
-    // HIGH-26: currentPeriodEnd is null for a Lifetime (never-expiring) purchase
-    // — there is no "past" to replay-check, so it always passes.
     if (
       normalized.currentPeriodEnd &&
       normalized.currentPeriodEnd <= new Date()
@@ -466,10 +464,7 @@ export class SubscriptionService {
   /**
    * Period length derived from the subscription's own (currentPeriodEnd -
    * currentPeriodStart). Avoids adding a field to the Plan entity / a migration.
-   * Falls back to 30 days when the stored span is invalid (<0) or when
-   * currentPeriodEnd is null — a Lifetime row should never reach a 'renewed'
-   * webhook event (there's no renewal for a one-time purchase), but this
-   * keeps the arithmetic safe rather than throwing if one somehow does.
+   * Falls back to 30 days when the stored span is invalid or absent.
    */
   private subscriptionPeriodMs(sub: Subscription): number {
     if (!sub.currentPeriodEnd) return 30 * 24 * 60 * 60 * 1000;

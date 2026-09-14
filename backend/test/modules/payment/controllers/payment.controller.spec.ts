@@ -101,7 +101,6 @@ describe('PaymentController', () => {
     it.each([
       ['stripe', 'com.geniport.lifelight.monthly'],
       ['apple', 'com.geniport.lifelight.weekly'],
-      ['google', 'lifetime'],
       ['apple', 'mock_product'],
       ['unknown', 'com.geniport.lifelight.monthly'],
     ])('rejects non-Store provider or unapproved SKU %s/%s', async (provider, productRef) => {

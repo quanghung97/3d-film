@@ -110,7 +110,7 @@ export class LifeMapService {
     // HIGH-11: don't trust the persisted preference at face value — the length
     // cap is a tier property (REQ-ONBD-005: Free = 'brief' only) and must be
     // re-checked HERE, at generate-time, not just when the preference was set.
-    // A Pro/Lifetime user who chose 'balanced'/'deep' and later downgrades to
+    // A Pro user who chose 'balanced'/'deep' and later downgrades to
     // Free must not keep generating non-brief content off the stale stored
     // value — `tier` was already resolved above for the domain-scope gate, so
     // reuse it (isPremium ⟺ tier !== 'free', same underlying subscription read
