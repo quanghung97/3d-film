@@ -12,7 +12,6 @@ import {
 import { PaymentProvider, SubscriptionStatus } from '../enums';
 import type { NormalizedSubscription } from '../interfaces';
 import { PlanService } from './plan.service';
-import { EntitlementService } from './entitlement.service';
 import type { SubscriptionDto, PlanDto } from '../dto';
 import type { NormalizedWebhookEvent } from '../interfaces';
 
@@ -23,7 +22,6 @@ export class SubscriptionService {
     private readonly logger: PinoLogger,
     private readonly em: EntityManager,
     private readonly planService: PlanService,
-    private readonly entitlement: EntitlementService,
   ) {}
 
   /**
@@ -478,23 +476,6 @@ export class SubscriptionService {
     const ms =
       sub.currentPeriodEnd.getTime() - sub.currentPeriodStart.getTime();
     return ms > 0 ? ms : 30 * 24 * 60 * 60 * 1000;
-  }
-
-  /**
-   * Get active subscription for a user (null if none).
-   *
-   * HIGH-28: delegates to `EntitlementService.resolveActiveSubscription()` —
-   * the single canonical "current subscription" selector — instead of running
-   * its own `$or`/orderBy query. Previously this used a different active-window
-   * definition than `EntitlementService.isPremium()`/`getTier()` (no grace
-   * period) and never special-cased a `Plan.slug === 'lifetime'` row among
-   * several simultaneously-active subscriptions, so this endpoint could show a
-   * different "current" subscription than the one actually granting the
-   * user's entitlement.
-   */
-  async getActiveSubscription(userId: string): Promise<SubscriptionDto | null> {
-    const sub = await this.entitlement.resolveActiveSubscription(userId);
-    return sub ? this.toDto(sub) : null;
   }
 
   async findAll(): Promise<SubscriptionDto[]> {

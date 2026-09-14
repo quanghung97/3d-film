@@ -7,8 +7,6 @@ import type { Request } from 'express';
 import { PaymentWebhookController } from '@/modules/payment/controllers/payment-webhook.controller';
 import { PaymentGatewayRegistry } from '@/modules/payment/adapters/payment-gateway.registry';
 import { StoreClaimService } from '@/modules/payment/services/store-claim.service';
-import { SubscriptionService } from '@/modules/payment/services/subscription.service';
-import { EntitlementService } from '@/modules/payment/services/entitlement.service';
 import { AppException } from '@common/exceptions';
 import { mockPinoLoggers } from '../../../config/logger-stub';
 
@@ -20,8 +18,6 @@ describe('PaymentWebhookController', () => {
   let controller: PaymentWebhookController;
   const registry = { resolve: jest.fn(), resolveStore: jest.fn() };
   const storeClaim = { processStoreWebhook: jest.fn() };
-  const subscriptionService = { processWebhook: jest.fn() };
-  const entitlement = { invalidate: jest.fn() };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -30,8 +26,6 @@ describe('PaymentWebhookController', () => {
       providers: [
         { provide: PaymentGatewayRegistry, useValue: registry },
         { provide: StoreClaimService, useValue: storeClaim },
-        { provide: SubscriptionService, useValue: subscriptionService },
-        { provide: EntitlementService, useValue: entitlement },
         ...mockPinoLoggers('PaymentWebhookController'),
       ],
     }).compile();
@@ -94,7 +88,6 @@ describe('PaymentWebhookController', () => {
     const refetch = storeClaim.processStoreWebhook.mock.calls[0][2];
     await expect(refetch()).resolves.toBe(snapshot);
     expect(adapter.refetchStoreSubscription).toHaveBeenCalledWith('orig-tx-1');
-    expect(subscriptionService.processWebhook).not.toHaveBeenCalled();
   });
 
   it('handles Google at its static route with verified parsing and a fresh Store refetch', async () => {
@@ -125,32 +118,12 @@ describe('PaymentWebhookController', () => {
     );
   });
 
-  it('retains Stripe as a separate static legacy transport endpoint', async () => {
-    const event = {
-      provider: 'stripe',
-      eventId: 'evt_1',
-      eventType: 'renewed',
-      providerSubscriptionId: 'sub_1',
-      userId: 'u1',
-      occurredAt: new Date(),
-    };
-    const adapter = { parseWebhook: jest.fn().mockResolvedValue(event) };
-    registry.resolve.mockReturnValue(adapter);
-    subscriptionService.processWebhook.mockResolvedValue({ status: 'ok' });
-    entitlement.invalidate.mockResolvedValue(undefined);
-
+  it('fails closed before parsing a retained Stripe transport delivery', async () => {
     await expect(
       controller.handleStripeWebhook(mockReq({}, Buffer.from('{}')), {
         'stripe-signature': 'sig',
       }),
-    ).resolves.toEqual({ status: 'ok' });
-
-    expect(registry.resolve).toHaveBeenCalledWith('stripe');
-    expect(subscriptionService.processWebhook).toHaveBeenCalledWith(
-      'stripe',
-      event,
-    );
-    expect(entitlement.invalidate).toHaveBeenCalledWith('u1');
+    ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
   });
 
   it('re-throws provider authentication failures unchanged', async () => {

@@ -13,9 +13,9 @@ API changes are producer-consumer changes. A backend test passing does not prove
 
 **House methodology:** When the workspace uses `docs/specs/` (structure in `docs/README.md`), the living API contract spec under `docs/specs/design/api/` is a source of truth alongside the code/OpenAPI/schema. This skill keeps `docs/specs/design/api/` updated in lockstep with the implemented contract, following the house conventions and recording the `REQ-ID`s each endpoint implements. (Storage-layer schema lives in `docs/specs/design/database/` and is owned by [database-schema-management](../database-schema-management/SKILL.md); a feature can touch both.)
 
-**Planning integration:** When used while writing an implementation plan, save the contract analysis as `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-api-contract.md`. The implementation plan at `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-plan.md` must link this file as a reference.
+**Planning integration:** Keep small compatibility analyses inline in the plan. For substantial changes needing a separate maintained reference, save the contract analysis as `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-api-contract.md`. The implementation plan at `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-plan.md` must link this file as a reference.
 
-**Code graph context:** Use MCP CodeGraph to locate endpoint, schema, generated-client, and consumer relationships quickly. Start with `codegraph_status`, use `codegraph_explore` for the producer-consumer flow, and use callers/callees or `codegraph_impact` for affected consumers. Confirm only stale or decision-critical findings against the actual source files before writing compatibility decisions, especially when CodeGraph reports stale index data.
+**Code graph context (only for unresolved relationships; reuse an already checked root index):** Use MCP CodeGraph to locate endpoint, schema, generated-client, and consumer relationships quickly. Check `codegraph_status` if not already checked for this task, use `codegraph_explore` for the producer-consumer flow, and use callers/callees or `codegraph_impact` for affected consumers. Confirm only stale or decision-critical findings against the actual source files before writing compatibility decisions, especially when CodeGraph reports stale index data.
 
 ## When To Use
 
@@ -58,7 +58,7 @@ Use for changes involving:
    | Docs              | Examples match actual request/response shape     |
 
 5. **Write the plan reference artifact**
-   When invoked from writing-plans, save a focused contract reference at `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-api-contract.md`:
+   When a separate reference is needed, save a focused contract reference at `docs/specs/planning/[feature]/[detail]-YYYY-MM-DD-api-contract.md`:
 
    ```markdown
    ---

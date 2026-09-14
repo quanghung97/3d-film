@@ -6,10 +6,6 @@ import { DECORATORS } from '@nestjs/swagger';
 import { validate } from 'class-validator';
 
 import { PaymentController } from '@/modules/payment/controllers/payment.controller';
-import { PaymentGatewayRegistry } from '@/modules/payment/adapters/payment-gateway.registry';
-import { PlanService } from '@/modules/payment/services/plan.service';
-import { SubscriptionService } from '@/modules/payment/services/subscription.service';
-import { EntitlementService } from '@/modules/payment/services/entitlement.service';
 import { VerifyPurchaseDto } from '@/modules/payment/dto/verify-purchase.dto';
 import { StoreClaimDto } from '@/modules/payment/dto/store-claim.dto';
 import {
@@ -21,23 +17,12 @@ import {
 
 describe('PaymentController', () => {
   let controller: PaymentController;
-  const registry = { resolve: jest.fn() };
-  const planService = { findAll: jest.fn(), findPlanForProduct: jest.fn() };
-  const subscriptionService = {
-    getActiveSubscription: jest.fn(),
-    verifyAndActivate: jest.fn(),
-  };
-  const entitlement = { invalidate: jest.fn() };
   const storeClaim = { claim: jest.fn() };
   const paymentState = { getSnapshot: jest.fn() };
 
   beforeEach(() => {
     jest.clearAllMocks();
     controller = new (PaymentController as any)(
-      registry,
-      planService,
-      subscriptionService,
-      entitlement,
       storeClaim,
       paymentState,
     );
@@ -170,26 +155,6 @@ describe('PaymentController', () => {
     });
 
     it('uses the Store claim service and returns the legacy bridge with its required snapshot', async () => {
-      const adapter = {
-        verifyPurchase: jest.fn().mockResolvedValue({
-          productRef: 'com.geniport.lifelight.monthly',
-          provider: 'apple',
-          status: 'active',
-          currentPeriodEnd: new Date(Date.now() + 86400000),
-          currentPeriodStart: new Date(),
-          autoRenewing: true,
-          isTrial: false,
-        }),
-      };
-      registry.resolve.mockReturnValue(adapter);
-      planService.findPlanForProduct.mockResolvedValue({
-        id: 'p1',
-        slug: 'monthly',
-      });
-      subscriptionService.verifyAndActivate.mockResolvedValue({
-        id: 'legacy-sub-should-not-be-used',
-      });
-      entitlement.invalidate.mockResolvedValue(undefined);
       const expected = {
         id: 'sub_1',
         userId: 'user-1',
@@ -227,30 +192,10 @@ describe('PaymentController', () => {
       const result = await controller.verify('user-1', input);
 
       expect(storeClaim.claim).toHaveBeenCalledWith('user-1', input);
-      expect(subscriptionService.verifyAndActivate).not.toHaveBeenCalled();
       expect(result).toEqual(expected);
     });
 
-    it('rejects a generic Stripe verify request even if the generic registry has an adapter', async () => {
-      registry.resolve.mockReturnValue({
-        verifyPurchase: jest.fn().mockResolvedValue({
-          provider: 'stripe',
-          productRef: 'com.geniport.lifelight.monthly',
-          status: 'active',
-          currentPeriodStart: new Date(),
-          currentPeriodEnd: new Date(Date.now() + 86400000),
-          autoRenewing: true,
-          isTrial: false,
-        }),
-      });
-      planService.findPlanForProduct.mockResolvedValue({
-        id: 'p1',
-        slug: 'monthly',
-      });
-      subscriptionService.verifyAndActivate.mockResolvedValue({
-        id: 'legacy-sub',
-      });
-
+    it('rejects a generic Stripe verify request', async () => {
       await expect(
         controller.verify('user-1', {
           provider: 'stripe',
@@ -260,9 +205,7 @@ describe('PaymentController', () => {
       ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
     });
 
-    it('throws PAY-001 when adapter has no verifyPurchase', async () => {
-      registry.resolve.mockReturnValue({});
-
+    it('throws PAY-001 for an unapproved Store SKU before claiming', async () => {
       await expect(
         controller.verify('user-1', {
           provider: 'google',
@@ -343,73 +286,33 @@ describe('PaymentController', () => {
   });
 
   describe('POST /payments/checkout', () => {
-    it('creates a checkout session via adapter', async () => {
-      const adapter = {
-        createCheckout: jest.fn().mockResolvedValue({
-          url: 'https://checkout.stripe.com/cs_test_123',
-          sessionId: 'cs_123',
-        }),
-      };
-      registry.resolve.mockReturnValue(adapter);
-      planService.findPlanForProduct.mockResolvedValue({
-        id: 'p1',
-        slug: 'monthly',
-      });
-
-      const result = await controller.checkout('user-1', {
-        provider: 'stripe',
-        productRef: 'price_1',
-        successUrl: 'https://app.com/success',
-        cancelUrl: 'https://app.com/cancel',
-      });
-
-      expect(planService.findPlanForProduct).toHaveBeenCalledWith(
-        'stripe',
-        'price_1',
-      );
-      expect(adapter.createCheckout).toHaveBeenCalledWith({
-        productRef: 'price_1',
-        successUrl: 'https://app.com/success',
-        cancelUrl: 'https://app.com/cancel',
-        metadata: { userId: 'user-1' },
-        isLifetime: false,
-      });
-      expect(result.url).toBe('https://checkout.stripe.com/cs_test_123');
-    });
-
-    it('throws PAY-001 when adapter has no createCheckout', async () => {
-      registry.resolve.mockReturnValue({});
-
+    it('fails closed without resolving Stripe or a legacy catalog product', async () => {
       await expect(
-        controller.checkout('user-1', { provider: 'apple', productRef: 'x' }),
-      ).rejects.toMatchObject({ code: 'PAY-001' });
+        controller.checkout('user-1', {
+          provider: 'stripe',
+          productRef: 'price_lifetime',
+          successUrl: 'https://app.com/success',
+          cancelUrl: 'https://app.com/cancel',
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
     });
+
   });
 
   describe('GET /payments/subscription', () => {
-    it('returns the active subscription', async () => {
-      subscriptionService.getActiveSubscription.mockResolvedValue({
-        id: 'sub_1',
-        status: 'active',
-      });
-
+    it('omits the legacy subscription bridge payload', async () => {
       const result = await controller.getSubscription('user-1');
 
-      expect(subscriptionService.getActiveSubscription).toHaveBeenCalledWith(
-        'user-1',
-      );
-      expect(result).toEqual({ id: 'sub_1', status: 'active' });
+      expect(result).toBeNull();
     });
   });
 
   describe('GET /payments/plans', () => {
-    it('returns all plans', async () => {
-      planService.findAll.mockResolvedValue([{ id: 'p1', slug: 'monthly' }]);
-
-      const result = await controller.getPlans();
-
-      expect(planService.findAll).toHaveBeenCalled();
-      expect(result).toEqual([{ id: 'p1', slug: 'monthly' }]);
+    it('fails closed without exposing the legacy price catalog', async () => {
+      await expect(controller.getPlans()).rejects.toMatchObject({
+        code: 'PAY-001',
+        status: 400,
+      });
     });
   });
 });

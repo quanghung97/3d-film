@@ -144,7 +144,6 @@ void main() {
     expect(
       const OnboardingState(
         currentPage: 1,
-        birthDate: null,
       ).canContinue,
       isFalse,
     );
@@ -920,7 +919,7 @@ UserEntity _user({
         ? DateTime.utc(2026, 9, 11)
         : null,
     birthDate: birthDate ??
-        (birthDateCompleted ? DateTime.utc(1990, 1, 1) : null),
+        (birthDateCompleted ? DateTime.utc(1990) : null),
     birthCity: birthCity ?? (placeCompleted ? 'Hanoi' : null),
     birthTimezone: birthTimezone ??
         (placeCompleted ? 'Asia/Ho_Chi_Minh' : null),

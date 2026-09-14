@@ -131,7 +131,7 @@ class _AppCircularPropgressState extends State<AppCircularPropgress>
     final progressColor = Color.lerp(
       colors.action.link,
       colors.text.base.white,
-      0.35,
+      0.65,
     )!;
     final progressColors =
         widget.progressColors ??

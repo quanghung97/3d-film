@@ -1,123 +1,16 @@
 ---
 name: requesting-code-review
-description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements
+description: Use for a requested review, significant or high-risk changes, or pre-merge review; use a focused self-review for routine local edits.
 ---
 
-# Requesting Code Review
+# Review the Actual Change
 
-Dispatch a code reviewer subagent to catch issues before they cascade. The reviewer gets precisely crafted context for evaluation — never your session's history. This keeps the reviewer focused on the work product, not your thought process, and preserves your own context for continued work.
+Review requirements and the actual diff, including relevant uncommitted/untracked files. Choose the baseline from the task or branch merge-base; do not assume HEAD~1 includes the work.
 
-**Core principle:** Review early, review often.
+For routine local changes, inspect scope, correctness, edge cases, and test coverage locally. For major features, public contracts, auth, money, data integrity, or merge readiness, seek an independent review when allowed and useful. Otherwise perform the review locally and state that limitation. Tool availability alone does not require delegation.
 
-## When to Request Review
+A reviewer needs the goal, owned files, actual diff/base, relevant decisions, and verification evidence. Use `references/code-reviewer.md` as a starting template when delegating; adapt its commit fields for working-tree changes. Require nearest subrepo instructions and relevant local skills. Pass focused context rather than the entire conversation.
 
-**Mandatory:**
+Combine requirements and code-quality review at a coherent checkpoint. Separate specialized reviews only for distinct risks. Use CodeGraph for unresolved caller/consumer impact, reusing known context. Do not require a reviewer for every mechanical task.
 
-- After each task in subagent-driven development
-- After completing major feature
-- Before merge to main
-
-**Optional but valuable:**
-
-- When stuck (fresh perspective)
-- Before refactoring (baseline check)
-- After fixing complex bug
-
-## Code Graph Context
-
-For broad diffs, PRs, or multi-subrepo changes, use MCP CodeGraph before dispatching the reviewer. Start with `codegraph_status`, then use `codegraph_explore` and `codegraph_impact`/callers/callees for affected symbols and layers. Include concise CodeGraph excerpts, changed components, affected components, affected layers, and risk assessment in `{PLAN_OR_REQUIREMENTS}`. Do not pass broad graph dumps or ask the reviewer to rediscover the same context with grep.
-
-If CodeGraph is unavailable, do not block the review. State that no graph context was available and continue with direct diff/source review.
-
-## How to Request
-
-**1. Get git SHAs:**
-
-```bash
-BASE_SHA=$(git rev-parse HEAD~1)  # or origin/main
-HEAD_SHA=$(git rev-parse HEAD)
-```
-
-**2. Dispatch code reviewer subagent when available:**
-
-Use the current platform's subagent mechanism and fill the template at `references/code-reviewer.md`.
-
-- Claude Code: use the `Task` tool with `general-purpose` type.
-- Codex: use `spawn_agent` / `wait_agent` / `close_agent` when multi-agent tools are available.
-- No subagent support: perform the same review locally from the template and state that no subagent was available.
-
-**Placeholders:**
-
-- `{DESCRIPTION}` - Brief summary of what you built
-- `{PLAN_OR_REQUIREMENTS}` - What it should do
-- `{BASE_SHA}` - Starting commit
-- `{HEAD_SHA}` - Ending commit
-
-**3. Act on feedback:**
-
-- Fix Critical issues immediately
-- Fix Important issues before proceeding
-- Note Minor issues for later
-- Push back if reviewer is wrong (with reasoning)
-
-## Example
-
-```
-[Just completed Task 2: Add verification function]
-
-You: Let me request code review before proceeding.
-
-BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | awk '{print $1}')
-HEAD_SHA=$(git rev-parse HEAD)
-
-[Dispatch code reviewer subagent]
-  DESCRIPTION: Added verifyIndex() and repairIndex() with 4 issue types
-  PLAN_OR_REQUIREMENTS: Task 2 from docs/specs/planning/[feature]/YYYY-MM-DD-plan.md
-  BASE_SHA: a7981ec
-  HEAD_SHA: 3df7661
-
-[Subagent returns]:
-  Strengths: Clean architecture, real tests
-  Issues:
-    Important: Missing progress indicators
-    Minor: Magic number (100) for reporting interval
-  Assessment: Ready to proceed
-
-You: [Fix progress indicators]
-[Continue to Task 3]
-```
-
-## Integration with Workflows
-
-**Subagent-Driven Development:**
-
-- Review after EACH task
-- Catch issues before they compound
-- Fix before moving to next task
-
-**Executing Plans:**
-
-- Review after each task or at natural checkpoints
-- Get feedback, apply, continue
-
-**Ad-Hoc Development:**
-
-- Review before merge
-- Review when stuck
-
-## Red Flags
-
-**Never:**
-
-- Skip review because "it's simple"
-- Ignore Critical issues
-- Proceed with unfixed Important issues
-- Argue with valid technical feedback
-
-**If reviewer wrong:**
-
-- Push back with technical reasoning
-- Show code/tests that prove it works
-- Request clarification
-
-See template at: requesting-code-review/references/code-reviewer.md
+Fix concrete correctness, security, and requirement gaps. Verify findings against source and tests; do not implement suggestions blindly or expand scope for cosmetic preferences. Re-review the changed area after fixes. Report findings with severity, location, impact, and evidence; distinguish unverified concerns from defects. A clean review does not replace runtime checks.

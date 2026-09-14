@@ -51,16 +51,6 @@ describe('QuotaService', () => {
     return { store, service: new QuotaService(store, entitlement) };
   };
 
-  const makeLifetimeService = () => {
-    const store = makeStore();
-    const entitlement: jest.Mocked<EntitlementReader> = {
-      isPremium: jest.fn().mockResolvedValue(true),
-      getTier: jest.fn().mockResolvedValue('lifetime'),
-      invalidate: jest.fn(),
-    };
-    return { store, service: new QuotaService(store, entitlement) };
-  };
-
   const makeNoEntitlementService = () => {
     const store = makeStore();
     // QuotaService with no entitlement reader (null) — treats all users as free
@@ -232,21 +222,24 @@ describe('QuotaService', () => {
       expect(store.counters.get(key)).toBe(1);
     });
 
-    it('honors the Lifetime 3/month boundary (0,1,2→ok, 3→reject)', async () => {
-      const { service, store } = makeLifetimeService();
+    it('does not grant a larger quota when an obsolete Lifetime tier is returned', async () => {
+      const store = makeStore();
+      const entitlement = {
+        isPremium: jest.fn().mockResolvedValue(true),
+        getTier: jest.fn().mockResolvedValue('lifetime'),
+        invalidate: jest.fn(),
+      } as EntitlementReader;
+      const service = new QuotaService(store, entitlement);
       const now = new Date('2026-06-16T10:00:00.000Z');
-      const lifetimeUser = { userId: 'u3' };
 
-      await service.checkAndReserve(lifetimeUser, 'rectification-monthly', now);
-      await service.checkAndReserve(lifetimeUser, 'rectification-monthly', now);
-      await service.checkAndReserve(lifetimeUser, 'rectification-monthly', now);
       await expect(
-        service.checkAndReserve(lifetimeUser, 'rectification-monthly', now),
+        service.checkAndReserve({ userId: 'legacy-user' }, 'rectification-monthly', now),
+      ).resolves.toBeUndefined();
+      await expect(
+        service.checkAndReserve({ userId: 'legacy-user' }, 'rectification-monthly', now),
       ).rejects.toBeInstanceOf(AppException);
-
-      const key = service.periodKey('u3', 'rectification-monthly', now, 'UTC');
-      expect(store.counters.get(key)).toBe(3);
     });
+
 
     it('sets a TTL (end-of-month) on the key when a reservation succeeds', async () => {
       const { service, store } = makePremiumService();

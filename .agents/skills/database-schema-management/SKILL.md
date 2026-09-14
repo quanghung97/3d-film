@@ -5,6 +5,10 @@ description: Use when changes affect the persistence layer — database tables, 
 
 # Database Schema Management
 
+## Artifact scope
+
+Keep a small schema analysis inline in the implementation plan. Use the separate reference artifact below for substantial migration/rollout decisions or a requested deliverable. This affects documentation size only: compatibility, constraints, backfill safety, and migration verification remain necessary.
+
 ## Overview
 
 A schema change is a data change. An ORM type-checking does not prove the migration applies cleanly, rolls back, preserves existing rows, or keeps the spec, queries, and constraints in sync.
@@ -28,9 +32,9 @@ Grep for drift before calling a schema task done: `grep -rn "tableName:" src --i
 
 **Boundary vs api-contract-management:** This skill owns the storage layer (tables, columns, constraints, indexes, migrations, data integrity). [api-contract-management](../api-contract-management/SKILL.md) owns the producer-consumer integration surface (REST/GraphQL/gRPC/events/generated clients). A feature can touch both — run each for its own surface and link both artifacts from the plan.
 
-**Planning integration:** When used while writing an implementation plan, save the schema analysis as `docs/specs/planning/[feature]/YYYY-MM-DD-database.md`. The implementation plan at `docs/specs/planning/[feature]/YYYY-MM-DD-plan.md` must link this file as a reference.
+**Planning integration:** For substantial migrations needing a separate reference, save the schema analysis as `docs/specs/planning/[feature]/YYYY-MM-DD-database.md`. The implementation plan at `docs/specs/planning/[feature]/YYYY-MM-DD-plan.md` must link this file as a reference.
 
-**Code graph context:** Use MCP CodeGraph to locate table definitions, ORM models, repositories/queries, and migration files quickly. Start with `codegraph_status`, use `codegraph_explore` for the schema-to-query flow, and use callers/callees or `codegraph_impact` for code affected by a column/table change. Confirm only stale or decision-critical findings against the actual source before writing migration decisions.
+**Code graph context (only for unresolved relationships; reuse an already checked root index):** Use MCP CodeGraph to locate table definitions, ORM models, repositories/queries, and migration files quickly. Check `codegraph_status` if not already checked for this task, use `codegraph_explore` for the schema-to-query flow, and use callers/callees or `codegraph_impact` for code affected by a column/table change. Confirm only stale or decision-critical findings against the actual source before writing migration decisions.
 
 ## When To Use
 
@@ -77,7 +81,7 @@ Use for changes involving:
    | Spec/docs         | `docs/specs/design/database/` updated to match applied schema  |
 
 5. **Write the plan reference artifact**
-   When invoked from writing-plans, save a focused schema reference at `docs/specs/planning/[feature]/YYYY-MM-DD-database.md`:
+   When a separate migration reference is needed, save a focused schema reference at `docs/specs/planning/[feature]/YYYY-MM-DD-database.md`:
 
    ```markdown
    ---

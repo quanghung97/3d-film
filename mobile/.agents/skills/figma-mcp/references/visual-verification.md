@@ -60,7 +60,12 @@ system bars, locale, and theme before capture.
 
 The normalized Figma and Flutter images must have the same dimensions.
 
-Document cropping and resizing. Never stretch images non-uniformly.
+Preserve originals. Record original dimensions, crop rectangles, device pixel
+ratio and uniform density conversion. Align the canvas origin, not individual UI
+features: do not translate, warp, or resize a control to make it match. Never stretch
+images non-uniformly or crop away incorrect design content. Prefer capturing at
+matching density to avoid resampling; disclose any resampling because it changes
+the pixels being measured. A normalized result does not prove original-pixel identity.
 
 ## Safe area
 
@@ -78,6 +83,41 @@ overlay.png
 threshold_mask.png
 metrics.json
 ```
+
+## Required overlay inspection and correction loop
+
+The existing `compare_screenshots.py --alpha 0.5` produces a 50/50 overlay.
+For every requested screen/state:
+
+1. Confirm matching viewport, state, locale, font availability, theme, safe-area
+   convention, and settled rendering before measuring. The capture must reflect
+   the current implementation; record its revision/working-tree state and time.
+2. Run comparison and open both normalized inputs, `overlay.png`, and
+   `threshold_mask.png` in an image viewer. Read `metrics.json`. Generating these
+   files without inspecting them does not complete this step.
+3. Inspect full-screen placement, then each requested section at native resolution.
+   Doubled borders/edges indicate position or size differences; check text baselines,
+   wrapping, weight, color, icons, radii and shadows. Metrics alone do not explain
+   a cause or detect missing interaction behavior.
+4. Record each meaningful mismatch with section, location/crop coordinates,
+   observed difference, likely cause, and status. Fix the largest structural cause
+   first using the order below; avoid changing unrelated properties simultaneously.
+5. Recapture affected states after a fix and compare against the unchanged Figma
+   reference. Preserve before/after artifact directories. Then inspect the full
+   screen again so local corrections cannot hide displacement elsewhere.
+6. Stop when requested visual criteria and behavior checks are met. If repeated
+   captures show the same unresolved mismatch, inspect constraints/fonts/source
+   mapping before further edits. If capture or viewing is unavailable, record that
+   step as unverified; do not substitute a generated mockup for the running UI.
+
+In the existing implementation report, include:
+
+| Screen/state/section | Reference + actual | Overlay + mask + metrics | Finding / correction | Recheck status |
+|---|---|---|---|---|
+
+Use paths to actual inspected artifacts. Document remaining differences explicitly;
+explaining a mismatch does not automatically satisfy the user's acceptance target.
+A changed-pixel percentage is not a percentage of design fidelity.
 
 ## Tolerance
 

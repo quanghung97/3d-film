@@ -36,6 +36,10 @@ Before planning or editing:
 - Read `.agents/rules/repository-context.md` to distinguish current paths/APIs
   from target architecture examples in skills.
 
+UI coverage contract:
+- Before UI implementation or visual edits, use [.agents/rules/ui-verification.md](.agents/rules/ui-verification.md). Record each concern as applicable with source evidence, or inapplicable with a reason; this selects relevant skills without loading everything. Reuse the same coverage check during final diff review.
+- Figma completion requires opening the generated 50/50 overlay and difference evidence, not merely producing screenshots or reporting a percentage.
+
 Testing contract:
 - Read `.agents/rules/testing.md` before mobile behavior work. Widget tests and integration journeys are required and written before UI implementation. Static analysis and screenshots supplement tests.
 - Use `find.byKey` for Flutter widget lookups; define feature keys once in `lib/presentation/<feature_name>/keys/<feature_name>_key.dart` and attach them to the widgets under test.

@@ -11,8 +11,6 @@ import { PaymentGatewayRegistry } from '../adapters/payment-gateway.registry';
 import type { RawWebhook } from '../adapters/payment-gateway.adapter';
 import type { NormalizedWebhookEvent } from '../interfaces';
 import { StoreClaimService } from '../services/store-claim.service';
-import { SubscriptionService } from '../services/subscription.service';
-import { EntitlementService } from '../services/entitlement.service';
 
 @ApiTags('Payments Webhooks')
 @Controller('payments/webhooks')
@@ -22,8 +20,6 @@ export class PaymentWebhookController {
     private readonly logger: PinoLogger,
     private readonly registry: PaymentGatewayRegistry,
     private readonly storeClaimService: StoreClaimService,
-    private readonly subscriptionService: SubscriptionService,
-    private readonly entitlement: EntitlementService,
   ) {}
 
   @Post('apple')
@@ -60,27 +56,10 @@ export class PaymentWebhookController {
   @SkipApiEnvelope()
   @HttpCode(200)
   @SkipThrottle()
-  @ApiOperation({ summary: 'Receive a legacy Stripe webhook' })
-  @ApiResponse({ status: 200, description: 'Webhook processed or ignored' })
-  @ApiResponse({ status: 400, description: 'Invalid payload or signature' })
-  async handleStripeWebhook(
-    @Req() req: Request,
-    @Headers() headers: Record<string, string | string[] | undefined>,
-  ) {
-    const adapter = this.registry.resolve(PaymentProvider.STRIPE);
-    const event = await this.parseWebhook(
-      adapter.parseWebhook.bind(adapter),
-      PaymentProvider.STRIPE,
-      this.rawWebhook(req, headers),
-    );
-    const result = await this.subscriptionService.processWebhook(
-      PaymentProvider.STRIPE,
-      event,
-    );
-    if (result.status === 'ok' && event.userId) {
-      await this.entitlement.invalidate(event.userId);
-    }
-    return { status: result.status };
+  @ApiOperation({ summary: 'Legacy Stripe webhook is unavailable' })
+  @ApiResponse({ status: 400, description: 'PAY-001' })
+  async handleStripeWebhook(): Promise<never> {
+    throw new AppException('PAY-001', 400);
   }
 
   private async handleStoreWebhook(

@@ -9,10 +9,10 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 **Don't assume. Don't hide confusion. Surface tradeoffs.**
 
 Before implementing:
-- State your assumptions explicitly. If uncertain, ask.
-- If multiple interpretations exist, present them - don't pick silently.
+- State material assumptions. Ask only when uncertainty changes behavior, scope, compatibility, or authorization; resolve routine implementation details from local evidence.
+- If materially different interpretations remain, present them; otherwise use the simplest interpretation consistent with the request.
 - If a simpler approach exists, say so. Push back when warranted.
-- If something is unclear, stop. Name what's confusing. Ask.
+- Pause dependent work for a consequential unresolved decision; continue independent authorized work.
 
 ## 2. Simplicity First
 
@@ -75,20 +75,19 @@ When work touches `backend/`, `frontend/`, `mobile/`, `infra/`, or `docs/`:
 - Do not accept a subagent implementation report for a subrepo if it omits this local-instruction/local-skill evidence. Re-dispatch or review/fix the work with the missing skills loaded.
 - Run commands from the owning subrepo unless root orchestration is required.
 
-## 6. CodeGraph First
+## 6. Focused Discovery
 
-For codebase questions, architecture, dependency tracing, impact analysis, or "what is in this module?" requests:
-- Use MCP CodeGraph before raw filesystem scanning.
-- There is only one CodeGraph index at root — no subrepo has its own `.codegraph`. All queries use the root index regardless of which subrepo you are working in.
-- Start with `codegraph_status` from root to confirm the index is healthy.
-- Use `codegraph_files`, `codegraph_explore`, `codegraph_callers`, `codegraph_callees`, or `codegraph_impact` for discovery. Use path filters in `codegraph_files` to scope results to a subrepo.
-- If the root index is missing, run `codegraph init -i` from root. Never run `codegraph init` inside a subrepo. If stale, run `codegraph sync` or `codegraph index --force` from root. Fall back to `rg`/file reads only when CodeGraph cannot answer or needs source confirmation.
+- Use the root CodeGraph index for unresolved architecture, ownership, dependency, and impact questions. There is only one index; never initialize inside a subrepo.
+- Reuse known file paths and context. Direct reads and scoped `rg` are appropriate for local edits, exact text, config, and skills.
+- Check `codegraph_status` once at first graph use; repeat only after relevant branch/index changes or stale evidence.
+- If unavailable or incomplete, proceed with scoped source inspection. Sync at root when needed; force-reindex only for demonstrated index problems.
+- Stop discovery when the relevant behavior and impact are established. Do not repeat broad scans after a graph query.
 
 ## 7. Don't Read any file name have `HUMAN` like (FOR-HUMAN.md, HUMAN.md, HUMAN-READ.md). Commit, Push Code still accept
 
 ## 8. Document Feature Flow After Verify
 
-**When a feature/bugfix is done and verified with a meaningful behavior change, capture how it runs.**
+**Update existing flow documentation when behavior it describes changes. Create a new flow doc for a substantial new runtime flow or an explicit documentation request.**
 
 - Use the `documenting-feature-flow` skill (lives in `.agents/skills/`, discovered natively by both
   Claude Code and Codex). On Claude Code you can also run `/document-flow <feature>`.
@@ -97,8 +96,16 @@ For codebase questions, architecture, dependency tracing, impact analysis, or "w
   `docs/architecture/*.md` already references it (via its `related:` frontmatter or an entry-point
   path) — if so, update that doc instead of leaving it stale or writing a duplicate. The Stop hook
   surfaces stale docs by name as a reminder.
-- Skip for trivial changes (no behavior change, pure config/doc edits).
+- Skip new architecture artifacts for local fixes, presentation-only changes, and pure config/doc edits; update an existing doc only when its description would become inaccurate.
 
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+## 9. Scale Process to Risk
+
+- Clear local edits: inspect, change, run focused verification. No mandatory brainstorm, PRD, written plan, worktree, or subagent cycle.
+- Use deeper design/planning for unresolved behavior, consequential architecture, cross-subsystem dependencies, or high-risk changes (auth, payments, data integrity, public contracts).
+- Load skills by concrete relevance and reuse already-read instructions. A matching keyword alone is not a reason to load a workflow.
+- Review coherent changes once; rerun checks when relevant code/dependencies change or new evidence warrants it. Keep explicit owning-repo test requirements.
+- Preserve user authorization across steps. Do not ask again to approve a decision already made or routine reversible implementation work.

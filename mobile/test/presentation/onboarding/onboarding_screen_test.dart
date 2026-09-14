@@ -128,7 +128,6 @@ void main() {
         name: 'Linh',
         gender: Gender.female,
         sexualOrientation: SexualOrientation.queer,
-        profileSubmittedAt: null,
       );
       final resumedUser = user.copyWith(
         profileSubmittedAt: DateTime.utc(2026, 9, 14),
@@ -845,7 +844,7 @@ void main() {
               gender: Gender.female,
               sexualOrientation: SexualOrientation.heterosexual,
               profileSubmittedAt: DateTime.utc(2026, 9, 11),
-              birthDate: DateTime.utc(1990, 1, 1),
+              birthDate: DateTime.utc(1990),
               birthCity: 'Hanoi',
               birthTimezone: 'Asia/Ho_Chi_Minh',
               birthTimeKnowledge: BirthTimeKnowledge.known,

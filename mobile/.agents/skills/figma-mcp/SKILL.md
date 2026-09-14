@@ -109,7 +109,8 @@ default you can deviate from with good reason.
    a real image to diff against, not just the JSON.
 11. Run Flutter analysis and relevant tests (step 13) before reporting done.
 12. Compare controlled, normalized screenshots before reporting completion
-    (step 14) -- visual inspection alone misses small but real diffs.
+    (step 14), then open the 50/50 overlay and difference evidence. Producing
+    files alone does not complete visual verification.
 13. Never claim exact pixel identity without the actual measurement from
     `compare_screenshots.py`.
 14. When a node exposes `boundVariables`, resolve its variable ids through the
@@ -317,6 +318,12 @@ for diffing, not a shipped asset.
 
 ### 9. Inspect Flutter conventions
 
+Use [UI skill coverage](../../rules/ui-verification.md) before coding. Record
+applicable skills and actual source APIs, or a reason for each inapplicable
+concern, in the existing implementation report. In particular, consuming an
+existing BLoC still activates state review; a new text-bearing screen activates
+localization review. Reuse already-read skill content.
+
 Inspect before writing any code:
 
 - theme and design tokens;
@@ -405,8 +412,9 @@ flutter test
 ```
 
 Use the repository's configured Flutter launcher (for example `fvm flutter`)
-when one exists. Run targeted tests for the touched widget/feature first when
-available, then the full suite. Run the affected integration journey explicitly with
+when one exists. Run targeted tests for the touched widget/feature during iteration, then the
+required final full suite once on the final relevant code. Reuse still-valid
+results; rerun affected checks after subsequent changes. Run the affected integration journey explicitly with
 `flutter test integration_test/<feature_name>/<journey>_test.dart -d <device-id>`
 plus the actual flavor/defines when needed; `flutter test` alone does not prove
 device integration coverage. Record RED/GREEN commands and any blocked run.
@@ -434,8 +442,17 @@ python3 "$SKILL_DIR/scripts/compare_screenshots.py" \
   --reference "$WORKSPACE/figma_screenshots/reference_normalized.png" \
   --actual "$WORKSPACE/app_screenshots/app_normalized.png" \
   --output-dir "$WORKSPACE/diff" \
-  --channel-tolerance 8
+  --channel-tolerance 8 \
+  --alpha 0.5
 ```
+
+Open the normalized reference, actual screenshot, `overlay.png`, and
+`threshold_mask.png` with the available image viewer. Inspect the overlay at
+native resolution (and zoom/crop suspect areas): doubled edges reveal displacement,
+baseline/line-wrap differences reveal typography issues. Read `metrics.json` too;
+a low whole-screen changed-pixel percentage does not excuse a wrong small control.
+Follow the correction loop in `references/visual-verification.md`. Record the
+inspected artifact paths and observations, not just a claim that comparison ran.
 
 Fix differences in this order (cheap, high-impact fixes first):
 
@@ -463,6 +480,9 @@ Fix differences in this order (cheap, high-impact fixes first):
 - `flutter analyze` and relevant tests pass;
 - screenshot capture conditions are documented (device/simulator, OS
   chrome cropped, scale used);
+- the UI skill coverage matrix is checked against the final diff;
+- overlay and difference artifacts were opened and inspected for each requested
+  state and section, with findings and recapture evidence recorded;
 - remaining visual differences are explained, not hidden.
 
 The target is full fidelity for every requested section. The following is only

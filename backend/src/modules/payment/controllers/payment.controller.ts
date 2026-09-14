@@ -18,31 +18,16 @@ import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
 import { CurrentUserId } from '@common/decorators';
 import { AppException } from '@common/exceptions';
 
-import { PaymentGatewayRegistry } from '../adapters/payment-gateway.registry';
-import { PlanService } from '../services/plan.service';
-import { SubscriptionService } from '../services/subscription.service';
-import { EntitlementService } from '../services/entitlement.service';
 import { VerifyPurchaseDto } from '../dto/verify-purchase.dto';
-import { CreateCheckoutDto } from '../dto/create-checkout.dto';
 import {
   PaymentStateSnapshotDto,
   StoreClaimResultDto,
 } from '../dto';
 import type { StoreClaimDto } from '../dto';
-import { PlanDto } from '../dto/plan.dto';
-import type { SubscriptionDto } from '../dto/subscription.dto';
-import {
-  isStoreProductId,
-  PAYMENT_CONSTANTS,
-  LIFETIME_PLAN_SLUG,
-} from '../constants';
+import { isStoreProductId, PAYMENT_CONSTANTS } from '../constants';
 import { StorePaymentProvider } from '../enums';
 import { StoreClaimService } from '../services/store-claim.service';
 import { PaymentStateService } from '../services/payment-state.service';
-import type {
-  VerifyPurchaseInput,
-  CreateCheckoutInput,
-} from '../adapters/payment-gateway.adapter';
 
 @ApiTags('Payments')
 @Controller('payments')
@@ -50,10 +35,6 @@ import type {
 @ApiBearerAuth()
 export class PaymentController {
   constructor(
-    private readonly registry: PaymentGatewayRegistry,
-    private readonly planService: PlanService,
-    private readonly subscriptionService: SubscriptionService,
-    private readonly entitlement: EntitlementService,
     private readonly storeClaim: StoreClaimService,
     private readonly paymentState: PaymentStateService,
   ) {}
@@ -136,46 +117,24 @@ export class PaymentController {
   }
 
   @Post('checkout')
-  @ApiOperation({ summary: 'Create a Stripe checkout session' })
-  async checkout(
-    @CurrentUserId() userId: string,
-    @Body() dto: CreateCheckoutDto,
-  ): Promise<{ url?: string; clientSecret?: string; sessionId?: string }> {
-    const adapter = this.registry.resolve(dto.provider);
-    if (!adapter.createCheckout) {
-      throw new AppException('PAY-001', 400);
-    }
-
-    // HIGH-26: same non-throwing resolution as verify() — picks 'payment'
-    // vs 'subscription' checkout mode without newly rejecting an
-    // uncatalogued productRef that previously reached Stripe unchecked.
-    const plan = await this.planService.findPlanForProduct(
-      dto.provider,
-      dto.productRef,
-    );
-    const input: CreateCheckoutInput = {
-      productRef: dto.productRef,
-      successUrl: dto.successUrl,
-      cancelUrl: dto.cancelUrl,
-      metadata: { userId },
-      isLifetime: plan?.slug === LIFETIME_PLAN_SLUG,
-    };
-
-    return adapter.createCheckout(input);
+  @ApiOperation({ summary: 'Legacy Stripe checkout is unavailable' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'PAY-001' })
+  async checkout(): Promise<never> {
+    throw new AppException('PAY-001', HttpStatus.BAD_REQUEST);
   }
 
   @Get('subscription')
   @ApiOperation({ summary: 'Get current user subscription' })
   async getSubscription(
-    @CurrentUserId() userId: string,
-  ): Promise<SubscriptionDto | null> {
-    return this.subscriptionService.getActiveSubscription(userId);
+  ): Promise<null> {
+    return null;
   }
 
   @Get('plans')
-  @ApiOperation({ summary: 'List all plans' })
-  async getPlans(): Promise<PlanDto[]> {
-    return this.planService.findAll();
+  @ApiOperation({ summary: 'Legacy payment catalog is unavailable' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'PAY-001' })
+  async getPlans(): Promise<never> {
+    throw new AppException('PAY-001', HttpStatus.BAD_REQUEST);
   }
 
   private assertStoreClaimInput(dto: StoreClaimDto): void {

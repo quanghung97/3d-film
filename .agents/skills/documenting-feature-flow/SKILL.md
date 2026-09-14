@@ -21,7 +21,7 @@ skill only writes under `docs/architecture/`.
 
 ## When to Use
 
-- A feature or bugfix is **done and verified**, and you want its runtime behavior captured.
+- A substantial new runtime flow is verified, or the user requests flow documentation. A local fix does not by itself require a new document.
 - Someone runs `/document-flow <feature>` or asks "document how X works / draw the flow for X".
 - Onboarding/handoff docs for an existing flow.
 - A flow that **already has a doc** under `docs/architecture/` had its code changed → update that doc
@@ -35,7 +35,7 @@ skill only writes under `docs/architecture/`.
 
 ## Procedure
 
-Create one task-list item per step.
+Reuse known flow context; track steps only when useful for a substantial documentation task.
 
 ### 1. Identify the feature and its owning subrepo
 
@@ -48,19 +48,19 @@ Create one task-list item per step.
 - The doc always lands in **root `docs/architecture/`** even for subrepo features; the `subrepos:`
   frontmatter field records which subrepo(s) it belongs to.
 
-### 2. Trace the real flow with CodeGraph FIRST (mandatory)
+### 2. Trace the real flow
 
-Per the repo's CodeGraph-first rule. Do **not** start from memory or a single grep.
+Reuse verified flow context. Use CodeGraph for unresolved relationships and confirm decision-critical source.
 
-1. `codegraph_status` — confirm the index covers the repo/subrepo you're documenting. If missing/stale,
-   run `codegraph init -i` / `codegraph sync` from the owning repo, then retry.
+1. Reuse current `codegraph_status` or check it at first graph use — confirm the index covers the repo/subrepo you're documenting. If missing/stale,
+   sync from workspace root when needed. Never initialize inside a subrepo; use scoped source inspection if the graph is unavailable.
 2. `codegraph_explore "<feature symbols / files>"` — get the verbatim source of the relevant symbols
    grouped by file. This is usually the main call.
 3. `codegraph_callers` / `codegraph_callees` — establish who triggers the entry point and what it calls,
-   so the sequence diagram matches reality (including dynamic-dispatch hops grep can't follow).
+   so the sequence diagram matches reality (confirm dynamic-dispatch hops against source/config; static graph coverage may be incomplete).
 4. `codegraph_impact` — only if you need the blast radius / downstream effects.
 
-Fall back to `rg` / `Read` **only** to confirm a specific detail CodeGraph didn't cover (e.g. an exact
+Use scoped `rg` / `Read` when graph coverage is unavailable or to confirm a specific detail CodeGraph didn't cover (e.g. an exact
 line number, a config string, a non-indexed file like a shell script or YAML).
 
 ### 3. Fill the template
@@ -116,5 +116,5 @@ Then **update the index** `docs/architecture/00-readme.md`: add a row for the ne
 
 - "I remember how this works, I'll just write it" → trace it.
 - "The diagram is close enough" → if an arrow isn't in the call graph, it's wrong.
-- "I'll skip CodeGraph, grep is faster" → CodeGraph is the pre-built index; start there.
+- Repeating flow discovery already established during implementation → reuse evidence and inspect only changed details.
 - "I'll note the file later" → fill the entry-point table now, with `file:line`.

@@ -6,11 +6,13 @@ import jwt from 'jsonwebtoken';
 
 import { EntitlementTicketService } from '@/modules/payment/services/entitlement-ticket.service';
 import { EntitlementService } from '@/modules/payment/services/entitlement.service';
+import { PaymentStateService } from '@/modules/payment/services/payment-state.service';
 import { mockPinoLoggers } from '../../../config/logger-stub';
 
 describe('EntitlementTicketService', () => {
   let service: EntitlementTicketService;
   let entitlement: { resolveActiveSubscription: jest.Mock };
+  let paymentState: { getSnapshot: jest.Mock };
   let privateKeyPem: string;
 
   beforeEach(async () => {
@@ -21,12 +23,8 @@ describe('EntitlementTicketService', () => {
     });
     privateKeyPem = privateKey;
 
-    // HIGH-28: EntitlementTicketService now derives tier/paidUntil from
-    // EntitlementService.resolveActiveSubscription() — the same canonical
-    // selector used by isPremium/getTier/SubscriptionService — instead of
-    // running its own subscription query, so it can never disagree with
-    // them on which subscription is "the" active one.
     entitlement = { resolveActiveSubscription: jest.fn() };
+    paymentState = { getSnapshot: jest.fn() };
 
     const config = {
       entitlement: {
@@ -40,6 +38,7 @@ describe('EntitlementTicketService', () => {
       providers: [
         EntitlementTicketService,
         { provide: EntitlementService, useValue: entitlement },
+        { provide: PaymentStateService, useValue: paymentState },
         { provide: 'APP_CONFIG', useValue: config },
         ...mockPinoLoggers('EntitlementTicketService'),
       ],
@@ -48,22 +47,33 @@ describe('EntitlementTicketService', () => {
     service = moduleRef.get(EntitlementTicketService);
   });
 
-  it('mints tier=free / paidUntil=0 when there is no active subscription', async () => {
+  it('mints tier=free / paidUntil=0 from a canonical Free snapshot', async () => {
     entitlement.resolveActiveSubscription.mockResolvedValue(null);
+    paymentState.getSnapshot.mockResolvedValue({
+      entitlement: { plan: 'free' },
+      subscription: null,
+    });
 
     const token = await service.mintTicket('u1');
     const decoded = jwt.decode(token) as Record<string, unknown>;
 
-    expect(entitlement.resolveActiveSubscription).toHaveBeenCalledWith('u1');
+    expect(paymentState.getSnapshot).toHaveBeenCalledWith('u1');
+    expect(entitlement.resolveActiveSubscription).not.toHaveBeenCalled();
     expect(decoded.sub).toBe('u1');
     expect(decoded.tier).toBe('free');
     expect(decoded.paidUntil).toBe(0);
   });
 
-  it('mints tier=pro with paidUntil from the canonically resolved subscription', async () => {
+  it('mints tier=pro with paidUntil from the canonical Store snapshot', async () => {
     const periodEnd = new Date(Date.now() + 86400000);
     entitlement.resolveActiveSubscription.mockResolvedValue({
       currentPeriodEnd: periodEnd,
+    });
+    paymentState.getSnapshot.mockResolvedValue({
+      entitlement: { plan: 'pro' },
+      subscription: {
+        currentPeriodEnd: periodEnd.toISOString(),
+      },
     });
 
     const token = await service.mintTicket('u1');
@@ -74,12 +84,16 @@ describe('EntitlementTicketService', () => {
   });
 
   it('throws PAY-010 when the active signing key is not configured', async () => {
-    entitlement.resolveActiveSubscription.mockResolvedValue(null);
+    paymentState.getSnapshot.mockResolvedValue({
+      entitlement: { plan: 'free' },
+      subscription: null,
+    });
 
     const moduleRef = await Test.createTestingModule({
       providers: [
         EntitlementTicketService,
         { provide: EntitlementService, useValue: entitlement },
+        { provide: PaymentStateService, useValue: paymentState },
         {
           provide: 'APP_CONFIG',
           useValue: {

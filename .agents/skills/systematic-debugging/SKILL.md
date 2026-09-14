@@ -43,7 +43,7 @@ Load `references/root-cause-tracing.md` only if origin remains hidden in a deep 
 
 - **Diagnose/review:** report root cause or smallest missing evidence; do not edit or create tests.
 - **Fix:** make one confirmed root-cause fix, then verify proportionally.
-- Follow local test policy. In this mobile repo, create widget/integration/TDD tests only when explicitly requested.
+- Follow local test policy. For mobile behavior work, read `mobile/.agents/rules/testing.md`; do not assume tests require a separate user request.
 - After three failed fixes, stop and discuss the architecture/invariant.
 
 ## Output Contract

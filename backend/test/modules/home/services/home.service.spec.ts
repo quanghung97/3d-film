@@ -173,11 +173,13 @@ describe('HomeService.getTabs', () => {
     expect(tabs.filter((t: any) => t.locked)).toHaveLength(0);
   });
 
-  it('Lifetime tier locks nothing', async () => {
+  it('treats an obsolete Lifetime tier as Free', async () => {
     const user = makeUser();
     await setup(user, 'love', 'lifetime');
 
     const tabs = await service.getTabs('u1');
-    expect(tabs.filter((t: any) => t.locked)).toHaveLength(0);
+    expect(tabs.filter((t: any) => t.locked)).toHaveLength(4);
+    expect(tabs.find((t: any) => t.key === 'love')?.locked).toBe(false);
+    expect(tabs.find((t: any) => t.key === 'career')?.locked).toBe(true);
   });
 });

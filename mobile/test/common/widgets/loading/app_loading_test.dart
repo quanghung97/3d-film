@@ -63,7 +63,7 @@ void main() {
     final expected = Color.lerp(
       colors.action.link,
       colors.text.base.white,
-      0.35,
+      0.65,
     )!;
 
     expect(painter.progressColors.first, expected.withValues(alpha: 0.2));

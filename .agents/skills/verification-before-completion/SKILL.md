@@ -1,173 +1,23 @@
 ---
 name: verification-before-completion
-description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
+description: Use before claiming work is complete or checks pass; match claims to executed checks on the current relevant state.
 ---
 
-# Verification Before Completion
+# Verify Before Claiming Completion
 
-## Overview
+1. Identify the evidence needed for the requested outcome.
+2. Run the appropriate checks from the owning repo; inspect exit status and relevant output.
+3. Review the final diff for scope, omissions, and unintended changes.
+4. Report what passed, what failed or could not run, and the limits of the evidence.
 
-Claiming work is complete without verification is dishonesty, not efficiency.
+Evidence remains valid while the relevant code, dependencies, configuration, and environment are unchanged. Reuse a completed run within the task; do not rerun solely because another message, review, or handoff occurred. Rerun affected checks after fixes or relevant state changes.
 
-**Core principle:** Evidence before claims, always.
+Select the smallest sufficient checks plus explicit repository requirements:
+- Bug/behavior change: focused regression or acceptance tests.
+- Shared code or cross-subsystem contract: affected callers/consumers and integration checks.
+- Build/type/config change: corresponding build/type/config validation.
+- Docs/skills: metadata, links, consistency, and affected scripts/examples where applicable.
 
-**Violating the letter of this rule is violating the spirit of this rule.**
+A focused test proves that scope, not the health of the entire repo. Lint does not prove build success; a graph does not prove runtime behavior; a subagent summary is not a substitute for reviewing its diff and check evidence. Reuse inspectable agent test output when it matches the final state; do not duplicate all checks automatically.
 
-## The Iron Law
-
-```
-NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
-```
-
-If you haven't run the verification command in this message, you cannot claim it passes.
-
-## The Gate Function
-
-```
-BEFORE claiming any status or expressing satisfaction:
-
-0. SCOPE: If this is a multi-subrepo workspace, use the verification matrix from working-in-multi-subrepo-workspaces
-1. IDENTIFY: What command proves this claim?
-2. RUN: Execute the FULL command (fresh, complete)
-3. READ: Full output, check exit code, count failures
-4. VERIFY: Does output confirm the claim?
-   - If NO: State actual status with evidence
-   - If YES: State claim WITH evidence
-5. ONLY THEN: Make the claim
-
-Skip any step = lying, not verifying
-```
-
-## Verification Matrix
-
-In a workspace with subrepos such as `backend/`, `frontend/`, `mobile/`, or `infra/`, one command rarely proves the whole claim. Use **REQUIRED SUB-SKILL:** working-in-multi-subrepo-workspaces to create or reuse a verification matrix.
-
-Minimum matrix:
-
-| Subrepo           | Claim                   | Required Evidence                  |
-| ----------------- | ----------------------- | ---------------------------------- |
-| Changed subrepo   | Local behavior works    | Focused test for touched code      |
-| Changed subrepo   | Subrepo is healthy      | Subrepo lint/test/build command    |
-| Contract consumer | Integration still works | Client/contract test or stated gap |
-| Infra             | Stack config is valid   | Config validation or smoke test    |
-
-Only claim rows that have fresh evidence. If a row cannot run, say why and do not describe it as passing.
-
-## Common Failures
-
-| Claim                  | Requires                               | Not Sufficient                 |
-| ---------------------- | -------------------------------------- | ------------------------------ |
-| Tests pass             | Test command output: 0 failures        | Previous run, "should pass"    |
-| Linter clean           | Linter output: 0 errors                | Partial check, extrapolation   |
-| Build succeeds         | Build command: exit 0                  | Linter passing, logs look good |
-| Bug fixed              | Test original symptom: passes          | Code changed, assumed fixed    |
-| Regression test works  | Red-green cycle verified               | Test passes once               |
-| Agent completed        | VCS diff shows changes                 | Agent reports "success"        |
-| Requirements met       | Line-by-line checklist                 | Tests passing                  |
-| Multi-subrepo verified | Verification matrix rows show evidence | Root-level tests only          |
-
-## Red Flags - STOP
-
-- Using "should", "probably", "seems to"
-- Expressing satisfaction before verification ("Great!", "Perfect!", "Done!", etc.)
-- About to commit/push/PR without verification
-- Trusting agent success reports
-- Relying on partial verification
-- Claiming all subrepos are verified after checking only root or one subrepo
-- Thinking "just this once"
-- Tired and wanting work over
-- **ANY wording implying success without having run verification**
-
-## Rationalization Prevention
-
-| Excuse                                  | Reality                |
-| --------------------------------------- | ---------------------- |
-| "Should work now"                       | RUN the verification   |
-| "I'm confident"                         | Confidence ≠ evidence  |
-| "Just this once"                        | No exceptions          |
-| "Linter passed"                         | Linter ≠ compiler      |
-| "Agent said success"                    | Verify independently   |
-| "I'm tired"                             | Exhaustion ≠ excuse    |
-| "Partial check is enough"               | Partial proves nothing |
-| "Different words so rule doesn't apply" | Spirit over letter     |
-
-## Key Patterns
-
-**Tests:**
-
-```
-✅ [Run test command] [See: 34/34 pass] "All tests pass"
-❌ "Should pass now" / "Looks correct"
-```
-
-**Regression tests (TDD Red-Green):**
-
-```
-✅ Write → Run (pass) → Revert fix → Run (MUST FAIL) → Restore → Run (pass)
-❌ "I've written a regression test" (without red-green verification)
-```
-
-**Build:**
-
-```
-✅ [Run build] [See: exit 0] "Build passes"
-❌ "Linter passed" (linter doesn't check compilation)
-```
-
-**Requirements:**
-
-```
-✅ Re-read plan → Create checklist → Verify each → Report gaps or completion
-❌ "Tests pass, phase complete"
-```
-
-**Multi-subrepo verification:**
-
-```
-Correct: Run backend row + frontend row + contract row, then report each result.
-Wrong: Run `go test ./...` in backend and claim frontend/mobile/infra are done.
-```
-
-**Agent delegation:**
-
-```
-✅ Agent reports success → Check VCS diff → Verify changes → Report actual state
-❌ Trust agent report
-```
-
-## Why This Matters
-
-From 24 failure memories:
-
-- your human partner said "I don't believe you" - trust broken
-- Undefined functions shipped - would crash
-- Missing requirements shipped - incomplete features
-- Time wasted on false completion → redirect → rework
-- Violates: "Honesty is a core value. If you lie, you'll be replaced."
-
-## When To Apply
-
-**ALWAYS before:**
-
-- ANY variation of success/completion claims
-- ANY expression of satisfaction
-- ANY positive statement about work state
-- Committing, PR creation, task completion
-- Moving to next task
-- Delegating to agents
-- Claiming a multi-subrepo verification matrix is complete
-
-**Rule applies to:**
-
-- Exact phrases
-- Paraphrases and synonyms
-- Implications of success
-- ANY communication suggesting completion/correctness
-
-## The Bottom Line
-
-**No shortcuts for verification.**
-
-Run the command. Read the output. THEN claim the result.
-
-This is non-negotiable.
+For several affected subsystems, maintain one compact verification matrix. For a single local change, a command and result suffice. Do not run unrelated suites or repeat an already demonstrated RED cycle. If verification is blocked, say precisely why; never label blocked or skipped checks as passing.
