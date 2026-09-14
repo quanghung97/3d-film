@@ -2,42 +2,33 @@ import { Injectable, Inject } from '@nestjs/common';
 import jwt from 'jsonwebtoken';
 import { AppException } from '@common/exceptions';
 import type { AppConfig } from '@/config/app.config';
-import { EntitlementService } from './entitlement.service';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
+import { PaymentStateService } from './payment-state.service';
 
 /**
  * EntitlementTicketService — mints a compact ES256 JWS "entitlement ticket"
  * for a user, encoding their current Pro/Free tier so the mobile app can
  * verify it fully offline against the bundled public key.
  *
- * `tier` and `paidUntil` are derived from `EntitlementService`'s canonical
- * subscription resolver (HIGH-28) so this ticket can never disagree with
- * `isPremium()`/`getTier()`/`SubscriptionService.getActiveSubscription()` on
- * which subscription is "the" active one — including which row wins when a
- * lifetime purchase overlaps a still-active legacy plan.
+ * `tier` and `paidUntil` are derived from the canonical Store snapshot, so a
+ * legacy subscription row cannot grant offline access.
  */
 @Injectable()
 export class EntitlementTicketService {
   constructor(
     @InjectPinoLogger(EntitlementTicketService.name)
     private readonly logger: PinoLogger,
-    private readonly entitlement: EntitlementService,
+    private readonly paymentState: PaymentStateService,
     @Inject('APP_CONFIG') private readonly config: AppConfig,
   ) {}
 
   async mintTicket(userId: string): Promise<string> {
-    // HIGH-28: single canonical resolve, shared with isPremium/getTier and
-    // SubscriptionService.getActiveSubscription — no separate active-window
-    // definition or manual sort re-implemented here.
-    const activeSub = await this.entitlement.resolveActiveSubscription(userId);
-    const isPremium = activeSub !== null;
+    const snapshot = await this.paymentState.getSnapshot(userId);
+    const isPremium = snapshot.entitlement.plan === 'pro';
     const tier: 'pro' | 'free' = isPremium ? 'pro' : 'free';
-    // HIGH-26: currentPeriodEnd is null for a Lifetime (never-expiring)
-    // subscription. Encode that as a far-future-but-finite epoch ms — a JWT
-    // claim must be valid JSON, and `Infinity` serializes to `null`.
     const paidUntil =
-      isPremium && activeSub
-        ? (activeSub.currentPeriodEnd?.getTime() ?? Number.MAX_SAFE_INTEGER)
+      isPremium && snapshot.subscription
+        ? new Date(snapshot.subscription.currentPeriodEnd).getTime()
         : 0;
 
     const issuedAt = Date.now();

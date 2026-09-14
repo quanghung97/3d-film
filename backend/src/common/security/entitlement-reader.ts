@@ -2,12 +2,10 @@
 export const ENTITLEMENT_READER = 'ENTITLEMENT_READER';
 
 /**
- * Entitlement tier for quota-limit lookups (`QuotaService.limitFor`). `free`
- * is no active subscription; `pro` is any active/trialing/in-grace paid
- * subscription whose plan is not the lifetime catalog slug; `lifetime` is a
- * paid subscription on the `Plan` row whose `slug === 'lifetime'`.
+ * Entitlement tier for quota-limit lookups. It is derived only from the
+ * canonical aggregate Store state.
  */
-export type EntitlementTier = 'free' | 'pro' | 'lifetime';
+export type EntitlementTier = 'free' | 'pro';
 
 /**
  * Port: answers "is this user premium?" / "what tier is this user on?"

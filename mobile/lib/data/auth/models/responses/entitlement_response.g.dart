@@ -8,7 +8,11 @@ part of 'entitlement_response.dart';
 
 _EntitlementResponse _$EntitlementResponseFromJson(Map<String, dynamic> json) =>
     _EntitlementResponse(
-      plan: json['plan'] as String,
+      plan: $enumDecode(
+        _$PaymentPlanEnumMap,
+        json['plan'],
+        unknownValue: PaymentPlan.free,
+      ),
       preferredInterpretationStyle: $enumDecode(
         _$OnboardingReadingVoiceEnumMap,
         json['preferred_interpretation_style'],
@@ -19,6 +23,8 @@ _EntitlementResponse _$EntitlementResponseFromJson(Map<String, dynamic> json) =>
       ),
       ahaConsumed: json['aha_consumed'] as bool,
     );
+
+const _$PaymentPlanEnumMap = {PaymentPlan.free: 'free', PaymentPlan.pro: 'pro'};
 
 const _$OnboardingReadingVoiceEnumMap = {
   OnboardingReadingVoice.digitalSoulmate: 'digital_soulmate',

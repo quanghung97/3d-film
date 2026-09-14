@@ -8,10 +8,15 @@ import 'package:lifelight/common/widgets/plan_card.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/paywall/entities/plan_entity.dart';
+import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
@@ -20,12 +25,12 @@ import 'package:lifelight/presentation/paywall/widgets/paywall_feature_chips.dar
 
 /// Premium paywall screen shown at [Routes.paywall].
 ///
-/// All copy (benefits) and product data are mock/placeholder — see
-/// `MockIapService` and `AppSubscriptionProduct`
-/// (TODO(replace-store-ids)). Lists the benefits and the (mock) purchasable
-/// products, and runs the purchase/restore flow through [PaywallBloc].
+/// Lists the Store-backed products and runs the verified purchase/restore flow
+/// through [PaywallBloc].
 class PaywallScreen extends StatelessWidget {
-  const PaywallScreen({super.key});
+  const PaywallScreen({this.trigger = PaywallTrigger.ordinary, super.key});
+
+  final PaywallTrigger trigger;
 
   void _listener(BuildContext context, PaywallState state) {
     final l10n = AppLocalizations.of(context)!;
@@ -35,7 +40,13 @@ class PaywallScreen extends StatelessWidget {
     }
     AppLoading.dismiss(context);
     if (state.purchaseStatus == AppBlocStatus.success) {
-      context.pop(true);
+      final snapshot = state.paymentState;
+      if (snapshot != null) {
+        context.read<AuthBloc?>()?.add(
+          AuthEvent.entitlementSnapshotApplied(snapshot),
+        );
+        context.pop(PaywallResult.verified(trigger, snapshot));
+      }
     } else if (state.purchaseStatus == AppBlocStatus.failure) {
       final message = switch (state.error?.code) {
         PaywallErrorCode.purchaseFailed => l10n.paywallPurchaseFailed,
@@ -83,7 +94,8 @@ class PaywallScreen extends StatelessWidget {
               ..._buildActionsButton(context),
 
               SafeArea(
-                child: Padding(
+                child: SingleChildScrollView(
+                  key: PaywallKey.scrollView,
                   padding: EdgeInsets.symmetric(horizontal: 16.w),
                   child: Column(
                     children: [
@@ -98,55 +110,41 @@ class PaywallScreen extends StatelessWidget {
                         textAlign: TextAlign.center,
                       ),
                       16.verticalSpace,
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Text(
-                              l10n.deepenYourCosmicJourneyDescription,
-                              style: context.textTheme.body.compact.copyWith(
-                                color: context.appColors.text.base.white
-                                    .withValues(alpha: 0.8),
-                                fontFamily: AppTokenFontFamilies.serif,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            20.verticalSpace,
-                            //* Row chip can scoll horizontally
-                            PaywallFeatureChips(
-                              features: selectedPlanType.features,
-                            ),
-                            24.verticalSpace,
-                            _buildPlanCardRow(
-                              context: context,
-                              selectedPlanType: selectedPlanType,
-                            ),
-                            16.verticalSpace,
-                            AppButton(
-                              label: l10n.startWithProTrial(7),
-                              buttonKey: PaywallKey.startTrialButton,
-                              onPressed: () => context.read<PaywallBloc>().add(
-                                const PaywallEvent.purchaseRequested(),
-                              ),
-                            ),
-                            8.verticalSpace,
-                            AppButton(
-                              label: l10n.continueWithFree,
-                              variant: AppButtonVariant.secondary,
-                              buttonKey: PaywallKey.continueWithFreeButton,
-                              onPressed: () => context.pop(false),
-                            ),
-                            8.verticalSpace,
-                            Text(
-                              l10n.trialCancelAnytime,
-                              style: context.textTheme.body.text5.copyWith(
-                                color:
-                                    context.appColors.text.base.whiteSecondary,
-                                fontFamily: AppTokenFontFamilies.serif,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
+                      Text(
+                        l10n.deepenYourCosmicJourneyDescription,
+                        style: context.textTheme.body.compact.copyWith(
+                          color: context.appColors.text.base.white.withValues(
+                            alpha: 0.8,
+                          ),
+                          fontFamily: AppTokenFontFamilies.serif,
                         ),
+                        textAlign: TextAlign.center,
+                      ),
+                      20.verticalSpace,
+                      //* Row chip can scoll horizontally
+                      PaywallFeatureChips(
+                        key: PaywallKey.featureChipsScroll,
+                        features: selectedPlanType.features,
+                      ),
+                      24.verticalSpace,
+                      _buildPlanCardRow(
+                        context: context,
+                        selectedPlanType: selectedPlanType,
+                        products: state.products,
+                      ),
+                      16.verticalSpace,
+                      AppButton(
+                        label: l10n.paywallCta,
+                        buttonKey: PaywallKey.startTrialButton,
+                        onPressed: () => _requestPurchase(context),
+                      ),
+                      8.verticalSpace,
+                      AppButton(
+                        label: l10n.continueWithFree,
+                        variant: AppButtonVariant.secondary,
+                        buttonKey: PaywallKey.continueWithFreeButton,
+                        onPressed: () =>
+                            context.pop(PaywallResult.cancelled(trigger)),
                       ),
                     ],
                   ),
@@ -160,33 +158,39 @@ class PaywallScreen extends StatelessWidget {
   }
 
   Widget _buildPlanCardRow({
-    required PlanType selectedPlanType,
+    required StoreProductId selectedPlanType,
     required BuildContext context,
+    required List<IapProduct> products,
   }) {
     return SizedBox(
       width: double.infinity,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
-        children: List.generate(PlanType.values.length, (index) {
-          final plan = PlanType.values[index];
-          return Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(
-                right: index != PlanType.values.length - 1 ? 16.w : 0,
-              ),
-              child: PlanCard(
-                fullWidth: true,
-                onTap: () {
-                  context.read<PaywallBloc>().add(
-                    PaywallEvent.planSelected(plan.storeId),
-                  );
-                },
-                planType: plan,
-                isActive: plan == selectedPlanType,
-              ),
-            ),
-          );
-        }),
+        children: products
+            .map((product) {
+              final plan = product.productId;
+              return Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    right: plan != products.last.productId ? 16.w : 0,
+                  ),
+                  child: PlanCard(
+                    key: PaywallKey.planCard(plan.wireValue),
+                    fullWidth: true,
+                    onTap: () {
+                      context.read<PaywallBloc>().add(
+                        PaywallEvent.planSelected(plan),
+                      );
+                    },
+                    planType: plan,
+                    isActive: plan == selectedPlanType,
+                    priceDisplay: product.priceDisplay,
+                    priceKey: PaywallKey.planPrice(plan.wireValue),
+                  ),
+                ),
+              );
+            })
+            .toList(growable: false),
       ),
     );
   }
@@ -198,7 +202,8 @@ class PaywallScreen extends StatelessWidget {
         left: 16.w,
         child: IconButton(
           key: PaywallKey.closeButton,
-          onPressed: () => Navigator.pop(context, false),
+          onPressed: () =>
+              Navigator.pop(context, PaywallResult.cancelled(trigger)),
           icon: Assets.icons.circleXmark.svg(
             color: Colors.white,
             width: 20.r,
@@ -211,9 +216,7 @@ class PaywallScreen extends StatelessWidget {
         right: 16.w,
         child: IconButton(
           key: PaywallKey.restoreButton,
-          onPressed: () => context.read<PaywallBloc>().add(
-            const PaywallEvent.restoreRequested(),
-          ),
+          onPressed: () => _requestRestore(context),
           icon: Text(
             AppLocalizations.of(context)!.paywallRestore,
             style: context.textTheme.body.compact.medium.copyWith(
@@ -223,5 +226,23 @@ class PaywallScreen extends StatelessWidget {
         ),
       ),
     ];
+  }
+
+  void _requestPurchase(BuildContext context) {
+    final authBloc = context.read<AuthBloc?>();
+    if (authBloc != null && authBloc.state.user == null) {
+      context.push(Routes.login, extra: Routes.paywall);
+      return;
+    }
+    context.read<PaywallBloc>().add(const PaywallEvent.purchaseRequested());
+  }
+
+  void _requestRestore(BuildContext context) {
+    final authBloc = context.read<AuthBloc?>();
+    if (authBloc != null && authBloc.state.user == null) {
+      context.push(Routes.login, extra: Routes.paywall);
+      return;
+    }
+    context.read<PaywallBloc>().add(const PaywallEvent.restoreRequested());
   }
 }

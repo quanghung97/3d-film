@@ -5,6 +5,7 @@ import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/paywall/entities/plan_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
@@ -13,12 +14,16 @@ class PlanCard extends StatelessWidget {
     required this.onTap,
     required this.planType,
     required this.isActive,
+    required this.priceDisplay,
+    this.priceKey,
     this.fullWidth = false,
     super.key,
   });
 
-  final PlanType planType;
+  final StoreProductId planType;
   final bool isActive;
+  final String priceDisplay;
+  final Key? priceKey;
   final bool fullWidth;
   final VoidCallback onTap;
 
@@ -54,7 +59,8 @@ class PlanCard extends StatelessWidget {
                 ),
                 8.verticalSpace,
                 Text(
-                  '\$19',
+                  priceDisplay,
+                  key: priceKey,
                   style: context.textTheme.body.text1.semibold.copyWith(
                     color: context.appColors.text.base.white.withValues(
                       alpha: 0.8,

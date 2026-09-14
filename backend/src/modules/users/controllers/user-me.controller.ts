@@ -8,7 +8,7 @@ import {
 
 import { CurrentUserId } from '@common/decorators/current-user.decorator';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
-import type { UserMeResult } from '../interfaces';
+import type { CanonicalUserSnapshot } from '../interfaces';
 import { UsersService } from '../services/users.service';
 
 @ApiTags('User')
@@ -22,7 +22,7 @@ export class UserMeController {
   @ApiOperation({ summary: 'Get the authenticated user profile' })
   @ApiResponse({ status: 200, description: 'User profile retrieved' })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
-  getMe(@CurrentUserId() userId: string): Promise<UserMeResult> {
+  getMe(@CurrentUserId() userId: string): Promise<CanonicalUserSnapshot> {
     return this.usersService.getMe(userId);
   }
 }

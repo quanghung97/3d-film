@@ -4419,6 +4419,560 @@
       "comment": null
     },
     {
+      "name": "subscription_google_token_aliases",
+      "schema": "public",
+      "columns": {
+        "first_seen_at": {
+          "name": "first_seen_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "last_seen_as_current_at": {
+          "name": "last_seen_as_current_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "last_seen_at": {
+          "name": "last_seen_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "lineage_id": {
+          "name": "lineage_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "purchase_token": {
+          "name": "purchase_token",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "purchase_token_hash": {
+          "name": "purchase_token_hash",
+          "type": "varchar(64)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": 64,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": [
+            "lineage_id",
+            "last_seen_as_current_at"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "subscription_google_token_aliases_lineage_last_current_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": true,
+          "keyName": "subscription_google_token_aliases_pkey",
+          "primary": true,
+          "unique": true
+        },
+        {
+          "columnNames": [
+            "purchase_token_hash"
+          ],
+          "composite": false,
+          "constraint": true,
+          "keyName": "subscription_google_token_aliases_purchase_token_hash_unique",
+          "primary": false,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "subscription_google_token_aliases_seen_at_check",
+          "expression": "\"last_seen_at\" >= \"first_seen_at\"",
+          "definition": "check (\"last_seen_at\" >= \"first_seen_at\")"
+        }
+      ],
+      "triggers": [],
+      "foreignKeys": {
+        "subscription_google_token_aliases_lineage_id_foreign": {
+          "columnNames": [
+            "lineage_id"
+          ],
+          "constraintName": "subscription_google_token_aliases_lineage_id_foreign",
+          "localTableName": "public.subscription_google_token_aliases",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.subscription_lineages",
+          "deleteRule": "cascade"
+        }
+      },
+      "comment": null
+    },
+    {
+      "name": "subscription_lineages",
+      "schema": "public",
+      "columns": {
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "current_owner_user_id": {
+          "name": "current_owner_user_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": true,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "provider": {
+          "name": "provider",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "provider_lineage_key": {
+          "name": "provider_lineage_key",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": [
+            "current_owner_user_id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "subscription_lineages_current_owner_user_id_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
+            "id",
+            "provider"
+          ],
+          "composite": true,
+          "constraint": true,
+          "keyName": "subscription_lineages_id_provider_unique",
+          "primary": false,
+          "unique": true
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": true,
+          "keyName": "subscription_lineages_pkey",
+          "primary": true,
+          "unique": true
+        },
+        {
+          "columnNames": [
+            "provider",
+            "provider_lineage_key"
+          ],
+          "composite": true,
+          "constraint": true,
+          "keyName": "subscription_lineages_provider_lineage_key_unique",
+          "primary": false,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "subscription_lineages_provider_check",
+          "expression": "\"provider\" in ('apple', 'google')",
+          "definition": "check (\"provider\" in ('apple', 'google'))"
+        }
+      ],
+      "triggers": [],
+      "foreignKeys": {
+        "subscription_lineages_current_owner_user_id_foreign": {
+          "columnNames": [
+            "current_owner_user_id"
+          ],
+          "constraintName": "subscription_lineages_current_owner_user_id_foreign",
+          "localTableName": "public.subscription_lineages",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.users",
+          "deleteRule": "set null"
+        }
+      },
+      "comment": null
+    },
+    {
+      "name": "subscription_ownership_events",
+      "schema": "public",
+      "columns": {
+        "event_type": {
+          "name": "event_type",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "from_user_id": {
+          "name": "from_user_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "lineage_id": {
+          "name": "lineage_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "occurred_at": {
+          "name": "occurred_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "store_snapshot_hash": {
+          "name": "store_snapshot_hash",
+          "type": "varchar(64)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 64,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "store_snapshot_id": {
+          "name": "store_snapshot_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "to_user_id": {
+          "name": "to_user_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": [
+            "lineage_id",
+            "occurred_at"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "subscription_ownership_events_lineage_occurred_at_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": true,
+          "keyName": "subscription_ownership_events_pkey",
+          "primary": true,
+          "unique": true
+        },
+        {
+          "columnNames": [
+            "to_user_id"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "subscription_ownership_events_to_user_id_index",
+          "primary": false,
+          "unique": false
+        }
+      ],
+      "checks": [
+        {
+          "name": "subscription_ownership_events_type_users_check",
+          "expression": "\"event_type\" = 'initial_claim' and \"from_user_id\" is null or \"event_type\" = 'ownership_transfer' and \"from_user_id\" is not null and \"from_user_id\" <> \"to_user_id\"",
+          "definition": "check (\"event_type\" = 'initial_claim' and \"from_user_id\" is null or \"event_type\" = 'ownership_transfer' and \"from_user_id\" is not null and \"from_user_id\" <> \"to_user_id\")"
+        }
+      ],
+      "triggers": [],
+      "foreignKeys": {
+        "subscription_ownership_events_lineage_id_foreign": {
+          "columnNames": [
+            "lineage_id"
+          ],
+          "constraintName": "subscription_ownership_events_lineage_id_foreign",
+          "localTableName": "public.subscription_ownership_events",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.subscription_lineages",
+          "deleteRule": "restrict"
+        }
+      },
+      "comment": null
+    },
+    {
       "name": "subscription_ownership_logs",
       "schema": "public",
       "columns": {
@@ -4599,6 +5153,227 @@
       "comment": null
     },
     {
+      "name": "subscription_transaction_events",
+      "schema": "public",
+      "columns": {
+        "applied_at": {
+          "name": "applied_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": "now()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "event_type": {
+          "name": "event_type",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": true,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": "gen_random_uuid()",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "latest_transaction_id": {
+          "name": "latest_transaction_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "lineage_id": {
+          "name": "lineage_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": true,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "normalized_state": {
+          "name": "normalized_state",
+          "type": "jsonb",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "json"
+        },
+        "store_snapshot_at": {
+          "name": "store_snapshot_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "store_snapshot_hash": {
+          "name": "store_snapshot_hash",
+          "type": "varchar(64)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 64,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "store_snapshot_id": {
+          "name": "store_snapshot_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        }
+      },
+      "indexes": [
+        {
+          "columnNames": [
+            "lineage_id",
+            "store_snapshot_hash"
+          ],
+          "composite": true,
+          "constraint": true,
+          "keyName": "subscription_transaction_events_lineage_snapshot_hash_unique",
+          "primary": false,
+          "unique": true
+        },
+        {
+          "columnNames": [
+            "lineage_id",
+            "store_snapshot_at"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "subscription_transaction_events_lineage_store_snapshot_at_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
+            "id"
+          ],
+          "composite": false,
+          "constraint": true,
+          "keyName": "subscription_transaction_events_pkey",
+          "primary": true,
+          "unique": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "subscription_transaction_events_normalized_state_shape_check",
+          "expression": "\n          jsonb_typeof(\"normalized_state\") = 'object'\n          and \"normalized_state\" ?& array[\n            'currentProductId', 'billingPeriod', 'status',\n            'currentPeriodStart', 'currentPeriodEnd', 'autoRenewing', 'isEntitling',\n            'pendingProductId', 'pendingEffectiveAt',\n            'revokedAt', 'revocationReason'\n          ]\n          and (\n            \"normalized_state\" - array[\n              'currentProductId', 'billingPeriod', 'status',\n              'currentPeriodStart', 'currentPeriodEnd', 'autoRenewing', 'isEntitling',\n              'pendingProductId', 'pendingEffectiveAt',\n              'revokedAt', 'revocationReason'\n            ]\n          ) = '{}'::jsonb\n          and jsonb_typeof(\"normalized_state\"->'currentProductId') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'billingPeriod') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'status') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'currentPeriodStart') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'currentPeriodEnd') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'autoRenewing') = 'boolean'\n          and jsonb_typeof(\"normalized_state\"->'isEntitling') = 'boolean'\n          and jsonb_typeof(\"normalized_state\"->'pendingProductId') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'pendingEffectiveAt') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'revokedAt') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'revocationReason') in ('string', 'null')\n        ",
+          "definition": "check (\n          jsonb_typeof(\"normalized_state\") = 'object'\n          and \"normalized_state\" ?& array[\n            'currentProductId', 'billingPeriod', 'status',\n            'currentPeriodStart', 'currentPeriodEnd', 'autoRenewing', 'isEntitling',\n            'pendingProductId', 'pendingEffectiveAt',\n            'revokedAt', 'revocationReason'\n          ]\n          and (\n            \"normalized_state\" - array[\n              'currentProductId', 'billingPeriod', 'status',\n              'currentPeriodStart', 'currentPeriodEnd', 'autoRenewing', 'isEntitling',\n              'pendingProductId', 'pendingEffectiveAt',\n              'revokedAt', 'revocationReason'\n            ]\n          ) = '{}'::jsonb\n          and jsonb_typeof(\"normalized_state\"->'currentProductId') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'billingPeriod') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'status') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'currentPeriodStart') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'currentPeriodEnd') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'autoRenewing') = 'boolean'\n          and jsonb_typeof(\"normalized_state\"->'isEntitling') = 'boolean'\n          and jsonb_typeof(\"normalized_state\"->'pendingProductId') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'pendingEffectiveAt') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'revokedAt') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'revocationReason') in ('string', 'null')\n        )"
+        },
+        {
+          "name": "subscription_transaction_events_type_check",
+          "expression": "\"event_type\" in ('purchase', 'renewal', 'refund_or_revocation', 'material_state_change')",
+          "definition": "check (\"event_type\" in ('purchase', 'renewal', 'refund_or_revocation', 'material_state_change'))"
+        }
+      ],
+      "triggers": [],
+      "foreignKeys": {
+        "subscription_transaction_events_lineage_id_foreign": {
+          "columnNames": [
+            "lineage_id"
+          ],
+          "constraintName": "subscription_transaction_events_lineage_id_foreign",
+          "localTableName": "public.subscription_transaction_events",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.subscription_lineages",
+          "deleteRule": "restrict"
+        }
+      },
+      "comment": null
+    },
+    {
       "name": "subscriptions",
       "schema": "public",
       "columns": {
@@ -4618,6 +5393,23 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "boolean"
+        },
+        "billing_period": {
+          "name": "billing_period",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
         },
         "created_at": {
           "name": "created_at",
@@ -4687,6 +5479,23 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
+        "current_product_id": {
+          "name": "current_product_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
         "deleted_at": {
           "name": "deleted_at",
           "type": "timestamptz(6)",
@@ -4721,6 +5530,74 @@
           "enumItems": [],
           "mappedType": "uuid"
         },
+        "is_entitling": {
+          "name": "is_entitling",
+          "type": "boolean",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "boolean"
+        },
+        "last_store_reconciled_at": {
+          "name": "last_store_reconciled_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "latest_transaction_id": {
+          "name": "latest_transaction_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "lineage_id": {
+          "name": "lineage_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
         "offer_identifier": {
           "name": "offer_identifier",
           "type": "varchar(255)",
@@ -4737,6 +5614,40 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "string"
+        },
+        "pending_effective_at": {
+          "name": "pending_effective_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "pending_product_id": {
+          "name": "pending_product_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
         },
         "plan_id": {
           "name": "plan_id",
@@ -4874,6 +5785,40 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
+        "revocation_reason": {
+          "name": "revocation_reason",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
         "status": {
           "name": "status",
           "type": "varchar(255)",
@@ -4890,6 +5835,57 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "string"
+        },
+        "store_snapshot_at": {
+          "name": "store_snapshot_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "store_snapshot_hash": {
+          "name": "store_snapshot_hash",
+          "type": "varchar(64)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 64,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
+        "store_snapshot_id": {
+          "name": "store_snapshot_id",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
         },
         "trial_end": {
           "name": "trial_end",
@@ -4990,6 +5986,25 @@
           "unique": true
         },
         {
+          "columnNames": [],
+          "composite": false,
+          "constraint": true,
+          "keyName": "subscriptions_lineage_id_unique",
+          "primary": false,
+          "unique": true,
+          "expression": "alter table \"subscriptions\" add constraint \"subscriptions_lineage_id_unique\" unique (\"lineage_id\")"
+        },
+        {
+          "columnNames": [
+            "pending_effective_at"
+          ],
+          "composite": false,
+          "constraint": false,
+          "keyName": "subscriptions_pending_effective_at_index",
+          "primary": false,
+          "unique": false
+        },
+        {
           "columnNames": [
             "id"
           ],
@@ -5001,12 +6016,34 @@
         },
         {
           "columnNames": [
+            "last_store_reconciled_at",
+            "id"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "subscriptions_reconciliation_due_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
             "status",
             "current_period_end"
           ],
           "composite": true,
           "constraint": false,
           "keyName": "subscriptions_status_current_period_end_index",
+          "primary": false,
+          "unique": false
+        },
+        {
+          "columnNames": [
+            "status",
+            "store_snapshot_at"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "subscriptions_status_store_snapshot_at_index",
           "primary": false,
           "unique": false
         },
@@ -5033,9 +6070,54 @@
           "unique": false
         }
       ],
-      "checks": [],
+      "checks": [
+        {
+          "name": "subscriptions_canonical_entitling_check",
+          "expression": "\"lineage_id\" is null or \"is_entitling\" is not null",
+          "definition": "check (\"lineage_id\" is null or \"is_entitling\" is not null)"
+        },
+        {
+          "name": "subscriptions_canonical_period_end_check",
+          "expression": "\"lineage_id\" is null or \"current_period_end\" is not null",
+          "definition": "check (\"lineage_id\" is null or \"current_period_end\" is not null)"
+        },
+        {
+          "name": "subscriptions_canonical_status_check",
+          "expression": "\"lineage_id\" is null or \"status\"::text = 'active'::text or \"status\"::text = 'grace_period'::text or \"status\"::text = 'billing_retry'::text or \"status\"::text = 'expired'::text or \"status\"::text = 'revoked'::text or \"status\"::text = 'superseded'::text",
+          "definition": "check (\"lineage_id\" is null or \"status\"::text = 'active'::text or \"status\"::text = 'grace_period'::text or \"status\"::text = 'billing_retry'::text or \"status\"::text = 'expired'::text or \"status\"::text = 'revoked'::text or \"status\"::text = 'superseded'::text)"
+        },
+        {
+          "name": "subscriptions_pending_product_effective_at_check",
+          "expression": "\n        \"lineage_id\" is null\n        or (\"pending_product_id\" is null and \"pending_effective_at\" is null)\n        or (\n          \"pending_product_id\" is not null\n          and \"pending_effective_at\" is not null\n          and (\n            \"pending_product_id\" = 'com.geniport.lifelight.monthly'\n            or \"pending_product_id\" = 'com.geniport.lifelight.annual'\n          )\n        )\n      ",
+          "definition": "check (\n        \"lineage_id\" is null\n        or (\"pending_product_id\" is null and \"pending_effective_at\" is null)\n        or (\n          \"pending_product_id\" is not null\n          and \"pending_effective_at\" is not null\n          and (\n            \"pending_product_id\" = 'com.geniport.lifelight.monthly'\n            or \"pending_product_id\" = 'com.geniport.lifelight.annual'\n          )\n        )\n      )"
+        },
+        {
+          "name": "subscriptions_store_product_period_check",
+          "expression": "\n        \"lineage_id\" is null\n        or (\n          \"current_product_id\" is not null\n          and \"billing_period\" is not null\n          and (\n            (\"current_product_id\" = 'com.geniport.lifelight.monthly' and \"billing_period\" = 'monthly')\n            or (\"current_product_id\" = 'com.geniport.lifelight.annual' and \"billing_period\" = 'yearly')\n          )\n        )\n      ",
+          "definition": "check (\n        \"lineage_id\" is null\n        or (\n          \"current_product_id\" is not null\n          and \"billing_period\" is not null\n          and (\n            (\"current_product_id\" = 'com.geniport.lifelight.monthly' and \"billing_period\" = 'monthly')\n            or (\"current_product_id\" = 'com.geniport.lifelight.annual' and \"billing_period\" = 'yearly')\n          )\n        )\n      )"
+        },
+        {
+          "name": "subscriptions_store_snapshot_check",
+          "expression": "\n        \"lineage_id\" is null\n        or (\n          \"latest_transaction_id\" is not null\n          and \"store_snapshot_id\" is not null\n          and \"store_snapshot_hash\" is not null\n          and (\n            (\"provider\" = 'apple' and \"store_snapshot_at\" is not null)\n            or (\"provider\" = 'google' and \"store_snapshot_at\" is null)\n          )\n        )\n      ",
+          "definition": "check (\n        \"lineage_id\" is null\n        or (\n          \"latest_transaction_id\" is not null\n          and \"store_snapshot_id\" is not null\n          and \"store_snapshot_hash\" is not null\n          and (\n            (\"provider\" = 'apple' and \"store_snapshot_at\" is not null)\n            or (\"provider\" = 'google' and \"store_snapshot_at\" is null)\n          )\n        )\n      )"
+        }
+      ],
       "triggers": [],
-      "foreignKeys": {},
+      "foreignKeys": {
+        "subscriptions_lineage_id_provider_foreign": {
+          "columnNames": [
+            "lineage_id",
+            "provider"
+          ],
+          "constraintName": "subscriptions_lineage_id_provider_foreign",
+          "localTableName": "public.subscriptions",
+          "referencedColumnNames": [
+            "id",
+            "provider"
+          ],
+          "referencedTableName": "public.subscription_lineages"
+        }
+      },
       "comment": null
     },
     {
@@ -7184,6 +8266,57 @@
           "enumItems": [],
           "mappedType": "uuid"
         },
+        "lineage_id": {
+          "name": "lineage_id",
+          "type": "uuid",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "uuid"
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "text",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": null,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "text"
+        },
+        "processed_at": {
+          "name": "processed_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
         "provider": {
           "name": "provider",
           "type": "varchar(255)",
@@ -7217,6 +8350,57 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "datetime"
+        },
+        "store_event_at": {
+          "name": "store_event_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "store_snapshot_at": {
+          "name": "store_snapshot_at",
+          "type": "timestamptz(6)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 6,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "datetime"
+        },
+        "store_snapshot_hash": {
+          "name": "store_snapshot_hash",
+          "type": "varchar(64)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 64,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
         }
       },
       "indexes": [
@@ -7230,6 +8414,17 @@
           "keyName": "webhook_event_provider_event_id_unique",
           "primary": false,
           "unique": true
+        },
+        {
+          "columnNames": [
+            "lineage_id",
+            "store_event_at"
+          ],
+          "composite": true,
+          "constraint": false,
+          "keyName": "webhook_events_lineage_store_event_at_index",
+          "primary": false,
+          "unique": false
         },
         {
           "columnNames": [
@@ -7252,9 +8447,27 @@
           "unique": false
         }
       ],
-      "checks": [],
+      "checks": [
+        {
+          "name": "webhook_events_outcome_check",
+          "expression": "\n        \"outcome\" is null\n        or \"outcome\" in ('applied', 'ignored_stale', 'ignored_no_lineage', 'ignored_noop')\n      ",
+          "definition": "check (\n        \"outcome\" is null\n        or \"outcome\" in ('applied', 'ignored_stale', 'ignored_no_lineage', 'ignored_noop')\n      )"
+        }
+      ],
       "triggers": [],
-      "foreignKeys": {},
+      "foreignKeys": {
+        "webhook_events_lineage_id_foreign": {
+          "columnNames": [
+            "lineage_id"
+          ],
+          "constraintName": "webhook_events_lineage_id_foreign",
+          "localTableName": "public.webhook_events",
+          "referencedColumnNames": [
+            "id"
+          ],
+          "referencedTableName": "public.subscription_lineages"
+        }
+      },
       "comment": null
     },
     {

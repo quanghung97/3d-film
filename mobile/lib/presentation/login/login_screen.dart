@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,7 +30,10 @@ import 'package:lifelight/presentation/login/widgets/social_login_button.dart';
 /// checkbox is accepted — screen-local `_accepted` state, not bloc-worthy (a
 /// single transient toggle with no cross-widget consumer).
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  const LoginScreen({this.returnLocation, super.key});
+
+  /// Optional route to restore after an authenticated paywall entry.
+  final String? returnLocation;
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -60,8 +64,15 @@ class _LoginScreenState extends State<LoginScreen> {
     }
     AppLoading.dismiss(context);
     if (!context.mounted) return;
-    if (state.status == AppBlocStatus.success && state.user != null) {
-      context.read<AuthBloc>().add(AuthEvent.loginSucceeded(state.user!));
+    if (state.status == AppBlocStatus.success && state.session != null) {
+      final authBloc = context.read<AuthBloc>();
+      authBloc.add(AuthEvent.sessionAdopted(state.session!));
+      final returnLocation = widget.returnLocation;
+      if (returnLocation != null) {
+        // The paywall is an allowed pre-auth location. Move there before the
+        // auth-state refresh redirects this login route to the home route.
+        context.go(returnLocation);
+      }
     } else if (state.status == AppBlocStatus.failure &&
         state.error?.kind != ApiExceptionKind.client) {
       AppToast.show(
@@ -129,6 +140,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: isLoading
                         ? null
                         : () => _dispatch(context, SocialAuthProvider.facebook),
+                  ),
+
+                  TextButton(
+                    onPressed: () => context.push(Routes.pinSetup),
+                    child: const Text('PIN Setup'),
                   ),
                 ],
               );

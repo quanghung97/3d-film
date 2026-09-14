@@ -128,7 +128,7 @@ return restoreRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  productsRequested,TResult Function( String productId)?  planSelected,TResult Function()?  purchaseRequested,TResult Function( IapPurchase purchase)?  purchaseUpdated,TResult Function()?  restoreRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  productsRequested,TResult Function( StoreProductId productId)?  planSelected,TResult Function()?  purchaseRequested,TResult Function( IapPurchase purchase)?  purchaseUpdated,TResult Function()?  restoreRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case PaywallProductsRequested() when productsRequested != null:
 return productsRequested();case PaywallPlanSelected() when planSelected != null:
@@ -153,7 +153,7 @@ return restoreRequested();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  productsRequested,required TResult Function( String productId)  planSelected,required TResult Function()  purchaseRequested,required TResult Function( IapPurchase purchase)  purchaseUpdated,required TResult Function()  restoreRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  productsRequested,required TResult Function( StoreProductId productId)  planSelected,required TResult Function()  purchaseRequested,required TResult Function( IapPurchase purchase)  purchaseUpdated,required TResult Function()  restoreRequested,}) {final _that = this;
 switch (_that) {
 case PaywallProductsRequested():
 return productsRequested();case PaywallPlanSelected():
@@ -174,7 +174,7 @@ return restoreRequested();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  productsRequested,TResult? Function( String productId)?  planSelected,TResult? Function()?  purchaseRequested,TResult? Function( IapPurchase purchase)?  purchaseUpdated,TResult? Function()?  restoreRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  productsRequested,TResult? Function( StoreProductId productId)?  planSelected,TResult? Function()?  purchaseRequested,TResult? Function( IapPurchase purchase)?  purchaseUpdated,TResult? Function()?  restoreRequested,}) {final _that = this;
 switch (_that) {
 case PaywallProductsRequested() when productsRequested != null:
 return productsRequested();case PaywallPlanSelected() when planSelected != null:
@@ -228,7 +228,7 @@ class PaywallPlanSelected implements PaywallEvent {
   const PaywallPlanSelected(this.productId);
   
 
- final  String productId;
+ final  StoreProductId productId;
 
 /// Create a copy of PaywallEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -260,7 +260,7 @@ abstract mixin class $PaywallPlanSelectedCopyWith<$Res> implements $PaywallEvent
   factory $PaywallPlanSelectedCopyWith(PaywallPlanSelected value, $Res Function(PaywallPlanSelected) _then) = _$PaywallPlanSelectedCopyWithImpl;
 @useResult
 $Res call({
- String productId
+ StoreProductId productId
 });
 
 
@@ -280,7 +280,7 @@ class _$PaywallPlanSelectedCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? productId = null,}) {
   return _then(PaywallPlanSelected(
 null == productId ? _self.productId : productId // ignore: cast_nullable_to_non_nullable
-as String,
+as StoreProductId,
   ));
 }
 
@@ -420,7 +420,7 @@ String toString() {
 /// @nodoc
 mixin _$PaywallState {
 
- AppBlocStatus get purchaseStatus; AppBlocStatus get loadProductsStatus; List<IapProduct> get products; String? get selectedProductId; ApiException? get error;
+ AppBlocStatus get purchaseStatus; AppBlocStatus get loadProductsStatus; List<IapProduct> get products; StoreProductId? get selectedProductId; ApiException? get error; PaymentStateSnapshotEntity? get paymentState;
 /// Create a copy of PaywallState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -431,16 +431,16 @@ $PaywallStateCopyWith<PaywallState> get copyWith => _$PaywallStateCopyWithImpl<P
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallState&&(identical(other.purchaseStatus, purchaseStatus) || other.purchaseStatus == purchaseStatus)&&(identical(other.loadProductsStatus, loadProductsStatus) || other.loadProductsStatus == loadProductsStatus)&&const DeepCollectionEquality().equals(other.products, products)&&(identical(other.selectedProductId, selectedProductId) || other.selectedProductId == selectedProductId)&&(identical(other.error, error) || other.error == error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaywallState&&(identical(other.purchaseStatus, purchaseStatus) || other.purchaseStatus == purchaseStatus)&&(identical(other.loadProductsStatus, loadProductsStatus) || other.loadProductsStatus == loadProductsStatus)&&const DeepCollectionEquality().equals(other.products, products)&&(identical(other.selectedProductId, selectedProductId) || other.selectedProductId == selectedProductId)&&(identical(other.error, error) || other.error == error)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,purchaseStatus,loadProductsStatus,const DeepCollectionEquality().hash(products),selectedProductId,error);
+int get hashCode => Object.hash(runtimeType,purchaseStatus,loadProductsStatus,const DeepCollectionEquality().hash(products),selectedProductId,error,paymentState);
 
 @override
 String toString() {
-  return 'PaywallState(purchaseStatus: $purchaseStatus, loadProductsStatus: $loadProductsStatus, products: $products, selectedProductId: $selectedProductId, error: $error)';
+  return 'PaywallState(purchaseStatus: $purchaseStatus, loadProductsStatus: $loadProductsStatus, products: $products, selectedProductId: $selectedProductId, error: $error, paymentState: $paymentState)';
 }
 
 
@@ -451,11 +451,11 @@ abstract mixin class $PaywallStateCopyWith<$Res>  {
   factory $PaywallStateCopyWith(PaywallState value, $Res Function(PaywallState) _then) = _$PaywallStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus purchaseStatus, AppBlocStatus loadProductsStatus, List<IapProduct> products, String? selectedProductId, ApiException? error
+ AppBlocStatus purchaseStatus, AppBlocStatus loadProductsStatus, List<IapProduct> products, StoreProductId? selectedProductId, ApiException? error, PaymentStateSnapshotEntity? paymentState
 });
 
 
-
+$PaymentStateSnapshotEntityCopyWith<$Res>? get paymentState;
 
 }
 /// @nodoc
@@ -468,17 +468,30 @@ class _$PaywallStateCopyWithImpl<$Res>
 
 /// Create a copy of PaywallState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? purchaseStatus = null,Object? loadProductsStatus = null,Object? products = null,Object? selectedProductId = freezed,Object? error = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? purchaseStatus = null,Object? loadProductsStatus = null,Object? products = null,Object? selectedProductId = freezed,Object? error = freezed,Object? paymentState = freezed,}) {
   return _then(_self.copyWith(
 purchaseStatus: null == purchaseStatus ? _self.purchaseStatus : purchaseStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,loadProductsStatus: null == loadProductsStatus ? _self.loadProductsStatus : loadProductsStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,products: null == products ? _self.products : products // ignore: cast_nullable_to_non_nullable
 as List<IapProduct>,selectedProductId: freezed == selectedProductId ? _self.selectedProductId : selectedProductId // ignore: cast_nullable_to_non_nullable
-as String?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as StoreProductId?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as ApiException?,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
+as PaymentStateSnapshotEntity?,
   ));
 }
+/// Create a copy of PaywallState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PaymentStateSnapshotEntityCopyWith<$Res>? get paymentState {
+    if (_self.paymentState == null) {
+    return null;
+  }
 
+  return $PaymentStateSnapshotEntityCopyWith<$Res>(_self.paymentState!, (value) {
+    return _then(_self.copyWith(paymentState: value));
+  });
+}
 }
 
 
@@ -560,10 +573,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  String? selectedProductId,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  StoreProductId? selectedProductId,  ApiException? error,  PaymentStateSnapshotEntity? paymentState)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaywallState() when $default != null:
-return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_that.selectedProductId,_that.error);case _:
+return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_that.selectedProductId,_that.error,_that.paymentState);case _:
   return orElse();
 
 }
@@ -581,10 +594,10 @@ return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  String? selectedProductId,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  StoreProductId? selectedProductId,  ApiException? error,  PaymentStateSnapshotEntity? paymentState)  $default,) {final _that = this;
 switch (_that) {
 case _PaywallState():
-return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_that.selectedProductId,_that.error);case _:
+return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_that.selectedProductId,_that.error,_that.paymentState);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -601,10 +614,10 @@ return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  String? selectedProductId,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus purchaseStatus,  AppBlocStatus loadProductsStatus,  List<IapProduct> products,  StoreProductId? selectedProductId,  ApiException? error,  PaymentStateSnapshotEntity? paymentState)?  $default,) {final _that = this;
 switch (_that) {
 case _PaywallState() when $default != null:
-return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_that.selectedProductId,_that.error);case _:
+return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_that.selectedProductId,_that.error,_that.paymentState);case _:
   return null;
 
 }
@@ -616,7 +629,7 @@ return $default(_that.purchaseStatus,_that.loadProductsStatus,_that.products,_th
 
 
 class _PaywallState implements PaywallState {
-  const _PaywallState({this.purchaseStatus = AppBlocStatus.initial, this.loadProductsStatus = AppBlocStatus.initial, final  List<IapProduct> products = const <IapProduct>[], this.selectedProductId, this.error}): _products = products;
+  const _PaywallState({this.purchaseStatus = AppBlocStatus.initial, this.loadProductsStatus = AppBlocStatus.initial, final  List<IapProduct> products = const <IapProduct>[], this.selectedProductId, this.error, this.paymentState}): _products = products;
   
 
 @override@JsonKey() final  AppBlocStatus purchaseStatus;
@@ -628,8 +641,9 @@ class _PaywallState implements PaywallState {
   return EqualUnmodifiableListView(_products);
 }
 
-@override final  String? selectedProductId;
+@override final  StoreProductId? selectedProductId;
 @override final  ApiException? error;
+@override final  PaymentStateSnapshotEntity? paymentState;
 
 /// Create a copy of PaywallState
 /// with the given fields replaced by the non-null parameter values.
@@ -641,16 +655,16 @@ _$PaywallStateCopyWith<_PaywallState> get copyWith => __$PaywallStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaywallState&&(identical(other.purchaseStatus, purchaseStatus) || other.purchaseStatus == purchaseStatus)&&(identical(other.loadProductsStatus, loadProductsStatus) || other.loadProductsStatus == loadProductsStatus)&&const DeepCollectionEquality().equals(other._products, _products)&&(identical(other.selectedProductId, selectedProductId) || other.selectedProductId == selectedProductId)&&(identical(other.error, error) || other.error == error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaywallState&&(identical(other.purchaseStatus, purchaseStatus) || other.purchaseStatus == purchaseStatus)&&(identical(other.loadProductsStatus, loadProductsStatus) || other.loadProductsStatus == loadProductsStatus)&&const DeepCollectionEquality().equals(other._products, _products)&&(identical(other.selectedProductId, selectedProductId) || other.selectedProductId == selectedProductId)&&(identical(other.error, error) || other.error == error)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,purchaseStatus,loadProductsStatus,const DeepCollectionEquality().hash(_products),selectedProductId,error);
+int get hashCode => Object.hash(runtimeType,purchaseStatus,loadProductsStatus,const DeepCollectionEquality().hash(_products),selectedProductId,error,paymentState);
 
 @override
 String toString() {
-  return 'PaywallState(purchaseStatus: $purchaseStatus, loadProductsStatus: $loadProductsStatus, products: $products, selectedProductId: $selectedProductId, error: $error)';
+  return 'PaywallState(purchaseStatus: $purchaseStatus, loadProductsStatus: $loadProductsStatus, products: $products, selectedProductId: $selectedProductId, error: $error, paymentState: $paymentState)';
 }
 
 
@@ -661,11 +675,11 @@ abstract mixin class _$PaywallStateCopyWith<$Res> implements $PaywallStateCopyWi
   factory _$PaywallStateCopyWith(_PaywallState value, $Res Function(_PaywallState) _then) = __$PaywallStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus purchaseStatus, AppBlocStatus loadProductsStatus, List<IapProduct> products, String? selectedProductId, ApiException? error
+ AppBlocStatus purchaseStatus, AppBlocStatus loadProductsStatus, List<IapProduct> products, StoreProductId? selectedProductId, ApiException? error, PaymentStateSnapshotEntity? paymentState
 });
 
 
-
+@override $PaymentStateSnapshotEntityCopyWith<$Res>? get paymentState;
 
 }
 /// @nodoc
@@ -678,18 +692,31 @@ class __$PaywallStateCopyWithImpl<$Res>
 
 /// Create a copy of PaywallState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? purchaseStatus = null,Object? loadProductsStatus = null,Object? products = null,Object? selectedProductId = freezed,Object? error = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? purchaseStatus = null,Object? loadProductsStatus = null,Object? products = null,Object? selectedProductId = freezed,Object? error = freezed,Object? paymentState = freezed,}) {
   return _then(_PaywallState(
 purchaseStatus: null == purchaseStatus ? _self.purchaseStatus : purchaseStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,loadProductsStatus: null == loadProductsStatus ? _self.loadProductsStatus : loadProductsStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,products: null == products ? _self._products : products // ignore: cast_nullable_to_non_nullable
 as List<IapProduct>,selectedProductId: freezed == selectedProductId ? _self.selectedProductId : selectedProductId // ignore: cast_nullable_to_non_nullable
-as String?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as StoreProductId?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as ApiException?,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
+as PaymentStateSnapshotEntity?,
   ));
 }
 
+/// Create a copy of PaywallState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PaymentStateSnapshotEntityCopyWith<$Res>? get paymentState {
+    if (_self.paymentState == null) {
+    return null;
+  }
 
+  return $PaymentStateSnapshotEntityCopyWith<$Res>(_self.paymentState!, (value) {
+    return _then(_self.copyWith(paymentState: value));
+  });
+}
 }
 
 // dart format on

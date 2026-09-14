@@ -7,9 +7,12 @@ import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
+import 'package:lifelight/shared/extensions/string_extensions.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -26,9 +29,17 @@ part 'auth_bloc.freezed.dart';
 /// at the app root and reused across every route.
 @lazySingleton
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc(this._authRepository, this._localAuthSession, this._userRepository)
-    : super(const AuthState.initial()) {
+  AuthBloc(
+    this._authRepository,
+    this._localAuthSession,
+    this._userRepository,
+    this._paymentRepository,
+  ) : super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
+    on<AuthSessionAdopted>(_onSessionAdopted);
+    on<AuthEntitlementRefreshRequested>(_onEntitlementRefreshRequested);
+    on<AuthEntitlementSnapshotReceived>(_onEntitlementSnapshotReceived);
+    on<AuthEntitlementSnapshotApplied>(_onEntitlementSnapshotApplied);
     on<AuthLoginSucceeded>(_onLoginSucceeded);
     on<AuthOnboardingSnapshotUpdated>(_onOnboardingSnapshotUpdated);
     on<AuthOnboardingSessionSaved>(_onOnboardingSessionSaved);
@@ -38,6 +49,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final IAuthRepository _authRepository;
   final LocalAuthSessionStore _localAuthSession;
   final IUserRepository _userRepository;
+  final IPaymentRepository _paymentRepository;
+  int _entitlementRequestId = 0;
 
   Future<void> _onStartupRequested(
     AuthStartupRequested event,
@@ -46,40 +59,163 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthState.loading());
 
     UserEntity? user;
+    final session = await _localAuthSession.read();
 
     try {
-      //* Fetch user data by API user/me
-      user = await _userRepository.fetchMe();
+      if (!(session?.accessToken ?? '').isNullOrEmpty) {
+        user = await _userRepository.fetchMe();
+      } else {
+        user = session?.cachedUser;
+      }
     } on ApiException catch (e) {
       if (e.isUnauthorized) {
         emit(const AuthState.unauthenticated());
         return;
       }
-
-      final session = await _localAuthSession.read();
       user = session?.cachedUser;
     }
 
-    if (user != null) {
-      add(AuthEvent.loginSucceeded(user));
+    if (user case final currentUser?) {
+      _emitUserState(emit, currentUser, isColdStartSession: true);
+      add(const AuthEvent.entitlementRefreshRequested());
       return;
     }
 
     emit(const AuthState.unauthenticated());
   }
 
+  Future<void> _onSessionAdopted(
+    AuthSessionAdopted event,
+    Emitter<AuthState> emit,
+  ) async {
+    // Auth responses use the same backend entitlement resolver as payments.
+    final user = event.session.user.copyWith(
+      plan: event.session.entitlement.plan,
+    );
+    ++_entitlementRequestId;
+    try {
+      await _localAuthSession.updateCachedUser(user);
+    } catch (_) {
+      // The server-resolved session remains authoritative in memory.
+    }
+    _emitUserState(emit, user, isColdStartSession: false);
+  }
+
+  Future<void> _onEntitlementRefreshRequested(
+    AuthEntitlementRefreshRequested event,
+    Emitter<AuthState> emit,
+  ) async {
+    final user = state.user;
+    if (user == null) return;
+
+    final requestId = ++_entitlementRequestId;
+    final userId = user.id;
+    try {
+      final snapshot = await _paymentRepository.getEntitlement();
+      add(
+        AuthEvent.entitlementSnapshotReceived(
+          userId: userId,
+          requestId: requestId,
+          snapshot: snapshot,
+        ),
+      );
+    } on ApiException catch (error) {
+      if (requestId != _entitlementRequestId || state.user?.id != userId) {
+        return;
+      }
+      if (error.isUnauthorized) {
+        await _localAuthSession.clear();
+        emit(const AuthState.unauthenticated());
+        return;
+      }
+      _emitUserState(emit, user, entitlementRefreshError: error);
+    }
+  }
+
+  Future<void> _onEntitlementSnapshotReceived(
+    AuthEntitlementSnapshotReceived event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (event.requestId != _entitlementRequestId ||
+        state.user?.id != event.userId) {
+      return;
+    }
+    final user = state.user;
+    if (user == null) return;
+
+    final updatedUser = _userWithEntitlement(user, event.snapshot);
+    try {
+      await _localAuthSession.updateCachedUser(updatedUser);
+    } catch (_) {
+      // The verified snapshot remains authoritative in memory for this session.
+    }
+    _emitUserState(emit, updatedUser, paymentState: event.snapshot);
+  }
+
+  Future<void> _onEntitlementSnapshotApplied(
+    AuthEntitlementSnapshotApplied event,
+    Emitter<AuthState> emit,
+  ) async {
+    final user = state.user;
+    if (user == null) return;
+
+    ++_entitlementRequestId;
+    final updatedUser = _userWithEntitlement(user, event.snapshot);
+    try {
+      await _localAuthSession.updateCachedUser(updatedUser);
+    } catch (_) {
+      // The verified snapshot remains authoritative in memory for this session.
+    }
+    if (emit.isDone) return;
+    _emitUserState(emit, updatedUser, paymentState: event.snapshot);
+  }
+
+  UserEntity _userWithEntitlement(
+    UserEntity user,
+    PaymentStateSnapshotEntity snapshot,
+  ) => user.copyWith(plan: snapshot.entitlement.plan);
+
+  void _emitUserState(
+    Emitter<AuthState> emit,
+    UserEntity user, {
+    PaymentStateSnapshotEntity? paymentState,
+    ApiException? entitlementRefreshError,
+    bool? isColdStartSession,
+  }) {
+    final shouldUseColdStartProfileCheck =
+        isColdStartSession ??
+        switch (state) {
+          AuthOnboardingRequired(:final isColdStartSession) =>
+            isColdStartSession,
+          _ => false,
+        };
+
+    if (!user.hasCompletedOnboarding) {
+      emit(
+        AuthState.onboardingRequired(
+          user,
+          paymentState: paymentState,
+          entitlementRefreshError: entitlementRefreshError,
+          isColdStartSession: shouldUseColdStartProfileCheck,
+        ),
+      );
+      return;
+    }
+
+    emit(
+      AuthState.authenticated(
+        user,
+        paymentState: paymentState,
+        entitlementRefreshError: entitlementRefreshError,
+      ),
+    );
+  }
+
   Future<void> _onLoginSucceeded(
     AuthLoginSucceeded event,
     Emitter<AuthState> emit,
   ) async {
-    // Check that user has complete onboarding before marking as authenticated.
-
-    if (!event.user.hasCompletedOnboarding) {
-      emit(AuthState.onboardingRequired(event.user));
-      return;
-    }
-
-    emit(AuthState.authenticated(event.user));
+    _emitUserState(emit, event.user, isColdStartSession: false);
   }
 
   void _onOnboardingSnapshotUpdated(
@@ -93,7 +229,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthOnboardingSessionSaved event,
     Emitter<AuthState> emit,
   ) {
-    emit(AuthState.authenticated(event.session.user));
+    final user = event.session.user.copyWith(
+      plan: event.session.entitlement.plan,
+    );
+    _emitUserState(emit, user, isColdStartSession: false);
   }
 
   Future<void> _onLoggedOut(

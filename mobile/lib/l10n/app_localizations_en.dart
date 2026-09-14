@@ -38,6 +38,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bottomNavProfile => 'Profile';
 
   @override
+  String get askPriestTitle => 'Ask The Priest';
+
+  @override
+  String get askPriestRemainingToday => '1 of 1 remaining today';
+
+  @override
+  String get askPriestLetterTitle => 'The Sacred Letter';
+
+  @override
+  String get askPriestQuestionPlaceholder => 'Write your heart\'s question...';
+
+  @override
+  String get askPriestQuestionDescription =>
+      'Seek guidance on life\'s path, spiritual blocks, or cosmic alignments. The Priest will read your cosmic weather and seal a personalized Vedic remedy.';
+
+  @override
+  String askPriestCharacterCount(int count, int max) {
+    return '$count / $max characters';
+  }
+
+  @override
+  String get askPriestSendLetter => 'Send Letter';
+
+  @override
+  String get askPriestCancel => 'Cancel';
+
+  @override
+  String get askPriestReplyNote =>
+      'Replies are sealed and arrive within 24 hours';
+
+  @override
   String get cardSelectPro => 'PRO';
 
   @override
@@ -721,4 +752,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiErrorJobDispatch =>
       'We couldn\'t start this request. Please try again.';
+
+  @override
+  String get journalPinSetupTitle => 'Protect Your Journal';
+
+  @override
+  String get journalPinSetupDescription =>
+      'Set a 6-digit PIN to seal your private reflections in the cosmic vault.';
+
+  @override
+  String get journalPinConfirmTitle => 'Confirm Your PIN';
+
+  @override
+  String get journalPinConfirmDescription =>
+      'Enter your 6-digit PIN again to make sure you remember it.';
+
+  @override
+  String get journalPinRequiredHint =>
+      'Your PIN is required each time you open Journal.';
+
+  @override
+  String get journalPinMismatchError => 'PINs don’t match. Please try again.';
+
+  @override
+  String get journalPinSetupFailedError =>
+      'Unable to set your PIN. Please try again.';
+
+  @override
+  String get journalPinDeleteSemantics => 'Delete digit';
+
+  @override
+  String get askLetterListTitle => 'Your Letters';
+
+  @override
+  String get askLetterListSubtitle => 'Vedic counsel inbox';
+
+  @override
+  String get askLetterListToday => 'Today';
+
+  @override
+  String get askLetterListYesterday => 'Yesterday';
+
+  @override
+  String get askLetterListEmpty => 'Your letters will appear here.';
+
+  @override
+  String get askLetterListComposeSemantics => 'Ask the Priest';
+
+  @override
+  String get askPriestProcessingTitle => 'The Priest is reading your letter...';
+
+  @override
+  String get askPriestProcessingDescription =>
+      'Preparing your Vedic cosmic alignment report and sealing your reply in sacred wax.';
+
+  @override
+  String get askPriestBackToList => 'Back to list';
 }

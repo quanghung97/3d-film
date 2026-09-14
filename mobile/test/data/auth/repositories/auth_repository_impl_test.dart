@@ -1,5 +1,7 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/apis/auth_api.dart';
+import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
 import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
 import 'package:lifelight/data/auth/repositories/auth_repository_impl.dart';
@@ -25,7 +27,7 @@ void main() {
     expect(session.accessToken, 'access-token');
     expect(session.user.id, 'user-1');
     expect(session.user.email, isNull);
-    expect(session.entitlement.plan, 'free');
+    expect(session.entitlement.plan, PaymentPlan.free);
   });
 }
 
@@ -33,28 +35,34 @@ final class _RecordingAuthApi implements AuthApi {
   SocialLoginRequest? request;
 
   @override
-  Future<AuthSessionResponse> login(SocialLoginRequest request) async {
+  Future<ApiResponse<AuthSessionResponse>> login(
+    SocialLoginRequest request,
+  ) async {
     this.request = request;
-    return AuthSessionResponse.fromJson({
-      'access_token': 'access-token',
-      'refresh_token': 'refresh-token',
-      'token_type': 'Bearer',
-      'expires_in': 3600,
-      'user': {
-        'user_id': 'user-1',
-        'is_new_user': false,
-        'has_completed_onboarding': true,
-        'language': 'vi',
-        'name': null,
-        'avatar_url': null,
-        'access_mode': null,
-      },
-      'entitlement': {
-        'plan': 'free',
-        'preferred_interpretation_style': 'beginner_friendly',
-        'preferred_interpretation_length': 'brief',
-        'aha_consumed': false,
-      },
-    });
+    return ApiResponse(
+      success: true,
+      message: 'OK',
+      data: AuthSessionResponse.fromJson({
+        'access_token': 'access-token',
+        'refresh_token': 'refresh-token',
+        'token_type': 'Bearer',
+        'expires_in': 3600,
+        'user': {
+          'user_id': 'user-1',
+          'is_new_user': false,
+          'has_completed_onboarding': true,
+          'language': 'vi',
+          'name': null,
+          'avatar_url': null,
+          'access_mode': null,
+        },
+        'entitlement': {
+          'plan': 'free',
+          'preferred_interpretation_style': 'beginner_friendly',
+          'preferred_interpretation_length': 'brief',
+          'aha_consumed': false,
+        },
+      }),
+    );
   }
 }

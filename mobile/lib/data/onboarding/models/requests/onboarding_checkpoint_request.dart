@@ -31,13 +31,13 @@ final class OnboardingCheckpointRequest {
   /// Required `checkpoint` command using the backend's camel-case value.
   final OnboardingCheckpoint checkpoint;
 
-  /// `name` belongs only to `profile`; a server-validation error handles null.
+  /// `name` is required for `profile` and omitted by other checkpoints.
   final String? name;
 
-  /// Optional `gender` belongs to `profile`; null explicitly clears a choice.
+  /// Required for `profile`; omitted by other checkpoints.
   final Gender? gender;
 
-  /// Optional `sexual_orientation` belongs to `profile`; null clears a choice.
+  /// Required for `profile`; omitted by other checkpoints.
   final SexualOrientation? sexualOrientation;
 
   /// `birth_date` is an ISO calendar value for the `birthDate` checkpoint.

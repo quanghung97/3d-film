@@ -7,7 +7,8 @@ import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/domain/paywall/entities/plan_entity.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/payment/i_payment_repository.dart';
 
 part 'paywall_event.dart';
 part 'paywall_state.dart';
@@ -16,18 +17,22 @@ part 'paywall_bloc.freezed.dart';
 abstract final class PaywallErrorCode {
   static const purchaseFailed = 'purchase_failed';
   static const noPurchases = 'no_purchases';
+  static const catalogUnavailable = 'catalog_unavailable';
+  static const notEntitled = 'not_entitled';
 }
 
-/// Drives the Paywall screen: loads the mock store catalog, tracks the
-/// selected plan, and runs the (mock) purchase/restore flow.
+/// Drives the Paywall screen: loads Store products, verifies terminal purchase
+/// updates through the backend, and completes native transactions only after a
+/// Pro snapshot is accepted.
 ///
 /// `@injectable` (factory), resolved via `sl<PaywallBloc>()` at the
-/// route. TODO(replace-store-ids): once a real `IIapService` implementation
+/// route.
 /// is wired in `iap_module.dart`, this bloc's shape (products/selection/
 /// purchase/restore) stays the same — only the DI-provided service changes.
 @injectable
 class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
-  PaywallBloc(this._iap) : super(const PaywallState()) {
+  PaywallBloc(this._iap, this._paymentRepository)
+    : super(const PaywallState()) {
     on<PaywallProductsRequested>(_onProductsRequested);
     on<PaywallPlanSelected>(_onPlanSelected);
     on<PaywallPurchaseRequested>(_onPurchaseRequested);
@@ -36,7 +41,10 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   }
 
   final IIapService _iap;
+  final IPaymentRepository _paymentRepository;
   StreamSubscription<IapPurchase>? _purchaseSubscription;
+  final _processingPurchases = <IapPurchase>{};
+  final _completedPurchases = <IapPurchase>{};
 
   Future<void> _onProductsRequested(
     PaywallProductsRequested event,
@@ -48,12 +56,27 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     );
     try {
       final products = await _iap.queryProducts();
+      final productIds = products.map((product) => product.productId).toSet();
+      if (productIds.length != StoreProductId.values.length ||
+          !productIds.containsAll(StoreProductId.values)) {
+        throw ApiException.customError(
+          code: PaywallErrorCode.catalogUnavailable,
+        );
+      }
+      PaymentStateSnapshotEntity? paymentState;
+      try {
+        paymentState = await _paymentRepository.getEntitlement();
+      } catch (_) {
+        // Product display remains usable before authentication or offline; the
+        // backend result is still required before any purchase is accepted.
+      }
       emit(
         state.copyWith(
           loadProductsStatus: AppBlocStatus.initial,
           products: products,
           selectedProductId:
-              state.selectedProductId ?? products.firstOrNull?.id,
+              state.selectedProductId ?? products.first.productId,
+          paymentState: paymentState ?? state.paymentState,
         ),
       );
     } catch (e) {
@@ -84,12 +107,23 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
   ) async {
     final productId = state.selectedProductId;
     if (productId == null) return;
-    final product = state.products.where((p) => p.id == productId).firstOrNull;
+    final product = state.products
+        .where((p) => p.productId == productId)
+        .firstOrNull;
     if (product == null) return;
 
     _ensurePurchaseSubscription();
     emit(state.copyWith(purchaseStatus: AppBlocStatus.loading, error: null));
     try {
+      final currentProductId =
+          state.paymentState?.subscription?.currentProductId;
+      if (currentProductId != null && currentProductId != productId) {
+        await _iap.changeSubscription(product);
+        emit(
+          state.copyWith(purchaseStatus: AppBlocStatus.initial, error: null),
+        );
+        return;
+      }
       await _iap.buy(product);
     } catch (e) {
       emit(
@@ -101,18 +135,80 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     }
   }
 
-  void _onPurchaseUpdated(
+  Future<void> _onPurchaseUpdated(
     PaywallPurchaseUpdated event,
     Emitter<PaywallState> emit,
-  ) {
+  ) async {
+    if (_processingPurchases.contains(event.purchase) ||
+        _completedPurchases.contains(event.purchase)) {
+      return;
+    }
+
     switch (event.purchase.status) {
       case IapPurchaseStatus.purchased:
       case IapPurchaseStatus.restored:
-        // TODO(replace-api): verify event.purchase.receiptData against a
-        // real backend payment endpoint once one exists.
+        final provider = event.purchase.provider;
+        final productId = event.purchase.productId;
+        if (provider == null ||
+            productId == null ||
+            event.purchase.receiptData.trim().isEmpty) {
+          emit(
+            state.copyWith(
+              purchaseStatus: AppBlocStatus.failure,
+              error: ApiException.customError(
+                code: PaywallErrorCode.purchaseFailed,
+              ),
+            ),
+          );
+          return;
+        }
+        _processingPurchases.add(event.purchase);
         emit(
-          state.copyWith(purchaseStatus: AppBlocStatus.success, error: null),
+          state.copyWith(purchaseStatus: AppBlocStatus.loading, error: null),
         );
+        try {
+          final snapshot = event.purchase.status == IapPurchaseStatus.restored
+              ? await _paymentRepository.restore(
+                  provider: provider,
+                  productRef: productId,
+                  receiptData: event.purchase.receiptData,
+                )
+              : await _paymentRepository.verify(
+                  provider: provider,
+                  productRef: productId,
+                  receiptData: event.purchase.receiptData,
+                );
+          if (!snapshot.isPro) {
+            emit(
+              state.copyWith(
+                purchaseStatus: AppBlocStatus.failure,
+                error: ApiException.customError(
+                  code: PaywallErrorCode.notEntitled,
+                ),
+                paymentState: snapshot,
+              ),
+            );
+            return;
+          }
+          await _iap.completePurchase(event.purchase);
+          _completedPurchases.add(event.purchase);
+          emit(
+            state.copyWith(
+              purchaseStatus: AppBlocStatus.success,
+              error: null,
+              paymentState: snapshot,
+            ),
+          );
+        } catch (error, stackTrace) {
+          emit(
+            state.copyWith(
+              purchaseStatus: AppBlocStatus.failure,
+              error: ApiException.error(error, stackTrace),
+            ),
+          );
+        } finally {
+          _processingPurchases.remove(event.purchase);
+        }
       case IapPurchaseStatus.error:
         emit(
           state.copyWith(
@@ -138,16 +234,18 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
     _ensurePurchaseSubscription();
     emit(state.copyWith(purchaseStatus: AppBlocStatus.loading, error: null));
     try {
-      await _iap.restorePurchases();
-      if (!isClosed && state.purchaseStatus == AppBlocStatus.loading) {
+      final purchases = await _iap.restorePurchases();
+      if (purchases.isEmpty && !isClosed) {
         emit(
           state.copyWith(
             purchaseStatus: AppBlocStatus.failure,
-            error: ApiException.customError(
-              code: PaywallErrorCode.noPurchases,
-            ),
+            error: ApiException.customError(code: PaywallErrorCode.noPurchases),
           ),
         );
+      } else {
+        for (final purchase in purchases) {
+          add(PaywallEvent.purchaseUpdated(purchase));
+        }
       }
     } catch (e) {
       emit(

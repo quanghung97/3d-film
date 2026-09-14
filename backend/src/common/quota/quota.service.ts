@@ -56,22 +56,19 @@ const QUOTA_PERIOD: Record<QuotaTaskType, QuotaPeriod> = {
 interface TierLimits {
   free: number;
   premium: number;
-  /** Only tasks with a distinct lifetime-tier limit set this; others fall
-   *  back to `premium` for lifetime users (see `limitFor`). */
-  lifetime?: number;
 }
 
 // Per permission-matrix.md §3/§9: affirmation regen Free 0 / Premium 2/day;
 // story Free 0 / Premium 1/day. rectification-monthly per
 // 04-database-spec.md §4.65/permission-matrix.md #8 (FR-03.6): re-rect
-// (2nd+ session) Free 0 / Pro 1 / Lifetime 3 per month — the first session
-// is always free and is never checked against this quota (see
+// (2nd+ session) Free 0 / Pro 1 per month — the first session is always free
+// and is never checked against this quota (see
 // RectificationService).
 const QUOTA_LIMITS: Record<QuotaTaskType, TierLimits> = {
   affirmation_regen: { free: 0, premium: 2 },
   story: { free: 0, premium: 1 },
-  'rectification-monthly': { free: 0, premium: 1, lifetime: 3 },
-  'ask-daily': { free: 1, premium: 3, lifetime: 10 },
+  'rectification-monthly': { free: 0, premium: 1 },
+  'ask-daily': { free: 1, premium: 3 },
 };
 
 // Over-limit error per taskType — code + HTTP status (08-error-catalog.md).
@@ -194,7 +191,6 @@ export class QuotaService {
     if (!this.entitlement) return limits.free;
     const tier: EntitlementTier = await this.entitlement.getTier(user.userId);
     if (tier === 'free') return limits.free;
-    if (tier === 'lifetime') return limits.lifetime ?? limits.premium;
     return limits.premium;
   }
 

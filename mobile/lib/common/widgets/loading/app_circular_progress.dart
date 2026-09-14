@@ -128,11 +128,16 @@ class _AppCircularPropgressState extends State<AppCircularPropgress>
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
+    final progressColor = Color.lerp(
+      colors.action.link,
+      colors.text.base.white,
+      0.65,
+    )!;
     final progressColors =
         widget.progressColors ??
         [
           for (final alpha in [0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 1.0])
-            colors.action.link.withValues(alpha: alpha),
+            progressColor.withValues(alpha: alpha),
         ];
     return SizedBox.square(
       dimension: widget.size,
@@ -152,7 +157,7 @@ class _AppCircularPropgressState extends State<AppCircularPropgress>
                   widget.trackColor ??
                   colors.text.primary.withValues(alpha: 0.12),
               progressColors: progressColors,
-              glowColor: widget.glowColor ?? colors.action.link,
+              glowColor: widget.glowColor ?? progressColor,
               glowBlur: widget.glowBlur,
               glowStrokeMultiplier: widget.glowStrokeMultiplier,
               progressOpacity: widget.progressOpacity,

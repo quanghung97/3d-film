@@ -1,13 +1,19 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
+import { createHash } from 'crypto';
 import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import {
   Environment,
+  AppStoreServerAPIClient,
+  AutoRenewStatus,
   SignedDataVerifier,
+  Status,
   Type,
+  type JWSRenewalInfoDecodedPayload,
   type JWSTransactionDecodedPayload,
   type ResponseBodyV2DecodedPayload,
+  type StatusResponse,
 } from '@apple/app-store-server-library';
 
 import { AppException } from '@common/exceptions';
@@ -15,14 +21,23 @@ import { PaymentEnvironment } from '@common/enums';
 import type { AppConfig } from '@/config/app.config';
 
 import { PaymentProvider } from '../../enums';
+import { StorePaymentProvider } from '../../enums';
+import {
+  isStoreProductId,
+  STORE_PRODUCT_BILLING_PERIOD,
+  type StoreProductId,
+} from '../../constants';
 import type {
   PaymentGatewayAdapter,
   RawWebhook,
+  VerifyStorePurchaseInput,
   VerifyPurchaseInput,
 } from '../payment-gateway.adapter';
 import type {
   NormalizedSubscription,
   NormalizedWebhookEvent,
+  StoreSubscriptionStatus,
+  VerifiedStoreSubscription,
 } from '../../interfaces';
 
 /** DER-encoded Apple Root CA certificates (vendored from Apple PKI). */
@@ -45,6 +60,7 @@ const APPLE_ROOT_CERT_FILES = [
 export class AppleAdapter implements PaymentGatewayAdapter {
   readonly provider = PaymentProvider.APPLE;
   private verifier: SignedDataVerifier | null = null;
+  private serverApiClient: AppStoreServerAPIClient | null = null;
 
   constructor(
     @InjectPinoLogger(AppleAdapter.name) private readonly logger: PinoLogger,
@@ -63,20 +79,68 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       throw new AppException('PAY-007', 502);
     }
 
-    const environment =
-      this.config.payment.environment === PaymentEnvironment.PRODUCTION
-        ? Environment.PRODUCTION
-        : Environment.SANDBOX;
-
     const rootCerts = this.loadRootCertificates();
     // enableOnlineChecks=true → revocation + expiry checked against current date.
-    this.verifier = new SignedDataVerifier(
-      rootCerts,
-      true,
-      environment,
-      bundleId,
-    );
+    const environment = this.storeEnvironment();
+    const appAppleId = this.config.apple.appAppleId;
+    if (environment === Environment.PRODUCTION) {
+      if (
+        typeof appAppleId !== 'number' ||
+        !Number.isInteger(appAppleId) ||
+        appAppleId <= 0
+      ) {
+        throw new AppException('PAY-001', 503);
+      }
+      this.verifier = new SignedDataVerifier(
+        rootCerts,
+        true,
+        environment,
+        bundleId,
+        appAppleId,
+      );
+    } else {
+      this.verifier = new SignedDataVerifier(
+        rootCerts,
+        true,
+        environment,
+        bundleId,
+      );
+    }
     return this.verifier;
+  }
+
+  private getServerApiClient(): AppStoreServerAPIClient {
+    if (this.serverApiClient) return this.serverApiClient;
+
+    const {
+      appStoreIssuerId,
+      appStoreKeyId,
+      appStorePrivateKey,
+      bundleId,
+    } = this.config.apple;
+    if (
+      !appStoreIssuerId ||
+      !appStoreKeyId ||
+      !appStorePrivateKey ||
+      !bundleId
+    ) {
+      throw new AppException('PAY-001', 503);
+    }
+
+    this.serverApiClient = new AppStoreServerAPIClient(
+      appStorePrivateKey,
+      appStoreKeyId,
+      appStoreIssuerId,
+      bundleId,
+      this.storeEnvironment(),
+    );
+    return this.serverApiClient;
+  }
+
+  private storeEnvironment(): Environment {
+    return this.config.payment.environment === PaymentEnvironment.PRODUCTION
+      ? Environment.PRODUCTION
+      : Environment.SANDBOX;
   }
 
   /**
@@ -101,16 +165,112 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       this.logger.warn(
         `Apple transaction verification failed: ${this.errMsg(err)}`,
       );
-      throw new AppException('PAY-002', 400);
+      throw new AppException('PAY-001', 400);
     }
 
     return this.toNormalizedSubscription(tx, input.receiptData);
   }
 
+  async verifyStorePurchase(
+    input: VerifyStorePurchaseInput,
+  ): Promise<VerifiedStoreSubscription> {
+    // Store claims need the Server API credentials as well as the local JWS
+    // verifier. Check them first so a missing bundle ID follows the Store claim
+    // error contract rather than the legacy verifier's PAY-007 path.
+    this.getServerApiClient();
+    const verifier = this.getVerifier();
+    let directTransaction: JWSTransactionDecodedPayload;
+    try {
+      directTransaction = await verifier.verifyAndDecodeTransaction(
+        input.receiptData,
+      );
+    } catch (err) {
+      this.logger.warn(
+        `Apple Store claim transaction verification failed: ${this.errMsg(err)}`,
+      );
+      throw new AppException('PAY-001', 400);
+    }
+
+    const originalTransactionId = directTransaction.originalTransactionId;
+    const directProductId = directTransaction.productId;
+    if (
+      !originalTransactionId ||
+      !isStoreProductId(directProductId) ||
+      directProductId !== input.productRef
+    ) {
+      throw new AppException('PAY-001', 400);
+    }
+
+    const snapshot = await this.refetchStoreSubscription(originalTransactionId);
+    if (snapshot.currentProductId !== input.productRef) {
+      throw new AppException('PAY-001', 400);
+    }
+    return snapshot;
+  }
+
+  async refetchStoreSubscription(
+    originalTransactionId: string,
+  ): Promise<VerifiedStoreSubscription> {
+    if (!originalTransactionId) {
+      throw new AppException('PAY-001', 400);
+    }
+
+    const serverApiClient = this.getServerApiClient();
+    const verifier = this.getVerifier();
+    let response: StatusResponse;
+    try {
+      response = await serverApiClient.getAllSubscriptionStatuses(
+        originalTransactionId,
+      );
+    } catch (err) {
+      this.logger.warn('Apple Store claim status fetch failed');
+      throw new AppException('PAY-001', 503);
+    }
+
+    const lastTransaction = response.data
+      ?.flatMap((group) => group.lastTransactions ?? [])
+      .find((item) => item.originalTransactionId === originalTransactionId);
+    if (
+      !lastTransaction?.signedTransactionInfo ||
+      !lastTransaction.signedRenewalInfo
+    ) {
+      throw new AppException('PAY-001', 400);
+    }
+
+    let transaction: JWSTransactionDecodedPayload;
+    let renewal: JWSRenewalInfoDecodedPayload;
+    try {
+      [transaction, renewal] = await Promise.all([
+        verifier.verifyAndDecodeTransaction(
+          lastTransaction.signedTransactionInfo,
+        ),
+        verifier.verifyAndDecodeRenewalInfo(lastTransaction.signedRenewalInfo),
+      ]);
+    } catch (err) {
+      this.logger.warn(
+        `Apple Store claim status signature verification failed: ${this.errMsg(err)}`,
+      );
+      throw new AppException('PAY-001', 400);
+    }
+
+    if (
+      transaction.originalTransactionId !== originalTransactionId ||
+      !isStoreProductId(transaction.productId)
+    ) {
+      throw new AppException('PAY-001', 400);
+    }
+
+    return this.toVerifiedStoreSubscription(
+      transaction,
+      renewal,
+      lastTransaction.status,
+    );
+  }
+
   async parseWebhook(raw: RawWebhook): Promise<NormalizedWebhookEvent> {
     const signedPayload = this.extractSignedPayload(raw.body);
     if (!signedPayload) {
-      throw new AppException('PAY-008', 400);
+      throw new AppException('PAY-001', 400);
     }
 
     const verifier = this.getVerifier();
@@ -121,12 +281,16 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       this.logger.warn(
         `Apple notification verification failed: ${this.errMsg(err)}`,
       );
-      throw new AppException('PAY-008', 400);
+      throw new AppException('PAY-001', 401);
     }
 
     const eventType = this.mapNotificationType(
       notification.notificationType ?? '',
     );
+    const eventId = notification.notificationUUID;
+    if (!eventId) {
+      throw new AppException('PAY-001', 400);
+    }
 
     // The transaction info inside the notification is itself a signed JWS.
     let txInfo: JWSTransactionDecodedPayload | undefined;
@@ -138,7 +302,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
         this.logger.warn(
           `Apple notification transaction verification failed: ${this.errMsg(err)}`,
         );
-        throw new AppException('PAY-008', 400);
+        throw new AppException('PAY-001', 401);
       }
     }
 
@@ -148,7 +312,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
 
     return {
       provider: PaymentProvider.APPLE,
-      eventId: `${notification.notificationUUID ?? notification.notificationType}_${txInfo?.originalTransactionId ?? ''}`,
+      eventId,
       eventType,
       providerSubscriptionId: txInfo?.originalTransactionId ?? '',
       occurredAt,
@@ -210,6 +374,122 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       isTrial: tx.offerType === 1,
       rawReceipt,
     };
+  }
+
+  private toVerifiedStoreSubscription(
+    transaction: JWSTransactionDecodedPayload,
+    renewal: JWSRenewalInfoDecodedPayload,
+    appleStatus: Status | number | undefined,
+  ): VerifiedStoreSubscription {
+    const currentProductId = transaction.productId;
+    const originalTransactionId = transaction.originalTransactionId;
+    const latestTransactionId = transaction.transactionId;
+    const expiresDate = transaction.expiresDate;
+    const purchaseDate = transaction.purchaseDate;
+    const transactionSignedDate = transaction.signedDate;
+    const renewalSignedDate = renewal.signedDate;
+    if (
+      !isStoreProductId(currentProductId) ||
+      !originalTransactionId ||
+      !latestTransactionId ||
+      !expiresDate ||
+      !purchaseDate ||
+      typeof transactionSignedDate !== 'number' ||
+      !Number.isFinite(transactionSignedDate) ||
+      typeof renewalSignedDate !== 'number' ||
+      !Number.isFinite(renewalSignedDate)
+    ) {
+      throw new AppException('PAY-001', 400);
+    }
+
+    const mappedStatus = this.toStoreStatus(appleStatus);
+    const requestedPendingProductId = renewal.autoRenewProductId;
+    let pendingProductId: StoreProductId | null = null;
+    if (
+      requestedPendingProductId &&
+      requestedPendingProductId !== currentProductId
+    ) {
+      if (!isStoreProductId(requestedPendingProductId)) {
+        throw new AppException('PAY-001', 400);
+      }
+      pendingProductId = requestedPendingProductId;
+    }
+
+    const snapshot = {
+      provider: StorePaymentProvider.APPLE,
+      providerSubscriptionId: originalTransactionId,
+      providerLineageKey: originalTransactionId,
+      productRef: currentProductId,
+      currentProductId,
+      billingPeriod: STORE_PRODUCT_BILLING_PERIOD[currentProductId],
+      status: mappedStatus.status,
+      isEntitling: mappedStatus.isEntitling,
+      currentPeriodStart: new Date(purchaseDate),
+      currentPeriodEnd: new Date(expiresDate),
+      autoRenewing: renewal.autoRenewStatus === AutoRenewStatus.ON,
+      pendingProductId,
+      pendingEffectiveAt: pendingProductId
+        ? new Date(renewal.renewalDate ?? expiresDate)
+        : null,
+      latestTransactionId,
+      storeSnapshotAt: new Date(
+        Math.max(transactionSignedDate, renewalSignedDate),
+      ),
+      storeSnapshotId: latestTransactionId,
+      revokedAt: transaction.revocationDate
+        ? new Date(transaction.revocationDate)
+        : null,
+      revocationReason: transaction.revocationReason
+        ? String(transaction.revocationReason)
+        : null,
+      isTrial: transaction.offerType === 1,
+    } satisfies Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>;
+
+    return {
+      ...snapshot,
+      storeSnapshotHash: this.snapshotHash(snapshot),
+    };
+  }
+
+  private toStoreStatus(status: Status | number | undefined): {
+    status: StoreSubscriptionStatus;
+    isEntitling: boolean;
+  } {
+    switch (status) {
+      case Status.ACTIVE:
+        return { status: 'active', isEntitling: true };
+      case Status.BILLING_GRACE_PERIOD:
+        return { status: 'grace_period', isEntitling: true };
+      case Status.BILLING_RETRY:
+        return { status: 'billing_retry', isEntitling: false };
+      case Status.REVOKED:
+        return { status: 'revoked', isEntitling: false };
+      case Status.EXPIRED:
+      default:
+        return { status: 'expired', isEntitling: false };
+    }
+  }
+
+  private snapshotHash(
+    snapshot: Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>,
+  ): string {
+    const {
+      storeSnapshotAt: _storeSnapshotAt,
+      storeSnapshotId: _storeSnapshotId,
+      ...state
+    } = snapshot;
+    return createHash('sha256')
+      .update(
+        JSON.stringify({
+          ...state,
+          currentPeriodStart: state.currentPeriodStart.toISOString(),
+          currentPeriodEnd: state.currentPeriodEnd.toISOString(),
+          pendingEffectiveAt:
+            state.pendingEffectiveAt?.toISOString() ?? null,
+          revokedAt: state.revokedAt?.toISOString() ?? null,
+        }),
+      )
+      .digest('hex');
   }
 
   private extractSignedPayload(body: string | Buffer): string | null {

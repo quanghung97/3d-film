@@ -1,4 +1,5 @@
 export * from './requires-tier.decorator';
+export * from './api-envelope.decorator';
 
 // Decorators
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';

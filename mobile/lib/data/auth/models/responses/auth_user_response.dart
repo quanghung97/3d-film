@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
@@ -131,7 +132,7 @@ extension AuthUserResponseMapping on AuthUserResponse {
       interests: interests,
       readingVoice: readingVoice,
       readingLength: readingLength,
-      isPro: isPro,
+      plan: isPro ? PaymentPlan.pro : PaymentPlan.free,
       consentAccepted: consentAccepted,
       profileSubmittedAt: profileSubmittedAt,
       lastSubmittedCheckpoint: lastSubmittedCheckpoint,

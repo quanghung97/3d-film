@@ -14,8 +14,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$EntitlementEntity {
 
-/// Current entitlement tier, for example `free` or `pro`.
- String get plan;/// User's preferred interpretation style.
+/// Server-resolved Free or Pro entitlement from the auth/session API.
+ PaymentPlan get plan;/// User's preferred interpretation style.
  OnboardingReadingVoice get preferredInterpretationStyle;/// User's preferred interpretation length.
  OnboardingReadingLengthEnum get preferredInterpretationLength;/// Whether the one-time Aha moment has already been consumed.
  bool get ahaConsumed;
@@ -49,7 +49,7 @@ abstract mixin class $EntitlementEntityCopyWith<$Res>  {
   factory $EntitlementEntityCopyWith(EntitlementEntity value, $Res Function(EntitlementEntity) _then) = _$EntitlementEntityCopyWithImpl;
 @useResult
 $Res call({
- String plan, OnboardingReadingVoice preferredInterpretationStyle, OnboardingReadingLengthEnum preferredInterpretationLength, bool ahaConsumed
+ PaymentPlan plan, OnboardingReadingVoice preferredInterpretationStyle, OnboardingReadingLengthEnum preferredInterpretationLength, bool ahaConsumed
 });
 
 
@@ -69,7 +69,7 @@ class _$EntitlementEntityCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? plan = null,Object? preferredInterpretationStyle = null,Object? preferredInterpretationLength = null,Object? ahaConsumed = null,}) {
   return _then(_self.copyWith(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
-as String,preferredInterpretationStyle: null == preferredInterpretationStyle ? _self.preferredInterpretationStyle : preferredInterpretationStyle // ignore: cast_nullable_to_non_nullable
+as PaymentPlan,preferredInterpretationStyle: null == preferredInterpretationStyle ? _self.preferredInterpretationStyle : preferredInterpretationStyle // ignore: cast_nullable_to_non_nullable
 as OnboardingReadingVoice,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
 as OnboardingReadingLengthEnum,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -157,7 +157,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String plan,  OnboardingReadingVoice preferredInterpretationStyle,  OnboardingReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentPlan plan,  OnboardingReadingVoice preferredInterpretationStyle,  OnboardingReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EntitlementEntity() when $default != null:
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -178,7 +178,7 @@ return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String plan,  OnboardingReadingVoice preferredInterpretationStyle,  OnboardingReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentPlan plan,  OnboardingReadingVoice preferredInterpretationStyle,  OnboardingReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)  $default,) {final _that = this;
 switch (_that) {
 case _EntitlementEntity():
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -198,7 +198,7 @@ return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String plan,  OnboardingReadingVoice preferredInterpretationStyle,  OnboardingReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentPlan plan,  OnboardingReadingVoice preferredInterpretationStyle,  OnboardingReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)?  $default,) {final _that = this;
 switch (_that) {
 case _EntitlementEntity() when $default != null:
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -216,8 +216,8 @@ class _EntitlementEntity implements EntitlementEntity {
   const _EntitlementEntity({required this.plan, required this.preferredInterpretationStyle, required this.preferredInterpretationLength, required this.ahaConsumed});
   
 
-/// Current entitlement tier, for example `free` or `pro`.
-@override final  String plan;
+/// Server-resolved Free or Pro entitlement from the auth/session API.
+@override final  PaymentPlan plan;
 /// User's preferred interpretation style.
 @override final  OnboardingReadingVoice preferredInterpretationStyle;
 /// User's preferred interpretation length.
@@ -255,7 +255,7 @@ abstract mixin class _$EntitlementEntityCopyWith<$Res> implements $EntitlementEn
   factory _$EntitlementEntityCopyWith(_EntitlementEntity value, $Res Function(_EntitlementEntity) _then) = __$EntitlementEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String plan, OnboardingReadingVoice preferredInterpretationStyle, OnboardingReadingLengthEnum preferredInterpretationLength, bool ahaConsumed
+ PaymentPlan plan, OnboardingReadingVoice preferredInterpretationStyle, OnboardingReadingLengthEnum preferredInterpretationLength, bool ahaConsumed
 });
 
 
@@ -275,7 +275,7 @@ class __$EntitlementEntityCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? plan = null,Object? preferredInterpretationStyle = null,Object? preferredInterpretationLength = null,Object? ahaConsumed = null,}) {
   return _then(_EntitlementEntity(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
-as String,preferredInterpretationStyle: null == preferredInterpretationStyle ? _self.preferredInterpretationStyle : preferredInterpretationStyle // ignore: cast_nullable_to_non_nullable
+as PaymentPlan,preferredInterpretationStyle: null == preferredInterpretationStyle ? _self.preferredInterpretationStyle : preferredInterpretationStyle // ignore: cast_nullable_to_non_nullable
 as OnboardingReadingVoice,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
 as OnboardingReadingLengthEnum,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
 as bool,

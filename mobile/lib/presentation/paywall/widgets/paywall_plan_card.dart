@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
-import 'package:lifelight/core/iap/iap_product_enum.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
 
@@ -27,16 +27,10 @@ class PaywallPlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final subscription = AppSubscriptionProduct.fromId(product.id);
-    final title = switch (subscription) {
-      AppSubscriptionProduct.weekly => l10n.paywallPlanWeekly,
-      AppSubscriptionProduct.monthly => l10n.paywallPlanMonthly,
-      AppSubscriptionProduct.annual => l10n.paywallPlanAnnual,
-      null => product.title,
+    final title = switch (product.productId) {
+      StoreProductId.monthly => l10n.paywallPlanMonthly,
+      StoreProductId.annual => l10n.paywallPlanAnnual,
     };
-    final trialDescription = subscription == AppSubscriptionProduct.annual
-        ? l10n.paywallAnnualTrial
-        : product.trialDescription;
 
     return InkWell(
       onTap: enabled ? onTap : null,
@@ -72,9 +66,9 @@ class PaywallPlanCard extends StatelessWidget {
                     key: PaywallKey.planTitle(product.id),
                     style: AppTypography.of(context).body.emphasis,
                   ),
-                  if (trialDescription != null)
+                  if (product.trialDescription != null)
                     Text(
-                      trialDescription,
+                      product.trialDescription!,
                       key: PaywallKey.trialDescription(product.id),
                       style: AppTypography.of(context).label.small,
                     ),

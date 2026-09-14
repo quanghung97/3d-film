@@ -38,6 +38,37 @@ class AppLocalizationsVi extends AppLocalizations {
   String get bottomNavProfile => 'Hồ sơ';
 
   @override
+  String get askPriestTitle => 'Hỏi The Priest';
+
+  @override
+  String get askPriestRemainingToday => 'Còn 1 lượt trong hôm nay';
+
+  @override
+  String get askPriestLetterTitle => 'Lá thư thiêng liêng';
+
+  @override
+  String get askPriestQuestionPlaceholder => 'Viết câu hỏi từ trái tim bạn...';
+
+  @override
+  String get askPriestQuestionDescription =>
+      'Tìm kiếm sự dẫn lối về con đường cuộc sống, những trở ngại tâm linh hoặc sự giao hội vũ trụ. The Priest sẽ đọc thời tiết vũ trụ của bạn và gửi một phương thuốc Vệ Đà dành riêng cho bạn.';
+
+  @override
+  String askPriestCharacterCount(int count, int max) {
+    return '$count / $max ký tự';
+  }
+
+  @override
+  String get askPriestSendLetter => 'Gửi thư';
+
+  @override
+  String get askPriestCancel => 'Hủy';
+
+  @override
+  String get askPriestReplyNote =>
+      'Thư hồi đáp được niêm phong và gửi trong vòng 24 giờ';
+
+  @override
   String get cardSelectPro => 'PRO';
 
   @override
@@ -730,4 +761,60 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get apiErrorJobDispatch =>
       'Không thể bắt đầu yêu cầu này. Vui lòng thử lại.';
+
+  @override
+  String get journalPinSetupTitle => 'Bảo vệ Nhật ký của bạn';
+
+  @override
+  String get journalPinSetupDescription =>
+      'Đặt mã PIN gồm 6 chữ số để niêm phong những chiêm nghiệm riêng tư trong kho lưu trữ vũ trụ.';
+
+  @override
+  String get journalPinConfirmTitle => 'Xác nhận mã PIN';
+
+  @override
+  String get journalPinConfirmDescription =>
+      'Nhập lại mã PIN gồm 6 chữ số để xác nhận.';
+
+  @override
+  String get journalPinRequiredHint =>
+      'Bạn cần nhập mã PIN mỗi khi mở Nhật ký.';
+
+  @override
+  String get journalPinMismatchError => 'Mã PIN không khớp. Vui lòng thử lại.';
+
+  @override
+  String get journalPinSetupFailedError =>
+      'Không thể thiết lập mã PIN. Vui lòng thử lại.';
+
+  @override
+  String get journalPinDeleteSemantics => 'Xóa chữ số';
+
+  @override
+  String get askLetterListTitle => 'Những lá thư của bạn';
+
+  @override
+  String get askLetterListSubtitle => 'Hộp thư luận giải Vệ Đà';
+
+  @override
+  String get askLetterListToday => 'Hôm nay';
+
+  @override
+  String get askLetterListYesterday => 'Hôm qua';
+
+  @override
+  String get askLetterListEmpty => 'Các lá thư của bạn sẽ xuất hiện ở đây.';
+
+  @override
+  String get askLetterListComposeSemantics => 'Hỏi Linh mục';
+
+  @override
+  String get askPriestProcessingTitle => 'Linh mục đang đọc lá thư của bạn...';
+
+  @override
+  String get askPriestProcessingDescription =>
+      'Đang chuẩn bị bản luận giải Vệ Đà và niêm phong hồi âm của bạn bằng sáp thiêng.';
+
+  @override
+  String get askPriestBackToList => 'Về danh sách thư';
 }

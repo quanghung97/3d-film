@@ -25,6 +25,8 @@ import '../../core/iap/i_iap_service.dart' as _i525;
 import '../../core/iap/iap_module.dart' as _i40;
 import '../../core/notifications/push_notification_service.dart' as _i393;
 import '../../core/storage/secure_store.dart' as _i571;
+import '../../data/ask/apis/ask_api.dart' as _i571;
+import '../../data/ask/repositories/ask_repository_impl.dart' as _i439;
 import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
 import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
@@ -34,12 +36,19 @@ import '../../data/onboarding/repositories/birth_place_repository_impl.dart'
     as _i1003;
 import '../../data/onboarding/repositories/onboarding_repository_impl.dart'
     as _i733;
+import '../../data/payment/apis/payment_api.dart' as _i538;
+import '../../data/payment/repositories/payment_repository_impl.dart' as _i583;
 import '../../data/user/apis/user_api.dart' as _i802;
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
+import '../../domain/ask/i_ask_repository.dart' as _i704;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
+import '../../domain/payment/i_payment_repository.dart' as _i46;
 import '../../domain/user/i_user_repository.dart' as _i553;
+import '../../presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart'
+    as _i541;
+import '../../presentation/ask_priest/bloc/ask_priest_bloc.dart' as _i992;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
     as _i741;
@@ -100,23 +109,32 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       instanceName: 'dio.main',
     );
+    gh.factory<_i571.AskApi>(
+      () => _i571.AskApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
     gh.factory<_i435.OnboardingApi>(
       () => _i435.OnboardingApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i538.PaymentApi>(
+      () => _i538.PaymentApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i802.UserApi>(
       () => _i802.UserApi(gh<_i361.Dio>(instanceName: 'dio.main')),
-    );
-    gh.factory<_i912.PaywallBloc>(
-      () => _i912.PaywallBloc(gh<_i525.IIapService>()),
     );
     gh.lazySingleton<_i668.IBirthPlaceRepository>(
       () => _i1003.BirthPlaceRepositoryImpl(gh<_i645.NominatimApi>()),
     );
+    gh.lazySingleton<_i46.IPaymentRepository>(
+      () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
+    );
     gh.lazySingleton<_i553.IUserRepository>(
       () => _i677.UserRepositoryImpl(gh<_i802.UserApi>()),
+    );
+    gh.lazySingleton<_i704.IAskRepository>(
+      () => _i439.AskRepositoryImpl(gh<_i571.AskApi>()),
     );
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(gh<_i435.OnboardingApi>()),
@@ -133,11 +151,24 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i541.LocalAuthSessionStore>(),
       ),
     );
+    gh.factory<_i541.AskLetterListBloc>(
+      () => _i541.AskLetterListBloc(gh<_i704.IAskRepository>()),
+    );
+    gh.factory<_i992.AskPriestBloc>(
+      () => _i992.AskPriestBloc(gh<_i704.IAskRepository>()),
+    );
+    gh.factory<_i912.PaywallBloc>(
+      () => _i912.PaywallBloc(
+        gh<_i525.IIapService>(),
+        gh<_i46.IPaymentRepository>(),
+      ),
+    );
     gh.lazySingleton<_i138.AuthBloc>(
       () => _i138.AuthBloc(
         gh<_i367.IAuthRepository>(),
         gh<_i541.LocalAuthSessionStore>(),
         gh<_i553.IUserRepository>(),
+        gh<_i46.IPaymentRepository>(),
       ),
     );
     gh.factory<_i507.LoginBloc>(

@@ -55,12 +55,16 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStartupRequested value)?  startupRequested,TResult Function( AuthLoginSucceeded value)?  loginSucceeded,TResult Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult Function( AuthLoggedOut value)?  loggedOut,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStartupRequested value)?  startupRequested,TResult Function( AuthSessionAdopted value)?  sessionAdopted,TResult Function( AuthLoginSucceeded value)?  loginSucceeded,TResult Function( AuthEntitlementRefreshRequested value)?  entitlementRefreshRequested,TResult Function( AuthEntitlementSnapshotReceived value)?  entitlementSnapshotReceived,TResult Function( AuthEntitlementSnapshotApplied value)?  entitlementSnapshotApplied,TResult Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult Function( AuthLoggedOut value)?  loggedOut,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
-return startupRequested(_that);case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
+return startupRequested(_that);case AuthSessionAdopted() when sessionAdopted != null:
+return sessionAdopted(_that);case AuthLoginSucceeded() when loginSucceeded != null:
+return loginSucceeded(_that);case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
+return entitlementRefreshRequested(_that);case AuthEntitlementSnapshotReceived() when entitlementSnapshotReceived != null:
+return entitlementSnapshotReceived(_that);case AuthEntitlementSnapshotApplied() when entitlementSnapshotApplied != null:
+return entitlementSnapshotApplied(_that);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
 return onboardingSnapshotUpdated(_that);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
 return onboardingSessionSaved(_that);case AuthLoggedOut() when loggedOut != null:
 return loggedOut(_that);case _:
@@ -81,12 +85,16 @@ return loggedOut(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStartupRequested value)  startupRequested,required TResult Function( AuthLoginSucceeded value)  loginSucceeded,required TResult Function( AuthOnboardingSnapshotUpdated value)  onboardingSnapshotUpdated,required TResult Function( AuthOnboardingSessionSaved value)  onboardingSessionSaved,required TResult Function( AuthLoggedOut value)  loggedOut,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStartupRequested value)  startupRequested,required TResult Function( AuthSessionAdopted value)  sessionAdopted,required TResult Function( AuthLoginSucceeded value)  loginSucceeded,required TResult Function( AuthEntitlementRefreshRequested value)  entitlementRefreshRequested,required TResult Function( AuthEntitlementSnapshotReceived value)  entitlementSnapshotReceived,required TResult Function( AuthEntitlementSnapshotApplied value)  entitlementSnapshotApplied,required TResult Function( AuthOnboardingSnapshotUpdated value)  onboardingSnapshotUpdated,required TResult Function( AuthOnboardingSessionSaved value)  onboardingSessionSaved,required TResult Function( AuthLoggedOut value)  loggedOut,}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested():
-return startupRequested(_that);case AuthLoginSucceeded():
-return loginSucceeded(_that);case AuthOnboardingSnapshotUpdated():
+return startupRequested(_that);case AuthSessionAdopted():
+return sessionAdopted(_that);case AuthLoginSucceeded():
+return loginSucceeded(_that);case AuthEntitlementRefreshRequested():
+return entitlementRefreshRequested(_that);case AuthEntitlementSnapshotReceived():
+return entitlementSnapshotReceived(_that);case AuthEntitlementSnapshotApplied():
+return entitlementSnapshotApplied(_that);case AuthOnboardingSnapshotUpdated():
 return onboardingSnapshotUpdated(_that);case AuthOnboardingSessionSaved():
 return onboardingSessionSaved(_that);case AuthLoggedOut():
 return loggedOut(_that);}
@@ -103,12 +111,16 @@ return loggedOut(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStartupRequested value)?  startupRequested,TResult? Function( AuthLoginSucceeded value)?  loginSucceeded,TResult? Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult? Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult? Function( AuthLoggedOut value)?  loggedOut,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStartupRequested value)?  startupRequested,TResult? Function( AuthSessionAdopted value)?  sessionAdopted,TResult? Function( AuthLoginSucceeded value)?  loginSucceeded,TResult? Function( AuthEntitlementRefreshRequested value)?  entitlementRefreshRequested,TResult? Function( AuthEntitlementSnapshotReceived value)?  entitlementSnapshotReceived,TResult? Function( AuthEntitlementSnapshotApplied value)?  entitlementSnapshotApplied,TResult? Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult? Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult? Function( AuthLoggedOut value)?  loggedOut,}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
-return startupRequested(_that);case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
+return startupRequested(_that);case AuthSessionAdopted() when sessionAdopted != null:
+return sessionAdopted(_that);case AuthLoginSucceeded() when loginSucceeded != null:
+return loginSucceeded(_that);case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
+return entitlementRefreshRequested(_that);case AuthEntitlementSnapshotReceived() when entitlementSnapshotReceived != null:
+return entitlementSnapshotReceived(_that);case AuthEntitlementSnapshotApplied() when entitlementSnapshotApplied != null:
+return entitlementSnapshotApplied(_that);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
 return onboardingSnapshotUpdated(_that);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
 return onboardingSessionSaved(_that);case AuthLoggedOut() when loggedOut != null:
 return loggedOut(_that);case _:
@@ -128,11 +140,15 @@ return loggedOut(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  startupRequested,TResult Function( UserEntity user)?  loginSucceeded,TResult Function( UserEntity user)?  onboardingSnapshotUpdated,TResult Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult Function()?  loggedOut,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  startupRequested,TResult Function( AuthSessionEntity session)?  sessionAdopted,TResult Function( UserEntity user)?  loginSucceeded,TResult Function()?  entitlementRefreshRequested,TResult Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotReceived,TResult Function( PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotApplied,TResult Function( UserEntity user)?  onboardingSnapshotUpdated,TResult Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult Function()?  loggedOut,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
-return startupRequested();case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that.user);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
+return startupRequested();case AuthSessionAdopted() when sessionAdopted != null:
+return sessionAdopted(_that.session);case AuthLoginSucceeded() when loginSucceeded != null:
+return loginSucceeded(_that.user);case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
+return entitlementRefreshRequested();case AuthEntitlementSnapshotReceived() when entitlementSnapshotReceived != null:
+return entitlementSnapshotReceived(_that.userId,_that.requestId,_that.snapshot);case AuthEntitlementSnapshotApplied() when entitlementSnapshotApplied != null:
+return entitlementSnapshotApplied(_that.snapshot);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
 return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
 return onboardingSessionSaved(_that.session);case AuthLoggedOut() when loggedOut != null:
 return loggedOut();case _:
@@ -153,11 +169,15 @@ return loggedOut();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  startupRequested,required TResult Function( UserEntity user)  loginSucceeded,required TResult Function( UserEntity user)  onboardingSnapshotUpdated,required TResult Function( AuthSessionEntity session)  onboardingSessionSaved,required TResult Function()  loggedOut,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  startupRequested,required TResult Function( AuthSessionEntity session)  sessionAdopted,required TResult Function( UserEntity user)  loginSucceeded,required TResult Function()  entitlementRefreshRequested,required TResult Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)  entitlementSnapshotReceived,required TResult Function( PaymentStateSnapshotEntity snapshot)  entitlementSnapshotApplied,required TResult Function( UserEntity user)  onboardingSnapshotUpdated,required TResult Function( AuthSessionEntity session)  onboardingSessionSaved,required TResult Function()  loggedOut,}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested():
-return startupRequested();case AuthLoginSucceeded():
-return loginSucceeded(_that.user);case AuthOnboardingSnapshotUpdated():
+return startupRequested();case AuthSessionAdopted():
+return sessionAdopted(_that.session);case AuthLoginSucceeded():
+return loginSucceeded(_that.user);case AuthEntitlementRefreshRequested():
+return entitlementRefreshRequested();case AuthEntitlementSnapshotReceived():
+return entitlementSnapshotReceived(_that.userId,_that.requestId,_that.snapshot);case AuthEntitlementSnapshotApplied():
+return entitlementSnapshotApplied(_that.snapshot);case AuthOnboardingSnapshotUpdated():
 return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved():
 return onboardingSessionSaved(_that.session);case AuthLoggedOut():
 return loggedOut();}
@@ -174,11 +194,15 @@ return loggedOut();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  startupRequested,TResult? Function( UserEntity user)?  loginSucceeded,TResult? Function( UserEntity user)?  onboardingSnapshotUpdated,TResult? Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult? Function()?  loggedOut,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  startupRequested,TResult? Function( AuthSessionEntity session)?  sessionAdopted,TResult? Function( UserEntity user)?  loginSucceeded,TResult? Function()?  entitlementRefreshRequested,TResult? Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotReceived,TResult? Function( PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotApplied,TResult? Function( UserEntity user)?  onboardingSnapshotUpdated,TResult? Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult? Function()?  loggedOut,}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
-return startupRequested();case AuthLoginSucceeded() when loginSucceeded != null:
-return loginSucceeded(_that.user);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
+return startupRequested();case AuthSessionAdopted() when sessionAdopted != null:
+return sessionAdopted(_that.session);case AuthLoginSucceeded() when loginSucceeded != null:
+return loginSucceeded(_that.user);case AuthEntitlementRefreshRequested() when entitlementRefreshRequested != null:
+return entitlementRefreshRequested();case AuthEntitlementSnapshotReceived() when entitlementSnapshotReceived != null:
+return entitlementSnapshotReceived(_that.userId,_that.requestId,_that.snapshot);case AuthEntitlementSnapshotApplied() when entitlementSnapshotApplied != null:
+return entitlementSnapshotApplied(_that.snapshot);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
 return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
 return onboardingSessionSaved(_that.session);case AuthLoggedOut() when loggedOut != null:
 return loggedOut();case _:
@@ -220,6 +244,81 @@ String toString() {
 
 
 
+
+/// @nodoc
+
+
+class AuthSessionAdopted implements AuthEvent {
+  const AuthSessionAdopted(this.session);
+  
+
+ final  AuthSessionEntity session;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthSessionAdoptedCopyWith<AuthSessionAdopted> get copyWith => _$AuthSessionAdoptedCopyWithImpl<AuthSessionAdopted>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionAdopted&&(identical(other.session, session) || other.session == session));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,session);
+
+@override
+String toString() {
+  return 'AuthEvent.sessionAdopted(session: $session)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthSessionAdoptedCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $AuthSessionAdoptedCopyWith(AuthSessionAdopted value, $Res Function(AuthSessionAdopted) _then) = _$AuthSessionAdoptedCopyWithImpl;
+@useResult
+$Res call({
+ AuthSessionEntity session
+});
+
+
+$AuthSessionEntityCopyWith<$Res> get session;
+
+}
+/// @nodoc
+class _$AuthSessionAdoptedCopyWithImpl<$Res>
+    implements $AuthSessionAdoptedCopyWith<$Res> {
+  _$AuthSessionAdoptedCopyWithImpl(this._self, this._then);
+
+  final AuthSessionAdopted _self;
+  final $Res Function(AuthSessionAdopted) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? session = null,}) {
+  return _then(AuthSessionAdopted(
+null == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
+as AuthSessionEntity,
+  ));
+}
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$AuthSessionEntityCopyWith<$Res> get session {
+  
+  return $AuthSessionEntityCopyWith<$Res>(_self.session, (value) {
+    return _then(_self.copyWith(session: value));
+  });
+}
+}
 
 /// @nodoc
 
@@ -292,6 +391,192 @@ $UserEntityCopyWith<$Res> get user {
   
   return $UserEntityCopyWith<$Res>(_self.user, (value) {
     return _then(_self.copyWith(user: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class AuthEntitlementRefreshRequested implements AuthEvent {
+  const AuthEntitlementRefreshRequested();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEntitlementRefreshRequested);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'AuthEvent.entitlementRefreshRequested()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class AuthEntitlementSnapshotReceived implements AuthEvent {
+  const AuthEntitlementSnapshotReceived({required this.userId, required this.requestId, required this.snapshot});
+  
+
+ final  String userId;
+ final  int requestId;
+ final  PaymentStateSnapshotEntity snapshot;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthEntitlementSnapshotReceivedCopyWith<AuthEntitlementSnapshotReceived> get copyWith => _$AuthEntitlementSnapshotReceivedCopyWithImpl<AuthEntitlementSnapshotReceived>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEntitlementSnapshotReceived&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,userId,requestId,snapshot);
+
+@override
+String toString() {
+  return 'AuthEvent.entitlementSnapshotReceived(userId: $userId, requestId: $requestId, snapshot: $snapshot)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthEntitlementSnapshotReceivedCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $AuthEntitlementSnapshotReceivedCopyWith(AuthEntitlementSnapshotReceived value, $Res Function(AuthEntitlementSnapshotReceived) _then) = _$AuthEntitlementSnapshotReceivedCopyWithImpl;
+@useResult
+$Res call({
+ String userId, int requestId, PaymentStateSnapshotEntity snapshot
+});
+
+
+$PaymentStateSnapshotEntityCopyWith<$Res> get snapshot;
+
+}
+/// @nodoc
+class _$AuthEntitlementSnapshotReceivedCopyWithImpl<$Res>
+    implements $AuthEntitlementSnapshotReceivedCopyWith<$Res> {
+  _$AuthEntitlementSnapshotReceivedCopyWithImpl(this._self, this._then);
+
+  final AuthEntitlementSnapshotReceived _self;
+  final $Res Function(AuthEntitlementSnapshotReceived) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? userId = null,Object? requestId = null,Object? snapshot = null,}) {
+  return _then(AuthEntitlementSnapshotReceived(
+userId: null == userId ? _self.userId : userId // ignore: cast_nullable_to_non_nullable
+as String,requestId: null == requestId ? _self.requestId : requestId // ignore: cast_nullable_to_non_nullable
+as int,snapshot: null == snapshot ? _self.snapshot : snapshot // ignore: cast_nullable_to_non_nullable
+as PaymentStateSnapshotEntity,
+  ));
+}
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PaymentStateSnapshotEntityCopyWith<$Res> get snapshot {
+  
+  return $PaymentStateSnapshotEntityCopyWith<$Res>(_self.snapshot, (value) {
+    return _then(_self.copyWith(snapshot: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class AuthEntitlementSnapshotApplied implements AuthEvent {
+  const AuthEntitlementSnapshotApplied(this.snapshot);
+  
+
+ final  PaymentStateSnapshotEntity snapshot;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthEntitlementSnapshotAppliedCopyWith<AuthEntitlementSnapshotApplied> get copyWith => _$AuthEntitlementSnapshotAppliedCopyWithImpl<AuthEntitlementSnapshotApplied>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEntitlementSnapshotApplied&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,snapshot);
+
+@override
+String toString() {
+  return 'AuthEvent.entitlementSnapshotApplied(snapshot: $snapshot)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthEntitlementSnapshotAppliedCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $AuthEntitlementSnapshotAppliedCopyWith(AuthEntitlementSnapshotApplied value, $Res Function(AuthEntitlementSnapshotApplied) _then) = _$AuthEntitlementSnapshotAppliedCopyWithImpl;
+@useResult
+$Res call({
+ PaymentStateSnapshotEntity snapshot
+});
+
+
+$PaymentStateSnapshotEntityCopyWith<$Res> get snapshot;
+
+}
+/// @nodoc
+class _$AuthEntitlementSnapshotAppliedCopyWithImpl<$Res>
+    implements $AuthEntitlementSnapshotAppliedCopyWith<$Res> {
+  _$AuthEntitlementSnapshotAppliedCopyWithImpl(this._self, this._then);
+
+  final AuthEntitlementSnapshotApplied _self;
+  final $Res Function(AuthEntitlementSnapshotApplied) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? snapshot = null,}) {
+  return _then(AuthEntitlementSnapshotApplied(
+null == snapshot ? _self.snapshot : snapshot // ignore: cast_nullable_to_non_nullable
+as PaymentStateSnapshotEntity,
+  ));
+}
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PaymentStateSnapshotEntityCopyWith<$Res> get snapshot {
+  
+  return $PaymentStateSnapshotEntityCopyWith<$Res>(_self.snapshot, (value) {
+    return _then(_self.copyWith(snapshot: value));
   });
 }
 }
@@ -595,13 +880,13 @@ return unauthenticated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserEntity user)?  authenticated,TResult Function( UserEntity user)?  onboardingRequired,TResult Function()?  unauthenticated,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError)?  authenticated,TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isColdStartSession)?  onboardingRequired,TResult Function()?  unauthenticated,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
 return loading();case AuthAuthenticated() when authenticated != null:
-return authenticated(_that.user);case AuthOnboardingRequired() when onboardingRequired != null:
-return onboardingRequired(_that.user);case AuthUnauthenticated() when unauthenticated != null:
+return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError);case AuthOnboardingRequired() when onboardingRequired != null:
+return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isColdStartSession);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated();case _:
   return orElse();
 
@@ -620,13 +905,13 @@ return unauthenticated();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserEntity user)  authenticated,required TResult Function( UserEntity user)  onboardingRequired,required TResult Function()  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError)  authenticated,required TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isColdStartSession)  onboardingRequired,required TResult Function()  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthInitial():
 return initial();case AuthLoading():
 return loading();case AuthAuthenticated():
-return authenticated(_that.user);case AuthOnboardingRequired():
-return onboardingRequired(_that.user);case AuthUnauthenticated():
+return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError);case AuthOnboardingRequired():
+return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isColdStartSession);case AuthUnauthenticated():
 return unauthenticated();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -641,13 +926,13 @@ return unauthenticated();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserEntity user)?  authenticated,TResult? Function( UserEntity user)?  onboardingRequired,TResult? Function()?  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError)?  authenticated,TResult? Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isColdStartSession)?  onboardingRequired,TResult? Function()?  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
 return loading();case AuthAuthenticated() when authenticated != null:
-return authenticated(_that.user);case AuthOnboardingRequired() when onboardingRequired != null:
-return onboardingRequired(_that.user);case AuthUnauthenticated() when unauthenticated != null:
+return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError);case AuthOnboardingRequired() when onboardingRequired != null:
+return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isColdStartSession);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated();case _:
   return null;
 
@@ -724,10 +1009,12 @@ String toString() {
 
 
 class AuthAuthenticated implements AuthState {
-  const AuthAuthenticated(this.user);
+  const AuthAuthenticated(this.user, {this.paymentState, this.entitlementRefreshError});
   
 
  final  UserEntity user;
+ final  PaymentStateSnapshotEntity? paymentState;
+ final  ApiException? entitlementRefreshError;
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
@@ -739,16 +1026,16 @@ $AuthAuthenticatedCopyWith<AuthAuthenticated> get copyWith => _$AuthAuthenticate
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAuthenticated&&(identical(other.user, user) || other.user == user));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAuthenticated&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user);
+int get hashCode => Object.hash(runtimeType,user,paymentState,entitlementRefreshError);
 
 @override
 String toString() {
-  return 'AuthState.authenticated(user: $user)';
+  return 'AuthState.authenticated(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError)';
 }
 
 
@@ -759,11 +1046,11 @@ abstract mixin class $AuthAuthenticatedCopyWith<$Res> implements $AuthStateCopyW
   factory $AuthAuthenticatedCopyWith(AuthAuthenticated value, $Res Function(AuthAuthenticated) _then) = _$AuthAuthenticatedCopyWithImpl;
 @useResult
 $Res call({
- UserEntity user
+ UserEntity user, PaymentStateSnapshotEntity? paymentState, ApiException? entitlementRefreshError
 });
 
 
-$UserEntityCopyWith<$Res> get user;
+$UserEntityCopyWith<$Res> get user;$PaymentStateSnapshotEntityCopyWith<$Res>? get paymentState;
 
 }
 /// @nodoc
@@ -776,10 +1063,12 @@ class _$AuthAuthenticatedCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? user = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? paymentState = freezed,Object? entitlementRefreshError = freezed,}) {
   return _then(AuthAuthenticated(
 null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as UserEntity,
+as UserEntity,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
+as PaymentStateSnapshotEntity?,entitlementRefreshError: freezed == entitlementRefreshError ? _self.entitlementRefreshError : entitlementRefreshError // ignore: cast_nullable_to_non_nullable
+as ApiException?,
   ));
 }
 
@@ -792,6 +1081,18 @@ $UserEntityCopyWith<$Res> get user {
   return $UserEntityCopyWith<$Res>(_self.user, (value) {
     return _then(_self.copyWith(user: value));
   });
+}/// Create a copy of AuthState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PaymentStateSnapshotEntityCopyWith<$Res>? get paymentState {
+    if (_self.paymentState == null) {
+    return null;
+  }
+
+  return $PaymentStateSnapshotEntityCopyWith<$Res>(_self.paymentState!, (value) {
+    return _then(_self.copyWith(paymentState: value));
+  });
 }
 }
 
@@ -799,10 +1100,13 @@ $UserEntityCopyWith<$Res> get user {
 
 
 class AuthOnboardingRequired implements AuthState {
-  const AuthOnboardingRequired(this.user);
+  const AuthOnboardingRequired(this.user, {this.paymentState, this.entitlementRefreshError, this.isColdStartSession = false});
   
 
  final  UserEntity user;
+ final  PaymentStateSnapshotEntity? paymentState;
+ final  ApiException? entitlementRefreshError;
+@JsonKey() final  bool isColdStartSession;
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
@@ -814,16 +1118,16 @@ $AuthOnboardingRequiredCopyWith<AuthOnboardingRequired> get copyWith => _$AuthOn
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingRequired&&(identical(other.user, user) || other.user == user));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingRequired&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isColdStartSession, isColdStartSession) || other.isColdStartSession == isColdStartSession));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user);
+int get hashCode => Object.hash(runtimeType,user,paymentState,entitlementRefreshError,isColdStartSession);
 
 @override
 String toString() {
-  return 'AuthState.onboardingRequired(user: $user)';
+  return 'AuthState.onboardingRequired(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isColdStartSession: $isColdStartSession)';
 }
 
 
@@ -834,11 +1138,11 @@ abstract mixin class $AuthOnboardingRequiredCopyWith<$Res> implements $AuthState
   factory $AuthOnboardingRequiredCopyWith(AuthOnboardingRequired value, $Res Function(AuthOnboardingRequired) _then) = _$AuthOnboardingRequiredCopyWithImpl;
 @useResult
 $Res call({
- UserEntity user
+ UserEntity user, PaymentStateSnapshotEntity? paymentState, ApiException? entitlementRefreshError, bool isColdStartSession
 });
 
 
-$UserEntityCopyWith<$Res> get user;
+$UserEntityCopyWith<$Res> get user;$PaymentStateSnapshotEntityCopyWith<$Res>? get paymentState;
 
 }
 /// @nodoc
@@ -851,10 +1155,13 @@ class _$AuthOnboardingRequiredCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? user = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? paymentState = freezed,Object? entitlementRefreshError = freezed,Object? isColdStartSession = null,}) {
   return _then(AuthOnboardingRequired(
 null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as UserEntity,
+as UserEntity,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
+as PaymentStateSnapshotEntity?,entitlementRefreshError: freezed == entitlementRefreshError ? _self.entitlementRefreshError : entitlementRefreshError // ignore: cast_nullable_to_non_nullable
+as ApiException?,isColdStartSession: null == isColdStartSession ? _self.isColdStartSession : isColdStartSession // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -866,6 +1173,18 @@ $UserEntityCopyWith<$Res> get user {
   
   return $UserEntityCopyWith<$Res>(_self.user, (value) {
     return _then(_self.copyWith(user: value));
+  });
+}/// Create a copy of AuthState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PaymentStateSnapshotEntityCopyWith<$Res>? get paymentState {
+    if (_self.paymentState == null) {
+    return null;
+  }
+
+  return $PaymentStateSnapshotEntityCopyWith<$Res>(_self.paymentState!, (value) {
+    return _then(_self.copyWith(paymentState: value));
   });
 }
 }

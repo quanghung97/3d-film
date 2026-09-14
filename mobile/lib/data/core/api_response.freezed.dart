@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ApiResponse<T> {
 
- bool get success; String get message; T? get data; PaginationMeta? get meta; ApiError? get error;
+ bool get success; String get message; T? get data; ApiPaginationMeta? get meta; ApiError? get error;
 /// Create a copy of ApiResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -48,11 +48,11 @@ abstract mixin class $ApiResponseCopyWith<T,$Res>  {
   factory $ApiResponseCopyWith(ApiResponse<T> value, $Res Function(ApiResponse<T>) _then) = _$ApiResponseCopyWithImpl;
 @useResult
 $Res call({
- bool success, String message, T? data, PaginationMeta? meta, ApiError? error
+ bool success, String message, T? data, ApiPaginationMeta? meta, ApiError? error
 });
 
 
-$PaginationMetaCopyWith<$Res>? get meta;$ApiErrorCopyWith<$Res>? get error;
+$ApiPaginationMetaCopyWith<$Res>? get meta;$ApiErrorCopyWith<$Res>? get error;
 
 }
 /// @nodoc
@@ -71,7 +71,7 @@ success: null == success ? _self.success : success // ignore: cast_nullable_to_n
 as bool,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
 as T?,meta: freezed == meta ? _self.meta : meta // ignore: cast_nullable_to_non_nullable
-as PaginationMeta?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as ApiPaginationMeta?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as ApiError?,
   ));
 }
@@ -79,12 +79,12 @@ as ApiError?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$PaginationMetaCopyWith<$Res>? get meta {
+$ApiPaginationMetaCopyWith<$Res>? get meta {
     if (_self.meta == null) {
     return null;
   }
 
-  return $PaginationMetaCopyWith<$Res>(_self.meta!, (value) {
+  return $ApiPaginationMetaCopyWith<$Res>(_self.meta!, (value) {
     return _then(_self.copyWith(meta: value));
   });
 }/// Create a copy of ApiResponse
@@ -181,7 +181,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool success,  String message,  T? data,  PaginationMeta? meta,  ApiError? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool success,  String message,  T? data,  ApiPaginationMeta? meta,  ApiError? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ApiResponse() when $default != null:
 return $default(_that.success,_that.message,_that.data,_that.meta,_that.error);case _:
@@ -202,7 +202,7 @@ return $default(_that.success,_that.message,_that.data,_that.meta,_that.error);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool success,  String message,  T? data,  PaginationMeta? meta,  ApiError? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool success,  String message,  T? data,  ApiPaginationMeta? meta,  ApiError? error)  $default,) {final _that = this;
 switch (_that) {
 case _ApiResponse():
 return $default(_that.success,_that.message,_that.data,_that.meta,_that.error);case _:
@@ -222,7 +222,7 @@ return $default(_that.success,_that.message,_that.data,_that.meta,_that.error);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool success,  String message,  T? data,  PaginationMeta? meta,  ApiError? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool success,  String message,  T? data,  ApiPaginationMeta? meta,  ApiError? error)?  $default,) {final _that = this;
 switch (_that) {
 case _ApiResponse() when $default != null:
 return $default(_that.success,_that.message,_that.data,_that.meta,_that.error);case _:
@@ -243,7 +243,7 @@ class _ApiResponse<T> implements ApiResponse<T> {
 @override final  bool success;
 @override final  String message;
 @override final  T? data;
-@override final  PaginationMeta? meta;
+@override final  ApiPaginationMeta? meta;
 @override final  ApiError? error;
 
 /// Create a copy of ApiResponse
@@ -279,11 +279,11 @@ abstract mixin class _$ApiResponseCopyWith<T,$Res> implements $ApiResponseCopyWi
   factory _$ApiResponseCopyWith(_ApiResponse<T> value, $Res Function(_ApiResponse<T>) _then) = __$ApiResponseCopyWithImpl;
 @override @useResult
 $Res call({
- bool success, String message, T? data, PaginationMeta? meta, ApiError? error
+ bool success, String message, T? data, ApiPaginationMeta? meta, ApiError? error
 });
 
 
-@override $PaginationMetaCopyWith<$Res>? get meta;@override $ApiErrorCopyWith<$Res>? get error;
+@override $ApiPaginationMetaCopyWith<$Res>? get meta;@override $ApiErrorCopyWith<$Res>? get error;
 
 }
 /// @nodoc
@@ -302,7 +302,7 @@ success: null == success ? _self.success : success // ignore: cast_nullable_to_n
 as bool,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
 as T?,meta: freezed == meta ? _self.meta : meta // ignore: cast_nullable_to_non_nullable
-as PaginationMeta?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as ApiPaginationMeta?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as ApiError?,
   ));
 }
@@ -311,12 +311,12 @@ as ApiError?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$PaginationMetaCopyWith<$Res>? get meta {
+$ApiPaginationMetaCopyWith<$Res>? get meta {
     if (_self.meta == null) {
     return null;
   }
 
-  return $PaginationMetaCopyWith<$Res>(_self.meta!, (value) {
+  return $ApiPaginationMetaCopyWith<$Res>(_self.meta!, (value) {
     return _then(_self.copyWith(meta: value));
   });
 }/// Create a copy of ApiResponse
@@ -336,42 +336,50 @@ $ApiErrorCopyWith<$Res>? get error {
 
 
 /// @nodoc
-mixin _$PaginationMeta {
+mixin _$ApiPaginationMeta {
 
- int get page; int get limit; int get total; int get totalPages;
-/// Create a copy of PaginationMeta
+/// Maximum number of rows requested in either pagination mode.
+ int get limit;/// Whether a later page exists.
+ bool get hasNextPage;/// Whether an earlier page exists.
+ bool get hasPrevPage;/// Offset page number; null for cursor pagination.
+ int? get page;/// Total count when the backend computes it; cursor mode may omit it.
+ int? get total;/// Offset page count; null for cursor pagination.
+ int? get totalPages;/// First cursor token; null for offset pagination or an empty page.
+ String? get startCursor;/// Last cursor token; null for offset pagination or an empty page.
+ String? get endCursor;
+/// Create a copy of ApiPaginationMeta
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-$PaginationMetaCopyWith<PaginationMeta> get copyWith => _$PaginationMetaCopyWithImpl<PaginationMeta>(this as PaginationMeta, _$identity);
+$ApiPaginationMetaCopyWith<ApiPaginationMeta> get copyWith => _$ApiPaginationMetaCopyWithImpl<ApiPaginationMeta>(this as ApiPaginationMeta, _$identity);
 
-  /// Serializes this PaginationMeta to a JSON map.
+  /// Serializes this ApiPaginationMeta to a JSON map.
   Map<String, dynamic> toJson();
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaginationMeta&&(identical(other.page, page) || other.page == page)&&(identical(other.limit, limit) || other.limit == limit)&&(identical(other.total, total) || other.total == total)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiPaginationMeta&&(identical(other.limit, limit) || other.limit == limit)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.hasPrevPage, hasPrevPage) || other.hasPrevPage == hasPrevPage)&&(identical(other.page, page) || other.page == page)&&(identical(other.total, total) || other.total == total)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.startCursor, startCursor) || other.startCursor == startCursor)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,page,limit,total,totalPages);
+int get hashCode => Object.hash(runtimeType,limit,hasNextPage,hasPrevPage,page,total,totalPages,startCursor,endCursor);
 
 @override
 String toString() {
-  return 'PaginationMeta(page: $page, limit: $limit, total: $total, totalPages: $totalPages)';
+  return 'ApiPaginationMeta(limit: $limit, hasNextPage: $hasNextPage, hasPrevPage: $hasPrevPage, page: $page, total: $total, totalPages: $totalPages, startCursor: $startCursor, endCursor: $endCursor)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class $PaginationMetaCopyWith<$Res>  {
-  factory $PaginationMetaCopyWith(PaginationMeta value, $Res Function(PaginationMeta) _then) = _$PaginationMetaCopyWithImpl;
+abstract mixin class $ApiPaginationMetaCopyWith<$Res>  {
+  factory $ApiPaginationMetaCopyWith(ApiPaginationMeta value, $Res Function(ApiPaginationMeta) _then) = _$ApiPaginationMetaCopyWithImpl;
 @useResult
 $Res call({
- int page, int limit, int total, int totalPages
+ int limit, bool hasNextPage, bool hasPrevPage, int? page, int? total, int? totalPages, String? startCursor, String? endCursor
 });
 
 
@@ -379,30 +387,34 @@ $Res call({
 
 }
 /// @nodoc
-class _$PaginationMetaCopyWithImpl<$Res>
-    implements $PaginationMetaCopyWith<$Res> {
-  _$PaginationMetaCopyWithImpl(this._self, this._then);
+class _$ApiPaginationMetaCopyWithImpl<$Res>
+    implements $ApiPaginationMetaCopyWith<$Res> {
+  _$ApiPaginationMetaCopyWithImpl(this._self, this._then);
 
-  final PaginationMeta _self;
-  final $Res Function(PaginationMeta) _then;
+  final ApiPaginationMeta _self;
+  final $Res Function(ApiPaginationMeta) _then;
 
-/// Create a copy of PaginationMeta
+/// Create a copy of ApiPaginationMeta
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? page = null,Object? limit = null,Object? total = null,Object? totalPages = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? limit = null,Object? hasNextPage = null,Object? hasPrevPage = null,Object? page = freezed,Object? total = freezed,Object? totalPages = freezed,Object? startCursor = freezed,Object? endCursor = freezed,}) {
   return _then(_self.copyWith(
-page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as int,limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
-as int,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
-as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
-as int,
+limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
+as int,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
+as bool,hasPrevPage: null == hasPrevPage ? _self.hasPrevPage : hasPrevPage // ignore: cast_nullable_to_non_nullable
+as bool,page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int?,total: freezed == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as int?,totalPages: freezed == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
+as int?,startCursor: freezed == startCursor ? _self.startCursor : startCursor // ignore: cast_nullable_to_non_nullable
+as String?,endCursor: freezed == endCursor ? _self.endCursor : endCursor // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
 }
 
 
-/// Adds pattern-matching-related methods to [PaginationMeta].
-extension PaginationMetaPatterns on PaginationMeta {
+/// Adds pattern-matching-related methods to [ApiPaginationMeta].
+extension ApiPaginationMetaPatterns on ApiPaginationMeta {
 /// A variant of `map` that fallback to returning `orElse`.
 ///
 /// It is equivalent to doing:
@@ -415,10 +427,10 @@ extension PaginationMetaPatterns on PaginationMeta {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PaginationMeta value)?  $default,{required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ApiPaginationMeta value)?  $default,{required TResult orElse(),}){
 final _that = this;
 switch (_that) {
-case _PaginationMeta() when $default != null:
+case _ApiPaginationMeta() when $default != null:
 return $default(_that);case _:
   return orElse();
 
@@ -437,10 +449,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PaginationMeta value)  $default,){
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ApiPaginationMeta value)  $default,){
 final _that = this;
 switch (_that) {
-case _PaginationMeta():
+case _ApiPaginationMeta():
 return $default(_that);case _:
   throw StateError('Unexpected subclass');
 
@@ -458,10 +470,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PaginationMeta value)?  $default,){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ApiPaginationMeta value)?  $default,){
 final _that = this;
 switch (_that) {
-case _PaginationMeta() when $default != null:
+case _ApiPaginationMeta() when $default != null:
 return $default(_that);case _:
   return null;
 
@@ -479,10 +491,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int page,  int limit,  int total,  int totalPages)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int limit,  bool hasNextPage,  bool hasPrevPage,  int? page,  int? total,  int? totalPages,  String? startCursor,  String? endCursor)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
-case _PaginationMeta() when $default != null:
-return $default(_that.page,_that.limit,_that.total,_that.totalPages);case _:
+case _ApiPaginationMeta() when $default != null:
+return $default(_that.limit,_that.hasNextPage,_that.hasPrevPage,_that.page,_that.total,_that.totalPages,_that.startCursor,_that.endCursor);case _:
   return orElse();
 
 }
@@ -500,10 +512,10 @@ return $default(_that.page,_that.limit,_that.total,_that.totalPages);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int page,  int limit,  int total,  int totalPages)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int limit,  bool hasNextPage,  bool hasPrevPage,  int? page,  int? total,  int? totalPages,  String? startCursor,  String? endCursor)  $default,) {final _that = this;
 switch (_that) {
-case _PaginationMeta():
-return $default(_that.page,_that.limit,_that.total,_that.totalPages);case _:
+case _ApiPaginationMeta():
+return $default(_that.limit,_that.hasNextPage,_that.hasPrevPage,_that.page,_that.total,_that.totalPages,_that.startCursor,_that.endCursor);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -520,10 +532,10 @@ return $default(_that.page,_that.limit,_that.total,_that.totalPages);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int page,  int limit,  int total,  int totalPages)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int limit,  bool hasNextPage,  bool hasPrevPage,  int? page,  int? total,  int? totalPages,  String? startCursor,  String? endCursor)?  $default,) {final _that = this;
 switch (_that) {
-case _PaginationMeta() when $default != null:
-return $default(_that.page,_that.limit,_that.total,_that.totalPages);case _:
+case _ApiPaginationMeta() when $default != null:
+return $default(_that.limit,_that.hasNextPage,_that.hasPrevPage,_that.page,_that.total,_that.totalPages,_that.startCursor,_that.endCursor);case _:
   return null;
 
 }
@@ -534,49 +546,61 @@ return $default(_that.page,_that.limit,_that.total,_that.totalPages);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _PaginationMeta implements PaginationMeta {
-  const _PaginationMeta({required this.page, required this.limit, required this.total, required this.totalPages});
-  factory _PaginationMeta.fromJson(Map<String, dynamic> json) => _$PaginationMetaFromJson(json);
+class _ApiPaginationMeta implements ApiPaginationMeta {
+  const _ApiPaginationMeta({required this.limit, required this.hasNextPage, required this.hasPrevPage, this.page, this.total, this.totalPages, this.startCursor, this.endCursor});
+  factory _ApiPaginationMeta.fromJson(Map<String, dynamic> json) => _$ApiPaginationMetaFromJson(json);
 
-@override final  int page;
+/// Maximum number of rows requested in either pagination mode.
 @override final  int limit;
-@override final  int total;
-@override final  int totalPages;
+/// Whether a later page exists.
+@override final  bool hasNextPage;
+/// Whether an earlier page exists.
+@override final  bool hasPrevPage;
+/// Offset page number; null for cursor pagination.
+@override final  int? page;
+/// Total count when the backend computes it; cursor mode may omit it.
+@override final  int? total;
+/// Offset page count; null for cursor pagination.
+@override final  int? totalPages;
+/// First cursor token; null for offset pagination or an empty page.
+@override final  String? startCursor;
+/// Last cursor token; null for offset pagination or an empty page.
+@override final  String? endCursor;
 
-/// Create a copy of PaginationMeta
+/// Create a copy of ApiPaginationMeta
 /// with the given fields replaced by the non-null parameter values.
 @override @JsonKey(includeFromJson: false, includeToJson: false)
 @pragma('vm:prefer-inline')
-_$PaginationMetaCopyWith<_PaginationMeta> get copyWith => __$PaginationMetaCopyWithImpl<_PaginationMeta>(this, _$identity);
+_$ApiPaginationMetaCopyWith<_ApiPaginationMeta> get copyWith => __$ApiPaginationMetaCopyWithImpl<_ApiPaginationMeta>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
-  return _$PaginationMetaToJson(this, );
+  return _$ApiPaginationMetaToJson(this, );
 }
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaginationMeta&&(identical(other.page, page) || other.page == page)&&(identical(other.limit, limit) || other.limit == limit)&&(identical(other.total, total) || other.total == total)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApiPaginationMeta&&(identical(other.limit, limit) || other.limit == limit)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.hasPrevPage, hasPrevPage) || other.hasPrevPage == hasPrevPage)&&(identical(other.page, page) || other.page == page)&&(identical(other.total, total) || other.total == total)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.startCursor, startCursor) || other.startCursor == startCursor)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,page,limit,total,totalPages);
+int get hashCode => Object.hash(runtimeType,limit,hasNextPage,hasPrevPage,page,total,totalPages,startCursor,endCursor);
 
 @override
 String toString() {
-  return 'PaginationMeta(page: $page, limit: $limit, total: $total, totalPages: $totalPages)';
+  return 'ApiPaginationMeta(limit: $limit, hasNextPage: $hasNextPage, hasPrevPage: $hasPrevPage, page: $page, total: $total, totalPages: $totalPages, startCursor: $startCursor, endCursor: $endCursor)';
 }
 
 
 }
 
 /// @nodoc
-abstract mixin class _$PaginationMetaCopyWith<$Res> implements $PaginationMetaCopyWith<$Res> {
-  factory _$PaginationMetaCopyWith(_PaginationMeta value, $Res Function(_PaginationMeta) _then) = __$PaginationMetaCopyWithImpl;
+abstract mixin class _$ApiPaginationMetaCopyWith<$Res> implements $ApiPaginationMetaCopyWith<$Res> {
+  factory _$ApiPaginationMetaCopyWith(_ApiPaginationMeta value, $Res Function(_ApiPaginationMeta) _then) = __$ApiPaginationMetaCopyWithImpl;
 @override @useResult
 $Res call({
- int page, int limit, int total, int totalPages
+ int limit, bool hasNextPage, bool hasPrevPage, int? page, int? total, int? totalPages, String? startCursor, String? endCursor
 });
 
 
@@ -584,22 +608,26 @@ $Res call({
 
 }
 /// @nodoc
-class __$PaginationMetaCopyWithImpl<$Res>
-    implements _$PaginationMetaCopyWith<$Res> {
-  __$PaginationMetaCopyWithImpl(this._self, this._then);
+class __$ApiPaginationMetaCopyWithImpl<$Res>
+    implements _$ApiPaginationMetaCopyWith<$Res> {
+  __$ApiPaginationMetaCopyWithImpl(this._self, this._then);
 
-  final _PaginationMeta _self;
-  final $Res Function(_PaginationMeta) _then;
+  final _ApiPaginationMeta _self;
+  final $Res Function(_ApiPaginationMeta) _then;
 
-/// Create a copy of PaginationMeta
+/// Create a copy of ApiPaginationMeta
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? page = null,Object? limit = null,Object? total = null,Object? totalPages = null,}) {
-  return _then(_PaginationMeta(
-page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
-as int,limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
-as int,total: null == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
-as int,totalPages: null == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
-as int,
+@override @pragma('vm:prefer-inline') $Res call({Object? limit = null,Object? hasNextPage = null,Object? hasPrevPage = null,Object? page = freezed,Object? total = freezed,Object? totalPages = freezed,Object? startCursor = freezed,Object? endCursor = freezed,}) {
+  return _then(_ApiPaginationMeta(
+limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
+as int,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
+as bool,hasPrevPage: null == hasPrevPage ? _self.hasPrevPage : hasPrevPage // ignore: cast_nullable_to_non_nullable
+as bool,page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int?,total: freezed == total ? _self.total : total // ignore: cast_nullable_to_non_nullable
+as int?,totalPages: freezed == totalPages ? _self.totalPages : totalPages // ignore: cast_nullable_to_non_nullable
+as int?,startCursor: freezed == startCursor ? _self.startCursor : startCursor // ignore: cast_nullable_to_non_nullable
+as String?,endCursor: freezed == endCursor ? _self.endCursor : endCursor // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

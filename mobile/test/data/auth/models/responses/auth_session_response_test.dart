@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
@@ -66,12 +67,12 @@ void main() {
       'OnboardingCheckpoint.consent',
     );
     expect(user.nextRequiredCheckpoint, isNull);
-    expect(user.isPro, isTrue);
+    expect(user.plan == PaymentPlan.pro, isTrue);
     expect(user.consentAccepted, isTrue);
     expect(session.isNewUser, isTrue);
     expect(session.hasCompletedOnboarding, isTrue);
     expect(session.language, 'vi');
-    expect(session.entitlement.plan, 'free');
+    expect(session.entitlement.plan, PaymentPlan.free);
     expect(
       session.entitlement.preferredInterpretationStyle,
       OnboardingReadingVoice.beginnerFriendly,

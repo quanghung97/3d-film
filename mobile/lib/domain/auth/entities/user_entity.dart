@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
@@ -68,8 +69,8 @@ abstract class UserEntity with _$UserEntity {
 
     OnboardingReadingLengthEnum? readingLength,
 
-    /// Whether the user currently has Pro entitlement.
-    @Default(false) bool isPro,
+    /// Server-resolved entitlement tier.
+    @Default(PaymentPlan.free) PaymentPlan plan,
 
     /// Whether required onboarding consent has been accepted.
     @Default(false) bool consentAccepted,
@@ -83,9 +84,56 @@ abstract class UserEntity with _$UserEntity {
     /// Last successfully persisted checkpoint, retained only for audit display.
     OnboardingCheckpoint? lastSubmittedCheckpoint,
 
-    /// Authoritative server-derived resume target; null after completion.
+    /// Server-provided resume hint retained for transport compatibility.
+    /// Mobile navigation uses [computedNextRequiredCheckpoint] instead.
     OnboardingCheckpoint? nextRequiredCheckpoint,
   }) = _UserEntity;
+}
+
+extension UserEntityDefaults on UserEntity {
+  bool get isCompleteProfileStep =>
+      name?.trim().isNotEmpty == true &&
+      gender != null &&
+      sexualOrientation != null;
+
+  bool get isCompleteBirthDateStep => birthDate != null;
+
+  bool get isCompleteBirthPlaceStep =>
+      birthCity?.trim().isNotEmpty == true &&
+      birthTimezone?.trim().isNotEmpty == true &&
+      (birthLatitude == null) == (birthLongitude == null);
+
+  bool get isCompleteBirthTimeKnowledgeStep => birthTimeKnowledge != null;
+
+  bool get isCompleteBirthTimeStep =>
+      birthTimeKnowledge == BirthTimeKnowledge.unknown ||
+      (birthTimeKnowledge == BirthTimeKnowledge.known &&
+          birthHour != null &&
+          birthMinute != null);
+
+  bool get isCompletePreferencesStep =>
+      interests?.length == 1 && readingVoice != null;
+
+  /// Computes the resume checkpoint from canonical user data.
+  ///
+  /// [nextRequiredCheckpoint] is a server hint and may be stale while a
+  /// profile is being corrected. This getter is the mobile source of truth.
+  OnboardingCheckpoint? get computedNextRequiredCheckpoint {
+    if (hasCompletedOnboarding) return null;
+    if (profileSubmittedAt == null || !isCompleteProfileStep) {
+      return OnboardingCheckpoint.profile;
+    }
+    if (!isCompleteBirthDateStep) return OnboardingCheckpoint.birthDate;
+    if (!isCompleteBirthPlaceStep) return OnboardingCheckpoint.birthPlace;
+    if (!isCompleteBirthTimeKnowledgeStep) {
+      return OnboardingCheckpoint.birthTimeKnowledge;
+    }
+    if (!isCompleteBirthTimeStep) return OnboardingCheckpoint.birthTime;
+    if (!isCompletePreferencesStep) return OnboardingCheckpoint.preferences;
+    if (readingLength == null) return OnboardingCheckpoint.readingLength;
+
+    return OnboardingCheckpoint.consent;
+  }
 }
 
 /// Source of the canonical profile name supplied by the backend.

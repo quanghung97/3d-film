@@ -19,7 +19,7 @@ import {
 import type { Response } from 'express';
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
-import { CurrentUserId } from '@common/decorators';
+import { CurrentUserId, SkipApiEnvelope } from '@common/decorators';
 
 import { RectificationService } from '../services/rectification.service';
 import {
@@ -57,6 +57,7 @@ export class RectificationController {
   constructor(private readonly rectificationService: RectificationService) {}
 
   @Post('sessions')
+  @SkipApiEnvelope()
   @ApiOperation({
     summary:
       'Start or continue a rectification Q&A turn (SSE stream, reused for every turn)',

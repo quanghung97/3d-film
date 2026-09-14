@@ -57,11 +57,48 @@ describe('appConfigFactory', () => {
     const config = appConfigFactory(makeConfig({}));
 
     expect(config.apple.privateKeyBase64).toBeUndefined();
+    expect(config.apple.appStoreIssuerId).toBeUndefined();
+    expect(config.apple.appStoreKeyId).toBeUndefined();
+    expect(config.apple.appStorePrivateKey).toBeUndefined();
+    expect(config.apple.appAppleId).toBeUndefined();
     expect(config.google.serviceAccountJsonBase64).toBeUndefined();
     expect(config.stripe.secretKey).toBeUndefined();
     expect(config.stripe.webhookSecret).toBeUndefined();
     expect(config.aws.accessKey).toBeUndefined();
     expect(config.aws.secretKey).toBeUndefined();
+  });
+
+  it('keeps Apple App Store Server API credentials separate from Apple OAuth', () => {
+    const config = appConfigFactory(
+      makeConfig({
+        APPLE_PRIVATE_KEY_BASE64: 'oauth-key',
+        APPLE_APP_STORE_ISSUER_ID: 'issuer-id',
+        APPLE_APP_STORE_KEY_ID: 'key-id',
+        APPLE_APP_STORE_PRIVATE_KEY_BASE64: Buffer.from(
+          'server-api-key',
+        ).toString('base64'),
+        APPLE_APP_STORE_APPLE_ID: 123456789,
+      }),
+    );
+
+    expect(config.apple.privateKeyBase64).toBe('oauth-key');
+    expect(config.apple.appStoreIssuerId).toBe('issuer-id');
+    expect(config.apple.appStoreKeyId).toBe('key-id');
+    expect(config.apple.appStorePrivateKey).toBe('server-api-key');
+    expect(config.apple.appAppleId).toBe(123456789);
+  });
+
+  it('reads the fixed Google RTDN OIDC audience from configuration', () => {
+    const config = appConfigFactory(
+      makeConfig({
+        GOOGLE_RTDN_OIDC_AUDIENCE:
+          'https://hooks.example.com/api/v1/payments/webhooks/google',
+      }),
+    );
+
+    expect(config.google.rtdnOidcAudience).toBe(
+      'https://hooks.example.com/api/v1/payments/webhooks/google',
+    );
   });
 
   it('coerces boolean config values', () => {

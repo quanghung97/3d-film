@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
@@ -53,7 +54,7 @@ void main() {
     expect(user.birthHour, 16);
     expect(user.birthMinute, 0);
     expect(user.interests, [OnboardingInterest.career]);
-    expect(user.isPro, isTrue);
+    expect(user.plan == PaymentPlan.pro, isTrue);
     expect(user.consentAccepted, isFalse);
     expect(user.sexualOrientation, isNull);
     expect(user.avatarUrl, isNull);

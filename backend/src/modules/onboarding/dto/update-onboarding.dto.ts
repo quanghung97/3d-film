@@ -8,7 +8,6 @@ import {
   IsEnum,
   IsDateString,
   IsNotEmpty,
-  IsOptional,
   IsString,
   IsTimeZone,
   Matches,
@@ -44,7 +43,6 @@ export class UpdateOnboardingDto {
     (dto: UpdateOnboardingDto) =>
       dto.checkpoint === OnboardingCheckpoint.PROFILE,
   )
-  @IsOptional()
   @IsEnum(ProfileGender)
   gender?: ProfileGender | null;
 
@@ -53,7 +51,6 @@ export class UpdateOnboardingDto {
     (dto: UpdateOnboardingDto) =>
       dto.checkpoint === OnboardingCheckpoint.PROFILE,
   )
-  @IsOptional()
   @IsEnum(SexualOrientation)
   sexual_orientation?: SexualOrientation | null;
 

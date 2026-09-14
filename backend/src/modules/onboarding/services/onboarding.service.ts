@@ -108,11 +108,7 @@ export class OnboardingService {
         throw new AppException('VAL-001', 400);
     }
 
-    return {
-      success: true,
-      message: 'Onboarding checkpoint saved',
-      data: await this.users.getCanonicalSnapshot(userId),
-    };
+    return this.users.getCanonicalSnapshot(userId);
   }
 
   private async saveProfile(
@@ -130,7 +126,7 @@ export class OnboardingService {
       }
 
       const name = dto.name?.trim();
-      if (!name) {
+      if (!name || !dto.gender || !dto.sexual_orientation) {
         throw new AppException('VAL-001', 400);
       }
 

@@ -19,6 +19,10 @@ const verifyAndDecodeTransaction =
   jest.fn<(jws: string) => Promise<TxPayload>>();
 const verifyAndDecodeNotification =
   jest.fn<(jws: string) => Promise<NotificationPayload>>();
+const verifyAndDecodeRenewalInfo =
+  jest.fn<(jws: string) => Promise<Record<string, unknown>>>();
+const getAllSubscriptionStatuses = jest.fn();
+const signedDataVerifierConstructor = jest.fn();
 
 // Mock Apple's library so no real certificate chain / crypto runs.
 // HIGH-26: AppleAdapter also imports `Type` (to detect Non-Consumable/lifetime
@@ -27,10 +31,26 @@ const verifyAndDecodeNotification =
 // replaces the whole module, not just the members referenced at mock-time.
 jest.unstable_mockModule('@apple/app-store-server-library', () => ({
   SignedDataVerifier: class {
+    constructor(...args: unknown[]) {
+      signedDataVerifierConstructor(...args);
+    }
+
     verifyAndDecodeTransaction = verifyAndDecodeTransaction;
     verifyAndDecodeNotification = verifyAndDecodeNotification;
+    verifyAndDecodeRenewalInfo = verifyAndDecodeRenewalInfo;
+  },
+  AppStoreServerAPIClient: class {
+    getAllSubscriptionStatuses = getAllSubscriptionStatuses;
   },
   Environment: { SANDBOX: 'Sandbox', PRODUCTION: 'Production' },
+  Status: {
+    ACTIVE: 1,
+    EXPIRED: 2,
+    BILLING_RETRY: 3,
+    BILLING_GRACE_PERIOD: 4,
+    REVOKED: 5,
+  },
+  AutoRenewStatus: { OFF: 0, ON: 1 },
   Type: {
     AUTO_RENEWABLE_SUBSCRIPTION: 'Auto-Renewable Subscription',
     NON_CONSUMABLE: 'Non-Consumable',
@@ -53,6 +73,9 @@ const config = {
   apple: {
     clientId: 'com.example.harness',
     privateKeyBase64: undefined,
+    appStoreIssuerId: 'issuer-id',
+    appStoreKeyId: 'key-id',
+    appStorePrivateKey: 'server-api-private-key',
     bundleId: 'com.example.harness',
     allowSandboxInProd: false,
   },
@@ -115,6 +138,80 @@ describe('AppleAdapter', () => {
 
       // Certs loaded only on first build (verifier cached thereafter).
       expect(loadSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('uses the configured bundle identifier and Store environment for verification', async () => {
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'o',
+        productId: 'p',
+        purchaseDate: Date.now(),
+        expiresDate: Date.now() + 1000,
+      });
+
+      await adapter.verifyPurchase({ receiptData: 'a', productRef: 'p' });
+
+      expect(signedDataVerifierConstructor).toHaveBeenCalledWith(
+        [],
+        true,
+        'Sandbox',
+        config.apple.bundleId,
+      );
+    });
+
+    it('passes the configured Apple app identifier for production verification', async () => {
+      const productionConfig = {
+        ...config,
+        apple: { ...config.apple, appAppleId: 123456789 },
+        payment: {
+          ...config.payment,
+          environment: PaymentEnvironment.PRODUCTION,
+        },
+      };
+      const a = new AppleAdapter(pinoLoggerStub(), productionConfig);
+      jest
+        .spyOn(
+          a as unknown as { loadRootCertificates: () => Buffer[] },
+          'loadRootCertificates',
+        )
+        .mockReturnValue([]);
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-production',
+        productId: 'premium_monthly',
+        purchaseDate: Date.now(),
+        expiresDate: Date.now() + 1000,
+      });
+
+      await a.verifyPurchase({ receiptData: 'signed.jws', productRef: 'premium_monthly' });
+
+      expect(signedDataVerifierConstructor).toHaveBeenCalledWith(
+        [],
+        true,
+        'Production',
+        productionConfig.apple.bundleId,
+        123456789,
+      );
+    });
+
+    it('fails closed when production verification has no Apple app identifier', async () => {
+      const productionConfig = {
+        ...config,
+        apple: { ...config.apple, appAppleId: undefined },
+        payment: {
+          ...config.payment,
+          environment: PaymentEnvironment.PRODUCTION,
+        },
+      };
+      const a = new AppleAdapter(pinoLoggerStub(), productionConfig);
+      jest
+        .spyOn(
+          a as unknown as { loadRootCertificates: () => Buffer[] },
+          'loadRootCertificates',
+        )
+        .mockReturnValue([]);
+
+      await expect(
+        a.verifyPurchase({ receiptData: 'signed.jws', productRef: 'premium_monthly' }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 503 });
     });
   });
 
@@ -197,7 +294,7 @@ describe('AppleAdapter', () => {
       expect(result.currentPeriodEnd).toBeNull();
     });
 
-    it('throws PAY-002 when verification fails (forged/invalid receipt)', async () => {
+    it('throws PAY-001 when verification fails (forged/invalid receipt)', async () => {
       verifyAndDecodeTransaction.mockRejectedValue(
         new Error('verification failed'),
       );
@@ -207,7 +304,347 @@ describe('AppleAdapter', () => {
           receiptData: 'forged.jws.token',
           productRef: 'premium_monthly',
         }),
-      ).rejects.toMatchObject({ code: 'PAY-002' });
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+  });
+
+  describe('verifyStorePurchase', () => {
+    it.each([
+      'appStoreIssuerId',
+      'appStoreKeyId',
+      'appStorePrivateKey',
+      'bundleId',
+    ])(
+      'throws PAY-001/503 when Apple Server API %s is not configured',
+      async (missingKey) => {
+        verifyAndDecodeTransaction.mockResolvedValue({
+          originalTransactionId: 'orig-tx-1',
+          transactionId: 'direct-tx-1',
+          productId: 'com.geniport.lifelight.monthly',
+          purchaseDate: Date.UTC(2026, 8, 12),
+          expiresDate: Date.UTC(2026, 9, 12),
+        });
+        const missingServerConfig = {
+          ...config,
+          apple: { ...config.apple, [missingKey]: '' },
+        };
+        const a = new AppleAdapter(pinoLoggerStub(), missingServerConfig);
+        jest
+          .spyOn(
+            a as unknown as { loadRootCertificates: () => Buffer[] },
+            'loadRootCertificates',
+          )
+          .mockReturnValue([]);
+
+        await expect(
+          a.verifyStorePurchase({
+            receiptData: 'direct-transaction-jws',
+            productRef: 'com.geniport.lifelight.monthly',
+          }),
+        ).rejects.toMatchObject({ code: 'PAY-001', status: 503 });
+      },
+    );
+
+    it('maps a transient Apple Server API failure to PAY-001/503', async () => {
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-1',
+        transactionId: 'direct-tx-1',
+        productId: 'com.geniport.lifelight.monthly',
+        purchaseDate: Date.UTC(2026, 8, 12),
+        expiresDate: Date.UTC(2026, 9, 12),
+      });
+      getAllSubscriptionStatuses.mockRejectedValue(new Error('Apple is down'));
+
+      await expect(
+        adapter.verifyStorePurchase({
+          receiptData: 'direct-transaction-jws',
+          productRef: 'com.geniport.lifelight.monthly',
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 503 });
+    });
+
+    it('does not log the Apple lineage key when the Store lookup fails', async () => {
+      const logger = pinoLoggerStub();
+      const a = new AppleAdapter(logger, config);
+      jest
+        .spyOn(
+          a as unknown as { loadRootCertificates: () => Buffer[] },
+          'loadRootCertificates',
+        )
+        .mockReturnValue([]);
+      const originalTransactionId = 'sensitive-apple-lineage';
+      getAllSubscriptionStatuses.mockRejectedValue(
+        new Error(`request failed for ${originalTransactionId}`),
+      );
+
+      await expect(
+        a.refetchStoreSubscription(originalTransactionId),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 503 });
+
+      expect(logger.warn).toHaveBeenCalled();
+      expect(logger.warn.mock.calls.flat().join(' ')).not.toContain(
+        originalTransactionId,
+      );
+    });
+
+    it('corroborates a direct transaction with Apple Server API state and derives renewal/entitlement facts', async () => {
+      const now = Date.UTC(2026, 8, 12);
+      verifyAndDecodeTransaction
+        .mockResolvedValueOnce({
+          originalTransactionId: 'orig-tx-1',
+          transactionId: 'direct-tx-1',
+          productId: 'com.geniport.lifelight.monthly',
+          purchaseDate: now - 1000,
+          signedDate: now,
+          expiresDate: now + 30 * 24 * 60 * 60 * 1000,
+        })
+        .mockResolvedValueOnce({
+          originalTransactionId: 'orig-tx-1',
+          transactionId: 'server-tx-1',
+          productId: 'com.geniport.lifelight.monthly',
+          purchaseDate: now - 1000,
+          signedDate: now,
+          expiresDate: now + 30 * 24 * 60 * 60 * 1000,
+        });
+      getAllSubscriptionStatuses.mockResolvedValue({
+        data: [
+          {
+            lastTransactions: [
+              {
+                originalTransactionId: 'orig-tx-1',
+                status: 1,
+                signedTransactionInfo: 'server-transaction-jws',
+                signedRenewalInfo: 'renewal-jws',
+              },
+            ],
+          },
+        ],
+      });
+      verifyAndDecodeRenewalInfo.mockResolvedValue({
+        autoRenewStatus: 1,
+        autoRenewProductId: 'com.geniport.lifelight.annual',
+        signedDate: now,
+      });
+
+      const result = await adapter.verifyStorePurchase({
+        receiptData: 'direct-transaction-jws',
+        productRef: 'com.geniport.lifelight.monthly',
+      });
+
+      expect(getAllSubscriptionStatuses).toHaveBeenCalledWith('orig-tx-1');
+      expect(verifyAndDecodeRenewalInfo).toHaveBeenCalledWith('renewal-jws');
+      expect(result).toMatchObject({
+        provider: 'apple',
+        providerLineageKey: 'orig-tx-1',
+        currentProductId: 'com.geniport.lifelight.monthly',
+        billingPeriod: 'monthly',
+        status: 'active',
+        isEntitling: true,
+        autoRenewing: true,
+        pendingProductId: 'com.geniport.lifelight.annual',
+      });
+      expect(result.storeSnapshotHash).toHaveLength(64);
+    });
+
+    it('rejects a verified Store snapshot missing the transaction signed date', async () => {
+      getAllSubscriptionStatuses.mockResolvedValue({
+        data: [
+          {
+            lastTransactions: [
+              {
+                originalTransactionId: 'orig-tx-1',
+                status: 1,
+                signedTransactionInfo: 'server-transaction-jws',
+                signedRenewalInfo: 'renewal-jws',
+              },
+            ],
+          },
+        ],
+      });
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-1',
+        transactionId: 'server-tx-1',
+        productId: 'com.geniport.lifelight.monthly',
+        purchaseDate: Date.UTC(2026, 8, 12),
+        expiresDate: Date.UTC(2026, 9, 12),
+      });
+      verifyAndDecodeRenewalInfo.mockResolvedValue({
+        autoRenewStatus: 1,
+        signedDate: Date.UTC(2026, 8, 12, 11),
+      });
+
+      await expect(
+        adapter.refetchStoreSubscription('orig-tx-1'),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+
+    it('rejects a verified Store snapshot missing the renewal signed date', async () => {
+      getAllSubscriptionStatuses.mockResolvedValue({
+        data: [
+          {
+            lastTransactions: [
+              {
+                originalTransactionId: 'orig-tx-1',
+                status: 1,
+                signedTransactionInfo: 'server-transaction-jws',
+                signedRenewalInfo: 'renewal-jws',
+              },
+            ],
+          },
+        ],
+      });
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-1',
+        transactionId: 'server-tx-1',
+        productId: 'com.geniport.lifelight.monthly',
+        purchaseDate: Date.UTC(2026, 8, 12),
+        signedDate: Date.UTC(2026, 8, 12, 10),
+        expiresDate: Date.UTC(2026, 9, 12),
+      });
+      verifyAndDecodeRenewalInfo.mockResolvedValue({ autoRenewStatus: 1 });
+
+      await expect(
+        adapter.refetchStoreSubscription('orig-tx-1'),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+
+    it('uses the later verified renewal signed date as the Apple ordering marker', async () => {
+      const transactionSignedAt = Date.UTC(2026, 8, 12, 10);
+      const renewalSignedAt = Date.UTC(2026, 8, 12, 11);
+      getAllSubscriptionStatuses.mockResolvedValue({
+        data: [
+          {
+            lastTransactions: [
+              {
+                originalTransactionId: 'orig-tx-1',
+                status: 1,
+                signedTransactionInfo: 'server-transaction-jws',
+                signedRenewalInfo: 'renewal-jws',
+              },
+            ],
+          },
+        ],
+      });
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-1',
+        transactionId: 'server-tx-1',
+        productId: 'com.geniport.lifelight.monthly',
+        purchaseDate: transactionSignedAt - 60_000,
+        signedDate: transactionSignedAt,
+        expiresDate: transactionSignedAt + 30 * 24 * 60 * 60 * 1000,
+      });
+      verifyAndDecodeRenewalInfo.mockResolvedValue({
+        autoRenewStatus: 0,
+        signedDate: renewalSignedAt,
+      });
+
+      const result = await adapter.refetchStoreSubscription('orig-tx-1');
+
+      expect(result?.storeSnapshotAt).toEqual(new Date(renewalSignedAt));
+      expect(result?.autoRenewing).toBe(false);
+    });
+
+    it('keeps Apple canonical state identity stable when only its signed ordering marker changes', async () => {
+      const transactionSignedAt = Date.UTC(2026, 8, 12, 10);
+      getAllSubscriptionStatuses.mockResolvedValue({
+        data: [
+          {
+            lastTransactions: [
+              {
+                originalTransactionId: 'orig-tx-1',
+                status: 1,
+                signedTransactionInfo: 'server-transaction-jws',
+                signedRenewalInfo: 'renewal-jws',
+              },
+            ],
+          },
+        ],
+      });
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-1',
+        transactionId: 'server-tx-1',
+        productId: 'com.geniport.lifelight.monthly',
+        purchaseDate: transactionSignedAt - 60_000,
+        signedDate: transactionSignedAt,
+        expiresDate: transactionSignedAt + 30 * 24 * 60 * 60 * 1000,
+      });
+      verifyAndDecodeRenewalInfo
+        .mockResolvedValueOnce({
+          autoRenewStatus: 1,
+          signedDate: transactionSignedAt + 60_000,
+        })
+        .mockResolvedValueOnce({
+          autoRenewStatus: 1,
+          signedDate: transactionSignedAt + 120_000,
+        });
+
+      const first = await adapter.refetchStoreSubscription('orig-tx-1');
+      const second = await adapter.refetchStoreSubscription('orig-tx-1');
+
+      expect(second?.storeSnapshotAt).toEqual(
+        new Date(transactionSignedAt + 120_000),
+      );
+      expect(second?.storeSnapshotHash).toBe(first?.storeSnapshotHash);
+    });
+
+    it('rejects a client SKU that differs from the Apple-confirmed product', async () => {
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-1',
+        transactionId: 'direct-tx-1',
+        productId: 'com.geniport.lifelight.monthly',
+        purchaseDate: Date.UTC(2026, 8, 12),
+        expiresDate: Date.UTC(2026, 9, 12),
+      });
+
+      await expect(
+        adapter.verifyStorePurchase({
+          receiptData: 'direct-transaction-jws',
+          productRef: 'com.geniport.lifelight.annual',
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+      expect(getAllSubscriptionStatuses).not.toHaveBeenCalled();
+    });
+
+    it('refetches the current Store snapshot from an authenticated notification lineage', async () => {
+      const now = Date.UTC(2026, 8, 12);
+      getAllSubscriptionStatuses.mockResolvedValue({
+        data: [
+          {
+            lastTransactions: [
+              {
+                originalTransactionId: 'orig-tx-1',
+                status: 1,
+                signedTransactionInfo: 'server-transaction-jws',
+                signedRenewalInfo: 'renewal-jws',
+              },
+            ],
+          },
+        ],
+      });
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-1',
+        transactionId: 'server-tx-1',
+        productId: 'com.geniport.lifelight.monthly',
+        purchaseDate: now - 1000,
+        signedDate: now,
+        expiresDate: now + 30 * 24 * 60 * 60 * 1000,
+      });
+      verifyAndDecodeRenewalInfo.mockResolvedValue({
+        autoRenewStatus: 1,
+        signedDate: now,
+      });
+
+      const result = await adapter.refetchStoreSubscription('orig-tx-1');
+
+      expect(getAllSubscriptionStatuses).toHaveBeenCalledWith('orig-tx-1');
+      expect(verifyAndDecodeTransaction).toHaveBeenCalledWith(
+        'server-transaction-jws',
+      );
+      expect(result).toMatchObject({
+        provider: 'apple',
+        providerLineageKey: 'orig-tx-1',
+        currentProductId: 'com.geniport.lifelight.monthly',
+      });
     });
   });
 
@@ -233,7 +670,7 @@ describe('AppleAdapter', () => {
         eventType: 'renewed',
         providerSubscriptionId: 'orig-tx-1',
       });
-      expect(event.eventId).toContain('uuid-1');
+      expect(event.eventId).toBe('uuid-1');
     });
 
     it('maps a REFUND notification to a refunded event', async () => {
@@ -256,7 +693,7 @@ describe('AppleAdapter', () => {
       expect(event.refund).toBeDefined();
     });
 
-    it('throws PAY-008 when the notification signature is invalid', async () => {
+    it('rejects an invalid notification signature with 401 before trusting its payload', async () => {
       verifyAndDecodeNotification.mockRejectedValue(new Error('bad signature'));
 
       await expect(
@@ -264,20 +701,37 @@ describe('AppleAdapter', () => {
           body: JSON.stringify({ signedPayload: 'forged' }),
           headers: {},
         }),
-      ).rejects.toMatchObject({ code: 'PAY-008' });
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 401 });
     });
 
-    it('throws PAY-008 when the body has no signedPayload', async () => {
+    it('throws PAY-001 when the body has no signedPayload', async () => {
       await expect(
         adapter.parseWebhook({ body: JSON.stringify({}), headers: {} }),
-      ).rejects.toMatchObject({ code: 'PAY-008' });
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
       expect(verifyAndDecodeNotification).not.toHaveBeenCalled();
     });
 
-    it('throws PAY-008 when the body is not valid JSON', async () => {
+    it('throws PAY-001 when the body is not valid JSON', async () => {
       await expect(
         adapter.parseWebhook({ body: 'not-json', headers: {} }),
-      ).rejects.toMatchObject({ code: 'PAY-008' });
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
+    });
+
+    it('rejects a verified notification without Apple notificationUUID', async () => {
+      verifyAndDecodeNotification.mockResolvedValue({
+        notificationType: 'DID_RENEW',
+        data: { signedTransactionInfo: 'signed-tx' },
+      });
+      verifyAndDecodeTransaction.mockResolvedValue({
+        originalTransactionId: 'orig-tx-1',
+      });
+
+      await expect(
+        adapter.parseWebhook({
+          body: JSON.stringify({ signedPayload: 'signed.jws' }),
+          headers: {},
+        }),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
     });
 
     it.each([

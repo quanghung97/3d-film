@@ -15,7 +15,7 @@ import { reminderSendSchema } from '@/modules/notifications/entities/reminder-se
 
 import { ReminderTask } from './modules/notifications/schedules/reminder.task';
 import { SqsDlqWorkerTask } from './common/sqs/schedules/sqs-dlq-worker.task';
-import { SubscriptionExpiryTask } from './modules/payment/schedules/subscription-expiry.task';
+import { StoreReconciliationTask } from './modules/payment/schedules/store-reconciliation.task';
 import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
 import { outboxMessageSchema } from './common/outbox/entities/outbox-message.entity';
 import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
@@ -25,6 +25,7 @@ import { planSchema } from './modules/payment/entities/plan.entity';
 import { SynastryWalletModule } from './modules/synastry/synastry-wallet.module';
 import { SynastrySubscriptionSyncTask } from './modules/synastry/schedules/synastry-subscription-sync.task';
 import { AccountAnonymizeTask } from './modules/users/schedules/account-anonymize.task';
+import { PaymentModule } from './modules/payment/payment.module';
 
 /**
  * AppScheduleModule — standalone ApplicationContext for consolidated @Cron tasks.
@@ -33,7 +34,7 @@ import { AccountAnonymizeTask } from './modules/users/schedules/account-anonymiz
  * as uninstantiated classes under each feature module's `schedules/` folder:
  *   - ReminderTask             — per-minute notification reminder sweep
  *   - SqsDlqWorkerTask         — 30s dead-letter queue auto-retry
- *   - SubscriptionExpiryTask   — 6h subscription expiry transitions
+ *   - StoreReconciliationTask  — 6h Store-refetch lifecycle reconciliation
  *   - WebhookCleanupTask       — daily webhook/throttle/quota cleanup
  *   - OutboxRelayTask          — publishes PENDING transactional-outbox rows to SQS
  *   - OutboxCleanupTask        — daily deletion of terminal outbox_messages/worker_failed_jobs rows
@@ -73,13 +74,14 @@ import { AccountAnonymizeTask } from './modules/users/schedules/account-anonymiz
       reminderSendSchema,
     ]),
     NotificationsModule,
+    PaymentModule,
     SynastryWalletModule,
     ScheduleModule.forRoot(),
   ],
   providers: [
     ReminderTask,
     SqsDlqWorkerTask,
-    SubscriptionExpiryTask,
+    StoreReconciliationTask,
     WebhookCleanupTask,
     OutboxRelayTask,
     OutboxCleanupTask,

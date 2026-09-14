@@ -15,7 +15,7 @@ _ApiResponse<T> _$ApiResponseFromJson<T>(
   data: _$nullableGenericFromJson(json['data'], fromJsonT),
   meta: json['meta'] == null
       ? null
-      : PaginationMeta.fromJson(json['meta'] as Map<String, dynamic>),
+      : ApiPaginationMeta.fromJson(json['meta'] as Map<String, dynamic>),
   error: json['error'] == null
       ? null
       : ApiError.fromJson(json['error'] as Map<String, dynamic>),
@@ -42,20 +42,28 @@ Object? _$nullableGenericToJson<T>(
   Object? Function(T value) toJson,
 ) => input == null ? null : toJson(input);
 
-_PaginationMeta _$PaginationMetaFromJson(Map<String, dynamic> json) =>
-    _PaginationMeta(
-      page: (json['page'] as num).toInt(),
+_ApiPaginationMeta _$ApiPaginationMetaFromJson(Map<String, dynamic> json) =>
+    _ApiPaginationMeta(
       limit: (json['limit'] as num).toInt(),
-      total: (json['total'] as num).toInt(),
-      totalPages: (json['totalPages'] as num).toInt(),
+      hasNextPage: json['hasNextPage'] as bool,
+      hasPrevPage: json['hasPrevPage'] as bool,
+      page: (json['page'] as num?)?.toInt(),
+      total: (json['total'] as num?)?.toInt(),
+      totalPages: (json['totalPages'] as num?)?.toInt(),
+      startCursor: json['startCursor'] as String?,
+      endCursor: json['endCursor'] as String?,
     );
 
-Map<String, dynamic> _$PaginationMetaToJson(_PaginationMeta instance) =>
+Map<String, dynamic> _$ApiPaginationMetaToJson(_ApiPaginationMeta instance) =>
     <String, dynamic>{
-      'page': instance.page,
       'limit': instance.limit,
+      'hasNextPage': instance.hasNextPage,
+      'hasPrevPage': instance.hasPrevPage,
+      'page': instance.page,
       'total': instance.total,
       'totalPages': instance.totalPages,
+      'startCursor': instance.startCursor,
+      'endCursor': instance.endCursor,
     };
 
 _ApiError _$ApiErrorFromJson(Map<String, dynamic> json) => _ApiError(

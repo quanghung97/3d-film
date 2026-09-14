@@ -1,11 +1,10 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 
 part 'plan_entity.freezed.dart';
 
-/// Pure-domain paywall plan. Populated from mock data today (see
-/// `MockIapService`) — TODO(replace-store-ids): swap for a real store/backend
-/// catalog once available.
+/// Pure-domain paywall plan
 @freezed
 abstract class PlanEntity with _$PlanEntity {
   const factory PlanEntity({
@@ -16,27 +15,15 @@ abstract class PlanEntity with _$PlanEntity {
   }) = _PlanEntity;
 }
 
-enum PlanType {
-  monthly('com.geniport.lifelight.monthly'),
-  annual('com.geniport.lifelight.annual');
-
-  final String storeId;
-  const PlanType(this.storeId);
-
-  static PlanType? fromStoreId(String storeId) {
-    return PlanType.values.where((type) => type.storeId == storeId).firstOrNull;
-  }
-}
-
-extension PlanTypeX on PlanType {
+extension StoreProductIdX on StoreProductId {
   List<String> get features => switch (this) {
-    PlanType.monthly => [
+    StoreProductId.monthly => [
       l10n.proAskPriestDaily,
       l10n.proExplorePersonalProfiles,
       l10n.proDiscoverSynastry,
       l10n.proFreeBirthChartRectification,
     ],
-    PlanType.annual => [
+    StoreProductId.annual => [
       l10n.lifetimeAskPriestDaily,
       l10n.lifetimeExploreProfiles,
       l10n.lifetimePayOnceForever,
@@ -46,7 +33,7 @@ extension PlanTypeX on PlanType {
   };
 
   String get billingCycle => switch (this) {
-    PlanType.monthly => l10n.billedMonthly,
-    PlanType.annual => l10n.billedAnnual,
+    StoreProductId.monthly => l10n.billedMonthly,
+    StoreProductId.annual => l10n.billedAnnual,
   };
 }

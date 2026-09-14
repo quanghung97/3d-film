@@ -9,11 +9,21 @@ sealed class AuthState with _$AuthState {
   /// Startup is in flight — the router holds on the splash screen.
   const factory AuthState.loading() = AuthLoading;
 
-  /// A valid session exists.
-  const factory AuthState.authenticated(UserEntity user) = AuthAuthenticated;
+  /// A valid session exists with the latest server-authoritative payment state.
+  const factory AuthState.authenticated(
+    UserEntity user, {
+    PaymentStateSnapshotEntity? paymentState,
+    ApiException? entitlementRefreshError,
+  }) = AuthAuthenticated;
 
-  const factory AuthState.onboardingRequired(UserEntity user) =
-      AuthOnboardingRequired;
+  /// Authentication succeeded but the user must complete onboarding first.
+  const factory AuthState.onboardingRequired(
+    UserEntity user, {
+    PaymentStateSnapshotEntity? paymentState,
+    ApiException? entitlementRefreshError,
+    /// True only when this onboarding state came from startup restoration.
+    @Default(false) bool isColdStartSession,
+  }) = AuthOnboardingRequired;
 
   /// No valid session
   const factory AuthState.unauthenticated() = AuthUnauthenticated;
@@ -27,5 +37,17 @@ extension AuthStateX on AuthState {
       ? (this as AuthAuthenticated).user
       : this is AuthOnboardingRequired
       ? (this as AuthOnboardingRequired).user
+      : null;
+
+  PaymentStateSnapshotEntity? get paymentState => this is AuthAuthenticated
+      ? (this as AuthAuthenticated).paymentState
+      : this is AuthOnboardingRequired
+      ? (this as AuthOnboardingRequired).paymentState
+      : null;
+
+  ApiException? get entitlementRefreshError => this is AuthAuthenticated
+      ? (this as AuthAuthenticated).entitlementRefreshError
+      : this is AuthOnboardingRequired
+      ? (this as AuthOnboardingRequired).entitlementRefreshError
       : null;
 }

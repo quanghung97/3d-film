@@ -4,4 +4,8 @@ export enum SubscriptionStatus {
   PAST_DUE = 'past_due',
   CANCELED = 'canceled',
   EXPIRED = 'expired',
+  GRACE_PERIOD = 'grace_period',
+  BILLING_RETRY = 'billing_retry',
+  REVOKED = 'revoked',
+  SUPERSEDED = 'superseded',
 }

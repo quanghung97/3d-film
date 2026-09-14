@@ -1,0 +1,47 @@
+import 'package:flutter/material.dart';
+import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+
+/// Shared visual frame for the authenticated Home tab shell.
+class HomeScaffold extends StatelessWidget {
+  const HomeScaffold({
+    required this.body,
+    required this.selectedIndex,
+    required this.onNavigationTap,
+    this.backgroundKey,
+    super.key,
+  });
+
+  /// Content rendered above the bottom navigation bar.
+  final Widget body;
+
+  /// Index of the currently selected [AppBottomNavDestination].
+  final int selectedIndex;
+
+  /// Called when a destination in the common bottom bar is tapped.
+  final ValueChanged<int> onNavigationTap;
+
+  /// Optional key forwarded to the background image for feature-level tests.
+  final Key? backgroundKey;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      extendBody: true,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Assets.images.imageOnboardingBackground.image(
+            key: backgroundKey,
+            fit: BoxFit.cover,
+          ),
+          SafeArea(child: body),
+        ],
+      ),
+      bottomNavigationBar: AppBottomNav(
+        selectedIndex: selectedIndex,
+        onTap: onNavigationTap,
+      ),
+    );
+  }
+}

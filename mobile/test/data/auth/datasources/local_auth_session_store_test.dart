@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -100,7 +101,7 @@ AuthSessionEntity _session({required String userName}) {
     hasCompletedOnboarding: false,
     language: 'vi',
     entitlement: const EntitlementEntity(
-      plan: 'free',
+      plan: PaymentPlan.free,
       preferredInterpretationStyle: OnboardingReadingVoice.beginnerFriendly,
       preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
       ahaConsumed: false,

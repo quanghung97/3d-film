@@ -12,6 +12,16 @@
   "bottomNavSynastry": "Synastry",
   "bottomNavProfile": "Hồ sơ",
 
+  "askPriestTitle": "Hỏi The Priest",
+  "askPriestRemainingToday": "Còn 1 lượt trong hôm nay",
+  "askPriestLetterTitle": "Lá thư thiêng liêng",
+  "askPriestQuestionPlaceholder": "Viết câu hỏi từ trái tim bạn...",
+  "askPriestQuestionDescription": "Tìm kiếm sự dẫn lối về con đường cuộc sống, những trở ngại tâm linh hoặc sự giao hội vũ trụ. The Priest sẽ đọc thời tiết vũ trụ của bạn và gửi một phương thuốc Vệ Đà dành riêng cho bạn.",
+  "askPriestCharacterCount": "{count} / {max} ký tự",
+  "askPriestSendLetter": "Gửi thư",
+  "askPriestCancel": "Hủy",
+  "askPriestReplyNote": "Thư hồi đáp được niêm phong và gửi trong vòng 24 giờ",
+
   "cardSelectPro": "PRO",
   "inputCharacterCount": "{count}/{max} ký tự",
   "loadingHide": "Ẩn trạng thái tải",
@@ -229,5 +239,34 @@
 
   "apiErrorStorage": "Không thể tải lên hoặc truy cập tệp này. Vui lòng thử lại.",
   "apiErrorAiUnavailable": "Dịch vụ luận giải đang tạm thời không khả dụng. Vui lòng thử lại sau.",
-  "apiErrorJobDispatch": "Không thể bắt đầu yêu cầu này. Vui lòng thử lại."
+  "apiErrorJobDispatch": "Không thể bắt đầu yêu cầu này. Vui lòng thử lại.",
+
+  "journalPinSetupTitle": "Bảo vệ Nhật ký của bạn",
+  "journalPinSetupDescription": "Đặt mã PIN gồm 6 chữ số để niêm phong những chiêm nghiệm riêng tư trong kho lưu trữ vũ trụ.",
+  "journalPinConfirmTitle": "Xác nhận mã PIN",
+  "journalPinConfirmDescription": "Nhập lại mã PIN gồm 6 chữ số để xác nhận.",
+  "journalPinRequiredHint": "Bạn cần nhập mã PIN mỗi khi mở Nhật ký.",
+  "journalPinMismatchError": "Mã PIN không khớp. Vui lòng thử lại.",
+  "journalPinSetupFailedError": "Không thể thiết lập mã PIN. Vui lòng thử lại.",
+  "journalPinDeleteSemantics": "Xóa chữ số",
+
+  "askLetterListTitle": "Những lá thư của bạn",
+  "@askLetterListTitle": {"description": "Tiêu đề hộp thư Ask"},
+  "askLetterListSubtitle": "Hộp thư luận giải Vệ Đà",
+  "@askLetterListSubtitle": {"description": "Phụ đề hộp thư Ask"},
+  "askLetterListToday": "Hôm nay",
+  "@askLetterListToday": {"description": "Tiêu đề nhóm thư Ask tạo trong hôm nay"},
+  "askLetterListYesterday": "Hôm qua",
+  "@askLetterListYesterday": {"description": "Tiêu đề nhóm thư Ask tạo hôm qua"},
+  "askLetterListEmpty": "Các lá thư của bạn sẽ xuất hiện ở đây.",
+  "@askLetterListEmpty": {"description": "Thông điệp hộp thư Ask trống"},
+  "askLetterListComposeSemantics": "Hỏi Linh mục",
+  "@askLetterListComposeSemantics": {"description": "Nhãn hỗ trợ tiếp cận cho thao tác viết thư Ask"},
+
+  "askPriestProcessingTitle": "Linh mục đang đọc lá thư của bạn...",
+  "@askPriestProcessingTitle": {"description": "Tiêu đề lớp phủ xử lý sau khi gửi thư Ask"},
+  "askPriestProcessingDescription": "Đang chuẩn bị bản luận giải Vệ Đà và niêm phong hồi âm của bạn bằng sáp thiêng.",
+  "@askPriestProcessingDescription": {"description": "Mô tả lớp phủ xử lý sau khi gửi thư Ask"},
+  "askPriestBackToList": "Về danh sách thư",
+  "@askPriestBackToList": {"description": "Thao tác quay lại danh sách thư sau khi gửi Ask"}
 }

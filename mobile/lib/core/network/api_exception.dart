@@ -167,6 +167,11 @@ class ApiException implements Exception {
   /// [AppLocalizations] instance in scope (e.g. `AppLocalizations.of(context)!`)
   /// since this class has no [BuildContext] of its own.
   String displayError(AppLocalizations l10n) {
+    if (code == AppErrorCodeConstants.storeClaimInvalid &&
+        kind == ApiExceptionKind.server) {
+      return l10n.apiErrorPaymentGatewayUnavailable;
+    }
+
     final localizedCodeMessage = _localizedMessageForCode(l10n, code);
     if (localizedCodeMessage != null) {
       return localizedCodeMessage;
@@ -283,6 +288,8 @@ class ApiException implements Exception {
       AppErrorCodeConstants.accessRestricted =>
         l10n.apiErrorAuthAccessRestricted,
 
+      AppErrorCodeConstants.accessDenied => l10n.apiErrorForbidden,
+
       AppErrorCodeConstants.journalTemporarilyLocked =>
         l10n.apiErrorAuthJournalLocked,
 
@@ -299,14 +306,13 @@ class ApiException implements Exception {
         l10n.apiErrorAuthLastSignInMethod,
 
       // Payment
-      AppErrorCodeConstants.unsupportedPayment =>
-        l10n.apiErrorPaymentUnsupported,
-
-      AppErrorCodeConstants.invalidReceipt =>
+      AppErrorCodeConstants.storeClaimInvalid =>
         l10n.apiErrorPaymentInvalidReceipt,
 
-      AppErrorCodeConstants.expiredReceipt =>
-        l10n.apiErrorPaymentExpiredReceipt,
+      AppErrorCodeConstants.storeClaimOwnedByAnotherAccount =>
+        l10n.apiErrorSubscriptionOwnedByAnotherAccount,
+
+      AppErrorCodeConstants.storeClaimPending => l10n.apiErrorPaymentPending,
 
       AppErrorCodeConstants.productMismatch =>
         l10n.apiErrorPaymentProductMismatch,
@@ -397,6 +403,14 @@ class ApiException implements Exception {
       return ApiExceptionKind.network;
     }
 
+    if (code == AppErrorCodeConstants.storeClaimInvalid &&
+        status != AppStatusCodeConstants.badRequest) {
+      return switch (status) {
+        AppStatusCodeConstants.serviceUnavailable => ApiExceptionKind.server,
+        _ => ApiExceptionKind.unknown,
+      };
+    }
+
     final backendKind = _kindForCode(code: code, statusCode: status);
 
     if (backendKind != null) {
@@ -444,7 +458,8 @@ class ApiException implements Exception {
 
       // AUTH-003 can currently return either 401 or 403, but semantically this
       // is access restriction rather than an expired authentication session.
-      AppErrorCodeConstants.accessRestricted => ApiExceptionKind.forbidden,
+      AppErrorCodeConstants.accessRestricted ||
+      AppErrorCodeConstants.accessDenied => ApiExceptionKind.forbidden,
 
       AppErrorCodeConstants.journalTemporarilyLocked => ApiExceptionKind.locked,
 
@@ -460,9 +475,11 @@ class ApiException implements Exception {
       // -------------------------------------------------------------------------
       // Payment
       // -------------------------------------------------------------------------
-      AppErrorCodeConstants.unsupportedPayment ||
-      AppErrorCodeConstants.invalidReceipt ||
-      AppErrorCodeConstants.expiredReceipt ||
+      AppErrorCodeConstants.storeClaimInvalid => ApiExceptionKind.badRequest,
+
+      AppErrorCodeConstants.storeClaimOwnedByAnotherAccount ||
+      AppErrorCodeConstants.storeClaimPending => ApiExceptionKind.conflict,
+
       AppErrorCodeConstants.productMismatch ||
       AppErrorCodeConstants.invalidPaymentSignature =>
         ApiExceptionKind.badRequest,

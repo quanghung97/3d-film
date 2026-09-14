@@ -11,13 +11,16 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/address/onboarding_address.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time.dart';
 import 'package:lifelight/presentation/onboarding/birth_time/onboarding_birth_time_picker.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
+import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_checkpoint_page.dart';
 import 'package:lifelight/presentation/onboarding/birthdate/onboarding_birthdate.dart';
 import 'package:lifelight/presentation/onboarding/carousel/onboarding_carousel.dart';
 import 'package:lifelight/presentation/onboarding/consent/onboarding_consent.dart';
@@ -27,6 +30,7 @@ import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_l
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
+import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 
 /// The entry point for the eight-step astrology onboarding flow.
 class OnboardingScreen extends StatefulWidget {
@@ -41,6 +45,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   late final ValueNotifier<bool> _showCarousel;
   late final OnboardingBloc _onboardingBloc;
   late final UserEntity? _initialUser;
+  late final int _initialPageCount;
+  late final bool _shouldLogout;
   int? _programmaticPageTarget;
 
   @override
@@ -48,10 +54,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     super.initState();
 
     _onboardingBloc = context.read<OnboardingBloc>();
-    _initialUser = context.read<AuthBloc>().state.user;
+    final authState = context.read<AuthBloc>().state;
+    _initialUser = authState.user;
+    final initialPage = OnboardingCheckpointPage.pageIndexFor(
+      _initialUser?.computedNextRequiredCheckpoint,
+    );
+    _initialPageCount = (initialPage ?? 0) + 1;
+    _shouldLogout =
+        authState is AuthOnboardingRequired &&
+        authState.isColdStartSession &&
+        _initialUser?.computedNextRequiredCheckpoint ==
+            OnboardingCheckpoint.profile;
 
     _pageController = PageController();
-    _showCarousel = ValueNotifier(_initialUser == null);
+    _showCarousel = ValueNotifier(!_shouldLogout && _initialUser == null);
+
+    if (_shouldLogout) {
+      context.read<AuthBloc>().add(const AuthEvent.loggedOut());
+      return;
+    }
 
     _onboardingBloc.add(OnboardingEvent.initialized(user: _initialUser));
   }
@@ -72,6 +93,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   void _onCarouselComplete() {
     _showCarousel.value = false;
+  }
+
+  List<Widget> _visiblePages(OnboardingState state, List<Widget> pages) {
+    final currentPageCount = state.currentPage + 1;
+    final visiblePageCount = currentPageCount > _initialPageCount
+        ? currentPageCount
+        : _initialPageCount;
+    return pages.take(visiblePageCount).toList(growable: false);
   }
 
   void _onPageChanged(int index) {
@@ -116,10 +145,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return;
     }
 
-    final isPro = await context.push<bool>(Routes.paywall) ?? false;
-    if (!mounted || !isPro) return;
-
-    _onboardingBloc.add(const OnboardingEvent.proStatusChanged(true));
+    // Keep the user's paid preference in the onboarding flow. The Store action
+    // is intentionally deferred until the first personal Aha Moment is shown.
     _onReadingLengthChanged(length);
   }
 
@@ -139,18 +166,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         AuthEvent.onboardingSnapshotUpdated(user),
       ),
       finalSession: (session) {
+        final isPro = session.entitlement.plan == PaymentPlan.pro;
         // Resolve the router before the authenticated transition unmounts this
         // screen, so the push below still has a valid delegate.
         final router = GoRouter.of(context);
-        context.read<AuthBloc>().add(
-          AuthEvent.onboardingSessionSaved(session),
-        );
+        context.read<AuthBloc>().add(AuthEvent.onboardingSessionSaved(session));
         // Stack the one-time Aha moment over the authenticated destination
         // once that redirect has settled; pushing in the same frame would be
         // discarded by the stack rebuild. Push (not go) keeps the back gesture
         // working, since the Aha screen has no exit control of its own.
         WidgetsBinding.instance.addPostFrameCallback(
-          (_) => router.push(Routes.ahaMoment),
+          (_) => router.push(
+            Routes.ahaMoment,
+            extra: AhaMomentRouteArgs(openPaywallAfterDelay: !isPro),
+          ),
         );
       },
     );
@@ -158,6 +187,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_shouldLogout) return const SizedBox.shrink();
+
     final l10n = AppLocalizations.of(context)!;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -209,7 +240,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   ? const NeverScrollableScrollPhysics()
                                   : const PageScrollPhysics(),
                               onPageChanged: _onPageChanged,
-                              children: [
+                              children: _visiblePages(state, [
                                 //* Profile Section: Collects identity and orientation details.
                                 OnboardingProfile(
                                   step:
@@ -392,7 +423,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     );
                                   },
                                 ),
-                              ],
+                              ]),
                             ),
                           ),
                         ),

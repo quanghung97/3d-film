@@ -24,7 +24,14 @@ describe('UpdateOnboardingDto', () => {
   });
 
   it.each([
-    [OnboardingCheckpoint.PROFILE, { name: 'Alice' }],
+    [
+      OnboardingCheckpoint.PROFILE,
+      {
+        name: 'Alice',
+        gender: 'female',
+        sexual_orientation: 'heterosexual',
+      },
+    ],
     [OnboardingCheckpoint.BIRTH_DATE, { birth_date: '1990-01-01' }],
     [
       OnboardingCheckpoint.BIRTH_PLACE,
@@ -69,14 +76,14 @@ describe('UpdateOnboardingDto', () => {
     expect(await errorsFor(preferences)).toEqual([]);
   });
 
-  it('accepts explicit nulls for optional Profile fields', async () => {
+  it('rejects explicit nulls for required Profile fields', async () => {
     const profile = new UpdateOnboardingDto();
     profile.checkpoint = OnboardingCheckpoint.PROFILE;
     profile.name = 'Alice';
     profile.gender = null;
     profile.sexual_orientation = null;
 
-    expect(await errorsFor(profile)).toEqual([]);
+    expect(await errorsFor(profile)).toHaveLength(2);
   });
 
   it('ignores stale profile enum values outside the profile checkpoint', async () => {

@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -292,7 +293,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       await result.when(
         intermediate: (user) async {
           if (!user.hasCompletedOnboarding &&
-              user.nextRequiredCheckpoint == null) {
+              user.computedNextRequiredCheckpoint == null) {
             throw ApiException.customError(
               errorMessage: 'The onboarding response is missing its next step.',
             );
@@ -311,12 +312,19 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
               user,
               status: AppBlocStatus.success,
               submitResult: result,
+              targetCheckpoint: _nextCheckpointAfterSubmission(
+                submission,
+                user,
+              ),
             ),
           );
         },
         finalSession: (session) async {
+          final sanitizedSession = session.copyWith(
+            user: session.user.copyWith(plan: PaymentPlan.free),
+          );
           try {
-            await _localAuthSession.save(session);
+            await _localAuthSession.save(sanitizedSession);
           } catch (_) {
             // Onboarding is already complete on the server and the session is
             // authoritative. Persisting it locally is best-effort: failing here
@@ -327,9 +335,11 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
 
           emit(
             _stateFromUser(
-              session.user,
+              sanitizedSession.user,
               status: AppBlocStatus.success,
-              submitResult: result,
+              submitResult: OnboardingSubmitResult.finalSession(
+                sanitizedSession,
+              ),
             ),
           );
         },
@@ -368,7 +378,9 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
 
     return switch (physicalPage) {
       AppConstants.onboardingProfilePhysicalPage
-          when state.name.trim().isNotEmpty =>
+          when state.name.trim().isNotEmpty &&
+              state.gender != null &&
+              state.sexualOrientation != null =>
         OnboardingCheckpointSubmission(
           checkpoint: OnboardingCheckpoint.profile,
           name: state.name.trim(),
@@ -383,7 +395,10 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         ),
       AppConstants.onboardingAddressPhysicalPage
           when city?.isNotEmpty == true &&
-              state.birthTimezone?.isNotEmpty == true =>
+              state.birthTimezone?.trim().isNotEmpty == true &&
+              ((state.birthLatitude == null && state.birthLongitude == null) ||
+                  (state.birthLatitude != null &&
+                      state.birthLongitude != null)) =>
         OnboardingCheckpointSubmission(
           checkpoint: OnboardingCheckpoint.birthPlace,
           birthCity: city,
@@ -431,17 +446,36 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
     };
   }
 
+  OnboardingCheckpoint? _nextCheckpointAfterSubmission(
+    OnboardingCheckpointSubmission submission,
+    UserEntity user,
+  ) => switch (submission.checkpoint) {
+    OnboardingCheckpoint.profile => OnboardingCheckpoint.birthDate,
+    OnboardingCheckpoint.birthDate => OnboardingCheckpoint.birthPlace,
+    OnboardingCheckpoint.birthPlace =>
+      OnboardingCheckpoint.birthTimeKnowledge,
+    OnboardingCheckpoint.birthTimeKnowledge =>
+      submission.birthTimeKnowledge == BirthTimeKnowledge.unknown
+          ? OnboardingCheckpoint.preferences
+          : OnboardingCheckpoint.birthTime,
+    OnboardingCheckpoint.birthTime => OnboardingCheckpoint.preferences,
+    OnboardingCheckpoint.preferences => OnboardingCheckpoint.readingLength,
+    OnboardingCheckpoint.readingLength => OnboardingCheckpoint.consent,
+    OnboardingCheckpoint.consent => user.computedNextRequiredCheckpoint,
+  };
+
   OnboardingState _stateFromUser(
     UserEntity user, {
     required AppBlocStatus status,
     OnboardingSubmitResult? submitResult,
+    OnboardingCheckpoint? targetCheckpoint,
   }) {
     final canonicalBirthTime =
         user.birthHour != null && user.birthMinute != null
         ? TimeOfDay(hour: user.birthHour!, minute: user.birthMinute!)
         : null;
     final targetPage = OnboardingCheckpointPage.pageIndexFor(
-      user.nextRequiredCheckpoint,
+      targetCheckpoint ?? user.computedNextRequiredCheckpoint,
     );
     final targetPhysicalPage = targetPage == null
         ? null
@@ -469,8 +503,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
       // `email` is identity data, never a Profile-completion signal, so it must
       // not hydrate the submitted display name.
       name: user.name ?? state.name,
-      gender: user.gender,
-      sexualOrientation: user.sexualOrientation,
+      gender: user.gender ?? state.gender,
+      sexualOrientation: user.sexualOrientation ?? state.sexualOrientation,
       birthDate: birthDate,
       // A canonical snapshot does not contain the geocoder identity needed by
       // BirthPlaceEntity. Keep its partial place fields separately instead.
@@ -492,7 +526,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
           : state.interests,
       readingVoice: user.readingVoice ?? state.readingVoice,
       readingLength: user.readingLength ?? state.readingLength,
-      isPro: user.isPro,
+      isPro: user.plan == PaymentPlan.pro,
       consentAccepted: user.consentAccepted,
       status: status,
       submittingCheckpoint: null,

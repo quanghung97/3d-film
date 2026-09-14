@@ -21,6 +21,13 @@ describe a section without supplying its child link: inspect the supplied frame
 and map the description to its descendants. Ask for a source only when the
 available evidence cannot resolve it.
 
+## Skill coverage
+
+Use [UI skill coverage](../../../rules/ui-verification.md) once for this task.
+Record concern, applicable skill(s), inspected implementation/token/state source,
+or a concrete inapplicability reason. Recheck these decisions against the final
+diff. Keep this in the same report instead of creating a second checklist artifact.
+
 ## Section coverage
 
 Use one row per requested section/state, including sections not yet implemented:
@@ -84,7 +91,8 @@ links in the report and component documentation as specified below.
 ## Verification and handoff
 
 For every section/state, link the reference, app capture, normalized crops, diff,
-and metrics. Record viewport, pixel ratio, locale, font availability, theme,
+overlay, threshold mask, and metrics. Record which artifacts were opened, the
+observed discrepancies, correction and recapture status. Record viewport, pixel ratio, locale, font availability, theme,
 content, state, safe area, scroll position, and crop coordinates. Inspect both
 the section and its placement in the parent screen.
 

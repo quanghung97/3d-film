@@ -20,12 +20,14 @@ class _AuthApi implements AuthApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<AuthSessionResponse> login(SocialLoginRequest request) async {
+  Future<ApiResponse<AuthSessionResponse>> login(
+    SocialLoginRequest request,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = request;
-    final _options = _setStreamType<AuthSessionResponse>(
+    final _options = _setStreamType<ApiResponse<AuthSessionResponse>>(
       Options(method: 'POST', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -36,9 +38,12 @@ class _AuthApi implements AuthApi {
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
     final _result = await _dio.fetch<Map<String, dynamic>>(_options);
-    late AuthSessionResponse _value;
+    late ApiResponse<AuthSessionResponse> _value;
     try {
-      _value = AuthSessionResponse.fromJson(_result.data!);
+      _value = ApiResponse<AuthSessionResponse>.fromJson(
+        _result.data!,
+        (json) => AuthSessionResponse.fromJson(json as Map<String, dynamic>),
+      );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;

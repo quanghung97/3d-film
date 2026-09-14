@@ -9,6 +9,17 @@ description: Use when initializing or updating Flutter localization, ARB message
 **Required test-first workflow:** Follow [mobile testing policy](../../rules/testing.md). Write failing tests before behavior implementation; UI work requires widget and integration coverage with centralized feature or
 component keys, following the owning production structure. and `find.byKey`. Pure data/state changes use focused unit tests; skill-only changes use [skill verification](../../rules/skill-verification.md).
 
+## Choose the affected mode
+
+- Consuming existing localized messages in a new/changed screen: inspect the
+  current accessor, key/placeholder contracts, semantics and reactive locale
+  behavior. Reuse existing generated sources; run focused widget/locale checks.
+  Setup, dependency changes and generation below do not apply when ARB,
+  localization configuration and generated inputs are unchanged.
+- Adding/changing ARB messages, placeholders, locales or generation configuration:
+  follow the applicable authoring/generation steps below and verify generated
+  consumers. Configure the application only when its wiring actually changes.
+
 ## Inspect first
 
 1. Read the pinned Flutter version, `pubspec.yaml`, existing `l10n.yaml`, ARB files, generated imports, locale state, and app/router composition.
@@ -131,7 +142,7 @@ presentation. Do not create additional global root-context accessors or read
 
 ## Test and verify
 
-- Run `flutter gen-l10n`, format handwritten code, and analyze.
+- When ARB/configuration/generation inputs change, run `flutter gen-l10n`; otherwise reuse current generated output. Format handwritten changes and analyze.
 - Test app startup for every supported locale.
 - Test placeholders, plurals/selects, locale fallback, long translations, right-to-left layout when supported, and runtime locale switching.
 - Search for obsolete `flutter_gen/gen_l10n` imports and `synthetic-package` configuration.

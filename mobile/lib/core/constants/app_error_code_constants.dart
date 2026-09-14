@@ -45,6 +45,11 @@ abstract final class AppErrorCodeConstants {
   /// HTTP status: 401 or 403.
   static const String accessRestricted = 'AUTH-003';
 
+  /// Generic authorization denial that is unrelated to onboarding state.
+  ///
+  /// Typical HTTP status: 403.
+  static const String accessDenied = 'AUTH-009';
+
   /// Journal is temporarily locked after too many incorrect PIN attempts.
   ///
   /// Typical HTTP status: 423.
@@ -82,19 +87,28 @@ abstract final class AppErrorCodeConstants {
   // Payment / subscription
   // ---------------------------------------------------------------------------
 
-  /// Unsupported payment provider or purchase flow.
+  /// Store proof is invalid, unverifiable, or outside the approved two-SKU scope.
   ///
-  /// Typical HTTP status: 400.
+  /// HTTP status: 400 for a rejected claim or 503 when verification is retryable.
+  static const String storeClaimInvalid = 'PAY-001';
+
+  /// A verified Store lineage remains actively owned by another account.
+  ///
+  /// Typical HTTP status: 409.
+  static const String storeClaimOwnedByAnotherAccount = 'PAY-002';
+
+  /// Store reports a pending or otherwise non-terminal purchase.
+  ///
+  /// Typical HTTP status: 409.
+  static const String storeClaimPending = 'PAY-003';
+
+  /// Legacy generic unsupported-payment code retained for older callers.
   static const String unsupportedPayment = 'PAY-001';
 
-  /// Receipt is invalid or cannot be verified.
-  ///
-  /// Typical HTTP status: 400.
+  /// Legacy receipt-validation code retained for older callers.
   static const String invalidReceipt = 'PAY-002';
 
-  /// Receipt or subscription has expired.
-  ///
-  /// Typical HTTP status: 400.
+  /// Legacy expired-receipt code retained for older callers.
   static const String expiredReceipt = 'PAY-003';
 
   /// Product reference from the client does not match the verified receipt.

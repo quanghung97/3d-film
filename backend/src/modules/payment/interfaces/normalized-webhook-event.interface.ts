@@ -14,6 +14,7 @@ export type NormalizedEventType =
   | 'price_changed'
   | 'purchased'
   | 'trial_started'
+  | 'reconciliation'
   // No-op sentinel (BEH-2/BEH-6): a provider test/ping or an unrecognized
   // notification. The subscription state machine treats it as a NO-OP — it must
   // never extend or grant premium and must not throw PAY-009.

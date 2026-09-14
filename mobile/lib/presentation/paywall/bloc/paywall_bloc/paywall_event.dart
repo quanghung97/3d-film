@@ -5,8 +5,8 @@ sealed class PaywallEvent with _$PaywallEvent {
   /// Loads the store catalog (products requested from `IIapService`).
   const factory PaywallEvent.productsRequested() = PaywallProductsRequested;
 
-  /// Marks [productId] as the chosen plan to purchase.
-  const factory PaywallEvent.planSelected(String productId) =
+  /// Marks [productId] as the chosen Store product to purchase.
+  const factory PaywallEvent.planSelected(StoreProductId productId) =
       PaywallPlanSelected;
 
   /// Starts the purchase for the selected plan.

@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/local/user_local.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
@@ -30,7 +31,7 @@ void main() {
       interests: const [OnboardingInterest.career],
       readingVoice: OnboardingReadingVoice.beginnerFriendly,
       readingLength: OnboardingReadingLengthEnum.brief,
-      isPro: true,
+      plan: PaymentPlan.pro,
       profileSubmittedAt: DateTime.utc(2026, 9, 11, 3),
       lastSubmittedCheckpoint: OnboardingCheckpoint.birthDate,
       nextRequiredCheckpoint: OnboardingCheckpoint.birthPlace,

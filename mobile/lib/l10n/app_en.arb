@@ -25,6 +25,31 @@
   "bottomNavProfile": "Profile",
   "@bottomNavProfile": {"description": "Bottom navigation Profile label"},
 
+  "askPriestTitle": "Ask The Priest",
+  "@askPriestTitle": {"description": "Ask The Priest screen title"},
+  "askPriestRemainingToday": "1 of 1 remaining today",
+  "@askPriestRemainingToday": {"description": "Remaining daily questions"},
+  "askPriestLetterTitle": "The Sacred Letter",
+  "@askPriestLetterTitle": {"description": "Sacred letter editor title"},
+  "askPriestQuestionPlaceholder": "Write your heart's question...",
+  "@askPriestQuestionPlaceholder": {"description": "Question field placeholder title"},
+  "askPriestQuestionDescription": "Seek guidance on life's path, spiritual blocks, or cosmic alignments. The Priest will read your cosmic weather and seal a personalized Vedic remedy.",
+  "@askPriestQuestionDescription": {"description": "Question field placeholder description"},
+  "askPriestCharacterCount": "{count} / {max} characters",
+  "@askPriestCharacterCount": {
+    "description": "Ask The Priest question character counter",
+    "placeholders": {
+      "count": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "askPriestSendLetter": "Send Letter",
+  "@askPriestSendLetter": {"description": "Submit question button label"},
+  "askPriestCancel": "Cancel",
+  "@askPriestCancel": {"description": "Cancel question button label"},
+  "askPriestReplyNote": "Replies are sealed and arrive within 24 hours",
+  "@askPriestReplyNote": {"description": "Ask The Priest reply timing note"},
+
   "cardSelectPro": "PRO",
   "@cardSelectPro": {"description": "Paid-tier badge on a selectable card"},
   "inputCharacterCount": "{count}/{max} characters",
@@ -326,5 +351,34 @@
 
   "apiErrorStorage": "We couldn't upload or access this file. Please try again.",
   "apiErrorAiUnavailable": "The reading service is temporarily unavailable. Please try again later.",
-  "apiErrorJobDispatch": "We couldn't start this request. Please try again."
+  "apiErrorJobDispatch": "We couldn't start this request. Please try again.",
+
+  "journalPinSetupTitle": "Protect Your Journal",
+  "journalPinSetupDescription": "Set a 6-digit PIN to seal your private reflections in the cosmic vault.",
+  "journalPinConfirmTitle": "Confirm Your PIN",
+  "journalPinConfirmDescription": "Enter your 6-digit PIN again to make sure you remember it.",
+  "journalPinRequiredHint": "Your PIN is required each time you open Journal.",
+  "journalPinMismatchError": "PINs don’t match. Please try again.",
+  "journalPinSetupFailedError": "Unable to set your PIN. Please try again.",
+  "journalPinDeleteSemantics": "Delete digit",
+
+  "askLetterListTitle": "Your Letters",
+  "@askLetterListTitle": {"description": "Ask letter inbox title"},
+  "askLetterListSubtitle": "Vedic counsel inbox",
+  "@askLetterListSubtitle": {"description": "Ask letter inbox subtitle"},
+  "askLetterListToday": "Today",
+  "@askLetterListToday": {"description": "Header for Ask letters created today"},
+  "askLetterListYesterday": "Yesterday",
+  "@askLetterListYesterday": {"description": "Header for Ask letters created yesterday"},
+  "askLetterListEmpty": "Your letters will appear here.",
+  "@askLetterListEmpty": {"description": "Empty Ask letter inbox message"},
+  "askLetterListComposeSemantics": "Ask the Priest",
+  "@askLetterListComposeSemantics": {"description": "Accessible label for the Ask letter compose action"},
+
+  "askPriestProcessingTitle": "The Priest is reading your letter...",
+  "@askPriestProcessingTitle": {"description": "Processing overlay title after submitting an Ask letter"},
+  "askPriestProcessingDescription": "Preparing your Vedic cosmic alignment report and sealing your reply in sacred wax.",
+  "@askPriestProcessingDescription": {"description": "Processing overlay description after submitting an Ask letter"},
+  "askPriestBackToList": "Back to list",
+  "@askPriestBackToList": {"description": "Action returning from Ask processing to the letter list"}
 }

@@ -2,6 +2,7 @@
 export * from './pagination-query.dto';
 export * from './cursor-query.dto';
 export * from './paginated-response.dto';
+export * from './api-response.dto';
 
 // Legacy plain-class pagination input — NOT bindable from @Query (constructor-based,
 // no class-validator decorators). Use PaginationQueryDto for new endpoints.

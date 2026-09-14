@@ -1,19 +1,4 @@
-import { IsString, IsNotEmpty, IsOptional, IsEnum } from 'class-validator';
-import { PaymentProvider } from '../enums';
+import { StoreClaimDto } from './store-claim.dto';
 
-export class VerifyPurchaseDto {
-  @IsEnum(PaymentProvider)
-  provider!: PaymentProvider;
-
-  @IsString()
-  @IsNotEmpty()
-  productRef!: string;
-
-  @IsString()
-  @IsNotEmpty()
-  receiptData!: string;
-
-  @IsString()
-  @IsOptional()
-  orderId?: string;
-}
+/** Retained route DTO name for existing mobile serializers. */
+export class VerifyPurchaseDto extends StoreClaimDto {}

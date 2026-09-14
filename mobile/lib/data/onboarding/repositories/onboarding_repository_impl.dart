@@ -1,5 +1,6 @@
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/data/onboarding/apis/onboarding_api.dart';
 import 'package:lifelight/data/onboarding/models/requests/onboarding_checkpoint_request.dart';
@@ -22,23 +23,11 @@ class OnboardingRepositoryImpl implements IOnboardingRepository {
       final request = OnboardingCheckpointRequest.fromSubmission(submission);
 
       if (submission.checkpoint == OnboardingCheckpoint.consent) {
-        final session = await _api.submitConsent(request);
+        final session = (await _api.submitConsent(request)).requireData();
         return OnboardingSubmitResult.finalSession(session.toEntity());
       }
 
-      final response = await _api.submitIntermediate(request);
-      if (!response.success) {
-        throw ApiException.fromResponse(response);
-      }
-
-      final user = response.data;
-      if (user == null) {
-        throw ApiException.customError(
-          errorMessage:
-              'The onboarding checkpoint response did not include a user.',
-        );
-      }
-
+      final user = (await _api.submitIntermediate(request)).requireData();
       return OnboardingSubmitResult.intermediate(user.toEntity());
     } catch (error, stackTrace) {
       throw ApiException.error(error, stackTrace);

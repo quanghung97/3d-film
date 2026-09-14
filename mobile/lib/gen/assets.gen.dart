@@ -21,6 +21,14 @@ class $AssetsIconsGen {
   SvgGenImage get activeBadge =>
       const SvgGenImage('assets/icons/active-badge.svg');
 
+  /// File path: assets/icons/ask_priest_send.webp
+  AssetGenImage get askPriestSend =>
+      const AssetGenImage('assets/icons/ask_priest_send.webp');
+
+  /// File path: assets/icons/chevron_left.svg
+  SvgGenImage get chevronLeft =>
+      const SvgGenImage('assets/icons/chevron_left.svg');
+
   /// File path: assets/icons/circle_xmark.svg
   SvgGenImage get circleXmark =>
       const SvgGenImage('assets/icons/circle_xmark.svg');
@@ -74,6 +82,8 @@ class $AssetsIconsGen {
   /// List of all assets
   List<dynamic> get values => [
     activeBadge,
+    askPriestSend,
+    chevronLeft,
     circleXmark,
     iconAppFacebook,
     iconAppLogo,
@@ -92,6 +102,35 @@ class $AssetsIconsGen {
 
 class $AssetsImagesGen {
   const $AssetsImagesGen();
+
+  /// File path: assets/images/ask_letter_compose.webp
+  AssetGenImage get askLetterCompose =>
+      const AssetGenImage('assets/images/ask_letter_compose.webp');
+
+  /// File path: assets/images/ask_letter_sealed_envelope.webp
+  AssetGenImage get askLetterSealedEnvelope =>
+      const AssetGenImage('assets/images/ask_letter_sealed_envelope.webp');
+
+  /// File path: assets/images/ask_priest_reply_seal.webp
+  AssetGenImage get askPriestReplySeal =>
+      const AssetGenImage('assets/images/ask_priest_reply_seal.webp');
+
+  /// File path: assets/images/ask_priest_sacred_letter_feather.webp
+  AssetGenImage get askPriestSacredLetterFeather => const AssetGenImage(
+    'assets/images/ask_priest_sacred_letter_feather.webp',
+  );
+
+  /// File path: assets/images/ask_priest_sacred_letter_frame.webp
+  AssetGenImage get askPriestSacredLetterFrame =>
+      const AssetGenImage('assets/images/ask_priest_sacred_letter_frame.webp');
+
+  /// File path: assets/images/ask_priest_sacred_letter_paper.webp
+  AssetGenImage get askPriestSacredLetterPaper =>
+      const AssetGenImage('assets/images/ask_priest_sacred_letter_paper.webp');
+
+  /// File path: assets/images/book_pin.png
+  AssetGenImage get bookPin =>
+      const AssetGenImage('assets/images/book_pin.png');
 
   /// File path: assets/images/image_btn_bg.svg
   SvgGenImage get imageBtnBg =>
@@ -157,8 +196,23 @@ class $AssetsImagesGen {
   AssetGenImage get imageWelcomeHero =>
       const AssetGenImage('assets/images/image_welcome_hero.webp');
 
+  /// File path: assets/images/img_glow_spot_2.svg
+  SvgGenImage get imgGlowSpot2 =>
+      const SvgGenImage('assets/images/img_glow_spot_2.svg');
+
+  /// File path: assets/images/pin_setup_background.webp
+  AssetGenImage get pinSetupBackground =>
+      const AssetGenImage('assets/images/pin_setup_background.webp');
+
   /// List of all assets
   List<dynamic> get values => [
+    askLetterCompose,
+    askLetterSealedEnvelope,
+    askPriestReplySeal,
+    askPriestSacredLetterFeather,
+    askPriestSacredLetterFrame,
+    askPriestSacredLetterPaper,
+    bookPin,
     imageBtnBg,
     imageCardActive,
     imageCardDeactive,
@@ -175,6 +229,8 @@ class $AssetsImagesGen {
     imageSplashWelcome,
     imageWelcomeBackground,
     imageWelcomeHero,
+    imgGlowSpot2,
+    pinSetupBackground,
   ];
 }
 

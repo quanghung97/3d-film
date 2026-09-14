@@ -16,6 +16,8 @@ import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint_submission.dart';
@@ -40,16 +42,16 @@ void main() {
       final sessionStore = _TrackingLocalAuthSessionStore();
       final resumedUser = _incompleteUser(
         name: 'Linh',
+        birthDate: DateTime(1996, 9, 14),
         birthCity: 'Hanoi',
         birthTimezone: 'Asia/Ho_Chi_Minh',
         birthTimeKnowledge: BirthTimeKnowledge.known,
-        birthHour: 4,
-        birthMinute: 0,
         nextRequiredCheckpoint: OnboardingCheckpoint.birthTime,
       );
       final authBloc = _JourneyAuthBloc(
         sessionStore: sessionStore,
         initialUser: resumedUser,
+        isColdStartSession: true,
       );
       final onboardingRepository = _ScriptedOnboardingRepository({
         OnboardingCheckpoint.birthTimeKnowledge:
@@ -247,6 +249,8 @@ void main() {
       expect(find.byKey(OnboardingKey.nameField), findsOneWidget);
 
       await tester.enterText(find.byKey(OnboardingKey.nameField), 'Linh');
+      await tester.tap(find.byKey(OnboardingKey.genderOption('female')));
+      await tester.tap(find.byKey(OnboardingKey.orientationOption('queer')));
       await tester.pump();
       await _continue(tester);
       expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
@@ -408,25 +412,31 @@ UserEntity _incompleteUser({
   List<OnboardingInterest>? interests,
   OnboardingReadingVoice? readingVoice,
   OnboardingReadingLengthEnum? readingLength,
-}) => UserEntity(
-  id: 'user-1',
-  isNewUser: false,
-  hasCompletedOnboarding: false,
-  language: 'en',
-  name: name,
-  birthDate: birthDate,
-  birthCity: birthCity,
-  birthTimezone: birthTimezone,
-  birthLatitude: birthLatitude,
-  birthLongitude: birthLongitude,
-  birthTimeKnowledge: birthTimeKnowledge,
-  birthHour: birthHour,
-  birthMinute: birthMinute,
-  interests: interests,
-  readingVoice: readingVoice,
-  readingLength: readingLength,
-  nextRequiredCheckpoint: nextRequiredCheckpoint,
-);
+}) {
+  final isProfile = nextRequiredCheckpoint == OnboardingCheckpoint.profile;
+  return UserEntity(
+    id: 'user-1',
+    isNewUser: false,
+    hasCompletedOnboarding: false,
+    language: 'en',
+    name: name ?? (isProfile ? null : 'Linh'),
+    gender: isProfile ? null : Gender.female,
+    sexualOrientation: isProfile ? null : SexualOrientation.queer,
+    profileSubmittedAt: isProfile ? null : DateTime.utc(2026, 9, 14),
+    birthDate: birthDate,
+    birthCity: birthCity,
+    birthTimezone: birthTimezone,
+    birthLatitude: birthLatitude,
+    birthLongitude: birthLongitude,
+    birthTimeKnowledge: birthTimeKnowledge,
+    birthHour: birthHour,
+    birthMinute: birthMinute,
+    interests: interests,
+    readingVoice: readingVoice,
+    readingLength: readingLength,
+    nextRequiredCheckpoint: nextRequiredCheckpoint,
+  );
+}
 
 AuthSessionEntity _completedSession() {
   const completedUser = UserEntity(
@@ -446,7 +456,7 @@ AuthSessionEntity _completedSession() {
     hasCompletedOnboarding: true,
     language: 'en',
     entitlement: EntitlementEntity(
-      plan: 'free',
+      plan: PaymentPlan.free,
       preferredInterpretationStyle: OnboardingReadingVoice.practicalCoach,
       preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
       ahaConsumed: false,
@@ -489,9 +499,20 @@ final class _JourneyAuthBloc extends AuthBloc {
   _JourneyAuthBloc({
     required LocalAuthSessionStore sessionStore,
     UserEntity? initialUser,
-  }) : super(_UnusedAuthRepository(), sessionStore, _UnusedUserRepository()) {
+    bool isColdStartSession = false,
+  }) : super(
+         _UnusedAuthRepository(),
+         sessionStore,
+         _UnusedUserRepository(),
+         _UnusedPaymentRepository(),
+       ) {
     if (initialUser != null) {
-      emit(AuthState.onboardingRequired(initialUser));
+      emit(
+        AuthState.onboardingRequired(
+          initialUser,
+          isColdStartSession: isColdStartSession,
+        ),
+      );
     }
   }
 }
@@ -534,4 +555,24 @@ final class _UnusedAuthRepository implements IAuthRepository {
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+}
+
+final class _UnusedPaymentRepository implements IPaymentRepository {
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() =>
+      throw UnimplementedError();
+
+  @override
+  Future<PaymentStateSnapshotEntity> restore({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PaymentStateSnapshotEntity> verify({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
 }
