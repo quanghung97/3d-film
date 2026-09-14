@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'nominatim_api.dart';
+part of 'birth_place_api.dart';
 
 // dart format off
 
@@ -10,8 +10,8 @@ part of 'nominatim_api.dart';
 
 // ignore_for_file: unnecessary_brace_in_string_interps,no_leading_underscores_for_local_identifiers,unused_element,unnecessary_string_interpolations,unused_element_parameter,avoid_unused_constructor_parameters,unreachable_from_main,avoid_redundant_argument_values
 
-class _NominatimApi implements NominatimApi {
-  _NominatimApi(this._dio, {this.baseUrl, this.errorLogger});
+class _BirthPlaceApi implements BirthPlaceApi {
+  _BirthPlaceApi(this._dio, {this.baseUrl, this.errorLogger});
 
   final Dio _dio;
 
@@ -20,44 +20,37 @@ class _NominatimApi implements NominatimApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<List<NominatimPlaceResponse>> search({
+  Future<ApiResponse<List<BirthPlaceResponse>>> search({
     required String query,
-    required String format,
-    required int addressDetails,
-    required int limit,
-    required String featureType,
-    required String acceptLanguage,
   }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{
-      r'q': query,
-      r'format': format,
-      r'addressdetails': addressDetails,
-      r'limit': limit,
-      r'featuretype': featureType,
-      r'accept-language': acceptLanguage,
-    };
+    final queryParameters = <String, dynamic>{r'q': query};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<List<NominatimPlaceResponse>>(
+    final _options = _setStreamType<ApiResponse<List<BirthPlaceResponse>>>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
-            '/search',
+            '/onboarding/birth-places/search',
             queryParameters: queryParameters,
             data: _data,
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
-    final _result = await _dio.fetch<List<dynamic>>(_options);
-    late List<NominatimPlaceResponse> _value;
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<List<BirthPlaceResponse>> _value;
     try {
-      _value = _result.data!
-          .map(
-            (dynamic i) =>
-                NominatimPlaceResponse.fromJson(i as Map<String, dynamic>),
-          )
-          .toList();
+      _value = ApiResponse<List<BirthPlaceResponse>>.fromJson(
+        _result.data!,
+        (json) => json is List<dynamic>
+            ? json
+                  .map<BirthPlaceResponse>(
+                    (i) =>
+                        BirthPlaceResponse.fromJson(i as Map<String, dynamic>),
+                  )
+                  .toList()
+            : List.empty(),
+      );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);
       rethrow;

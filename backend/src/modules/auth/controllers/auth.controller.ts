@@ -73,6 +73,17 @@ export class AuthController {
     return this.authService.refresh(dto.refresh_token);
   }
 
+  @Post('logout')
+  @UseGuards(JwtAuthGuard)
+  @ApiBearerAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Log out the current mobile session' })
+  @ApiResponse({ status: 200, description: 'Logout acknowledged' })
+  @ApiResponse({ status: 401, description: 'No valid JWT' })
+  logout(): void {
+    this.authService.logout();
+  }
+
   // Authenticated route — requires a valid JWT (JwtAuthGuard). Links an extra
   // provider to the signed-in account; the server verifies the id_token.
   @Post('link')

@@ -385,6 +385,45 @@ void main() {
     await bloc.close();
   });
 
+  test('logged out clears local session when remote logout fails', () async {
+    final secureStore = _MutableSecureStore({
+      TokenInterceptor.accessTokenKey: 'access',
+      TokenInterceptor.refreshTokenKey: 'refresh',
+      'app.user': '{}',
+    });
+    final bloc = AuthBloc(
+      _FailingLogoutAuthRepository(),
+      LocalAuthSessionStore(secureStore),
+      _UnusedUserRepository(),
+      _PaymentRepository(),
+    );
+
+    bloc.add(const AuthEvent.loggedOut());
+    await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+    expect(secureStore.values, isEmpty);
+    await bloc.close();
+  });
+
+  test(
+    'does not call remote logout after the token pair is already cleared',
+    () async {
+      final logoutRepository = _LogoutAuthRepository();
+      final bloc = AuthBloc(
+        logoutRepository,
+        LocalAuthSessionStore(_InMemorySecureStore()),
+        _UnusedUserRepository(),
+        _PaymentRepository(),
+      );
+
+      bloc.add(const AuthEvent.loggedOut());
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+      expect(logoutRepository.logoutCalls, 0);
+      await bloc.close();
+    },
+  );
+
   test(
     'keeps the previous verified entitlement and exposes a failed refresh',
     () async {
@@ -586,6 +625,21 @@ final class _LogoutAuthRepository implements IAuthRepository {
   Future<void> logout() async {
     logoutCalls++;
   }
+
+  @override
+  Future<AuthSessionEntity> loginWithSocial({
+    required String provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+  }) => throw UnimplementedError();
+}
+
+final class _FailingLogoutAuthRepository implements IAuthRepository {
+  @override
+  Future<void> logout() => Future<void>.error(
+    ApiException.customError(errorMessage: 'logout failed'),
+  );
 
   @override
   Future<AuthSessionEntity> loginWithSocial({

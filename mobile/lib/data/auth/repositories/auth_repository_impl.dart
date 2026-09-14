@@ -36,9 +36,10 @@ class AuthRepositoryImpl implements IAuthRepository {
 
   @override
   Future<void> logout() async {
-    // TODO(replace-api): call a real /auth/logout endpoint once one exists;
-    // the backend currently has no server-side session to invalidate, so logout
-    // is local-only (token cleared by LocalAuthSessionStore.clear() from
-    // AuthBloc).
+    try {
+      await _api.logout();
+    } catch (e, st) {
+      throw ApiException.error(e, st);
+    }
   }
 }

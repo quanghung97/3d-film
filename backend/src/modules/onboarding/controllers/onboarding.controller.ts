@@ -1,9 +1,11 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Patch,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -19,14 +21,18 @@ import { CurrentUserId } from '@common/decorators';
 import { OnboardingService } from '../services/onboarding.service';
 import {
   PreferencesResponseDto,
+  BirthPlaceSearchQueryDto,
+  BirthPlaceSearchResultDto,
   UpdateOnboardingDto,
   UpdatePreferencesDto,
 } from '../dto';
+import { BirthPlaceSearchService } from '../services/birth-place-search.service';
 import type { OnboardingCheckpointResult } from '../interfaces';
 import type { SocialAuthResult } from '@/modules/auth/interfaces';
 
 /**
- * F02 routes: `PATCH /onboarding` and `PATCH /users/me/preferences`
+ * F02 routes: `GET /onboarding/birth-places/search`, `PATCH /onboarding`,
+ * and `PATCH /users/me/preferences`
  * (the latter lives here, not in `users`, per
  * docs/specs/planning/vedic-partner-architecture/2026-08-21-api-contract.md
  * — "onboarding module (interpretation style/length only)"). No `@Controller`
@@ -37,7 +43,27 @@ import type { SocialAuthResult } from '@/modules/auth/interfaces';
 @Controller()
 @UseGuards(JwtAuthGuard)
 export class OnboardingController {
-  constructor(private readonly onboardingService: OnboardingService) {}
+  constructor(
+    private readonly onboardingService: OnboardingService,
+    private readonly birthPlaceSearch: BirthPlaceSearchService,
+  ) {}
+
+  @Get('onboarding/birth-places/search')
+  @ApiOperation({ summary: 'Search geocoded birthplace candidates' })
+  @ApiResponse({
+    status: 200,
+    description: 'matching birthplace candidates',
+    type: BirthPlaceSearchResultDto,
+    isArray: true,
+  })
+  @ApiResponse({ status: 400, description: 'VAL-001 — invalid search query' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  @ApiResponse({ status: 503, description: 'SRV-001 — geocoder unavailable' })
+  searchBirthPlaces(
+    @Query() query: BirthPlaceSearchQueryDto,
+  ): Promise<BirthPlaceSearchResultDto[]> {
+    return this.birthPlaceSearch.search(query.q);
+  }
 
   @Patch('onboarding')
   @HttpCode(HttpStatus.OK)

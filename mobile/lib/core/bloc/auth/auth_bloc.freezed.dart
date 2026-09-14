@@ -1106,6 +1106,7 @@ class AuthOnboardingRequired implements AuthState {
  final  UserEntity user;
  final  PaymentStateSnapshotEntity? paymentState;
  final  ApiException? entitlementRefreshError;
+/// True only when this onboarding state came from startup restoration.
 @JsonKey() final  bool isColdStartSession;
 
 /// Create a copy of AuthState

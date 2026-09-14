@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
@@ -39,7 +38,7 @@ void main() {
     expect(bloc.state.results.single.displayName, 'Hanoi, Vietnam');
   });
 
-  test('emits loading then empty when Nominatim returns no cities', () async {
+  test('emits loading then empty when the backend returns no cities', () async {
     final repository = _FakeBirthPlaceRepository()..response = const [];
     final bloc = AddressSearchBloc(repository);
     addTearDown(bloc.close);
@@ -64,21 +63,16 @@ void main() {
 
   test('maps repository failures to a UI-safe failure state', () async {
     final repository = _FakeBirthPlaceRepository()
-      ..error = StateError('Nominatim unavailable');
+      ..error = StateError('Geocoder unavailable');
     final bloc = AddressSearchBloc(repository);
     addTearDown(bloc.close);
 
     bloc.add(const AddressSearchEvent.queryChanged('Var'));
     await Future<void>.delayed(const Duration(milliseconds: 450));
 
-    if (kDebugMode) {
-      expect(bloc.state.status, AddressSearchStatus.success);
-      expect(bloc.state.results, isNotEmpty);
-    } else {
-      expect(bloc.state.status, AddressSearchStatus.failure);
-      expect(bloc.state.failure, AddressSearchFailure.unknown);
-      expect(bloc.state.results, isEmpty);
-    }
+    expect(bloc.state.status, AddressSearchStatus.failure);
+    expect(bloc.state.failure, AddressSearchFailure.unknown);
+    expect(bloc.state.results, isEmpty);
   });
 
   test('ignores a stale response after a newer query has started', () async {
@@ -99,6 +93,24 @@ void main() {
     repository.complete('Hanoi', [_place(2, 'Hanoi, Vietnam')]);
     await Future<void>.delayed(Duration.zero);
     expect(bloc.state.results.single.displayName, 'Hanoi, Vietnam');
+  });
+
+  test('ignores a stale failure after a newer query has started', () async {
+    final repository = _CompletingBirthPlaceRepository();
+    final bloc = AddressSearchBloc(repository);
+    addTearDown(bloc.close);
+
+    bloc.add(const AddressSearchEvent.queryChanged('Var'));
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    bloc.add(const AddressSearchEvent.queryChanged('Hanoi'));
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+
+    repository.fail('Var', StateError('stale failure'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(bloc.state.query, 'Hanoi');
+    expect(bloc.state.status, AddressSearchStatus.loading);
+    expect(bloc.state.failure, isNull);
   });
 }
 
@@ -126,6 +138,12 @@ final class _CompletingBirthPlaceRepository implements IBirthPlaceRepository {
   void complete(String query, List<BirthPlaceEntity> result) {
     (_completers[query] ??= Completer<List<BirthPlaceEntity>>()).complete(
       result,
+    );
+  }
+
+  void fail(String query, Object error) {
+    (_completers[query] ??= Completer<List<BirthPlaceEntity>>()).completeError(
+      error,
     );
   }
 }

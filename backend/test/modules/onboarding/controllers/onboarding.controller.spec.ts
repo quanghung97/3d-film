@@ -5,6 +5,7 @@ import { DECORATORS } from '@nestjs/swagger';
 
 import { OnboardingController } from '@/modules/onboarding/controllers/onboarding.controller';
 import { OnboardingService } from '@/modules/onboarding/services/onboarding.service';
+import { BirthPlaceSearchService } from '@/modules/onboarding/services/birth-place-search.service';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
@@ -15,17 +16,36 @@ describe('OnboardingController', () => {
     update: jest.fn(),
     updatePreferences: jest.fn(),
   };
+  const birthPlaceSearch = {
+    search: jest.fn(),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       controllers: [OnboardingController],
-      providers: [{ provide: OnboardingService, useValue: onboardingService }],
+      providers: [
+        { provide: OnboardingService, useValue: onboardingService },
+        { provide: BirthPlaceSearchService, useValue: birthPlaceSearch },
+      ],
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({ canActivate: () => true })
       .compile();
     controller = moduleRef.get(OnboardingController);
+  });
+
+  describe('GET onboarding/birth-places/search', () => {
+    it('delegates the validated query to BirthPlaceSearchService', async () => {
+      const query = { q: 'Tiên Điền' };
+      const expected = [{ placeId: 1, displayName: 'Tiên Điền' }];
+      birthPlaceSearch.search.mockResolvedValue(expected);
+
+      const result = await controller.searchBirthPlaces(query);
+
+      expect(birthPlaceSearch.search).toHaveBeenCalledWith(query.q);
+      expect(result).toBe(expected);
+    });
   });
 
   describe('PATCH onboarding', () => {

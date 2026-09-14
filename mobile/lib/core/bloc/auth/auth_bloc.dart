@@ -239,9 +239,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLoggedOut event,
     Emitter<AuthState> emit,
   ) async {
-    await _authRepository.logout();
-    await _localAuthSession.clear();
-    await _emitUnauthenticated(emit);
+    try {
+      if (await _localAuthSession.hasSession()) {
+        await _authRepository.logout();
+      }
+    } on ApiException {
+      // A network/server failure must not keep the user signed in locally.
+    } finally {
+      await _localAuthSession.clear();
+      await _emitUnauthenticated(emit);
+    }
   }
 
   Future<void> _emitUnauthenticated(Emitter<AuthState> emit) async {

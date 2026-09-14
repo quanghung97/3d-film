@@ -11,6 +11,9 @@ abstract interface class IAuthRepository {
     String? timezone,
   });
 
-  /// Clear the persisted session locally.
+  /// Ask the backend to acknowledge logout for the current session.
+  ///
+  /// The app-scoped [AuthBloc] clears the persisted token pair regardless of
+  /// whether this remote request succeeds.
   Future<void> logout();
 }

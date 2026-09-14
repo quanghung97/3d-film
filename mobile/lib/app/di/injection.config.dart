@@ -30,7 +30,7 @@ import '../../data/ask/repositories/ask_repository_impl.dart' as _i439;
 import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
 import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
-import '../../data/onboarding/apis/nominatim_api.dart' as _i645;
+import '../../data/onboarding/apis/birth_place_api.dart' as _i779;
 import '../../data/onboarding/apis/onboarding_api.dart' as _i435;
 import '../../data/onboarding/repositories/birth_place_repository_impl.dart'
     as _i1003;
@@ -92,13 +92,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i541.LocalAuthSessionStore>(
       () => _i541.LocalAuthSessionStore(gh<_i571.SecureStore>()),
     );
-    gh.lazySingleton<_i361.Dio>(
-      () => networkModule.nominatimDio(),
-      instanceName: 'dio.nominatim',
-    );
-    gh.factory<_i645.NominatimApi>(
-      () => _i645.NominatimApi(gh<_i361.Dio>(instanceName: 'dio.nominatim')),
-    );
     gh.lazySingleton<_i313.AppLanguageBloc>(
       () => _i313.AppLanguageBloc(gh<_i571.SecureStore>()),
     );
@@ -115,6 +108,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i779.BirthPlaceApi>(
+      () => _i779.BirthPlaceApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i435.OnboardingApi>(
       () => _i435.OnboardingApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -125,7 +121,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i802.UserApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
     gh.lazySingleton<_i668.IBirthPlaceRepository>(
-      () => _i1003.BirthPlaceRepositoryImpl(gh<_i645.NominatimApi>()),
+      () => _i1003.BirthPlaceRepositoryImpl(gh<_i779.BirthPlaceApi>()),
     );
     gh.lazySingleton<_i46.IPaymentRepository>(
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),

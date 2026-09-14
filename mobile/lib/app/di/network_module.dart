@@ -40,28 +40,6 @@ abstract class NetworkModule {
     return dio;
   }
 
-  /// Dedicated public-client configuration for OpenStreetMap Nominatim.
-  ///
-  /// This client intentionally does not carry the app's bearer-token
-  /// interceptor because the request goes directly to the public geocoder.
-  @Named(DioScope.nominatim)
-  @lazySingleton
-  Dio nominatimDio() {
-    final dio = Dio(
-      BaseOptions(
-        baseUrl: 'https://nominatim.openstreetmap.org',
-        connectTimeout: const Duration(seconds: 15),
-        receiveTimeout: const Duration(seconds: 30),
-        headers: {
-          Headers.acceptHeader: 'application/json',
-          'User-Agent': 'LifelightMobile/1.0',
-        },
-      ),
-    );
-    if (kDebugMode) dio.interceptors.add(_logger());
-    return dio;
-  }
-
   TalkerDioLogger _logger() => TalkerDioLogger(
     talker: appTalker,
     settings: const TalkerDioLoggerSettings(printRequestHeaders: true),

@@ -19,4 +19,7 @@ abstract class AuthApi {
   Future<ApiResponse<AuthSessionResponse>> login(
     @Body() SocialLoginRequest request,
   );
+
+  @POST('/auth/logout')
+  Future<void> logout();
 }

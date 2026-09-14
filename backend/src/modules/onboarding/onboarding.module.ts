@@ -15,6 +15,7 @@ import { interestSchema } from './entities/interest.entity';
 import { consentSchema } from './entities/consent.entity';
 import { OnboardingController } from './controllers/onboarding.controller';
 import { OnboardingService } from './services/onboarding.service';
+import { BirthPlaceSearchService } from './services/birth-place-search.service';
 
 /**
  * F02 onboarding module. `identity` is a leaf module with no outgoing
@@ -44,7 +45,7 @@ import { OnboardingService } from './services/onboarding.service';
     SecurityModule,
   ],
   controllers: [OnboardingController],
-  providers: [OnboardingService],
+  providers: [OnboardingService, BirthPlaceSearchService],
   exports: [OnboardingService],
 })
 export class OnboardingModule {}

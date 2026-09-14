@@ -82,6 +82,21 @@ class LocalAuthSessionStore {
     );
   }
 
+  /// Returns whether both tokens needed for an authenticated session exist.
+  ///
+  /// This check intentionally does not parse the cached user. It is used by
+  /// forced logout to avoid sending another authenticated request after the
+  /// token interceptor has already cleared the token pair.
+  Future<bool> hasSession() async {
+    final accessToken = await _secureStore.read(
+      TokenInterceptor.accessTokenKey,
+    );
+    final refreshToken = await _secureStore.read(
+      TokenInterceptor.refreshTokenKey,
+    );
+    return accessToken?.isNotEmpty == true && refreshToken?.isNotEmpty == true;
+  }
+
   /// Clears the persisted session.
   Future<void> clear() async {
     await _secureStore.delete(TokenInterceptor.accessTokenKey);

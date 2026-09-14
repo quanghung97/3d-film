@@ -324,6 +324,18 @@ export class AuthService {
   }
 
   /**
+   * Acknowledge mobile logout for the stateless JWT auth flow.
+   *
+   * The server does not persist JWT sessions, so the client revokes this
+   * device's session by clearing its access and refresh tokens locally. The
+   * authenticated route still gives clients a consistent logout contract and
+   * ensures only a currently valid session can use it.
+   */
+  logout(): void {
+    return;
+  }
+
+  /**
    * Issue a normal full-scope session after a completed onboarding transaction.
    */
   async issueSession(userId: string): Promise<SocialAuthResult> {

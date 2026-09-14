@@ -16,6 +16,7 @@ describe('AuthController', () => {
   const authService = {
     social: jest.fn(),
     refresh: jest.fn(),
+    logout: jest.fn(),
     link: jest.fn(),
     unlink: jest.fn(),
   };
@@ -57,6 +58,15 @@ describe('AuthController', () => {
 
       expect(authService.refresh).toHaveBeenCalledWith('old-refresh-token');
       expect(result).toBe(expected);
+    });
+  });
+
+  describe('POST /auth/logout', () => {
+    it('delegates to AuthService.logout', async () => {
+      const result = await controller.logout();
+
+      expect(authService.logout).toHaveBeenCalledTimes(1);
+      expect(result).toBeUndefined();
     });
   });
 

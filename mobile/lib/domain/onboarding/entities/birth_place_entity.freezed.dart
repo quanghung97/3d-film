@@ -18,8 +18,8 @@ mixin _$BirthPlaceEntity {
  int get placeId;/// Localized display label returned by the geocoder.
  String get displayName;/// Latitude used to calculate the birth chart.
  double get latitude;/// Longitude used to calculate the birth chart.
- double get longitude;/// Normalized city/town/village name when supplied by Nominatim.
- String? get city;/// Country name when supplied by Nominatim.
+ double get longitude;/// Normalized city/town/village name when supplied by the geocoder.
+ String? get city;/// Country name when supplied by the geocoder.
  String? get country;
 /// Create a copy of BirthPlaceEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -228,9 +228,9 @@ class _BirthPlaceEntity implements BirthPlaceEntity {
 @override final  double latitude;
 /// Longitude used to calculate the birth chart.
 @override final  double longitude;
-/// Normalized city/town/village name when supplied by Nominatim.
+/// Normalized city/town/village name when supplied by the geocoder.
 @override final  String? city;
-/// Country name when supplied by Nominatim.
+/// Country name when supplied by the geocoder.
 @override final  String? country;
 
 /// Create a copy of BirthPlaceEntity

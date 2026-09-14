@@ -29,10 +29,20 @@ void main() {
     expect(session.user.email, isNull);
     expect(session.entitlement.plan, PaymentPlan.free);
   });
+
+  test('calls the backend logout endpoint', () async {
+    final api = _RecordingAuthApi();
+    final repository = AuthRepositoryImpl(api);
+
+    await repository.logout();
+
+    expect(api.logoutCalls, 1);
+  });
 }
 
 final class _RecordingAuthApi implements AuthApi {
   SocialLoginRequest? request;
+  int logoutCalls = 0;
 
   @override
   Future<ApiResponse<AuthSessionResponse>> login(
@@ -64,5 +74,10 @@ final class _RecordingAuthApi implements AuthApi {
         },
       }),
     );
+  }
+
+  @override
+  Future<void> logout() async {
+    logoutCalls++;
   }
 }

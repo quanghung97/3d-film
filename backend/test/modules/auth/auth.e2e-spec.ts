@@ -68,7 +68,12 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
       UserOAuthIdentity,
       {
         providerUserId: {
-          $in: ['fixed-google-sub', 'fixed-fb-no-email', 'fixed-fb-no-email-2'],
+          $in: [
+            'fixed-google-sub',
+            'fixed-fb-no-email',
+            'fixed-fb-no-email-2',
+            'fixed-logout-sub',
+          ],
         },
       },
       { filters: { softDelete: false } },
@@ -177,6 +182,27 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
       .post('/api/v1/auth/social')
       .send({ provider: 'twitter', id_token: 'x', language: 'vi' })
       .expect(400);
+  });
+
+  it('authenticated logout → 200', async () => {
+    verifierMock.verify.mockResolvedValueOnce({
+      providerUserId: 'fixed-logout-sub',
+      email: `e2e-logout-${Date.now()}@example.com`,
+    });
+    const login = await request(app.getHttpServer())
+      .post('/api/v1/auth/social')
+      .send({ provider: 'google', id_token: 'fake-token', language: 'en' })
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/logout')
+      .set('Authorization', `Bearer ${login.body.access_token}`)
+      .expect(200)
+      .expect({ success: true, message: 'OK', data: null });
+  });
+
+  it('logout without an access token → 401', async () => {
+    await request(app.getHttpServer()).post('/api/v1/auth/logout').expect(401);
   });
 
   it('soft-deleted user (within window) is UNDELETED on re-login, not duplicated', async () => {

@@ -18,10 +18,10 @@ abstract class BirthPlaceEntity with _$BirthPlaceEntity {
     /// Longitude used to calculate the birth chart.
     required double longitude,
 
-    /// Normalized city/town/village name when supplied by Nominatim.
+    /// Normalized city/town/village name when supplied by the geocoder.
     String? city,
 
-    /// Country name when supplied by Nominatim.
+    /// Country name when supplied by the geocoder.
     String? country,
   }) = _BirthPlaceEntity;
 }

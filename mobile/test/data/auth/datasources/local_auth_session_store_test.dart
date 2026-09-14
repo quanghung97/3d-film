@@ -65,6 +65,18 @@ void main() {
     expect(await store.read(), isNull);
   });
 
+  test('hasSession reflects whether both token values are present', () async {
+    final secureStore = _MemorySecureStore();
+    final store = LocalAuthSessionStore(secureStore);
+
+    expect(await store.hasSession(), isFalse);
+
+    secureStore.values[TokenInterceptor.accessTokenKey] = 'access-token';
+    secureStore.values[TokenInterceptor.refreshTokenKey] = 'refresh-token';
+
+    expect(await store.hasSession(), isTrue);
+  });
+
   test('clear removes access token, refresh token, and cached user', () async {
     final secureStore = _MemorySecureStore()
       ..values[TokenInterceptor.accessTokenKey] = 'access-token'

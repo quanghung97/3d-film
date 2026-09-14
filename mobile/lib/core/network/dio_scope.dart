@@ -4,5 +4,4 @@
 /// ambient unnamed `Dio`.
 abstract final class DioScope {
   static const main = 'dio.main';
-  static const nominatim = 'dio.nominatim';
 }

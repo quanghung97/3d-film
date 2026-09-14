@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
@@ -68,31 +67,15 @@ class AddressSearchBloc extends Bloc<AddressSearchEvent, AddressSearchState> {
         ),
       );
     } catch (error) {
-      if (kDebugMode) {
-        emit(
-          state.copyWith(
-            query: event.query,
-            status: AddressSearchStatus.success,
-            results: [
-              const BirthPlaceEntity(
-                displayName: 'Mock failure data for DEBUG',
-                placeId: 0,
-                latitude: 0.0,
-                longitude: 0.0,
-              ),
-            ],
-          ),
-        );
-      } else {
-        emit(
-          state.copyWith(
-            query: event.query,
-            status: AddressSearchStatus.failure,
-            results: const [],
-            failure: _mapFailure(error),
-          ),
-        );
-      }
+      if (emit.isDone || requestVersion != _requestVersion) return;
+      emit(
+        state.copyWith(
+          query: event.query,
+          status: AddressSearchStatus.failure,
+          results: const [],
+          failure: _mapFailure(error),
+        ),
+      );
     }
   }
 
