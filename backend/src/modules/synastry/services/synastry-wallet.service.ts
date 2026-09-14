@@ -133,7 +133,7 @@ export class SynastryWalletService {
     return wallet;
   }
 
-  /** True when the user is on a paid (pro/lifetime) tier — drives free-teaser gating. */
+  /** True when the user has Pro entitlement — drives free-teaser gating. */
   async isPremiumTier(userId: string): Promise<boolean> {
     return (await this.tier(userId)) !== 'free';
   }
@@ -185,7 +185,7 @@ export class SynastryWalletService {
    * profile against the pool (HIGH-17 — replaces the former separate
    * `assertProfileCap` + `bumpProfilesUsed`, whose check and increment could
    * interleave across two concurrent requests and both pass the cap check).
-   * Free = 1, paid (pro/lifetime) = 4. Throws QUOTA-001 (402) when exceeded.
+   * Free = 1, Pro = 4. Throws QUOTA-001 (402) when exceeded.
    */
   async reserveProfileSlot(userId: string): Promise<void> {
     const cap = await this.profileCap(userId);

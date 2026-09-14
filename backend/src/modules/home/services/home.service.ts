@@ -104,8 +104,8 @@ export class HomeService {
 
   /**
    * Gate-only tab gating. Free tier locks every tab except `summary` + the
-   * user's `selected_interest`; Pro/Lifetime unlock all six. No spend — just
-   * reads the tier. Returns the six life-map domains with a `locked` flag.
+   * user's `selected_interest`; Pro unlocks all six. No spend — just reads the
+   * tier. Returns the six life-map domains with a `locked` flag.
    */
   async getTabs(userId: string): Promise<HomeTab[]> {
     const user = await this.em.findOne(User, { id: userId });
@@ -114,12 +114,12 @@ export class HomeService {
     }
 
     const tier = await this.resolveTier(userId);
-    const isFree = tier !== 'pro' && tier !== 'lifetime';
+    const isFree = tier !== 'pro';
 
     const selectedInterest = await this.resolveSelectedInterest(userId);
 
-    // Free may open only `summary` + exactly one `selected_interest`. Pro/Lifetime
-    // open everything, so the allow-set is irrelevant when not free.
+    // Free may open only `summary` + exactly one `selected_interest`. Pro
+    // opens everything, so the allow-set is irrelevant when not free.
     const allowed = new Set<string>([InterpretationDomain.SUMMARY]);
     if (selectedInterest) {
       allowed.add(selectedInterest);

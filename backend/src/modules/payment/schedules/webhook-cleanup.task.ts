@@ -30,7 +30,7 @@ export class WebhookCleanupTask {
    * must NOT be purged.
    *
    * webhook_events enforces UNIQUE (provider, event_id) and is the dedup log for
-   * SubscriptionService.processWebhook(): an old event re-applied would otherwise
+   * Store webhook processing: an old event re-applied would otherwise
    * fail the unique violation and be skipped. Deleting rows older than N days
    * drops that protection, so a provider replaying an old event (e.g. after 60
    * days) would no longer hit the unique violation, get re-applied, and could

@@ -9,7 +9,6 @@ import {
   AutoRenewStatus,
   SignedDataVerifier,
   Status,
-  Type,
   type JWSRenewalInfoDecodedPayload,
   type JWSTransactionDecodedPayload,
   type ResponseBodyV2DecodedPayload,
@@ -328,26 +327,6 @@ export class AppleAdapter implements PaymentGatewayAdapter {
     rawReceipt: string,
   ): NormalizedSubscription {
     const now = Date.now();
-
-    // HIGH-26: a Non-Consumable purchase (the Lifetime product on Apple) has
-    // no `expiresDate` at all — it never renews and never expires. Detect it
-    // via the transaction's own `type` field (self-detecting; does not rely
-    // on the controller's `isLifetime` input, which Apple's adapter ignores)
-    // and short-circuit before the expiresDate-based status heuristic below,
-    // which would otherwise read the missing expiresDate as "already expired".
-    if (tx.type === Type.NON_CONSUMABLE) {
-      return {
-        provider: PaymentProvider.APPLE,
-        providerSubscriptionId: tx.originalTransactionId ?? '',
-        productRef: tx.productId ?? '',
-        status: 'active',
-        currentPeriodStart: new Date(tx.purchaseDate ?? now),
-        currentPeriodEnd: null,
-        autoRenewing: false,
-        isTrial: false,
-        rawReceipt,
-      };
-    }
 
     const expiresMs = tx.expiresDate ?? 0;
 

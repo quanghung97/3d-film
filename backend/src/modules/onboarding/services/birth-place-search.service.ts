@@ -87,6 +87,7 @@ export class BirthPlaceSearchService {
     );
 
     if (
+      placeId === null ||
       !Number.isInteger(placeId) ||
       longitude === null ||
       latitude === null ||
@@ -108,16 +109,18 @@ export class BirthPlaceSearchService {
       asString(properties?.state),
       asString(properties?.country),
     ]).join(', ');
+    const city =
+      firstString(
+        properties,
+        ['city', 'town', 'village', 'municipality', 'hamlet', 'name'],
+      ) ?? undefined;
 
     return {
       placeId,
       displayName,
       latitude,
       longitude,
-      city: firstString(
-        properties,
-        ['city', 'town', 'village', 'municipality', 'hamlet', 'name'],
-      ),
+      city,
       country: asString(properties?.country) ?? undefined,
     };
   }

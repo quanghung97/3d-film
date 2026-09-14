@@ -42,7 +42,7 @@ describe('AccountAnonymizeTask', () => {
     task = moduleRef.get(AccountAnonymizeTask);
   });
 
-  it('anonymizes expired accounts and flips their live subscriptions to EXPIRED', async () => {
+  it('anonymizes expired accounts and flips only their legacy subscriptions to EXPIRED', async () => {
     // Order: device_tokens DELETE, SELECT anonUsers ids, UPDATE
     // user_oauth_identities (HIGH-01: the actual anonymization — the column
     // that never existed on "users"), UPDATE users (email only).
@@ -64,6 +64,13 @@ describe('AccountAnonymizeTask', () => {
     expect(execute).toHaveBeenCalledTimes(4);
     // BEH-8: the anonymized users' still-live subscriptions are flipped to EXPIRED.
     expect(nativeUpdate).toHaveBeenCalledTimes(1);
+    expect(nativeUpdate.mock.calls[0][1]).toEqual({
+      userId: { $in: ['u1', 'u2', 'u3', 'u4', 'u5'] },
+      lineageId: null,
+      status: {
+        $in: ['active', 'canceled', 'past_due', 'trialing'],
+      },
+    });
     expect(nativeUpdate.mock.calls[0][2]).toEqual({
       status: 'expired',
     });

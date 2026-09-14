@@ -25,10 +25,6 @@ const getAllSubscriptionStatuses = jest.fn();
 const signedDataVerifierConstructor = jest.fn();
 
 // Mock Apple's library so no real certificate chain / crypto runs.
-// HIGH-26: AppleAdapter also imports `Type` (to detect Non-Consumable/lifetime
-// transactions) — the mock must carry it too, or the dynamic import below fails
-// with "does not provide an export named 'Type'" since unstable_mockModule
-// replaces the whole module, not just the members referenced at mock-time.
 jest.unstable_mockModule('@apple/app-store-server-library', () => ({
   SignedDataVerifier: class {
     constructor(...args: unknown[]) {
@@ -51,12 +47,6 @@ jest.unstable_mockModule('@apple/app-store-server-library', () => ({
     REVOKED: 5,
   },
   AutoRenewStatus: { OFF: 0, ON: 1 },
-  Type: {
-    AUTO_RENEWABLE_SUBSCRIPTION: 'Auto-Renewable Subscription',
-    NON_CONSUMABLE: 'Non-Consumable',
-    CONSUMABLE: 'Consumable',
-    NON_RENEWING_SUBSCRIPTION: 'Non-Renewing Subscription',
-  },
 }));
 
 // Dynamic import is required so the unstable_mockModule call above is applied
@@ -266,32 +256,21 @@ describe('AppleAdapter', () => {
       expect(result.isTrial).toBe(true);
     });
 
-    // HIGH-26: a Non-Consumable (lifetime) transaction has no expiresDate and
-    // must not be read as "already expired" by the expiresDate heuristic.
-    it('maps a Non-Consumable (lifetime) transaction with no expiry', async () => {
-      const purchase = Date.now() - 24 * 60 * 60 * 1000; // yesterday
+    it('does not elevate a retired product through legacy receipt normalization', async () => {
       verifyAndDecodeTransaction.mockResolvedValue({
-        originalTransactionId: 'orig-tx-lifetime',
-        productId: 'lifetime_unlock',
-        purchaseDate: purchase,
-        type: 'Non-Consumable',
+        originalTransactionId: 'orig-tx-retired',
+        productId: 'retired_product',
+        purchaseDate: Date.now() - 24 * 60 * 60 * 1000,
+        expiresDate: Date.now() - 1,
       });
 
       const result = await adapter.verifyPurchase({
         receiptData: 'signed.jws.token',
-        productRef: 'lifetime_unlock',
+        productRef: 'retired_product',
       });
 
-      expect(result).toMatchObject({
-        provider: PaymentProvider.APPLE,
-        providerSubscriptionId: 'orig-tx-lifetime',
-        productRef: 'lifetime_unlock',
-        status: 'active',
-        autoRenewing: false,
-        isTrial: false,
-      });
-      expect(result.currentPeriodStart).toEqual(new Date(purchase));
-      expect(result.currentPeriodEnd).toBeNull();
+      expect(result.status).toBe('expired');
+      expect(result.currentPeriodEnd).toBeInstanceOf(Date);
     });
 
     it('throws PAY-001 when verification fails (forged/invalid receipt)', async () => {

@@ -23,7 +23,6 @@ export class SubscriptionDto {
 
   @ApiProperty({ format: 'date-time' })
   currentPeriodStart!: Date;
-  // HIGH-26: null = never expires (Lifetime one-time purchase).
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   currentPeriodEnd!: Date | null;
 

@@ -15,9 +15,7 @@ import { PAYMENT_GATEWAY_ADAPTER } from './adapters/payment-gateway.adapter';
 import { PaymentGatewayRegistry } from './adapters/payment-gateway.registry';
 import { AppleAdapter } from './adapters/apple/apple.adapter';
 import { GoogleAdapter } from './adapters/google/google.adapter';
-import { StripeAdapter } from './adapters/stripe/stripe.adapter';
 import { PlanService } from './services/plan.service';
-import { SubscriptionService } from './services/subscription.service';
 import { EntitlementService } from './services/entitlement.service';
 import { EntitlementTicketService } from './services/entitlement-ticket.service';
 import { StoreClaimService } from './services/store-claim.service';
@@ -27,19 +25,15 @@ import { PaymentWebhookController } from './controllers/payment-webhook.controll
 import { EntitlementController } from './controllers/entitlement.controller';
 const services = [
   PlanService,
-  SubscriptionService,
   EntitlementService,
   EntitlementTicketService,
   PaymentStateService,
   StoreClaimService,
 ];
 
-// NestJS's ClassProvider has no real `multi` support (three providers under the
-// same token silently collapse to the last one registered — confirmed at
-// runtime). Register each adapter under its own class token, then combine them
-// into the PAYMENT_GATEWAY_ADAPTER array via a factory provider so
-// PaymentGatewayRegistry still receives all three.
-const adapterClasses = [AppleAdapter, GoogleAdapter, StripeAdapter];
+// NestJS's ClassProvider has no real `multi` support. Register each Store
+// adapter under its own class token, then combine them for PaymentGatewayRegistry.
+const adapterClasses = [AppleAdapter, GoogleAdapter];
 
 @Module({
   imports: [
@@ -70,12 +64,8 @@ const adapterClasses = [AppleAdapter, GoogleAdapter, StripeAdapter];
     },
     {
       provide: PAYMENT_GATEWAY_ADAPTER,
-      useFactory: (
-        apple: AppleAdapter,
-        google: GoogleAdapter,
-        stripe: StripeAdapter,
-      ) => [apple, google, stripe],
-      inject: [AppleAdapter, GoogleAdapter, StripeAdapter],
+      useFactory: (apple: AppleAdapter, google: GoogleAdapter) => [apple, google],
+      inject: [AppleAdapter, GoogleAdapter],
     },
   ],
   exports: [...services, PaymentGatewayRegistry, ENTITLEMENT_READER],

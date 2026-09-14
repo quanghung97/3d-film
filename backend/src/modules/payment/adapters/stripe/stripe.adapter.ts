@@ -48,14 +48,8 @@ export class StripeAdapter implements PaymentGatewayAdapter {
       throw new AppException('PAY-005', 404);
     }
 
-    // HIGH-26: a Lifetime purchase is a one-time Stripe payment, not a
-    // recurring subscription — `mode: 'payment'` instead of the hardcoded
-    // 'subscription'. `isLifetime` is resolved by the controller from the
-    // Plan catalog. `subscription_data` is subscription-mode-only (Stripe
-    // rejects it under mode: 'payment'), so it's only attached when not
-    // Lifetime; the userId still reaches Stripe via top-level `metadata`.
     const session = await this.getStripe().checkout.sessions.create({
-      mode: input.isLifetime ? 'payment' : 'subscription',
+      mode: 'subscription',
       line_items: [
         {
           price: input.productRef,
@@ -67,7 +61,7 @@ export class StripeAdapter implements PaymentGatewayAdapter {
       metadata: input.metadata,
       // Propagate the user id onto the subscription so webhooks can be tied
       // back to a user without a prior subscription row.
-      ...(input.userId && !input.isLifetime
+      ...(input.userId
         ? { subscription_data: { metadata: { userId: input.userId } } }
         : {}),
     });

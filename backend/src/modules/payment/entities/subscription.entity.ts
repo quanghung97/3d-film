@@ -19,8 +19,6 @@ export class Subscription extends BaseEntity {
   providerSubscriptionId!: string;
   status!: SubscriptionStatus;
   currentPeriodStart!: Date;
-  // HIGH-26: null means "never expires" (e.g. a Lifetime one-time purchase) —
-  // there is no valid Date that represents that semantics.
   currentPeriodEnd!: Date | null;
   trialStart?: Date;
   trialEnd?: Date;
