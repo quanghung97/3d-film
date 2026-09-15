@@ -57,6 +57,18 @@ class _AskThePriestScreenState extends State<AskThePriestScreen> {
     }
   }
 
+  void _onSendLetter() {
+    if (_question.trim().isEmpty) {
+      AppToast.show(
+        message: AppLocalizations.of(context)!.askPriestEmptyQuestionError,
+        type: AppToastType.error,
+      );
+      return;
+    }
+
+    context.read<AskPriestBloc>().add(AskPriestEvent.submitted(_question));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -96,9 +108,7 @@ class _AskThePriestScreenState extends State<AskThePriestScreen> {
                           SizedBox(height: AppSpacing.sm),
                           //* Letter Actions Section: submits through the compose BLoC.
                           AskPriestActions(
-                            onSend: () => context.read<AskPriestBloc>().add(
-                              AskPriestEvent.submitted(_question),
-                            ),
+                            onSend: _onSendLetter,
                             onCancel: () => Navigator.of(context).maybePop(),
                           ),
                           SizedBox(height: AppSpacing.sm),

@@ -32,11 +32,17 @@ class RefreshWrapper extends StatelessWidget {
     final isVertical = notification.metrics.axis == Axis.vertical;
     final isNearListEnd =
         notification.metrics.extentAfter <= _loadMoreThreshold;
-    final isUserScroll =
-        notification is ScrollUpdateNotification ||
-        notification is OverscrollNotification;
+    final isMovingTowardListEnd = switch (notification) {
+      ScrollUpdateNotification(:final scrollDelta) =>
+        scrollDelta != null && scrollDelta > 0,
+      OverscrollNotification(:final overscroll) => overscroll > 0,
+      _ => false,
+    };
 
-    if (isVertical && isUserScroll && isNearListEnd && !isLoadingMore) {
+    if (isVertical &&
+        isMovingTowardListEnd &&
+        isNearListEnd &&
+        !isLoadingMore) {
       onLoadMore();
     }
     return false;

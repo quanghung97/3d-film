@@ -408,5 +408,7 @@
   "askReadReplyReport": "Report reply",
   "@askReadReplyReport": {"description": "TODO action label for reporting a reply"},
   "askReadReplyShare": "Share",
-  "@askReadReplyShare": {"description": "Action label for sharing a reply"}
+  "@askReadReplyShare": {"description": "Action label for sharing a reply"},
+  "askPriestEmptyQuestionError": "Question cannot be empty",
+  "@askPriestEmptyQuestionError": {"description": "Error message shown when the user submits an empty question"}
 }

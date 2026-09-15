@@ -850,4 +850,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get askReadReplyShare => 'Chia sẻ';
+
+  @override
+  String get askPriestEmptyQuestionError => 'Câu hỏi không được để trống';
 }

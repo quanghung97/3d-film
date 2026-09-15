@@ -1597,6 +1597,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Share'**
   String get askReadReplyShare;
+
+  /// Error message shown when the user submits an empty question
+  ///
+  /// In en, this message translates to:
+  /// **'Question cannot be empty'**
+  String get askPriestEmptyQuestionError;
 }
 
 class _AppLocalizationsDelegate

@@ -296,5 +296,8 @@
   "askReadReplyReport": "Báo cáo hồi đáp",
   "@askReadReplyReport": {"description": "Nhãn thao tác báo cáo hồi đáp đang chờ xử lý"},
   "askReadReplyShare": "Chia sẻ",
-  "@askReadReplyShare": {"description": "Nhãn thao tác chia sẻ hồi đáp"}
+  "@askReadReplyShare": {"description": "Nhãn thao tác chia sẻ hồi đáp"},
+
+  "askPriestEmptyQuestionError": "Câu hỏi không được để trống",
+  "@askPriestEmptyQuestionError": {"description": "Thông báo lỗi khi người dùng gửi câu hỏi trống"}
 }

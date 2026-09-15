@@ -841,4 +841,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askReadReplyShare => 'Share';
+
+  @override
+  String get askPriestEmptyQuestionError => 'Question cannot be empty';
 }

@@ -24,14 +24,12 @@ class _SacredLetterCardState extends State<SacredLetterCard> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController()..addListener(_onChanged);
+    _controller = TextEditingController();
   }
 
   @override
   void dispose() {
-    _controller
-      ..removeListener(_onChanged)
-      ..dispose();
+    _controller.dispose();
     super.dispose();
   }
 
@@ -75,7 +73,7 @@ class _SacredLetterCardState extends State<SacredLetterCard> {
             ),
           ),
           Positioned(
-            left: 12.w,
+            left: 16.w,
             top: 71.h,
             width: 332.w,
             height: 411.h,
@@ -96,6 +94,7 @@ class _SacredLetterCardState extends State<SacredLetterCard> {
                     child: TextField(
                       key: AskPriestKey.questionField,
                       controller: _controller,
+                      onChanged: widget.onChanged,
                       expands: true,
                       maxLines: null,
                       maxLength: _maxQuestionLength,
@@ -134,16 +133,20 @@ class _SacredLetterCardState extends State<SacredLetterCard> {
                     ),
                   ),
                   SizedBox(height: 20.r),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      l10n.askPriestCharacterCount(
-                        _controller.text.length,
-                        _maxQuestionLength,
-                      ),
-                      key: AskPriestKey.characterCounter,
-                      style: context.textTheme.normal.text5.copyWith(
-                        color: placeholderColor,
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _controller,
+                    builder: (context, value, _) => Container(
+                      padding: EdgeInsets.only(right: 8.w),
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        l10n.askPriestCharacterCount(
+                          value.text.length,
+                          _maxQuestionLength,
+                        ),
+                        key: AskPriestKey.characterCounter,
+                        style: context.textTheme.normal.text5.copyWith(
+                          color: placeholderColor,
+                        ),
                       ),
                     ),
                   ),
@@ -154,12 +157,5 @@ class _SacredLetterCardState extends State<SacredLetterCard> {
         ],
       ),
     );
-  }
-
-  void _onChanged() {
-    widget.onChanged?.call(_controller.text);
-    if (mounted) {
-      setState(() {});
-    }
   }
 }
