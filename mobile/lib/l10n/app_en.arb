@@ -405,5 +405,11 @@
   "conversationComposeDescription": "Share what you’re wondering about. The Priest will look to your chart for insight and guidance.",
   "@conversationComposeDescription": {"description": "Supporting copy shown in the empty conversation composer"},
   "conversationComposePlaceholder": "Enter your question...",
-  "@conversationComposePlaceholder": {"description": "Placeholder for the conversation composer question field"}
+  "@conversationComposePlaceholder": {"description": "Placeholder for the conversation composer question field"},
+  "conversationListErrorTitle": "Unable to load conversations.",
+  "@conversationListErrorTitle": {"description": "Title shown when the conversation list cannot load and has no cached data"},
+  "conversationListErrorDescription": "Check your connection and try again.",
+  "@conversationListErrorDescription": {"description": "Supporting copy shown when the conversation list cannot load and has no cached data"},
+  "conversationListRetry": "Try again",
+  "@conversationListRetry": {"description": "Retry action for a failed conversation-list load"}
 }

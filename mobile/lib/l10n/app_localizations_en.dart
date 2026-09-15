@@ -837,4 +837,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationComposePlaceholder => 'Enter your question...';
+
+  @override
+  String get conversationListErrorTitle => 'Unable to load conversations.';
+
+  @override
+  String get conversationListErrorDescription =>
+      'Check your connection and try again.';
+
+  @override
+  String get conversationListRetry => 'Try again';
 }

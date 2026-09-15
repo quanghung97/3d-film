@@ -846,4 +846,14 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get conversationComposePlaceholder => 'Nhập câu hỏi...';
+
+  @override
+  String get conversationListErrorTitle => 'Không thể tải cuộc trò chuyện.';
+
+  @override
+  String get conversationListErrorDescription =>
+      'Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get conversationListRetry => 'Thử lại';
 }

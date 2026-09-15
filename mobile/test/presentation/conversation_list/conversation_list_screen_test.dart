@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
@@ -56,6 +57,49 @@ void main() {
 
     expect(find.byKey(ConversationComposeKey.screen), findsOneWidget);
   });
+
+  testWidgets('shows retry after an initial load error and reloads the list', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final repository = _RetryableConversationRepository();
+    final bloc = ConversationListBloc(repository)
+      ..add(const ConversationListEvent.started());
+    addTearDown(bloc.close);
+    final router = GoRouter(
+      initialLocation: '/conversations',
+      routes: [
+        GoRoute(
+          path: '/conversations',
+          builder: (context, state) => BlocProvider.value(
+            value: bloc,
+            child: const Scaffold(body: ConversationListScreen()),
+          ),
+        ),
+        GoRoute(
+          path: '/conversations/new',
+          builder: (context, state) => const Scaffold(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_harness(router));
+    await tester.pump();
+    await tester.pump();
+
+    final retry = find.byKey(ConversationListKey.retryButton);
+    expect(find.byKey(ConversationListKey.errorState), findsOneWidget);
+    expect(retry, findsOneWidget);
+
+    await tester.ensureVisible(retry);
+    await tester.tap(retry);
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.requestCount, 2);
+    expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
+  });
 }
 
 void _setFigmaViewport(WidgetTester tester) {
@@ -86,6 +130,31 @@ final class _EmptyConversationRepository implements IConversationRepository {
     endCursor: null,
     hasNextPage: false,
   );
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
+}
+
+final class _RetryableConversationRepository
+    implements IConversationRepository {
+  var requestCount = 0;
+
+  @override
+  Future<ConversationPage> getConversations({
+    String? after,
+    int limit = 20,
+  }) async {
+    requestCount++;
+    if (requestCount == 1) {
+      throw ApiException.customError(errorMessage: 'offline');
+    }
+    return const ConversationPage(
+      conversations: [],
+      endCursor: null,
+      hasNextPage: false,
+    );
+  }
 
   @override
   Future<SendMessageResult> createConversation(CreateConversationInput input) =>

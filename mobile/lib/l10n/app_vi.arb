@@ -305,5 +305,11 @@
   "conversationComposeDescription": "Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ xem biểu đồ của bạn để mang đến góc nhìn và định hướng.",
   "@conversationComposeDescription": {"description": "Nội dung hỗ trợ hiển thị ở màn hình soạn cuộc trò chuyện trống"},
   "conversationComposePlaceholder": "Nhập câu hỏi...",
-  "@conversationComposePlaceholder": {"description": "Gợi ý cho ô nhập câu hỏi trong màn hình soạn cuộc trò chuyện"}
+  "@conversationComposePlaceholder": {"description": "Gợi ý cho ô nhập câu hỏi trong màn hình soạn cuộc trò chuyện"},
+  "conversationListErrorTitle": "Không thể tải cuộc trò chuyện.",
+  "@conversationListErrorTitle": {"description": "Tiêu đề hiển thị khi danh sách cuộc trò chuyện không tải được và không có dữ liệu nhớ đệm"},
+  "conversationListErrorDescription": "Hãy kiểm tra kết nối và thử lại.",
+  "@conversationListErrorDescription": {"description": "Nội dung hỗ trợ hiển thị khi danh sách cuộc trò chuyện không tải được và không có dữ liệu nhớ đệm"},
+  "conversationListRetry": "Thử lại",
+  "@conversationListRetry": {"description": "Thao tác thử tải lại danh sách cuộc trò chuyện"}
 }

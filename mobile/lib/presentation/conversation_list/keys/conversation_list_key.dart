@@ -39,6 +39,20 @@ abstract final class ConversationListKey {
     'conversationList.startAskingButton',
   );
 
+  /// The error-state visual root.
+  static const errorState = ValueKey<String>('conversationList.errorState');
+
+  /// The error-state title copy.
+  static const errorTitle = ValueKey<String>('conversationList.errorTitle');
+
+  /// The error-state description copy.
+  static const errorDescription = ValueKey<String>(
+    'conversationList.errorDescription',
+  );
+
+  /// The actionable retry button surface.
+  static const retryButton = ValueKey<String>('conversationList.retryButton');
+
   /// A stable summary row keyed by the backend conversation id.
   static ValueKey<String> conversationItem(String conversationId) =>
       ValueKey<String>('conversationList.conversationItem.$conversationId');

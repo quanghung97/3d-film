@@ -7,6 +7,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/conversation_list/widgets/conversation_list_content.dart';
 import 'package:lifelight/presentation/conversation_list/widgets/conversation_list_empty_state.dart';
+import 'package:lifelight/presentation/conversation_list/widgets/conversation_list_error_state.dart';
 
 /// Selects the loading, empty, and cursor-paginated Conversation list views.
 class ConversationListBody extends StatelessWidget {
@@ -49,6 +50,14 @@ class ConversationListBody extends StatelessWidget {
             description: l10n.conversationListEmptyDescription,
             startAskingLabel: l10n.conversationListStartAsking,
             onStartAsking: onCompose,
+          );
+        }
+        if (state.status.isFailure) {
+          return ConversationListErrorState(
+            title: l10n.conversationListErrorTitle,
+            description: l10n.conversationListErrorDescription,
+            retryLabel: l10n.conversationListRetry,
+            onRetry: onRefresh,
           );
         }
         return const SizedBox.shrink();

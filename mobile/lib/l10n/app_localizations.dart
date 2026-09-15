@@ -1579,6 +1579,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your question...'**
   String get conversationComposePlaceholder;
+
+  /// Title shown when the conversation list cannot load and has no cached data
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load conversations.'**
+  String get conversationListErrorTitle;
+
+  /// Supporting copy shown when the conversation list cannot load and has no cached data
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get conversationListErrorDescription;
+
+  /// Retry action for a failed conversation-list load
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get conversationListRetry;
 }
 
 class _AppLocalizationsDelegate
