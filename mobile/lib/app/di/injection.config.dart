@@ -30,6 +30,9 @@ import '../../data/ask/repositories/ask_repository_impl.dart' as _i439;
 import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
 import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
+import '../../data/conversation/apis/conversation_api.dart' as _i668;
+import '../../data/conversation/repositories/conversation_repository_impl.dart'
+    as _i111;
 import '../../data/notification/apis/notification_api.dart' as _i810;
 import '../../data/notification/repositories/notification_repository_impl.dart'
     as _i110;
@@ -45,6 +48,7 @@ import '../../data/user/apis/user_api.dart' as _i802;
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
 import '../../domain/ask/i_ask_repository.dart' as _i704;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
+import '../../domain/conversation/i_conversation_repository.dart' as _i130;
 import '../../domain/notification/i_notification_repository.dart' as _i886;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
@@ -52,6 +56,8 @@ import '../../domain/payment/i_payment_repository.dart' as _i46;
 import '../../domain/user/i_user_repository.dart' as _i553;
 import '../../presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart'
     as _i541;
+import '../../presentation/conversation_list/bloc/conversation_list_bloc.dart'
+    as _i993;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
 import '../../presentation/notification/cubit/notification_badge_cubit.dart'
     as _i201;
@@ -113,6 +119,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i668.ConversationApi>(
+      () => _i668.ConversationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i810.NotificationApi>(
       () => _i810.NotificationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -143,6 +152,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i704.IAskRepository>(
       () => _i439.AskRepositoryImpl(gh<_i571.AskApi>()),
     );
+    gh.lazySingleton<_i130.IConversationRepository>(
+      () => _i111.ConversationRepositoryImpl(gh<_i668.ConversationApi>()),
+    );
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(gh<_i435.OnboardingApi>()),
     );
@@ -163,6 +175,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i201.NotificationBadgeCubit>(
       () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
+    );
+    gh.factory<_i993.ConversationListBloc>(
+      () => _i993.ConversationListBloc(gh<_i130.IConversationRepository>()),
     );
     gh.factory<_i912.PaywallBloc>(
       () => _i912.PaywallBloc(

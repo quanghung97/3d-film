@@ -1,3 +1,4 @@
+import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/conversation/apis/conversation_api.dart';
 import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
@@ -10,6 +11,7 @@ import 'package:lifelight/domain/conversation/entities/send_message_result.dart'
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 
 /// Backend-backed implementation of the Conversation list/create contract.
+@LazySingleton(as: IConversationRepository)
 class ConversationRepositoryImpl implements IConversationRepository {
   ConversationRepositoryImpl(this._api);
 
