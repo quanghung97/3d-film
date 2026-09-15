@@ -4,6 +4,7 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 
 part 'conversation_list_bloc.freezed.dart';
@@ -13,14 +14,19 @@ part 'conversation_list_state.dart';
 @injectable
 class ConversationListBloc
     extends Bloc<ConversationListEvent, ConversationListState> {
-  ConversationListBloc(this._repository)
-    : super(const ConversationListState()) {
+  ConversationListBloc(
+    this._repository,
+    this._cache,
+    @factoryParam this._ownerUserId,
+  ) : super(const ConversationListState()) {
     on<ConversationListStarted>(_onFirstPageRequested);
     on<ConversationListRefreshed>(_onFirstPageRequested);
     on<ConversationListLoadMoreRequested>(_onLoadMoreRequested);
   }
 
   final IConversationRepository _repository;
+  final IConversationListCache _cache;
+  final String _ownerUserId;
   var _requestVersion = 0;
 
   Future<void> _onFirstPageRequested(
@@ -30,6 +36,23 @@ class ConversationListBloc
     if (state.status.isLoading && state.conversations.isEmpty) return;
 
     final requestVersion = ++_requestVersion;
+    if (event is ConversationListStarted &&
+        state.conversations.isEmpty &&
+        _ownerUserId.isNotEmpty) {
+      final cachedPage = await _cache.read(ownerUserId: _ownerUserId);
+      if (emit.isDone || requestVersion != _requestVersion) return;
+      if (cachedPage != null && cachedPage.conversations.isNotEmpty) {
+        emit(
+          state.copyWith(
+            status: AppBlocStatus.success,
+            conversations: cachedPage.conversations,
+            endCursor: null,
+            hasNextPage: false,
+            error: null,
+          ),
+        );
+      }
+    }
     emit(
       state.copyWith(
         status: AppBlocStatus.loading,
@@ -51,6 +74,12 @@ class ConversationListBloc
           error: null,
         ),
       );
+      if (_ownerUserId.isNotEmpty) {
+        await _cache.write(
+          ownerUserId: _ownerUserId,
+          conversations: page.conversations,
+        );
+      }
     } on ApiException catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) return;
       emit(

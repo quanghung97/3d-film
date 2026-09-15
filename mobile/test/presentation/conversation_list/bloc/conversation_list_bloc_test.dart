@@ -5,13 +5,15 @@ import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
 
 void main() {
   test('loads the first cursor page on start', () async {
     final repository = _ConversationRepository();
-    final bloc = ConversationListBloc(repository);
+    final cache = _ConversationListCache();
+    final bloc = ConversationListBloc(repository, cache, 'user-1');
     addTearDown(bloc.close);
 
     bloc.add(const ConversationListEvent.started());
@@ -22,11 +24,17 @@ void main() {
     expect(bloc.state.conversations, [_conversation]);
     expect(bloc.state.endCursor, 'cursor-next');
     expect(bloc.state.hasNextPage, isTrue);
+    expect(cache.lastWriteOwner, 'user-1');
+    expect(cache.lastWrittenConversations, [_conversation]);
   });
 
   test('retains loaded rows when refresh fails', () async {
     final repository = _ConversationRepository();
-    final bloc = ConversationListBloc(repository);
+    final bloc = ConversationListBloc(
+      repository,
+      _ConversationListCache(),
+      'user-1',
+    );
     addTearDown(bloc.close);
 
     bloc.add(const ConversationListEvent.started());
@@ -43,7 +51,11 @@ void main() {
 
   test('appends a de-duplicated cursor page once', () async {
     final repository = _PagedConversationRepository();
-    final bloc = ConversationListBloc(repository);
+    final bloc = ConversationListBloc(
+      repository,
+      _ConversationListCache(),
+      'user-1',
+    );
     addTearDown(bloc.close);
 
     bloc.add(const ConversationListEvent.started());
@@ -62,6 +74,29 @@ void main() {
     await Future<void>.delayed(Duration.zero);
     expect(repository.requestedCursors, [null, 'cursor-next']);
   });
+
+  test(
+    'retains an owner-scoped cache when the first network load fails',
+    () async {
+      final repository = _ConversationRepository()
+        ..error = ApiException.customError(errorMessage: 'offline');
+      final cache = _ConversationListCache()
+        ..cachedPage = ConversationPage(
+          conversations: [_cachedConversation],
+          endCursor: null,
+          hasNextPage: false,
+        );
+      final bloc = ConversationListBloc(repository, cache, 'user-1');
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationListEvent.started());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(cache.readOwners, ['user-1']);
+      expect(bloc.state.status, AppBlocStatus.failure);
+      expect(bloc.state.conversations, [_cachedConversation]);
+    },
+  );
 }
 
 final _conversation = ConversationSummary(
@@ -83,6 +118,41 @@ final _secondConversation = ConversationSummary(
   lastMessageAt: DateTime.utc(2026, 9, 13, 9, 30),
   createdAt: DateTime.utc(2026, 9, 13, 9),
 );
+
+final _cachedConversation = ConversationSummary(
+  id: 'conversation-cached',
+  title: 'Cached guidance',
+  latestMessagePreview: 'Available offline.',
+  latestGenerationStatus: ConversationGenerationStatus.completed,
+  hasUnreadReply: false,
+  lastMessageAt: DateTime.utc(2026, 9, 12, 9, 30),
+  createdAt: DateTime.utc(2026, 9, 12, 9),
+);
+
+final class _ConversationListCache implements IConversationListCache {
+  ConversationPage? cachedPage;
+  final readOwners = <String>[];
+  String? lastWriteOwner;
+  List<ConversationSummary>? lastWrittenConversations;
+
+  @override
+  Future<void> clear() async {}
+
+  @override
+  Future<ConversationPage?> read({required String ownerUserId}) async {
+    readOwners.add(ownerUserId);
+    return cachedPage;
+  }
+
+  @override
+  Future<void> write({
+    required String ownerUserId,
+    required List<ConversationSummary> conversations,
+  }) async {
+    lastWriteOwner = ownerUserId;
+    lastWrittenConversations = conversations;
+  }
+}
 
 final class _ConversationRepository implements IConversationRepository {
   final requestedCursors = <String?>[];

@@ -192,7 +192,7 @@ Widget _homeRoute({int initialIndex = 0, UserEntity? user}) =>
       providers: [
         BlocProvider<ConversationListBloc>(
           create: (_) =>
-              sl<ConversationListBloc>()
+              sl<ConversationListBloc>(param1: user?.id ?? '')
                 ..add(const ConversationListEvent.started()),
         ),
         BlocProvider<NotificationBadgeCubit>(

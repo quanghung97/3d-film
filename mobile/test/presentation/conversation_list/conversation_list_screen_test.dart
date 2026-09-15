@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
@@ -20,8 +22,11 @@ void main() {
     tester,
   ) async {
     _setFigmaViewport(tester);
-    final bloc = ConversationListBloc(_EmptyConversationRepository())
-      ..add(const ConversationListEvent.started());
+    final bloc = ConversationListBloc(
+      _EmptyConversationRepository(),
+      _ConversationListCache(),
+      'user-1',
+    )..add(const ConversationListEvent.started());
     addTearDown(bloc.close);
     final router = GoRouter(
       initialLocation: '/conversations',
@@ -63,8 +68,11 @@ void main() {
   ) async {
     _setFigmaViewport(tester);
     final repository = _RetryableConversationRepository();
-    final bloc = ConversationListBloc(repository)
-      ..add(const ConversationListEvent.started());
+    final bloc = ConversationListBloc(
+      repository,
+      _ConversationListCache(),
+      'user-1',
+    )..add(const ConversationListEvent.started());
     addTearDown(bloc.close);
     final router = GoRouter(
       initialLocation: '/conversations',
@@ -138,7 +146,7 @@ final class _EmptyConversationRepository implements IConversationRepository {
 
 final class _RetryableConversationRepository
     implements IConversationRepository {
-  var requestCount = 0;
+  int requestCount = 0;
 
   @override
   Future<ConversationPage> getConversations({
@@ -159,4 +167,18 @@ final class _RetryableConversationRepository
   @override
   Future<SendMessageResult> createConversation(CreateConversationInput input) =>
       throw UnimplementedError();
+}
+
+final class _ConversationListCache implements IConversationListCache {
+  @override
+  Future<void> clear() async {}
+
+  @override
+  Future<ConversationPage?> read({required String ownerUserId}) async => null;
+
+  @override
+  Future<void> write({
+    required String ownerUserId,
+    required List<ConversationSummary> conversations,
+  }) async {}
 }

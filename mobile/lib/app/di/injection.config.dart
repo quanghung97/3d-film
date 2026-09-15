@@ -31,6 +31,8 @@ import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
 import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
 import '../../data/conversation/apis/conversation_api.dart' as _i668;
+import '../../data/conversation/datasources/conversation_list_local_data_source.dart'
+    as _i953;
 import '../../data/conversation/repositories/conversation_repository_impl.dart'
     as _i111;
 import '../../data/notification/apis/notification_api.dart' as _i810;
@@ -48,6 +50,7 @@ import '../../data/user/apis/user_api.dart' as _i802;
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
 import '../../domain/ask/i_ask_repository.dart' as _i704;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
+import '../../domain/conversation/i_conversation_list_cache.dart' as _i608;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
 import '../../domain/notification/i_notification_repository.dart' as _i886;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
@@ -102,6 +105,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i541.LocalAuthSessionStore>(
       () => _i541.LocalAuthSessionStore(gh<_i571.SecureStore>()),
+    );
+    gh.lazySingleton<_i608.IConversationListCache>(
+      () => _i953.ConversationListLocalDataSource(gh<_i571.SecureStore>()),
     );
     gh.lazySingleton<_i313.AppLanguageBloc>(
       () => _i313.AppLanguageBloc(gh<_i571.SecureStore>()),
@@ -176,13 +182,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i201.NotificationBadgeCubit>(
       () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
     );
-    gh.factory<_i993.ConversationListBloc>(
-      () => _i993.ConversationListBloc(gh<_i130.IConversationRepository>()),
-    );
     gh.factory<_i912.PaywallBloc>(
       () => _i912.PaywallBloc(
         gh<_i525.IIapService>(),
         gh<_i46.IPaymentRepository>(),
+      ),
+    );
+    gh.factoryParam<_i993.ConversationListBloc, String, dynamic>(
+      (_ownerUserId, _) => _i993.ConversationListBloc(
+        gh<_i130.IConversationRepository>(),
+        gh<_i608.IConversationListCache>(),
+        _ownerUserId,
       ),
     );
     gh.lazySingleton<_i138.AuthBloc>(
