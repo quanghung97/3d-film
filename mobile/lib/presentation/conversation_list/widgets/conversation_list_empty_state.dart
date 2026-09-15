@@ -83,7 +83,7 @@ class ConversationListEmptyState extends StatelessWidget {
                           description,
                           key: ConversationListKey.emptyDescription,
                           textAlign: TextAlign.center,
-                          style: typography.text4.copyWith(
+                          style: typography.text4Intrinsic.copyWith(
                             color: colors.text.base.whiteSecondary,
                           ),
                         ),

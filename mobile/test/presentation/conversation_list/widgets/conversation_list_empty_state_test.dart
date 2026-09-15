@@ -36,6 +36,7 @@ void main() {
     expect(action, findsOneWidget);
     expect(tester.getSemantics(action).label, 'Start Asking');
 
+    await tester.ensureVisible(action);
     await tester.tap(action);
     await tester.pump();
 

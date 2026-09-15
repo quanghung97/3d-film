@@ -120,6 +120,12 @@ final class AppBodyTypography {
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+
+  TextStyle get text4Intrinsic => _text.bodyMedium!.copyWith(
+    height: 17.92 / 14,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
   TextStyle get text4Medium => _text.bodyMedium!.copyWith(
     height: 17.92 / 14,
     fontWeight: FontWeight.w500,
