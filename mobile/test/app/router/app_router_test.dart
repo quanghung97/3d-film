@@ -156,6 +156,12 @@ void main() {
         reason: '${testCase.authState} at ${testCase.location}',
       );
     }
+
+    authBloc.setState(const AuthState.authenticated(_user));
+    expect(
+      await _redirectFor(router, context, Routes.askReadReplyFor('turn-1')),
+      isNull,
+    );
   });
 }
 

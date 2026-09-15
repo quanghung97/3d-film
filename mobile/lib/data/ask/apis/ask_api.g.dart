@@ -20,9 +20,12 @@ class _AskApi implements AskApi {
   final ParseErrorLogger? errorLogger;
 
   @override
-  Future<ApiResponse<List<AskTurnResponse>>> getTurns() async {
+  Future<ApiResponse<List<AskTurnResponse>>> getTurns({
+    required int page,
+    required int limit,
+  }) async {
     final _extra = <String, dynamic>{};
-    final queryParameters = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{r'page': page, r'limit': limit};
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<ApiResponse<List<AskTurnResponse>>>(
@@ -47,6 +50,36 @@ class _AskApi implements AskApi {
                   )
                   .toList()
             : List.empty(),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<ApiResponse<AskTurnResponse>> openTurn(String turnId) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<ApiResponse<AskTurnResponse>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/ask/turns/${turnId}/open',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<AskTurnResponse> _value;
+    try {
+      _value = ApiResponse<AskTurnResponse>.fromJson(
+        _result.data!,
+        (json) => AskTurnResponse.fromJson(json as Map<String, dynamic>),
       );
     } on Object catch (e, s) {
       errorLogger?.logError(e, s, _options, response: _result);

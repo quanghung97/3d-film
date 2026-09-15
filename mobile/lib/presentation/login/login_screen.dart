@@ -141,11 +141,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         ? null
                         : () => _dispatch(context, SocialAuthProvider.facebook),
                   ),
-
-                  TextButton(
-                    onPressed: () => context.push(Routes.pinSetup),
-                    child: const Text('PIN Setup'),
-                  ),
                 ],
               );
             },

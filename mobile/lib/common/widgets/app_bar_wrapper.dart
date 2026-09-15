@@ -14,6 +14,10 @@ class AppBarWrapper extends StatelessWidget {
     this.description,
     this.trailing,
     this.onBack,
+    this.height = 85,
+    this.titleStyle,
+    this.descriptionStyle,
+    this.hasLeading = true,
     super.key,
   });
 
@@ -21,19 +25,23 @@ class AppBarWrapper extends StatelessWidget {
   final String? description;
   final Widget? trailing;
   final VoidCallback? onBack;
+  final double height;
+  final TextStyle? titleStyle;
+  final TextStyle? descriptionStyle;
+  final bool hasLeading;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
 
-    return SizedBox(
+    return Container(
       key: key ?? AppBarWrapperKey.bar,
-      height: 85.h,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
+      height: height.h,
+      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          if (hasLeading)
             Align(
               alignment: Alignment.centerLeft,
               child: AppBackButton(
@@ -41,36 +49,40 @@ class AppBarWrapper extends StatelessWidget {
                 onPressed: onBack,
               ),
             ),
-            if (trailing == null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: EdgeInsets.only(left: 44.w),
-                  child: _TitleBlock(
-                    title: title,
-                    description: description,
-                    colors: colors,
-                  ),
-                ),
-              )
-            else
-              Center(
-                child: _TitleBlock(
-                  title: title,
-                  description: description,
-                  colors: colors,
-                ),
+          if (trailing == null || !hasLeading)
+            Container(
+              alignment: Alignment.centerLeft,
+
+              padding: EdgeInsets.only(left: hasLeading ? 44.w : 0),
+              child: _TitleBlock(
+                title: title,
+                description: description,
+                colors: colors,
+                titleStyle: titleStyle,
+                descriptionStyle: descriptionStyle,
               ),
-            if (trailing != null)
-              Align(
-                alignment: Alignment.centerRight,
-                child: KeyedSubtree(
-                  key: AppBarWrapperKey.trailing,
-                  child: trailing!,
-                ),
+            )
+          else
+            Center(
+              child: _TitleBlock(
+                title: title,
+                description: description,
+                colors: colors,
+                titleStyle: titleStyle,
+                descriptionStyle: descriptionStyle,
               ),
-          ],
-        ),
+            ),
+          if (trailing != null)
+            Positioned(
+              right: 0,
+              top: 0,
+              bottom: 0,
+              child: KeyedSubtree(
+                key: AppBarWrapperKey.trailing,
+                child: trailing!,
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -81,11 +93,15 @@ class _TitleBlock extends StatelessWidget {
     required this.title,
     required this.description,
     required this.colors,
+    this.titleStyle,
+    this.descriptionStyle,
   });
 
   final String title;
   final String? description;
   final AppColors colors;
+  final TextStyle? titleStyle;
+  final TextStyle? descriptionStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -99,16 +115,18 @@ class _TitleBlock extends StatelessWidget {
           Text(
             title,
             key: AppBarWrapperKey.title,
-            style: context.textTheme.title.large.medium.copyWith(
-              color: colors.text.base.white,
-            ),
+            style: (titleStyle ?? context.textTheme.body.text2.semibold)
+                .copyWith(color: colors.text.base.white),
           ),
           if (description != null)
-            Text(
-              description!,
-              key: AppBarWrapperKey.description,
-              style: context.textTheme.normal.compact.copyWith(
-                color: colors.text.base.white,
+            Padding(
+              padding: EdgeInsets.only(top: 4.0.h),
+              child: Text(
+                description!,
+                key: AppBarWrapperKey.description,
+                style: (descriptionStyle ?? context.textTheme.body.text4)
+                    .copyWith(color: colors.text.base.white)
+                    .fontNormal,
               ),
             ),
         ],

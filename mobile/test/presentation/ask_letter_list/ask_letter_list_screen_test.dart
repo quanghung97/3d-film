@@ -8,6 +8,7 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
+import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
 import 'package:lifelight/domain/ask/i_ask_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_letter_list/ask_letter_list_screen.dart';
@@ -123,6 +124,91 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('loads another page when the inbox is scrolled near its end', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final repository = _PagedAskRepository();
+    final bloc = AskLetterListBloc(repository)
+      ..add(const AskLetterListEvent.started());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(
+      _harness(
+        BlocProvider.value(value: bloc, child: const AskLetterListScreen()),
+      ),
+    );
+    await tester.pump();
+
+    await tester.drag(
+      find.byKey(AskLetterListKey.scrollable),
+      const Offset(0, -1200),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(repository.requestedPages, [1, 2]);
+    expect(
+      find.byKey(AskLetterListKey.sealedTurnItem('page-2')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('refreshes the inbox after a pull gesture', (tester) async {
+    _setFigmaViewport(tester);
+    final repository = _PagedAskRepository();
+    final bloc = AskLetterListBloc(repository)
+      ..add(const AskLetterListEvent.started());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(
+      _harness(
+        BlocProvider.value(value: bloc, child: const AskLetterListScreen()),
+      ),
+    );
+    await tester.pump();
+
+    await tester.drag(
+      find.byKey(AskLetterListKey.scrollable),
+      const Offset(0, 300),
+    );
+    await tester.pumpAndSettle();
+
+    expect(repository.requestedPages, [1, 1]);
+  });
+
+  testWidgets('keeps the footer loading indicator visible for a pending page', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final repository = _DeferredNextPageRepository();
+    final bloc = AskLetterListBloc(repository)
+      ..add(const AskLetterListEvent.started());
+    addTearDown(() {
+      repository.completeNextPage();
+      return bloc.close();
+    });
+    await tester.pumpWidget(
+      _harness(
+        BlocProvider.value(value: bloc, child: const AskLetterListScreen()),
+      ),
+    );
+    await tester.pump();
+
+    await tester.drag(
+      find.byKey(AskLetterListKey.scrollable),
+      const Offset(0, -1200),
+    );
+    await tester.pump();
+
+    expect(repository.requestedPages, [1, 2]);
+    expect(find.byKey(AskLetterListKey.loadMoreIndicator), findsOneWidget);
+
+    repository.completeNextPage();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byKey(AskLetterListKey.loadMoreIndicator), findsNothing);
+  });
 }
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(
@@ -149,14 +235,22 @@ void _setFigmaViewport(WidgetTester tester) {
 }
 
 final class _DeferredAskRepository implements IAskRepository {
-  final _completer = Completer<List<AskTurnEntity>>();
+  final _completer = Completer<AskTurnPageEntity>();
 
   @override
-  Future<List<AskTurnEntity>> getTurns() => _completer.future;
+  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) =>
+      _completer.future;
 
   void complete() {
-    if (!_completer.isCompleted) _completer.complete(<AskTurnEntity>[]);
+    if (!_completer.isCompleted) {
+      _completer.complete(
+        const AskTurnPageEntity(turns: <AskTurnEntity>[], hasNextPage: false),
+      );
+    }
   }
+
+  @override
+  Future<AskTurnEntity> openTurn(String turnId) => throw UnimplementedError();
 
   @override
   Future<AskTurnEntity> submitTurn(String question) =>
@@ -165,7 +259,11 @@ final class _DeferredAskRepository implements IAskRepository {
 
 final class _LoadedAskRepository implements IAskRepository {
   @override
-  Future<List<AskTurnEntity>> getTurns() async => [_sealedTurn, _openedTurn];
+  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) async =>
+      AskTurnPageEntity(turns: [_sealedTurn, _openedTurn], hasNextPage: false);
+
+  @override
+  Future<AskTurnEntity> openTurn(String turnId) => throw UnimplementedError();
 
   @override
   Future<AskTurnEntity> submitTurn(String question) =>
@@ -174,9 +272,12 @@ final class _LoadedAskRepository implements IAskRepository {
 
 final class _FailingAskRepository implements IAskRepository {
   @override
-  Future<List<AskTurnEntity>> getTurns() async {
+  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) async {
     throw ApiException.customError(errorMessage: 'offline');
   }
+
+  @override
+  Future<AskTurnEntity> openTurn(String turnId) => throw UnimplementedError();
 
   @override
   Future<AskTurnEntity> submitTurn(String question) =>
@@ -190,26 +291,134 @@ final class _DatedAskRepository implements IAskRepository {
   final DateTime yesterday;
 
   @override
-  Future<List<AskTurnEntity>> getTurns() async => [
-    AskTurnEntity(
-      id: 'today',
-      sessionId: 'session-1',
-      question: 'Today question',
-      status: AskTurnStatus.answered,
-      mode: AskMode.vedic,
-      envelopeOpenedAt: today,
-      createdAt: today,
-    ),
-    AskTurnEntity(
-      id: 'yesterday',
-      sessionId: 'session-1',
-      question: 'Yesterday question',
-      status: AskTurnStatus.answered,
-      mode: AskMode.vedic,
-      envelopeOpenedAt: yesterday,
-      createdAt: yesterday,
-    ),
-  ];
+  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) async =>
+      AskTurnPageEntity(
+        turns: [
+          AskTurnEntity(
+            id: 'today',
+            sessionId: 'session-1',
+            question: 'Today question',
+            status: AskTurnStatus.answered,
+            mode: AskMode.vedic,
+            envelopeOpenedAt: today,
+            createdAt: today,
+          ),
+          AskTurnEntity(
+            id: 'yesterday',
+            sessionId: 'session-1',
+            question: 'Yesterday question',
+            status: AskTurnStatus.answered,
+            mode: AskMode.vedic,
+            envelopeOpenedAt: yesterday,
+            createdAt: yesterday,
+          ),
+        ],
+        hasNextPage: false,
+      );
+
+  @override
+  Future<AskTurnEntity> openTurn(String turnId) => throw UnimplementedError();
+
+  @override
+  Future<AskTurnEntity> submitTurn(String question) =>
+      throw UnimplementedError();
+}
+
+final class _PagedAskRepository implements IAskRepository {
+  final requestedPages = <int>[];
+
+  @override
+  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) async {
+    requestedPages.add(page);
+    if (page == 1) {
+      return AskTurnPageEntity(
+        turns: List.generate(
+          5,
+          (index) => AskTurnEntity(
+            id: 'page-1-$index',
+            sessionId: 'session-1',
+            question: 'Question $index',
+            status: AskTurnStatus.answered,
+            mode: AskMode.vedic,
+            createdAt: DateTime.utc(2026, 9, 14, 8 - index),
+          ),
+        ),
+        hasNextPage: true,
+      );
+    }
+
+    return AskTurnPageEntity(
+      turns: [
+        AskTurnEntity(
+          id: 'page-2',
+          sessionId: 'session-1',
+          question: 'Question from the next page',
+          status: AskTurnStatus.answered,
+          mode: AskMode.vedic,
+          createdAt: DateTime.utc(2026, 9, 14, 7),
+        ),
+      ],
+      hasNextPage: false,
+    );
+  }
+
+  @override
+  Future<AskTurnEntity> openTurn(String turnId) => throw UnimplementedError();
+
+  @override
+  Future<AskTurnEntity> submitTurn(String question) =>
+      throw UnimplementedError();
+}
+
+final class _DeferredNextPageRepository implements IAskRepository {
+  final _nextPage = Completer<AskTurnPageEntity>();
+  final requestedPages = <int>[];
+
+  @override
+  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) {
+    requestedPages.add(page);
+    if (page == 2) return _nextPage.future;
+
+    return Future.value(
+      AskTurnPageEntity(
+        turns: List.generate(
+          5,
+          (index) => AskTurnEntity(
+            id: 'deferred-page-1-$index',
+            sessionId: 'session-1',
+            question: 'Question $index',
+            status: AskTurnStatus.answered,
+            mode: AskMode.vedic,
+            createdAt: DateTime.utc(2026, 9, 14, 8 - index),
+          ),
+        ),
+        hasNextPage: true,
+      ),
+    );
+  }
+
+  void completeNextPage() {
+    if (_nextPage.isCompleted) return;
+
+    _nextPage.complete(
+      AskTurnPageEntity(
+        turns: [
+          AskTurnEntity(
+            id: 'deferred-page-2',
+            sessionId: 'session-1',
+            question: 'Question from the next page',
+            status: AskTurnStatus.answered,
+            mode: AskMode.vedic,
+            createdAt: DateTime.utc(2026, 9, 13, 8),
+          ),
+        ],
+        hasNextPage: false,
+      ),
+    );
+  }
+
+  @override
+  Future<AskTurnEntity> openTurn(String turnId) => throw UnimplementedError();
 
   @override
   Future<AskTurnEntity> submitTurn(String question) =>

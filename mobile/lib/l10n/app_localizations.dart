@@ -1543,6 +1543,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to list'**
   String get askPriestBackToList;
+
+  /// Title shown while reading an opened Ask reply
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed Reply'**
+  String get askReadReplyTitle;
+
+  /// Relative arrival time for a reply received minutes ago
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived {count}m ago'**
+  String askReadReplyArrivedMinutes(int count);
+
+  /// Relative arrival time for a reply received hours ago
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived {count}h ago'**
+  String askReadReplyArrivedHours(int count);
+
+  /// Relative arrival time for a reply received days ago
+  ///
+  /// In en, this message translates to:
+  /// **'Arrived {count}d ago'**
+  String askReadReplyArrivedDays(int count);
+
+  /// Heading above the original Ask question
+  ///
+  /// In en, this message translates to:
+  /// **'Your Inquiry'**
+  String get askReadReplyInquiry;
+
+  /// Label for the Vedic reply parchment
+  ///
+  /// In en, this message translates to:
+  /// **'Vedic Counsel'**
+  String get askReadReplyCounsel;
+
+  /// Author label for the Vedic reply
+  ///
+  /// In en, this message translates to:
+  /// **'The Priest'**
+  String get askReadReplyPriest;
+
+  /// TODO action label for reporting a reply
+  ///
+  /// In en, this message translates to:
+  /// **'Report reply'**
+  String get askReadReplyReport;
+
+  /// Action label for sharing a reply
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get askReadReplyShare;
 }
 
 class _AppLocalizationsDelegate

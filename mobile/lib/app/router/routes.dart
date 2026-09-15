@@ -17,6 +17,12 @@ abstract final class Routes {
 
   static const String askLetterList = '/ask-letters';
 
+  static const String askReadReply = '/ask-read-reply/:turnId';
+  static const String askReadReplyPrefix = '/ask-read-reply/';
+
+  static String askReadReplyFor(String turnId) =>
+      '$askReadReplyPrefix${Uri.encodeComponent(turnId)}';
+
   static const String paywall = '/paywall';
 
   static const String ahaMoment = '/aha-moment';

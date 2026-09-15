@@ -49,6 +49,8 @@ import '../../domain/user/i_user_repository.dart' as _i553;
 import '../../presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart'
     as _i541;
 import '../../presentation/ask_priest/bloc/ask_priest_bloc.dart' as _i992;
+import '../../presentation/ask_read_reply/bloc/ask_read_reply_bloc.dart'
+    as _i543;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
     as _i741;
@@ -152,6 +154,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i992.AskPriestBloc>(
       () => _i992.AskPriestBloc(gh<_i704.IAskRepository>()),
+    );
+    gh.factory<_i543.AskReadReplyBloc>(
+      () => _i543.AskReadReplyBloc(gh<_i704.IAskRepository>()),
     );
     gh.factory<_i912.PaywallBloc>(
       () => _i912.PaywallBloc(

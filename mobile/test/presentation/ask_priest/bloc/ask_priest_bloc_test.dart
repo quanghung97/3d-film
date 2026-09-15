@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
+import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
 import 'package:lifelight/domain/ask/i_ask_repository.dart';
 import 'package:lifelight/presentation/ask_priest/bloc/ask_priest_bloc.dart';
 
@@ -30,7 +31,11 @@ final class _AskRepository implements IAskRepository {
   String? submittedQuestion;
 
   @override
-  Future<List<AskTurnEntity>> getTurns() => throw UnimplementedError();
+  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<AskTurnEntity> openTurn(String turnId) => throw UnimplementedError();
 
   @override
   Future<AskTurnEntity> submitTurn(String question) async {

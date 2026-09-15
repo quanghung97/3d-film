@@ -6,6 +6,7 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
+import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
 import 'package:lifelight/domain/ask/i_ask_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_priest/ask_priest_screen.dart';
@@ -130,7 +131,11 @@ final class _RecordingAskRepository implements IAskRepository {
   String? submittedQuestion;
 
   @override
-  Future<List<AskTurnEntity>> getTurns() => throw UnimplementedError();
+  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<AskTurnEntity> openTurn(String turnId) => throw UnimplementedError();
 
   @override
   Future<AskTurnEntity> submitTurn(String question) async {

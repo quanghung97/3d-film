@@ -6,6 +6,10 @@ abstract final class AskLetterListKey {
   static const emptyMessage = ValueKey<String>('askLetterList.emptyMessage');
   static const errorMessage = ValueKey<String>('askLetterList.errorMessage');
   static const composeButton = ValueKey<String>('askLetterList.composeButton');
+  static const scrollable = ValueKey<String>('askLetterList.scrollable');
+  static const loadMoreIndicator = ValueKey<String>(
+    'askLetterList.loadMoreIndicator',
+  );
 
   static ValueKey<String> turnItem(String turnId) =>
       ValueKey<String>('askLetterList.turnItem.$turnId');

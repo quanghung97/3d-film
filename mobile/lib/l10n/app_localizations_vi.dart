@@ -817,4 +817,37 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get askPriestBackToList => 'Về danh sách thư';
+
+  @override
+  String get askReadReplyTitle => 'Thư hồi đáp';
+
+  @override
+  String askReadReplyArrivedMinutes(int count) {
+    return 'Đã đến $count phút trước';
+  }
+
+  @override
+  String askReadReplyArrivedHours(int count) {
+    return 'Đã đến $count giờ trước';
+  }
+
+  @override
+  String askReadReplyArrivedDays(int count) {
+    return 'Đã đến $count ngày trước';
+  }
+
+  @override
+  String get askReadReplyInquiry => 'Câu hỏi của bạn';
+
+  @override
+  String get askReadReplyCounsel => 'Lời khuyên Vệ Đà';
+
+  @override
+  String get askReadReplyPriest => 'The Priest';
+
+  @override
+  String get askReadReplyReport => 'Báo cáo hồi đáp';
+
+  @override
+  String get askReadReplyShare => 'Chia sẻ';
 }

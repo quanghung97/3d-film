@@ -8,13 +8,17 @@ import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 
 void main() {
   test('maps the Ask turns envelope to domain turns', () async {
-    final repository = AskRepositoryImpl(_AskApi());
+    final api = _AskApi();
+    final repository = AskRepositoryImpl(api);
 
-    final turns = await repository.getTurns();
+    final page = await repository.getTurns(page: 2, limit: 10);
 
-    expect(turns, hasLength(1));
-    expect(turns.single.id, 'turn-1');
-    expect(turns.single.status, AskTurnStatus.answered);
+    expect(api.requestedPage, 2);
+    expect(api.requestedLimit, 10);
+    expect(page.turns, hasLength(1));
+    expect(page.turns.single.id, 'turn-1');
+    expect(page.turns.single.status, AskTurnStatus.answered);
+    expect(page.hasNextPage, isTrue);
   });
 
   test('submits an Ask question through the existing API contract', () async {
@@ -29,26 +33,74 @@ void main() {
     expect(turn.id, 'turn-2');
     expect(turn.status, AskTurnStatus.pending);
   });
+
+  test('opens a turn by id and maps the revealed answer', () async {
+    final api = _AskApi();
+    final repository = AskRepositoryImpl(api);
+
+    final turn = await repository.openTurn('turn-1');
+
+    expect(api.openedTurnId, 'turn-1');
+    expect(turn.answer, 'Focus on steady work.');
+    expect(turn.envelopeOpenedAt, isNotNull);
+  });
 }
 
 final class _AskApi implements AskApi {
   CreateAskTurnRequest? submittedRequest;
+  String? openedTurnId;
+  int? requestedPage;
+  int? requestedLimit;
 
   @override
-  Future<ApiResponse<List<AskTurnResponse>>> getTurns() async => ApiResponse(
-    success: true,
-    message: 'Ask turns loaded',
-    data: [
-      AskTurnResponse(
-        id: 'turn-1',
+  Future<ApiResponse<List<AskTurnResponse>>> getTurns({
+    required int page,
+    required int limit,
+  }) async {
+    requestedPage = page;
+    requestedLimit = limit;
+    return ApiResponse(
+      success: true,
+      message: 'Ask turns loaded',
+      data: [
+        AskTurnResponse(
+          id: 'turn-1',
+          sessionId: 'session-1',
+          question: 'What should I focus on?',
+          status: AskTurnStatus.answered,
+          mode: AskMode.vedic,
+          createdAt: DateTime.utc(2026, 9, 14, 8),
+        ),
+      ],
+      meta: ApiPaginationMeta(
+        limit: limit,
+        hasNextPage: true,
+        hasPrevPage: page > 1,
+        page: page,
+        total: 2,
+        totalPages: 2,
+      ),
+    );
+  }
+
+  @override
+  Future<ApiResponse<AskTurnResponse>> openTurn(String turnId) async {
+    openedTurnId = turnId;
+    return ApiResponse(
+      success: true,
+      message: 'Ask turn opened',
+      data: AskTurnResponse(
+        id: turnId,
         sessionId: 'session-1',
         question: 'What should I focus on?',
+        answer: 'Focus on steady work.',
         status: AskTurnStatus.answered,
         mode: AskMode.vedic,
+        envelopeOpenedAt: DateTime.utc(2026, 9, 14, 9),
         createdAt: DateTime.utc(2026, 9, 14, 8),
       ),
-    ],
-  );
+    );
+  }
 
   @override
   Future<ApiResponse<AskTurnResponse>> submitTurn(

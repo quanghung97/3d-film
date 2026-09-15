@@ -6,21 +6,30 @@ import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.
 
 /// Figma's sealed-envelope presentation for a turn not yet opened.
 class AskSealedLetterCard extends StatelessWidget {
-  const AskSealedLetterCard({required this.turn, super.key});
+  const AskSealedLetterCard({required this.turn, this.onTap, super.key});
 
   final AskTurnEntity turn;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       container: true,
+      button: onTap != null,
+      label: turn.question,
       child: SizedBox(
-        key: AskLetterListKey.sealedTurnItem(turn.id),
         width: 358.w,
         height: 130.h,
-        child: Assets.images.askLetterSealedEnvelope.image(
-          fit: BoxFit.fill,
-          excludeFromSemantics: true,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            key: AskLetterListKey.sealedTurnItem(turn.id),
+            onTap: onTap,
+            child: Assets.images.askLetterSealedEnvelope.image(
+              fit: BoxFit.fill,
+              excludeFromSemantics: true,
+            ),
+          ),
         ),
       ),
     );

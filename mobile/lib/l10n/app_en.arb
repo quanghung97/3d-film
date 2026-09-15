@@ -380,5 +380,33 @@
   "askPriestProcessingDescription": "Preparing your Vedic cosmic alignment report and sealing your reply in sacred wax.",
   "@askPriestProcessingDescription": {"description": "Processing overlay description after submitting an Ask letter"},
   "askPriestBackToList": "Back to list",
-  "@askPriestBackToList": {"description": "Action returning from Ask processing to the letter list"}
+  "@askPriestBackToList": {"description": "Action returning from Ask processing to the letter list"},
+
+  "askReadReplyTitle": "Sealed Reply",
+  "@askReadReplyTitle": {"description": "Title shown while reading an opened Ask reply"},
+  "askReadReplyArrivedMinutes": "Arrived {count}m ago",
+  "@askReadReplyArrivedMinutes": {
+    "description": "Relative arrival time for a reply received minutes ago",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "askReadReplyArrivedHours": "Arrived {count}h ago",
+  "@askReadReplyArrivedHours": {
+    "description": "Relative arrival time for a reply received hours ago",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "askReadReplyArrivedDays": "Arrived {count}d ago",
+  "@askReadReplyArrivedDays": {
+    "description": "Relative arrival time for a reply received days ago",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "askReadReplyInquiry": "Your Inquiry",
+  "@askReadReplyInquiry": {"description": "Heading above the original Ask question"},
+  "askReadReplyCounsel": "Vedic Counsel",
+  "@askReadReplyCounsel": {"description": "Label for the Vedic reply parchment"},
+  "askReadReplyPriest": "The Priest",
+  "@askReadReplyPriest": {"description": "Author label for the Vedic reply"},
+  "askReadReplyReport": "Report reply",
+  "@askReadReplyReport": {"description": "TODO action label for reporting a reply"},
+  "askReadReplyShare": "Share",
+  "@askReadReplyShare": {"description": "Action label for sharing a reply"}
 }

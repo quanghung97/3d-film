@@ -13,6 +13,8 @@ import 'package:lifelight/presentation/ask_priest/ask_priest_screen.dart';
 import 'package:lifelight/presentation/ask_priest/bloc/ask_priest_bloc.dart';
 import 'package:lifelight/presentation/ask_letter_list/ask_letter_list_screen.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
+import 'package:lifelight/presentation/ask_read_reply/ask_read_reply_screen.dart';
+import 'package:lifelight/presentation/ask_read_reply/bloc/ask_read_reply_bloc.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
@@ -50,6 +52,7 @@ const Set<String> _unauthenticatedPaths = {
 const Set<String> _authenticatedReachable = {
   Routes.home,
   Routes.askLetterList,
+  Routes.askReadReply,
   Routes.askPriest,
   Routes.paywall,
   Routes.ahaMoment,
@@ -125,6 +128,24 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         ),
       ),
       GoRoute(
+        path: Routes.askReadReply,
+        name: Routes.askReadReply,
+        builder: (context, state) {
+          final turnId = state.pathParameters['turnId'];
+          if (turnId == null || turnId.isEmpty) {
+            return _PlaceholderScreen(
+              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+            );
+          }
+
+          return BlocProvider<AskReadReplyBloc>(
+            create: (_) => sl<AskReadReplyBloc>()
+              ..add(AskReadReplyEvent.started(turnId)),
+            child: const AskReadReplyScreen(),
+          );
+        },
+      ),
+      GoRoute(
         path: Routes.paywall,
         name: Routes.paywall,
         builder: (context, state) {
@@ -184,7 +205,7 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
   return switch (authBloc.state) {
     AuthInitial() || AuthLoading() => Routes.splash,
     AuthAuthenticated() => () {
-      return _authenticatedReachable.contains(location) ? null : Routes.home;
+      return _isAuthenticatedReachable(location) ? null : Routes.home;
     }(),
     AuthUnauthenticated() => () {
       if (_unauthenticatedPaths.contains(location)) {
@@ -198,6 +219,10 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
       _onboardingRequiredPaths.contains(location) ? null : Routes.onboarding,
   };
 }
+
+bool _isAuthenticatedReachable(String location) =>
+    _authenticatedReachable.contains(location) ||
+    location.startsWith(Routes.askReadReplyPrefix);
 
 /// Temporary route target shown until a real screen task fills its builder.
 class _PlaceholderScreen extends StatelessWidget {

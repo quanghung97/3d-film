@@ -808,4 +808,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askPriestBackToList => 'Back to list';
+
+  @override
+  String get askReadReplyTitle => 'Sealed Reply';
+
+  @override
+  String askReadReplyArrivedMinutes(int count) {
+    return 'Arrived ${count}m ago';
+  }
+
+  @override
+  String askReadReplyArrivedHours(int count) {
+    return 'Arrived ${count}h ago';
+  }
+
+  @override
+  String askReadReplyArrivedDays(int count) {
+    return 'Arrived ${count}d ago';
+  }
+
+  @override
+  String get askReadReplyInquiry => 'Your Inquiry';
+
+  @override
+  String get askReadReplyCounsel => 'Vedic Counsel';
+
+  @override
+  String get askReadReplyPriest => 'The Priest';
+
+  @override
+  String get askReadReplyReport => 'Report reply';
+
+  @override
+  String get askReadReplyShare => 'Share';
 }

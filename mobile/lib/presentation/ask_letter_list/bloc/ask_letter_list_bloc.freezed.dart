@@ -55,12 +55,13 @@ extension AskLetterListEventPatterns on AskLetterListEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AskLetterListStarted value)?  started,TResult Function( AskLetterListRefreshed value)?  refreshed,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AskLetterListStarted value)?  started,TResult Function( AskLetterListRefreshed value)?  refreshed,TResult Function( AskLetterListLoadMoreRequested value)?  loadMoreRequested,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AskLetterListStarted() when started != null:
 return started(_that);case AskLetterListRefreshed() when refreshed != null:
-return refreshed(_that);case _:
+return refreshed(_that);case AskLetterListLoadMoreRequested() when loadMoreRequested != null:
+return loadMoreRequested(_that);case _:
   return orElse();
 
 }
@@ -78,12 +79,13 @@ return refreshed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AskLetterListStarted value)  started,required TResult Function( AskLetterListRefreshed value)  refreshed,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AskLetterListStarted value)  started,required TResult Function( AskLetterListRefreshed value)  refreshed,required TResult Function( AskLetterListLoadMoreRequested value)  loadMoreRequested,}){
 final _that = this;
 switch (_that) {
 case AskLetterListStarted():
 return started(_that);case AskLetterListRefreshed():
-return refreshed(_that);}
+return refreshed(_that);case AskLetterListLoadMoreRequested():
+return loadMoreRequested(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -97,12 +99,13 @@ return refreshed(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AskLetterListStarted value)?  started,TResult? Function( AskLetterListRefreshed value)?  refreshed,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AskLetterListStarted value)?  started,TResult? Function( AskLetterListRefreshed value)?  refreshed,TResult? Function( AskLetterListLoadMoreRequested value)?  loadMoreRequested,}){
 final _that = this;
 switch (_that) {
 case AskLetterListStarted() when started != null:
 return started(_that);case AskLetterListRefreshed() when refreshed != null:
-return refreshed(_that);case _:
+return refreshed(_that);case AskLetterListLoadMoreRequested() when loadMoreRequested != null:
+return loadMoreRequested(_that);case _:
   return null;
 
 }
@@ -119,11 +122,12 @@ return refreshed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,TResult Function()?  loadMoreRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AskLetterListStarted() when started != null:
 return started();case AskLetterListRefreshed() when refreshed != null:
-return refreshed();case _:
+return refreshed();case AskLetterListLoadMoreRequested() when loadMoreRequested != null:
+return loadMoreRequested();case _:
   return orElse();
 
 }
@@ -141,11 +145,12 @@ return refreshed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,required TResult Function()  loadMoreRequested,}) {final _that = this;
 switch (_that) {
 case AskLetterListStarted():
 return started();case AskLetterListRefreshed():
-return refreshed();}
+return refreshed();case AskLetterListLoadMoreRequested():
+return loadMoreRequested();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -159,11 +164,12 @@ return refreshed();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,TResult? Function()?  loadMoreRequested,}) {final _that = this;
 switch (_that) {
 case AskLetterListStarted() when started != null:
 return started();case AskLetterListRefreshed() when refreshed != null:
-return refreshed();case _:
+return refreshed();case AskLetterListLoadMoreRequested() when loadMoreRequested != null:
+return loadMoreRequested();case _:
   return null;
 
 }
@@ -236,9 +242,41 @@ String toString() {
 
 
 /// @nodoc
+
+
+class AskLetterListLoadMoreRequested implements AskLetterListEvent {
+  const AskLetterListLoadMoreRequested();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AskLetterListLoadMoreRequested);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'AskLetterListEvent.loadMoreRequested()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
 mixin _$AskLetterListState {
 
- AppBlocStatus get status; List<AskTurnEntity> get turns; ApiException? get error;
+ AppBlocStatus get status; List<AskTurnEntity> get turns; int get page; bool get hasNextPage; bool get isLoadingMore; ApiException? get error;
 /// Create a copy of AskLetterListState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -249,16 +287,16 @@ $AskLetterListStateCopyWith<AskLetterListState> get copyWith => _$AskLetterListS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AskLetterListState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.turns, turns)&&(identical(other.error, error) || other.error == error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AskLetterListState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.turns, turns)&&(identical(other.page, page) || other.page == page)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(turns),error);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(turns),page,hasNextPage,isLoadingMore,error);
 
 @override
 String toString() {
-  return 'AskLetterListState(status: $status, turns: $turns, error: $error)';
+  return 'AskLetterListState(status: $status, turns: $turns, page: $page, hasNextPage: $hasNextPage, isLoadingMore: $isLoadingMore, error: $error)';
 }
 
 
@@ -269,7 +307,7 @@ abstract mixin class $AskLetterListStateCopyWith<$Res>  {
   factory $AskLetterListStateCopyWith(AskLetterListState value, $Res Function(AskLetterListState) _then) = _$AskLetterListStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, List<AskTurnEntity> turns, ApiException? error
+ AppBlocStatus status, List<AskTurnEntity> turns, int page, bool hasNextPage, bool isLoadingMore, ApiException? error
 });
 
 
@@ -286,11 +324,14 @@ class _$AskLetterListStateCopyWithImpl<$Res>
 
 /// Create a copy of AskLetterListState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? turns = null,Object? error = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? turns = null,Object? page = null,Object? hasNextPage = null,Object? isLoadingMore = null,Object? error = freezed,}) {
   return _then(_self.copyWith(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,turns: null == turns ? _self.turns : turns // ignore: cast_nullable_to_non_nullable
-as List<AskTurnEntity>,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as List<AskTurnEntity>,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
+as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
+as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as ApiException?,
   ));
 }
@@ -376,10 +417,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<AskTurnEntity> turns,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<AskTurnEntity> turns,  int page,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AskLetterListState() when $default != null:
-return $default(_that.status,_that.turns,_that.error);case _:
+return $default(_that.status,_that.turns,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
   return orElse();
 
 }
@@ -397,10 +438,10 @@ return $default(_that.status,_that.turns,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<AskTurnEntity> turns,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<AskTurnEntity> turns,  int page,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)  $default,) {final _that = this;
 switch (_that) {
 case _AskLetterListState():
-return $default(_that.status,_that.turns,_that.error);case _:
+return $default(_that.status,_that.turns,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -417,10 +458,10 @@ return $default(_that.status,_that.turns,_that.error);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<AskTurnEntity> turns,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<AskTurnEntity> turns,  int page,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)?  $default,) {final _that = this;
 switch (_that) {
 case _AskLetterListState() when $default != null:
-return $default(_that.status,_that.turns,_that.error);case _:
+return $default(_that.status,_that.turns,_that.page,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
   return null;
 
 }
@@ -432,7 +473,7 @@ return $default(_that.status,_that.turns,_that.error);case _:
 
 
 class _AskLetterListState implements AskLetterListState {
-  const _AskLetterListState({this.status = AppBlocStatus.initial, final  List<AskTurnEntity> turns = const <AskTurnEntity>[], this.error}): _turns = turns;
+  const _AskLetterListState({this.status = AppBlocStatus.initial, final  List<AskTurnEntity> turns = const <AskTurnEntity>[], this.page = 0, this.hasNextPage = true, this.isLoadingMore = false, this.error}): _turns = turns;
   
 
 @override@JsonKey() final  AppBlocStatus status;
@@ -443,6 +484,9 @@ class _AskLetterListState implements AskLetterListState {
   return EqualUnmodifiableListView(_turns);
 }
 
+@override@JsonKey() final  int page;
+@override@JsonKey() final  bool hasNextPage;
+@override@JsonKey() final  bool isLoadingMore;
 @override final  ApiException? error;
 
 /// Create a copy of AskLetterListState
@@ -455,16 +499,16 @@ _$AskLetterListStateCopyWith<_AskLetterListState> get copyWith => __$AskLetterLi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AskLetterListState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._turns, _turns)&&(identical(other.error, error) || other.error == error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AskLetterListState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._turns, _turns)&&(identical(other.page, page) || other.page == page)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_turns),error);
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_turns),page,hasNextPage,isLoadingMore,error);
 
 @override
 String toString() {
-  return 'AskLetterListState(status: $status, turns: $turns, error: $error)';
+  return 'AskLetterListState(status: $status, turns: $turns, page: $page, hasNextPage: $hasNextPage, isLoadingMore: $isLoadingMore, error: $error)';
 }
 
 
@@ -475,7 +519,7 @@ abstract mixin class _$AskLetterListStateCopyWith<$Res> implements $AskLetterLis
   factory _$AskLetterListStateCopyWith(_AskLetterListState value, $Res Function(_AskLetterListState) _then) = __$AskLetterListStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, List<AskTurnEntity> turns, ApiException? error
+ AppBlocStatus status, List<AskTurnEntity> turns, int page, bool hasNextPage, bool isLoadingMore, ApiException? error
 });
 
 
@@ -492,11 +536,14 @@ class __$AskLetterListStateCopyWithImpl<$Res>
 
 /// Create a copy of AskLetterListState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? turns = null,Object? error = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? turns = null,Object? page = null,Object? hasNextPage = null,Object? isLoadingMore = null,Object? error = freezed,}) {
   return _then(_AskLetterListState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,turns: null == turns ? _self._turns : turns // ignore: cast_nullable_to_non_nullable
-as List<AskTurnEntity>,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as List<AskTurnEntity>,page: null == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as int,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
+as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
+as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as ApiException?,
   ));
 }

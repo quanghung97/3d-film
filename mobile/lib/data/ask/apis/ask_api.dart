@@ -15,7 +15,13 @@ abstract class AskApi {
   factory AskApi(@Named(DioScope.main) Dio dio) = _AskApi;
 
   @GET('/ask/turns')
-  Future<ApiResponse<List<AskTurnResponse>>> getTurns();
+  Future<ApiResponse<List<AskTurnResponse>>> getTurns({
+    @Query('page') required int page,
+    @Query('limit') required int limit,
+  });
+
+  @POST('/ask/turns/{id}/open')
+  Future<ApiResponse<AskTurnResponse>> openTurn(@Path('id') String turnId);
 
   @POST('/ask/turns')
   Future<ApiResponse<AskTurnResponse>> submitTurn(

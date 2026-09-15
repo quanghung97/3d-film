@@ -109,3 +109,23 @@ When work touches `backend/`, `frontend/`, `mobile/`, `infra/`, or `docs/`:
 - Load skills by concrete relevance and reuse already-read instructions. A matching keyword alone is not a reason to load a workflow.
 - Review coherent changes once; rerun checks when relevant code/dependencies change or new evidence warrants it. Keep explicit owning-repo test requirements.
 - Preserve user authorization across steps. Do not ask again to approve a decision already made or routine reversible implementation work.
+
+## 10. Keep Chat Requests Below the Ingest Limit
+
+The chat ingest budget is 22 MB per request. Keep every tool call, attachment, and
+agent handoff comfortably below it; target at most 1 MB of returned text or data.
+
+- Never read, paste, attach, or return a whole binary, screenshot, video, archive,
+  generated build artifact, core dump, or large log/JSON file. Inspect size and
+  metadata first, then read only the necessary byte or line range.
+- Bound command output by default. Prefer focused `rg`, `sed -n`, `head`, `tail`,
+  `git diff --stat`, or a file path plus a concise summary over recursive listings,
+  bare `cat`, or full test/build logs.
+- Treat generated directories such as `build/`, `.dart_tool/`, `node_modules/`,
+  `Pods/`, `.codegraph/`, and `.ui-workspace/` as out of scope unless they are
+  explicitly relevant. Do not upload their contents into the conversation.
+- Before sending an artifact or request body, check its size. If it may be large,
+  send a path, checksum, summary, or small excerpts instead; split only the exact
+  required source data into bounded batches.
+- If a request is rejected with HTTP 413, do not retry the same payload. Reduce it
+  to the relevant files and excerpts before continuing.

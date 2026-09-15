@@ -268,5 +268,33 @@
   "askPriestProcessingDescription": "Đang chuẩn bị bản luận giải Vệ Đà và niêm phong hồi âm của bạn bằng sáp thiêng.",
   "@askPriestProcessingDescription": {"description": "Mô tả lớp phủ xử lý sau khi gửi thư Ask"},
   "askPriestBackToList": "Về danh sách thư",
-  "@askPriestBackToList": {"description": "Thao tác quay lại danh sách thư sau khi gửi Ask"}
+  "@askPriestBackToList": {"description": "Thao tác quay lại danh sách thư sau khi gửi Ask"},
+
+  "askReadReplyTitle": "Thư hồi đáp",
+  "@askReadReplyTitle": {"description": "Tiêu đề khi đọc thư hồi đáp Ask đã mở"},
+  "askReadReplyArrivedMinutes": "Đã đến {count} phút trước",
+  "@askReadReplyArrivedMinutes": {
+    "description": "Thời gian tương đối của hồi đáp nhận được vài phút trước",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "askReadReplyArrivedHours": "Đã đến {count} giờ trước",
+  "@askReadReplyArrivedHours": {
+    "description": "Thời gian tương đối của hồi đáp nhận được vài giờ trước",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "askReadReplyArrivedDays": "Đã đến {count} ngày trước",
+  "@askReadReplyArrivedDays": {
+    "description": "Thời gian tương đối của hồi đáp nhận được vài ngày trước",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "askReadReplyInquiry": "Câu hỏi của bạn",
+  "@askReadReplyInquiry": {"description": "Tiêu đề phía trên câu hỏi Ask ban đầu"},
+  "askReadReplyCounsel": "Lời khuyên Vệ Đà",
+  "@askReadReplyCounsel": {"description": "Nhãn cho phần giấy hồi đáp Vệ Đà"},
+  "askReadReplyPriest": "The Priest",
+  "@askReadReplyPriest": {"description": "Nhãn tác giả của hồi đáp Vệ Đà"},
+  "askReadReplyReport": "Báo cáo hồi đáp",
+  "@askReadReplyReport": {"description": "Nhãn thao tác báo cáo hồi đáp đang chờ xử lý"},
+  "askReadReplyShare": "Chia sẻ",
+  "@askReadReplyShare": {"description": "Nhãn thao tác chia sẻ hồi đáp"}
 }

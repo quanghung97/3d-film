@@ -107,6 +107,13 @@ final class AppBodyTypography {
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+  TextStyle get text2 => _text.bodyLarge!.copyWith(
+    fontSize: 20.sp,
+    height: 1,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
   TextStyle get text3 => _text.bodyLarge!.copyWith(height: 1, letterSpacing: 0);
   TextStyle get text4 => _text.bodyMedium!.copyWith(
     height: 1,
@@ -139,4 +146,10 @@ extension TextStyleX on TextStyle {
 
   // Returns a copy of this text style with the font weight set to regular.
   TextStyle get regular => copyWith(fontWeight: FontWeight.w400);
+
+  /// Return a copy of FontFamily set to the normal font family.
+  TextStyle get fontNormal => copyWith(fontFamily: AppTokenFontFamilies.normal);
+
+  /// Return a copy of FontFamily set to the serif font family.
+  TextStyle get fontSerif => copyWith(fontFamily: AppTokenFontFamilies.serif);
 }
