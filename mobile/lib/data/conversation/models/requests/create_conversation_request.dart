@@ -1,0 +1,39 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+
+part 'create_conversation_request.freezed.dart';
+part 'create_conversation_request.g.dart';
+
+/// JSON body for `POST /conversations`.
+@freezed
+abstract class CreateConversationRequest with _$CreateConversationRequest {
+  const factory CreateConversationRequest({
+    /// Client-generated UUID used for idempotency under `clientMessageId`.
+    required String clientMessageId,
+
+    /// Non-blank first user message serialized under `message`.
+    required String message,
+
+    /// Language code selected for generation serialized under `language`.
+    required String language,
+
+    /// Finite current latitude in decimal degrees under `currentLatitude`.
+    required double currentLatitude,
+
+    /// Finite current longitude in decimal degrees under `currentLongitude`.
+    required double currentLongitude,
+  }) = _CreateConversationRequest;
+
+  /// Converts validated domain input into the exact create request body.
+  factory CreateConversationRequest.fromInput(CreateConversationInput input) =>
+      CreateConversationRequest(
+        clientMessageId: input.clientMessageId,
+        message: input.message,
+        language: input.language,
+        currentLatitude: input.currentLatitude,
+        currentLongitude: input.currentLongitude,
+      );
+
+  factory CreateConversationRequest.fromJson(Map<String, dynamic> json) =>
+      _$CreateConversationRequestFromJson(json);
+}
