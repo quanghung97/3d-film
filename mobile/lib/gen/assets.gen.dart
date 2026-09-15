@@ -219,6 +219,15 @@ class $AssetsImagesGen {
   SvgGenImage get imgGlowSpot2 =>
       const SvgGenImage('assets/images/img_glow_spot_2.svg');
 
+  /// File path: assets/images/notification_envelope.png
+  AssetGenImage get notificationEnvelope =>
+      const AssetGenImage('assets/images/notification_envelope.png');
+
+  /// File path: assets/images/notification_notice_board_background.png
+  AssetGenImage get notificationNoticeBoardBackground => const AssetGenImage(
+    'assets/images/notification_notice_board_background.png',
+  );
+
   /// File path: assets/images/pin_setup_background.webp
   AssetGenImage get pinSetupBackground =>
       const AssetGenImage('assets/images/pin_setup_background.webp');
@@ -250,6 +259,8 @@ class $AssetsImagesGen {
     imageWelcomeBackground,
     imageWelcomeHero,
     imgGlowSpot2,
+    notificationEnvelope,
+    notificationNoticeBoardBackground,
     pinSetupBackground,
   ];
 }

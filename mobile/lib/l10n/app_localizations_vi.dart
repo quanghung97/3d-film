@@ -18,6 +18,23 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeViewPaywall => 'Xem gói Premium';
 
   @override
+  String homeGreeting(String name) {
+    return 'Xin chào, $name!';
+  }
+
+  @override
+  String get homeGreetingFallback => 'Xin chào!';
+
+  @override
+  String get notificationScreenTitle => 'Phản hồi niêm phong';
+
+  @override
+  String get notificationScreenEmpty => 'Chưa có phản hồi niêm phong';
+
+  @override
+  String get notificationNew => 'Mới';
+
+  @override
   String routeNotFound(String route) {
     return 'Không tìm thấy: $route';
   }

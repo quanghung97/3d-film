@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -27,7 +28,7 @@ class InboxLettersSection extends StatelessWidget {
     return BlocBuilder<AskLetterListBloc, AskLetterListState>(
       builder: (context, state) {
         if (state.status.isLoading && state.turns.isEmpty) {
-          return _InboxLoadingState();
+          return const _InboxLoadingState();
         }
 
         if (state.turns.isNotEmpty) {
@@ -50,13 +51,17 @@ class InboxLettersSection extends StatelessWidget {
 }
 
 class _InboxLoadingState extends StatelessWidget {
+  const _InboxLoadingState();
+
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        key: AskLetterListKey.shimmer,
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(5, (index) => const AskLetterCardShimmer()),
+    return AppShimmer(
+      child: Center(
+        child: Column(
+          key: AskLetterListKey.shimmer,
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(5, (_) => const AskLetterCardShimmer()),
+        ),
       ),
     );
   }

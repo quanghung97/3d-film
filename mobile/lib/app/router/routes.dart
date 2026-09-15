@@ -17,6 +17,8 @@ abstract final class Routes {
 
   static const String askLetterList = '/ask-letters';
 
+  static const String notifications = '/notifications';
+
   static const String askReadReply = '/ask-read-reply/:turnId';
   static const String askReadReplyPrefix = '/ask-read-reply/';
 

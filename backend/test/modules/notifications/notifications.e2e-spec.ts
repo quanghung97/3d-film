@@ -231,6 +231,18 @@ describe('Notifications (e2e)', () => {
     expect(item).not.toHaveProperty('userId');
   });
 
+  it('GET /api/v1/notifications/badge returns only the current user unread SENT count', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/notifications/badge')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(res.body).toMatchObject({
+      success: true,
+      data: { unread_count: 2 },
+    });
+  });
+
   it('PATCH /api/v1/notifications/:id/read sets read_at (200)', async () => {
     await request(app.getHttpServer())
       .patch(`/api/v1/notifications/${notifSent1Id}/read`)

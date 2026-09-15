@@ -9,12 +9,18 @@ class AskLetterCardShimmer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return Container(
+      margin: EdgeInsets.symmetric(vertical: 8.h),
       width: 358.w,
       height: 80.h,
       child: Stack(
         children: [
-          const Positioned.fill(child: AppDialogBg(isLighter: true)),
+          const Positioned.fill(
+            child: Opacity(
+              opacity: 0.8,
+              child: AppCardBg(isActive: true, shimmer: true),
+            ),
+          ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
             child: Row(

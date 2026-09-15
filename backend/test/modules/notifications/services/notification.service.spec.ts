@@ -15,6 +15,7 @@ describe('NotificationService', () => {
   let service: NotificationService;
   let findOne: jest.Mock;
   let findAndCount: jest.Mock;
+  let count: jest.Mock;
   // sendToUser writes inside em.transactional(cb => cb(tx)); create/persist/flush
   // live on that tx. After commit it dispatches to SQS + nativeUpdates status.
   // listFeed/markRead use the ambient em directly.
@@ -27,6 +28,7 @@ describe('NotificationService', () => {
   beforeEach(async () => {
     findOne = jest.fn();
     findAndCount = jest.fn();
+    count = jest.fn();
     create = jest.fn();
     persist = jest.fn();
     flush = jest.fn().mockResolvedValue(undefined);
@@ -45,6 +47,7 @@ describe('NotificationService', () => {
       flush,
       findOne,
       findAndCount,
+      count,
       fork: jest.fn(),
     };
     emValue.fork.mockReturnValue(emValue);
@@ -267,6 +270,21 @@ describe('NotificationService', () => {
       const result = await service.listFeed('u1', { page: 1, limit: 20 });
 
       expect(result.data[0].data).toEqual({ deepLink: '/practice' });
+    });
+  });
+
+  describe('getUnreadCount', () => {
+    it('counts only sent, unread notifications for the current user', async () => {
+      count.mockResolvedValue(2);
+
+      await expect(service.getUnreadCount('u1')).resolves.toEqual({
+        unread_count: 2,
+      });
+      expect(count).toHaveBeenCalledWith(Notification, {
+        userId: 'u1',
+        status: NotificationStatus.SENT,
+        readAt: null,
+      });
     });
   });
 

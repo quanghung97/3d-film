@@ -9,10 +9,12 @@ import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
 import 'package:lifelight/domain/ask/i_ask_repository.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
 import 'package:lifelight/presentation/home/home_screen.dart';
 import 'package:lifelight/presentation/home/keys/home_key.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +45,10 @@ Widget _harness() => ScreenUtilPlusInit(
     supportedLocales: AppLocalizations.supportedLocales,
     home: BlocProvider<AskLetterListBloc>(
       create: (_) => AskLetterListBloc(_EmptyAskRepository()),
-      child: const HomeScreen(),
+      child: BlocProvider<NotificationBadgeCubit>(
+        create: (_) => NotificationBadgeCubit(_EmptyNotificationRepository()),
+        child: const HomeScreen(),
+      ),
     ),
   ),
 );
@@ -59,4 +64,9 @@ final class _EmptyAskRepository implements IAskRepository {
   @override
   Future<AskTurnEntity> submitTurn(String question) =>
       throw UnimplementedError();
+}
+
+final class _EmptyNotificationRepository implements INotificationRepository {
+  @override
+  Future<int> getUnreadCount() async => 0;
 }

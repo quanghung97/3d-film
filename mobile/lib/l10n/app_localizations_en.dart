@@ -18,6 +18,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeViewPaywall => 'View Paywall';
 
   @override
+  String homeGreeting(String name) {
+    return 'Hello, $name!';
+  }
+
+  @override
+  String get homeGreetingFallback => 'Hello!';
+
+  @override
+  String get notificationScreenTitle => 'Sealed Reply';
+
+  @override
+  String get notificationScreenEmpty => 'No sealed replies yet';
+
+  @override
+  String get notificationNew => 'New';
+
+  @override
   String routeNotFound(String route) {
     return 'Not found: $route';
   }

@@ -116,6 +116,36 @@ abstract class AppLocalizations {
   /// **'View Paywall'**
   String get homeViewPaywall;
 
+  /// Personal greeting at the top of the Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}!'**
+  String homeGreeting(String name);
+
+  /// Home greeting used before a profile name is available
+  ///
+  /// In en, this message translates to:
+  /// **'Hello!'**
+  String get homeGreetingFallback;
+
+  /// Notification-center screen title and bell accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed Reply'**
+  String get notificationScreenTitle;
+
+  /// Empty state shown in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'No sealed replies yet'**
+  String get notificationScreenEmpty;
+
+  /// Label for an unread Ask letter in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get notificationNew;
+
   /// Fallback screen message for an unknown route
   ///
   /// In en, this message translates to:

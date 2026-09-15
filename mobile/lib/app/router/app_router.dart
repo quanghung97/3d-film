@@ -15,6 +15,8 @@ import 'package:lifelight/presentation/ask_priest/bloc/ask_priest_bloc.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
 import 'package:lifelight/presentation/ask_read_reply/ask_read_reply_screen.dart';
 import 'package:lifelight/presentation/ask_read_reply/bloc/ask_read_reply_bloc.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/notification/notification_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
@@ -24,6 +26,7 @@ import 'package:lifelight/presentation/pin_setup/pin_setup_screen.dart';
 import 'package:lifelight/presentation/splash/splash_screen.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/paywall_screen.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
@@ -52,6 +55,7 @@ const Set<String> _unauthenticatedPaths = {
 const Set<String> _authenticatedReachable = {
   Routes.home,
   Routes.askLetterList,
+  Routes.notifications,
   Routes.askReadReply,
   Routes.askPriest,
   Routes.paywall,
@@ -107,13 +111,24 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: Routes.home,
         name: Routes.home,
-        builder: (context, state) => _homeRoute(),
+        builder: (context, state) => _homeRoute(user: authBloc.state.user),
       ),
       GoRoute(
         path: Routes.askLetterList,
         name: Routes.askLetterList,
-        builder: (context, state) =>
-            _homeRoute(initialIndex: AppBottomNavDestination.ask.index),
+        builder: (context, state) => _homeRoute(
+          initialIndex: AppBottomNavDestination.ask.index,
+          user: authBloc.state.user,
+        ),
+      ),
+      GoRoute(
+        path: Routes.notifications,
+        name: Routes.notifications,
+        builder: (context, state) => BlocProvider<AskLetterListBloc>(
+          create: (_) =>
+              sl<AskLetterListBloc>()..add(const AskLetterListEvent.started()),
+          child: const NotificationScreen(),
+        ),
       ),
       GoRoute(
         path: Routes.askPriest,
@@ -135,8 +150,8 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           }
 
           return BlocProvider<AskReadReplyBloc>(
-            create: (_) => sl<AskReadReplyBloc>()
-              ..add(AskReadReplyEvent.started(turnId)),
+            create: (_) =>
+                sl<AskReadReplyBloc>()..add(AskReadReplyEvent.started(turnId)),
             child: const AskReadReplyScreen(),
           );
         },
@@ -196,11 +211,19 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
   );
 }
 
-Widget _homeRoute({int initialIndex = 0}) => BlocProvider<AskLetterListBloc>(
-  create: (_) =>
-      sl<AskLetterListBloc>()..add(const AskLetterListEvent.started()),
-  child: HomeScreen(initialIndex: initialIndex),
-);
+Widget _homeRoute({int initialIndex = 0, UserEntity? user}) =>
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<AskLetterListBloc>(
+          create: (_) =>
+              sl<AskLetterListBloc>()..add(const AskLetterListEvent.started()),
+        ),
+        BlocProvider<NotificationBadgeCubit>(
+          create: (_) => sl<NotificationBadgeCubit>()..load(),
+        ),
+      ],
+      child: HomeScreen(initialIndex: initialIndex, user: user),
+    );
 
 /// Pure redirect decision, extracted so it is unit-testable without a widget.
 String? _resolveRedirect(AuthBloc authBloc, String location) {

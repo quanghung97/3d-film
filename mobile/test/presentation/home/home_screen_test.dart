@@ -8,11 +8,13 @@ import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
 import 'package:lifelight/domain/ask/i_ask_repository.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
 import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
 import 'package:lifelight/presentation/home/home_screen.dart';
 import 'package:lifelight/presentation/home/keys/home_key.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
 void main() {
   testWidgets('renders the background, five tabs, and the home page', (
@@ -24,6 +26,7 @@ void main() {
     expect(find.byKey(HomeKey.screen), findsOneWidget);
     expect(find.byKey(HomeKey.background), findsOneWidget);
     expect(find.byKey(HomeKey.content), findsOneWidget);
+    expect(find.byKey(HomeKey.notificationButton), findsOneWidget);
     for (final destination in AppBottomNavDestination.values) {
       expect(find.byKey(AppBottomNavKey.tab(destination.name)), findsOneWidget);
     }
@@ -39,6 +42,15 @@ void main() {
       closeTo(AppBottomNavDestination.home.index, 0.01),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders the unread marker after a positive badge count', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness(const HomeScreen(), unreadCount: 1));
+    await tester.pump();
+
+    expect(find.byKey(HomeKey.notificationBadge), findsOneWidget);
   });
 
   for (final destination in AppBottomNavDestination.values.skip(1)) {
@@ -65,7 +77,7 @@ void main() {
   }
 }
 
-Widget _harness(Widget child) => ScreenUtilPlusInit(
+Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.light,
@@ -74,7 +86,12 @@ Widget _harness(Widget child) => ScreenUtilPlusInit(
     supportedLocales: AppLocalizations.supportedLocales,
     home: BlocProvider<AskLetterListBloc>(
       create: (_) => AskLetterListBloc(_EmptyAskRepository()),
-      child: child,
+      child: BlocProvider<NotificationBadgeCubit>(
+        create: (_) =>
+            NotificationBadgeCubit(_EmptyNotificationRepository(unreadCount))
+              ..load(),
+        child: child,
+      ),
     ),
   ),
 );
@@ -90,4 +107,13 @@ final class _EmptyAskRepository implements IAskRepository {
   @override
   Future<AskTurnEntity> submitTurn(String question) =>
       throw UnimplementedError();
+}
+
+final class _EmptyNotificationRepository implements INotificationRepository {
+  _EmptyNotificationRepository(this._unreadCount);
+
+  final int _unreadCount;
+
+  @override
+  Future<int> getUnreadCount() async => _unreadCount;
 }

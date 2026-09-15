@@ -30,6 +30,9 @@ import '../../data/ask/repositories/ask_repository_impl.dart' as _i439;
 import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
 import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
+import '../../data/notification/apis/notification_api.dart' as _i810;
+import '../../data/notification/repositories/notification_repository_impl.dart'
+    as _i110;
 import '../../data/onboarding/apis/birth_place_api.dart' as _i779;
 import '../../data/onboarding/apis/onboarding_api.dart' as _i435;
 import '../../data/onboarding/repositories/birth_place_repository_impl.dart'
@@ -42,6 +45,7 @@ import '../../data/user/apis/user_api.dart' as _i802;
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
 import '../../domain/ask/i_ask_repository.dart' as _i704;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
+import '../../domain/notification/i_notification_repository.dart' as _i886;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
@@ -52,6 +56,8 @@ import '../../presentation/ask_priest/bloc/ask_priest_bloc.dart' as _i992;
 import '../../presentation/ask_read_reply/bloc/ask_read_reply_bloc.dart'
     as _i543;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
+import '../../presentation/notification/cubit/notification_badge_cubit.dart'
+    as _i201;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
     as _i741;
 import '../../presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart'
@@ -110,6 +116,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i810.NotificationApi>(
+      () => _i810.NotificationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i779.BirthPlaceApi>(
       () => _i779.BirthPlaceApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -121,6 +130,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i802.UserApi>(
       () => _i802.UserApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
+    gh.lazySingleton<_i886.INotificationRepository>(
+      () => _i110.NotificationRepositoryImpl(gh<_i810.NotificationApi>()),
     );
     gh.lazySingleton<_i668.IBirthPlaceRepository>(
       () => _i1003.BirthPlaceRepositoryImpl(gh<_i779.BirthPlaceApi>()),
@@ -157,6 +169,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i543.AskReadReplyBloc>(
       () => _i543.AskReadReplyBloc(gh<_i704.IAskRepository>()),
+    );
+    gh.factory<_i201.NotificationBadgeCubit>(
+      () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
     );
     gh.factory<_i912.PaywallBloc>(
       () => _i912.PaywallBloc(

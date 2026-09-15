@@ -18,7 +18,7 @@ import { User } from '@/modules/users/entities/user.entity';
 import { Notification } from '../entities/notification.entity';
 import { NotificationStatus } from '../enums';
 import { NotifyUserPayload } from '../interfaces';
-import { NotificationDto } from '../dto';
+import { NotificationBadgeDto, NotificationDto } from '../dto';
 import { SendNotificationCommand } from '@/worker/jobs/handlers/send-notification.job';
 
 @Injectable()
@@ -146,6 +146,15 @@ export class NotificationService {
       rows.map((n) => this.toNotificationDto(n)),
       new PaginationMeta(query.page, query.limit, total),
     );
+  }
+
+  async getUnreadCount(userId: string): Promise<NotificationBadgeDto> {
+    const unreadCount = await this.em.count(Notification, {
+      userId,
+      status: NotificationStatus.SENT,
+      readAt: null,
+    });
+    return { unread_count: unreadCount };
   }
 
   async markRead(userId: string, id: string): Promise<void> {

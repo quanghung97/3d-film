@@ -14,11 +14,13 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
 import 'package:lifelight/presentation/home/keys/home_key.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -38,6 +40,9 @@ void main() {
   testWidgets('a Pro onboarding Aha moment returns to Home after two seconds', (
     tester,
   ) async {
+    _registerNotificationBadgeCubit();
+    addTearDown(() => sl.unregister<NotificationBadgeCubit>());
+
     final authBloc = _TestAuthBloc();
     final router = buildAppRouter(authBloc);
     addTearDown(authBloc.close);
@@ -70,6 +75,7 @@ void main() {
     (tester) async {
       await sl.reset();
       sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+      _registerNotificationBadgeCubit();
       addTearDown(sl.reset);
 
       final authBloc = _TestAuthBloc();
@@ -209,6 +215,12 @@ Future<String?> _redirectFor(
   );
 }
 
+void _registerNotificationBadgeCubit() {
+  sl.registerFactory<NotificationBadgeCubit>(
+    () => NotificationBadgeCubit(_UnreadNotificationRepository()),
+  );
+}
+
 const _redirectCases = <_RedirectCase>[
   _RedirectCase(AuthState.initial(), Routes.home, Routes.splash),
   _RedirectCase(AuthState.loading(), Routes.login, Routes.splash),
@@ -284,6 +296,11 @@ final class _UnusedAuthRepository implements IAuthRepository {
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+}
+
+final class _UnreadNotificationRepository implements INotificationRepository {
+  @override
+  Future<int> getUnreadCount() async => 0;
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {
