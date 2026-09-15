@@ -125,6 +125,14 @@ class $AssetsImagesGen {
   AssetGenImage get bookPin =>
       const AssetGenImage('assets/images/book_pin.png');
 
+  /// File path: assets/images/conversation_compose_empty.webp
+  AssetGenImage get conversationComposeEmpty =>
+      const AssetGenImage('assets/images/conversation_compose_empty.webp');
+
+  /// File path: assets/images/conversation_list_empty.webp
+  AssetGenImage get conversationListEmpty =>
+      const AssetGenImage('assets/images/conversation_list_empty.webp');
+
   /// File path: assets/images/image_btn_bg.svg
   SvgGenImage get imageBtnBg =>
       const SvgGenImage('assets/images/image_btn_bg.svg');
@@ -211,6 +219,8 @@ class $AssetsImagesGen {
     askLetterCompose,
     askLetterSealedEnvelope,
     bookPin,
+    conversationComposeEmpty,
+    conversationListEmpty,
     imageBtnBg,
     imageCardActive,
     imageCardDeactive,
