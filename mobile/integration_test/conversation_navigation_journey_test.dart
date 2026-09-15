@@ -27,7 +27,7 @@ import 'package:lifelight/presentation/notification/cubit/notification_badge_cub
 import '../test/support/test_auth_bloc.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('opens the composer from the empty conversation list', (
     tester,
@@ -82,6 +82,7 @@ void main() {
     await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
     await tester.pumpAndSettle();
     expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+    await binding.takeScreenshot('conversation_list_empty');
 
     final startAsking = find.byKey(ConversationListKey.startAskingButton);
     await tester.ensureVisible(startAsking);
@@ -90,6 +91,7 @@ void main() {
 
     expect(find.byKey(ConversationComposeKey.screen), findsOneWidget);
     expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
+    await binding.takeScreenshot('conversation_compose_empty');
   });
 }
 
