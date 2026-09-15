@@ -169,9 +169,42 @@ void main() {
       Routes.home,
     );
   });
+
+  testWidgets('uses conversation route contracts for Ask screens', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    authBloc.setState(const AuthState.authenticated(_user));
+
+    expect(
+      await _redirectFor(router, context, _askConversationListPath),
+      isNull,
+    );
+    expect(
+      await _redirectFor(router, context, _askConversationComposerPath),
+      isNull,
+    );
+    expect(
+      await _redirectFor(router, context, _legacyAskLetterListPath),
+      Routes.home,
+    );
+    expect(
+      await _redirectFor(router, context, _legacyAskPriestPath),
+      Routes.home,
+    );
+  });
 }
 
 const _legacyAskReadReplyLocation = '/ask-read-reply/turn-1';
+const _askConversationListPath = '/ask/conversations';
+const _askConversationComposerPath = '/ask/conversations/new';
+const _legacyAskLetterListPath = '/ask-letters';
+const _legacyAskPriestPath = '/ask-the-priest';
 
 Widget _routerHarness(GoRouter router) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
@@ -227,7 +260,11 @@ const _redirectCases = <_RedirectCase>[
   _RedirectCase(AuthState.initial(), Routes.home, Routes.splash),
   _RedirectCase(AuthState.loading(), Routes.login, Routes.splash),
   _RedirectCase(AuthState.authenticated(_user), Routes.home, null),
-  _RedirectCase(AuthState.authenticated(_user), Routes.askPriest, null),
+  _RedirectCase(
+    AuthState.authenticated(_user),
+    Routes.askConversationComposer,
+    null,
+  ),
   _RedirectCase(AuthState.authenticated(_user), Routes.paywall, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.componentAudit, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.onboarding, Routes.home),

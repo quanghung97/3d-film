@@ -5,7 +5,7 @@ import 'package:lifelight/common/widgets/refresh_wrapper.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/presentation/ask_letter_list/widgets/ask_letter_group_mapper.dart';
 import 'package:lifelight/presentation/ask_letter_list/widgets/ask_letter_date_group_section.dart';
-import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
+import 'package:lifelight/presentation/ask_conversation_list/keys/ask_conversation_list_key.dart';
 
 /// Scrollable, local-date-grouped Ask letters content.
 class AskLetterListContent extends StatelessWidget {
@@ -38,7 +38,7 @@ class AskLetterListContent extends StatelessWidget {
           isLoadingMore: isLoadingMore,
           canLoadMore: canLoadMore,
           child: ListView.separated(
-            key: AskLetterListKey.scrollable,
+            key: AskConversationListKey.scrollable,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.only(top: 12.h, bottom: 24.h),
             itemCount: groups.length,
@@ -56,7 +56,7 @@ class AskLetterListContent extends StatelessWidget {
             bottom: 8.h,
             child: Center(
               child: AppCircularPropgress(
-                key: AskLetterListKey.loadMoreIndicator,
+                key: AskConversationListKey.loadMoreIndicator,
                 size: 28.r,
               ),
             ),

@@ -108,6 +108,11 @@ class _StreamingMarkdownBodyState extends State<StreamingMarkdownBody> with Sing
   /// only `onDone` means that the response itself has finished.
   bool _streamIsOpen = false;
 
+  /// Identifies the current stream binding. A cancelled subscription may invoke
+  /// its callback later, so stale completion notifications must not close the
+  /// replacement stream's lifecycle.
+  int _streamGeneration = 0;
+
   /// Guards [StreamingMarkdownBody.onCompleted] so it reports the end of a
   /// message rather than firing on every idle frame.
   bool _notifiedComplete = false;
@@ -131,14 +136,21 @@ class _StreamingMarkdownBodyState extends State<StreamingMarkdownBody> with Sing
     }
 
     if (widget.stream != oldWidget.stream) {
+      _notifiedComplete = false;
+      _streamIsOpen = false;
+      _streamGeneration++;
       _controller.reset();
       _bindSource();
       return;
     }
 
-    if (widget.text != oldWidget.text && widget.text != null) {
+    if (widget.text != oldWidget.text) {
       _notifiedComplete = false;
-      _controller.setText(widget.text!);
+      if (widget.text == null) {
+        _controller.reset();
+      } else {
+        _controller.setText(widget.text!);
+      }
     }
 
     if (widget.isStreaming != oldWidget.isStreaming) {
@@ -166,10 +178,11 @@ class _StreamingMarkdownBodyState extends State<StreamingMarkdownBody> with Sing
     final Stream<String>? stream = widget.stream;
     if (stream != null) {
       _streamIsOpen = true;
+      final int generation = ++_streamGeneration;
       _controller.attach(
         stream,
         onDone: () {
-          if (!mounted) {
+          if (!mounted || generation != _streamGeneration) {
             return;
           }
           _streamIsOpen = false;

@@ -8,19 +8,19 @@ import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
-import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
+import 'package:lifelight/presentation/ask_conversation_list/keys/ask_conversation_list_key.dart';
 import 'package:lifelight/presentation/ask_letter_list/widgets/inbox_header_section.dart';
 import 'package:lifelight/presentation/ask_letter_list/widgets/inbox_letters_section.dart';
 
-class AskLetterListScreen extends StatelessWidget {
-  const AskLetterListScreen({super.key});
+class AskConversationListScreen extends StatelessWidget {
+  const AskConversationListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
     return BlocListener<AskLetterListBloc, AskLetterListState>(
-      key: AskLetterListKey.screen,
+      key: AskConversationListKey.screen,
       listenWhen: (previous, current) =>
           previous.error != current.error &&
           current.status.isFailure &&
@@ -29,21 +29,23 @@ class AskLetterListScreen extends StatelessWidget {
         AppToast.show(
           message: state.error!.displayError(l10n),
           type: AppToastType.error,
-          messageKey: AskLetterListKey.errorMessage,
+          messageKey: AskConversationListKey.errorMessage,
         );
       },
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
-        child: _AskLetterListLayout(actions: _AskLetterListActions(context)),
+        child: _AskConversationListLayout(
+          actions: _AskConversationListActions(context),
+        ),
       ),
     );
   }
 }
 
-class _AskLetterListLayout extends StatelessWidget {
-  const _AskLetterListLayout({required this.actions});
+class _AskConversationListLayout extends StatelessWidget {
+  const _AskConversationListLayout({required this.actions});
 
-  final _AskLetterListActions actions;
+  final _AskConversationListActions actions;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +53,7 @@ class _AskLetterListLayout extends StatelessWidget {
       children: [
         //* Inbox Header Section: title, subtitle, and compose affordance.
         InboxHeaderSection(onCompose: actions.compose),
-        //* Letter Groups Section: loading, inbox content, and pagination.
+        //* Conversation List Section: temporary legacy visuals and pagination.
         Expanded(
           child: InboxLettersSection(
             onOpenTurn: actions.openTurn,
@@ -64,13 +66,13 @@ class _AskLetterListLayout extends StatelessWidget {
   }
 }
 
-class _AskLetterListActions {
-  const _AskLetterListActions(this._context);
+class _AskConversationListActions {
+  const _AskConversationListActions(this._context);
 
   final BuildContext _context;
 
   Future<void> compose() async {
-    await _context.push<bool>(Routes.askPriest);
+    await _context.push<bool>(Routes.askConversationComposer);
     if (_context.mounted) _refresh();
   }
 

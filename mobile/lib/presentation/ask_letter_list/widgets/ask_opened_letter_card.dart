@@ -7,7 +7,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
+import 'package:lifelight/presentation/ask_conversation_list/keys/ask_conversation_list_key.dart';
 
 /// Figma's light opened-letter row for a turn whose envelope was opened.
 class AskOpenedLetterCard extends StatelessWidget {
@@ -30,7 +30,7 @@ class AskOpenedLetterCard extends StatelessWidget {
       child: GestureDetector(
         onTap: () => onTap(turn.id),
         child: SizedBox(
-          key: AskLetterListKey.openedTurnItem(turn.id),
+          key: AskConversationListKey.openedTurnItem(turn.id),
           height: answer == null || answer.isEmpty ? 80.h : null,
           child: Stack(
             children: [
@@ -63,7 +63,9 @@ class AskOpenedLetterCard extends StatelessWidget {
                             SizedBox(height: 4.h),
                             MarkdownPreview(
                               data: answer,
-                              key: AskLetterListKey.answerPreview(turn.id),
+                              key: AskConversationListKey.answerPreview(
+                                turn.id,
+                              ),
                               style: context.textTheme.body.text4.copyWith(
                                 color: colors.text.onPrimary.withValues(
                                   alpha: 0.7,

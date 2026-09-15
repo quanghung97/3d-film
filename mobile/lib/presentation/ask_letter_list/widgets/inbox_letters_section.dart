@@ -6,7 +6,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
-import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
+import 'package:lifelight/presentation/ask_conversation_list/keys/ask_conversation_list_key.dart';
 import 'package:lifelight/presentation/ask_letter_list/widgets/ask_letter_card_shimmer.dart';
 import 'package:lifelight/presentation/ask_letter_list/widgets/ask_letter_list_content.dart';
 
@@ -58,7 +58,7 @@ class _InboxLoadingState extends StatelessWidget {
     return AppShimmer(
       child: Center(
         child: Column(
-          key: AskLetterListKey.shimmer,
+          key: AskConversationListKey.shimmer,
           mainAxisSize: MainAxisSize.min,
           children: List.generate(5, (_) => const AskLetterCardShimmer()),
         ),
@@ -77,7 +77,7 @@ class _InboxEmptyState extends StatelessWidget {
     return Center(
       child: Text(
         l10n.askLetterListEmpty,
-        key: AskLetterListKey.emptyMessage,
+        key: AskConversationListKey.emptyMessage,
         textAlign: TextAlign.center,
         style: context.textTheme.body.text3.copyWith(
           color: context.appColors.text.base.white,

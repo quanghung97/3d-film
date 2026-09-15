@@ -10,7 +10,7 @@ import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/home/home_page_view.dart';
-import 'package:lifelight/presentation/ask_priest/ask_priest_screen.dart';
+import 'package:lifelight/presentation/ask_conversation_composer/ask_conversation_composer_screen.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
@@ -51,9 +51,9 @@ const Set<String> _unauthenticatedPaths = {
 
 const Set<String> _authenticatedReachable = {
   Routes.home,
-  Routes.askLetterList,
+  Routes.askConversationList,
   Routes.notifications,
-  Routes.askPriest,
+  Routes.askConversationComposer,
   Routes.paywall,
   Routes.ahaMoment,
   Routes.componentAudit,
@@ -110,8 +110,8 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         builder: (context, state) => _homeRoute(user: authBloc.state.user),
       ),
       GoRoute(
-        path: Routes.askLetterList,
-        name: Routes.askLetterList,
+        path: Routes.askConversationList,
+        name: Routes.askConversationList,
         builder: (context, state) => _homeRoute(
           initialIndex: AppBottomNavDestination.ask.index,
           user: authBloc.state.user,
@@ -127,9 +127,9 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         ),
       ),
       GoRoute(
-        path: Routes.askPriest,
-        name: Routes.askPriest,
-        builder: (context, state) => const AskThePriestScreen(),
+        path: Routes.askConversationComposer,
+        name: Routes.askConversationComposer,
+        builder: (context, state) => const AskConversationComposerScreen(),
       ),
       GoRoute(
         path: Routes.paywall,

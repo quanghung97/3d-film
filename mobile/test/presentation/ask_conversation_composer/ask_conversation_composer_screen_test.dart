@@ -6,16 +6,16 @@ import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/ask_priest/ask_priest_screen.dart';
-import 'package:lifelight/presentation/ask_priest/keys/ask_priest_key.dart';
+import 'package:lifelight/presentation/ask_conversation_composer/ask_conversation_composer_screen.dart';
+import 'package:lifelight/presentation/ask_conversation_composer/keys/ask_conversation_composer_key.dart';
 
 void main() {
   testWidgets('keeps only the app bar on Ask The Priest', (tester) async {
     _setFigmaViewport(tester);
-    await tester.pumpWidget(_harness(const AskThePriestScreen()));
+    await tester.pumpWidget(_harness(const AskConversationComposerScreen()));
     await tester.pumpAndSettle();
 
-    final screen = find.byKey(AskPriestKey.screen);
+    final screen = find.byKey(AskConversationComposerKey.screen);
     final title = find.byKey(AppBarWrapperKey.title);
 
     expect(screen, findsOneWidget);

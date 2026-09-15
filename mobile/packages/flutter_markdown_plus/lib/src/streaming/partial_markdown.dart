@@ -124,8 +124,7 @@ class _Scanner {
         continue;
       }
 
-      if (char == '`' ||
-          ((char == '*' || char == '_') && _canOpenEmphasis(line, i))) {
+      if (char == '`' || ((char == '*' || char == '_') && _canOpenEmphasis(line, i))) {
         final int runLength = _runLength(line, i, char);
         final int close = _findClose(line, i + runLength, char * runLength);
         if (close == -1) {

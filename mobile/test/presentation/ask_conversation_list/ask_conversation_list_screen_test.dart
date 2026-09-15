@@ -14,9 +14,9 @@ import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
 import 'package:lifelight/domain/ask/i_ask_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/ask_letter_list/ask_letter_list_screen.dart';
+import 'package:lifelight/presentation/ask_conversation_list/ask_conversation_list_screen.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
-import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
+import 'package:lifelight/presentation/ask_conversation_list/keys/ask_conversation_list_key.dart';
 
 void main() {
   testWidgets('shows opened-card shimmer only while the initial list loads', (
@@ -35,12 +35,15 @@ void main() {
 
     await tester.pumpWidget(
       _harness(
-        BlocProvider.value(value: bloc, child: const AskLetterListScreen()),
+        BlocProvider.value(
+          value: bloc,
+          child: const AskConversationListScreen(),
+        ),
       ),
     );
 
-    expect(find.byKey(AskLetterListKey.screen), findsOneWidget);
-    expect(find.byKey(AskLetterListKey.shimmer), findsOneWidget);
+    expect(find.byKey(AskConversationListKey.screen), findsOneWidget);
+    expect(find.byKey(AskConversationListKey.shimmer), findsOneWidget);
   });
 
   testWidgets('renders real opened and sealed letters from envelopeOpenedAt', (
@@ -55,28 +58,31 @@ void main() {
 
     await tester.pumpWidget(
       _harness(
-        BlocProvider.value(value: bloc, child: const AskLetterListScreen()),
+        BlocProvider.value(
+          value: bloc,
+          child: const AskConversationListScreen(),
+        ),
       ),
     );
 
     expect(
-      find.byKey(AskLetterListKey.sealedTurnItem(_sealedTurn.id)),
+      find.byKey(AskConversationListKey.sealedTurnItem(_sealedTurn.id)),
       findsOneWidget,
     );
     expect(
-      find.byKey(AskLetterListKey.openedTurnItem(_openedTurn.id)),
+      find.byKey(AskConversationListKey.openedTurnItem(_openedTurn.id)),
       findsOneWidget,
     );
     expect(
       tester
           .widget<MarkdownPreview>(
-            find.byKey(AskLetterListKey.answerPreview(_openedTurn.id)),
+            find.byKey(AskConversationListKey.answerPreview(_openedTurn.id)),
           )
           .data,
       'Focus on steady work.',
     );
     final answerPreview = tester.widget<MarkdownPreview>(
-      find.byKey(AskLetterListKey.answerPreview(_openedTurn.id)),
+      find.byKey(AskConversationListKey.answerPreview(_openedTurn.id)),
     );
     expect(answerPreview.maxLines, 1);
     expect(answerPreview.overflow, TextOverflow.ellipsis);
@@ -90,7 +96,10 @@ void main() {
     addTearDown(bloc.close);
     await tester.pumpWidget(
       _harness(
-        BlocProvider.value(value: bloc, child: const AskLetterListScreen()),
+        BlocProvider.value(
+          value: bloc,
+          child: const AskConversationListScreen(),
+        ),
       ),
     );
 
@@ -98,9 +107,9 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.byKey(AskLetterListKey.screen), findsOneWidget);
-    expect(find.byKey(AskLetterListKey.composeButton), findsOneWidget);
-    expect(find.byKey(AskLetterListKey.errorMessage), findsOneWidget);
+    expect(find.byKey(AskConversationListKey.screen), findsOneWidget);
+    expect(find.byKey(AskConversationListKey.composeButton), findsOneWidget);
+    expect(find.byKey(AskConversationListKey.errorMessage), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });
 
@@ -119,16 +128,19 @@ void main() {
 
     await tester.pumpWidget(
       _harness(
-        BlocProvider.value(value: bloc, child: const AskLetterListScreen()),
+        BlocProvider.value(
+          value: bloc,
+          child: const AskConversationListScreen(),
+        ),
       ),
     );
 
     expect(
-      find.byKey(AskLetterListKey.dateGroup(today.toLocal())),
+      find.byKey(AskConversationListKey.dateGroup(today.toLocal())),
       findsOneWidget,
     );
     expect(
-      find.byKey(AskLetterListKey.dateGroup(yesterday.toLocal())),
+      find.byKey(AskConversationListKey.dateGroup(yesterday.toLocal())),
       findsOneWidget,
     );
   });
@@ -143,13 +155,16 @@ void main() {
     addTearDown(bloc.close);
     await tester.pumpWidget(
       _harness(
-        BlocProvider.value(value: bloc, child: const AskLetterListScreen()),
+        BlocProvider.value(
+          value: bloc,
+          child: const AskConversationListScreen(),
+        ),
       ),
     );
     await tester.pump();
 
     await tester.drag(
-      find.byKey(AskLetterListKey.scrollable),
+      find.byKey(AskConversationListKey.scrollable),
       const Offset(0, -1200),
     );
     await tester.pump();
@@ -157,7 +172,7 @@ void main() {
 
     expect(repository.requestedPages, [1, 2]);
     expect(
-      find.byKey(AskLetterListKey.sealedTurnItem('page-2')),
+      find.byKey(AskConversationListKey.sealedTurnItem('page-2')),
       findsOneWidget,
     );
   });
@@ -170,13 +185,16 @@ void main() {
     addTearDown(bloc.close);
     await tester.pumpWidget(
       _harness(
-        BlocProvider.value(value: bloc, child: const AskLetterListScreen()),
+        BlocProvider.value(
+          value: bloc,
+          child: const AskConversationListScreen(),
+        ),
       ),
     );
     await tester.pump();
 
     await tester.drag(
-      find.byKey(AskLetterListKey.scrollable),
+      find.byKey(AskConversationListKey.scrollable),
       const Offset(0, 300),
     );
     await tester.pumpAndSettle();
@@ -197,62 +215,69 @@ void main() {
     });
     await tester.pumpWidget(
       _harness(
-        BlocProvider.value(value: bloc, child: const AskLetterListScreen()),
+        BlocProvider.value(
+          value: bloc,
+          child: const AskConversationListScreen(),
+        ),
       ),
     );
     await tester.pump();
 
     await tester.drag(
-      find.byKey(AskLetterListKey.scrollable),
+      find.byKey(AskConversationListKey.scrollable),
       const Offset(0, -1200),
     );
     await tester.pump();
 
     expect(repository.requestedPages, [1, 2]);
-    expect(find.byKey(AskLetterListKey.loadMoreIndicator), findsOneWidget);
+    expect(
+      find.byKey(AskConversationListKey.loadMoreIndicator),
+      findsOneWidget,
+    );
 
     repository.completeNextPage();
     await tester.pump();
     await tester.pump();
 
-    expect(find.byKey(AskLetterListKey.loadMoreIndicator), findsNothing);
+    expect(find.byKey(AskConversationListKey.loadMoreIndicator), findsNothing);
   });
 
-  testWidgets('keeps a tapped letter in the inbox until detail is available', (
-    tester,
-  ) async {
-    _setFigmaViewport(tester);
-    final router = GoRouter(
-      initialLocation: Routes.home,
-      routes: [
-        GoRoute(
-          path: Routes.home,
-          builder: (context, state) => BlocProvider<AskLetterListBloc>(
-            create: (_) =>
-                AskLetterListBloc(_LoadedAskRepository())
-                  ..add(const AskLetterListEvent.started()),
-            child: const Scaffold(body: AskLetterListScreen()),
+  testWidgets(
+    'keeps a tapped conversation in the inbox until detail is available',
+    (tester) async {
+      _setFigmaViewport(tester);
+      final router = GoRouter(
+        initialLocation: Routes.home,
+        routes: [
+          GoRoute(
+            path: Routes.home,
+            builder: (context, state) => BlocProvider<AskLetterListBloc>(
+              create: (_) =>
+                  AskLetterListBloc(_LoadedAskRepository())
+                    ..add(const AskLetterListEvent.started()),
+              child: const Scaffold(body: AskConversationListScreen()),
+            ),
           ),
-        ),
-        GoRoute(
-          path: _legacyAskReadReplyRoute,
-          builder: (context, state) => const SizedBox(),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
+          GoRoute(
+            path: _legacyAskReadReplyRoute,
+            builder: (context, state) => const SizedBox(),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routerHarness(router));
-    await tester.pump();
-    await tester.pump();
+      await tester.pumpWidget(_routerHarness(router));
+      await tester.pump();
+      await tester.pump();
 
-    await tester.tap(
-      find.byKey(AskLetterListKey.sealedTurnItem(_sealedTurn.id)),
-    );
-    await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(AskConversationListKey.sealedTurnItem(_sealedTurn.id)),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(AskLetterListKey.screen), findsOneWidget);
-  });
+      expect(find.byKey(AskConversationListKey.screen), findsOneWidget);
+    },
+  );
 }
 
 const _legacyAskReadReplyRoute = '/ask-read-reply/:turnId';

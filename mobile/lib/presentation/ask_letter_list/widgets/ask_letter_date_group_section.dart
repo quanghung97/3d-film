@@ -5,7 +5,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
+import 'package:lifelight/presentation/ask_conversation_list/keys/ask_conversation_list_key.dart';
 import 'package:lifelight/presentation/ask_letter_list/widgets/ask_letter_group_mapper.dart';
 import 'package:lifelight/presentation/ask_letter_list/widgets/ask_opened_letter_card.dart';
 import 'package:lifelight/presentation/ask_letter_list/widgets/ask_sealed_letter_card.dart';
@@ -28,7 +28,7 @@ class AskLetterDateGroupSection extends StatelessWidget {
       children: [
         Text(
           _groupLabel(context),
-          key: AskLetterListKey.dateGroup(group.date),
+          key: AskConversationListKey.dateGroup(group.date),
           style: context.textTheme.body.text5
               .copyWith(color: context.appColors.text.base.white)
               .fontNormal,

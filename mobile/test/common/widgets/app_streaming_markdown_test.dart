@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
@@ -8,6 +9,9 @@ import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 
 void main() {
+  MarkdownBody markdownBody(WidgetTester tester) =>
+      tester.widget<MarkdownBody>(find.byKey(AppStreamingMarkdownKey.body));
+
   group('AppStreamingMarkdown', () {
     testWidgets('reveals growing text progressively', (tester) async {
       await tester.pumpWidget(
@@ -21,10 +25,10 @@ void main() {
       );
 
       await tester.pump(const Duration(milliseconds: 20));
-      expect(find.text('hello'), findsOneWidget);
+      expect(markdownBody(tester).data, 'hello');
 
       await tester.pump(const Duration(milliseconds: 20));
-      expect(find.text('hello worl'), findsOneWidget);
+      expect(markdownBody(tester).data, 'hello worl');
     });
 
     testWidgets('renders a keyed body for test lookups', (tester) async {
@@ -47,6 +51,7 @@ void main() {
         _harness(
           const AppStreamingMarkdown(
             text: 'Lời khuyên **quan tr',
+            isStreaming: true,
             tickInterval: Duration(milliseconds: 20),
             charsPerTick: 100,
           ),
@@ -54,8 +59,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 20));
 
-      expect(find.textContaining('**'), findsNothing);
-      expect(find.textContaining('quan tr'), findsOneWidget);
+      expect(markdownBody(tester).data, 'Lời khuyên quan tr');
     });
 
     testWidgets('consumes a chunk stream', (tester) async {
@@ -73,12 +77,12 @@ void main() {
       chunks.add('hello ');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 20));
-      expect(find.text('hello'), findsOneWidget);
+      expect(markdownBody(tester).data, 'hello ');
 
       chunks.add('world');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 20));
-      expect(find.text('hello world'), findsOneWidget);
+      expect(markdownBody(tester).data, 'hello world');
 
       await chunks.close();
       await tester.pump(const Duration(milliseconds: 20));
@@ -141,7 +145,7 @@ void main() {
       await tester.tap(find.byKey(AppStreamingMarkdownKey.body));
       await tester.pump();
 
-      expect(find.text('hello world'), findsOneWidget);
+      expect(markdownBody(tester).data, 'hello world');
     });
 
     testWidgets('applies the supplied style sheet', (tester) async {
@@ -161,17 +165,9 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 20));
 
-      final rendered = tester.widget<RichText>(
-        find.descendant(
-          of: find.byKey(AppStreamingMarkdownKey.body),
-          matching: find.byType(RichText),
-        ),
-      );
-      // The paragraph style lands on the text span itself; the enclosing span
-      // carries the style sheet's own default.
-      final paragraph = (rendered.text as TextSpan).children!.first as TextSpan;
-      expect(paragraph.style?.fontSize, 42);
-      expect(paragraph.style?.color, const Color(0xFF00FF00));
+      final sheet = markdownBody(tester).styleSheet!;
+      expect(sheet.p?.fontSize, 42);
+      expect(sheet.p?.color, const Color(0xFF00FF00));
     });
 
     testWidgets('disposes cleanly mid-stream', (tester) async {

@@ -3,7 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
+import 'package:lifelight/presentation/ask_conversation_list/keys/ask_conversation_list_key.dart';
 
 /// Renders the inbox heading and opens the Ask-letter composer.
 class InboxHeaderSection extends StatelessWidget {
@@ -23,7 +23,7 @@ class InboxHeaderSection extends StatelessWidget {
         label: l10n.askLetterListComposeSemantics,
         button: true,
         child: InkWell(
-          key: AskLetterListKey.composeButton,
+          key: AskConversationListKey.composeButton,
           onTap: onCompose,
           child: Assets.images.askLetterCompose.image(
             width: 30.w,

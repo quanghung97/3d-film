@@ -7,7 +7,7 @@ import 'package:lifelight/common/widgets/keys/refresh_wrapper_key.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/common/widgets/refresh_wrapper.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
+import 'package:lifelight/presentation/ask_conversation_list/keys/ask_conversation_list_key.dart';
 
 void main() {
   for (final loading in [false, true]) {
@@ -23,7 +23,9 @@ void main() {
           canLoadMore: loading,
           isLoadingMore: loading,
         );
-        final context = tester.element(find.byKey(AskLetterListKey.scrollable));
+        final context = tester.element(
+          find.byKey(AskConversationListKey.scrollable),
+        );
         ScrollStartNotification(
           metrics: _metrics(20),
           context: context,
@@ -41,7 +43,9 @@ void main() {
   testWidgets('top bounce never requests another page', (tester) async {
     var calls = 0;
     await _pumpPagination(tester, () => calls++);
-    final context = tester.element(find.byKey(AskLetterListKey.scrollable));
+    final context = tester.element(
+      find.byKey(AskConversationListKey.scrollable),
+    );
     ScrollStartNotification(
       metrics: _metrics(0),
       context: context,
@@ -73,7 +77,9 @@ void main() {
   testWidgets('requests once per user scroll', (tester) async {
     var calls = 0;
     await _pumpPagination(tester, () => calls++);
-    final context = tester.element(find.byKey(AskLetterListKey.scrollable));
+    final context = tester.element(
+      find.byKey(AskConversationListKey.scrollable),
+    );
     void start() => ScrollStartNotification(
       metrics: _metrics(20),
       context: context,
@@ -105,7 +111,9 @@ void main() {
   ) async {
     var calls = 0;
     await _pumpPagination(tester, () => calls++);
-    final context = tester.element(find.byKey(AskLetterListKey.scrollable));
+    final context = tester.element(
+      find.byKey(AskConversationListKey.scrollable),
+    );
     ScrollStartNotification(
       metrics: _metrics(20),
       context: context,
@@ -139,7 +147,7 @@ void main() {
               onLoadMore: () => loadMoreCalls++,
               isLoadingMore: false,
               child: ListView.builder(
-                key: AskLetterListKey.scrollable,
+                key: AskConversationListKey.scrollable,
                 physics: const BouncingScrollPhysics(
                   parent: AlwaysScrollableScrollPhysics(),
                 ),
@@ -155,7 +163,7 @@ void main() {
     expect(find.byKey(RefreshWrapperKey.indicator), findsNothing);
 
     await tester.drag(
-      find.byKey(AskLetterListKey.scrollable),
+      find.byKey(AskConversationListKey.scrollable),
       const Offset(0, 300),
     );
     await tester.pump();
@@ -204,7 +212,7 @@ Future<void> _pumpPagination(
           onLoadMore: onLoadMore,
           isLoadingMore: isLoadingMore,
           canLoadMore: canLoadMore,
-          child: const SizedBox.expand(key: AskLetterListKey.scrollable),
+          child: const SizedBox.expand(key: AskConversationListKey.scrollable),
         ),
       ),
     ),

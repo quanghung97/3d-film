@@ -16,9 +16,9 @@ import 'package:lifelight/domain/ask/i_ask_repository.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
-import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
-import 'package:lifelight/presentation/ask_priest/ask_priest_screen.dart';
-import 'package:lifelight/presentation/ask_priest/keys/ask_priest_key.dart';
+import 'package:lifelight/presentation/ask_conversation_list/keys/ask_conversation_list_key.dart';
+import 'package:lifelight/presentation/ask_conversation_composer/ask_conversation_composer_screen.dart';
+import 'package:lifelight/presentation/ask_conversation_composer/keys/ask_conversation_composer_key.dart';
 import 'package:lifelight/presentation/home/home_page_view.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
@@ -28,7 +28,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets(
-    'keeps a tapped Ask letter deferred and opens the app-bar-only Ask screen',
+    'keeps a tapped Ask conversation deferred and opens the app-bar-only composer',
     (tester) async {
       final repository = _AskRepository();
       final router = GoRouter(
@@ -54,8 +54,8 @@ void main() {
             ),
           ),
           GoRoute(
-            path: Routes.askPriest,
-            builder: (context, state) => const AskThePriestScreen(),
+            path: Routes.askConversationComposer,
+            builder: (context, state) => const AskConversationComposerScreen(),
           ),
         ],
       );
@@ -78,17 +78,17 @@ void main() {
 
       await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
       await tester.pumpAndSettle();
-      expect(find.byKey(AskLetterListKey.screen), findsOneWidget);
+      expect(find.byKey(AskConversationListKey.screen), findsOneWidget);
 
       await tester.tap(
-        find.byKey(AskLetterListKey.sealedTurnItem('sealed-turn')),
+        find.byKey(AskConversationListKey.sealedTurnItem('sealed-turn')),
       );
       await tester.pumpAndSettle();
-      expect(find.byKey(AskLetterListKey.screen), findsOneWidget);
+      expect(find.byKey(AskConversationListKey.screen), findsOneWidget);
 
-      await tester.tap(find.byKey(AskLetterListKey.composeButton));
+      await tester.tap(find.byKey(AskConversationListKey.composeButton));
       await tester.pumpAndSettle();
-      expect(find.byKey(AskPriestKey.screen), findsOneWidget);
+      expect(find.byKey(AskConversationComposerKey.screen), findsOneWidget);
       expect(find.byKey(AppBarWrapperKey.bar), findsOneWidget);
     },
   );

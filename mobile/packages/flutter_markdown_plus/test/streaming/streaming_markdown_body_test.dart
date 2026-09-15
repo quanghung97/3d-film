@@ -181,8 +181,8 @@ void main() {
     });
 
     testWidgets('starts a new message when the stream source changes', (tester) async {
-      final first = StreamController<String>();
-      final second = StreamController<String>();
+      final first = StreamController<String>.broadcast();
+      final second = StreamController<String>.broadcast();
       Widget build(Stream<String> stream) => harness(
             StreamingMarkdownBody(
               stream: stream,

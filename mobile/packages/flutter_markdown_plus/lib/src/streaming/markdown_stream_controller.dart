@@ -99,9 +99,11 @@ class MarkdownStreamController extends ChangeNotifier {
       return;
     }
 
+    _stop();
     _buffer = text;
     _revealed = 0;
     _stepsApplied = 0;
+    _origin = null;
     notifyListeners();
     _start();
   }
