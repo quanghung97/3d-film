@@ -21,10 +21,6 @@ class $AssetsIconsGen {
   SvgGenImage get activeBadge =>
       const SvgGenImage('assets/icons/active-badge.svg');
 
-  /// File path: assets/icons/ask_priest_send.webp
-  AssetGenImage get askPriestSend =>
-      const AssetGenImage('assets/icons/ask_priest_send.webp');
-
   /// File path: assets/icons/chevron_left.svg
   SvgGenImage get chevronLeft =>
       const SvgGenImage('assets/icons/chevron_left.svg');
@@ -94,7 +90,6 @@ class $AssetsIconsGen {
   /// List of all assets
   List<dynamic> get values => [
     activeBadge,
-    askPriestSend,
     chevronLeft,
     circleXmark,
     iconAppFacebook,
@@ -125,27 +120,6 @@ class $AssetsImagesGen {
   /// File path: assets/images/ask_letter_sealed_envelope.png
   AssetGenImage get askLetterSealedEnvelope =>
       const AssetGenImage('assets/images/ask_letter_sealed_envelope.png');
-
-  /// File path: assets/images/ask_priest_processing_letter.webp
-  AssetGenImage get askPriestProcessingLetter =>
-      const AssetGenImage('assets/images/ask_priest_processing_letter.webp');
-
-  /// File path: assets/images/ask_priest_reply_seal.webp
-  AssetGenImage get askPriestReplySeal =>
-      const AssetGenImage('assets/images/ask_priest_reply_seal.webp');
-
-  /// File path: assets/images/ask_priest_sacred_letter_feather.webp
-  AssetGenImage get askPriestSacredLetterFeather => const AssetGenImage(
-    'assets/images/ask_priest_sacred_letter_feather.webp',
-  );
-
-  /// File path: assets/images/ask_priest_sacred_letter_frame.webp
-  AssetGenImage get askPriestSacredLetterFrame =>
-      const AssetGenImage('assets/images/ask_priest_sacred_letter_frame.webp');
-
-  /// File path: assets/images/ask_priest_sacred_letter_paper.webp
-  AssetGenImage get askPriestSacredLetterPaper =>
-      const AssetGenImage('assets/images/ask_priest_sacred_letter_paper.webp');
 
   /// File path: assets/images/book_pin.png
   AssetGenImage get bookPin =>
@@ -236,11 +210,6 @@ class $AssetsImagesGen {
   List<dynamic> get values => [
     askLetterCompose,
     askLetterSealedEnvelope,
-    askPriestProcessingLetter,
-    askPriestReplySeal,
-    askPriestSacredLetterFeather,
-    askPriestSacredLetterFrame,
-    askPriestSacredLetterPaper,
     bookPin,
     imageBtnBg,
     imageCardActive,

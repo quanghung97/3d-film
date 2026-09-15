@@ -146,6 +146,42 @@ abstract class AppLocalizations {
   /// **'New'**
   String get notificationNew;
 
+  /// Relative timestamp for a sealed reply created minutes ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String notificationElapsedMinutes(int count);
+
+  /// Relative timestamp for a sealed reply created hours ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hr'**
+  String notificationElapsedHours(int count);
+
+  /// Relative timestamp for a sealed reply created days ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} d'**
+  String notificationElapsedDays(int count);
+
+  /// Relative timestamp for a sealed reply created weeks ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} wk'**
+  String notificationElapsedWeeks(int count);
+
+  /// Relative timestamp for a sealed reply created months ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} mo'**
+  String notificationElapsedMonths(int count);
+
+  /// Relative timestamp for a sealed reply created years ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} yr'**
+  String notificationElapsedYears(int count);
+
   /// Fallback screen message for an unknown route
   ///
   /// In en, this message translates to:
@@ -193,48 +229,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'1 of 1 remaining today'**
   String get askPriestRemainingToday;
-
-  /// Sacred letter editor title
-  ///
-  /// In en, this message translates to:
-  /// **'The Sacred Letter'**
-  String get askPriestLetterTitle;
-
-  /// Question field placeholder title
-  ///
-  /// In en, this message translates to:
-  /// **'Write your heart\'s question...'**
-  String get askPriestQuestionPlaceholder;
-
-  /// Question field placeholder description
-  ///
-  /// In en, this message translates to:
-  /// **'Seek guidance on life\'s path, spiritual blocks, or cosmic alignments. The Priest will read your cosmic weather and seal a personalized Vedic remedy.'**
-  String get askPriestQuestionDescription;
-
-  /// Ask The Priest question character counter
-  ///
-  /// In en, this message translates to:
-  /// **'{count} / {max} characters'**
-  String askPriestCharacterCount(int count, int max);
-
-  /// Submit question button label
-  ///
-  /// In en, this message translates to:
-  /// **'Send Letter'**
-  String get askPriestSendLetter;
-
-  /// Cancel question button label
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get askPriestCancel;
-
-  /// Ask The Priest reply timing note
-  ///
-  /// In en, this message translates to:
-  /// **'Replies are sealed and arrive within 24 hours'**
-  String get askPriestReplyNote;
 
   /// Paid-tier badge on a selectable card
   ///
@@ -1555,84 +1549,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask the Priest'**
   String get askLetterListComposeSemantics;
-
-  /// Processing overlay title after submitting an Ask letter
-  ///
-  /// In en, this message translates to:
-  /// **'The Priest is reading\nyour letter...'**
-  String get askPriestProcessingTitle;
-
-  /// Processing overlay description after submitting an Ask letter
-  ///
-  /// In en, this message translates to:
-  /// **'Preparing your Vedic cosmic alignment report and sealing your reply in sacred wax.'**
-  String get askPriestProcessingDescription;
-
-  /// Action returning from Ask processing to the letter list
-  ///
-  /// In en, this message translates to:
-  /// **'Back to list'**
-  String get askPriestBackToList;
-
-  /// Title shown while reading an opened Ask reply
-  ///
-  /// In en, this message translates to:
-  /// **'Sealed Reply'**
-  String get askReadReplyTitle;
-
-  /// Relative arrival time for a reply received minutes ago
-  ///
-  /// In en, this message translates to:
-  /// **'Arrived {count}m ago'**
-  String askReadReplyArrivedMinutes(int count);
-
-  /// Relative arrival time for a reply received hours ago
-  ///
-  /// In en, this message translates to:
-  /// **'Arrived {count}h ago'**
-  String askReadReplyArrivedHours(int count);
-
-  /// Relative arrival time for a reply received days ago
-  ///
-  /// In en, this message translates to:
-  /// **'Arrived {count}d ago'**
-  String askReadReplyArrivedDays(int count);
-
-  /// Heading above the original Ask question
-  ///
-  /// In en, this message translates to:
-  /// **'Your Inquiry'**
-  String get askReadReplyInquiry;
-
-  /// Label for the Vedic reply parchment
-  ///
-  /// In en, this message translates to:
-  /// **'Vedic Counsel'**
-  String get askReadReplyCounsel;
-
-  /// Author label for the Vedic reply
-  ///
-  /// In en, this message translates to:
-  /// **'The Priest'**
-  String get askReadReplyPriest;
-
-  /// TODO action label for reporting a reply
-  ///
-  /// In en, this message translates to:
-  /// **'Report reply'**
-  String get askReadReplyReport;
-
-  /// Action label for sharing a reply
-  ///
-  /// In en, this message translates to:
-  /// **'Share'**
-  String get askReadReplyShare;
-
-  /// Error message shown when the user submits an empty question
-  ///
-  /// In en, this message translates to:
-  /// **'Question cannot be empty'**
-  String get askPriestEmptyQuestionError;
 }
 
 class _AppLocalizationsDelegate

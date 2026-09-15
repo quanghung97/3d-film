@@ -1,243 +1,536 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
-import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { EntityManager, LockMode } from '@mikro-orm/postgresql';
+import { randomUUID } from 'node:crypto';
 
+import { CursorMeta, PaginatedResponseDto } from '@common/dto';
 import { AppException } from '@common/exceptions';
+import { paginateByCursor } from '@common/helpers';
 import { QuotaService } from '@common/quota';
 import { JobDispatcher } from '@common/sqs/services';
-import { PaginatedResponseDto, PaginationMeta } from '@common/dto';
+import { advisoryLockKeys } from '@common/sqs/helpers';
 
 import { User } from '@/modules/users/entities/user.entity';
 
-import { AskSession } from '../entities/ask-session.entity';
-import { AskTurn } from '../entities/ask-turn.entity';
-import { AskReport } from '../entities/ask-report.entity';
-import { AskTurnStatus } from '../enums';
-import { AskTurnDto } from '../dto/ask-turn.dto';
-import { AskTurnPreviewDto } from '../dto/ask-turn-preview.dto';
-import type { CreateTurnDto, ReportTurnDto, ListTurnsQueryDto } from '../dto';
-import { ASK_TURNS_LIST_WINDOW_MS } from '../constants';
+import {
+  ASK_CONVERSATION_TITLE_MAX,
+  ASK_CONVERSATIONS_LIST_WINDOW_MS,
+} from '../constants';
+import {
+  AskConversation,
+  AskMessage,
+  AskReport,
+  AskStreamEvent,
+} from '../entities';
+import {
+  AskMessageRole,
+  AskMessageStatus,
+  AskQuotaState,
+  AskStreamEventKind,
+} from '../enums';
+import {
+  AskConversationDetailDto,
+  AskConversationSummaryDto,
+  AskMessageDto,
+  AskReportDto,
+  ConversationDetailQueryDto,
+  CreateConversationDto,
+  CreateMessageDto,
+  ListConversationsQueryDto,
+  ReportAskMessageDto,
+  SendAskMessageResultDto,
+} from '../dto';
 
-// YYYY-MM-DD for `now` rendered in IANA `tz`. Deliberately duplicated from
-// QuotaService's private helper (not reused) to avoid an unrequested change to
-// that class — see backend-common-conventions (surgical changes).
-function dateInTz(now: Date, tz: string): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: tz,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now); // en-CA → "YYYY-MM-DD"
-}
+type LatestMessageRow = {
+  conversationId: string;
+  content: string;
+  role: AskMessageRole;
+  status: AskMessageStatus;
+  completedAt: Date | null;
+};
 
 /**
- * F06 "Ask the Vedas" — owns the ASK_SESSION / ASK_TURN / ASK_REPORT lifecycle.
- *
- *   - `POST /ask/turns` reserves `ask-daily` quota, appends a `pending` turn to
- *     today's session (creating the session if absent), and dispatches the
- *     `ask-reply` SQS job. Crisis-topic detection is owned by core-vedic
- *     upstream (HIGH-14) — this service no longer short-circuits locally.
- *   - `GET /ask/turns` lists the caller's turns (ownership via session.user_id).
- *   - `open` reveals a turn's answer; `report` files an ASK_REPORT (REQ-ASK-004).
+ * API-facing Ask conversation facade. It owns durable command/read state and
+ * hands model execution to the SQS worker. The worker is intentionally not
+ * awaited here: an accepted message must remain valid without an SSE client.
  */
 @Injectable()
 export class AskService {
+  private readonly logger = new Logger(AskService.name);
+
   constructor(
     private readonly em: EntityManager,
     private readonly quota: QuotaService,
-    private readonly jobDispatcher: JobDispatcher,
+    private readonly jobs: JobDispatcher,
   ) {}
 
-  /**
-   * Reserve quota, persist a `pending` turn, dispatch the reply job. Quota is
-   * reserved BEFORE the row exists so a rejection leaves no orphan; on a
-   * dispatch (infra) failure the reservation is rolled back and the turn row
-   * removed.
-   */
-  async sendAsk(userId: string, dto: CreateTurnDto): Promise<AskTurnDto> {
-    const user = await this.em.findOne(User, { id: userId });
-    if (!user) {
-      throw new NotFoundException(`User ${userId} not found`);
-    }
-
-    const session = await this.getOrCreateSession(userId, user.timezone);
-    const now = new Date();
-
-    await this.quota.checkAndReserve(
-      { userId },
-      'ask-daily',
-      now,
-      user.timezone,
-    );
-    const turn = this.em.create(
-      AskTurn,
-      {
-        sessionId: session.id,
-        question: dto.question,
-        status: AskTurnStatus.PENDING,
-        currentLatitude: dto.currentLatitude,
-        currentLongitude: dto.currentLongitude,
-        mode: dto.mode ?? 'vedic',
-        personaId: dto.personaId,
-        language: dto.language,
-      },
-      { partial: true },
-    );
-    try {
-      // LOW-26: the persist can fail (DB constraint/connectivity) after
-      // quota was already reserved above — roll it back so a failed flush
-      // doesn't leak a permanent quota slot, mirroring the dispatch-failure
-      // rollback just below.
-      this.em.persist(turn);
-      await this.em.flush();
-    } catch (err) {
-      await this.quota.rollback({ userId }, 'ask-daily', now, user.timezone);
-      throw err;
-    }
-
-    try {
-      // HIGH-24: ask-reply is a long-running LLM/core-vedic generation job
-      // (@SqsJob timeout: 120s) — route it to the 'low' lane so it can never
-      // head-of-line-block the latency-sensitive 'notification' push job,
-      // which shares the default 'normal' lane. The worker's priority loop
-      // still drains 'low' whenever 'high'/'normal' are empty, so this only
-      // deprioritizes AI generation behind notification delivery, not behind
-      // real-time work.
-      await this.jobDispatcher.dispatch(
-        'ask-reply',
-        { turnId: turn.id },
-        { lane: 'low' },
-      );
-    } catch {
-      // Infra failure dispatching — release quota and drop the orphan turn.
-      await this.quota.rollback({ userId }, 'ask-daily', now, user.timezone);
-      this.em.remove(turn);
-      await this.em.flush();
-      throw new AppException('JOB-001', 500);
-    }
-
-    return AskTurnDto.fromEntity(turn);
-  }
-
-  /**
-   * Paginated list of the caller's turns from the last 30 days, answer
-   * hidden until opened. MEDIUM-23: bounded to a 30-day window and optional
-   * `status` filter (SRS `GET /ask/turns?status=pending`).
-   */
-  async listTurns(
+  async createConversation(
     userId: string,
-    query: ListTurnsQueryDto,
-  ): Promise<PaginatedResponseDto<AskTurnPreviewDto>> {
-    const since = new Date(Date.now() - ASK_TURNS_LIST_WINDOW_MS);
-    const sinceDate = since.toISOString().slice(0, 10); // YYYY-MM-DD for the `date` column
+    dto: CreateConversationDto,
+  ): Promise<SendAskMessageResultDto> {
+    const outcome = await this.em.transactional(async (tx) => {
+      await this.lockFirstMessage(tx, userId, dto.clientMessageId);
+      const existing = await tx.findOne(AskConversation, {
+        userId,
+        initialClientMessageId: dto.clientMessageId,
+      });
+      if (existing) {
+        return {
+          result: await this.acceptedExisting(
+            tx,
+            existing,
+            dto.clientMessageId,
+          ),
+          dispatch: false,
+        };
+      }
 
-    // MEDIUM-25/perf: bound to the same 30-day window instead of the
-    // caller's entire AskSession history (one row per calendar day —
-    // unbounded over a long-lived account).
-    const sessions = await this.em.find(AskSession, {
-      userId,
-      sessionDate: { $gte: sinceDate },
+      const user = await tx.findOne(User, { id: userId });
+      if (!user) throw new NotFoundException(`User ${userId} not found`);
+
+      const now = new Date();
+      const quotaKey = await this.quota.reserve(
+        { userId },
+        'ask-daily',
+        tx,
+        now,
+        user.timezone,
+      );
+
+      const conversationId = randomUUID();
+      const userMessageId = randomUUID();
+      const assistantMessageId = randomUUID();
+      const conversation = tx.create(
+        AskConversation,
+        {
+          id: conversationId,
+          userId,
+          mode: user.askMode,
+          personaId: user.askPersonaId,
+          language: dto.language,
+          currentLatitude: dto.currentLatitude,
+          currentLongitude: dto.currentLongitude,
+          title: this.titleFor(dto.message),
+          lastMessageAt: now,
+          nextOrdinal: 3,
+          initialClientMessageId: dto.clientMessageId,
+        },
+        { partial: true },
+      );
+      const userMessage = tx.create(
+        AskMessage,
+        {
+          id: userMessageId,
+          conversationId,
+          role: AskMessageRole.USER,
+          ordinal: 1,
+          content: dto.message,
+          status: AskMessageStatus.COMPLETED,
+          clientMessageId: dto.clientMessageId,
+          quotaState: AskQuotaState.RESERVED,
+          quotaKey,
+          latestEventSequence: 0,
+          completedAt: now,
+        },
+        { partial: true },
+      );
+      const assistantMessage = tx.create(
+        AskMessage,
+        {
+          id: assistantMessageId,
+          conversationId,
+          role: AskMessageRole.ASSISTANT,
+          ordinal: 2,
+          content: '',
+          status: AskMessageStatus.QUEUED,
+          replyToMessageId: userMessageId,
+          latestEventSequence: 1,
+          nextDispatchAt: now,
+        },
+        { partial: true },
+      );
+      const queued = tx.create(
+        AskStreamEvent,
+        {
+          id: randomUUID(),
+          assistantMessageId,
+          sequence: 1,
+          kind: AskStreamEventKind.STATUS,
+          payload: { status: AskMessageStatus.QUEUED },
+        },
+        { partial: true },
+      );
+      tx.persist(conversation);
+      tx.persist(userMessage);
+      tx.persist(assistantMessage);
+      tx.persist(queued);
+      await tx.flush();
+
+      return {
+        result: this.acceptedResult(
+          conversationId,
+          userMessageId,
+          assistantMessageId,
+          assistantMessage.status,
+          assistantMessage.latestEventSequence,
+        ),
+        dispatch: true,
+      };
     });
-    const sessionIds = sessions.map((s) => s.id);
-    if (sessionIds.length === 0) {
-      return new PaginatedResponseDto<AskTurnPreviewDto>(
-        [],
-        new PaginationMeta(query.page, query.limit, 0),
+
+    if (outcome.dispatch) {
+      await this.dispatchGeneration(outcome.result.assistantMessageId);
+    }
+    return outcome.result;
+  }
+
+  async sendMessage(
+    userId: string,
+    conversationId: string,
+    dto: CreateMessageDto,
+  ): Promise<SendAskMessageResultDto> {
+    const outcome = await this.em.transactional(async (tx) => {
+      const conversation = await tx.findOne(
+        AskConversation,
+        { id: conversationId, userId },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      );
+      if (!conversation) {
+        throw new NotFoundException(
+          `Ask conversation ${conversationId} not found`,
+        );
+      }
+
+      const duplicate = await tx.findOne(AskMessage, {
+        conversationId,
+        clientMessageId: dto.clientMessageId,
+      });
+      if (duplicate) {
+        return {
+          result: await this.acceptedForUserMessage(
+            tx,
+            conversationId,
+            duplicate,
+          ),
+          dispatch: false,
+        };
+      }
+
+      const active = await tx.findOne(AskMessage, {
+        conversationId,
+        role: AskMessageRole.ASSISTANT,
+        status: { $in: [AskMessageStatus.QUEUED, AskMessageStatus.GENERATING] },
+      });
+      if (active) throw new AppException('RES-002', 409);
+
+      const user = await tx.findOne(User, { id: userId });
+      if (!user) throw new NotFoundException(`User ${userId} not found`);
+
+      const now = new Date();
+      const quotaKey = await this.quota.reserve(
+        { userId },
+        'ask-daily',
+        tx,
+        now,
+        user.timezone,
+      );
+      const userMessageId = randomUUID();
+      const assistantMessageId = randomUUID();
+      const userMessage = tx.create(
+        AskMessage,
+        {
+          id: userMessageId,
+          conversationId,
+          role: AskMessageRole.USER,
+          ordinal: conversation.nextOrdinal,
+          content: dto.message,
+          status: AskMessageStatus.COMPLETED,
+          clientMessageId: dto.clientMessageId,
+          quotaState: AskQuotaState.RESERVED,
+          quotaKey,
+          latestEventSequence: 0,
+          completedAt: now,
+        },
+        { partial: true },
+      );
+      const assistantMessage = tx.create(
+        AskMessage,
+        {
+          id: assistantMessageId,
+          conversationId,
+          role: AskMessageRole.ASSISTANT,
+          ordinal: conversation.nextOrdinal + 1,
+          content: '',
+          status: AskMessageStatus.QUEUED,
+          replyToMessageId: userMessageId,
+          latestEventSequence: 1,
+          nextDispatchAt: now,
+        },
+        { partial: true },
+      );
+      const queued = tx.create(
+        AskStreamEvent,
+        {
+          id: randomUUID(),
+          assistantMessageId,
+          sequence: 1,
+          kind: AskStreamEventKind.STATUS,
+          payload: { status: AskMessageStatus.QUEUED },
+        },
+        { partial: true },
+      );
+      conversation.nextOrdinal += 2;
+      conversation.lastMessageAt = now;
+      tx.persist(userMessage);
+      tx.persist(assistantMessage);
+      tx.persist(queued);
+      await tx.flush();
+
+      return {
+        result: this.acceptedResult(
+          conversationId,
+          userMessageId,
+          assistantMessageId,
+          assistantMessage.status,
+          assistantMessage.latestEventSequence,
+        ),
+        dispatch: true,
+      };
+    });
+
+    if (outcome.dispatch) {
+      await this.dispatchGeneration(outcome.result.assistantMessageId);
+    }
+    return outcome.result;
+  }
+
+  async listConversations(
+    userId: string,
+    query: ListConversationsQueryDto,
+  ): Promise<PaginatedResponseDto<AskConversationSummaryDto>> {
+    const since = new Date(Date.now() - ASK_CONVERSATIONS_LIST_WINDOW_MS);
+    const page = await paginateByCursor(
+      this.em,
+      AskConversation,
+      { userId, lastMessageAt: { $gte: since } },
+      query,
+      { orderBy: { lastMessageAt: 'DESC', id: 'DESC' } },
+    );
+    const latest = await this.latestMessages(page.data.map((row) => row.id));
+    return new PaginatedResponseDto(
+      page.data.map((conversation) => {
+        const message = latest.get(conversation.id);
+        const status = message?.status ?? AskMessageStatus.QUEUED;
+        const hasUnreadReply =
+          message?.role === AskMessageRole.ASSISTANT &&
+          status === AskMessageStatus.COMPLETED &&
+          (!conversation.lastReadAt ||
+            (!!message.completedAt &&
+              message.completedAt > conversation.lastReadAt));
+        return AskConversationSummaryDto.fromEntity(conversation, {
+          latestMessagePreview: message?.content || conversation.title,
+          latestGenerationStatus: status,
+          hasUnreadReply,
+        });
+      }),
+      page.meta,
+    );
+  }
+
+  async getConversation(
+    userId: string,
+    conversationId: string,
+    query: ConversationDetailQueryDto,
+  ): Promise<AskConversationDetailDto> {
+    const conversation = await this.em.findOne(AskConversation, {
+      id: conversationId,
+      userId,
+    });
+    if (!conversation) {
+      throw new NotFoundException(
+        `Ask conversation ${conversationId} not found`,
       );
     }
-
-    const [turns, total] = await this.em.findAndCount(
-      AskTurn,
-      {
-        sessionId: { $in: sessionIds },
-        createdAt: { $gte: since },
-        ...(query.status ? { status: query.status } : {}),
-      },
-      {
-        limit: query.limit,
-        offset: query.offset,
-        orderBy: { createdAt: 'DESC', id: 'ASC' },
-      },
+    const page = await paginateByCursor(
+      this.em,
+      AskMessage,
+      { conversationId },
+      query,
+      { orderBy: { ordinal: 'DESC', id: 'DESC' } },
     );
-
-    return new PaginatedResponseDto<AskTurnPreviewDto>(
-      turns.map((t) => AskTurnPreviewDto.fromEntity(t)),
-      new PaginationMeta(query.page, query.limit, total),
+    return AskConversationDetailDto.fromEntity(
+      conversation,
+      page.data.reverse().map((message) => AskMessageDto.fromEntity(message)),
+      page.meta as CursorMeta,
     );
   }
 
-  /** Reveal a turn's answer ("open the envelope"). 404 if not found/owned. */
-  async openEnvelope(userId: string, turnId: string): Promise<AskTurnDto> {
-    const turn = await this.em.findOne(AskTurn, { id: turnId });
-    await this.assertOwned(userId, turn);
-    if (!turn!.envelopeOpenedAt) {
-      turn!.envelopeOpenedAt = new Date();
-      await this.em.flush();
+  async markRead(userId: string, conversationId: string): Promise<void> {
+    const conversation = await this.em.findOne(AskConversation, {
+      id: conversationId,
+      userId,
+    });
+    if (!conversation) {
+      throw new NotFoundException(
+        `Ask conversation ${conversationId} not found`,
+      );
     }
-    return AskTurnDto.fromEntity(turn!);
+    conversation.lastReadAt = new Date();
+    await this.em.flush();
   }
 
-  /** File a report against a turn (REQ-ASK-004). 404 if not found/owned. */
   async report(
     userId: string,
-    turnId: string,
-    dto: ReportTurnDto,
-  ): Promise<AskReport> {
-    const turn = await this.em.findOne(AskTurn, { id: turnId });
-    await this.assertOwned(userId, turn);
-    const report = this.em.create(
-      AskReport,
-      { askTurnId: turnId, reason: dto.reason },
-      { partial: true },
-    );
-    this.em.persist(report);
-    await this.em.flush();
-    return report;
-  }
-
-  // --- helpers ---------------------------------------------------------------
-
-  /** Today's session per (user, local day); created if absent. */
-  private async getOrCreateSession(
-    userId: string,
-    tz: string,
-  ): Promise<AskSession> {
-    const sessionDate = dateInTz(new Date(), tz);
-    const existing = await this.em.findOne(AskSession, { userId, sessionDate });
-    if (existing) return existing;
-
-    const session = this.em.create(
-      AskSession,
-      { userId, sessionDate },
-      { partial: true },
-    );
-    this.em.persist(session);
-    try {
-      await this.em.flush();
-    } catch (err) {
-      if (err instanceof UniqueConstraintViolationException) {
-        const again = await this.em.findOne(AskSession, {
-          userId,
-          sessionDate,
-        });
-        if (again) return again;
+    assistantMessageId: string,
+    dto: ReportAskMessageDto,
+  ): Promise<AskReportDto> {
+    return this.em.transactional(async (tx) => {
+      const assistant = await tx.findOne(AskMessage, {
+        id: assistantMessageId,
+        role: AskMessageRole.ASSISTANT,
+      });
+      if (!assistant) throw new NotFoundException(`Ask message not found`);
+      if (
+        assistant.status !== AskMessageStatus.COMPLETED &&
+        assistant.status !== AskMessageStatus.FAILED
+      ) {
+        throw new AppException('RES-002', 409);
       }
-      throw err;
-    }
-    return session;
+      const conversation = await tx.findOne(AskConversation, {
+        id: assistant.conversationId,
+        userId,
+      });
+      if (!conversation) throw new NotFoundException(`Ask message not found`);
+      const report = tx.create(
+        AskReport,
+        { assistantMessageId, reason: dto.reason },
+        { partial: true },
+      );
+      tx.persist(report);
+      await tx.flush();
+      return {
+        id: report.id,
+        assistantMessageId: report.assistantMessageId,
+        reason: report.reason,
+        createdAt: report.createdAt,
+      };
+    });
   }
 
-  /** Enforce ownership: turn must exist and belong to a session owned by `userId`. */
-  private async assertOwned(
+  private async acceptedExisting(
+    tx: EntityManager,
+    conversation: AskConversation,
+    clientMessageId: string,
+  ): Promise<SendAskMessageResultDto> {
+    const userMessage = await tx.findOne(AskMessage, {
+      conversationId: conversation.id,
+      clientMessageId,
+    });
+    if (!userMessage) {
+      throw new NotFoundException(`Ask message not found`);
+    }
+    return this.acceptedForUserMessage(tx, conversation.id, userMessage);
+  }
+
+  private async acceptedForUserMessage(
+    tx: EntityManager,
+    conversationId: string,
+    userMessage: AskMessage,
+  ): Promise<SendAskMessageResultDto> {
+    const assistant = await tx.findOne(AskMessage, {
+      conversationId,
+      replyToMessageId: userMessage.id,
+      role: AskMessageRole.ASSISTANT,
+    });
+    if (!assistant)
+      throw new NotFoundException(`Ask assistant message not found`);
+    return this.acceptedResult(
+      conversationId,
+      userMessage.id,
+      assistant.id,
+      assistant.status,
+      assistant.latestEventSequence,
+    );
+  }
+
+  private acceptedResult(
+    conversationId: string,
+    userMessageId: string,
+    assistantMessageId: string,
+    generationStatus: AskMessageStatus,
+    latestEventSequence: number,
+  ): SendAskMessageResultDto {
+    return {
+      conversationId,
+      userMessageId,
+      assistantMessageId,
+      generationStatus,
+      latestEventSequence,
+    };
+  }
+
+  private async dispatchGeneration(assistantMessageId: string): Promise<void> {
+    try {
+      await this.jobs.dispatch(
+        'ask-generate-reply',
+        { assistantMessageId },
+        { lane: 'low' },
+      );
+    } catch (error) {
+      // The queued assistant row is the durable dispatch record. The scheduler
+      // retries it; returning 202 is correct even while SQS is unavailable.
+      this.logger.warn(
+        `Ask generation dispatch deferred for ${assistantMessageId}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
+  }
+
+  private async lockFirstMessage(
+    tx: EntityManager,
     userId: string,
-    turn: AskTurn | null,
+    clientMessageId: string,
   ): Promise<void> {
-    if (!turn) {
-      throw new NotFoundException(`Ask turn not found`);
-    }
-    const session = await this.em.findOne(AskSession, { id: turn.sessionId });
-    if (!session || session.userId !== userId) {
-      throw new NotFoundException(`Ask turn not found`);
-    }
+    const [lockA, lockB] = advisoryLockKeys(
+      `ask-conversation-create:${userId}:${clientMessageId}`,
+    );
+    await tx
+      .getConnection()
+      .execute(
+        'select pg_advisory_xact_lock(?, ?)',
+        [lockA, lockB],
+        'all',
+        tx.getTransactionContext(),
+      );
+  }
+
+  private titleFor(message: string): string {
+    const compact = message.trim().replace(/\s+/g, ' ');
+    return compact.length <= ASK_CONVERSATION_TITLE_MAX
+      ? compact
+      : `${compact.slice(0, ASK_CONVERSATION_TITLE_MAX - 1)}…`;
+  }
+
+  private async latestMessages(
+    conversationIds: string[],
+  ): Promise<Map<string, LatestMessageRow>> {
+    if (conversationIds.length === 0) return new Map();
+    // REASON: PostgreSQL DISTINCT ON returns one latest message per arbitrary
+    // conversation set in one bounded query; UUID-only entities have no ORM
+    // relation to populate, and one query per summary would be N+1.
+    const placeholders = conversationIds.map(() => '?').join(', ');
+    const rows = await this.em.getConnection().execute<LatestMessageRow[]>(
+      `select distinct on (conversation_id)
+          conversation_id as "conversationId",
+          content,
+          role,
+          status,
+          completed_at as "completedAt"
+        from ask_messages
+        where conversation_id in (${placeholders})
+        order by conversation_id, ordinal desc`,
+      conversationIds,
+    );
+    return new Map(rows.map((row) => [row.conversationId, row]));
   }
 }

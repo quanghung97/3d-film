@@ -1,7 +1,11 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import type { EntityManager } from '@mikro-orm/core';
 import { AppException } from '../exceptions';
-import { QUOTA_STORE, type QuotaStore } from './quota-store';
+import {
+  QUOTA_STORE,
+  type QuotaStore,
+  type QuotaTransaction,
+} from './quota-store';
 import {
   ENTITLEMENT_READER,
   type EntitlementReader,
@@ -25,11 +29,13 @@ import {
  *      the caller MUST call `rollback(user, taskType)` to release the reserved
  *      slot, so a failed generation does not consume quota (see
  *      AskService.sendAsk / RectificationService for the worked pattern).
- *   3. `runAtomic(em, work)` is an OPTIONAL helper for a caller whose `work`
- *      performs multiple writes that must commit-or-rollback together (it just
- *      wraps `work` in `em.transactional`) — not required, and no current
- *      caller needs it since each currently reserves quota around a
- *      single-row write.
+ *   3. A caller that owns a transaction can use `reserve(..., tx)` and
+ *      `refund(key, tx)` so the counter write shares the same transaction as
+ *      its business rows. `reserve` returns the exact period key; persist that
+ *      key with the business row and pass it to `refund` rather than deriving
+ *      a new key after a period boundary.
+ *   4. `runAtomic(em, work)` remains an optional helper for callers whose
+ *      `work` performs multiple writes that must commit-or-rollback together.
  *
  * Reservation is the INCR; "commit" is therefore a no-op (the INCR already
  * happened), and "rollback" is the DECR. We expose `rollback` (required on
@@ -90,6 +96,15 @@ interface QuotaUser {
   userId: string;
 }
 
+/** Data persisted by a business row and supplied when refunding a reservation. */
+export interface QuotaRefund {
+  userId: string;
+  taskType: QuotaTaskType;
+  quotaKey: string;
+  /** Caller-owned idempotency marker; the business-row state guards reuse. */
+  idempotencyKey?: string;
+}
+
 @Injectable()
 export class QuotaService {
   constructor(
@@ -132,6 +147,54 @@ export class QuotaService {
     now: Date = new Date(),
     tz = 'UTC',
   ): Promise<void> {
+    await this.reserveSlot(user, taskType, undefined, now, tz);
+  }
+
+  /**
+   * Reserve one slot through a caller-owned transaction and return the exact
+   * quota key that was incremented. The caller must invoke this inside its
+   * `em.transactional(...)` callback and persist the returned key with the
+   * business row if a later refund must target this same period bucket.
+   */
+  async reserve(
+    user: QuotaUser,
+    taskType: QuotaTaskType,
+    transaction: QuotaTransaction,
+    now: Date = new Date(),
+    tz = 'UTC',
+  ): Promise<string> {
+    return this.reserveSlot(user, taskType, transaction, now, tz);
+  }
+
+  /**
+   * Refund a reservation by its stored key through a caller-owned
+   * transaction. Idempotency belongs to the caller's business-row guard; this
+   * method deliberately performs exactly one decrement for the exact key.
+   */
+  async refund(key: string, transaction: QuotaTransaction): Promise<void> {
+    await this.store.decr(key, transaction);
+  }
+
+  /**
+   * Refund the reservation represented by a persisted business-row snapshot.
+   * `quotaKey` is authoritative; `userId`, `taskType`, and the optional
+   * idempotency marker describe the caller's reservation and are intentionally
+   * not used to derive a replacement key.
+   */
+  async refundByKey(
+    reservation: QuotaRefund,
+    transaction: QuotaTransaction,
+  ): Promise<void> {
+    await this.refund(reservation.quotaKey, transaction);
+  }
+
+  private async reserveSlot(
+    user: QuotaUser,
+    taskType: QuotaTaskType,
+    transaction: QuotaTransaction | undefined,
+    now: Date,
+    tz: string,
+  ): Promise<string> {
     const limit = await this.limitFor(user, taskType);
 
     // A hard limit of 0 means the tier is blocked outright (Free for every
@@ -143,11 +206,17 @@ export class QuotaService {
 
     const key = this.periodKey(user.userId, taskType, now, tz);
 
-    const reserved = await this.store.incr(key);
+    const reserved = transaction
+      ? await this.store.incr(key, transaction)
+      : await this.store.incr(key);
 
     if (reserved > limit) {
       // Release the slot we just took so a rejected reservation leaves no trace.
-      await this.store.decr(key);
+      if (transaction) {
+        await this.store.decr(key, transaction);
+      } else {
+        await this.store.decr(key);
+      }
       const { code, status } = OVER_LIMIT_ERROR[taskType];
       throw new AppException(code, status);
     }
@@ -156,7 +225,12 @@ export class QuotaService {
       QUOTA_PERIOD[taskType] === 'monthly'
         ? this.secondsUntilEndOfMonth(now, tz)
         : this.secondsUntilEndOfDay(now, tz);
-    await this.store.expire(key, ttl);
+    if (transaction) {
+      await this.store.expire(key, ttl, transaction);
+    } else {
+      await this.store.expire(key, ttl);
+    }
+    return key;
   }
 
   /** Release a previously reserved slot (call when the wrapped work fails). */

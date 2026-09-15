@@ -5,57 +5,150 @@ import { Test } from '@nestjs/testing';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { AskController } from '@/modules/ask/controllers/ask.controller';
 import { AskService } from '@/modules/ask/services/ask.service';
-import { CreateTurnDto } from '@/modules/ask/dto/create-turn.dto';
-import { ReportTurnDto } from '@/modules/ask/dto/report-turn.dto';
+import { AskStreamService } from '@/modules/ask/services/ask-stream.service';
+import { AskMessageStatus, AskStreamEventKind } from '@/modules/ask/enums';
 
-describe('AskController', () => {
+async function* asyncEvents(items) {
+  for (const item of items) yield item;
+}
+
+describe('AskController realtime contract', () => {
   let controller: AskController;
-  let service: any;
+  let ask: any;
+  let stream: any;
 
   beforeEach(async () => {
-    jest.clearAllMocks();
-    service = {
-      sendAsk: jest.fn().mockResolvedValue({ id: 't1', status: 'pending' }),
-      listTurns: jest
+    ask = {
+      createConversation: jest
         .fn()
-        .mockResolvedValue({ items: [], total: 0, page: 1, limit: 20 }),
-      openEnvelope: jest.fn().mockResolvedValue({ id: 't1' }),
-      report: jest.fn().mockResolvedValue({ id: 'r1', reason: 'x' }),
+        .mockResolvedValue({ assistantMessageId: 'a1' }),
+      sendMessage: jest.fn().mockResolvedValue({ assistantMessageId: 'a2' }),
+      listConversations: jest.fn().mockResolvedValue({ data: [], meta: {} }),
+      getConversation: jest.fn().mockResolvedValue({ id: 'c1' }),
+      markRead: jest.fn().mockResolvedValue(undefined),
+      report: jest.fn().mockResolvedValue({ id: 'r1' }),
     };
-
+    stream = {
+      assertOwned: jest.fn().mockResolvedValue(undefined),
+      events: jest.fn().mockReturnValue(
+        asyncEvents([
+          {
+            sequence: 2,
+            kind: AskStreamEventKind.DONE,
+            assistantMessageId: 'a1',
+            completedAt: new Date('2026-09-15T00:00:00.000Z'),
+          },
+        ]),
+      ),
+    };
     const moduleRef = await Test.createTestingModule({
       controllers: [AskController],
-      providers: [{ provide: AskService, useValue: service }],
+      providers: [
+        { provide: AskService, useValue: ask },
+        { provide: AskStreamService, useValue: stream },
+      ],
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({ canActivate: () => true })
       .compile();
-
     controller = moduleRef.get(AskController);
   });
 
-  it('POST /ask/turns delegates to sendAsk with the caller id', async () => {
-    const dto = new CreateTurnDto();
-    dto.question = 'q';
-    await controller.sendAsk('u1', dto);
-    expect(service.sendAsk).toHaveBeenCalledWith('u1', dto);
+  it('delegates create/follow-up/list/detail/read/report with the authenticated user id', async () => {
+    const create = {
+      clientMessageId: '11111111-1111-4111-8111-111111111111',
+      message: 'hello',
+      language: 'en',
+      currentLatitude: 0,
+      currentLongitude: 0,
+    };
+    const followup = {
+      clientMessageId: '11111111-1111-4111-8111-111111111112',
+      message: 'more please',
+    };
+    const list = { after: 'opaque', limit: 10 };
+    const detail = { before: 'older', limit: 10 };
+
+    await controller.createConversation('u1', create);
+    await controller.sendMessage('u1', { id: 'c1' }, followup);
+    await controller.listConversations('u1', list);
+    await controller.getConversation('u1', { id: 'c1' }, detail);
+    await controller.markRead('u1', { id: 'c1' });
+    await controller.report(
+      'u1',
+      { assistantMessageId: 'a1' },
+      { reason: 'bad' },
+    );
+
+    expect(ask.createConversation).toHaveBeenCalledWith('u1', create);
+    expect(ask.sendMessage).toHaveBeenCalledWith('u1', 'c1', followup);
+    expect(ask.listConversations).toHaveBeenCalledWith('u1', list);
+    expect(ask.getConversation).toHaveBeenCalledWith('u1', 'c1', detail);
+    expect(ask.markRead).toHaveBeenCalledWith('u1', 'c1');
+    expect(ask.report).toHaveBeenCalledWith('u1', 'a1', { reason: 'bad' });
   });
 
-  it('GET /ask/turns delegates to listTurns with pagination', async () => {
-    const query = { page: 2, limit: 10, offset: 10 } as any;
-    await controller.listTurns('u1', query);
-    expect(service.listTurns).toHaveBeenCalledWith('u1', query);
+  it('writes replayable SSE id/data frames and closes after a terminal event', async () => {
+    const response = {
+      setHeader: jest.fn(),
+      writeHead: jest.fn(),
+      write: jest.fn().mockReturnValue(true),
+      end: jest.fn(),
+      on: jest.fn(),
+      removeListener: jest.fn(),
+      writableEnded: false,
+      destroyed: false,
+      once: jest.fn(),
+    };
+
+    await controller.streamEvents(
+      'u1',
+      { assistantMessageId: 'a1' },
+      { after: 1 },
+      undefined,
+      response,
+    );
+
+    expect(stream.events).toHaveBeenCalledWith(
+      'u1',
+      'a1',
+      1,
+      expect.any(AbortSignal),
+    );
+    expect(response.writeHead).toHaveBeenCalledWith(200, expect.any(Object));
+    expect(response.write).toHaveBeenCalledWith(
+      expect.stringContaining('id: 2\ndata: '),
+    );
+    expect(response.end).toHaveBeenCalled();
   });
 
-  it('POST /ask/turns/:id/open delegates to openEnvelope', async () => {
-    await controller.openEnvelope('u1', { id: 't1' });
-    expect(service.openEnvelope).toHaveBeenCalledWith('u1', 't1');
-  });
+  it('releases a backpressured SSE write when the client closes before drain', async () => {
+    let onClose: (() => void) | undefined;
+    const response = {
+      setHeader: jest.fn(),
+      writeHead: jest.fn(),
+      write: jest.fn().mockReturnValue(false),
+      end: jest.fn(),
+      on: jest.fn((event, listener) => {
+        if (event === 'close') onClose = listener;
+      }),
+      removeListener: jest.fn(),
+      writableEnded: false,
+      destroyed: false,
+      once: jest.fn(),
+    };
+    const pending = controller.streamEvents(
+      'u1',
+      { assistantMessageId: 'a1' },
+      { after: 1 },
+      undefined,
+      response,
+    );
 
-  it('POST /ask/turns/:id/report delegates to report', async () => {
-    const dto = new ReportTurnDto();
-    dto.reason = 'off-topic';
-    await controller.report('u1', { id: 't1' }, dto);
-    expect(service.report).toHaveBeenCalledWith('u1', 't1', dto);
+    await Promise.resolve();
+    onClose?.();
+
+    await expect(pending).resolves.toBeUndefined();
+    expect(response.end).toHaveBeenCalled();
   });
 });

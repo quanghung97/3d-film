@@ -50,10 +50,13 @@ class NotificationTurnList extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 24.h),
             itemCount: state.turns.length,
             separatorBuilder: (_, _) => SizedBox(height: 16.h),
-            itemBuilder: (context, index) => NotificationAskTurnCard(
-              turn: state.turns[index],
-              onTap: () => onOpenTurn(state.turns[index].id),
-            ),
+            itemBuilder: (context, index) {
+              //* Notification Ask Turn Card Section: Renders unopened and opened Ask replies.
+              return NotificationAskTurnCard(
+                turn: state.turns[index],
+                onTap: () => onOpenTurn(state.turns[index].id),
+              );
+            },
           ),
         );
       },

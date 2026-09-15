@@ -9,4 +9,16 @@ abstract final class NotificationKey {
 
   static ValueKey<String> turnItem(String turnId) =>
       ValueKey<String>('notification.turnItem.$turnId');
+
+  static ValueKey<String> turnTitle(String turnId) =>
+      ValueKey<String>('notification.turnTitle.$turnId');
+
+  static ValueKey<String> turnMetadata(String turnId) =>
+      ValueKey<String>('notification.turnMetadata.$turnId');
+
+  static ValueKey<String> turnPreview(String turnId) =>
+      ValueKey<String>('notification.turnPreview.$turnId');
+
+  static ValueKey<String> turnUnreadDot(String turnId) =>
+      ValueKey<String>('notification.turnUnreadDot.$turnId');
 }

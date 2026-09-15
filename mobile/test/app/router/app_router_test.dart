@@ -165,11 +165,13 @@ void main() {
 
     authBloc.setState(const AuthState.authenticated(_user));
     expect(
-      await _redirectFor(router, context, Routes.askReadReplyFor('turn-1')),
-      isNull,
+      await _redirectFor(router, context, _legacyAskReadReplyLocation),
+      Routes.home,
     );
   });
 }
+
+const _legacyAskReadReplyLocation = '/ask-read-reply/turn-1';
 
 Widget _routerHarness(GoRouter router) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),

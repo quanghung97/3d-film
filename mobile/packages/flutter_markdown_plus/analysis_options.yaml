@@ -17,6 +17,7 @@ analyzer:
     # https://github.com/flutter/flutter/issues/143312
     deprecated_member_use: ignore
     deprecated_member_use_from_same_package: ignore
+    public_member_api_docs: ignore
   exclude:
     # Generated files.
     - '**/*.g.dart'

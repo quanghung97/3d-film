@@ -7,6 +7,7 @@ import {
   SexualOrientation,
 } from '@/modules/onboarding/enums';
 import { UserNameSource, UserRole } from '../enums';
+import { AskMode, AskPersonaId } from '@/modules/ask/enums';
 
 /**
  * USER — account created/loaded via social OAuth (docs/design/database/user.md).
@@ -26,6 +27,8 @@ export class User extends BaseEntity {
   avatarUrl?: string | null;
   timezone!: string;
   role: UserRole = UserRole.USER;
+  askMode: AskMode = AskMode.WESTERN;
+  askPersonaId: AskPersonaId = AskPersonaId.DIGITAL_SOULMATE;
   // ⬇ F02 onboarding columns (Task 3) — all additive/defaulted, safe on existing rows.
   gender?: ProfileGender;
   sexualOrientation?: SexualOrientation;
@@ -76,6 +79,18 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
     avatarUrl: { type: 'string', fieldName: 'avatar_url', nullable: true },
     timezone: { type: 'string', default: 'UTC' },
     role: { type: 'string', default: UserRole.USER, nullable: false },
+    askMode: {
+      type: 'string',
+      fieldName: 'ask_mode',
+      default: AskMode.WESTERN,
+      nullable: false,
+    },
+    askPersonaId: {
+      type: 'string',
+      fieldName: 'ask_persona_id',
+      default: AskPersonaId.DIGITAL_SOULMATE,
+      nullable: false,
+    },
     gender: { type: 'text', nullable: true },
     sexualOrientation: {
       type: 'text',

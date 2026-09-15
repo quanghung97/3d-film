@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/app_back_button.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
@@ -61,7 +59,7 @@ class NotificationScreen extends StatelessWidget {
                   //* Notification Letters Section: Ask turns in their notification-card variant.
                   Expanded(
                     child: NotificationTurnList(
-                      onOpenTurn: (turnId) => _openTurn(context, turnId),
+                      onOpenTurn: _openTurn,
                       onRefresh: () => _refresh(context),
                       onLoadMore: () => context.read<AskLetterListBloc>().add(
                         const AskLetterListEvent.loadMoreRequested(),
@@ -86,7 +84,7 @@ class NotificationScreen extends StatelessWidget {
     await completed;
   }
 
-  Future<void> _openTurn(BuildContext context, String turnId) async {
-    await context.push<void>(Routes.askReadReplyFor(turnId));
+  void _openTurn(String _) {
+    // TODO(ask-realtime): Open the conversation detail when it is available.
   }
 }

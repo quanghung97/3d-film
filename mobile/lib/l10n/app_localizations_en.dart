@@ -35,6 +35,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notificationNew => 'New';
 
   @override
+  String notificationElapsedMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String notificationElapsedHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String notificationElapsedDays(int count) {
+    return '$count d';
+  }
+
+  @override
+  String notificationElapsedWeeks(int count) {
+    return '$count wk';
+  }
+
+  @override
+  String notificationElapsedMonths(int count) {
+    return '$count mo';
+  }
+
+  @override
+  String notificationElapsedYears(int count) {
+    return '$count yr';
+  }
+
+  @override
   String routeNotFound(String route) {
     return 'Not found: $route';
   }
@@ -59,31 +89,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askPriestRemainingToday => '1 of 1 remaining today';
-
-  @override
-  String get askPriestLetterTitle => 'The Sacred Letter';
-
-  @override
-  String get askPriestQuestionPlaceholder => 'Write your heart\'s question...';
-
-  @override
-  String get askPriestQuestionDescription =>
-      'Seek guidance on life\'s path, spiritual blocks, or cosmic alignments. The Priest will read your cosmic weather and seal a personalized Vedic remedy.';
-
-  @override
-  String askPriestCharacterCount(int count, int max) {
-    return '$count / $max characters';
-  }
-
-  @override
-  String get askPriestSendLetter => 'Send Letter';
-
-  @override
-  String get askPriestCancel => 'Cancel';
-
-  @override
-  String get askPriestReplyNote =>
-      'Replies are sealed and arrive within 24 hours';
 
   @override
   String get cardSelectPro => 'PRO';
@@ -815,51 +820,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askLetterListComposeSemantics => 'Ask the Priest';
-
-  @override
-  String get askPriestProcessingTitle =>
-      'The Priest is reading\nyour letter...';
-
-  @override
-  String get askPriestProcessingDescription =>
-      'Preparing your Vedic cosmic alignment report and sealing your reply in sacred wax.';
-
-  @override
-  String get askPriestBackToList => 'Back to list';
-
-  @override
-  String get askReadReplyTitle => 'Sealed Reply';
-
-  @override
-  String askReadReplyArrivedMinutes(int count) {
-    return 'Arrived ${count}m ago';
-  }
-
-  @override
-  String askReadReplyArrivedHours(int count) {
-    return 'Arrived ${count}h ago';
-  }
-
-  @override
-  String askReadReplyArrivedDays(int count) {
-    return 'Arrived ${count}d ago';
-  }
-
-  @override
-  String get askReadReplyInquiry => 'Your Inquiry';
-
-  @override
-  String get askReadReplyCounsel => 'Vedic Counsel';
-
-  @override
-  String get askReadReplyPriest => 'The Priest';
-
-  @override
-  String get askReadReplyReport => 'Report reply';
-
-  @override
-  String get askReadReplyShare => 'Share';
-
-  @override
-  String get askPriestEmptyQuestionError => 'Question cannot be empty';
 }

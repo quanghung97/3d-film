@@ -35,6 +35,36 @@ class AppLocalizationsVi extends AppLocalizations {
   String get notificationNew => 'Mới';
 
   @override
+  String notificationElapsedMinutes(int count) {
+    return '$count phút';
+  }
+
+  @override
+  String notificationElapsedHours(int count) {
+    return '$count giờ';
+  }
+
+  @override
+  String notificationElapsedDays(int count) {
+    return '$count ngày';
+  }
+
+  @override
+  String notificationElapsedWeeks(int count) {
+    return '$count tuần';
+  }
+
+  @override
+  String notificationElapsedMonths(int count) {
+    return '$count tháng';
+  }
+
+  @override
+  String notificationElapsedYears(int count) {
+    return '$count năm';
+  }
+
+  @override
   String routeNotFound(String route) {
     return 'Không tìm thấy: $route';
   }
@@ -59,31 +89,6 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get askPriestRemainingToday => 'Còn 1 lượt trong hôm nay';
-
-  @override
-  String get askPriestLetterTitle => 'Lá thư thiêng liêng';
-
-  @override
-  String get askPriestQuestionPlaceholder => 'Viết câu hỏi từ trái tim bạn...';
-
-  @override
-  String get askPriestQuestionDescription =>
-      'Tìm kiếm sự dẫn lối về con đường cuộc sống, những trở ngại tâm linh hoặc sự giao hội vũ trụ. The Priest sẽ đọc thời tiết vũ trụ của bạn và gửi một phương thuốc Vệ Đà dành riêng cho bạn.';
-
-  @override
-  String askPriestCharacterCount(int count, int max) {
-    return '$count / $max ký tự';
-  }
-
-  @override
-  String get askPriestSendLetter => 'Gửi thư';
-
-  @override
-  String get askPriestCancel => 'Hủy';
-
-  @override
-  String get askPriestReplyNote =>
-      'Thư hồi đáp được niêm phong và gửi trong vòng 24 giờ';
 
   @override
   String get cardSelectPro => 'PRO';
@@ -824,50 +829,4 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get askLetterListComposeSemantics => 'Hỏi Linh mục';
-
-  @override
-  String get askPriestProcessingTitle => 'Linh mục đang đọc\nlá thư của bạn...';
-
-  @override
-  String get askPriestProcessingDescription =>
-      'Đang chuẩn bị bản luận giải Vệ Đà và niêm phong hồi âm của bạn bằng sáp thiêng.';
-
-  @override
-  String get askPriestBackToList => 'Về danh sách thư';
-
-  @override
-  String get askReadReplyTitle => 'Thư hồi đáp';
-
-  @override
-  String askReadReplyArrivedMinutes(int count) {
-    return 'Đã trả lời $count phút trước';
-  }
-
-  @override
-  String askReadReplyArrivedHours(int count) {
-    return 'Đã trả lời $count giờ trước';
-  }
-
-  @override
-  String askReadReplyArrivedDays(int count) {
-    return 'Đã trả lời $count ngày trước';
-  }
-
-  @override
-  String get askReadReplyInquiry => 'Câu hỏi của bạn';
-
-  @override
-  String get askReadReplyCounsel => 'Lời khuyên Vệ Đà';
-
-  @override
-  String get askReadReplyPriest => 'The Priest';
-
-  @override
-  String get askReadReplyReport => 'Báo cáo hồi đáp';
-
-  @override
-  String get askReadReplyShare => 'Chia sẻ';
-
-  @override
-  String get askPriestEmptyQuestionError => 'Câu hỏi không được để trống';
 }

@@ -222,7 +222,6 @@ describe('QuotaService', () => {
       expect(store.counters.get(key)).toBe(1);
     });
 
-
     it('sets a TTL (end-of-month) on the key when a reservation succeeds', async () => {
       const { service, store } = makePremiumService();
       const now = new Date('2026-06-16T10:00:00.000Z');
@@ -246,6 +245,62 @@ describe('QuotaService', () => {
 
       await service.rollback(premiumUser, 'affirmation_regen', now);
       expect(store.counters.get(key)).toBe(0);
+    });
+  });
+
+  describe('transaction-aware reservation/refund', () => {
+    it('forwards the caller transaction to reserve store operations and returns the quota key', async () => {
+      const { service, store } = makePremiumService();
+      const tx = { name: 'caller transaction' };
+      const now = new Date('2026-06-16T10:00:00.000Z');
+
+      const key = await service.reserve(
+        premiumUser,
+        'ask-daily',
+        tx as never,
+        now,
+        'UTC',
+      );
+
+      expect(key).toBe('quota:u2:ask-daily:20260616');
+      expect(store.incr).toHaveBeenCalledWith(key, tx);
+      expect(store.expire).toHaveBeenCalledWith(key, expect.any(Number), tx);
+    });
+
+    it('refunds the exact stored quota key through the caller transaction', async () => {
+      const { service, store } = makePremiumService();
+      const tx = { name: 'caller transaction' };
+      const storedKey = 'quota:u2:ask-daily:20260615';
+
+      await service.refundByKey(
+        {
+          userId: premiumUser.userId,
+          taskType: 'ask-daily',
+          quotaKey: storedKey,
+          idempotencyKey: 'assistant-1',
+        },
+        tx as never,
+      );
+
+      expect(store.decr).toHaveBeenCalledWith(storedKey, tx);
+    });
+
+    it('forwards the caller transaction when releasing a rejected reservation', async () => {
+      const { service, store } = makePremiumService();
+      const tx = { name: 'caller transaction' };
+      const now = new Date('2026-06-16T10:00:00.000Z');
+
+      await service.reserve(premiumUser, 'ask-daily', tx as never, now, 'UTC');
+      await service.reserve(premiumUser, 'ask-daily', tx as never, now, 'UTC');
+      await service.reserve(premiumUser, 'ask-daily', tx as never, now, 'UTC');
+      await expect(
+        service.reserve(premiumUser, 'ask-daily', tx as never, now, 'UTC'),
+      ).rejects.toBeInstanceOf(AppException);
+
+      expect(store.decr).toHaveBeenCalledWith(
+        'quota:u2:ask-daily:20260616',
+        tx,
+      );
     });
   });
 

@@ -130,6 +130,11 @@ final class AppBodyTypography {
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+  TextStyle get text5Intrinsic => _text.bodySmall!.copyWith(
+    height: 15 / 12,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
   TextStyle get secondary => compact.copyWith(color: _secondary);
 }
 

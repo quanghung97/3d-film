@@ -2,374 +2,428 @@
 import { jest } from '@jest/globals';
 import { NotFoundException } from '@nestjs/common';
 
-import { AppException } from '@common/exceptions';
 import { AskService } from '@/modules/ask/services/ask.service';
-import { User } from '@/modules/users/entities/user.entity';
-import { AskSession } from '@/modules/ask/entities/ask-session.entity';
-import { AskTurn } from '@/modules/ask/entities/ask-turn.entity';
+import { AskConversation } from '@/modules/ask/entities/ask-conversation.entity';
+import { AskMessage } from '@/modules/ask/entities/ask-message.entity';
+import { AskStreamEvent } from '@/modules/ask/entities/ask-stream-event.entity';
 import { AskReport } from '@/modules/ask/entities/ask-report.entity';
-import { AskTurnStatus } from '@/modules/ask/enums';
+import {
+  AskMessageRole,
+  AskMessageStatus,
+  AskMode,
+  AskPersonaId,
+  AskQuotaState,
+  AskStreamEventKind,
+} from '@/modules/ask/enums';
+import { User } from '@/modules/users/entities/user.entity';
 
 function makeEm(overrides: Record<string, jest.Mock> = {}) {
-  return {
+  const tx = {
     findOne: jest.fn().mockResolvedValue(null),
     find: jest.fn().mockResolvedValue([]),
-    findAndCount: jest.fn().mockResolvedValue([[], 0]),
-    create: jest.fn().mockImplementation((_Entity: unknown, data: any) => ({
-      id: 'gen-' + Math.random().toString(36).slice(2),
-      ...data,
-    })),
+    create: jest.fn().mockImplementation((_Entity: unknown, data: any) => data),
     persist: jest.fn(),
     flush: jest.fn().mockResolvedValue(undefined),
-    remove: jest.fn(),
+    getConnection: jest.fn().mockReturnValue({ execute: jest.fn() }),
+    getTransactionContext: jest.fn().mockReturnValue({}),
+  };
+  return {
+    tx,
+    transactional: jest.fn(async (work) => work(tx)),
+    findOne: jest.fn().mockResolvedValue(null),
+    find: jest.fn().mockResolvedValue([]),
+    create: jest.fn(),
+    flush: jest.fn().mockResolvedValue(undefined),
+    findByCursor: jest.fn().mockResolvedValue({
+      items: [],
+      totalCount: undefined,
+      startCursor: null,
+      endCursor: null,
+      hasNextPage: false,
+      hasPrevPage: false,
+    }),
+    getConnection: jest
+      .fn()
+      .mockReturnValue({ execute: jest.fn().mockResolvedValue([]) }),
     fork: jest.fn(),
     ...overrides,
   };
 }
 
-const USER = { id: 'u1', timezone: 'UTC' } as User;
+const USER = {
+  id: '11111111-1111-4111-8111-111111111111',
+  timezone: 'UTC',
+  askMode: AskMode.WESTERN,
+  askPersonaId: AskPersonaId.DIGITAL_SOULMATE,
+} as User;
 
-describe('AskService', () => {
+describe('AskService realtime conversations', () => {
   let em: any;
   let quota: any;
-  let jobDispatcher: any;
+  let jobs: any;
   let service: AskService;
 
   beforeEach(() => {
     jest.clearAllMocks();
     em = makeEm();
+    em.fork.mockReturnValue(em);
     quota = {
-      checkAndReserve: jest.fn().mockResolvedValue(undefined),
-      rollback: jest.fn().mockResolvedValue(undefined),
+      reserve: jest.fn().mockResolvedValue('quota:u1:ask-daily:20260915'),
+      refund: jest.fn().mockResolvedValue(undefined),
     };
-    jobDispatcher = { dispatch: jest.fn().mockResolvedValue(undefined) };
-    service = new AskService(em, quota, jobDispatcher);
+    jobs = { dispatch: jest.fn().mockResolvedValue(undefined) };
+    service = new AskService(em, quota, jobs);
   });
 
-  describe('sendAsk', () => {
-    it('send-ask-valid: reserves quota, persists a pending turn, dispatches the job, returns 202-shaped DTO', async () => {
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === User) return Promise.resolve(USER);
-        return Promise.resolve(null); // no session yet
-      });
+  it('creates a conversation, reserves one quota slot in the transaction, and queues a durable assistant message', async () => {
+    em.tx.findOne.mockImplementation((entity: unknown) =>
+      entity === User ? Promise.resolve(USER) : Promise.resolve(null),
+    );
 
-      const result = await service.sendAsk('u1', {
-        question: 'Will I travel?',
-      });
-
-      expect(quota.checkAndReserve).toHaveBeenCalledWith(
-        { userId: 'u1' },
-        'ask-daily',
-        expect.any(Date),
-        'UTC',
-      );
-      expect(em.persist).toHaveBeenCalled();
-      expect(em.flush).toHaveBeenCalled();
-      // HIGH-24: dispatched on the 'low' lane so this LLM-generation job
-      // never head-of-line-blocks the 'notification' push job's 'normal' lane.
-      expect(jobDispatcher.dispatch).toHaveBeenCalledWith(
-        'ask-reply',
-        { turnId: result.id },
-        { lane: 'low' },
-      );
-      expect(result.status).toBe(AskTurnStatus.PENDING);
-      expect(result.answer).toBeUndefined();
-      expect(result.question).toBe('Will I travel?');
+    const result = await service.createConversation(USER.id, {
+      clientMessageId: '11111111-1111-4111-8111-111111111112',
+      message: 'What should I focus on next?',
+      language: 'en',
+      currentLatitude: 10.8231,
+      currentLongitude: 106.6297,
     });
 
-    it('quota-exhausted: over-limit throws QUOTA-001/402 and never persists or dispatches', async () => {
-      em.findOne.mockResolvedValue(USER);
-      quota.checkAndReserve.mockRejectedValue(
-        new AppException('QUOTA-001', 402),
-      );
-
-      await expect(
-        service.sendAsk('u1', { question: 'Hi' }),
-      ).rejects.toMatchObject({ code: 'QUOTA-001', status: 402 });
-      expect(em.persist).not.toHaveBeenCalled();
-      expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
-      expect(quota.rollback).not.toHaveBeenCalled();
-    });
-
-    it('send-ask-persona: persists the caller-chosen personaId on the pending turn (normal branch)', async () => {
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === User) return Promise.resolve(USER);
-        return Promise.resolve(null);
-      });
-
-      await service.sendAsk('u1', {
-        question: 'Will I travel?',
-        personaId: 'classical-jyotishi',
-      });
-
-      expect(em.create).toHaveBeenCalledWith(
-        AskTurn,
-        expect.objectContaining({ personaId: 'classical-jyotishi' }),
-        expect.any(Object),
-      );
-    });
-
-    it('send-ask-language: persists the caller-chosen language on the pending turn (normal branch)', async () => {
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === User) return Promise.resolve(USER);
-        return Promise.resolve(null);
-      });
-
-      await service.sendAsk('u1', {
-        question: 'Will I travel?',
-        language: 'es',
-      });
-
-      expect(em.create).toHaveBeenCalledWith(
-        AskTurn,
-        expect.objectContaining({ language: 'es' }),
-        expect.any(Object),
-      );
-    });
-
-    it('LOW-26: rolls back quota when the turn persist/flush fails', async () => {
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === User) return Promise.resolve(USER);
-        return Promise.resolve(null);
-      });
-      const flushErr = new Error('DB down');
-      // First flush() is getOrCreateSession's (creating today's session);
-      // the second is the turn persist — that's the one LOW-26 guards.
-      em.flush.mockResolvedValueOnce(undefined).mockRejectedValueOnce(flushErr);
-
-      await expect(service.sendAsk('u1', { question: 'Hello' })).rejects.toBe(
-        flushErr,
-      );
-      expect(quota.rollback).toHaveBeenCalledWith(
-        { userId: 'u1' },
-        'ask-daily',
-        expect.any(Date),
-        'UTC',
-      );
-      expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
-    });
-
-    it('dispatches JOB-001 when the SQS dispatch fails (rolls back quota, drops the turn)', async () => {
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === User) return Promise.resolve(USER);
-        return Promise.resolve(null);
-      });
-      jobDispatcher.dispatch.mockRejectedValue(new Error('SQS down'));
-
-      await expect(
-        service.sendAsk('u1', { question: 'Hello' }),
-      ).rejects.toMatchObject({ code: 'JOB-001', status: 500 });
-      expect(quota.rollback).toHaveBeenCalledWith(
-        { userId: 'u1' },
-        'ask-daily',
-        expect.any(Date),
-        'UTC',
-      );
-      expect(em.remove).toHaveBeenCalled();
-    });
+    expect(quota.reserve).toHaveBeenCalledWith(
+      { userId: USER.id },
+      'ask-daily',
+      em.tx,
+      expect.any(Date),
+      'UTC',
+    );
+    expect(em.tx.getConnection().execute).toHaveBeenCalledWith(
+      'select pg_advisory_xact_lock(?, ?)',
+      [expect.any(Number), expect.any(Number)],
+      'all',
+      expect.anything(),
+    );
+    expect(em.tx.create).toHaveBeenCalledWith(
+      AskConversation,
+      expect.objectContaining({
+        userId: USER.id,
+        mode: AskMode.WESTERN,
+        personaId: AskPersonaId.DIGITAL_SOULMATE,
+      }),
+      expect.any(Object),
+    );
+    expect(em.tx.create).toHaveBeenCalledWith(
+      AskMessage,
+      expect.objectContaining({
+        role: AskMessageRole.USER,
+        status: AskMessageStatus.COMPLETED,
+        quotaState: AskQuotaState.RESERVED,
+      }),
+      expect.any(Object),
+    );
+    expect(em.tx.create).toHaveBeenCalledWith(
+      AskMessage,
+      expect.objectContaining({
+        role: AskMessageRole.ASSISTANT,
+        status: AskMessageStatus.QUEUED,
+        latestEventSequence: 1,
+      }),
+      expect.any(Object),
+    );
+    expect(em.tx.create).toHaveBeenCalledWith(
+      AskStreamEvent,
+      expect.objectContaining({
+        kind: AskStreamEventKind.STATUS,
+        sequence: 1,
+        payload: { status: AskMessageStatus.QUEUED },
+      }),
+      expect.any(Object),
+    );
+    expect(jobs.dispatch).toHaveBeenCalledWith(
+      'ask-generate-reply',
+      { assistantMessageId: result.assistantMessageId },
+      { lane: 'low' },
+    );
   });
 
-  describe('listTurns', () => {
-    it('returns a paginated, owner-scoped list (answer hidden until opened)', async () => {
-      const session = { id: 's1', userId: 'u1' } as AskSession;
-      const turn = {
-        id: 't1',
-        sessionId: 's1',
-        question: 'q',
-        answer: 'secret',
-        status: AskTurnStatus.ANSWERED,
-        envelopeOpenedAt: undefined,
-        answeredAt: undefined,
-        createdAt: new Date(),
-      } as AskTurn;
+  it('returns the original accepted result for a duplicate first-message id without reserving quota again', async () => {
+    const conversation = {
+      id: '22222222-2222-4222-8222-222222222222',
+      userId: USER.id,
+      initialClientMessageId: '11111111-1111-4111-8111-111111111112',
+    };
+    const userMessage = { id: 'u-message', conversationId: conversation.id };
+    const assistant = {
+      id: 'a-message',
+      status: AskMessageStatus.QUEUED,
+      latestEventSequence: 1,
+    };
+    em.tx.findOne.mockImplementation((entity: unknown, where: any) => {
+      if (entity === AskConversation) return Promise.resolve(conversation);
+      if (entity === AskMessage && where.clientMessageId) {
+        return Promise.resolve(userMessage);
+      }
+      if (entity === AskMessage && where.replyToMessageId) {
+        return Promise.resolve(assistant);
+      }
+      return Promise.resolve(null);
+    });
 
-      em.find.mockResolvedValue([session]);
-      em.findAndCount.mockResolvedValue([[turn], 1]);
+    const result = await service.createConversation(USER.id, {
+      clientMessageId: conversation.initialClientMessageId,
+      message: 'same logical request',
+      language: 'en',
+      currentLatitude: 0,
+      currentLongitude: 0,
+    });
 
-      const res = await service.listTurns('u1', {
-        page: 1,
-        limit: 20,
-        offset: 0,
-      });
+    expect(result).toEqual({
+      conversationId: conversation.id,
+      userMessageId: userMessage.id,
+      assistantMessageId: assistant.id,
+      generationStatus: AskMessageStatus.QUEUED,
+      latestEventSequence: 1,
+    });
+    expect(quota.reserve).not.toHaveBeenCalled();
+    expect(jobs.dispatch).not.toHaveBeenCalled();
+  });
 
-      // MEDIUM-23/25: bounded to the 30-day window (sessionDate/createdAt),
-      // not the caller's entire AskSession history.
-      expect(em.find).toHaveBeenCalledWith(AskSession, {
-        userId: 'u1',
-        sessionDate: { $gte: expect.any(String) },
-      });
-      expect(em.findAndCount).toHaveBeenCalledWith(
-        AskTurn,
+  it('rejects a distinct follow-up while an assistant generation is active', async () => {
+    const conversation = {
+      id: '33333333-3333-4333-8333-333333333333',
+      userId: USER.id,
+      nextOrdinal: 3,
+    };
+    em.tx.findOne.mockImplementation((entity: unknown, where: any) => {
+      if (entity === AskConversation) return Promise.resolve(conversation);
+      if (entity === User) return Promise.resolve(USER);
+      if (entity === AskMessage && where.clientMessageId)
+        return Promise.resolve(null);
+      if (entity === AskMessage && where.status) {
+        return Promise.resolve({ id: 'active-assistant' });
+      }
+      return Promise.resolve(null);
+    });
+
+    await expect(
+      service.sendMessage(USER.id, conversation.id, {
+        clientMessageId: '33333333-3333-4333-8333-333333333334',
+        message: 'Can you tell me more?',
+      }),
+    ).rejects.toMatchObject({ code: 'RES-002', status: 409 });
+    expect(quota.reserve).not.toHaveBeenCalled();
+  });
+
+  it('creates a follow-up pair with the next conversation ordinals', async () => {
+    const conversation = {
+      id: '33333333-3333-4333-8333-333333333333',
+      userId: USER.id,
+      nextOrdinal: 3,
+    };
+    em.tx.findOne.mockImplementation((entity: unknown, where: any) => {
+      if (entity === AskConversation) return Promise.resolve(conversation);
+      if (entity === User) return Promise.resolve(USER);
+      if (entity === AskMessage && where.clientMessageId)
+        return Promise.resolve(null);
+      if (entity === AskMessage && where.role) return Promise.resolve(null);
+      return Promise.resolve(null);
+    });
+
+    const result = await service.sendMessage(USER.id, conversation.id, {
+      clientMessageId: '33333333-3333-4333-8333-333333333334',
+      message: 'Can you tell me more?',
+    });
+
+    expect(quota.reserve).toHaveBeenCalledWith(
+      { userId: USER.id },
+      'ask-daily',
+      em.tx,
+      expect.any(Date),
+      'UTC',
+    );
+    expect(em.tx.create).toHaveBeenCalledWith(
+      AskMessage,
+      expect.objectContaining({ ordinal: 3, role: AskMessageRole.USER }),
+      expect.any(Object),
+    );
+    expect(em.tx.create).toHaveBeenCalledWith(
+      AskMessage,
+      expect.objectContaining({ ordinal: 4, role: AskMessageRole.ASSISTANT }),
+      expect.any(Object),
+    );
+    expect(conversation.nextOrdinal).toBe(5);
+    expect(jobs.dispatch).toHaveBeenCalledWith(
+      'ask-generate-reply',
+      { assistantMessageId: result.assistantMessageId },
+      { lane: 'low' },
+    );
+  });
+
+  it('keeps accepted work queued when immediate SQS dispatch fails', async () => {
+    jobs.dispatch.mockRejectedValue(new Error('SQS unavailable'));
+    em.tx.findOne.mockImplementation((entity: unknown) =>
+      entity === User ? Promise.resolve(USER) : Promise.resolve(null),
+    );
+
+    await expect(
+      service.createConversation(USER.id, {
+        clientMessageId: '11111111-1111-4111-8111-111111111113',
+        message: 'Queue me even if SQS is unavailable',
+        language: 'en',
+        currentLatitude: 0,
+        currentLongitude: 0,
+      }),
+    ).resolves.toMatchObject({ generationStatus: AskMessageStatus.QUEUED });
+  });
+
+  it('maps one latest message per cursor-paginated conversation without an N+1 query', async () => {
+    const conversation = {
+      id: 'conversation-1',
+      title: 'First question',
+      lastReadAt: null,
+      lastMessageAt: new Date('2026-09-15T00:00:00.000Z'),
+      createdAt: new Date('2026-09-14T00:00:00.000Z'),
+    };
+    em.findByCursor.mockResolvedValue({
+      items: [conversation],
+      totalCount: undefined,
+      startCursor: 'start',
+      endCursor: 'end',
+      hasNextPage: false,
+      hasPrevPage: false,
+    });
+    em.getConnection().execute.mockResolvedValue([
+      {
+        conversationId: conversation.id,
+        content: 'Complete reply',
+        role: AskMessageRole.ASSISTANT,
+        status: AskMessageStatus.COMPLETED,
+        completedAt: new Date('2026-09-15T00:00:00.000Z'),
+      },
+    ]);
+
+    const result = await service.listConversations(USER.id, { limit: 20 });
+
+    expect(result.data).toEqual([
+      expect.objectContaining({
+        id: conversation.id,
+        latestMessagePreview: 'Complete reply',
+        hasUnreadReply: true,
+      }),
+    ]);
+    expect(em.getConnection().execute).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns a chronological message page for an owned conversation detail', async () => {
+    const conversation = {
+      id: 'conversation-1',
+      userId: USER.id,
+      mode: AskMode.WESTERN,
+      personaId: AskPersonaId.DIGITAL_SOULMATE,
+      language: 'en',
+      currentLatitude: 0,
+      currentLongitude: 0,
+      title: 'Question',
+      lastMessageAt: new Date(),
+      createdAt: new Date(),
+    };
+    em.findOne.mockResolvedValue(conversation);
+    em.findByCursor.mockResolvedValue({
+      items: [
         {
-          sessionId: { $in: ['s1'] },
-          createdAt: { $gte: expect.any(Date) },
+          id: 'assistant',
+          role: AskMessageRole.ASSISTANT,
+          content: 'Reply',
+          status: AskMessageStatus.COMPLETED,
+          latestEventSequence: 3,
+          createdAt: new Date(),
         },
-        expect.any(Object),
-      );
-      expect(res.meta.total).toBe(1);
-      // envelope not opened → answer hidden
-      expect(res.data[0].answer).toBeUndefined();
+        {
+          id: 'user',
+          role: AskMessageRole.USER,
+          content: 'Question',
+          status: AskMessageStatus.COMPLETED,
+          latestEventSequence: 0,
+          createdAt: new Date(),
+        },
+      ],
+      totalCount: undefined,
+      startCursor: 'newest',
+      endCursor: 'oldest',
+      hasNextPage: false,
+      hasPrevPage: false,
     });
 
-    it('returns only an answer preview for an opened turn', async () => {
-      const session = { id: 's1', userId: 'u1' } as AskSession;
-      const turn = {
-        id: 't1',
-        sessionId: 's1',
-        question: 'q',
-        answer: `## Counsel\n\n${'A'.repeat(400)}`,
-        status: AskTurnStatus.ANSWERED,
-        envelopeOpenedAt: new Date('2026-09-15T00:00:00.000Z'),
-        answeredAt: new Date('2026-09-15T00:00:00.000Z'),
-        createdAt: new Date('2026-09-15T00:00:00.000Z'),
-      } as AskTurn;
-
-      em.find.mockResolvedValue([session]);
-      em.findAndCount.mockResolvedValue([[turn], 1]);
-
-      const res = await service.listTurns('u1', {
-        page: 1,
-        limit: 20,
-        offset: 0,
-      });
-
-      expect(res.data[0].answer).toBeUndefined();
-      expect(res.data[0].answerPreview).toHaveLength(281);
-      expect(res.data[0].answerPreview?.endsWith('…')).toBe(true);
+    const result = await service.getConversation(USER.id, conversation.id, {
+      limit: 20,
     });
 
-    it('returns an empty page when the user has no sessions', async () => {
-      em.find.mockResolvedValue([]);
-      const res = await service.listTurns('u1', {
-        page: 1,
-        limit: 20,
-        offset: 0,
-      });
-      expect(res.data).toEqual([]);
-      expect(res.meta.total).toBe(0);
-      expect(em.findAndCount).not.toHaveBeenCalled();
-    });
-
-    it('MEDIUM-23: applies the optional status filter when provided', async () => {
-      const session = { id: 's1', userId: 'u1' } as AskSession;
-      em.find.mockResolvedValue([session]);
-      em.findAndCount.mockResolvedValue([[], 0]);
-
-      await service.listTurns('u1', {
-        page: 1,
-        limit: 20,
-        offset: 0,
-        status: AskTurnStatus.PENDING,
-      });
-
-      expect(em.findAndCount).toHaveBeenCalledWith(
-        AskTurn,
-        expect.objectContaining({ status: AskTurnStatus.PENDING }),
-        expect.any(Object),
-      );
-    });
-
-    it('MEDIUM-23: omits the status filter when not provided', async () => {
-      const session = { id: 's1', userId: 'u1' } as AskSession;
-      em.find.mockResolvedValue([session]);
-      em.findAndCount.mockResolvedValue([[], 0]);
-
-      await service.listTurns('u1', { page: 1, limit: 20, offset: 0 });
-
-      const [, criteria] = em.findAndCount.mock.calls[0];
-      expect(criteria).not.toHaveProperty('status');
-    });
+    expect(result.messages.data.map((message) => message.id)).toEqual([
+      'user',
+      'assistant',
+    ]);
   });
 
-  describe('openEnvelope', () => {
-    it('open-envelope: reveals the answer (sets envelopeOpenedAt) for an owned turn', async () => {
-      const turn = { id: 't1', sessionId: 's1' } as AskTurn;
-      const session = { id: 's1', userId: 'u1' } as AskSession;
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === AskTurn) return Promise.resolve(turn);
-        if (entity === AskSession) return Promise.resolve(session);
-        return Promise.resolve(null);
-      });
+  it('marks only an owned conversation as read', async () => {
+    const conversation = { id: 'c1', userId: USER.id };
+    em.findOne.mockResolvedValue(conversation);
 
-      const res = await service.openEnvelope('u1', 't1');
+    await service.markRead(USER.id, conversation.id);
 
-      expect(turn.envelopeOpenedAt).toBeDefined();
-      expect(em.flush).toHaveBeenCalled();
-      expect(res.id).toBe('t1');
-    });
-
-    it('returns the full Markdown answer without updating an already opened turn', async () => {
-      const turn = {
-        id: 't1',
-        sessionId: 's1',
-        question: 'q',
-        answer: '## Counsel\n\n**Full Markdown reply**',
-        status: AskTurnStatus.ANSWERED,
-        mode: 'vedic',
-        envelopeOpenedAt: new Date('2026-09-15T00:00:00.000Z'),
-        createdAt: new Date('2026-09-15T00:00:00.000Z'),
-      } as AskTurn;
-      const session = { id: 's1', userId: 'u1' } as AskSession;
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === AskTurn) return Promise.resolve(turn);
-        if (entity === AskSession) return Promise.resolve(session);
-        return Promise.resolve(null);
-      });
-
-      const res = await service.openEnvelope('u1', 't1');
-
-      expect(res.answer).toBe('## Counsel\n\n**Full Markdown reply**');
-      expect(em.flush).not.toHaveBeenCalled();
-    });
-
-    it('returns 404 when the turn is not owned by the caller', async () => {
-      const turn = { id: 't1', sessionId: 's1' } as AskTurn;
-      const session = { id: 's1', userId: 'someone-else' } as AskSession;
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === AskTurn) return Promise.resolve(turn);
-        if (entity === AskSession) return Promise.resolve(session);
-        return Promise.resolve(null);
-      });
-
-      await expect(service.openEnvelope('u1', 't1')).rejects.toBeInstanceOf(
-        NotFoundException,
-      );
-    });
+    expect(conversation.lastReadAt).toBeInstanceOf(Date);
   });
 
-  describe('report', () => {
-    it('files an ASK_REPORT for an owned turn (REQ-ASK-004)', async () => {
-      const turn = { id: 't1', sessionId: 's1' } as AskTurn;
-      const session = { id: 's1', userId: 'u1' } as AskSession;
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === AskTurn) return Promise.resolve(turn);
-        if (entity === AskSession) return Promise.resolve(session);
-        return Promise.resolve(null);
-      });
+  it('rejects reporting a missing or non-owned assistant message', async () => {
+    em.findOne.mockResolvedValue(null);
+    await expect(
+      service.report(USER.id, 'missing', { reason: 'not relevant' }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(em.tx.create).not.toHaveBeenCalled();
+  });
 
-      const report = await service.report('u1', 't1', { reason: 'off-topic' });
-
-      expect(em.create).toHaveBeenCalledWith(
-        AskReport,
-        { askTurnId: 't1', reason: 'off-topic' },
-        expect.any(Object),
-      );
-      expect(em.persist).toHaveBeenCalled();
-      expect(report.reason).toBe('off-topic');
+  it('rejects reporting an assistant message that is still queued or generating', async () => {
+    em.tx.findOne.mockResolvedValue({
+      id: 'assistant-1',
+      conversationId: 'conversation-1',
+      role: AskMessageRole.ASSISTANT,
+      status: AskMessageStatus.GENERATING,
     });
 
-    it('returns 404 when reporting a turn not owned by the caller', async () => {
-      const turn = { id: 't1', sessionId: 's1' } as AskTurn;
-      const session = { id: 's1', userId: 'other' } as AskSession;
-      em.findOne.mockImplementation((entity: any) => {
-        if (entity === AskTurn) return Promise.resolve(turn);
-        if (entity === AskSession) return Promise.resolve(session);
-        return Promise.resolve(null);
-      });
+    await expect(
+      service.report(USER.id, 'assistant-1', { reason: 'not relevant' }),
+    ).rejects.toMatchObject({ code: 'RES-002', status: 409 });
+    expect(em.tx.create).not.toHaveBeenCalled();
+  });
 
-      await expect(
-        service.report('u1', 't1', { reason: 'x' }),
-      ).rejects.toBeInstanceOf(NotFoundException);
+  it('creates an owner-scoped report for a completed assistant message', async () => {
+    const assistant = {
+      id: 'assistant-1',
+      conversationId: 'conversation-1',
+      role: AskMessageRole.ASSISTANT,
+      status: AskMessageStatus.COMPLETED,
+    };
+    em.tx.findOne.mockImplementation((entity: unknown) => {
+      if (entity === AskMessage) return Promise.resolve(assistant);
+      if (entity === AskConversation) {
+        return Promise.resolve({
+          id: assistant.conversationId,
+          userId: USER.id,
+        });
+      }
+      return Promise.resolve(null);
+    });
+    em.tx.create.mockImplementation((_Entity: unknown, data: any) => ({
+      id: 'report-1',
+      createdAt: new Date(),
+      ...data,
+    }));
+
+    const result = await service.report(USER.id, assistant.id, {
+      reason: 'not relevant',
+    });
+
+    expect(result).toMatchObject({
+      id: 'report-1',
+      assistantMessageId: assistant.id,
+      reason: 'not relevant',
     });
   });
 });

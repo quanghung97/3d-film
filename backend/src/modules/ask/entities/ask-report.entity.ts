@@ -2,12 +2,11 @@ import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
 
 /**
- * ASK_REPORT — a user-filed report against an ASK_TURN (REQ-ASK-004). One row
- * per report; the turn may accumulate several. No DB-level FK — `ask_turn_id`
- * is a uuid column with an index only.
+ * ASK_REPORT — a user-filed report against an assistant message. UUID fields
+ * intentionally have no database FK, matching the repository convention.
  */
 export class AskReport extends BaseEntity {
-  askTurnId!: string;
+  assistantMessageId!: string;
   reason!: string;
 }
 
@@ -16,10 +15,16 @@ export const askReportSchema = new EntitySchema<AskReport, BaseEntity>({
   extends: baseEntitySchema,
   tableName: 'ask_reports',
   indexes: [
-    { properties: ['askTurnId'], name: 'ask_reports_ask_turn_id_index' },
+    {
+      properties: ['assistantMessageId'],
+      name: 'ask_reports_assistant_message_id_index',
+    },
   ],
   properties: {
-    askTurnId: { type: 'uuid', fieldName: 'ask_turn_id' },
+    assistantMessageId: {
+      type: 'uuid',
+      fieldName: 'assistant_message_id',
+    },
     reason: { type: 'text' },
   },
 });

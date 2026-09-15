@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:intl/intl.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -8,6 +7,7 @@ import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/notification/keys/notification_key.dart';
+import 'package:lifelight/presentation/notification/widgets/notification_turn_timestamp_mapper.dart';
 
 /// Figma's notification-center treatment for an Ask letter.
 class NotificationAskTurnCard extends StatelessWidget {
@@ -24,6 +24,10 @@ class NotificationAskTurnCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final unread = turn.envelopeOpenedAt == null;
     final preview = turn.answer?.trim();
+    final l10n = AppLocalizations.of(context)!;
+    final metadata = unread
+        ? l10n.notificationNew
+        : NotificationTurnTimestampMapper.fromTimestamp(turn.createdAt, l10n);
 
     return Semantics(
       button: true,
@@ -48,7 +52,7 @@ class NotificationAskTurnCard extends StatelessWidget {
               ],
             ),
             padding: EdgeInsets.all(1.5.r),
-            child: Ink(
+            child: Container(
               decoration: BoxDecoration(
                 gradient: AppGradients.ctaCardBackground,
                 borderRadius: BorderRadius.circular(.5.r),
@@ -70,6 +74,7 @@ class NotificationAskTurnCard extends StatelessWidget {
                           top: -2.r,
                           right: 2.r,
                           child: Container(
+                            key: NotificationKey.turnUnreadDot(turn.id),
                             width: 6.r,
                             height: 6.r,
                             decoration: BoxDecoration(
@@ -91,6 +96,7 @@ class NotificationAskTurnCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 turn.question,
+                                key: NotificationKey.turnTitle(turn.id),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: context.textTheme.body.text4Medium
@@ -102,32 +108,30 @@ class NotificationAskTurnCard extends StatelessWidget {
                             ),
                             SizedBox(width: 8.w),
                             Text(
-                              DateFormat.jm(
-                                Localizations.localeOf(context).toString(),
-                              ).format(turn.createdAt.toLocal()),
-                              style: context.textTheme.body.text5.copyWith(
-                                color: context.appColors.text.muted,
-                              ),
+                              metadata,
+                              key: NotificationKey.turnMetadata(turn.id),
+                              style: context.textTheme.body.text5Intrinsic
+                                  .copyWith(
+                                    color: context.appColors.text.muted,
+                                  ),
                             ),
                           ],
                         ),
-                        if (unread) ...[
-                          SizedBox(height: 2.h),
-                          Text(
-                            AppLocalizations.of(context)!.notificationNew,
-                            style: context.textTheme.body.text5.copyWith(
-                              color: context.appColors.text.yellow.primary,
-                            ),
-                          ),
-                        ] else if (preview != null && preview.isNotEmpty) ...[
+                        if (preview != null && preview.isNotEmpty) ...[
                           SizedBox(height: 2.h),
                           Text(
                             preview,
-                            maxLines: 3,
+                            key: NotificationKey.turnPreview(turn.id),
+                            maxLines: unread ? 2 : 3,
                             overflow: TextOverflow.ellipsis,
-                            style: context.textTheme.body.text5.copyWith(
-                              color: context.appColors.text.base.whiteSecondary,
-                            ),
+                            style: context.textTheme.body.text5Intrinsic
+                                .copyWith(
+                                  color: context
+                                      .appColors
+                                      .text
+                                      .base
+                                      .whiteSecondary,
+                                ),
                           ),
                         ],
                       ],

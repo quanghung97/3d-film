@@ -3,30 +3,32 @@ import { MikroOrmModule } from '@mikro-orm/nestjs';
 
 import { SecurityModule } from '@common/security/security.module';
 
-import { askSessionSchema } from './entities/ask-session.entity';
-import { askTurnSchema } from './entities/ask-turn.entity';
-import { askReportSchema } from './entities/ask-report.entity';
-import { AskService } from './services/ask.service';
+import { userSchema } from '@/modules/users/entities/user.entity';
+import {
+  askConversationSchema,
+  askMessageSchema,
+  askReportSchema,
+  askStreamEventSchema,
+} from './entities';
 import { AskController } from './controllers/ask.controller';
+import { AskService } from './services/ask.service';
+import { AskStreamService } from './services/ask-stream.service';
 
-/**
- * F06 "Ask the Vedas" feature module (API process only).
- *
- * `ask-daily` quota (QuotaService) and the `ask-reply` dispatcher (JobDispatcher)
- * are both provided by @Global modules, so no extra imports are required. The
- * reply job itself lives in the worker process (JobModule), not here.
- */
+/** HTTP/API wiring for durable Ask conversations. Worker and scheduler wiring
+ * remain in their dedicated process modules. */
 @Module({
   imports: [
     MikroOrmModule.forFeature([
-      askSessionSchema,
-      askTurnSchema,
+      askConversationSchema,
+      askMessageSchema,
       askReportSchema,
+      askStreamEventSchema,
+      userSchema,
     ]),
     SecurityModule,
   ],
-  providers: [AskService],
+  providers: [AskService, AskStreamService],
   controllers: [AskController],
-  exports: [AskService],
+  exports: [AskService, AskStreamService],
 })
 export class AskModule {}

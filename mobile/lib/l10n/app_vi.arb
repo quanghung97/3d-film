@@ -14,13 +14,6 @@
 
   "askPriestTitle": "Hỏi The Priest",
   "askPriestRemainingToday": "Còn 1 lượt trong hôm nay",
-  "askPriestLetterTitle": "Lá thư thiêng liêng",
-  "askPriestQuestionPlaceholder": "Viết câu hỏi từ trái tim bạn...",
-  "askPriestQuestionDescription": "Tìm kiếm sự dẫn lối về con đường cuộc sống, những trở ngại tâm linh hoặc sự giao hội vũ trụ. The Priest sẽ đọc thời tiết vũ trụ của bạn và gửi một phương thuốc Vệ Đà dành riêng cho bạn.",
-  "askPriestCharacterCount": "{count} / {max} ký tự",
-  "askPriestSendLetter": "Gửi thư",
-  "askPriestCancel": "Hủy",
-  "askPriestReplyNote": "Thư hồi đáp được niêm phong và gửi trong vòng 24 giờ",
 
   "cardSelectPro": "PRO",
   "inputCharacterCount": "{count}/{max} ký tự",
@@ -167,6 +160,36 @@
   "@notificationScreenEmpty": {"description": "Trạng thái trống của trung tâm thông báo"},
   "notificationNew": "Mới",
   "@notificationNew": {"description": "Nhãn của thư Ask chưa mở trong trung tâm thông báo"},
+  "notificationElapsedMinutes": "{count} phút",
+  "@notificationElapsedMinutes": {
+    "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài phút trong trung tâm thông báo",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "notificationElapsedHours": "{count} giờ",
+  "@notificationElapsedHours": {
+    "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài giờ trong trung tâm thông báo",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "notificationElapsedDays": "{count} ngày",
+  "@notificationElapsedDays": {
+    "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài ngày trong trung tâm thông báo",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "notificationElapsedWeeks": "{count} tuần",
+  "@notificationElapsedWeeks": {
+    "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài tuần trong trung tâm thông báo",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "notificationElapsedMonths": "{count} tháng",
+  "@notificationElapsedMonths": {
+    "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài tháng trong trung tâm thông báo",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "notificationElapsedYears": "{count} năm",
+  "@notificationElapsedYears": {
+    "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài năm trong trung tâm thông báo",
+    "placeholders": {"count": {"type": "int"}}
+  },
 
   "paywallTitle": "Nâng cấp Premium",
   "paywallBenefit1Title": "Truy cập không giới hạn",
@@ -271,43 +294,5 @@
   "askLetterListEmpty": "Các lá thư của bạn sẽ xuất hiện ở đây.",
   "@askLetterListEmpty": {"description": "Thông điệp hộp thư Ask trống"},
   "askLetterListComposeSemantics": "Hỏi Linh mục",
-  "@askLetterListComposeSemantics": {"description": "Nhãn hỗ trợ tiếp cận cho thao tác viết thư Ask"},
-
-  "askPriestProcessingTitle": "Linh mục đang đọc\nlá thư của bạn...",
-  "@askPriestProcessingTitle": {"description": "Tiêu đề lớp phủ xử lý sau khi gửi thư Ask"},
-  "askPriestProcessingDescription": "Đang chuẩn bị bản luận giải Vệ Đà và niêm phong hồi âm của bạn bằng sáp thiêng.",
-  "@askPriestProcessingDescription": {"description": "Mô tả lớp phủ xử lý sau khi gửi thư Ask"},
-  "askPriestBackToList": "Về danh sách thư",
-  "@askPriestBackToList": {"description": "Thao tác quay lại danh sách thư sau khi gửi Ask"},
-
-  "askReadReplyTitle": "Thư hồi đáp",
-  "@askReadReplyTitle": {"description": "Tiêu đề khi đọc thư hồi đáp Ask đã mở"},
-  "askReadReplyArrivedMinutes": "Đã trả lời {count} phút trước",
-  "@askReadReplyArrivedMinutes": {
-    "description": "Thời gian tương đối của hồi đáp nhận được vài phút trước",
-    "placeholders": {"count": {"type": "int"}}
-  },
-  "askReadReplyArrivedHours": "Đã trả lời {count} giờ trước",
-  "@askReadReplyArrivedHours": {
-    "description": "Thời gian tương đối của hồi đáp nhận được vài giờ trước",
-    "placeholders": {"count": {"type": "int"}}
-  },
-  "askReadReplyArrivedDays": "Đã trả lời {count} ngày trước",
-  "@askReadReplyArrivedDays": {
-    "description": "Thời gian tương đối của hồi đáp nhận được vài ngày trước",
-    "placeholders": {"count": {"type": "int"}}
-  },
-  "askReadReplyInquiry": "Câu hỏi của bạn",
-  "@askReadReplyInquiry": {"description": "Tiêu đề phía trên câu hỏi Ask ban đầu"},
-  "askReadReplyCounsel": "Lời khuyên Vệ Đà",
-  "@askReadReplyCounsel": {"description": "Nhãn cho phần giấy hồi đáp Vệ Đà"},
-  "askReadReplyPriest": "The Priest",
-  "@askReadReplyPriest": {"description": "Nhãn tác giả của hồi đáp Vệ Đà"},
-  "askReadReplyReport": "Báo cáo hồi đáp",
-  "@askReadReplyReport": {"description": "Nhãn thao tác báo cáo hồi đáp đang chờ xử lý"},
-  "askReadReplyShare": "Chia sẻ",
-  "@askReadReplyShare": {"description": "Nhãn thao tác chia sẻ hồi đáp"},
-
-  "askPriestEmptyQuestionError": "Câu hỏi không được để trống",
-  "@askPriestEmptyQuestionError": {"description": "Thông báo lỗi khi người dùng gửi câu hỏi trống"}
+  "@askLetterListComposeSemantics": {"description": "Nhãn hỗ trợ tiếp cận cho thao tác viết thư Ask"}
 }

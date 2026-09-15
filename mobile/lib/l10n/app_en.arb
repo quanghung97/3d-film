@@ -18,6 +18,37 @@
   "@notificationScreenEmpty": {"description": "Empty state shown in the notification center"},
   "notificationNew": "New",
   "@notificationNew": {"description": "Label for an unread Ask letter in the notification center"},
+  "notificationElapsedMinutes": "{count} min",
+  "@notificationElapsedMinutes": {
+    "description": "Relative timestamp for a sealed reply created minutes ago in the notification center",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "notificationElapsedHours": "{count} hr",
+  "@notificationElapsedHours": {
+    "description": "Relative timestamp for a sealed reply created hours ago in the notification center",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "notificationElapsedDays": "{count} d",
+  "@notificationElapsedDays": {
+    "description": "Relative timestamp for a sealed reply created days ago in the notification center",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "notificationElapsedWeeks": "{count} wk",
+  "@notificationElapsedWeeks": {
+    "description": "Relative timestamp for a sealed reply created weeks ago in the notification center",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "notificationElapsedMonths": "{count} mo",
+  "@notificationElapsedMonths": {
+    "description": "Relative timestamp for a sealed reply created months ago in the notification center",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "notificationElapsedYears": "{count} yr",
+  "@notificationElapsedYears": {
+    "description": "Relative timestamp for a sealed reply created years ago in the notification center",
+    "placeholders": {"count": {"type": "int"}}
+  },
+
   "routeNotFound": "Not found: {route}",
   "@routeNotFound": {
     "description": "Fallback screen message for an unknown route",
@@ -39,26 +70,6 @@
   "@askPriestTitle": {"description": "Ask The Priest screen title"},
   "askPriestRemainingToday": "1 of 1 remaining today",
   "@askPriestRemainingToday": {"description": "Remaining daily questions"},
-  "askPriestLetterTitle": "The Sacred Letter",
-  "@askPriestLetterTitle": {"description": "Sacred letter editor title"},
-  "askPriestQuestionPlaceholder": "Write your heart's question...",
-  "@askPriestQuestionPlaceholder": {"description": "Question field placeholder title"},
-  "askPriestQuestionDescription": "Seek guidance on life's path, spiritual blocks, or cosmic alignments. The Priest will read your cosmic weather and seal a personalized Vedic remedy.",
-  "@askPriestQuestionDescription": {"description": "Question field placeholder description"},
-  "askPriestCharacterCount": "{count} / {max} characters",
-  "@askPriestCharacterCount": {
-    "description": "Ask The Priest question character counter",
-    "placeholders": {
-      "count": {"type": "int"},
-      "max": {"type": "int"}
-    }
-  },
-  "askPriestSendLetter": "Send Letter",
-  "@askPriestSendLetter": {"description": "Submit question button label"},
-  "askPriestCancel": "Cancel",
-  "@askPriestCancel": {"description": "Cancel question button label"},
-  "askPriestReplyNote": "Replies are sealed and arrive within 24 hours",
-  "@askPriestReplyNote": {"description": "Ask The Priest reply timing note"},
 
   "cardSelectPro": "PRO",
   "@cardSelectPro": {"description": "Paid-tier badge on a selectable card"},
@@ -383,42 +394,5 @@
   "askLetterListEmpty": "Your letters will appear here.",
   "@askLetterListEmpty": {"description": "Empty Ask letter inbox message"},
   "askLetterListComposeSemantics": "Ask the Priest",
-  "@askLetterListComposeSemantics": {"description": "Accessible label for the Ask letter compose action"},
-
-  "askPriestProcessingTitle": "The Priest is reading\nyour letter...",
-  "@askPriestProcessingTitle": {"description": "Processing overlay title after submitting an Ask letter"},
-  "askPriestProcessingDescription": "Preparing your Vedic cosmic alignment report and sealing your reply in sacred wax.",
-  "@askPriestProcessingDescription": {"description": "Processing overlay description after submitting an Ask letter"},
-  "askPriestBackToList": "Back to list",
-  "@askPriestBackToList": {"description": "Action returning from Ask processing to the letter list"},
-
-  "askReadReplyTitle": "Sealed Reply",
-  "@askReadReplyTitle": {"description": "Title shown while reading an opened Ask reply"},
-  "askReadReplyArrivedMinutes": "Arrived {count}m ago",
-  "@askReadReplyArrivedMinutes": {
-    "description": "Relative arrival time for a reply received minutes ago",
-    "placeholders": {"count": {"type": "int"}}
-  },
-  "askReadReplyArrivedHours": "Arrived {count}h ago",
-  "@askReadReplyArrivedHours": {
-    "description": "Relative arrival time for a reply received hours ago",
-    "placeholders": {"count": {"type": "int"}}
-  },
-  "askReadReplyArrivedDays": "Arrived {count}d ago",
-  "@askReadReplyArrivedDays": {
-    "description": "Relative arrival time for a reply received days ago",
-    "placeholders": {"count": {"type": "int"}}
-  },
-  "askReadReplyInquiry": "Your Inquiry",
-  "@askReadReplyInquiry": {"description": "Heading above the original Ask question"},
-  "askReadReplyCounsel": "Vedic Counsel",
-  "@askReadReplyCounsel": {"description": "Label for the Vedic reply parchment"},
-  "askReadReplyPriest": "The Priest",
-  "@askReadReplyPriest": {"description": "Author label for the Vedic reply"},
-  "askReadReplyReport": "Report reply",
-  "@askReadReplyReport": {"description": "TODO action label for reporting a reply"},
-  "askReadReplyShare": "Share",
-  "@askReadReplyShare": {"description": "Action label for sharing a reply"},
-  "askPriestEmptyQuestionError": "Question cannot be empty",
-  "@askPriestEmptyQuestionError": {"description": "Error message shown when the user submits an empty question"}
+  "@askLetterListComposeSemantics": {"description": "Accessible label for the Ask letter compose action"}
 }

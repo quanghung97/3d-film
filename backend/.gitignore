@@ -45,6 +45,7 @@ coverage/
 *.db
 *.bak
 *.backup
+backend_demo/
 
 # Throwaway-DB MikroORM snapshots (e.g. genie_ai_migtest used for migration
 # up/down verification). The canonical .snapshot-genie_ai.json stays tracked.

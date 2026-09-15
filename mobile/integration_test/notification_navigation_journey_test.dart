@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
@@ -18,8 +19,10 @@ import 'package:lifelight/presentation/notification/cubit/notification_badge_cub
 import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
 
+import '../test/support/test_auth_bloc.dart';
+
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('opens the notification center from the Home bell', (
     tester,
@@ -31,6 +34,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(NotificationKey.screen), findsOneWidget);
+    expect(find.byKey(NotificationKey.turnItem('unread-turn')), findsOneWidget);
+    await binding.takeScreenshot('notification-ask-turn-card');
+    if (const bool.fromEnvironment('CAPTURE_NOTIFICATION_ASK_TURN_CARD')) {
+      await Future<void>.delayed(const Duration(seconds: 60));
+    }
   });
 }
 
@@ -42,6 +50,7 @@ Widget _harness() {
         path: Routes.home,
         builder: (context, state) => MultiBlocProvider(
           providers: [
+            BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
             BlocProvider<AskLetterListBloc>(
               create: (_) => AskLetterListBloc(_AskRepository()),
             ),
@@ -78,8 +87,35 @@ Widget _harness() {
 
 final class _AskRepository implements IAskRepository {
   @override
-  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) async =>
-      const AskTurnPageEntity(turns: <AskTurnEntity>[], hasNextPage: false);
+  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) async {
+    final now = DateTime.now().toUtc();
+    return AskTurnPageEntity(
+      turns: [
+        AskTurnEntity(
+          id: 'unread-turn',
+          sessionId: 'session-1',
+          question: 'Tử vi hôm nay: Sư Tử',
+          answer:
+              'Năng lượng sáng tạo dồi dào sẽ giúp bạn hoàn thành tốt các mục tiêu tài chính mới trong ...',
+          status: AskTurnStatus.answered,
+          mode: AskMode.vedic,
+          createdAt: now,
+        ),
+        AskTurnEntity(
+          id: 'opened-turn',
+          sessionId: 'session-1',
+          question: 'Trăng tròn tại cung Cự Giải',
+          answer:
+              'Đêm nay Trăng tròn soi sáng các vấn đề về gia đình. Hãy dành thời gian để chăm sóc ngôi nhà và kết nối cảm xúc.',
+          status: AskTurnStatus.answered,
+          mode: AskMode.vedic,
+          createdAt: now.subtract(const Duration(hours: 5)),
+          envelopeOpenedAt: now,
+        ),
+      ],
+      hasNextPage: false,
+    );
+  }
 
   @override
   Future<AskTurnEntity> openTurn(String turnId) => throw UnimplementedError();

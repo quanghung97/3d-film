@@ -22,10 +22,10 @@ class InboxHeaderSection extends StatelessWidget {
       trailing: Semantics(
         label: l10n.askLetterListComposeSemantics,
         button: true,
-        child: IconButton(
+        child: InkWell(
           key: AskLetterListKey.composeButton,
-          onPressed: onCompose,
-          icon: Assets.images.askLetterCompose.image(
+          onTap: onCompose,
+          child: Assets.images.askLetterCompose.image(
             width: 30.w,
             height: 39.h,
             fit: BoxFit.contain,

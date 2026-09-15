@@ -56,7 +56,7 @@ class _AskLetterListLayout extends StatelessWidget {
           child: InboxLettersSection(
             onOpenTurn: actions.openTurn,
             onRefresh: actions.refresh,
-          onLoadMore: actions.loadMore,
+            onLoadMore: actions.loadMore,
           ),
         ),
       ],
@@ -89,9 +89,8 @@ class _AskLetterListActions {
     );
   }
 
-  Future<void> openTurn(String turnId) async {
-    final opened = await _context.push<bool>(Routes.askReadReplyFor(turnId));
-    if (opened == true && _context.mounted) _refresh();
+  void openTurn(String _) {
+    // TODO(ask-realtime): Open the conversation detail when it is available.
   }
 
   void _refresh() {

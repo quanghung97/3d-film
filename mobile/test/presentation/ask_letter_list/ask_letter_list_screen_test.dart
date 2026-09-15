@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
@@ -215,7 +217,45 @@ void main() {
 
     expect(find.byKey(AskLetterListKey.loadMoreIndicator), findsNothing);
   });
+
+  testWidgets('keeps a tapped letter in the inbox until detail is available', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final router = GoRouter(
+      initialLocation: Routes.home,
+      routes: [
+        GoRoute(
+          path: Routes.home,
+          builder: (context, state) => BlocProvider<AskLetterListBloc>(
+            create: (_) =>
+                AskLetterListBloc(_LoadedAskRepository())
+                  ..add(const AskLetterListEvent.started()),
+            child: const Scaffold(body: AskLetterListScreen()),
+          ),
+        ),
+        GoRoute(
+          path: _legacyAskReadReplyRoute,
+          builder: (context, state) => const SizedBox(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router));
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(
+      find.byKey(AskLetterListKey.sealedTurnItem(_sealedTurn.id)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(AskLetterListKey.screen), findsOneWidget);
+  });
 }
+
+const _legacyAskReadReplyRoute = '/ask-read-reply/:turnId';
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
@@ -226,6 +266,17 @@ Widget _harness(Widget child) => ScreenUtilPlusInit(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: child,
+  ),
+);
+
+Widget _routerHarness(GoRouter router) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp.router(
+    theme: AppTheme.light,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: router,
   ),
 );
 

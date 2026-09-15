@@ -25,7 +25,6 @@ class AppBarWrapper extends StatelessWidget {
   final String? description;
   final Widget? trailing;
   final VoidCallback? onBack;
-  // final double height;
   final TextStyle? titleStyle;
   final TextStyle? descriptionStyle;
   final bool hasLeading;
@@ -51,7 +50,6 @@ class AppBarWrapper extends StatelessWidget {
           if (trailing == null || !hasLeading)
             Container(
               alignment: Alignment.centerLeft,
-
               padding: EdgeInsets.only(left: hasLeading ? 44.w : 0),
               child: _TitleBlock(
                 title: title,

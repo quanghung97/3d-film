@@ -11,10 +11,7 @@ import 'package:lifelight/presentation/component_audit/component_audit_screen.da
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/home/home_page_view.dart';
 import 'package:lifelight/presentation/ask_priest/ask_priest_screen.dart';
-import 'package:lifelight/presentation/ask_priest/bloc/ask_priest_bloc.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
-import 'package:lifelight/presentation/ask_read_reply/ask_read_reply_screen.dart';
-import 'package:lifelight/presentation/ask_read_reply/bloc/ask_read_reply_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -56,7 +53,6 @@ const Set<String> _authenticatedReachable = {
   Routes.home,
   Routes.askLetterList,
   Routes.notifications,
-  Routes.askReadReply,
   Routes.askPriest,
   Routes.paywall,
   Routes.ahaMoment,
@@ -133,28 +129,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: Routes.askPriest,
         name: Routes.askPriest,
-        builder: (context, state) => BlocProvider<AskPriestBloc>(
-          create: (_) => sl<AskPriestBloc>(),
-          child: const AskThePriestScreen(),
-        ),
-      ),
-      GoRoute(
-        path: Routes.askReadReply,
-        name: Routes.askReadReply,
-        builder: (context, state) {
-          final turnId = state.pathParameters['turnId'];
-          if (turnId == null || turnId.isEmpty) {
-            return _PlaceholderScreen(
-              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
-            );
-          }
-
-          return BlocProvider<AskReadReplyBloc>(
-            create: (_) =>
-                sl<AskReadReplyBloc>()..add(AskReadReplyEvent.started(turnId)),
-            child: const AskReadReplyScreen(),
-          );
-        },
+        builder: (context, state) => const AskThePriestScreen(),
       ),
       GoRoute(
         path: Routes.paywall,
@@ -246,8 +221,7 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
 }
 
 bool _isAuthenticatedReachable(String location) =>
-    _authenticatedReachable.contains(location) ||
-    location.startsWith(Routes.askReadReplyPrefix);
+    _authenticatedReachable.contains(location);
 
 /// Temporary route target shown until a real screen task fills its builder.
 class _PlaceholderScreen extends StatelessWidget {
