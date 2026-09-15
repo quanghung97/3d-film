@@ -22,6 +22,7 @@ import { PaginatedResponseDto } from '@common/dto';
 
 import { AskService } from '../services/ask.service';
 import { AskTurnDto } from '../dto/ask-turn.dto';
+import { AskTurnPreviewDto } from '../dto/ask-turn-preview.dto';
 import { AskTurnIdParamDto } from '../dto/ask-turn-id-param.dto';
 import { CreateTurnDto } from '../dto/create-turn.dto';
 import { ReportTurnDto } from '../dto/report-turn.dto';
@@ -67,14 +68,14 @@ export class AskController {
   @Get('turns')
   @ApiOperation({
     summary:
-      'List your ask turns from the last 30 days (answer hidden until opened)',
+      'List your ask turns from the last 30 days with a compact answer preview',
   })
   @ApiResponse({ status: 200, description: 'paginated list of ask turns' })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   async listTurns(
     @CurrentUserId() userId: string,
     @Query() query: ListTurnsQueryDto,
-  ): Promise<PaginatedResponseDto<AskTurnDto>> {
+  ): Promise<PaginatedResponseDto<AskTurnPreviewDto>> {
     return this.askService.listTurns(userId, query);
   }
 

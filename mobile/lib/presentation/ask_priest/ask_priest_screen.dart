@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
@@ -62,6 +63,7 @@ class _AskThePriestScreenState extends State<AskThePriestScreen> {
       AppToast.show(
         message: AppLocalizations.of(context)!.askPriestEmptyQuestionError,
         type: AppToastType.error,
+        messageKey: AskPriestKey.errorMessage,
       );
       return;
     }
@@ -90,32 +92,27 @@ class _AskThePriestScreenState extends State<AskThePriestScreen> {
                   AppBarWrapper(
                     title: l10n.askPriestTitle,
                     description: l10n.askPriestRemainingToday,
+                    padding: EdgeInsets.fromLTRB(20.w, 16.h, 0, 16.h),
                   ),
                   Expanded(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
-                        AppSpacing.md,
-                        AppSpacing.lg,
-                        AppSpacing.xl,
-                      ),
-                      child: Column(
-                        children: [
-                          //* Sacred Letter Section: Figma's paper, frame, quill, and editor.
-                          SacredLetterCard(
+                    child: Column(
+                      children: [
+                        //* Sacred Letter Section: Figma's paper, frame, quill, and editor.
+                        Expanded(
+                          child: SacredLetterCard(
                             onChanged: (value) => _question = value,
                           ),
-                          SizedBox(height: AppSpacing.sm),
-                          //* Letter Actions Section: submits through the compose BLoC.
-                          AskPriestActions(
-                            onSend: _onSendLetter,
-                            onCancel: () => Navigator.of(context).maybePop(),
-                          ),
-                          SizedBox(height: AppSpacing.sm),
-                          //* Reply Note Section: sealed-reply illustration and helper copy.
-                          AskPriestReplyNote(text: l10n.askPriestReplyNote),
-                        ],
-                      ),
+                        ),
+                        SizedBox(height: AppSpacing.sm),
+                        //* Letter Actions Section: submits through the compose BLoC.
+                        AskPriestActions(
+                          onSend: _onSendLetter,
+                          onCancel: () => Navigator.of(context).maybePop(),
+                        ),
+                        SizedBox(height: AppSpacing.sm),
+                        //* Reply Note Section: sealed-reply illustration and helper copy.
+                        AskPriestReplyNote(text: l10n.askPriestReplyNote),
+                      ],
                     ),
                   ),
                 ],

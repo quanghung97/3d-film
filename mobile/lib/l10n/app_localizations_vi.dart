@@ -809,7 +809,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get askLetterListComposeSemantics => 'Hỏi Linh mục';
 
   @override
-  String get askPriestProcessingTitle => 'Linh mục đang đọc lá thư của bạn...';
+  String get askPriestProcessingTitle => 'Linh mục đang đọc\nlá thư của bạn...';
 
   @override
   String get askPriestProcessingDescription =>

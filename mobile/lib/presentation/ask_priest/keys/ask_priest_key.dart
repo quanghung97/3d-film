@@ -23,6 +23,18 @@ abstract final class AskPriestKey {
   static const processingOverlay = ValueKey<String>(
     'presentation.askPriest.processingOverlay',
   );
+  static const processingLetterArtwork = ValueKey<String>(
+    'presentation.askPriest.processingLetterArtwork',
+  );
+  static const processingTitle = ValueKey<String>(
+    'presentation.askPriest.processingTitle',
+  );
+  static const processingDescription = ValueKey<String>(
+    'presentation.askPriest.processingDescription',
+  );
+  static const errorMessage = ValueKey<String>(
+    'presentation.askPriest.errorMessage',
+  );
   static const backToListButton = ValueKey<String>(
     'presentation.askPriest.backToListButton',
   );

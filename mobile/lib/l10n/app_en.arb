@@ -375,7 +375,7 @@
   "askLetterListComposeSemantics": "Ask the Priest",
   "@askLetterListComposeSemantics": {"description": "Accessible label for the Ask letter compose action"},
 
-  "askPriestProcessingTitle": "The Priest is reading your letter...",
+  "askPriestProcessingTitle": "The Priest is reading\nyour letter...",
   "@askPriestProcessingTitle": {"description": "Processing overlay title after submitting an Ask letter"},
   "askPriestProcessingDescription": "Preparing your Vedic cosmic alignment report and sealing your reply in sacred wax.",
   "@askPriestProcessingDescription": {"description": "Processing overlay description after submitting an Ask letter"},

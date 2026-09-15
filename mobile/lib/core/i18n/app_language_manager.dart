@@ -4,7 +4,7 @@ import 'package:injectable/injectable.dart';
 @lazySingleton
 class AppLanguageManager {
   /// The fallback language used before the persisted preference is restored.
-  static const defaultLanguageCode = 'en';
+  static const defaultLanguageCode = 'vi';
 
   String _languageCode = defaultLanguageCode;
 

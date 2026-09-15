@@ -97,6 +97,27 @@ void main() {
 
     expect(repository.submittedQuestion, 'What should I focus on?');
   });
+
+  testWidgets('rejects a blank letter without submitting it', (tester) async {
+    _setFigmaViewport(tester);
+    final repository = _RecordingAskRepository();
+    final bloc = AskPriestBloc(repository);
+    addTearDown(bloc.close);
+    await tester.pumpWidget(
+      _harness(
+        BlocProvider.value(value: bloc, child: const AskThePriestScreen()),
+      ),
+    );
+
+    await tester.tap(find.byKey(AskPriestKey.sendButton));
+    await tester.pump();
+
+    final error = find.byKey(AskPriestKey.errorMessage);
+    expect(error, findsOneWidget);
+    expect(tester.widget<Text>(error).data, 'Question cannot be empty');
+    expect(repository.submittedQuestion, isNull);
+    await tester.pump(const Duration(seconds: 3));
+  });
 }
 
 void _setFigmaViewport(WidgetTester tester) {

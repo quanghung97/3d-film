@@ -2,9 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { AskTurnStatus } from '../enums';
 
 /**
- * Public representation of an ASK_TURN. `answer` is omitted until the envelope
- * has been opened (envelopeOpenedAt set) — the client only sees `question`,
- * status and ids while pending.
+ * Full representation returned after opening an ASK_TURN envelope.
  */
 export class AskTurnDto {
   @ApiProperty() id!: string;
@@ -28,12 +26,11 @@ export class AskTurnDto {
     answeredAt?: Date;
     createdAt: Date;
   }): AskTurnDto {
-    const opened = !!turn.envelopeOpenedAt;
     return {
       id: turn.id,
       sessionId: turn.sessionId,
       question: turn.question,
-      answer: opened ? turn.answer : undefined,
+      answer: turn.answer,
       status: turn.status,
       mode: turn.mode,
       envelopeOpenedAt: turn.envelopeOpenedAt,

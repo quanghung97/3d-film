@@ -111,20 +111,20 @@ void main() {
             .data,
         r'$99.99',
       );
-    expect(
-      tester
-          .widget<SingleChildScrollView>(find.byKey(PaywallKey.scrollView))
-          .scrollDirection,
-      Axis.vertical,
-    );
-    expect(
-      tester
-          .widget<SingleChildScrollView>(
-            find.byKey(PaywallKey.featureChipsScroll),
-          )
-          .scrollDirection,
-      Axis.horizontal,
-    );
+      expect(
+        tester
+            .widget<SingleChildScrollView>(find.byKey(PaywallKey.scrollView))
+            .scrollDirection,
+        Axis.vertical,
+      );
+      expect(
+        tester
+            .widget<SingleChildScrollView>(
+              find.byKey(PaywallKey.featureChipsScroll),
+            )
+            .scrollDirection,
+        Axis.horizontal,
+      );
     },
   );
 }

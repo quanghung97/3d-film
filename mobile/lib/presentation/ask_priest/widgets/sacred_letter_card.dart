@@ -41,7 +41,6 @@ class _SacredLetterCardState extends State<SacredLetterCard> {
 
     return SizedBox(
       width: 358.w,
-      height: 502.h,
       child: Stack(
         clipBehavior: Clip.none,
         children: [

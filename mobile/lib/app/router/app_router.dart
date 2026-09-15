@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/go_router_refresh_stream.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
@@ -11,7 +12,6 @@ import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/home/home_screen.dart';
 import 'package:lifelight/presentation/ask_priest/ask_priest_screen.dart';
 import 'package:lifelight/presentation/ask_priest/bloc/ask_priest_bloc.dart';
-import 'package:lifelight/presentation/ask_letter_list/ask_letter_list_screen.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
 import 'package:lifelight/presentation/ask_read_reply/ask_read_reply_screen.dart';
 import 'package:lifelight/presentation/ask_read_reply/bloc/ask_read_reply_bloc.dart';
@@ -107,17 +107,13 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: Routes.home,
         name: Routes.home,
-        builder: (context, state) =>
-            HomeScreen(onAskPressed: () => context.push(Routes.askLetterList)),
+        builder: (context, state) => _homeRoute(),
       ),
       GoRoute(
         path: Routes.askLetterList,
         name: Routes.askLetterList,
-        builder: (context, state) => BlocProvider<AskLetterListBloc>(
-          create: (_) =>
-              sl<AskLetterListBloc>()..add(const AskLetterListEvent.started()),
-          child: const AskLetterListScreen(),
-        ),
+        builder: (context, state) =>
+            _homeRoute(initialIndex: AppBottomNavDestination.ask.index),
       ),
       GoRoute(
         path: Routes.askPriest,
@@ -199,6 +195,12 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
     ),
   );
 }
+
+Widget _homeRoute({int initialIndex = 0}) => BlocProvider<AskLetterListBloc>(
+  create: (_) =>
+      sl<AskLetterListBloc>()..add(const AskLetterListEvent.started()),
+  child: HomeScreen(initialIndex: initialIndex),
+);
 
 /// Pure redirect decision, extracted so it is unit-testable without a widget.
 String? _resolveRedirect(AuthBloc authBloc, String location) {

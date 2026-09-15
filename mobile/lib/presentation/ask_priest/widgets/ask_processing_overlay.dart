@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -25,39 +24,51 @@ class AskProcessingOverlay extends StatelessWidget {
       child: SizedBox(
         key: AskPriestKey.processingOverlay,
         width: 368.w,
+        height: 484.h,
         child: Stack(
+          clipBehavior: Clip.none,
           children: [
-            const Positioned.fill(child: AppDialogBg()),
-            Padding(
-              padding: EdgeInsets.fromLTRB(12.w, 20.h, 12.w, 20.h),
+            Positioned(
+              left: -15.5.w,
+              top: 0,
+              width: 398.4.w,
+              height: 488.8.h,
+              child: Assets.images.askPriestProcessingLetter.image(
+                key: AskPriestKey.processingLetterArtwork,
+                fit: BoxFit.fill,
+                excludeFromSemantics: true,
+              ),
+            ),
+            Positioned(
+              left: 11.w,
+              right: 11.w,
+              bottom: 20.h,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Assets.images.askLetterSealedEnvelope.image(
-                    width: 344.w,
-                    height: 124.h,
-                    fit: BoxFit.fill,
-                    excludeFromSemantics: true,
-                  ),
-                  SizedBox(height: 24.h),
                   Text(
                     l10n.askPriestProcessingTitle,
+                    key: AskPriestKey.processingTitle,
                     textAlign: TextAlign.center,
                     style: context.textTheme.title.medium.copyWith(
                       color: colors.text.onOverlay,
                     ),
                   ),
-                  SizedBox(height: 12.h),
-                  Text(
-                    l10n.askPriestProcessingDescription,
-                    textAlign: TextAlign.center,
-                    style: context.textTheme.body.text1.copyWith(
-                      color: colors.text.onOverlay,
+                  SizedBox(height: 6.h),
+                  SizedBox(
+                    width: 324.w,
+                    child: Text(
+                      l10n.askPriestProcessingDescription,
+                      key: AskPriestKey.processingDescription,
+                      textAlign: TextAlign.center,
+                      style: context.textTheme.body.text4Medium.copyWith(
+                        color: colors.text.onOverlay,
+                      ),
                     ),
                   ),
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 6.h),
                   SizedBox(
-                    width: double.infinity,
+                    width: 346.w,
                     child: AppButton(
                       label: l10n.askPriestBackToList,
                       onPressed: onBackToList,

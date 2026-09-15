@@ -20,7 +20,8 @@ class AskPriestActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return SizedBox(
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
       width: double.infinity,
       child: Column(
         children: [

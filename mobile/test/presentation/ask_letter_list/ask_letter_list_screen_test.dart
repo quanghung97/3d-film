@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
@@ -66,12 +67,17 @@ void main() {
     );
     expect(
       tester
-          .widget<Text>(
+          .widget<MarkdownPreview>(
             find.byKey(AskLetterListKey.answerPreview(_openedTurn.id)),
           )
           .data,
       'Focus on steady work.',
     );
+    final answerPreview = tester.widget<MarkdownPreview>(
+      find.byKey(AskLetterListKey.answerPreview(_openedTurn.id)),
+    );
+    expect(answerPreview.maxLines, 1);
+    expect(answerPreview.overflow, TextOverflow.ellipsis);
   });
 
   testWidgets('keeps the inbox chrome and presents a failure as a toast', (

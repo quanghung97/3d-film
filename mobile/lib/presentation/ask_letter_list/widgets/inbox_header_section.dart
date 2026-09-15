@@ -19,6 +19,7 @@ class InboxHeaderSection extends StatelessWidget {
       hasLeading: false,
       title: l10n.askLetterListTitle,
       description: l10n.askLetterListSubtitle,
+      padding: EdgeInsets.fromLTRB(20.w, 16.h, 0, 16.h),
       trailing: Semantics(
         label: l10n.askLetterListComposeSemantics,
         button: true,

@@ -15,6 +15,7 @@ class AskLetterListContent extends StatelessWidget {
     required this.onRefresh,
     required this.onLoadMore,
     this.isLoadingMore = false,
+    this.canLoadMore = true,
     super.key,
   });
 
@@ -23,6 +24,7 @@ class AskLetterListContent extends StatelessWidget {
   final RefreshCallback onRefresh;
   final VoidCallback onLoadMore;
   final bool isLoadingMore;
+  final bool canLoadMore;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +36,7 @@ class AskLetterListContent extends StatelessWidget {
           onRefresh: onRefresh,
           onLoadMore: onLoadMore,
           isLoadingMore: isLoadingMore,
+          canLoadMore: canLoadMore,
           child: ListView.separated(
             key: AskLetterListKey.scrollable,
             physics: const AlwaysScrollableScrollPhysics(),

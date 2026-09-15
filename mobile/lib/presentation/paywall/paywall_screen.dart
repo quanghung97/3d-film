@@ -123,7 +123,7 @@ class PaywallScreen extends StatelessWidget {
                       20.verticalSpace,
                       //* Row chip can scoll horizontally
                       PaywallFeatureChips(
-                        key: PaywallKey.featureChipsScroll,
+                        scrollKey: PaywallKey.featureChipsScroll,
                         features: selectedPlanType.features,
                       ),
                       24.verticalSpace,

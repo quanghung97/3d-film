@@ -800,7 +800,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askLetterListComposeSemantics => 'Ask the Priest';
 
   @override
-  String get askPriestProcessingTitle => 'The Priest is reading your letter...';
+  String get askPriestProcessingTitle =>
+      'The Priest is reading\nyour letter...';
 
   @override
   String get askPriestProcessingDescription =>

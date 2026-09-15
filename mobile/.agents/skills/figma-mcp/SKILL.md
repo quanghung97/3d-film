@@ -82,8 +82,8 @@ conversion also needs the pinned Dart formatter and, for structural tokens,
 ## Mandatory rules
 
 These are non-negotiable because getting them wrong either breaks the workflow
-for the next run or leaks a credential -- everything else in this skill is a
-default you can deviate from with good reason.
+for the next run, leaks a credential, or violates design fidelity. Workflow
+examples outside these rules are defaults that can be adapted with good reason.
 
 1. Send authenticated API requests only to `https://api.figma.com`. Download
    exported assets from URLs returned by that API without forwarding the token.
@@ -127,6 +127,10 @@ default you can deviate from with good reason.
     `references/section-handoff.md`. Link each requested section and each reused
     or new component to its verified Figma source and implementation. A parent
     screen link alone is insufficient.
+
+18. Follow [Figma → Flutter token fidelity](../../rules/figma-flutter-tokens.md)
+    for every text style and color. Preserve exact variants and bindings; never
+    approximate missing mappings with local overrides or guessed opacity.
 
 ## Workflow
 

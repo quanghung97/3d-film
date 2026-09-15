@@ -2,11 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
 import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
@@ -21,6 +19,7 @@ class AskLetterListScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return BlocListener<AskLetterListBloc, AskLetterListState>(
+      key: AskLetterListKey.screen,
       listenWhen: (previous, current) =>
           previous.error != current.error &&
           current.status.isFailure &&
@@ -44,31 +43,19 @@ class _AskLetterListLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: AskLetterListKey.screen,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Assets.images.imageOnboardingBackground.image(fit: BoxFit.cover),
-          SafeArea(
-            child: Column(
-              children: [
-                //* Inbox Header Section: title, subtitle, and compose affordance.
-                InboxHeaderSection(onCompose: actions.compose),
-                //* Letter Groups Section: loading, inbox content, and pagination.
-                Expanded(
-                  child: InboxLettersSection(
-                    onOpenTurn: actions.openTurn,
-                    onRefresh: actions.refresh,
-                    onLoadMore: actions.loadMore,
-                  ),
-                ),
-                AppBottomNav(selectedIndex: AppBottomNavDestination.ask.index),
-              ],
-            ),
+    return Column(
+      children: [
+        //* Inbox Header Section: title, subtitle, and compose affordance.
+        InboxHeaderSection(onCompose: actions.compose),
+        //* Letter Groups Section: loading, inbox content, and pagination.
+        Expanded(
+          child: InboxLettersSection(
+            onOpenTurn: actions.openTurn,
+            onRefresh: actions.refresh,
+            onLoadMore: actions.loadMore,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -79,8 +66,8 @@ class _AskLetterListActions {
   final BuildContext _context;
 
   Future<void> compose() async {
-    final submitted = await _context.push<bool>(Routes.askPriest);
-    if (submitted == true && _context.mounted) _refresh();
+    await _context.push<bool>(Routes.askPriest);
+    if (_context.mounted) _refresh();
   }
 
   Future<void> refresh() async {

@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:lifelight/common/widgets/keys/refresh_wrapper_key.dart';
+import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
 
 /// Adds pull-to-refresh and near-end pagination to one scrollable child.
-class RefreshWrapper extends StatelessWidget {
+class RefreshWrapper extends StatefulWidget {
   const RefreshWrapper({
     required this.child,
     required this.onRefresh,
     required this.onLoadMore,
     required this.isLoadingMore,
+    this.canLoadMore = true,
     super.key,
   });
 
@@ -17,33 +21,125 @@ class RefreshWrapper extends StatelessWidget {
   final VoidCallback onLoadMore;
   final bool isLoadingMore;
 
+  /// Whether a forward scroll may request another page.
+  final bool canLoadMore;
+
+  @override
+  State<RefreshWrapper> createState() => _RefreshWrapperState();
+}
+
+class _RefreshWrapperState extends State<RefreshWrapper> {
+  bool _showRefreshIndicator = false;
+  bool _canPaginateScroll = false;
+  bool _isRefreshing = false;
+
+  @override
+  void didUpdateWidget(covariant RefreshWrapper oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isLoadingMore || !widget.canLoadMore) {
+      _canPaginateScroll = false;
+    }
+  }
+
+  Future<void> _refresh() async {
+    _canPaginateScroll = false;
+    _isRefreshing = true;
+    try {
+      await widget.onRefresh();
+    } finally {
+      _isRefreshing = false;
+    }
+  }
+
+  void _onRefreshStatusChange(RefreshIndicatorStatus? status) {
+    final showIndicator = switch (status) {
+      RefreshIndicatorStatus.drag ||
+      RefreshIndicatorStatus.armed ||
+      RefreshIndicatorStatus.snap ||
+      RefreshIndicatorStatus.refresh => true,
+      RefreshIndicatorStatus.canceled ||
+      RefreshIndicatorStatus.done ||
+      null => false,
+    };
+
+    if (showIndicator == _showRefreshIndicator) {
+      return;
+    }
+
+    setState(() => _showRefreshIndicator = showIndicator);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return RefreshIndicator(
-      onRefresh: onRefresh,
-      child: NotificationListener<ScrollNotification>(
-        onNotification: _onScroll,
-        child: child,
-      ),
+    return Stack(
+      children: [
+        RefreshIndicator.noSpinner(
+          onRefresh: _refresh,
+          onStatusChange: _onRefreshStatusChange,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: widget.child,
+          ),
+        ),
+        if (_showRefreshIndicator)
+          Positioned(
+            top: AppSpacing.sm,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: Semantics(
+                container: true,
+                liveRegion: true,
+                label: MaterialLocalizations.of(
+                  context,
+                ).refreshIndicatorSemanticLabel,
+                child: const Center(
+                  child: AppCircularPropgress(
+                    key: RefreshWrapperKey.indicator,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
   bool _onScroll(ScrollNotification notification) {
-    final isVertical = notification.metrics.axis == Axis.vertical;
-    final isNearListEnd =
-        notification.metrics.extentAfter <= _loadMoreThreshold;
-    final isMovingTowardListEnd = switch (notification) {
-      ScrollUpdateNotification(:final scrollDelta) =>
-        scrollDelta != null && scrollDelta > 0,
-      OverscrollNotification(:final overscroll) => overscroll > 0,
-      _ => false,
-    };
+    if (notification.depth != 0 || notification.metrics.axis != Axis.vertical) {
+      return false;
+    }
+    final metrics = notification.metrics;
+    if (notification is ScrollStartNotification) {
+      _canPaginateScroll = notification.dragDetails != null;
+      return false;
+    }
+    // A top pull and its bounce belong to the same scroll activity. Neither
+    // may paginate, even when the bounce produces a positive scroll delta.
+    if (notification is ScrollEndNotification ||
+        metrics.pixels < metrics.minScrollExtent ||
+        (notification is OverscrollNotification &&
+            notification.overscroll < 0)) {
+      _canPaginateScroll = false;
+      return false;
+    }
 
-    if (isVertical &&
-        isMovingTowardListEnd &&
-        isNearListEnd &&
-        !isLoadingMore) {
-      onLoadMore();
+    if (_canPaginateScroll &&
+        !_isRefreshing &&
+        widget.canLoadMore &&
+        notification is ScrollUpdateNotification &&
+        // Rebound, ballistic, and programmatic updates have no drag details.
+        notification.dragDetails != null &&
+        (notification.scrollDelta ?? 0) > 0 &&
+        !metrics.outOfRange &&
+        metrics.extentBefore > 0 &&
+        metrics.extentAfter <= RefreshWrapper._loadMoreThreshold &&
+        !widget.isLoadingMore) {
+      // Latch before dispatch: the parent may not rebuild with loading=true
+      // until several more notifications have already arrived.
+      _canPaginateScroll = false;
+      widget.onLoadMore();
     }
     return false;
   }

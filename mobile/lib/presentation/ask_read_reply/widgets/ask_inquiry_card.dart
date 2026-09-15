@@ -19,23 +19,17 @@ class AskInquiryCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
 
-    return ConstrainedBox(
-      key: AskReadReplyKey.inquiryCard,
-      constraints: BoxConstraints(minHeight: 164.h),
+    return Padding(
+      padding: EdgeInsets.only(top: 20.h),
       child: Stack(
+        key: AskReadReplyKey.inquiryCard,
         clipBehavior: Clip.none,
         children: [
-          Positioned(
-            top: 31.h,
-            left: 0,
-            right: 0,
-            bottom: 27.h,
-            child: const AppDialogBg(),
-          ),
+          const Positioned.fill(child: AppCardBg(isActive: true)),
           SizedBox(
             width: double.infinity,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(12.w, 44.h, 12.w, 20.h),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 16.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -58,13 +52,14 @@ class AskInquiryCard extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: 0,
-            right: 12.w,
-            width: 45.w,
-            height: 68.h,
+            top: -31.h,
+            right: 0,
+
             child: Assets.images.askPriestSacredLetterFeather.image(
               fit: BoxFit.fill,
               excludeFromSemantics: true,
+              width: 45.w,
+              height: 68.h,
             ),
           ),
         ],

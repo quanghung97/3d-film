@@ -13,10 +13,14 @@ abstract final class AskReadReplyKey {
   static const inquiryCard = ValueKey<String>('askReadReply.inquiryCard');
   static const question = ValueKey<String>('askReadReply.question');
   static const replyCard = ValueKey<String>('askReadReply.replyCard');
+  static const replyTextScrollable = ValueKey<String>(
+    'askReadReply.replyTextScrollable',
+  );
   static const answer = ValueKey<String>('askReadReply.answer');
   static const reportButton = ValueKey<String>('askReadReply.reportButton');
   static const shareButton = ValueKey<String>('askReadReply.shareButton');
   static const loading = ValueKey<String>('askReadReply.loading');
   static const errorMessage = ValueKey<String>('askReadReply.errorMessage');
+  static const contentColumn = ValueKey<String>('askReadReply.contentColumn');
   static const scrollable = ValueKey<String>('askReadReply.scrollable');
 }

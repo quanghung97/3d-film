@@ -263,7 +263,7 @@
   "askLetterListComposeSemantics": "Hỏi Linh mục",
   "@askLetterListComposeSemantics": {"description": "Nhãn hỗ trợ tiếp cận cho thao tác viết thư Ask"},
 
-  "askPriestProcessingTitle": "Linh mục đang đọc lá thư của bạn...",
+  "askPriestProcessingTitle": "Linh mục đang đọc\nlá thư của bạn...",
   "@askPriestProcessingTitle": {"description": "Tiêu đề lớp phủ xử lý sau khi gửi thư Ask"},
   "askPriestProcessingDescription": "Đang chuẩn bị bản luận giải Vệ Đà và niêm phong hồi âm của bạn bằng sáp thiêng.",
   "@askPriestProcessingDescription": {"description": "Mô tả lớp phủ xử lý sau khi gửi thư Ask"},

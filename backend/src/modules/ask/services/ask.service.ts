@@ -14,6 +14,7 @@ import { AskTurn } from '../entities/ask-turn.entity';
 import { AskReport } from '../entities/ask-report.entity';
 import { AskTurnStatus } from '../enums';
 import { AskTurnDto } from '../dto/ask-turn.dto';
+import { AskTurnPreviewDto } from '../dto/ask-turn-preview.dto';
 import type { CreateTurnDto, ReportTurnDto, ListTurnsQueryDto } from '../dto';
 import { ASK_TURNS_LIST_WINDOW_MS } from '../constants';
 
@@ -126,7 +127,7 @@ export class AskService {
   async listTurns(
     userId: string,
     query: ListTurnsQueryDto,
-  ): Promise<PaginatedResponseDto<AskTurnDto>> {
+  ): Promise<PaginatedResponseDto<AskTurnPreviewDto>> {
     const since = new Date(Date.now() - ASK_TURNS_LIST_WINDOW_MS);
     const sinceDate = since.toISOString().slice(0, 10); // YYYY-MM-DD for the `date` column
 
@@ -139,7 +140,7 @@ export class AskService {
     });
     const sessionIds = sessions.map((s) => s.id);
     if (sessionIds.length === 0) {
-      return new PaginatedResponseDto<AskTurnDto>(
+      return new PaginatedResponseDto<AskTurnPreviewDto>(
         [],
         new PaginationMeta(query.page, query.limit, 0),
       );
@@ -159,8 +160,8 @@ export class AskService {
       },
     );
 
-    return new PaginatedResponseDto<AskTurnDto>(
-      turns.map((t) => AskTurnDto.fromEntity(t)),
+    return new PaginatedResponseDto<AskTurnPreviewDto>(
+      turns.map((t) => AskTurnPreviewDto.fromEntity(t)),
       new PaginationMeta(query.page, query.limit, total),
     );
   }

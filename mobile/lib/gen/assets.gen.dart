@@ -55,6 +55,18 @@ class $AssetsIconsGen {
   SvgGenImage get iconGoogle =>
       const SvgGenImage('assets/icons/icon_google.svg');
 
+  /// File path: assets/icons/icon_letter.png
+  AssetGenImage get iconLetter =>
+      const AssetGenImage('assets/icons/icon_letter.png');
+
+  /// File path: assets/icons/icon_line_left.svg
+  SvgGenImage get iconLineLeft =>
+      const SvgGenImage('assets/icons/icon_line_left.svg');
+
+  /// File path: assets/icons/icon_line_right.svg
+  SvgGenImage get iconLineRight =>
+      const SvgGenImage('assets/icons/icon_line_right.svg');
+
   /// File path: assets/icons/icon_nav_ask.svg
   SvgGenImage get iconNavAsk =>
       const SvgGenImage('assets/icons/icon_nav_ask.svg');
@@ -91,6 +103,9 @@ class $AssetsIconsGen {
     iconCalendar,
     iconClock,
     iconGoogle,
+    iconLetter,
+    iconLineLeft,
+    iconLineRight,
     iconNavAsk,
     iconNavHome,
     iconNavJournal,
@@ -107,9 +122,13 @@ class $AssetsImagesGen {
   AssetGenImage get askLetterCompose =>
       const AssetGenImage('assets/images/ask_letter_compose.webp');
 
-  /// File path: assets/images/ask_letter_sealed_envelope.webp
+  /// File path: assets/images/ask_letter_sealed_envelope.png
   AssetGenImage get askLetterSealedEnvelope =>
-      const AssetGenImage('assets/images/ask_letter_sealed_envelope.webp');
+      const AssetGenImage('assets/images/ask_letter_sealed_envelope.png');
+
+  /// File path: assets/images/ask_priest_processing_letter.webp
+  AssetGenImage get askPriestProcessingLetter =>
+      const AssetGenImage('assets/images/ask_priest_processing_letter.webp');
 
   /// File path: assets/images/ask_priest_reply_seal.webp
   AssetGenImage get askPriestReplySeal =>
@@ -208,6 +227,7 @@ class $AssetsImagesGen {
   List<dynamic> get values => [
     askLetterCompose,
     askLetterSealedEnvelope,
+    askPriestProcessingLetter,
     askPriestReplySeal,
     askPriestSacredLetterFeather,
     askPriestSacredLetterFrame,

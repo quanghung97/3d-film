@@ -22,7 +22,8 @@ mixin _$AskTurnResponse {
  AskTurnStatus get status;/// Astrology system under `mode`.
  AskMode get mode;/// Server creation timestamp under `createdAt` in ISO-8601 form.
  DateTime get createdAt;/// Revealed reply text under `answer`; absent until an envelope is opened.
- String? get answer;/// Nullable server timestamp under `envelopeOpenedAt` marking an opened letter.
+ String? get answer;/// Truncated Markdown reply under `answerPreview` from the paginated list.
+ String? get answerPreview;/// Nullable server timestamp under `envelopeOpenedAt` marking an opened letter.
  DateTime? get envelopeOpenedAt;/// Nullable server timestamp under `answeredAt` when a reply was generated.
  DateTime? get answeredAt;
 /// Create a copy of AskTurnResponse
@@ -37,16 +38,16 @@ $AskTurnResponseCopyWith<AskTurnResponse> get copyWith => _$AskTurnResponseCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AskTurnResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.question, question) || other.question == question)&&(identical(other.status, status) || other.status == status)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.envelopeOpenedAt, envelopeOpenedAt) || other.envelopeOpenedAt == envelopeOpenedAt)&&(identical(other.answeredAt, answeredAt) || other.answeredAt == answeredAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AskTurnResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.question, question) || other.question == question)&&(identical(other.status, status) || other.status == status)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.answerPreview, answerPreview) || other.answerPreview == answerPreview)&&(identical(other.envelopeOpenedAt, envelopeOpenedAt) || other.envelopeOpenedAt == envelopeOpenedAt)&&(identical(other.answeredAt, answeredAt) || other.answeredAt == answeredAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,sessionId,question,status,mode,createdAt,answer,envelopeOpenedAt,answeredAt);
+int get hashCode => Object.hash(runtimeType,id,sessionId,question,status,mode,createdAt,answer,answerPreview,envelopeOpenedAt,answeredAt);
 
 @override
 String toString() {
-  return 'AskTurnResponse(id: $id, sessionId: $sessionId, question: $question, status: $status, mode: $mode, createdAt: $createdAt, answer: $answer, envelopeOpenedAt: $envelopeOpenedAt, answeredAt: $answeredAt)';
+  return 'AskTurnResponse(id: $id, sessionId: $sessionId, question: $question, status: $status, mode: $mode, createdAt: $createdAt, answer: $answer, answerPreview: $answerPreview, envelopeOpenedAt: $envelopeOpenedAt, answeredAt: $answeredAt)';
 }
 
 
@@ -57,7 +58,7 @@ abstract mixin class $AskTurnResponseCopyWith<$Res>  {
   factory $AskTurnResponseCopyWith(AskTurnResponse value, $Res Function(AskTurnResponse) _then) = _$AskTurnResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String sessionId, String question, AskTurnStatus status, AskMode mode, DateTime createdAt, String? answer, DateTime? envelopeOpenedAt, DateTime? answeredAt
+ String id, String sessionId, String question, AskTurnStatus status, AskMode mode, DateTime createdAt, String? answer, String? answerPreview, DateTime? envelopeOpenedAt, DateTime? answeredAt
 });
 
 
@@ -74,7 +75,7 @@ class _$AskTurnResponseCopyWithImpl<$Res>
 
 /// Create a copy of AskTurnResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? sessionId = null,Object? question = null,Object? status = null,Object? mode = null,Object? createdAt = null,Object? answer = freezed,Object? envelopeOpenedAt = freezed,Object? answeredAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? sessionId = null,Object? question = null,Object? status = null,Object? mode = null,Object? createdAt = null,Object? answer = freezed,Object? answerPreview = freezed,Object? envelopeOpenedAt = freezed,Object? answeredAt = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
@@ -83,6 +84,7 @@ as String,status: null == status ? _self.status : status // ignore: cast_nullabl
 as AskTurnStatus,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as AskMode,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,answer: freezed == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
+as String?,answerPreview: freezed == answerPreview ? _self.answerPreview : answerPreview // ignore: cast_nullable_to_non_nullable
 as String?,envelopeOpenedAt: freezed == envelopeOpenedAt ? _self.envelopeOpenedAt : envelopeOpenedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,answeredAt: freezed == answeredAt ? _self.answeredAt : answeredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,
@@ -170,10 +172,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String sessionId,  String question,  AskTurnStatus status,  AskMode mode,  DateTime createdAt,  String? answer,  DateTime? envelopeOpenedAt,  DateTime? answeredAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String sessionId,  String question,  AskTurnStatus status,  AskMode mode,  DateTime createdAt,  String? answer,  String? answerPreview,  DateTime? envelopeOpenedAt,  DateTime? answeredAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AskTurnResponse() when $default != null:
-return $default(_that.id,_that.sessionId,_that.question,_that.status,_that.mode,_that.createdAt,_that.answer,_that.envelopeOpenedAt,_that.answeredAt);case _:
+return $default(_that.id,_that.sessionId,_that.question,_that.status,_that.mode,_that.createdAt,_that.answer,_that.answerPreview,_that.envelopeOpenedAt,_that.answeredAt);case _:
   return orElse();
 
 }
@@ -191,10 +193,10 @@ return $default(_that.id,_that.sessionId,_that.question,_that.status,_that.mode,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String sessionId,  String question,  AskTurnStatus status,  AskMode mode,  DateTime createdAt,  String? answer,  DateTime? envelopeOpenedAt,  DateTime? answeredAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String sessionId,  String question,  AskTurnStatus status,  AskMode mode,  DateTime createdAt,  String? answer,  String? answerPreview,  DateTime? envelopeOpenedAt,  DateTime? answeredAt)  $default,) {final _that = this;
 switch (_that) {
 case _AskTurnResponse():
-return $default(_that.id,_that.sessionId,_that.question,_that.status,_that.mode,_that.createdAt,_that.answer,_that.envelopeOpenedAt,_that.answeredAt);case _:
+return $default(_that.id,_that.sessionId,_that.question,_that.status,_that.mode,_that.createdAt,_that.answer,_that.answerPreview,_that.envelopeOpenedAt,_that.answeredAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -211,10 +213,10 @@ return $default(_that.id,_that.sessionId,_that.question,_that.status,_that.mode,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String sessionId,  String question,  AskTurnStatus status,  AskMode mode,  DateTime createdAt,  String? answer,  DateTime? envelopeOpenedAt,  DateTime? answeredAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String sessionId,  String question,  AskTurnStatus status,  AskMode mode,  DateTime createdAt,  String? answer,  String? answerPreview,  DateTime? envelopeOpenedAt,  DateTime? answeredAt)?  $default,) {final _that = this;
 switch (_that) {
 case _AskTurnResponse() when $default != null:
-return $default(_that.id,_that.sessionId,_that.question,_that.status,_that.mode,_that.createdAt,_that.answer,_that.envelopeOpenedAt,_that.answeredAt);case _:
+return $default(_that.id,_that.sessionId,_that.question,_that.status,_that.mode,_that.createdAt,_that.answer,_that.answerPreview,_that.envelopeOpenedAt,_that.answeredAt);case _:
   return null;
 
 }
@@ -226,7 +228,7 @@ return $default(_that.id,_that.sessionId,_that.question,_that.status,_that.mode,
 @JsonSerializable()
 
 class _AskTurnResponse implements AskTurnResponse {
-  const _AskTurnResponse({required this.id, required this.sessionId, required this.question, required this.status, required this.mode, required this.createdAt, this.answer, this.envelopeOpenedAt, this.answeredAt});
+  const _AskTurnResponse({required this.id, required this.sessionId, required this.question, required this.status, required this.mode, required this.createdAt, this.answer, this.answerPreview, this.envelopeOpenedAt, this.answeredAt});
   factory _AskTurnResponse.fromJson(Map<String, dynamic> json) => _$AskTurnResponseFromJson(json);
 
 /// Stable Ask turn identifier returned under the `id` wire key.
@@ -243,6 +245,8 @@ class _AskTurnResponse implements AskTurnResponse {
 @override final  DateTime createdAt;
 /// Revealed reply text under `answer`; absent until an envelope is opened.
 @override final  String? answer;
+/// Truncated Markdown reply under `answerPreview` from the paginated list.
+@override final  String? answerPreview;
 /// Nullable server timestamp under `envelopeOpenedAt` marking an opened letter.
 @override final  DateTime? envelopeOpenedAt;
 /// Nullable server timestamp under `answeredAt` when a reply was generated.
@@ -261,16 +265,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AskTurnResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.question, question) || other.question == question)&&(identical(other.status, status) || other.status == status)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.envelopeOpenedAt, envelopeOpenedAt) || other.envelopeOpenedAt == envelopeOpenedAt)&&(identical(other.answeredAt, answeredAt) || other.answeredAt == answeredAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AskTurnResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.question, question) || other.question == question)&&(identical(other.status, status) || other.status == status)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.answerPreview, answerPreview) || other.answerPreview == answerPreview)&&(identical(other.envelopeOpenedAt, envelopeOpenedAt) || other.envelopeOpenedAt == envelopeOpenedAt)&&(identical(other.answeredAt, answeredAt) || other.answeredAt == answeredAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,sessionId,question,status,mode,createdAt,answer,envelopeOpenedAt,answeredAt);
+int get hashCode => Object.hash(runtimeType,id,sessionId,question,status,mode,createdAt,answer,answerPreview,envelopeOpenedAt,answeredAt);
 
 @override
 String toString() {
-  return 'AskTurnResponse(id: $id, sessionId: $sessionId, question: $question, status: $status, mode: $mode, createdAt: $createdAt, answer: $answer, envelopeOpenedAt: $envelopeOpenedAt, answeredAt: $answeredAt)';
+  return 'AskTurnResponse(id: $id, sessionId: $sessionId, question: $question, status: $status, mode: $mode, createdAt: $createdAt, answer: $answer, answerPreview: $answerPreview, envelopeOpenedAt: $envelopeOpenedAt, answeredAt: $answeredAt)';
 }
 
 
@@ -281,7 +285,7 @@ abstract mixin class _$AskTurnResponseCopyWith<$Res> implements $AskTurnResponse
   factory _$AskTurnResponseCopyWith(_AskTurnResponse value, $Res Function(_AskTurnResponse) _then) = __$AskTurnResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String sessionId, String question, AskTurnStatus status, AskMode mode, DateTime createdAt, String? answer, DateTime? envelopeOpenedAt, DateTime? answeredAt
+ String id, String sessionId, String question, AskTurnStatus status, AskMode mode, DateTime createdAt, String? answer, String? answerPreview, DateTime? envelopeOpenedAt, DateTime? answeredAt
 });
 
 
@@ -298,7 +302,7 @@ class __$AskTurnResponseCopyWithImpl<$Res>
 
 /// Create a copy of AskTurnResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? sessionId = null,Object? question = null,Object? status = null,Object? mode = null,Object? createdAt = null,Object? answer = freezed,Object? envelopeOpenedAt = freezed,Object? answeredAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? sessionId = null,Object? question = null,Object? status = null,Object? mode = null,Object? createdAt = null,Object? answer = freezed,Object? answerPreview = freezed,Object? envelopeOpenedAt = freezed,Object? answeredAt = freezed,}) {
   return _then(_AskTurnResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
@@ -307,6 +311,7 @@ as String,status: null == status ? _self.status : status // ignore: cast_nullabl
 as AskTurnStatus,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as AskMode,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,answer: freezed == answer ? _self.answer : answer // ignore: cast_nullable_to_non_nullable
+as String?,answerPreview: freezed == answerPreview ? _self.answerPreview : answerPreview // ignore: cast_nullable_to_non_nullable
 as String?,envelopeOpenedAt: freezed == envelopeOpenedAt ? _self.envelopeOpenedAt : envelopeOpenedAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,answeredAt: freezed == answeredAt ? _self.answeredAt : answeredAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,

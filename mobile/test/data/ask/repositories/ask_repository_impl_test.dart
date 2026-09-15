@@ -18,6 +18,7 @@ void main() {
     expect(page.turns, hasLength(1));
     expect(page.turns.single.id, 'turn-1');
     expect(page.turns.single.status, AskTurnStatus.answered);
+    expect(page.turns.single.answer, '**Focus** on steady work.');
     expect(page.hasNextPage, isTrue);
   });
 
@@ -67,6 +68,7 @@ final class _AskApi implements AskApi {
           id: 'turn-1',
           sessionId: 'session-1',
           question: 'What should I focus on?',
+          answerPreview: '**Focus** on steady work.',
           status: AskTurnStatus.answered,
           mode: AskMode.vedic,
           createdAt: DateTime.utc(2026, 9, 14, 8),

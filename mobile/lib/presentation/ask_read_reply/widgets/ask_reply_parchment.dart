@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -19,10 +22,23 @@ class AskReplyParchment extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final answer = turn.answer?.trim() ?? '';
+    final answerStyle = context.textTheme.body.text4.copyWith(
+      color: colors.text.onPrimary,
+      fontStyle: FontStyle.normal,
+    );
+    final markdownStyle = MarkdownStyleSheet.fromTheme(Theme.of(context))
+        .copyWith(
+          p: answerStyle,
+          pPadding: EdgeInsets.zero,
+          blockquote: answerStyle.copyWith(fontStyle: FontStyle.italic),
+          blockquotePadding: EdgeInsets.zero,
+          blockquoteDecoration: const BoxDecoration(),
+          blockSpacing: 4.h,
+        );
 
-    return ConstrainedBox(
+    return SizedBox(
       key: AskReadReplyKey.replyCard,
-      constraints: BoxConstraints(minHeight: 514.h),
+      height: 514.h,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -30,26 +46,25 @@ class AskReplyParchment extends StatelessWidget {
             left: -10.w,
             top: -15.h,
             width: 380.w,
-            height: 467.h,
+            height: 455.h,
             child: Assets.images.askPriestSacredLetterFrame.image(
               fit: BoxFit.fill,
               excludeFromSemantics: true,
             ),
           ),
           Positioned(
-            left: 12.w,
+            left: 8.w,
             top: 25.h,
             right: -1.w,
-            bottom: -3.h,
+            bottom: 0,
             child: Assets.images.askPriestSacredLetterPaper.image(
               fit: BoxFit.fill,
               excludeFromSemantics: true,
             ),
           ),
-          SizedBox(
-            width: double.infinity,
+          SizedBox.expand(
             child: Padding(
-              padding: EdgeInsets.fromLTRB(36.w, 87.h, 46.w, 32.h),
+              padding: EdgeInsets.fromLTRB(40.w, 87.h, 32.w, 52.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -64,15 +79,10 @@ class AskReplyParchment extends StatelessWidget {
                         ),
                       ),
                       SizedBox(width: 8.w),
-                      Flexible(
-                        child: ShaderMask(
-                          blendMode: BlendMode.srcIn,
-                          shaderCallback: (bounds) => LinearGradient(
-                            colors: [
-                              colors.chip.selectedText,
-                              colors.border.strong,
-                            ],
-                          ).createShader(bounds),
+                      Padding(
+                        padding: EdgeInsets.only(right: 4.w),
+                        child: TextGradient(
+                          gradient: AppGradients.primaryBorder,
                           child: Text(
                             l10n.askReadReplyPriest,
                             textAlign: TextAlign.right,
@@ -98,14 +108,18 @@ class AskReplyParchment extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 19.h),
-                  if (answer.isNotEmpty)
-                    Text(
-                      answer,
-                      key: AskReadReplyKey.answer,
-                      style: context.textTheme.body.text4.copyWith(
-                        color: colors.text.onPrimary,
-                      ),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      key: AskReadReplyKey.replyTextScrollable,
+                      child: answer.isEmpty
+                          ? const SizedBox.shrink()
+                          : MarkdownBody(
+                              data: answer,
+                              key: AskReadReplyKey.answer,
+                              styleSheet: markdownStyle,
+                            ),
                     ),
+                  ),
                 ],
               ),
             ),

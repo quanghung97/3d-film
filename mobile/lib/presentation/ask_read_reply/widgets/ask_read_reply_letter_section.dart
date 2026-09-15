@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -24,19 +25,22 @@ class AskReadReplyLetterSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      physics: const ClampingScrollPhysics(),
       key: AskReadReplyKey.scrollable,
       padding: EdgeInsets.fromLTRB(
         AppSpacing.lg,
         AppSpacing.md,
         AppSpacing.lg,
-        AppSpacing.xl,
+        0,
       ),
       child: Column(
+        key: AskReadReplyKey.contentColumn,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           //* Inquiry Section: shows the original question without changing its content.
           AskInquiryCard(turn: turn),
-          //* Reply Parchment Section: shows the complete answer returned by the API.
+          24.verticalSpace,
+          //* Reply Parchment Section: keeps the Figma height while long text scrolls inside.
           AskReplyParchment(turn: turn),
           //* Letter Actions Section: keeps Report as TODO and shares Question newline Answer.
           AskReplyActions(

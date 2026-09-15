@@ -29,11 +29,11 @@ class AskLetterDateGroupSection extends StatelessWidget {
         Text(
           _groupLabel(context),
           key: AskLetterListKey.dateGroup(group.date),
-          style: context.textTheme.body.text1.copyWith(
-            color: context.appColors.text.base.white,
-          ),
+          style: context.textTheme.body.text5
+              .copyWith(color: context.appColors.text.base.white)
+              .fontNormal,
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 8.h),
         for (final turn in group.turns) ...[
           _letterCard(turn),
           SizedBox(height: 16.h),
@@ -43,7 +43,9 @@ class AskLetterDateGroupSection extends StatelessWidget {
   }
 
   Widget _letterCard(AskTurnEntity turn) {
-    if (turn.envelopeOpenedAt != null) return AskOpenedLetterCard(turn: turn);
+    if (turn.envelopeOpenedAt != null) {
+      return AskOpenedLetterCard(turn: turn, onTap: onOpenTurn);
+    }
 
     return AskSealedLetterCard(
       turn: turn,

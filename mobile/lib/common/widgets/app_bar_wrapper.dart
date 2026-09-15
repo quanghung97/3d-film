@@ -19,6 +19,7 @@ class AppBarWrapper extends StatelessWidget {
     this.descriptionStyle,
     this.hasLeading = true,
     super.key,
+    this.padding,
   });
 
   final String title;
@@ -29,6 +30,7 @@ class AppBarWrapper extends StatelessWidget {
   final TextStyle? titleStyle;
   final TextStyle? descriptionStyle;
   final bool hasLeading;
+  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +39,7 @@ class AppBarWrapper extends StatelessWidget {
     return Container(
       key: key ?? AppBarWrapperKey.bar,
       height: height.h,
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+      padding: padding ?? EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -60,16 +62,20 @@ class AppBarWrapper extends StatelessWidget {
                 colors: colors,
                 titleStyle: titleStyle,
                 descriptionStyle: descriptionStyle,
+                isCentered: false,
               ),
             )
           else
-            Center(
-              child: _TitleBlock(
-                title: title,
-                description: description,
-                colors: colors,
-                titleStyle: titleStyle,
-                descriptionStyle: descriptionStyle,
+            Positioned.fill(
+              child: Center(
+                child: _TitleBlock(
+                  title: title,
+                  description: description,
+                  colors: colors,
+                  titleStyle: titleStyle,
+                  descriptionStyle: descriptionStyle,
+                  isCentered: true,
+                ),
               ),
             ),
           if (trailing != null)
@@ -93,6 +99,7 @@ class _TitleBlock extends StatelessWidget {
     required this.title,
     required this.description,
     required this.colors,
+    required this.isCentered,
     this.titleStyle,
     this.descriptionStyle,
   });
@@ -102,6 +109,7 @@ class _TitleBlock extends StatelessWidget {
   final AppColors colors;
   final TextStyle? titleStyle;
   final TextStyle? descriptionStyle;
+  final bool isCentered;
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +118,9 @@ class _TitleBlock extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: isCentered
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
         children: [
           Text(
             title,

@@ -13,7 +13,6 @@ import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
 import 'package:lifelight/domain/ask/i_ask_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/ask_letter_list/ask_letter_list_screen.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
 import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
 import 'package:lifelight/presentation/ask_priest/ask_priest_screen.dart';
@@ -37,17 +36,11 @@ void main() {
         routes: [
           GoRoute(
             path: Routes.home,
-            builder: (context, state) => HomeScreen(
-              onAskPressed: () => context.push(Routes.askLetterList),
-            ),
-          ),
-          GoRoute(
-            path: Routes.askLetterList,
             builder: (context, state) => BlocProvider(
               create: (_) =>
                   AskLetterListBloc(repository)
                     ..add(const AskLetterListEvent.started()),
-              child: const AskLetterListScreen(),
+              child: const HomeScreen(),
             ),
           ),
           GoRoute(

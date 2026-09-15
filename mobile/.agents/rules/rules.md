@@ -15,6 +15,7 @@ Project-specific `AGENTS.md` and skills override this file.
 ## Rules
 
 - Make surgical changes only.
+- For Figma-to-Flutter UI, follow [exact token mapping](figma-flutter-tokens.md); preserve typography variants and bound colors without guessed opacity.
 - Prefer existing project architecture, packages, tokens, routing, DI, state management, logging, and localization.
 - Do not add dependencies unless required and approved.
 - Do not introduce a new state management, routing, styling, networking, or DI convention.

@@ -15,14 +15,14 @@ void main() {
   });
 
   test(
-    'falls back to English when the cached language is unsupported',
+    'falls back to Vietnamese when the cached language is unsupported',
     () async {
       final bloc = AppLanguageBloc(
         _InMemorySecureStore({'app.language_code': 'ja'}),
       );
       addTearDown(bloc.close);
 
-      expectLater(bloc.stream, emits(const AppLanguageState.ready('en')));
+      expectLater(bloc.stream, emits(const AppLanguageState.ready('vi')));
 
       bloc.add(const AppLanguageEvent.initialRequested());
     },
@@ -49,12 +49,12 @@ void main() {
 
     bloc.add(const AppLanguageEvent.initialRequested());
     await Future<void>.delayed(Duration.zero);
-    expect(bloc.state, const AppLanguageState.ready('en'));
+    expect(bloc.state, const AppLanguageState.ready('vi'));
 
     bloc.add(const AppLanguageEvent.languageChanged('vi'));
     await Future<void>.delayed(Duration.zero);
 
-    expect(bloc.state, const AppLanguageState.ready('en'));
+    expect(bloc.state, const AppLanguageState.ready('vi'));
   });
 }
 

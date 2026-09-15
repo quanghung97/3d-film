@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
+import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
+import 'package:lifelight/domain/ask/i_ask_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
+import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
 import 'package:lifelight/presentation/home/home_screen.dart';
 import 'package:lifelight/presentation/home/keys/home_key.dart';
 
 void main() {
-  testWidgets('renders the background, five tabs, and empty tab bodies', (
+  testWidgets('renders the background, five tabs, and the home page', (
     tester,
   ) async {
     await tester.pumpWidget(_harness(const HomeScreen()));
@@ -19,15 +25,18 @@ void main() {
     expect(find.byKey(HomeKey.background), findsOneWidget);
     expect(find.byKey(HomeKey.content), findsOneWidget);
     for (final destination in AppBottomNavDestination.values) {
-      expect(
-        find.byKey(HomeKey.tabBody(destination.name), skipOffstage: false),
-        findsOneWidget,
-      );
       expect(find.byKey(AppBottomNavKey.tab(destination.name)), findsOneWidget);
     }
     expect(
-      tester.widget<IndexedStack>(find.byKey(HomeKey.content)).index,
-      AppBottomNavDestination.home.index,
+      find.byKey(
+        HomeKey.tabBody(AppBottomNavDestination.home.name),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(
+      tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
+      closeTo(AppBottomNavDestination.home.index, 0.01),
     );
     expect(tester.takeException(), isNull);
   });
@@ -41,27 +50,19 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        tester.widget<IndexedStack>(find.byKey(HomeKey.content)).index,
-        destination.index,
+        tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
+        closeTo(destination.index, 0.01),
       );
+      expect(
+        find.byKey(HomeKey.tabBody(destination.name), skipOffstage: false),
+        findsOneWidget,
+      );
+      if (destination == AppBottomNavDestination.ask) {
+        expect(find.byKey(AskLetterListKey.screen), findsOneWidget);
+      }
       expect(tester.takeException(), isNull);
     });
   }
-
-  testWidgets('delegates Ask navigation when a callback is supplied', (
-    tester,
-  ) async {
-    var askTapped = false;
-    await tester.pumpWidget(
-      _harness(HomeScreen(onAskPressed: () => askTapped = true)),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
-    await tester.pumpAndSettle();
-
-    expect(askTapped, isTrue);
-  });
 }
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(
@@ -71,6 +72,22 @@ Widget _harness(Widget child) => ScreenUtilPlusInit(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: child,
+    home: BlocProvider<AskLetterListBloc>(
+      create: (_) => AskLetterListBloc(_EmptyAskRepository()),
+      child: child,
+    ),
   ),
 );
+
+final class _EmptyAskRepository implements IAskRepository {
+  @override
+  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) async =>
+      const AskTurnPageEntity(turns: <AskTurnEntity>[], hasNextPage: false);
+
+  @override
+  Future<AskTurnEntity> openTurn(String turnId) => throw UnimplementedError();
+
+  @override
+  Future<AskTurnEntity> submitTurn(String question) =>
+      throw UnimplementedError();
+}

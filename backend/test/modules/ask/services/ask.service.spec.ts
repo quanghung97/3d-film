@@ -211,6 +211,33 @@ describe('AskService', () => {
       expect(res.data[0].answer).toBeUndefined();
     });
 
+    it('returns only an answer preview for an opened turn', async () => {
+      const session = { id: 's1', userId: 'u1' } as AskSession;
+      const turn = {
+        id: 't1',
+        sessionId: 's1',
+        question: 'q',
+        answer: `## Counsel\n\n${'A'.repeat(400)}`,
+        status: AskTurnStatus.ANSWERED,
+        envelopeOpenedAt: new Date('2026-09-15T00:00:00.000Z'),
+        answeredAt: new Date('2026-09-15T00:00:00.000Z'),
+        createdAt: new Date('2026-09-15T00:00:00.000Z'),
+      } as AskTurn;
+
+      em.find.mockResolvedValue([session]);
+      em.findAndCount.mockResolvedValue([[turn], 1]);
+
+      const res = await service.listTurns('u1', {
+        page: 1,
+        limit: 20,
+        offset: 0,
+      });
+
+      expect(res.data[0].answer).toBeUndefined();
+      expect(res.data[0].answerPreview).toHaveLength(281);
+      expect(res.data[0].answerPreview?.endsWith('…')).toBe(true);
+    });
+
     it('returns an empty page when the user has no sessions', async () => {
       em.find.mockResolvedValue([]);
       const res = await service.listTurns('u1', {
@@ -269,6 +296,30 @@ describe('AskService', () => {
       expect(turn.envelopeOpenedAt).toBeDefined();
       expect(em.flush).toHaveBeenCalled();
       expect(res.id).toBe('t1');
+    });
+
+    it('returns the full Markdown answer without updating an already opened turn', async () => {
+      const turn = {
+        id: 't1',
+        sessionId: 's1',
+        question: 'q',
+        answer: '## Counsel\n\n**Full Markdown reply**',
+        status: AskTurnStatus.ANSWERED,
+        mode: 'vedic',
+        envelopeOpenedAt: new Date('2026-09-15T00:00:00.000Z'),
+        createdAt: new Date('2026-09-15T00:00:00.000Z'),
+      } as AskTurn;
+      const session = { id: 's1', userId: 'u1' } as AskSession;
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === AskTurn) return Promise.resolve(turn);
+        if (entity === AskSession) return Promise.resolve(session);
+        return Promise.resolve(null);
+      });
+
+      const res = await service.openEnvelope('u1', 't1');
+
+      expect(res.answer).toBe('## Counsel\n\n**Full Markdown reply**');
+      expect(em.flush).not.toHaveBeenCalled();
     });
 
     it('returns 404 when the turn is not owned by the caller', async () => {

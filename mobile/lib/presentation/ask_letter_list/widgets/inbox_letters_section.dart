@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -35,6 +34,7 @@ class InboxLettersSection extends StatelessWidget {
           return AskLetterListContent(
             turns: state.turns,
             isLoadingMore: state.isLoadingMore,
+            canLoadMore: state.hasNextPage && !state.status.isLoading,
             onOpenTurn: onOpenTurn,
             onRefresh: onRefresh,
             onLoadMore: onLoadMore,
@@ -56,11 +56,7 @@ class _InboxLoadingState extends StatelessWidget {
       child: Column(
         key: AskLetterListKey.shimmer,
         mainAxisSize: MainAxisSize.min,
-        children: [
-          const AskLetterCardShimmer(),
-          SizedBox(height: 24.h),
-          const AskLetterCardShimmer(),
-        ],
+        children: List.generate(5, (index) => const AskLetterCardShimmer()),
       ),
     );
   }

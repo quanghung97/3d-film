@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
@@ -40,9 +42,19 @@ void main() {
     );
     expect(find.byKey(AskReadReplyKey.replyCard), findsOneWidget);
     expect(
-      tester.widget<Text>(find.byKey(AskReadReplyKey.answer)).data,
+      tester.widget<MarkdownBody>(find.byKey(AskReadReplyKey.answer)).data,
       'Focus on steady work.',
     );
+    final markdown = tester.widget<MarkdownBody>(
+      find.byKey(AskReadReplyKey.answer),
+    );
+    expect(markdown.styleSheet?.p?.fontFamily, AppTokenFontFamilies.serif);
+    expect(markdown.styleSheet?.p?.fontSize, 14);
+    expect(markdown.styleSheet?.p?.fontWeight, FontWeight.w400);
+    expect(markdown.styleSheet?.p?.fontStyle, FontStyle.normal);
+    expect(markdown.styleSheet?.p?.height, 1);
+    expect(markdown.styleSheet?.blockquote?.fontStyle, FontStyle.italic);
+    expect(markdown.styleSheet?.blockSpacing, 4);
     expect(find.byKey(AskReadReplyKey.reportButton), findsOneWidget);
     expect(find.byKey(AskReadReplyKey.shareButton), findsOneWidget);
   });
@@ -81,9 +93,62 @@ void main() {
     await tester.pumpWidget(_harness(bloc: bloc));
     await tester.pump();
 
-    final scrollBounds = tester.getRect(find.byKey(AskReadReplyKey.scrollable));
-    final shareBounds = tester.getRect(find.byKey(AskReadReplyKey.shareButton));
-    expect(shareBounds.bottom, lessThanOrEqualTo(scrollBounds.bottom));
+    final screenBounds = tester.getRect(find.byKey(AskReadReplyKey.screen));
+    final contentColumn = find.byKey(AskReadReplyKey.contentColumn);
+    final scrollable = find.byKey(AskReadReplyKey.scrollable);
+    expect(contentColumn, findsOneWidget);
+    expect(tester.widget<Column>(contentColumn), isA<Column>());
+    expect(scrollable, findsOneWidget);
+    await tester.drag(scrollable, const Offset(0, -100));
+    await tester.pump();
+    expect(
+      tester.getRect(find.byKey(AskReadReplyKey.shareButton)).bottom,
+      lessThanOrEqualTo(screenBounds.bottom - 34),
+    );
+  });
+
+  testWidgets('scrolls an oversized reply inside a fixed parchment card', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final bloc = AskReadReplyBloc(
+      _AskRepository(
+        _turn.copyWith(
+          answer: List.filled(40, 'Focus on steady work.').join(' '),
+        ),
+      ),
+    )..add(const AskReadReplyEvent.started('turn-1'));
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc: bloc));
+    await tester.pump();
+
+    final card = find.byKey(AskReadReplyKey.replyCard);
+    final textScroll = find.byKey(AskReadReplyKey.replyTextScrollable);
+    final answer = find.byKey(AskReadReplyKey.answer);
+    final screen = find.byKey(AskReadReplyKey.screen);
+    final share = find.byKey(AskReadReplyKey.shareButton);
+    final scrollable = find.byKey(AskReadReplyKey.scrollable);
+    expect(tester.getSize(card).height, closeTo(514, 0.1));
+    expect(textScroll, findsOneWidget);
+    expect(scrollable, findsOneWidget);
+    await tester.drag(scrollable, const Offset(0, -100));
+    await tester.pump();
+    expect(
+      tester.getRect(share).bottom,
+      lessThanOrEqualTo(tester.getRect(screen).bottom),
+    );
+
+    final answerTop = tester.getRect(answer).top;
+    await tester.drag(textScroll, const Offset(0, -240));
+    await tester.pump();
+
+    expect(tester.getRect(answer).top, lessThan(answerTop));
+    expect(tester.getSize(card).height, closeTo(514, 0.1));
+    expect(
+      tester.getRect(share).bottom,
+      lessThanOrEqualTo(tester.getRect(screen).bottom),
+    );
   });
 }
 
@@ -140,12 +205,16 @@ final _turn = AskTurnEntity(
 );
 
 final class _AskRepository implements IAskRepository {
+  _AskRepository([AskTurnEntity? turn]) : turn = turn ?? _turn;
+
+  final AskTurnEntity turn;
+
   @override
   Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) =>
       throw UnimplementedError();
 
   @override
-  Future<AskTurnEntity> openTurn(String turnId) async => _turn;
+  Future<AskTurnEntity> openTurn(String turnId) async => turn;
 
   @override
   Future<AskTurnEntity> submitTurn(String question) =>

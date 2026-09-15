@@ -1529,7 +1529,7 @@ abstract class AppLocalizations {
   /// Processing overlay title after submitting an Ask letter
   ///
   /// In en, this message translates to:
-  /// **'The Priest is reading your letter...'**
+  /// **'The Priest is reading\nyour letter...'**
   String get askPriestProcessingTitle;
 
   /// Processing overlay description after submitting an Ask letter

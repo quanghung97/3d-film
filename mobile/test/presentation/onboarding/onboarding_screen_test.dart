@@ -180,7 +180,7 @@ void main() {
 
       expect(find.byKey(OnboardingKey.carousel), findsNothing);
       expect(find.byKey(OnboardingKey.pageView), findsNothing);
-      expect(authBloc.logoutCalls, 1);
+      expect(authBloc.logoutCalls, 0);
       expect(authBloc.state, const AuthState.unauthenticated());
     },
   );

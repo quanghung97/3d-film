@@ -11,11 +11,11 @@ void main() {
     final second = _RecordingHandler();
 
     interceptor.onRequest(RequestOptions(path: '/first'), first);
-    manager.updateLanguage('vi');
+    manager.updateLanguage('en');
     interceptor.onRequest(RequestOptions(path: '/second'), second);
 
-    expect(first.nextOptions.headers['Accept-Language'], 'en');
-    expect(second.nextOptions.headers['Accept-Language'], 'vi');
+    expect(first.nextOptions.headers['Accept-Language'], 'vi');
+    expect(second.nextOptions.headers['Accept-Language'], 'en');
   });
 }
 
