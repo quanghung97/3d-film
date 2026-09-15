@@ -12,7 +12,7 @@ import 'package:lifelight/domain/ask/i_ask_repository.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
-import 'package:lifelight/presentation/home/home_screen.dart';
+import 'package:lifelight/presentation/home/home_page_view.dart';
 import 'package:lifelight/presentation/home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
@@ -47,7 +47,7 @@ Widget _harness() => ScreenUtilPlusInit(
       create: (_) => AskLetterListBloc(_EmptyAskRepository()),
       child: BlocProvider<NotificationBadgeCubit>(
         create: (_) => NotificationBadgeCubit(_EmptyNotificationRepository()),
-        child: const HomeScreen(),
+        child: const HomePageView(),
       ),
     ),
   ),

@@ -31,8 +31,7 @@ class AskReplyParchment extends StatelessWidget {
           p: answerStyle,
           pPadding: EdgeInsets.zero,
           blockquote: answerStyle.copyWith(fontStyle: FontStyle.italic),
-          blockquotePadding: EdgeInsets.zero,
-          blockquoteDecoration: const BoxDecoration(),
+          blockquotePadding: EdgeInsets.only(left: 12.w),
           blockSpacing: 4.h,
         );
 

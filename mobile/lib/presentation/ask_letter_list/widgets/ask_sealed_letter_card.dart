@@ -19,6 +19,7 @@ class AskSealedLetterCard extends StatelessWidget {
       label: turn.question,
       child: SizedBox(
         height: 130.h,
+        width: double.infinity,
         child: Material(
           color: Colors.transparent,
           child: InkWell(

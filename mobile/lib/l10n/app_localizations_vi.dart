@@ -840,17 +840,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String askReadReplyArrivedMinutes(int count) {
-    return 'Đã đến $count phút trước';
+    return 'Đã trả lời $count phút trước';
   }
 
   @override
   String askReadReplyArrivedHours(int count) {
-    return 'Đã đến $count giờ trước';
+    return 'Đã trả lời $count giờ trước';
   }
 
   @override
   String askReadReplyArrivedDays(int count) {
-    return 'Đã đến $count ngày trước';
+    return 'Đã trả lời $count ngày trước';
   }
 
   @override

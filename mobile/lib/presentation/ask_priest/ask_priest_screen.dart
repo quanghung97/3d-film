@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
@@ -92,7 +91,6 @@ class _AskThePriestScreenState extends State<AskThePriestScreen> {
                   AppBarWrapper(
                     title: l10n.askPriestTitle,
                     description: l10n.askPriestRemainingToday,
-                    padding: EdgeInsets.fromLTRB(20.w, 16.h, 0, 16.h),
                   ),
                   Expanded(
                     child: Column(

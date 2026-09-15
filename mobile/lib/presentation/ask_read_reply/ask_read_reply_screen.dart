@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_read_reply/bloc/ask_read_reply_bloc.dart';
@@ -53,20 +54,23 @@ class _AskReadReplyLayout extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         const _AskReadReplyBackground(),
-        SafeArea(
-          child: BlocBuilder<AskReadReplyBloc, AskReadReplyState>(
-            builder: (context, state) => Column(
-              children: [
-                //* Top Bar Section: identifies the opened reply and its arrival time.
-                AskReadReplyHeader(turn: state.turn),
-                //* Reply Content Section: renders loading, error, and revealed-letter states.
-                Expanded(
-                  child: AskReadReplyContent(
-                    state: state,
-                    sharePlus: sharePlus,
+        Padding(
+          padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 0),
+          child: SafeArea(
+            child: BlocBuilder<AskReadReplyBloc, AskReadReplyState>(
+              builder: (context, state) => Column(
+                children: [
+                  //* Top Bar Section: identifies the opened reply and its arrival time.
+                  AskReadReplyHeader(replyTurn: state.turn),
+                  //* Reply Content Section: renders loading, error, and revealed-letter states.
+                  Expanded(
+                    child: AskReadReplyContent(
+                      state: state,
+                      sharePlus: sharePlus,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

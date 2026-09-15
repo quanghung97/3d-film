@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_read_reply/keys/ask_read_reply_key.dart';
@@ -27,12 +26,7 @@ class AskReadReplyLetterSection extends StatelessWidget {
     return SingleChildScrollView(
       physics: const ClampingScrollPhysics(),
       key: AskReadReplyKey.scrollable,
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        0,
-      ),
+
       child: Column(
         key: AskReadReplyKey.contentColumn,
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -54,6 +54,14 @@ void main() {
     expect(markdown.styleSheet?.p?.fontStyle, FontStyle.normal);
     expect(markdown.styleSheet?.p?.height, 1);
     expect(markdown.styleSheet?.blockquote?.fontStyle, FontStyle.italic);
+    expect(
+      markdown.styleSheet?.blockquoteDecoration,
+      MarkdownStyleSheet.fromTheme(AppTheme.light).blockquoteDecoration,
+    );
+    expect(
+      markdown.styleSheet?.blockquotePadding,
+      const EdgeInsets.only(left: 12),
+    );
     expect(markdown.styleSheet?.blockSpacing, 4);
     expect(find.byKey(AskReadReplyKey.reportButton), findsOneWidget);
     expect(find.byKey(AskReadReplyKey.shareButton), findsOneWidget);

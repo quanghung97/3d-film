@@ -9,7 +9,7 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
-import 'package:lifelight/presentation/home/home_screen.dart';
+import 'package:lifelight/presentation/home/home_page_view.dart';
 import 'package:lifelight/presentation/ask_priest/ask_priest_screen.dart';
 import 'package:lifelight/presentation/ask_priest/bloc/ask_priest_bloc.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
@@ -222,7 +222,7 @@ Widget _homeRoute({int initialIndex = 0, UserEntity? user}) =>
           create: (_) => sl<NotificationBadgeCubit>()..load(),
         ),
       ],
-      child: HomeScreen(initialIndex: initialIndex, user: user),
+      child: HomePageView(initialIndex: initialIndex, user: user),
     );
 
 /// Pure redirect decision, extracted so it is unit-testable without a widget.

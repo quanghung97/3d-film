@@ -8,10 +8,12 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
 import 'package:lifelight/domain/ask/i_ask_repository.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
 import 'package:lifelight/presentation/ask_letter_list/keys/ask_letter_list_key.dart';
@@ -21,7 +23,10 @@ import 'package:lifelight/presentation/ask_priest/keys/ask_priest_key.dart';
 import 'package:lifelight/presentation/ask_read_reply/ask_read_reply_screen.dart';
 import 'package:lifelight/presentation/ask_read_reply/bloc/ask_read_reply_bloc.dart';
 import 'package:lifelight/presentation/ask_read_reply/keys/ask_read_reply_key.dart';
-import 'package:lifelight/presentation/home/home_screen.dart';
+import 'package:lifelight/presentation/home/home_page_view.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+
+import '../test/support/test_auth_bloc.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -36,11 +41,20 @@ void main() {
         routes: [
           GoRoute(
             path: Routes.home,
-            builder: (context, state) => BlocProvider(
-              create: (_) =>
-                  AskLetterListBloc(repository)
-                    ..add(const AskLetterListEvent.started()),
-              child: const HomeScreen(),
+            builder: (context, state) => MultiBlocProvider(
+              providers: [
+                BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+                BlocProvider(
+                  create: (_) =>
+                      AskLetterListBloc(repository)
+                        ..add(const AskLetterListEvent.started()),
+                ),
+                BlocProvider(
+                  create: (_) =>
+                      NotificationBadgeCubit(_NotificationRepository())..load(),
+                ),
+              ],
+              child: const HomePageView(),
             ),
           ),
           GoRoute(
@@ -187,4 +201,9 @@ final class _AskRepository implements IAskRepository {
     mode: AskMode.vedic,
     createdAt: DateTime.now().toUtc(),
   );
+}
+
+final class _NotificationRepository implements INotificationRepository {
+  @override
+  Future<int> getUnreadCount() async => 0;
 }

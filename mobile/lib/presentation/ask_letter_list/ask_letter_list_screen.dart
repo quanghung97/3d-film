@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
@@ -31,7 +32,10 @@ class AskLetterListScreen extends StatelessWidget {
           messageKey: AskLetterListKey.errorMessage,
         );
       },
-      child: _AskLetterListLayout(actions: _AskLetterListActions(context)),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        child: _AskLetterListLayout(actions: _AskLetterListActions(context)),
+      ),
     );
   }
 }
@@ -52,7 +56,7 @@ class _AskLetterListLayout extends StatelessWidget {
           child: InboxLettersSection(
             onOpenTurn: actions.openTurn,
             onRefresh: actions.refresh,
-            onLoadMore: actions.loadMore,
+          onLoadMore: actions.loadMore,
           ),
         ),
       ],

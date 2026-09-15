@@ -14,23 +14,21 @@ class AppBarWrapper extends StatelessWidget {
     this.description,
     this.trailing,
     this.onBack,
-    this.height = 85,
+    // this.height = 85,
     this.titleStyle,
     this.descriptionStyle,
     this.hasLeading = true,
     super.key,
-    this.padding,
   });
 
   final String title;
   final String? description;
   final Widget? trailing;
   final VoidCallback? onBack;
-  final double height;
+  // final double height;
   final TextStyle? titleStyle;
   final TextStyle? descriptionStyle;
   final bool hasLeading;
-  final EdgeInsetsGeometry? padding;
 
   @override
   Widget build(BuildContext context) {
@@ -38,8 +36,7 @@ class AppBarWrapper extends StatelessWidget {
 
     return Container(
       key: key ?? AppBarWrapperKey.bar,
-      height: height.h,
-      padding: padding ?? EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+      padding: EdgeInsets.only(bottom: 24.h, top: 12.h),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -134,9 +131,11 @@ class _TitleBlock extends StatelessWidget {
               child: Text(
                 description!,
                 key: AppBarWrapperKey.description,
-                style: (descriptionStyle ?? context.textTheme.body.text4)
-                    .copyWith(color: colors.text.base.white)
-                    .fontNormal,
+                style:
+                    descriptionStyle ??
+                    (context.textTheme.body.text4
+                        .copyWith(color: colors.text.base.white)
+                        .fontNormal),
               ),
             ),
         ],

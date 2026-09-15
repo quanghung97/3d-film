@@ -31,7 +31,6 @@ class AskOpenedLetterCard extends StatelessWidget {
         onTap: () => onTap(turn.id),
         child: SizedBox(
           key: AskLetterListKey.openedTurnItem(turn.id),
-          width: 358.w,
           height: answer == null || answer.isEmpty ? 80.h : null,
           child: Stack(
             children: [
@@ -65,8 +64,6 @@ class AskOpenedLetterCard extends StatelessWidget {
                             MarkdownPreview(
                               data: answer,
                               key: AskLetterListKey.answerPreview(turn.id),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: context.textTheme.body.text4.copyWith(
                                 color: colors.text.onPrimary.withValues(
                                   alpha: 0.7,

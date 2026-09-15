@@ -40,7 +40,7 @@ class AskLetterListContent extends StatelessWidget {
           child: ListView.separated(
             key: AskLetterListKey.scrollable,
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+            padding: EdgeInsets.only(top: 12.h, bottom: 24.h),
             itemCount: groups.length,
             separatorBuilder: (_, _) => SizedBox(height: 24.h),
             itemBuilder: (context, index) => AskLetterDateGroupSection(

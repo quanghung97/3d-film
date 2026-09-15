@@ -282,17 +282,17 @@
 
   "askReadReplyTitle": "Thư hồi đáp",
   "@askReadReplyTitle": {"description": "Tiêu đề khi đọc thư hồi đáp Ask đã mở"},
-  "askReadReplyArrivedMinutes": "Đã đến {count} phút trước",
+  "askReadReplyArrivedMinutes": "Đã trả lời {count} phút trước",
   "@askReadReplyArrivedMinutes": {
     "description": "Thời gian tương đối của hồi đáp nhận được vài phút trước",
     "placeholders": {"count": {"type": "int"}}
   },
-  "askReadReplyArrivedHours": "Đã đến {count} giờ trước",
+  "askReadReplyArrivedHours": "Đã trả lời {count} giờ trước",
   "@askReadReplyArrivedHours": {
     "description": "Thời gian tương đối của hồi đáp nhận được vài giờ trước",
     "placeholders": {"count": {"type": "int"}}
   },
-  "askReadReplyArrivedDays": "Đã đến {count} ngày trước",
+  "askReadReplyArrivedDays": "Đã trả lời {count} ngày trước",
   "@askReadReplyArrivedDays": {
     "description": "Thời gian tương đối của hồi đáp nhận được vài ngày trước",
     "placeholders": {"count": {"type": "int"}}

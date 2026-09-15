@@ -7,24 +7,21 @@ import 'package:lifelight/presentation/ask_read_reply/widgets/ask_reply_arrival_
 
 /// Displays the reader title, arrival timestamp, and return affordance.
 class AskReadReplyHeader extends StatelessWidget {
-  const AskReadReplyHeader({required this.turn, super.key});
+  const AskReadReplyHeader({required this.replyTurn, super.key});
 
-  final AskTurnEntity? turn;
+  final AskTurnEntity? replyTurn;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final replyTurn = turn;
 
     return AppBarWrapper(
       title: l10n.askReadReplyTitle,
-      height: 80,
       titleStyle: context.textTheme.title.medium,
-      descriptionStyle: context.textTheme.normal.compact,
       description: replyTurn == null
           ? null
           : AskReplyArrivalLabelMapper.fromTimestamp(
-              replyTurn.answeredAt ?? replyTurn.createdAt,
+              replyTurn!.answeredAt ?? replyTurn!.createdAt,
               l10n,
             ),
       onBack: () => Navigator.of(context).pop(replyTurn == null ? null : true),

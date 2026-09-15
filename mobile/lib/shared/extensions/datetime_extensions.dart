@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
 
 /// Central formatting extensions for [DateTime]. All display/wire date
@@ -24,6 +25,14 @@ extension DateTimeX on DateTime {
 
   /// This time-of-day as 24h `HH:mm`, e.g. `DateTime(..., 9, 7)` → `"09:07"`.
   String get toHHMM => '${hour.toTwoDigits}:${minute.toTwoDigits}';
+
+  // Format with pattern date format
+  String toStringWithPattern({
+    required Locale locale,
+    String patterns = 'yyyy-MM-dd HH:mm',
+  }) {
+    return DateFormat(patterns, locale.toString()).format(this);
+  }
 }
 
 /// Formatting extensions for [TimeOfDay] values sent to the API.
