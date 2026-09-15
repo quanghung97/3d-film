@@ -829,4 +829,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get askLetterListComposeSemantics => 'Hỏi Linh mục';
+
+  @override
+  String get conversationListEmptyTitle => 'Hộp thư của bạn đang yên ắng.';
+
+  @override
+  String get conversationListEmptyDescription =>
+      'Mỗi câu hỏi ý nghĩa đều xứng đáng được suy ngẫm cẩn thận. Hãy gửi câu hỏi đầu tiên và chờ phản hồi từ The Priest.';
+
+  @override
+  String get conversationListStartAsking => 'Bắt đầu hỏi';
+
+  @override
+  String get conversationComposeDescription =>
+      'Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ xem biểu đồ của bạn để mang đến góc nhìn và định hướng.';
+
+  @override
+  String get conversationComposePlaceholder => 'Nhập câu hỏi...';
 }

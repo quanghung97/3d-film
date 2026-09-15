@@ -294,5 +294,16 @@
   "askLetterListEmpty": "Các lá thư của bạn sẽ xuất hiện ở đây.",
   "@askLetterListEmpty": {"description": "Thông điệp hộp thư Ask trống"},
   "askLetterListComposeSemantics": "Hỏi Linh mục",
-  "@askLetterListComposeSemantics": {"description": "Nhãn hỗ trợ tiếp cận cho thao tác viết thư Ask"}
+  "@askLetterListComposeSemantics": {"description": "Nhãn hỗ trợ tiếp cận cho thao tác viết thư Ask"},
+
+  "conversationListEmptyTitle": "Hộp thư của bạn đang yên ắng.",
+  "@conversationListEmptyTitle": {"description": "Tiêu đề hiển thị khi danh sách cuộc trò chuyện trống"},
+  "conversationListEmptyDescription": "Mỗi câu hỏi ý nghĩa đều xứng đáng được suy ngẫm cẩn thận. Hãy gửi câu hỏi đầu tiên và chờ phản hồi từ The Priest.",
+  "@conversationListEmptyDescription": {"description": "Nội dung hỗ trợ hiển thị khi danh sách cuộc trò chuyện trống"},
+  "conversationListStartAsking": "Bắt đầu hỏi",
+  "@conversationListStartAsking": {"description": "Thao tác chính mở màn hình soạn cuộc trò chuyện"},
+  "conversationComposeDescription": "Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ xem biểu đồ của bạn để mang đến góc nhìn và định hướng.",
+  "@conversationComposeDescription": {"description": "Nội dung hỗ trợ hiển thị ở màn hình soạn cuộc trò chuyện trống"},
+  "conversationComposePlaceholder": "Nhập câu hỏi...",
+  "@conversationComposePlaceholder": {"description": "Gợi ý cho ô nhập câu hỏi trong màn hình soạn cuộc trò chuyện"}
 }

@@ -1549,6 +1549,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask the Priest'**
   String get askLetterListComposeSemantics;
+
+  /// Title shown when the conversation list has no entries
+  ///
+  /// In en, this message translates to:
+  /// **'Your mailbox is quiet.'**
+  String get conversationListEmptyTitle;
+
+  /// Supporting copy shown when the conversation list has no entries
+  ///
+  /// In en, this message translates to:
+  /// **'Every meaningful question deserves thoughtful reflection. Send your first question and await the Priest\'s response.'**
+  String get conversationListEmptyDescription;
+
+  /// Primary action that opens the conversation composer
+  ///
+  /// In en, this message translates to:
+  /// **'Start Asking'**
+  String get conversationListStartAsking;
+
+  /// Supporting copy shown in the empty conversation composer
+  ///
+  /// In en, this message translates to:
+  /// **'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.'**
+  String get conversationComposeDescription;
+
+  /// Placeholder for the conversation composer question field
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your question...'**
+  String get conversationComposePlaceholder;
 }
 
 class _AppLocalizationsDelegate

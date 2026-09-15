@@ -820,4 +820,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get askLetterListComposeSemantics => 'Ask the Priest';
+
+  @override
+  String get conversationListEmptyTitle => 'Your mailbox is quiet.';
+
+  @override
+  String get conversationListEmptyDescription =>
+      'Every meaningful question deserves thoughtful reflection. Send your first question and await the Priest\'s response.';
+
+  @override
+  String get conversationListStartAsking => 'Start Asking';
+
+  @override
+  String get conversationComposeDescription =>
+      'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.';
+
+  @override
+  String get conversationComposePlaceholder => 'Enter your question...';
 }

@@ -170,9 +170,7 @@ void main() {
     );
   });
 
-  testWidgets('uses conversation route contracts for Ask screens', (
-    tester,
-  ) async {
+  testWidgets('uses canonical conversation route contracts', (tester) async {
     final authBloc = _TestAuthBloc();
     final router = buildAppRouter(authBloc);
     final context = await _buildContext(tester);
@@ -181,12 +179,9 @@ void main() {
 
     authBloc.setState(const AuthState.authenticated(_user));
 
+    expect(await _redirectFor(router, context, _conversationListPath), isNull);
     expect(
-      await _redirectFor(router, context, _askConversationListPath),
-      isNull,
-    );
-    expect(
-      await _redirectFor(router, context, _askConversationComposerPath),
+      await _redirectFor(router, context, _conversationComposePath),
       isNull,
     );
     expect(
@@ -201,8 +196,8 @@ void main() {
 }
 
 const _legacyAskReadReplyLocation = '/ask-read-reply/turn-1';
-const _askConversationListPath = '/ask/conversations';
-const _askConversationComposerPath = '/ask/conversations/new';
+const _conversationListPath = '/conversations';
+const _conversationComposePath = '/conversations/new';
 const _legacyAskLetterListPath = '/ask-letters';
 const _legacyAskPriestPath = '/ask-the-priest';
 
@@ -262,7 +257,7 @@ const _redirectCases = <_RedirectCase>[
   _RedirectCase(AuthState.authenticated(_user), Routes.home, null),
   _RedirectCase(
     AuthState.authenticated(_user),
-    Routes.askConversationComposer,
+    Routes.conversationCompose,
     null,
   ),
   _RedirectCase(AuthState.authenticated(_user), Routes.paywall, null),

@@ -2,6 +2,22 @@ import 'package:flutter/foundation.dart';
 
 /// Stable selectors for the conversation-list presentation widgets.
 abstract final class ConversationListKey {
+  /// The route-level conversation list screen.
+  static const screen = ValueKey<String>('conversationList.screen');
+
+  /// The header action that opens the conversation composer.
+  static const composeButton = ValueKey<String>(
+    'conversationList.composeButton',
+  );
+
+  /// The scrollable list used for refresh and cursor pagination.
+  static const scrollable = ValueKey<String>('conversationList.scrollable');
+
+  /// The indicator displayed while loading an additional cursor page.
+  static const loadMoreIndicator = ValueKey<String>(
+    'conversationList.loadMoreIndicator',
+  );
+
   /// The empty-state visual root.
   static const emptyState = ValueKey<String>('conversationList.emptyState');
 
@@ -22,4 +38,8 @@ abstract final class ConversationListKey {
   static const startAskingButton = ValueKey<String>(
     'conversationList.startAskingButton',
   );
+
+  /// A stable summary row keyed by the backend conversation id.
+  static ValueKey<String> conversationItem(String conversationId) =>
+      ValueKey<String>('conversationList.conversationItem.$conversationId');
 }

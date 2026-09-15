@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/scaffold/home_scaffold.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/presentation/ask_conversation_list/ask_conversation_list_screen.dart';
+import 'package:lifelight/presentation/conversation_list/conversation_list_screen.dart';
 import 'package:lifelight/presentation/home/cubit/home_page_controller_cubit.dart';
 import 'package:lifelight/presentation/home/home_screen.dart';
 import 'package:lifelight/presentation/home/keys/home_key.dart';
@@ -75,7 +75,7 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
           ),
           KeyedSubtree(
             key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
-            child: const AskConversationListScreen(),
+            child: const ConversationListScreen(),
           ),
           for (final destination in AppBottomNavDestination.values.skip(2))
             KeyedSubtree(

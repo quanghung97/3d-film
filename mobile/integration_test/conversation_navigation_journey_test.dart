@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/conversation_compose/conversation_compose_screen.dart';
+import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/conversation_list/keys/conversation_list_key.dart';
+import 'package:lifelight/presentation/home/home_page_view.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+
+import '../test/support/test_auth_bloc.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('opens the composer from the empty conversation list', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      initialLocation: Routes.home,
+      routes: [
+        GoRoute(
+          path: Routes.home,
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider<AuthBloc>(create: (_) => TestAuthBloc()),
+              BlocProvider(
+                create: (_) =>
+                    ConversationListBloc(_EmptyConversationRepository())
+                      ..add(const ConversationListEvent.started()),
+              ),
+              BlocProvider(
+                create: (_) =>
+                    NotificationBadgeCubit(_NotificationRepository())..load(),
+              ),
+            ],
+            child: const HomePageView(),
+          ),
+        ),
+        GoRoute(
+          path: Routes.conversationCompose,
+          builder: (context, state) => const ConversationComposeScreen(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(AppBottomNavKey.tab('ask')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(ConversationListKey.screen), findsOneWidget);
+
+    final startAsking = find.byKey(ConversationListKey.startAskingButton);
+    await tester.ensureVisible(startAsking);
+    await tester.tap(startAsking);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(ConversationComposeKey.screen), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
+  });
+}
+
+final class _EmptyConversationRepository implements IConversationRepository {
+  @override
+  Future<ConversationPage> getConversations({
+    String? after,
+    int limit = 20,
+  }) async => const ConversationPage(
+    conversations: [],
+    endCursor: null,
+    hasNextPage: false,
+  );
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
+}
+
+final class _NotificationRepository implements INotificationRepository {
+  @override
+  Future<int> getUnreadCount() async => 0;
+}

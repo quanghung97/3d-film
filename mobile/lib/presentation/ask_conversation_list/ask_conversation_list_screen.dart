@@ -72,7 +72,7 @@ class _AskConversationListActions {
   final BuildContext _context;
 
   Future<void> compose() async {
-    await _context.push<bool>(Routes.askConversationComposer);
+    await _context.push<bool>(Routes.conversationCompose);
     if (_context.mounted) _refresh();
   }
 

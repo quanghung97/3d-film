@@ -1,0 +1,58 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/conversation_list/widgets/conversation_list_content.dart';
+import 'package:lifelight/presentation/conversation_list/widgets/conversation_list_empty_state.dart';
+
+/// Selects the loading, empty, and cursor-paginated Conversation list views.
+class ConversationListBody extends StatelessWidget {
+  const ConversationListBody({
+    required this.onCompose,
+    required this.onRefresh,
+    required this.onLoadMore,
+    super.key,
+  });
+
+  final VoidCallback onCompose;
+  final RefreshCallback onRefresh;
+  final VoidCallback onLoadMore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return BlocBuilder<ConversationListBloc, ConversationListState>(
+      builder: (context, state) {
+        if (state.status.isLoading && state.conversations.isEmpty) {
+          return const Center(child: AppCircularPropgress(size: 28));
+        }
+        if (state.conversations.isNotEmpty) {
+          return ConversationListContent(
+            conversations: state.conversations,
+            isLoadingMore: state.isLoadingMore,
+            canLoadMore: state.hasNextPage && !state.status.isLoading,
+            onRefresh: onRefresh,
+            onLoadMore: onLoadMore,
+          );
+        }
+        if (state.status.isSuccess) {
+          return ConversationListEmptyState(
+            illustration: Assets.images.conversationListEmpty.image(
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+            ),
+            title: l10n.conversationListEmptyTitle,
+            description: l10n.conversationListEmptyDescription,
+            startAskingLabel: l10n.conversationListStartAsking,
+            onStartAsking: onCompose,
+          );
+        }
+        return const SizedBox.shrink();
+      },
+    );
+  }
+}

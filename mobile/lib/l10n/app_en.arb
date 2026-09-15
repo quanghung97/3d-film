@@ -394,5 +394,16 @@
   "askLetterListEmpty": "Your letters will appear here.",
   "@askLetterListEmpty": {"description": "Empty Ask letter inbox message"},
   "askLetterListComposeSemantics": "Ask the Priest",
-  "@askLetterListComposeSemantics": {"description": "Accessible label for the Ask letter compose action"}
+  "@askLetterListComposeSemantics": {"description": "Accessible label for the Ask letter compose action"},
+
+  "conversationListEmptyTitle": "Your mailbox is quiet.",
+  "@conversationListEmptyTitle": {"description": "Title shown when the conversation list has no entries"},
+  "conversationListEmptyDescription": "Every meaningful question deserves thoughtful reflection. Send your first question and await the Priest's response.",
+  "@conversationListEmptyDescription": {"description": "Supporting copy shown when the conversation list has no entries"},
+  "conversationListStartAsking": "Start Asking",
+  "@conversationListStartAsking": {"description": "Primary action that opens the conversation composer"},
+  "conversationComposeDescription": "Share what you’re wondering about. The Priest will look to your chart for insight and guidance.",
+  "@conversationComposeDescription": {"description": "Supporting copy shown in the empty conversation composer"},
+  "conversationComposePlaceholder": "Enter your question...",
+  "@conversationComposePlaceholder": {"description": "Placeholder for the conversation composer question field"}
 }

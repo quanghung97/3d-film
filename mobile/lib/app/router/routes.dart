@@ -13,9 +13,9 @@ abstract final class Routes {
   /// Post-auth landing screen.
   static const String home = '/home';
 
-  static const String askConversationList = '/ask/conversations';
+  static const String conversationList = '/conversations';
 
-  static const String askConversationComposer = '/ask/conversations/new';
+  static const String conversationCompose = '/conversations/new';
 
   static const String notifications = '/notifications';
 
