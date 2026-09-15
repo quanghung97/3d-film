@@ -28,7 +28,7 @@ import {
  *   2. Persist the result. Wrap the persist/flush in try/catch — on failure,
  *      the caller MUST call `rollback(user, taskType)` to release the reserved
  *      slot, so a failed generation does not consume quota (see
- *      AskService.sendAsk / RectificationService for the worked pattern).
+ *      ConversationService.sendAsk / RectificationService for the worked pattern).
  *   3. A caller that owns a transaction can use `reserve(..., tx)` and
  *      `refund(key, tx)` so the counter write shares the same transaction as
  *      its business rows. `reserve` returns the exact period key; persist that
@@ -47,7 +47,7 @@ export type QuotaTaskType =
   | 'affirmation_regen'
   | 'story'
   | 'rectification-monthly'
-  | 'ask-daily';
+  | 'conversation-daily';
 
 /** Which reset cadence a task type's counter uses (see `periodKey`/TTL). */
 type QuotaPeriod = 'daily' | 'monthly';
@@ -56,7 +56,7 @@ const QUOTA_PERIOD: Record<QuotaTaskType, QuotaPeriod> = {
   affirmation_regen: 'daily',
   story: 'daily',
   'rectification-monthly': 'monthly',
-  'ask-daily': 'daily',
+  'conversation-daily': 'daily',
 };
 
 interface TierLimits {
@@ -74,7 +74,7 @@ const QUOTA_LIMITS: Record<QuotaTaskType, TierLimits> = {
   affirmation_regen: { free: 0, premium: 2 },
   story: { free: 0, premium: 1 },
   'rectification-monthly': { free: 0, premium: 1 },
-  'ask-daily': { free: 1, premium: 3 },
+  'conversation-daily': { free: 1, premium: 3 },
 };
 
 // Over-limit error per taskType — code + HTTP status (08-error-catalog.md).
@@ -87,7 +87,7 @@ const OVER_LIMIT_ERROR: Record<
   affirmation_regen: { code: 'PRAC-002', status: 429 },
   story: { code: 'QUOTA-002', status: 429 },
   'rectification-monthly': { code: 'QUOTA-001', status: 402 },
-  'ask-daily': { code: 'QUOTA-001', status: 402 },
+  'conversation-daily': { code: 'QUOTA-001', status: 402 },
 };
 
 const SECONDS_PER_DAY = 24 * 60 * 60;

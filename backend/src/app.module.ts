@@ -26,7 +26,7 @@ import { UsersModule } from './modules/users/users.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { RectificationModule } from './modules/rectification/rectification.module';
-import { AskModule } from './modules/ask/ask.module';
+import { ConversationModule } from './modules/conversation/conversation.module';
 import { LifeMapModule } from './modules/life-map/life-map.module';
 import { SynastryModule } from './modules/synastry/synastry.module';
 import { HomeModule } from './modules/home/home.module';
@@ -74,7 +74,7 @@ import mikroOrmConfig from './config/mikro-orm.config';
     PaymentModule,
     OnboardingModule,
     RectificationModule,
-    AskModule,
+    ConversationModule,
     LifeMapModule,
     SynastryModule,
     HomeModule,

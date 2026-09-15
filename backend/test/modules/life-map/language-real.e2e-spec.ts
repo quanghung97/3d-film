@@ -28,7 +28,7 @@ import { User } from '../../../src/modules/users/entities/user.entity';
 import { UserOnboarding } from '../../../src/modules/onboarding/entities/user-onboarding.entity';
 import { BirthData } from '../../../src/modules/identity/entities/birth-data.entity';
 import { Interpretation } from '../../../src/modules/life-map/entities/interpretation.entity';
-import { AskConversation } from '../../../src/modules/ask/entities/ask-conversation.entity';
+import { Conversation } from '../../../src/modules/conversation/entities/conversation.entity';
 import { VedicRestClient } from '../../../src/modules/vedic/services/vedic-rest-client.service';
 import { VedicGrpcClient } from '../../../src/modules/vedic/services/vedic-grpc-client.service';
 
@@ -159,9 +159,9 @@ describe('Language feature — REAL core-vedic smoke', () => {
     console.log('[REAL bad-language] status =', res.status);
   }, 60_000);
 
-  it('POST /ask/conversations {language:es} → 202, conversation persists language=es', async () => {
+  it('POST /conversations {language:es} → 202, conversation persists language=es', async () => {
     const res = await request(app.getHttpServer())
-      .post('/api/v1/ask/conversations')
+      .post('/api/v1/conversations')
       .set('Authorization', `Bearer ${token}`)
       .send({
         clientMessageId: '33333333-3333-4333-8333-333333333333',
@@ -172,17 +172,17 @@ describe('Language feature — REAL core-vedic smoke', () => {
       });
 
     expect(res.status).toBe(202);
-    console.log('[REAL ask es] status =', res.status);
+    console.log('[REAL conversation es] status =', res.status);
 
     const em = orm.em.fork();
-    const conversation = await em.findOne(AskConversation, { userId });
+    const conversation = await em.findOne(Conversation, { userId });
     expect(conversation).toBeTruthy();
     expect(conversation!.language).toBe('es');
   }, 60_000);
 
-  it('POST /ask/conversations {language:xx} → 400 VAL-001', async () => {
+  it('POST /conversations {language:xx} → 400 VAL-001', async () => {
     const res = await request(app.getHttpServer())
-      .post('/api/v1/ask/conversations')
+      .post('/api/v1/conversations')
       .set('Authorization', `Bearer ${token}`)
       .send({
         clientMessageId: '44444444-4444-4444-8444-444444444444',
@@ -193,10 +193,10 @@ describe('Language feature — REAL core-vedic smoke', () => {
       });
 
     expect(res.status).toBe(400);
-    console.log('[REAL ask bad-language] status =', res.status);
+    console.log('[REAL conversation bad-language] status =', res.status);
   }, 60_000);
 
-  // Direct real-engine proof for the Ask chat path with language='es'.
+  // Direct real-engine proof for the Conversation chat path with language='es'.
   it('REAL vedic.chat(language=es) → non-empty Spanish-shaped answer', async () => {
     const em = orm.em.fork();
     const birth = await em.findOne(BirthData, { ownerUserId: userId });

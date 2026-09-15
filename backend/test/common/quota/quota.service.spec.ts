@@ -256,13 +256,13 @@ describe('QuotaService', () => {
 
       const key = await service.reserve(
         premiumUser,
-        'ask-daily',
+        'conversation-daily',
         tx as never,
         now,
         'UTC',
       );
 
-      expect(key).toBe('quota:u2:ask-daily:20260616');
+      expect(key).toBe('quota:u2:conversation-daily:20260616');
       expect(store.incr).toHaveBeenCalledWith(key, tx);
       expect(store.expire).toHaveBeenCalledWith(key, expect.any(Number), tx);
     });
@@ -270,12 +270,12 @@ describe('QuotaService', () => {
     it('refunds the exact stored quota key through the caller transaction', async () => {
       const { service, store } = makePremiumService();
       const tx = { name: 'caller transaction' };
-      const storedKey = 'quota:u2:ask-daily:20260615';
+      const storedKey = 'quota:u2:conversation-daily:20260615';
 
       await service.refundByKey(
         {
           userId: premiumUser.userId,
-          taskType: 'ask-daily',
+          taskType: 'conversation-daily',
           quotaKey: storedKey,
           idempotencyKey: 'assistant-1',
         },
@@ -290,15 +290,39 @@ describe('QuotaService', () => {
       const tx = { name: 'caller transaction' };
       const now = new Date('2026-06-16T10:00:00.000Z');
 
-      await service.reserve(premiumUser, 'ask-daily', tx as never, now, 'UTC');
-      await service.reserve(premiumUser, 'ask-daily', tx as never, now, 'UTC');
-      await service.reserve(premiumUser, 'ask-daily', tx as never, now, 'UTC');
+      await service.reserve(
+        premiumUser,
+        'conversation-daily',
+        tx as never,
+        now,
+        'UTC',
+      );
+      await service.reserve(
+        premiumUser,
+        'conversation-daily',
+        tx as never,
+        now,
+        'UTC',
+      );
+      await service.reserve(
+        premiumUser,
+        'conversation-daily',
+        tx as never,
+        now,
+        'UTC',
+      );
       await expect(
-        service.reserve(premiumUser, 'ask-daily', tx as never, now, 'UTC'),
+        service.reserve(
+          premiumUser,
+          'conversation-daily',
+          tx as never,
+          now,
+          'UTC',
+        ),
       ).rejects.toBeInstanceOf(AppException);
 
       expect(store.decr).toHaveBeenCalledWith(
-        'quota:u2:ask-daily:20260616',
+        'quota:u2:conversation-daily:20260616',
         tx,
       );
     });

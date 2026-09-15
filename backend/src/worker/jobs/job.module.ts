@@ -8,13 +8,13 @@ import { userSchema } from '@/modules/users/entities/user.entity';
 import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
 import { journalEntrySchema } from '@/modules/journal/entities/journal-entry.entity';
 import { lifeEventSchema } from '@/modules/rectification/entities/life-event.entity';
-import { askConversationSchema } from '@/modules/ask/entities/ask-conversation.entity';
-import { askMessageSchema } from '@/modules/ask/entities/ask-message.entity';
-import { askStreamEventSchema } from '@/modules/ask/entities/ask-stream-event.entity';
+import { conversationSchema } from '@/modules/conversation/entities/conversation.entity';
+import { messageSchema } from '@/modules/conversation/entities/message.entity';
+import { streamEventSchema } from '@/modules/conversation/entities/stream-event.entity';
 
 import { SendNotificationJob } from './handlers/send-notification.job';
-import { AskGenerateReplyJob } from './handlers/ask-generate-reply.job';
-import { AskGenerationService } from '@/modules/ask/services/ask-generation.service';
+import { ConversationGenerateReplyJob } from './handlers/conversation-generate-reply.job';
+import { ConversationGenerationService } from '@/modules/conversation/services/conversation-generation.service';
 import { SynastryReplyJob } from './handlers/synastry-reply.job';
 import { SynastryReplyFailedJob } from './handlers/synastry-reply-failed.job';
 import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module';
@@ -31,20 +31,20 @@ import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module'
  */
 @Module({
   imports: [
-    // AskGenerationService reads these UUID-only records from the standalone
+    // ConversationGenerationService reads these UUID-only records from the standalone
     // worker context; registering schemas here keeps worker boot independent of
-    // the HTTP AskModule.
+    // the HTTP ConversationModule.
     MikroOrmModule.forFeature([
-      askConversationSchema,
-      askMessageSchema,
-      askStreamEventSchema,
+      conversationSchema,
+      messageSchema,
+      streamEventSchema,
       userSchema,
       birthDataSchema,
       journalEntrySchema,
       lifeEventSchema,
     ]),
-    // Kept for existing notification/synastry handlers; Ask generation state
-    // and quota refunds are committed directly by AskGenerationService.
+    // Kept for existing notification/synastry handlers; Conversation generation state
+    // and quota refunds are committed directly by ConversationGenerationService.
     OutboxModule,
     // DeviceTokenService — for FCM push delivery
     NotificationsModule,
@@ -55,8 +55,8 @@ import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module'
   ],
   providers: [
     SendNotificationJob,
-    AskGenerationService,
-    AskGenerateReplyJob,
+    ConversationGenerationService,
+    ConversationGenerateReplyJob,
     SynastryReplyJob,
     SynastryReplyFailedJob,
   ],

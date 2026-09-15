@@ -27,7 +27,7 @@ export type SynastryReplyCommand = { turnId: string };
  * Answers a queued SYNASTRY_TURN by streaming the compatibility narrative from
  * core-vedic, then notifies the user.
  *
- * Runs ONLY in the worker process. Lifecycle mirrors the durable Ask
+ * Runs ONLY in the worker process. Lifecycle mirrors the durable conversation
  * generation pattern:
  *   - Idempotency guard: only `pending` turns are processed, so an SQS
  *     redelivery after a partial failure never double-refunds the pool.

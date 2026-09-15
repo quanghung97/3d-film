@@ -28,16 +28,16 @@ import { AccountAnonymizeTask } from './modules/users/schedules/account-anonymiz
 import { PaymentModule } from './modules/payment/payment.module';
 import { VedicModule } from './modules/vedic/vedic.module';
 import { QuotaModule } from './common/quota/quota.module';
-import { askConversationSchema } from './modules/ask/entities/ask-conversation.entity';
-import { askMessageSchema } from './modules/ask/entities/ask-message.entity';
-import { askStreamEventSchema } from './modules/ask/entities/ask-stream-event.entity';
+import { conversationSchema } from './modules/conversation/entities/conversation.entity';
+import { messageSchema } from './modules/conversation/entities/message.entity';
+import { streamEventSchema } from './modules/conversation/entities/stream-event.entity';
 import { birthDataSchema } from './modules/identity/entities/birth-data.entity';
 import { journalEntrySchema } from './modules/journal/entities/journal-entry.entity';
 import { lifeEventSchema } from './modules/rectification/entities/life-event.entity';
-import { AskGenerationService } from './modules/ask/services/ask-generation.service';
-import { AskGenerationDispatchTask } from './modules/ask/schedules/ask-generation-dispatch.task';
-import { AskGenerationReconcileTask } from './modules/ask/schedules/ask-generation-reconcile.task';
-import { AskStreamEventCleanupTask } from './modules/ask/schedules/ask-stream-event-cleanup.task';
+import { ConversationGenerationService } from './modules/conversation/services/conversation-generation.service';
+import { ConversationGenerationDispatchTask } from './modules/conversation/schedules/conversation-generation-dispatch.task';
+import { ConversationGenerationReconcileTask } from './modules/conversation/schedules/conversation-generation-reconcile.task';
+import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-event-cleanup.task';
 
 /**
  * AppScheduleModule — standalone ApplicationContext for consolidated @Cron tasks.
@@ -84,18 +84,18 @@ import { AskStreamEventCleanupTask } from './modules/ask/schedules/ask-stream-ev
       planSchema,
       outboxMessageSchema,
       reminderSendSchema,
-      askConversationSchema,
-      askMessageSchema,
-      askStreamEventSchema,
+      conversationSchema,
+      messageSchema,
+      streamEventSchema,
       birthDataSchema,
       journalEntrySchema,
       lifeEventSchema,
     ]),
     NotificationsModule,
     PaymentModule,
-    // Ask generation is a worker-owned service, but the scheduler needs its
+    // Conversation generation is a worker-owned service, but the scheduler needs its
     // short reconciliation/refund methods. Import only its concrete partner
-    // and quota dependencies; AskModule remains API wiring owned by the
+    // and quota dependencies; ConversationModule remains API wiring owned by the
     // feature integrator.
     VedicModule,
     QuotaModule,
@@ -112,10 +112,10 @@ import { AskStreamEventCleanupTask } from './modules/ask/schedules/ask-stream-ev
     SynastrySubscriptionSyncTask,
     AccountAnonymizeTask,
     QuotaCleanupTask,
-    AskGenerationService,
-    AskGenerationDispatchTask,
-    AskGenerationReconcileTask,
-    AskStreamEventCleanupTask,
+    ConversationGenerationService,
+    ConversationGenerationDispatchTask,
+    ConversationGenerationReconcileTask,
+    StreamEventCleanupTask,
   ],
 })
 export class AppScheduleModule {}

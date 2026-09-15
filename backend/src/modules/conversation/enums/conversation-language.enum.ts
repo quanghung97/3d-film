@@ -1,0 +1,21 @@
+/** Languages accepted by the core-vedic Conversation chat contract. */
+export enum ConversationLanguage {
+  VI = 'vi',
+  EN = 'en',
+  ES = 'es',
+  ZH = 'zh',
+  FR = 'fr',
+  DE = 'de',
+  PT = 'pt',
+  JA = 'ja',
+  KO = 'ko',
+  RU = 'ru',
+  IT = 'it',
+  AR = 'ar',
+  HI = 'hi',
+  TH = 'th',
+  ID = 'id',
+  NL = 'nl',
+  PL = 'pl',
+  TR = 'tr',
+}

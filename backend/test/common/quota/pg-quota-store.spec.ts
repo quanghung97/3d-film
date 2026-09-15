@@ -33,13 +33,16 @@ describe('PgQuotaStore', () => {
     };
     const store = new PgQuotaStore(ambient.em);
 
-    const result = await store.incr('quota:u1:ask-daily:20260616', tx as never);
+    const result = await store.incr(
+      'quota:u1:conversation-daily:20260616',
+      tx as never,
+    );
 
     expect(result).toBe(1);
     expect(ambient.execute).not.toHaveBeenCalled();
     expect(transactionExecute).toHaveBeenCalledWith(
       expect.stringContaining('INSERT INTO quota_counters'),
-      ['quota:u1:ask-daily:20260616'],
+      ['quota:u1:conversation-daily:20260616'],
       'all',
       transactionContext,
     );
