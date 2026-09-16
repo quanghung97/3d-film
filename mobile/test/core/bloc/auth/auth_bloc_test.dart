@@ -14,6 +14,9 @@ import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
@@ -385,6 +388,55 @@ void main() {
     await bloc.close();
   });
 
+  test('logged out clears the current owner conversation cache', () async {
+    final cache = _TrackingConversationCache();
+    final bloc = _bloc(conversationCache: cache);
+    const user = UserEntity(
+      id: 'owner-to-clear',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+    );
+
+    bloc.add(const AuthEvent.loginSucceeded(user));
+    await bloc.stream.firstWhere((state) => state.user?.id == user.id);
+    bloc.add(const AuthEvent.loggedOut());
+    await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+    expect(cache.clearedOwners, ['owner-to-clear']);
+    await bloc.close();
+  });
+
+  test(
+    'account switch clears the previous owner but same-owner login retains it',
+    () async {
+      final cache = _TrackingConversationCache();
+      final bloc = _bloc(conversationCache: cache);
+      const firstUser = UserEntity(
+        id: 'first-owner',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+      const secondUser = UserEntity(
+        id: 'second-owner',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+
+      bloc.add(const AuthEvent.loginSucceeded(firstUser));
+      await bloc.stream.firstWhere((state) => state.user?.id == firstUser.id);
+      bloc.add(const AuthEvent.loginSucceeded(secondUser));
+      await bloc.stream.firstWhere((state) => state.user?.id == secondUser.id);
+      bloc.add(const AuthEvent.loginSucceeded(secondUser));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(cache.clearedOwners, ['first-owner']);
+      await bloc.close();
+    },
+  );
+
   test('logged out clears local session when remote logout fails', () async {
     final secureStore = _MutableSecureStore({
       TokenInterceptor.accessTokenKey: 'access',
@@ -467,12 +519,46 @@ AuthBloc _bloc({
   LocalAuthSessionStore? store,
   IPaymentRepository? paymentRepository,
   IUserRepository? userRepository,
+  IConversationCache? conversationCache,
 }) => AuthBloc(
   _UnusedAuthRepository(),
   store ?? LocalAuthSessionStore(_InMemorySecureStore()),
   userRepository ?? _UnusedUserRepository(),
   paymentRepository ?? _PaymentRepository(),
+  conversationCache: conversationCache,
 );
+
+final class _TrackingConversationCache implements IConversationCache {
+  final clearedOwners = <String>[];
+
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {
+    clearedOwners.add(ownerUserId);
+  }
+
+  @override
+  Future<ConversationCacheEntry?> readConversation({
+    required String ownerUserId,
+    required String conversationId,
+  }) async => null;
+
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async => const [];
+
+  @override
+  Future<void> upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
+  }) async {}
+
+  @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
+  }) async {}
+}
 
 final class _UnusedAuthRepository implements IAuthRepository {
   @override

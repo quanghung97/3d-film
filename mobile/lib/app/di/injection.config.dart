@@ -221,14 +221,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i46.IPaymentRepository>(),
       ),
     );
-    gh.lazySingleton<_i138.AuthBloc>(
-      () => _i138.AuthBloc(
-        gh<_i367.IAuthRepository>(),
-        gh<_i541.LocalAuthSessionStore>(),
-        gh<_i553.IUserRepository>(),
-        gh<_i46.IPaymentRepository>(),
-      ),
-    );
     gh.lazySingleton<_i130.IConversationRepository>(
       () => _i111.ConversationRepositoryImpl(
         gh<_i668.ConversationApi>(),
@@ -249,6 +241,15 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i741.AppLanguageManager>(),
         gh<_i396.IClientMessageIdGenerator>(),
         _ownerUserId,
+      ),
+    );
+    gh.lazySingleton<_i138.AuthBloc>(
+      () => _i138.AuthBloc(
+        gh<_i367.IAuthRepository>(),
+        gh<_i541.LocalAuthSessionStore>(),
+        gh<_i553.IUserRepository>(),
+        gh<_i46.IPaymentRepository>(),
+        conversationCache: gh<_i355.IConversationCache>(),
       ),
     );
     gh.factoryParam<_i165.ConversationDetailBloc, String, dynamic>(

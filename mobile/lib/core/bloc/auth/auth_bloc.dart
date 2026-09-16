@@ -7,6 +7,7 @@ import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -33,8 +34,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     this._authRepository,
     this._localAuthSession,
     this._userRepository,
-    this._paymentRepository,
-  ) : super(const AuthState.initial()) {
+    this._paymentRepository, {
+    IConversationCache? conversationCache,
+  })
+    // Keep the public parameter name for Injectable while keeping the field
+    // private to the auth coordinator.
+    // ignore: prefer_initializing_formals
+    : _conversationCache = conversationCache,
+       super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
     on<AuthSessionAdopted>(_onSessionAdopted);
     on<AuthEntitlementRefreshRequested>(_onEntitlementRefreshRequested);
@@ -50,12 +57,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final LocalAuthSessionStore _localAuthSession;
   final IUserRepository _userRepository;
   final IPaymentRepository _paymentRepository;
+  final IConversationCache? _conversationCache;
   int _entitlementRequestId = 0;
 
   Future<void> _onStartupRequested(
     AuthStartupRequested event,
     Emitter<AuthState> emit,
   ) async {
+    final previousOwnerId = state.user?.id;
     emit(const AuthState.loading());
 
     UserEntity? user;
@@ -69,6 +78,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } on ApiException catch (e) {
       if (e.isUnauthorized) {
+        await _clearConversationCache(previousOwnerId);
         emit(const AuthState.unauthenticated());
         return;
       }
@@ -76,11 +86,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
 
     if (user case final currentUser?) {
+      await _clearConversationCacheIfAccountChanged(
+        previousOwnerId,
+        currentUser.id,
+      );
       _emitUserState(emit, currentUser, isColdStartSession: true);
       add(const AuthEvent.entitlementRefreshRequested());
       return;
     }
 
+    await _clearConversationCache(previousOwnerId);
     emit(const AuthState.unauthenticated());
   }
 
@@ -92,6 +107,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final user = event.session.user.copyWith(
       plan: event.session.entitlement.plan,
     );
+    await _clearConversationCacheIfAccountChanged(state.user?.id, user.id);
     ++_entitlementRequestId;
     try {
       await _localAuthSession.updateCachedUser(user);
@@ -125,6 +141,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
       if (error.isUnauthorized) {
         await _localAuthSession.clear();
+        await _clearConversationCache(userId);
         emit(const AuthState.unauthenticated());
         return;
       }
@@ -215,6 +232,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLoginSucceeded event,
     Emitter<AuthState> emit,
   ) async {
+    await _clearConversationCacheIfAccountChanged(
+      state.user?.id,
+      event.user.id,
+    );
     _emitUserState(emit, event.user, isColdStartSession: false);
   }
 
@@ -225,13 +246,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthState.onboardingRequired(event.user));
   }
 
-  void _onOnboardingSessionSaved(
+  Future<void> _onOnboardingSessionSaved(
     AuthOnboardingSessionSaved event,
     Emitter<AuthState> emit,
-  ) {
+  ) async {
     final user = event.session.user.copyWith(
       plan: event.session.entitlement.plan,
     );
+    await _clearConversationCacheIfAccountChanged(state.user?.id, user.id);
     _emitUserState(emit, user, isColdStartSession: false);
   }
 
@@ -239,7 +261,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLoggedOut event,
     Emitter<AuthState> emit,
   ) async {
+    var ownerId = state.user?.id;
     try {
+      if (ownerId == null) {
+        try {
+          ownerId = (await _localAuthSession.read())?.cachedUser.id;
+        } catch (_) {
+          // A malformed cached profile must not prevent remote logout.
+        }
+      }
       if (await _localAuthSession.hasSession()) {
         await _authRepository.logout();
       }
@@ -247,7 +277,26 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       // A network/server failure must not keep the user signed in locally.
     } finally {
       await _localAuthSession.clear();
+      await _clearConversationCache(ownerId);
       await _emitUnauthenticated(emit);
+    }
+  }
+
+  Future<void> _clearConversationCacheIfAccountChanged(
+    String? previousOwnerId,
+    String nextOwnerId,
+  ) async {
+    if (previousOwnerId != null && previousOwnerId != nextOwnerId) {
+      await _clearConversationCache(previousOwnerId);
+    }
+  }
+
+  Future<void> _clearConversationCache(String? ownerId) async {
+    if (ownerId == null || ownerId.isEmpty) return;
+    try {
+      await _conversationCache?.clearOwner(ownerUserId: ownerId);
+    } catch (_) {
+      // Cache cleanup is best effort and must not block auth state changes.
     }
   }
 
