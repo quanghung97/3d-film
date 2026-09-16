@@ -17,6 +17,21 @@ abstract final class Routes {
 
   static const String conversationCompose = '/conversations/new';
 
+  /// Existing Conversation detail route with a backend-owned id segment.
+  static const String conversationDetail = '/conversations/:conversationId';
+
+  /// Builds a concrete detail location for a stable Conversation id.
+  static String conversationDetailPath(String conversationId) =>
+      '/conversations/${Uri.encodeComponent(conversationId)}';
+
+  /// Whether [location] is a concrete Conversation detail location.
+  static bool isConversationDetailPath(String location) {
+    const prefix = '/conversations/';
+    if (!location.startsWith(prefix)) return false;
+    final id = location.substring(prefix.length);
+    return id.isNotEmpty && !id.contains('/');
+  }
+
   static const String notifications = '/notifications';
 
   static const String paywall = '/paywall';

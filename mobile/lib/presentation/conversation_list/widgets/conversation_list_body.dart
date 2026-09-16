@@ -13,12 +13,14 @@ import 'package:lifelight/presentation/conversation_list/widgets/conversation_li
 class ConversationListBody extends StatelessWidget {
   const ConversationListBody({
     required this.onCompose,
+    required this.onOpenConversation,
     required this.onRefresh,
     required this.onLoadMore,
     super.key,
   });
 
   final VoidCallback onCompose;
+  final ValueChanged<String> onOpenConversation;
   final RefreshCallback onRefresh;
   final VoidCallback onLoadMore;
 
@@ -36,6 +38,7 @@ class ConversationListBody extends StatelessWidget {
             conversations: state.conversations,
             isLoadingMore: state.isLoadingMore,
             canLoadMore: state.hasNextPage && !state.status.isLoading,
+            onOpenConversation: onOpenConversation,
             onRefresh: onRefresh,
             onLoadMore: onLoadMore,
           );

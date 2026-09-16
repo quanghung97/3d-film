@@ -186,6 +186,18 @@ void main() {
       isNull,
     );
     expect(
+      await _redirectFor(router, context, '/conversations/conversation-1'),
+      isNull,
+    );
+    expect(
+      await _redirectFor(
+        router,
+        context,
+        '/conversations/conversation-1/extra',
+      ),
+      Routes.home,
+    );
+    expect(
       await _redirectFor(router, context, _legacyAskLetterListPath),
       Routes.home,
     );

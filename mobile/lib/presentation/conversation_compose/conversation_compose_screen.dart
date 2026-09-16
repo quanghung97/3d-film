@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/conversation_compose/bloc/conversation_compose_bloc.dart';
 import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
@@ -38,7 +39,13 @@ class _ConversationComposeScreenState extends State<ConversationComposeScreen> {
       listener: (context, state) {
         switch (state.outcome) {
           case ConversationComposeOutcome.success:
-            context.pop(true);
+            final seed = state.acceptedSeed;
+            if (seed != null) {
+              context.pushReplacement(
+                Routes.conversationDetailPath(seed.conversationId),
+                extra: seed,
+              );
+            }
           case null:
             if (state.error != null) {
               AppToast.show(

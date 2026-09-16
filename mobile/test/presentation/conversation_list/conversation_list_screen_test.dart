@@ -111,6 +111,54 @@ void main() {
     expect(repository.requestCount, 2);
     expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
   });
+
+  testWidgets('opens a selected Conversation detail route', (tester) async {
+    _setFigmaViewport(tester);
+    final bloc = ConversationListBloc(
+      _LoadedConversationRepository(),
+      _ConversationListCache(),
+      'user-1',
+    )..add(const ConversationListEvent.started());
+    addTearDown(bloc.close);
+    final router = GoRouter(
+      initialLocation: '/conversations',
+      routes: [
+        GoRoute(
+          path: '/conversations',
+          builder: (context, state) => BlocProvider.value(
+            value: bloc,
+            child: const Scaffold(body: ConversationListScreen()),
+          ),
+        ),
+        GoRoute(
+          path: '/conversations/:conversationId',
+          builder: (context, state) =>
+              Scaffold(body: Text(state.pathParameters['conversationId']!)),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_harness(router));
+    await tester.pump();
+    await tester.pump();
+
+    final item = find.byKey(
+      ConversationListKey.conversationItem('conversation-1'),
+    );
+    expect(item, findsOneWidget);
+    await tester.ensureVisible(item);
+    await tester.tap(item);
+    await tester.pumpAndSettle();
+
+    final detailMatch = router.routerDelegate.currentConfiguration.matches.last;
+    expect(detailMatch, isA<ImperativeRouteMatch>());
+    expect(
+      (detailMatch as ImperativeRouteMatch).matches.uri.path,
+      '/conversations/conversation-1',
+    );
+    expect(find.text('conversation-1'), findsOneWidget);
+  });
 }
 
 void _setFigmaViewport(WidgetTester tester) {
@@ -169,6 +217,34 @@ final class _RetryableConversationRepository
       hasNextPage: false,
     );
   }
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
+}
+
+final class _LoadedConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
+  @override
+  Future<ConversationPage> getConversations({
+    String? after,
+    int limit = 20,
+  }) async => ConversationPage(
+    conversations: [
+      ConversationSummary(
+        id: 'conversation-1',
+        title: 'Morning guidance',
+        latestMessagePreview: 'One clear next step.',
+        latestGenerationStatus: ConversationGenerationStatus.completed,
+        hasUnreadReply: false,
+        lastMessageAt: DateTime.utc(2026, 9, 16),
+        createdAt: DateTime.utc(2026, 9, 16),
+      ),
+    ],
+    endCursor: null,
+    hasNextPage: false,
+  );
 
   @override
   Future<SendMessageResult> createConversation(CreateConversationInput input) =>

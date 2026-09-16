@@ -38,6 +38,7 @@ class ConversationListScreen extends StatelessWidget {
           Expanded(
             child: ConversationListBody(
               onCompose: actions.compose,
+              onOpenConversation: actions.openConversation,
               onRefresh: actions.refresh,
               onLoadMore: actions.loadMore,
             ),
@@ -71,6 +72,10 @@ class _ConversationListActions {
     _context.read<ConversationListBloc>().add(
       const ConversationListEvent.loadMoreRequested(),
     );
+  }
+
+  void openConversation(String conversationId) {
+    _context.push<void>(Routes.conversationDetailPath(conversationId));
   }
 
   void _refresh() {

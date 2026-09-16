@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
@@ -56,6 +57,12 @@ void main() {
             child: const ConversationComposeScreen(),
           ),
         ),
+        GoRoute(
+          path: '/conversations/:conversationId',
+          builder: (context, state) => Scaffold(
+            body: Text((state.extra! as ConversationAcceptedSeed).userMessage),
+          ),
+        ),
       ],
     );
     addTearDown(router.dispose);
@@ -72,13 +79,19 @@ void main() {
     final sendAction = find.byKey(ConversationComposeKey.sendAction);
     expect(tester.widget<IconButton>(sendAction).onPressed, isNotNull);
     await tester.tap(sendAction);
-    await tester.pump();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     expect(repository.inputs, hasLength(1));
     expect(repository.inputs.single.message, 'What should I focus on next?');
     expect(repository.inputs.single.currentLatitude, 10.8231);
     expect(repository.inputs.single.currentLongitude, 106.6297);
+    final detailMatch = router.routerDelegate.currentConfiguration.matches.last;
+    expect(detailMatch, isA<ImperativeRouteMatch>());
+    expect(
+      (detailMatch as ImperativeRouteMatch).matches.uri.path,
+      '/conversations/conversation-1',
+    );
+    expect(find.text('What should I focus on next?'), findsOneWidget);
   });
 }
 

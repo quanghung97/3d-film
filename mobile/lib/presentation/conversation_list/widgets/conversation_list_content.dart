@@ -12,6 +12,7 @@ import 'package:lifelight/presentation/conversation_list/keys/conversation_list_
 class ConversationListContent extends StatelessWidget {
   const ConversationListContent({
     required this.conversations,
+    required this.onOpenConversation,
     required this.onRefresh,
     required this.onLoadMore,
     required this.isLoadingMore,
@@ -20,6 +21,7 @@ class ConversationListContent extends StatelessWidget {
   });
 
   final List<ConversationSummary> conversations;
+  final ValueChanged<String> onOpenConversation;
   final RefreshCallback onRefresh;
   final VoidCallback onLoadMore;
   final bool isLoadingMore;
@@ -40,8 +42,10 @@ class ConversationListContent extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
             itemCount: conversations.length,
             separatorBuilder: (_, _) => SizedBox(height: 12.h),
-            itemBuilder: (context, index) =>
-                _ConversationSummaryCard(conversation: conversations[index]),
+            itemBuilder: (context, index) => _ConversationSummaryCard(
+              conversation: conversations[index],
+              onTap: () => onOpenConversation(conversations[index].id),
+            ),
           ),
         ),
         if (isLoadingMore)
@@ -62,44 +66,59 @@ class ConversationListContent extends StatelessWidget {
 }
 
 class _ConversationSummaryCard extends StatelessWidget {
-  const _ConversationSummaryCard({required this.conversation});
+  const _ConversationSummaryCard({
+    required this.conversation,
+    required this.onTap,
+  });
 
   final ConversationSummary conversation;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final typography = context.textTheme.body;
 
-    return DecoratedBox(
-      key: ConversationListKey.conversationItem(conversation.id),
-      decoration: BoxDecoration(
-        color: colors.surface.card,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-      child: Padding(
-        padding: EdgeInsets.all(16.r),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              conversation.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: typography.text3.medium.copyWith(
-                color: colors.text.base.white,
+    return Semantics(
+      button: true,
+      label: '${conversation.title}: ${conversation.latestMessagePreview}',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: ConversationListKey.conversationItem(conversation.id),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.sm),
+          child: Ink(
+            decoration: BoxDecoration(
+              color: colors.surface.card,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Padding(
+              padding: EdgeInsets.all(16.r),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    conversation.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: typography.text3.medium.copyWith(
+                      color: colors.text.base.white,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  Text(
+                    conversation.latestMessagePreview,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: typography.text4Intrinsic.copyWith(
+                      color: colors.text.base.whiteSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
-            SizedBox(height: 8.h),
-            Text(
-              conversation.latestMessagePreview,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: typography.text4Intrinsic.copyWith(
-                color: colors.text.base.whiteSecondary,
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

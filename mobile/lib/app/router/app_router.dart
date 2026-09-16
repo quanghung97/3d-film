@@ -12,6 +12,9 @@ import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/home/home_page_view.dart';
 import 'package:lifelight/presentation/conversation_compose/bloc/conversation_compose_bloc.dart';
 import 'package:lifelight/presentation/conversation_compose/conversation_compose_screen.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:lifelight/presentation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/conversation_detail/conversation_detail_screen.dart';
 import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
@@ -56,6 +59,7 @@ const Set<String> _authenticatedReachable = {
   Routes.conversationList,
   Routes.notifications,
   Routes.conversationCompose,
+  Routes.conversationDetail,
   Routes.paywall,
   Routes.ahaMoment,
   Routes.componentAudit,
@@ -137,6 +141,33 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           ),
           child: const ConversationComposeScreen(),
         ),
+      ),
+      GoRoute(
+        path: Routes.conversationDetail,
+        name: Routes.conversationDetail,
+        builder: (context, state) {
+          final conversationId = state.pathParameters['conversationId'];
+          if (conversationId == null || conversationId.trim().isEmpty) {
+            return _PlaceholderScreen(
+              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+            );
+          }
+          final acceptedSeed = state.extra is ConversationAcceptedSeed
+              ? state.extra! as ConversationAcceptedSeed
+              : null;
+          return BlocProvider<ConversationDetailBloc>(
+            create: (_) =>
+                sl<ConversationDetailBloc>(
+                  param1: authBloc.state.user?.id ?? '',
+                )..add(
+                  ConversationDetailEvent.started(
+                    conversationId,
+                    acceptedSeed: acceptedSeed,
+                  ),
+                ),
+            child: const ConversationDetailScreen(),
+          );
+        },
       ),
       GoRoute(
         path: Routes.paywall,
@@ -229,7 +260,8 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
 }
 
 bool _isAuthenticatedReachable(String location) =>
-    _authenticatedReachable.contains(location);
+    _authenticatedReachable.contains(location) ||
+    Routes.isConversationDetailPath(location);
 
 /// Temporary route target shown until a real screen task fills its builder.
 class _PlaceholderScreen extends StatelessWidget {
