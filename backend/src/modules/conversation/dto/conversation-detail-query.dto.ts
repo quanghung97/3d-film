@@ -16,5 +16,5 @@ export class ConversationDetailQueryDto {
   @ApiPropertyOptional({ description: 'opaque cursor for older messages' })
   @IsString()
   @IsOptional()
-  before?: string;
+  after?: string;
 }

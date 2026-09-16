@@ -223,6 +223,14 @@ describe('ConversationGenerationService', () => {
 
     expect(harness.assistant.status).toBe(MessageStatus.QUEUED);
     expect(harness.assistant.nextDispatchAt).toBeInstanceOf(Date);
+    expect(harness.assistant.latestEventSequence).toBe(1);
+    expect(harness.createdEvents).toEqual([
+      expect.objectContaining({
+        sequence: 1,
+        kind: StreamEventKind.STATUS,
+        payload: { status: MessageStatus.QUEUED },
+      }),
+    ]);
     expect(harness.quota.refund).not.toHaveBeenCalled();
   });
 

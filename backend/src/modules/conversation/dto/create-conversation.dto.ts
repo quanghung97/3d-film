@@ -1,5 +1,5 @@
-import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNumber } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsEnum, IsNumber, ValidateIf } from 'class-validator';
 import { CreateMessageDto } from './create-message.dto';
 import { ConversationLanguage } from '../enums';
 
@@ -12,11 +12,19 @@ export class CreateConversationDto extends CreateMessageDto {
   @IsEnum(ConversationLanguage)
   language!: ConversationLanguage;
 
-  @ApiProperty({ example: 10.8231 })
+  @ApiPropertyOptional({ example: 10.8231, nullable: true })
+  @ValidateIf(
+    (dto: CreateConversationDto) =>
+      dto.currentLatitude !== undefined || dto.currentLongitude !== undefined,
+  )
   @IsNumber({ allowNaN: false, allowInfinity: false })
-  currentLatitude!: number;
+  currentLatitude?: number;
 
-  @ApiProperty({ example: 106.6297 })
+  @ApiPropertyOptional({ example: 106.6297, nullable: true })
+  @ValidateIf(
+    (dto: CreateConversationDto) =>
+      dto.currentLatitude !== undefined || dto.currentLongitude !== undefined,
+  )
   @IsNumber({ allowNaN: false, allowInfinity: false })
-  currentLongitude!: number;
+  currentLongitude?: number;
 }

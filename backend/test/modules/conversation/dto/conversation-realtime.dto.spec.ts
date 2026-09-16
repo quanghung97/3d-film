@@ -5,6 +5,7 @@ import { validate } from 'class-validator';
 import {
   CreateConversationDto,
   CreateMessageDto,
+  ConversationDetailQueryDto,
   ReportMessageDto,
   StreamEventsQueryDto,
 } from '@/modules/conversation/dto';
@@ -36,15 +37,25 @@ describe('Conversation realtime DTO validation', () => {
     expect(await errorsFor(dto)).toEqual([]);
   });
 
-  it('requires a UUID client message id, language, and both coordinates', async () => {
+  it('accepts a first-turn request without location coordinates', async () => {
+    const dto = validConversationDto();
+    dto.currentLatitude = undefined;
+    dto.currentLongitude = undefined;
+
+    expect(await errorsFor(dto)).toEqual([]);
+  });
+
+  it('requires a UUID client message id, language, and an all-or-none coordinate pair', async () => {
     const dto = new CreateConversationDto();
     dto.clientMessageId = 'not-a-uuid';
     dto.message = 'A question';
 
     const codes = await errorsFor(dto);
-    expect(codes).toEqual(
-      expect.arrayContaining(['isUuid', 'isEnum', 'isNumber']),
-    );
+    expect(codes).toEqual(expect.arrayContaining(['isUuid', 'isEnum']));
+
+    const partial = validConversationDto();
+    partial.currentLongitude = undefined;
+    expect(await errorsFor(partial)).toContain('isNumber');
   });
 
   it('rejects empty, whitespace-only, and overlong messages', async () => {
@@ -110,5 +121,23 @@ describe('Conversation realtime DTO validation', () => {
     const dto = new StreamEventsQueryDto();
     dto.after = Number.MAX_SAFE_INTEGER + 1;
     expect(await errorsFor(dto)).toContain('max');
+  });
+
+  it('rejects the legacy before cursor for conversation detail queries', async () => {
+    const pipe = new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    });
+
+    await expect(
+      pipe.transform(
+        { before: 'legacy-cursor', limit: 20 },
+        {
+          type: 'query',
+          metatype: ConversationDetailQueryDto,
+        },
+      ),
+    ).rejects.toBeDefined();
   });
 });

@@ -58,7 +58,9 @@ describe('ConversationStreamService', () => {
 
     expect(events.map((event) => event.sequence)).toEqual([2, 3]);
     expect(events[0]).toMatchObject({
+      sequence: 2,
       kind: StreamEventKind.TEXT_DELTA,
+      assistantMessageId: 'assistant-1',
       content: 'world',
     });
     expect(em.find).toHaveBeenCalledWith(

@@ -243,6 +243,9 @@ export class ConversationGenerationService {
         assistant.status = STATUS_QUEUED;
         assistant.leaseUntil = null;
         assistant.nextDispatchAt = new Date();
+        this.appendEventInTransaction(tx, assistant, EVENT_STATUS, {
+          status: STATUS_QUEUED,
+        });
         await tx.flush();
         return 'requeued' as const;
       }

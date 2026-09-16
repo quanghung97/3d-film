@@ -356,12 +356,127 @@ describe('ConversationService realtime conversations', () => {
 
     const result = await service.getConversation(USER.id, conversation.id, {
       limit: 20,
+      after: 'older-page-cursor',
     });
 
     expect(result.messages.data.map((message) => message.id)).toEqual([
       'user',
       'assistant',
     ]);
+    expect(em.findByCursor).toHaveBeenCalledWith(
+      Message,
+      expect.objectContaining({
+        first: 20,
+        after: 'older-page-cursor',
+      }),
+    );
+  });
+
+  it('loads two detail pages with the prior end cursor without gaps or overlap', async () => {
+    const conversation = {
+      id: 'conversation-1',
+      userId: USER.id,
+      mode: ConversationMode.WESTERN,
+      personaId: ConversationPersonaId.DIGITAL_SOULMATE,
+      language: 'en',
+      currentLatitude: null,
+      currentLongitude: null,
+      title: 'Question',
+      lastMessageAt: new Date(),
+      createdAt: new Date(),
+    };
+    em.findOne.mockResolvedValue(conversation);
+    em.findByCursor.mockImplementation((_entity: unknown, options: any) =>
+      Promise.resolve(
+        options.after
+          ? {
+              items: [
+                {
+                  id: 'message-1',
+                  role: MessageRole.USER,
+                  content: 'First question',
+                  status: MessageStatus.COMPLETED,
+                  latestEventSequence: 0,
+                  createdAt: new Date(),
+                },
+              ],
+              startCursor: 'cursor-message-1',
+              endCursor: 'cursor-message-1',
+              hasNextPage: false,
+              hasPrevPage: true,
+            }
+          : {
+              items: [
+                {
+                  id: 'message-3',
+                  role: MessageRole.USER,
+                  content: 'Latest question',
+                  status: MessageStatus.COMPLETED,
+                  latestEventSequence: 0,
+                  createdAt: new Date(),
+                },
+                {
+                  id: 'message-2',
+                  role: MessageRole.ASSISTANT,
+                  content: 'Latest answer',
+                  status: MessageStatus.COMPLETED,
+                  latestEventSequence: 3,
+                  createdAt: new Date(),
+                },
+              ],
+              startCursor: 'cursor-message-3',
+              endCursor: 'cursor-message-2',
+              hasNextPage: true,
+              hasPrevPage: false,
+            },
+      ),
+    );
+
+    const firstPage = await service.getConversation(USER.id, conversation.id, {
+      limit: 2,
+    });
+    const secondPage = await service.getConversation(USER.id, conversation.id, {
+      limit: 2,
+      after: firstPage.messages.meta.endCursor,
+    });
+
+    expect(firstPage.messages.data.map((message) => message.id)).toEqual([
+      'message-2',
+      'message-3',
+    ]);
+    expect(secondPage.messages.data.map((message) => message.id)).toEqual([
+      'message-1',
+    ]);
+    expect(
+      new Set([
+        ...firstPage.messages.data.map((message) => message.id),
+        ...secondPage.messages.data.map((message) => message.id),
+      ]).size,
+    ).toBe(3);
+    expect(em.findByCursor.mock.calls[1][1]).toMatchObject({
+      after: 'cursor-message-2',
+    });
+  });
+
+  it('creates a conversation without location when no fresh coordinates exist', async () => {
+    em.tx.findOne.mockImplementation((entity: unknown) =>
+      entity === User ? Promise.resolve(USER) : Promise.resolve(null),
+    );
+
+    await service.createConversation(USER.id, {
+      clientMessageId: '11111111-1111-4111-8111-111111111114',
+      message: 'No location should not block chat',
+      language: 'en',
+    });
+
+    expect(em.tx.create).toHaveBeenCalledWith(
+      Conversation,
+      expect.objectContaining({
+        currentLatitude: null,
+        currentLongitude: null,
+      }),
+      expect.any(Object),
+    );
   });
 
   it('marks only an owned conversation as read', async () => {

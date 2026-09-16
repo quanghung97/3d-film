@@ -41,7 +41,7 @@ describe('Conversation realtime entities', () => {
     }
   });
 
-  it('models conversation snapshots, required first-turn context, and cursors', () => {
+  it('models conversation snapshots, optional first-turn location, and cursors', () => {
     const conversation = new Conversation();
     expect(conversation.nextOrdinal).toBe(1);
     expect(conversation.mode).toBeUndefined();
@@ -52,10 +52,12 @@ describe('Conversation realtime entities', () => {
     expect(conversationSchema.meta.properties.currentLatitude).toMatchObject({
       fieldName: 'current_latitude',
       type: 'float',
+      nullable: true,
     });
     expect(conversationSchema.meta.properties.currentLongitude).toMatchObject({
       fieldName: 'current_longitude',
       type: 'float',
+      nullable: true,
     });
     expect(conversationSchema.meta.properties.engineSessionId.nullable).toBe(
       true,

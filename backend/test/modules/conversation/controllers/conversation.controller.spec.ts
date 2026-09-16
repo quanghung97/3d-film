@@ -67,7 +67,7 @@ describe('ConversationController realtime contract', () => {
       message: 'more please',
     };
     const list = { after: 'opaque', limit: 10 };
-    const detail = { before: 'older', limit: 10 };
+    const detail = { after: 'older', limit: 10 };
 
     await controller.createConversation('u1', create);
     await controller.sendMessage('u1', { conversationId: 'c1' }, followup);

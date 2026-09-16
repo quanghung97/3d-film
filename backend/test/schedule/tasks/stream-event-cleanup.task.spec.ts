@@ -15,10 +15,17 @@ describe('StreamEventCleanupTask', () => {
 
     await task.tick();
 
-    expect(execute).toHaveBeenCalledWith(
-      expect.stringContaining('DELETE FROM "stream_events"'),
-      [expect.any(Date), 'completed', 'failed'],
-      'run',
-    );
+    const [sql, params, mode] = execute.mock.calls[0];
+    expect(sql).toContain('DELETE FROM "stream_events"');
+    expect(sql).toContain('"completed_at" < ?');
+    expect(sql).toContain('"failed_at" < ?');
+    expect(sql).not.toContain('"created_at" < ?');
+    expect(params).toEqual([
+      'completed',
+      expect.any(Date),
+      'failed',
+      expect.any(Date),
+    ]);
+    expect(mode).toBe('run');
   });
 });

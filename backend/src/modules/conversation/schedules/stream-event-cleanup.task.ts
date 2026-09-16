@@ -28,15 +28,18 @@ export class StreamEventCleanupTask {
 
     // REASON: deleting all events for terminal messages requires a join against
     // messages; the ORM has no relation between the UUID-only fields in
-    // this schema. Values are positional parameters, never interpolated.
+    // this schema. Values are positional parameters, never interpolated. The
+    // terminal timestamp, rather than an individual event timestamp, is the
+    // retention boundary so a late event cannot preserve an already-terminal
+    // stream indefinitely.
     const result = await em.getConnection().execute<QueryResult>(
       `DELETE FROM "stream_events"
-        WHERE "created_at" < ?
-          AND "assistant_message_id" IN (
-            SELECT "id" FROM "messages"
-            WHERE "status" IN (?, ?)
-          )`,
-      [cutoff, 'completed', 'failed'],
+        WHERE "assistant_message_id" IN (
+          SELECT "id" FROM "messages"
+          WHERE ("status" = ? AND "completed_at" < ?)
+             OR ("status" = ? AND "failed_at" < ?)
+        )`,
+      ['completed', cutoff, 'failed', cutoff],
       'run',
     );
     const deleted = result.affectedRows ?? 0;

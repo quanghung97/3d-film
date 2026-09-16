@@ -17,8 +17,8 @@ export class Conversation extends BaseEntity {
   mode!: ConversationMode;
   personaId!: ConversationPersonaId;
   language!: ConversationLanguage;
-  currentLatitude!: number;
-  currentLongitude!: number;
+  currentLatitude!: number | null;
+  currentLongitude!: number | null;
   title!: string;
   lastMessageAt!: Date;
   lastReadAt?: Date;
@@ -60,10 +60,12 @@ export const conversationSchema = new EntitySchema<Conversation, BaseEntity>({
     currentLatitude: {
       type: 'float',
       fieldName: 'current_latitude',
+      nullable: true,
     },
     currentLongitude: {
       type: 'float',
       fieldName: 'current_longitude',
+      nullable: true,
     },
     title: { type: 'text', fieldName: 'title' },
     lastMessageAt: {

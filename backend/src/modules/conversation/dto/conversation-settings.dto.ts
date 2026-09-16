@@ -9,6 +9,6 @@ export class ConversationSettingsDto {
   mode!: ConversationMode;
   personaId!: ConversationPersonaId;
   language!: ConversationLanguage;
-  currentLatitude!: number;
-  currentLongitude!: number;
+  currentLatitude!: number | null;
+  currentLongitude!: number | null;
 }
