@@ -22,14 +22,17 @@ class InboxHeaderSection extends StatelessWidget {
       trailing: Semantics(
         label: l10n.askLetterListComposeSemantics,
         button: true,
-        child: InkWell(
-          key: AskConversationListKey.composeButton,
-          onTap: onCompose,
-          child: Assets.images.askLetterCompose.image(
-            width: 30.w,
-            height: 39.h,
-            fit: BoxFit.contain,
-            excludeFromSemantics: true,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            key: AskConversationListKey.composeButton,
+            onTap: onCompose,
+            child: Assets.images.askLetterCompose.image(
+              width: 30.w,
+              height: 39.h,
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+            ),
           ),
         ),
       ),
