@@ -10,6 +10,7 @@ import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/home/home_page_view.dart';
+import 'package:lifelight/presentation/conversation_compose/bloc/conversation_compose_bloc.dart';
 import 'package:lifelight/presentation/conversation_compose/conversation_compose_screen.dart';
 import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
@@ -130,7 +131,12 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: Routes.conversationCompose,
         name: Routes.conversationCompose,
-        builder: (context, state) => const ConversationComposeScreen(),
+        builder: (context, state) => BlocProvider<ConversationComposeBloc>(
+          create: (_) => sl<ConversationComposeBloc>(
+            param1: authBloc.state.user?.id ?? '',
+          ),
+          child: const ConversationComposeScreen(),
+        ),
       ),
       GoRoute(
         path: Routes.paywall,

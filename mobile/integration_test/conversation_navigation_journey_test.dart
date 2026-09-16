@@ -8,6 +8,8 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
@@ -15,9 +17,12 @@ import 'package:lifelight/domain/conversation/entities/create_conversation_input
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
 import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/conversation_compose/conversation_compose_screen.dart';
+import 'package:lifelight/presentation/conversation_compose/bloc/conversation_compose_bloc.dart';
 import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/conversation_list/keys/conversation_list_key.dart';
@@ -58,7 +63,16 @@ void main() {
         ),
         GoRoute(
           path: Routes.conversationCompose,
-          builder: (context, state) => const ConversationComposeScreen(),
+          builder: (context, state) => BlocProvider(
+            create: (_) => ConversationComposeBloc(
+              _EmptyConversationRepository(),
+              _LocationManager(),
+              AppLanguageManager()..updateLanguage('en'),
+              const _ClientMessageIdGenerator(),
+              'user-1',
+            ),
+            child: const ConversationComposeScreen(),
+          ),
         ),
       ],
     );
@@ -128,4 +142,24 @@ final class _ConversationListCache implements IConversationListCache {
     required String ownerUserId,
     required List<ConversationSummary> conversations,
   }) async {}
+}
+
+final class _LocationManager implements ILocationManager {
+  @override
+  Future<LocationCoordinate?> getLocationForMessage({
+    String? ownerUserId,
+  }) async => null;
+
+  @override
+  Stream<LocationCoordinate> get positionUpdates => const Stream.empty();
+
+  @override
+  Future<void> dispose() async {}
+}
+
+final class _ClientMessageIdGenerator implements IClientMessageIdGenerator {
+  const _ClientMessageIdGenerator();
+
+  @override
+  String generate() => '550e8400-e29b-41d4-a716-446655440000';
 }

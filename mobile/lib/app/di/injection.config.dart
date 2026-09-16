@@ -23,6 +23,7 @@ import '../../core/bloc/auth/auth_bloc.dart' as _i138;
 import '../../core/i18n/app_language_manager.dart' as _i741;
 import '../../core/iap/i_iap_service.dart' as _i525;
 import '../../core/iap/iap_module.dart' as _i40;
+import '../../core/identifiers/client_message_id_generator.dart' as _i396;
 import '../../core/notifications/push_notification_service.dart' as _i393;
 import '../../core/storage/secure_store.dart' as _i571;
 import '../../data/ask/apis/ask_api.dart' as _i571;
@@ -63,6 +64,8 @@ import '../../domain/payment/i_payment_repository.dart' as _i46;
 import '../../domain/user/i_user_repository.dart' as _i553;
 import '../../presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart'
     as _i541;
+import '../../presentation/conversation_compose/bloc/conversation_compose_bloc.dart'
+    as _i338;
 import '../../presentation/conversation_list/bloc/conversation_list_bloc.dart'
     as _i993;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
@@ -112,6 +115,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i541.LocalAuthSessionStore>(
       () => _i541.LocalAuthSessionStore(gh<_i571.SecureStore>()),
+    );
+    gh.lazySingleton<_i396.IClientMessageIdGenerator>(
+      () => const _i396.UuidClientMessageIdGenerator(),
     );
     gh.lazySingleton<_i608.IConversationListCache>(
       () => _i953.ConversationListLocalDataSource(gh<_i571.SecureStore>()),
@@ -176,6 +182,15 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(gh<_i435.OnboardingApi>()),
+    );
+    gh.factoryParam<_i338.ConversationComposeBloc, String, dynamic>(
+      (_ownerUserId, _) => _i338.ConversationComposeBloc(
+        gh<_i130.IConversationRepository>(),
+        gh<_i442.ILocationManager>(),
+        gh<_i741.AppLanguageManager>(),
+        gh<_i396.IClientMessageIdGenerator>(),
+        _ownerUserId,
+      ),
     );
     gh.factory<_i741.AddressSearchBloc>(
       () => _i741.AddressSearchBloc(gh<_i668.IBirthPlaceRepository>()),

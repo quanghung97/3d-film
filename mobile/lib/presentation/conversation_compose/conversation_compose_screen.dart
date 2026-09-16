@@ -1,5 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/conversation_compose/bloc/conversation_compose_bloc.dart';
 import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:lifelight/presentation/conversation_compose/widgets/conversation_compose_body.dart';
 import 'package:lifelight/presentation/conversation_compose/widgets/conversation_compose_input_bar.dart';
@@ -26,12 +31,42 @@ class _ConversationComposeScreenState extends State<ConversationComposeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return Scaffold(
-      key: ConversationComposeKey.screen,
-      body: const ConversationComposeBody(),
-      bottomNavigationBar: ConversationComposeInputBar(
-        controller: _questionController,
-        placeholder: l10n.conversationComposePlaceholder,
+    return BlocListener<ConversationComposeBloc, ConversationComposeState>(
+      listenWhen: (previous, current) =>
+          previous.outcome != current.outcome ||
+          previous.error != current.error,
+      listener: (context, state) {
+        switch (state.outcome) {
+          case ConversationComposeOutcome.success:
+            context.pop(true);
+          case ConversationComposeOutcome.locationUnavailable:
+            AppToast.show(
+              message: l10n.conversationComposeLocationUnavailable,
+              type: AppToastType.error,
+            );
+          case null:
+            if (state.error != null) {
+              AppToast.show(
+                message: state.error!.displayError(l10n),
+                type: AppToastType.error,
+              );
+            }
+        }
+      },
+      child: Scaffold(
+        key: ConversationComposeKey.screen,
+        body: const ConversationComposeBody(),
+        bottomNavigationBar:
+            BlocBuilder<ConversationComposeBloc, ConversationComposeState>(
+              builder: (context, state) => ConversationComposeInputBar(
+                controller: _questionController,
+                placeholder: l10n.conversationComposePlaceholder,
+                isSending: state.isSubmitting,
+                onSend: () => context.read<ConversationComposeBloc>().add(
+                  ConversationComposeEvent.submitted(_questionController.text),
+                ),
+              ),
+            ),
       ),
     );
   }

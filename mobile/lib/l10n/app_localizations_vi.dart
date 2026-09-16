@@ -856,4 +856,8 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get conversationListRetry => 'Thử lại';
+
+  @override
+  String get conversationComposeLocationUnavailable =>
+      'Không thể xác định vị trí hiện tại của bạn. Hãy bật quyền vị trí rồi thử lại.';
 }

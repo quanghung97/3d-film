@@ -311,5 +311,7 @@
   "conversationListErrorDescription": "Hãy kiểm tra kết nối và thử lại.",
   "@conversationListErrorDescription": {"description": "Nội dung hỗ trợ hiển thị khi danh sách cuộc trò chuyện không tải được và không có dữ liệu nhớ đệm"},
   "conversationListRetry": "Thử lại",
-  "@conversationListRetry": {"description": "Thao tác thử tải lại danh sách cuộc trò chuyện"}
+  "@conversationListRetry": {"description": "Thao tác thử tải lại danh sách cuộc trò chuyện"},
+  "conversationComposeLocationUnavailable": "Không thể xác định vị trí hiện tại của bạn. Hãy bật quyền vị trí rồi thử lại.",
+  "@conversationComposeLocationUnavailable": {"description": "Phản hồi khi không thể lấy vị trí thiết bị hiện tại hoặc vị trí đã lưu để gửi tin nhắn"}
 }

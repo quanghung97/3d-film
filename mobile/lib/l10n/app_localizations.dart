@@ -1597,6 +1597,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get conversationListRetry;
+
+  /// Feedback when a conversation message cannot use a current or cached device location
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t determine your current location. Turn on location access and try again.'**
+  String get conversationComposeLocationUnavailable;
 }
 
 class _AppLocalizationsDelegate

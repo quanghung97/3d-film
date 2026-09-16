@@ -847,4 +847,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationListRetry => 'Try again';
+
+  @override
+  String get conversationComposeLocationUnavailable =>
+      'We couldn\'t determine your current location. Turn on location access and try again.';
 }

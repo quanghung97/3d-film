@@ -411,5 +411,7 @@
   "conversationListErrorDescription": "Check your connection and try again.",
   "@conversationListErrorDescription": {"description": "Supporting copy shown when the conversation list cannot load and has no cached data"},
   "conversationListRetry": "Try again",
-  "@conversationListRetry": {"description": "Retry action for a failed conversation-list load"}
+  "@conversationListRetry": {"description": "Retry action for a failed conversation-list load"},
+  "conversationComposeLocationUnavailable": "We couldn't determine your current location. Turn on location access and try again.",
+  "@conversationComposeLocationUnavailable": {"description": "Feedback when a conversation message cannot use a current or cached device location"}
 }
