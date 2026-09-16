@@ -56,6 +56,7 @@ import '../../data/user/apis/user_api.dart' as _i802;
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
 import '../../domain/ask/i_ask_repository.dart' as _i704;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
+import '../../domain/conversation/i_conversation_cache.dart' as _i355;
 import '../../domain/conversation/i_conversation_list_cache.dart' as _i608;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
 import '../../domain/location/i_location_manager.dart' as _i442;
@@ -68,6 +69,8 @@ import '../../presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart'
     as _i541;
 import '../../presentation/conversation_compose/bloc/conversation_compose_bloc.dart'
     as _i338;
+import '../../presentation/conversation_detail/bloc/conversation_detail_bloc.dart'
+    as _i165;
 import '../../presentation/conversation_list/bloc/conversation_list_bloc.dart'
     as _i993;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
@@ -237,6 +240,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i130.IConversationRepository>(),
         gh<_i442.ILocationManager>(),
         gh<_i741.AppLanguageManager>(),
+        gh<_i396.IClientMessageIdGenerator>(),
+        _ownerUserId,
+      ),
+    );
+    gh.factoryParam<_i165.ConversationDetailBloc, String, dynamic>(
+      (_ownerUserId, _) => _i165.ConversationDetailBloc(
+        gh<_i130.IConversationRepository>(),
+        gh<_i355.IConversationCache>(),
         gh<_i396.IClientMessageIdGenerator>(),
         _ownerUserId,
       ),

@@ -1,0 +1,125 @@
+part of 'conversation_detail_bloc.dart';
+
+/// User and internal events handled by one Conversation detail route.
+sealed class ConversationDetailEvent {
+  const ConversationDetailEvent();
+
+  /// Starts or reloads one Conversation route.
+  const factory ConversationDetailEvent.started(
+    String conversationId, {
+    ConversationAcceptedSeed? acceptedSeed,
+  }) = ConversationDetailStarted;
+
+  /// Requests the next older message page.
+  const factory ConversationDetailEvent.olderMessagesRequested() =
+      ConversationDetailOlderMessagesRequested;
+
+  /// Submits one follow-up message.
+  const factory ConversationDetailEvent.messageSubmitted(String message) =
+      ConversationDetailMessageSubmitted;
+
+  /// Applies one validated SSE event.
+  const factory ConversationDetailEvent.streamEventReceived(
+    ConversationStreamEvent event,
+  ) = ConversationDetailStreamEventReceived;
+
+  /// Reports a stream transport/parser failure to the route owner.
+  const factory ConversationDetailEvent.streamFailed(Object error) =
+      ConversationDetailStreamFailed;
+
+  /// Reports that the underlying stream closed without a terminal event.
+  const factory ConversationDetailEvent.streamEnded(String assistantMessageId) =
+      ConversationDetailStreamEnded;
+
+  /// Reconciles after the bounded reconnect delay.
+  const factory ConversationDetailEvent.reconnectRequested() =
+      ConversationDetailReconnectRequested;
+
+  /// Retries the last pre-acceptance follow-up using its original client id.
+  const factory ConversationDetailEvent.retryRequested() =
+      ConversationDetailRetryRequested;
+
+  /// Applies app lifecycle changes while this route is mounted.
+  const factory ConversationDetailEvent.appLifecycleChanged(
+    AppLifecycleState lifecycleState,
+  ) = ConversationDetailAppLifecycleChanged;
+}
+
+/// Starts or reloads one Conversation route.
+final class ConversationDetailStarted extends ConversationDetailEvent {
+  /// Creates a start event.
+  const ConversationDetailStarted(this.conversationId, {this.acceptedSeed});
+
+  /// Conversation route id.
+  final String conversationId;
+
+  /// Optional accepted seed from the previous compose route.
+  final ConversationAcceptedSeed? acceptedSeed;
+}
+
+/// Requests the next older message page.
+final class ConversationDetailOlderMessagesRequested
+    extends ConversationDetailEvent {
+  /// Creates an older-page request.
+  const ConversationDetailOlderMessagesRequested();
+}
+
+/// Submits one follow-up message.
+final class ConversationDetailMessageSubmitted extends ConversationDetailEvent {
+  /// Creates a message submission event.
+  const ConversationDetailMessageSubmitted(this.message);
+
+  /// User-entered message.
+  final String message;
+}
+
+/// Applies one validated SSE event.
+final class ConversationDetailStreamEventReceived
+    extends ConversationDetailEvent {
+  /// Creates an SSE event event.
+  const ConversationDetailStreamEventReceived(this.event);
+
+  /// Parsed stream event.
+  final ConversationStreamEvent event;
+}
+
+/// Reports a stream transport/parser failure to the route owner.
+final class ConversationDetailStreamFailed extends ConversationDetailEvent {
+  /// Creates a stream failure event.
+  const ConversationDetailStreamFailed(this.error);
+
+  /// Failure raised by the transport or parser.
+  final Object error;
+}
+
+/// Reports that the underlying stream closed without a terminal event.
+final class ConversationDetailStreamEnded extends ConversationDetailEvent {
+  /// Creates a non-terminal EOF event.
+  const ConversationDetailStreamEnded(this.assistantMessageId);
+
+  /// Assistant stream that closed.
+  final String assistantMessageId;
+}
+
+/// Reconciles after the bounded reconnect delay.
+final class ConversationDetailReconnectRequested
+    extends ConversationDetailEvent {
+  /// Creates a reconnect event.
+  const ConversationDetailReconnectRequested();
+}
+
+/// Retries the last pre-acceptance follow-up using its original client id.
+final class ConversationDetailRetryRequested extends ConversationDetailEvent {
+  /// Creates a retry event.
+  const ConversationDetailRetryRequested();
+}
+
+/// Applies app lifecycle changes while this route is mounted.
+final class ConversationDetailAppLifecycleChanged
+    extends ConversationDetailEvent {
+  /// Creates a lifecycle event.
+  const ConversationDetailAppLifecycleChanged(this.lifecycleState);
+
+  /// New app lifecycle state.
+  final AppLifecycleState lifecycleState;
+}

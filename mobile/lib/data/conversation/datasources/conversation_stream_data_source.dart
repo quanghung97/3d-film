@@ -243,15 +243,3 @@ final class ConversationStreamDataSource {
     return value;
   }
 }
-
-/// Typed parser/transport failure that instructs the BLoC to reconcile.
-final class ConversationStreamException implements Exception {
-  /// Creates a privacy-safe stream failure without raw frame content.
-  const ConversationStreamException(this.reason);
-
-  /// Stable diagnostic category, never message content or raw SSE data.
-  final String reason;
-
-  @override
-  String toString() => 'ConversationStreamException: $reason';
-}

@@ -1,0 +1,466 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/presentation/conversation_detail/bloc/conversation_detail_bloc.dart';
+
+void main() {
+  test(
+    'renders cache before network and opens SSE after snapshot watermark',
+    () async {
+      final detail = _detail(
+        messages: [
+          _message(
+            'assistant-1',
+            status: ConversationMessageStatus.generating,
+            content: '',
+            latestSequence: 3,
+          ),
+        ],
+        hasOlderMessages: true,
+        olderCursor: 'older-1',
+        latestSequence: 3,
+      );
+      final cache = _FakeConversationCache()
+        ..cached = ConversationCacheEntry(
+          conversationId: 'conversation-1',
+          updatedAt: DateTime.utc(2026, 9, 16),
+          detail: detail,
+          messages: detail.messages.messages,
+          olderCursor: 'older-cache',
+          hasOlderMessages: true,
+        );
+      final repository = _FakeConversationRepository()..detail = detail;
+      final bloc = _createBloc(repository, cache);
+      addTearDown(() async {
+        await bloc.close();
+        await repository.closeStreams();
+      });
+      final states = <ConversationDetailState>[];
+      final subscription = bloc.stream.listen(states.add);
+      addTearDown(subscription.cancel);
+
+      bloc.add(const ConversationDetailEvent.started('conversation-1'));
+      await _settle();
+
+      expect(
+        states.any(
+          (state) => state.snapshotSource == ConversationSnapshotSource.cache,
+        ),
+        isTrue,
+      );
+      expect(bloc.state.snapshotSource, ConversationSnapshotSource.network);
+      expect(repository.detailCursors, [null]);
+      expect(repository.streamAfter, [3]);
+      expect(bloc.state.activeAssistantMessageId, 'assistant-1');
+      expect(repository.readConversationIds, ['conversation-1']);
+    },
+  );
+
+  test('retains cached transcript when the authoritative load fails', () async {
+    final cached = _detail(
+      messages: [_message('assistant-1', content: 'cached answer')],
+    );
+    final error = ApiException.customError(errorMessage: 'offline');
+    final cache = _FakeConversationCache()
+      ..cached = ConversationCacheEntry(
+        conversationId: 'conversation-1',
+        updatedAt: DateTime.utc(2026, 9, 16),
+        detail: cached,
+        messages: cached.messages.messages,
+      );
+    final repository = _FakeConversationRepository()..detailError = error;
+    final bloc = _createBloc(repository, cache);
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+
+    expect(bloc.state.status, AppBlocStatus.success);
+    expect(
+      bloc.state.conversation?.messages.messages.single.content,
+      'cached answer',
+    );
+    expect(identical(bloc.state.nonBlockingError, error), isTrue);
+    expect(bloc.state.pageError, isNull);
+  });
+
+  test(
+    'applies each sequence once and terminal events stop generation',
+    () async {
+      final detail = _detail(
+        messages: [
+          _message(
+            'assistant-1',
+            status: ConversationMessageStatus.generating,
+            content: '',
+            latestSequence: 1,
+          ),
+        ],
+        latestSequence: 1,
+      );
+      final repository = _FakeConversationRepository()..detail = detail;
+      final bloc = _createBloc(repository, _FakeConversationCache());
+      addTearDown(() async {
+        await bloc.close();
+        await repository.closeStreams();
+      });
+
+      bloc.add(const ConversationDetailEvent.started('conversation-1'));
+      await _settle();
+      repository.streamControllers.single.add(
+        const ConversationStatusStreamEvent(
+          sequence: 2,
+          assistantMessageId: 'assistant-1',
+          status: ConversationMessageStatus.generating,
+        ),
+      );
+      repository.streamControllers.single.add(
+        const ConversationTextDeltaStreamEvent(
+          sequence: 3,
+          assistantMessageId: 'assistant-1',
+          content: 'A',
+        ),
+      );
+      repository.streamControllers.single.add(
+        const ConversationTextDeltaStreamEvent(
+          sequence: 3,
+          assistantMessageId: 'assistant-1',
+          content: 'duplicate',
+        ),
+      );
+      repository.streamControllers.single.add(
+        ConversationDoneStreamEvent(
+          sequence: 4,
+          assistantMessageId: 'assistant-1',
+          completedAt: DateTime.utc(2026, 9, 16, 1),
+        ),
+      );
+      await _settle();
+
+      final message = bloc.state.conversation!.messages.messages.single;
+      expect(message.content, 'A');
+      expect(message.status, ConversationMessageStatus.completed);
+      expect(message.isComplete, isTrue);
+      expect(bloc.state.lastAppliedSequences['assistant-1'], 4);
+      expect(bloc.state.activeAssistantMessageId, isNull);
+      expect(bloc.state.connectionState, ConversationConnectionState.idle);
+    },
+  );
+
+  test('serializes older-page requests and prepends unique messages', () async {
+    final newest = _detail(
+      messages: [
+        _message('user-2', role: ConversationMessageRole.user, createdAt: 3),
+        _message('assistant-2', createdAt: 4),
+      ],
+      hasOlderMessages: true,
+      olderCursor: 'older-1',
+    );
+    final older = _detail(
+      messages: [
+        _message('user-1', role: ConversationMessageRole.user),
+        _message('assistant-1', createdAt: 2),
+      ],
+    );
+    final repository = _FakeConversationRepository()
+      ..detail = newest
+      ..olderDetail = older;
+    final bloc = _createBloc(repository, _FakeConversationCache());
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+    bloc.add(const ConversationDetailEvent.olderMessagesRequested());
+    bloc.add(const ConversationDetailEvent.olderMessagesRequested());
+    await _settle();
+
+    expect(repository.detailCursors, [null, 'older-1']);
+    expect(bloc.state.isLoadingOlder, isFalse);
+    expect(bloc.state.hasOlderMessages, isFalse);
+    expect(
+      bloc.state.conversation?.messages.messages.map((message) => message.id),
+      ['user-1', 'assistant-1', 'user-2', 'assistant-2'],
+    );
+  });
+
+  test('retries a failed follow-up with the same client id', () async {
+    final repository = _FakeConversationRepository()
+      ..detail = _detail(messages: [_message('assistant-1')])
+      ..sendErrors.add(ApiException.customError(errorMessage: 'offline'))
+      ..sendResult = const SendMessageResult(
+        conversationId: 'conversation-1',
+        userMessageId: 'user-2',
+        assistantMessageId: 'assistant-2',
+        generationStatus: ConversationGenerationStatus.queued,
+        latestEventSequence: 1,
+      );
+    final ids = _FakeClientMessageIdGenerator(
+      '550e8400-e29b-41d4-a716-446655440000',
+    );
+    final bloc = ConversationDetailBloc(
+      repository,
+      _FakeConversationCache(),
+      ids,
+      'user-1',
+    );
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+    bloc.add(const ConversationDetailEvent.messageSubmitted('Try again'));
+    await _settle();
+    bloc.add(const ConversationDetailEvent.retryRequested());
+    await _settle();
+
+    expect(ids.generateCount, 1);
+    expect(repository.sentInputs.map((input) => input.clientMessageId), [
+      '550e8400-e29b-41d4-a716-446655440000',
+      '550e8400-e29b-41d4-a716-446655440000',
+    ]);
+  });
+
+  test(
+    'ignores inactive, cancels on pause, and reconciles on resume',
+    () async {
+      final detail = _detail(
+        messages: [
+          _message(
+            'assistant-1',
+            status: ConversationMessageStatus.generating,
+            content: '',
+            latestSequence: 1,
+          ),
+        ],
+        latestSequence: 1,
+      );
+      final repository = _FakeConversationRepository()..detail = detail;
+      final bloc = _createBloc(repository, _FakeConversationCache());
+      addTearDown(() async {
+        await bloc.close();
+        await repository.closeStreams();
+      });
+
+      bloc.add(const ConversationDetailEvent.started('conversation-1'));
+      await _settle();
+      bloc.add(
+        const ConversationDetailEvent.appLifecycleChanged(
+          AppLifecycleState.inactive,
+        ),
+      );
+      await _settle();
+      expect(repository.detailCursors, [null]);
+      expect(repository.streamCancelCount, 0);
+
+      bloc.add(
+        const ConversationDetailEvent.appLifecycleChanged(
+          AppLifecycleState.paused,
+        ),
+      );
+      await _settle();
+      expect(repository.streamCancelCount, 1);
+
+      bloc.add(
+        const ConversationDetailEvent.appLifecycleChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await _settle();
+      expect(repository.detailCursors, [null, null]);
+      expect(repository.streamAfter, [1, 1]);
+    },
+  );
+}
+
+ConversationDetailBloc _createBloc(
+  _FakeConversationRepository repository,
+  _FakeConversationCache cache,
+) => ConversationDetailBloc(
+  repository,
+  cache,
+  _FakeClientMessageIdGenerator('550e8400-e29b-41d4-a716-446655440000'),
+  'user-1',
+);
+
+ConversationDetail _detail({
+  List<ConversationMessage>? messages,
+  bool hasOlderMessages = false,
+  String? olderCursor,
+  int latestSequence = 0,
+}) {
+  final resolvedMessages =
+      messages ?? [_message('assistant-1', latestSequence: latestSequence)];
+  return ConversationDetail(
+    id: 'conversation-1',
+    title: 'Morning guidance',
+    settings: const ConversationSettings(
+      mode: 'western',
+      personaId: 'digital-soulmate',
+      language: 'en',
+    ),
+    messages: ConversationMessagePage(
+      messages: resolvedMessages,
+      startCursor: null,
+      endCursor: olderCursor,
+      hasNextPage: hasOlderMessages,
+      hasPreviousPage: false,
+    ),
+    lastMessageAt: DateTime.utc(2026, 9, 16, 1),
+    createdAt: DateTime.utc(2026, 9, 16),
+  );
+}
+
+ConversationMessage _message(
+  String id, {
+  ConversationMessageRole role = ConversationMessageRole.assistant,
+  ConversationMessageStatus status = ConversationMessageStatus.completed,
+  String content = 'answer',
+  int createdAt = 1,
+  int latestSequence = 0,
+}) => ConversationMessage(
+  id: id,
+  role: role,
+  content: content,
+  status: status,
+  isComplete: status == ConversationMessageStatus.completed,
+  createdAt: DateTime.utc(2026, 9, 16, 0, createdAt),
+  latestEventSequence: latestSequence,
+);
+
+Future<void> _settle() async {
+  for (var index = 0; index < 8; index++) {
+    await Future<void>.delayed(Duration.zero);
+  }
+}
+
+final class _FakeConversationCache implements IConversationCache {
+  ConversationCacheEntry? cached;
+  final writes = <ConversationCacheEntry>[];
+
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {}
+
+  @override
+  Future<ConversationCacheEntry?> readConversation({
+    required String ownerUserId,
+    required String conversationId,
+  }) async => cached;
+
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async => cached == null ? const [] : [cached!];
+
+  @override
+  Future<void> upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
+  }) async {
+    writes.add(entry);
+  }
+}
+
+final class _FakeConversationRepository
+    with _ConversationRepositoryTestStubs
+    implements IConversationRepository {
+  ConversationDetail? detail;
+  ConversationDetail? olderDetail;
+  Object? detailError;
+  final detailCursors = <String?>[];
+  final streamAfter = <int>[];
+  final streamControllers = <StreamController<ConversationStreamEvent>>[];
+  final readConversationIds = <String>[];
+  final sentInputs = <SendMessageInput>[];
+  final sendErrors = <Object>[];
+  SendMessageResult? sendResult;
+  int streamCancelCount = 0;
+
+  @override
+  Future<ConversationDetail> getConversation(
+    String conversationId, {
+    String? after,
+    int limit = IConversationRepository.defaultPageSize,
+  }) async {
+    detailCursors.add(after);
+    if (detailError case final error?) throw error;
+    return after == null ? detail! : olderDetail!;
+  }
+
+  @override
+  Future<void> markConversationRead(String conversationId) async {
+    readConversationIds.add(conversationId);
+  }
+
+  @override
+  Future<SendMessageResult> sendMessage(
+    String conversationId,
+    SendMessageInput input,
+  ) async {
+    sentInputs.add(input);
+    if (sendErrors.isNotEmpty) throw sendErrors.removeAt(0);
+    return sendResult!;
+  }
+
+  @override
+  Stream<ConversationStreamEvent> streamMessage(
+    String assistantMessageId, {
+    required int after,
+  }) {
+    streamAfter.add(after);
+    final controller = StreamController<ConversationStreamEvent>(
+      onCancel: () => streamCancelCount++,
+    );
+    streamControllers.add(controller);
+    return controller.stream;
+  }
+
+  Future<void> closeStreams() async {
+    for (final controller in streamControllers) {
+      await controller.close();
+    }
+  }
+}
+
+mixin _ConversationRepositoryTestStubs implements IConversationRepository {
+  @override
+  Future<ConversationPage> getConversations({
+    String? after,
+    int limit = IConversationRepository.defaultPageSize,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> reportMessage(String assistantMessageId, String reason) =>
+      throw UnimplementedError();
+}
+
+final class _FakeClientMessageIdGenerator implements IClientMessageIdGenerator {
+  _FakeClientMessageIdGenerator(this.id);
+
+  final String id;
+  int generateCount = 0;
+
+  @override
+  String generate() {
+    generateCount++;
+    return id;
+  }
+}

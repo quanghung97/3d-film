@@ -88,7 +88,6 @@ void main() {
     final detail = await repository.getConversation(
       'conversation-1',
       after: 'older-cursor',
-      limit: 20,
     );
 
     expect(api.detailConversationId, 'conversation-1');

@@ -73,3 +73,15 @@ final class ConversationErrorStreamEvent extends ConversationStreamEvent {
   /// Informational quota refund flag.
   final bool refunded;
 }
+
+/// Privacy-safe stream parsing/transport failure for route reconciliation.
+final class ConversationStreamException implements Exception {
+  /// Creates a typed stream failure without raw frame content.
+  const ConversationStreamException(this.reason);
+
+  /// Stable diagnostic category, never message content or raw SSE data.
+  final String reason;
+
+  @override
+  String toString() => 'ConversationStreamException: $reason';
+}
