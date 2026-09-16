@@ -851,4 +851,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get conversationComposeLocationUnavailable =>
       'We couldn\'t determine your current location. Turn on location access and try again.';
+
+  @override
+  String get conversationDetailYourLabel => 'You';
+
+  @override
+  String get conversationDetailPriestLabel => 'The Priest';
+
+  @override
+  String get conversationDetailIncomplete => 'Incomplete response';
+
+  @override
+  String get conversationDetailConnecting => 'Connecting...';
+
+  @override
+  String get conversationDetailReconnecting => 'Trying to reconnect...';
+
+  @override
+  String get conversationDetailOffline =>
+      'You\'re viewing saved messages. Reconnect to load the latest response.';
+
+  @override
+  String get conversationDetailStale =>
+      'Showing saved messages while we refresh.';
+
+  @override
+  String get conversationDetailLoadingOlder => 'Loading older messages';
+
+  @override
+  String get conversationDetailRetryOlder => 'Try again';
+
+  @override
+  String get conversationDetailJumpToLatest => 'Jump to latest';
+
+  @override
+  String get conversationDetailLoadErrorTitle =>
+      'Unable to load this conversation.';
+
+  @override
+  String get conversationDetailLoadErrorDescription =>
+      'Check your connection and try again.';
+
+  @override
+  String get conversationDetailRetry => 'Try again';
+
+  @override
+  String conversationDetailMessageSemantics(
+    String sender,
+    String time,
+    String content,
+  ) {
+    return '$sender, $time: $content';
+  }
+
+  @override
+  String conversationDetailAcceptedMessageSemantics(
+    String sender,
+    String content,
+  ) {
+    return '$sender: $content';
+  }
 }

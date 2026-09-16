@@ -1,0 +1,276 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:lifelight/presentation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/conversation_detail/conversation_detail_screen.dart';
+import 'package:lifelight/presentation/conversation_detail/keys/conversation_detail_key.dart';
+
+void main() {
+  testWidgets('renders distinct user and assistant chat bubbles', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final bloc = _bloc(
+      _Repository(
+        _detail(
+          messages: [
+            _message('user-1', role: ConversationMessageRole.user),
+            _message(
+              'assistant-1',
+              content: 'A **complete** answer',
+              createdAt: 2,
+            ),
+          ],
+        ),
+      ),
+    );
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+
+    expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    expect(
+      find.byKey(ConversationDetailKey.messageRow('user-1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ConversationDetailKey.messageRow('assistant-1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ConversationDetailKey.messageBubble('user-1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ConversationDetailKey.messageBubble('assistant-1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ConversationDetailKey.messageTimestamp('user-1')),
+      findsOneWidget,
+    );
+    expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+  });
+
+  testWidgets('keeps the composer disabled while assistant output streams', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(
+        messages: [
+          _message(
+            'assistant-1',
+            status: ConversationMessageStatus.generating,
+            content: 'Partial',
+          ),
+        ],
+      ),
+    );
+    final bloc = _bloc(repository);
+    addTearDown(() async {
+      await bloc.close();
+      await repository.closeStream();
+    });
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+
+    final field = tester.widget<TextField>(
+      find.byKey(ConversationComposeKey.questionField),
+    );
+    expect(field.enabled, isFalse);
+    expect(
+      find.byKey(ConversationDetailKey.messageContent('assistant-1')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('renders incomplete assistant content with its footer', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final bloc = _bloc(
+      _Repository(
+        _detail(
+          messages: [
+            _message(
+              'assistant-1',
+              status: ConversationMessageStatus.failed,
+              isComplete: false,
+              content: 'Partial answer',
+            ),
+          ],
+        ),
+      ),
+    );
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+
+    expect(
+      find.byKey(ConversationDetailKey.incompleteFooter('assistant-1')),
+      findsOneWidget,
+    );
+  });
+}
+
+ConversationDetailBloc _bloc(_Repository repository) =>
+    ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+
+Widget _harness(ConversationDetailBloc bloc) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.dark,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: BlocProvider.value(
+      value: bloc,
+      child: const ConversationDetailScreen(),
+    ),
+  ),
+);
+
+void _setViewport(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(390, 844)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var index = 0; index < 8; index++) {
+    await tester.pump();
+  }
+}
+
+ConversationDetail _detail({required List<ConversationMessage> messages}) =>
+    ConversationDetail(
+      id: 'conversation-1',
+      title: 'Morning guidance',
+      settings: const ConversationSettings(
+        mode: 'western',
+        personaId: 'digital-soulmate',
+        language: 'en',
+      ),
+      messages: ConversationMessagePage(
+        messages: messages,
+        startCursor: null,
+        endCursor: null,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      ),
+      lastMessageAt: DateTime.utc(2026, 9, 16, 1),
+      createdAt: DateTime.utc(2026, 9, 16),
+    );
+
+ConversationMessage _message(
+  String id, {
+  ConversationMessageRole role = ConversationMessageRole.assistant,
+  ConversationMessageStatus status = ConversationMessageStatus.completed,
+  String content = 'Answer',
+  int createdAt = 1,
+  bool? isComplete,
+}) => ConversationMessage(
+  id: id,
+  role: role,
+  content: content,
+  status: status,
+  isComplete: isComplete ?? status == ConversationMessageStatus.completed,
+  createdAt: DateTime.utc(2026, 9, 16, 0, createdAt),
+  latestEventSequence: 0,
+);
+
+final class _Repository implements IConversationRepository {
+  _Repository(this.detail);
+
+  final ConversationDetail detail;
+  final streamController = StreamController<ConversationStreamEvent>();
+
+  @override
+  Future<ConversationPage> getConversations({String? after, int limit = 20}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ConversationDetail> getConversation(
+    String conversationId, {
+    String? after,
+    int limit = 20,
+  }) async => detail;
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
+
+  @override
+  Future<SendMessageResult> sendMessage(
+    String conversationId,
+    SendMessageInput input,
+  ) => throw UnimplementedError();
+
+  @override
+  Stream<ConversationStreamEvent> streamMessage(
+    String assistantMessageId, {
+    required int after,
+  }) => streamController.stream;
+
+  @override
+  Future<void> markConversationRead(String conversationId) async {}
+
+  @override
+  Future<void> reportMessage(String assistantMessageId, String reason) async {}
+
+  Future<void> closeStream() => streamController.close();
+}
+
+final class _Cache implements IConversationCache {
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {}
+
+  @override
+  Future<ConversationCacheEntry?> readConversation({
+    required String ownerUserId,
+    required String conversationId,
+  }) async => null;
+
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async => const [];
+
+  @override
+  Future<void> upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
+  }) async {}
+}
+
+final class _Ids implements IClientMessageIdGenerator {
+  @override
+  String generate() => '550e8400-e29b-41d4-a716-446655440000';
+}

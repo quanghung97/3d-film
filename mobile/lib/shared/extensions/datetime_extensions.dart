@@ -26,6 +26,10 @@ extension DateTimeX on DateTime {
   /// This time-of-day as 24h `HH:mm`, e.g. `DateTime(..., 9, 7)` → `"09:07"`.
   String get toHHMM => '${hour.toTwoDigits}:${minute.toTwoDigits}';
 
+  /// Localized device-local time for message metadata.
+  String toLocalizedTime({required Locale locale}) =>
+      DateFormat.jm(locale.toString()).format(toLocal());
+
   // Format with pattern date format
   String toStringWithPattern({
     required Locale locale,

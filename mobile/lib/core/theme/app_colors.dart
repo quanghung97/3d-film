@@ -49,6 +49,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       overlay: tokens.card.cardDarkblue,
       frame: tokens.background.bgCard2,
       muted: tokens.background.bgUnactive,
+      assistantBubble: tokens.text.txYellowPrimary,
     ),
     border: AppBorderColors(
       subtle: scheme.outlineVariant,
@@ -264,6 +265,7 @@ final class AppSurfaceColors {
     required this.overlay,
     required this.frame,
     required this.muted,
+    required this.assistantBubble,
   });
 
   final Color background;
@@ -271,6 +273,7 @@ final class AppSurfaceColors {
   final Color overlay;
   final Color frame;
   final Color muted;
+  final Color assistantBubble;
 
   AppSurfaceColors copyWith({
     Color? background,
@@ -278,12 +281,14 @@ final class AppSurfaceColors {
     Color? overlay,
     Color? frame,
     Color? muted,
+    Color? assistantBubble,
   }) => AppSurfaceColors(
     background: background ?? this.background,
     card: card ?? this.card,
     overlay: overlay ?? this.overlay,
     frame: frame ?? this.frame,
     muted: muted ?? this.muted,
+    assistantBubble: assistantBubble ?? this.assistantBubble,
   );
 
   AppSurfaceColors lerp(AppSurfaceColors other, double t) => AppSurfaceColors(
@@ -292,6 +297,7 @@ final class AppSurfaceColors {
     overlay: Color.lerp(overlay, other.overlay, t)!,
     frame: Color.lerp(frame, other.frame, t)!,
     muted: Color.lerp(muted, other.muted, t)!,
+    assistantBubble: Color.lerp(assistantBubble, other.assistantBubble, t)!,
   );
 }
 

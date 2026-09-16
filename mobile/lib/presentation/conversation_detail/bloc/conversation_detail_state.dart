@@ -17,6 +17,9 @@ enum ConversationSnapshotSource { none, cache, network }
 abstract class ConversationDetailState with _$ConversationDetailState {
   /// Creates one detail state snapshot.
   const factory ConversationDetailState({
+    /// Stable Conversation route identifier.
+    String? conversationId,
+
     /// Authoritative or cached Conversation metadata and loaded messages.
     ConversationDetail? conversation,
 

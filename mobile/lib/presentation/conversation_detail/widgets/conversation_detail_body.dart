@@ -1,0 +1,181 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
+import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/conversation_detail/widgets/conversation_connection_banner.dart';
+import 'package:lifelight/presentation/conversation_detail/widgets/conversation_detail_error_state.dart';
+import 'package:lifelight/presentation/conversation_detail/widgets/conversation_message_list.dart';
+
+/// Background, header, and transcript for a populated Conversation route.
+class ConversationDetailBody extends StatelessWidget {
+  /// Creates the detail shell.
+  const ConversationDetailBody({
+    required this.state,
+    required this.scrollController,
+    required this.onOlderMessagesRequested,
+    required this.onRetry,
+    required this.showJumpToLatest,
+    required this.onJumpToLatest,
+    super.key,
+  });
+
+  /// State supplied by the route-owned BLoC.
+  final ConversationDetailState state;
+
+  /// Transcript controller owned by the route screen.
+  final ScrollController scrollController;
+
+  /// Requests another older page.
+  final VoidCallback onOlderMessagesRequested;
+
+  /// Retries the initial detail request.
+  final VoidCallback onRetry;
+
+  /// Whether the jump-to-latest action should be visible.
+  final bool showJumpToLatest;
+
+  /// Scrolls to the newest message.
+  final VoidCallback onJumpToLatest;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Assets.images.imageOnboardingBackground.image(fit: BoxFit.cover),
+        SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: AppBarWrapper(
+                  title: l10n.askPriestTitle,
+                  description: l10n.askPriestRemainingToday,
+                ),
+              ),
+              Expanded(
+                child: _ConversationDetailContent(
+                  state: state,
+                  scrollController: scrollController,
+                  onOlderMessagesRequested: onOlderMessagesRequested,
+                  onRetry: onRetry,
+                  showJumpToLatest: showJumpToLatest,
+                  onJumpToLatest: onJumpToLatest,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ConversationDetailContent extends StatelessWidget {
+  const _ConversationDetailContent({
+    required this.state,
+    required this.scrollController,
+    required this.onOlderMessagesRequested,
+    required this.onRetry,
+    required this.showJumpToLatest,
+    required this.onJumpToLatest,
+  });
+
+  final ConversationDetailState state;
+  final ScrollController scrollController;
+  final VoidCallback onOlderMessagesRequested;
+  final VoidCallback onRetry;
+  final bool showJumpToLatest;
+  final VoidCallback onJumpToLatest;
+
+  @override
+  Widget build(BuildContext context) {
+    if (state.conversation == null && state.acceptedSeed == null) {
+      if (state.status.isFailure) {
+        return ConversationDetailErrorState(onRetry: onRetry);
+      }
+      return const Center(child: AppCircularPropgress(size: 28));
+    }
+
+    final messages = state.conversation?.messages.messages ?? const [];
+    return Column(
+      children: [
+        ConversationConnectionBanner(state: state),
+        Expanded(
+          child: Stack(
+            children: [
+              ConversationMessageList(
+                messages: messages,
+                acceptedSeed: state.acceptedSeed,
+                scrollController: scrollController,
+                hasOlderMessages: state.hasOlderMessages,
+                isLoadingOlder: state.isLoadingOlder,
+                olderPageError: state.olderPageError != null,
+                onOlderMessagesRequested: onOlderMessagesRequested,
+              ),
+              if (showJumpToLatest)
+                Positioned(
+                  right: 16.w,
+                  bottom: 12.h,
+                  child: _JumpToLatestButton(onPressed: onJumpToLatest),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _JumpToLatestButton extends StatelessWidget {
+  const _JumpToLatestButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Semantics(
+      button: true,
+      label: l10n.conversationDetailJumpToLatest,
+      child: Material(
+        color: context.appColors.action.primary,
+        borderRadius: BorderRadius.circular(20.r),
+        child: InkWell(
+          key: ConversationDetailKey.jumpToLatest,
+          onTap: onPressed,
+          borderRadius: BorderRadius.circular(20.r),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.keyboard_arrow_down,
+                  size: 18.r,
+                  color: context.appColors.text.onPrimary,
+                ),
+                SizedBox(width: 4.w),
+                Text(
+                  l10n.conversationDetailJumpToLatest,
+                  style: context.textTheme.body.text5Intrinsic.copyWith(
+                    color: context.appColors.text.onPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

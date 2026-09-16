@@ -5,6 +5,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
 import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
 
 /// Bottom composer input that delegates text and submit behavior to its owner.
@@ -62,7 +63,8 @@ class _ConversationComposeInputBarState
   bool get _canSend =>
       _fieldEnabled &&
       widget.onSend != null &&
-      widget.controller.text.trim().isNotEmpty;
+      widget.controller.text.trim().isNotEmpty &&
+      widget.controller.text.length <= SendMessageInput.maxMessageLength;
 
   void _submit() {
     if (_canSend) widget.onSend?.call();
@@ -72,10 +74,9 @@ class _ConversationComposeInputBarState
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final typography = AppTypography.of(context);
-    final bottomInset = math.max(
-      32.r,
-      MediaQuery.viewPaddingOf(context).bottom,
-    );
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom > 0
+        ? 12.r
+        : math.max(32.r, MediaQuery.viewPaddingOf(context).bottom);
     final inputStyle = typography.body.text4Medium.copyWith(
       color: colors.text.onPrimary,
     );
@@ -101,18 +102,29 @@ class _ConversationComposeInputBarState
         children: [
           //* Question Field Section: Capture the localized user question.
           Expanded(
-            child: SizedBox(
-              height: 44.r,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: 44.r, maxHeight: 96.r),
               child: TextField(
                 key: ConversationComposeKey.questionField,
                 controller: widget.controller,
                 enabled: _fieldEnabled,
+                minLines: 1,
+                maxLines: 3,
+                maxLength: SendMessageInput.maxMessageLength,
+                buildCounter:
+                    (
+                      _, {
+                      required currentLength,
+                      required isFocused,
+                      maxLength,
+                    }) => null,
                 onChanged: widget.onChanged,
                 onSubmitted: (_) => _submit(),
                 onTapOutside: (_) => FocusScope.of(context).unfocus(),
                 textInputAction: TextInputAction.send,
                 style: inputStyle,
                 decoration: InputDecoration(
+                  isDense: true,
                   hintText: widget.placeholder,
                   hintStyle: placeholderStyle,
                   filled: true,

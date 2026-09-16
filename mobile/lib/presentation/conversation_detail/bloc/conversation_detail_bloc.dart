@@ -120,6 +120,7 @@ class ConversationDetailBloc
     } else {
       emit(
         state.copyWith(
+          conversationId: conversationId,
           conversation: null,
           status: AppBlocStatus.loading,
           isRefreshing: true,
@@ -666,6 +667,7 @@ class ConversationDetailBloc
   }) {
     final messages = detail.messages.messages;
     return state.copyWith(
+      conversationId: detail.id,
       conversation: detail,
       activeAssistantMessageId: _activeAssistantId(messages),
       lastAppliedSequences: {

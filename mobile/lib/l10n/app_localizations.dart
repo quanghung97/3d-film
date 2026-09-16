@@ -1603,6 +1603,103 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We couldn\'t determine your current location. Turn on location access and try again.'**
   String get conversationComposeLocationUnavailable;
+
+  /// Sender label for the authenticated user's Conversation message
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get conversationDetailYourLabel;
+
+  /// Sender label for an assistant Conversation message
+  ///
+  /// In en, this message translates to:
+  /// **'The Priest'**
+  String get conversationDetailPriestLabel;
+
+  /// Footer shown below an assistant response that ended before completion
+  ///
+  /// In en, this message translates to:
+  /// **'Incomplete response'**
+  String get conversationDetailIncomplete;
+
+  /// Non-blocking status while the Conversation SSE connection opens
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting...'**
+  String get conversationDetailConnecting;
+
+  /// Non-blocking status while a Conversation SSE connection is retried
+  ///
+  /// In en, this message translates to:
+  /// **'Trying to reconnect...'**
+  String get conversationDetailReconnecting;
+
+  /// Non-blocking status when a cached Conversation cannot be refreshed
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re viewing saved messages. Reconnect to load the latest response.'**
+  String get conversationDetailOffline;
+
+  /// Non-blocking status while cached Conversation content is revalidated
+  ///
+  /// In en, this message translates to:
+  /// **'Showing saved messages while we refresh.'**
+  String get conversationDetailStale;
+
+  /// Accessibility label for the older Conversation page loader
+  ///
+  /// In en, this message translates to:
+  /// **'Loading older messages'**
+  String get conversationDetailLoadingOlder;
+
+  /// Retry action for an older Conversation page failure
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get conversationDetailRetryOlder;
+
+  /// Action that returns the Conversation transcript to its newest message
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to latest'**
+  String get conversationDetailJumpToLatest;
+
+  /// Title shown when a Conversation has no cached content and cannot load
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load this conversation.'**
+  String get conversationDetailLoadErrorTitle;
+
+  /// Supporting copy shown when a Conversation has no cached content and cannot load
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get conversationDetailLoadErrorDescription;
+
+  /// Retry action for an initial Conversation load failure
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get conversationDetailRetry;
+
+  /// Combined accessibility label for one Conversation message
+  ///
+  /// In en, this message translates to:
+  /// **'{sender}, {time}: {content}'**
+  String conversationDetailMessageSemantics(
+    String sender,
+    String time,
+    String content,
+  );
+
+  /// Accessibility label for an accepted Conversation message awaiting server metadata
+  ///
+  /// In en, this message translates to:
+  /// **'{sender}: {content}'**
+  String conversationDetailAcceptedMessageSemantics(
+    String sender,
+    String content,
+  );
 }
 
 class _AppLocalizationsDelegate

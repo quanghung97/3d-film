@@ -860,4 +860,64 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get conversationComposeLocationUnavailable =>
       'Không thể xác định vị trí hiện tại của bạn. Hãy bật quyền vị trí rồi thử lại.';
+
+  @override
+  String get conversationDetailYourLabel => 'Bạn';
+
+  @override
+  String get conversationDetailPriestLabel => 'The Priest';
+
+  @override
+  String get conversationDetailIncomplete => 'Phản hồi chưa hoàn tất';
+
+  @override
+  String get conversationDetailConnecting => 'Đang kết nối...';
+
+  @override
+  String get conversationDetailReconnecting => 'Đang thử kết nối lại...';
+
+  @override
+  String get conversationDetailOffline =>
+      'Bạn đang xem tin nhắn đã lưu. Hãy kết nối lại để tải phản hồi mới nhất.';
+
+  @override
+  String get conversationDetailStale =>
+      'Đang hiển thị tin nhắn đã lưu trong khi làm mới.';
+
+  @override
+  String get conversationDetailLoadingOlder => 'Đang tải tin nhắn cũ hơn';
+
+  @override
+  String get conversationDetailRetryOlder => 'Thử lại';
+
+  @override
+  String get conversationDetailJumpToLatest => 'Đến tin nhắn mới nhất';
+
+  @override
+  String get conversationDetailLoadErrorTitle =>
+      'Không thể tải cuộc trò chuyện này.';
+
+  @override
+  String get conversationDetailLoadErrorDescription =>
+      'Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get conversationDetailRetry => 'Thử lại';
+
+  @override
+  String conversationDetailMessageSemantics(
+    String sender,
+    String time,
+    String content,
+  ) {
+    return '$sender, $time: $content';
+  }
+
+  @override
+  String conversationDetailAcceptedMessageSemantics(
+    String sender,
+    String content,
+  ) {
+    return '$sender: $content';
+  }
 }

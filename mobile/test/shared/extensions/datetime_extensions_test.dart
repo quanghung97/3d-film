@@ -21,4 +21,17 @@ void main() {
       '09.07.00',
     );
   });
+
+  test('formats a timestamp in the requested localized device time', () {
+    expect(
+      DateTime(
+        2026,
+        3,
+        5,
+        9,
+        7,
+      ).toLocalizedTime(locale: const Locale('en', 'US')),
+      matches(RegExp(r'9:07\s?(AM|am)')),
+    );
+  });
 }
