@@ -61,11 +61,7 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
             _pageController.page?.round() == index) {
           return;
         }
-        _pageController.animateToPage(
-          index,
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeInOut,
-        );
+        _pageController.jumpToPage(index);
       },
       builder: (context, selectedIndex) {
         final tabBodies = [

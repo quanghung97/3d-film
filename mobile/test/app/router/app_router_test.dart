@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
@@ -48,7 +49,7 @@ void main() {
     addTearDown(authBloc.close);
     addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routerHarness(router));
+    await tester.pumpWidget(_routerHarness(router, authBloc));
     authBloc.setState(const AuthState.authenticated(_user));
     await tester.pumpAndSettle();
     expect(find.byKey(HomeKey.screen), findsOneWidget);
@@ -83,7 +84,7 @@ void main() {
       addTearDown(authBloc.close);
       addTearDown(router.dispose);
 
-      await tester.pumpWidget(_routerHarness(router));
+      await tester.pumpWidget(_routerHarness(router, authBloc));
       authBloc.setState(const AuthState.authenticated(_user));
       await tester.pumpAndSettle();
 
@@ -201,16 +202,20 @@ const _conversationComposePath = '/conversations/new';
 const _legacyAskLetterListPath = '/ask-letters';
 const _legacyAskPriestPath = '/ask-the-priest';
 
-Widget _routerHarness(GoRouter router) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp.router(
-    theme: AppTheme.light,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    routerConfig: router,
-  ),
-);
+Widget _routerHarness(GoRouter router, AuthBloc authBloc) =>
+    BlocProvider<AuthBloc>.value(
+      value: authBloc,
+      child: ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp.router(
+          theme: AppTheme.light,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
 
 Future<BuildContext> _buildContext(WidgetTester tester) async {
   late BuildContext buildContext;

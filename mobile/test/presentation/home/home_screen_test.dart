@@ -6,13 +6,16 @@ import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
-import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
-import 'package:lifelight/domain/ask/i_ask_repository.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
+import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
-import 'package:lifelight/presentation/ask_conversation_list/keys/ask_conversation_list_key.dart';
+import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/home/home_page_view.dart';
 import 'package:lifelight/presentation/home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
@@ -73,11 +76,41 @@ void main() {
         findsOneWidget,
       );
       if (destination == AppBottomNavDestination.ask) {
-        expect(find.byKey(AskConversationListKey.screen), findsOneWidget);
+        expect(find.byKey(ConversationListKey.screen), findsOneWidget);
       }
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('selects a distant tab without activating intermediate tabs', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness(const HomePageView()));
+    await tester.pumpAndSettle();
+
+    const destination = AppBottomNavDestination.profile;
+    await tester.tap(find.byKey(AppBottomNavKey.tab(destination.name)));
+    await tester.pump();
+
+    final targetOpacity = tester.widget<Opacity>(
+      find.byKey(AppBottomNavKey.tabOpacity(destination.name)),
+    );
+    expect(targetOpacity.opacity, 1.0);
+    for (final other in AppBottomNavDestination.values) {
+      if (other == destination) continue;
+      expect(
+        tester
+            .widget<Opacity>(find.byKey(AppBottomNavKey.tabOpacity(other.name)))
+            .opacity,
+        0.3,
+      );
+    }
+    expect(
+      tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
+      closeTo(destination.index, 0.01),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
@@ -87,8 +120,12 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider<AskLetterListBloc>(
-      create: (_) => AskLetterListBloc(_EmptyAskRepository()),
+    home: BlocProvider<ConversationListBloc>(
+      create: (_) => ConversationListBloc(
+        _EmptyConversationRepository(),
+        _EmptyConversationListCache(),
+        'test-user',
+      )..add(const ConversationListEvent.started()),
       child: BlocProvider<AuthBloc>(
         create: (_) => TestAuthBloc(),
         child: BlocProvider<NotificationBadgeCubit>(
@@ -102,17 +139,34 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
   ),
 );
 
-final class _EmptyAskRepository implements IAskRepository {
+final class _EmptyConversationRepository implements IConversationRepository {
   @override
-  Future<AskTurnPageEntity> getTurns({int page = 1, int limit = 20}) async =>
-      const AskTurnPageEntity(turns: <AskTurnEntity>[], hasNextPage: false);
+  Future<ConversationPage> getConversations({
+    String? after,
+    int limit = 20,
+  }) async => const ConversationPage(
+    conversations: [],
+    endCursor: null,
+    hasNextPage: false,
+  );
 
   @override
-  Future<AskTurnEntity> openTurn(String turnId) => throw UnimplementedError();
-
-  @override
-  Future<AskTurnEntity> submitTurn(String question) =>
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
       throw UnimplementedError();
+}
+
+final class _EmptyConversationListCache implements IConversationListCache {
+  @override
+  Future<void> clear() async {}
+
+  @override
+  Future<ConversationPage?> read({required String ownerUserId}) async => null;
+
+  @override
+  Future<void> write({
+    required String ownerUserId,
+    required List<ConversationSummary> conversations,
+  }) async {}
 }
 
 final class _EmptyNotificationRepository implements INotificationRepository {
