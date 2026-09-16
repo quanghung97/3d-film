@@ -22,4 +22,20 @@ void main() {
       'currentLongitude': 106.6297,
     });
   });
+
+  test('omits absent coordinates instead of sending null fields', () {
+    final input = CreateConversationInput(
+      clientMessageId: '550e8400-e29b-41d4-a716-446655440000',
+      message: 'Send without location',
+      language: 'en',
+    );
+
+    expect(input.currentLatitude, isNull);
+    expect(input.currentLongitude, isNull);
+    expect(CreateConversationRequest.fromInput(input).toJson(), {
+      'clientMessageId': '550e8400-e29b-41d4-a716-446655440000',
+      'message': 'Send without location',
+      'language': 'en',
+    });
+  });
 }

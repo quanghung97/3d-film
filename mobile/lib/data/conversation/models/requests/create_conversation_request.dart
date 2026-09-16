@@ -17,11 +17,11 @@ abstract class CreateConversationRequest with _$CreateConversationRequest {
     /// Language code selected for generation serialized under `language`.
     required String language,
 
-    /// Finite current latitude in decimal degrees under `currentLatitude`.
-    required double currentLatitude,
+    /// Optional finite current latitude under `currentLatitude`.
+    @JsonKey(includeIfNull: false) double? currentLatitude,
 
-    /// Finite current longitude in decimal degrees under `currentLongitude`.
-    required double currentLongitude,
+    /// Optional finite current longitude under `currentLongitude`.
+    @JsonKey(includeIfNull: false) double? currentLongitude,
   }) = _CreateConversationRequest;
 
   /// Converts validated domain input into the exact create request body.

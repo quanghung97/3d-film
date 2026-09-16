@@ -18,9 +18,9 @@ mixin _$CreateConversationRequest {
 /// Client-generated UUID used for idempotency under `clientMessageId`.
  String get clientMessageId;/// Non-blank first user message serialized under `message`.
  String get message;/// Language code selected for generation serialized under `language`.
- String get language;/// Finite current latitude in decimal degrees under `currentLatitude`.
- double get currentLatitude;/// Finite current longitude in decimal degrees under `currentLongitude`.
- double get currentLongitude;
+ String get language;/// Optional finite current latitude under `currentLatitude`.
+@JsonKey(includeIfNull: false) double? get currentLatitude;/// Optional finite current longitude under `currentLongitude`.
+@JsonKey(includeIfNull: false) double? get currentLongitude;
 /// Create a copy of CreateConversationRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -53,7 +53,7 @@ abstract mixin class $CreateConversationRequestCopyWith<$Res>  {
   factory $CreateConversationRequestCopyWith(CreateConversationRequest value, $Res Function(CreateConversationRequest) _then) = _$CreateConversationRequestCopyWithImpl;
 @useResult
 $Res call({
- String clientMessageId, String message, String language, double currentLatitude, double currentLongitude
+ String clientMessageId, String message, String language,@JsonKey(includeIfNull: false) double? currentLatitude,@JsonKey(includeIfNull: false) double? currentLongitude
 });
 
 
@@ -70,14 +70,14 @@ class _$CreateConversationRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateConversationRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientMessageId = null,Object? message = null,Object? language = null,Object? currentLatitude = null,Object? currentLongitude = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientMessageId = null,Object? message = null,Object? language = null,Object? currentLatitude = freezed,Object? currentLongitude = freezed,}) {
   return _then(_self.copyWith(
 clientMessageId: null == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
 as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
-as String,currentLatitude: null == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
-as double,currentLongitude: null == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable
-as double,
+as String,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
+as double?,currentLongitude: freezed == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 
@@ -162,7 +162,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language,  double currentLatitude,  double currentLongitude)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateConversationRequest() when $default != null:
 return $default(_that.clientMessageId,_that.message,_that.language,_that.currentLatitude,_that.currentLongitude);case _:
@@ -183,7 +183,7 @@ return $default(_that.clientMessageId,_that.message,_that.language,_that.current
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language,  double currentLatitude,  double currentLongitude)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)  $default,) {final _that = this;
 switch (_that) {
 case _CreateConversationRequest():
 return $default(_that.clientMessageId,_that.message,_that.language,_that.currentLatitude,_that.currentLongitude);case _:
@@ -203,7 +203,7 @@ return $default(_that.clientMessageId,_that.message,_that.language,_that.current
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientMessageId,  String message,  String language,  double currentLatitude,  double currentLongitude)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientMessageId,  String message,  String language, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateConversationRequest() when $default != null:
 return $default(_that.clientMessageId,_that.message,_that.language,_that.currentLatitude,_that.currentLongitude);case _:
@@ -218,7 +218,7 @@ return $default(_that.clientMessageId,_that.message,_that.language,_that.current
 @JsonSerializable()
 
 class _CreateConversationRequest implements CreateConversationRequest {
-  const _CreateConversationRequest({required this.clientMessageId, required this.message, required this.language, required this.currentLatitude, required this.currentLongitude});
+  const _CreateConversationRequest({required this.clientMessageId, required this.message, required this.language, @JsonKey(includeIfNull: false) this.currentLatitude, @JsonKey(includeIfNull: false) this.currentLongitude});
   factory _CreateConversationRequest.fromJson(Map<String, dynamic> json) => _$CreateConversationRequestFromJson(json);
 
 /// Client-generated UUID used for idempotency under `clientMessageId`.
@@ -227,10 +227,10 @@ class _CreateConversationRequest implements CreateConversationRequest {
 @override final  String message;
 /// Language code selected for generation serialized under `language`.
 @override final  String language;
-/// Finite current latitude in decimal degrees under `currentLatitude`.
-@override final  double currentLatitude;
-/// Finite current longitude in decimal degrees under `currentLongitude`.
-@override final  double currentLongitude;
+/// Optional finite current latitude under `currentLatitude`.
+@override@JsonKey(includeIfNull: false) final  double? currentLatitude;
+/// Optional finite current longitude under `currentLongitude`.
+@override@JsonKey(includeIfNull: false) final  double? currentLongitude;
 
 /// Create a copy of CreateConversationRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -265,7 +265,7 @@ abstract mixin class _$CreateConversationRequestCopyWith<$Res> implements $Creat
   factory _$CreateConversationRequestCopyWith(_CreateConversationRequest value, $Res Function(_CreateConversationRequest) _then) = __$CreateConversationRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String clientMessageId, String message, String language, double currentLatitude, double currentLongitude
+ String clientMessageId, String message, String language,@JsonKey(includeIfNull: false) double? currentLatitude,@JsonKey(includeIfNull: false) double? currentLongitude
 });
 
 
@@ -282,14 +282,14 @@ class __$CreateConversationRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateConversationRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientMessageId = null,Object? message = null,Object? language = null,Object? currentLatitude = null,Object? currentLongitude = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientMessageId = null,Object? message = null,Object? language = null,Object? currentLatitude = freezed,Object? currentLongitude = freezed,}) {
   return _then(_CreateConversationRequest(
 clientMessageId: null == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
 as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
-as String,currentLatitude: null == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
-as double,currentLongitude: null == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable
-as double,
+as String,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
+as double?,currentLongitude: freezed == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable
+as double?,
   ));
 }
 

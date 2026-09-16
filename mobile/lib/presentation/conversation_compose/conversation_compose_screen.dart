@@ -39,11 +39,6 @@ class _ConversationComposeScreenState extends State<ConversationComposeScreen> {
         switch (state.outcome) {
           case ConversationComposeOutcome.success:
             context.pop(true);
-          case ConversationComposeOutcome.locationUnavailable:
-            AppToast.show(
-              message: l10n.conversationComposeLocationUnavailable,
-              type: AppToastType.error,
-            );
           case null:
             if (state.error != null) {
               AppToast.show(

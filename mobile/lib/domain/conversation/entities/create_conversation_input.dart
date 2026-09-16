@@ -1,11 +1,14 @@
 /// Validated input for creating a conversation and its first user message.
 final class CreateConversationInput {
+  /// Maximum message length accepted by the Conversation API.
+  static const maxMessageLength = 500;
+
   factory CreateConversationInput({
     required String clientMessageId,
     required String message,
     required String language,
-    required double currentLatitude,
-    required double currentLongitude,
+    double? currentLatitude,
+    double? currentLongitude,
   }) {
     if (!_uuidPattern.hasMatch(clientMessageId)) {
       throw ArgumentError.value(
@@ -21,6 +24,13 @@ final class CreateConversationInput {
         'must contain at least one non-whitespace character',
       );
     }
+    if (message.length > maxMessageLength) {
+      throw ArgumentError.value(
+        message,
+        'message',
+        'must not exceed $maxMessageLength characters',
+      );
+    }
     if (language.trim().isEmpty) {
       throw ArgumentError.value(
         language,
@@ -28,14 +38,21 @@ final class CreateConversationInput {
         'must contain at least one non-whitespace character',
       );
     }
-    if (!currentLatitude.isFinite) {
+    if ((currentLatitude == null) != (currentLongitude == null)) {
+      throw ArgumentError.value(
+        currentLatitude ?? currentLongitude,
+        'currentLatitude/currentLongitude',
+        'must be supplied together',
+      );
+    }
+    if (currentLatitude != null && !currentLatitude.isFinite) {
       throw ArgumentError.value(
         currentLatitude,
         'currentLatitude',
         'must be finite',
       );
     }
-    if (!currentLongitude.isFinite) {
+    if (currentLongitude != null && !currentLongitude.isFinite) {
       throw ArgumentError.value(
         currentLongitude,
         'currentLongitude',
@@ -72,9 +89,9 @@ final class CreateConversationInput {
   /// Required language code sent under the `language` wire key.
   final String language;
 
-  /// Finite current latitude in decimal degrees sent under `currentLatitude`.
-  final double currentLatitude;
+  /// Optional finite current latitude in decimal degrees.
+  final double? currentLatitude;
 
-  /// Finite current longitude in decimal degrees sent under `currentLongitude`.
-  final double currentLongitude;
+  /// Optional finite current longitude in decimal degrees.
+  final double? currentLongitude;
 }

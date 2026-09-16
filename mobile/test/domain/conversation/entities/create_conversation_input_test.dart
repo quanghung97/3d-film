@@ -23,6 +23,49 @@ void main() {
     expect(input.currentLongitude, validLongitude);
   });
 
+  test('allows a conversation without a location pair', () {
+    final input = CreateConversationInput(
+      clientMessageId: validClientMessageId,
+      message: validMessage,
+      language: validLanguage,
+    );
+
+    expect(input.currentLatitude, isNull);
+    expect(input.currentLongitude, isNull);
+  });
+
+  test('requires latitude and longitude as an all-or-none pair', () {
+    expect(
+      () => CreateConversationInput(
+        clientMessageId: validClientMessageId,
+        message: validMessage,
+        language: validLanguage,
+        currentLatitude: validLatitude,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+    expect(
+      () => CreateConversationInput(
+        clientMessageId: validClientMessageId,
+        message: validMessage,
+        language: validLanguage,
+        currentLongitude: validLongitude,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
+  test('rejects a message longer than the backend maximum', () {
+    expect(
+      () => CreateConversationInput(
+        clientMessageId: validClientMessageId,
+        message: 'x' * (CreateConversationInput.maxMessageLength + 1),
+        language: validLanguage,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+  });
+
   test('rejects a blank message', () {
     expect(
       () => CreateConversationInput(

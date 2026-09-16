@@ -34,7 +34,7 @@ void main() {
   });
 
   test(
-    'falls back to the cached coordinate after a current-position failure',
+    'ignores a stale persisted coordinate after a current-position failure',
     () async {
       final cached = _coordinate(
         now.subtract(const Duration(hours: 1)),
@@ -57,14 +57,14 @@ void main() {
 
       final result = await manager.getLocationForMessage(ownerUserId: 'user-1');
 
-      expect(result, cached);
+      expect(result, isNull);
       expect(adapter.currentPositionCalls, 1);
       expect(adapter.lastKnownPositionCalls, 1);
     },
   );
 
   test(
-    'uses persisted data when foreground permission is denied forever',
+    'ignores stale persisted data when foreground permission is denied forever',
     () async {
       final cached = _coordinate(
         now.subtract(const Duration(hours: 1)),
@@ -89,7 +89,7 @@ void main() {
 
       expect(
         await manager.getLocationForMessage(ownerUserId: 'user-1'),
-        cached,
+        isNull,
       );
       expect(adapter.currentPositionCalls, 0);
     },
@@ -143,7 +143,7 @@ void main() {
     },
   );
 
-  test('uses the OS last-known position before stale persisted data', () async {
+  test('ignores stale OS last-known and persisted positions', () async {
     final cached = _coordinate(
       now.subtract(const Duration(hours: 1)),
       latitude: 30,
@@ -171,11 +171,34 @@ void main() {
     final manager = LocationManager.forTesting(adapter, store, () => now);
     addTearDown(manager.dispose);
 
-    expect(
-      await manager.getLocationForMessage(ownerUserId: 'user-1'),
-      lastKnown,
-    );
+    expect(await manager.getLocationForMessage(ownerUserId: 'user-1'), isNull);
   });
+
+  test(
+    'accepts a coordinate at the exact five-minute freshness boundary',
+    () async {
+      final boundary = _coordinate(
+        now.subtract(const Duration(minutes: 5)),
+        latitude: 50,
+        longitude: 60,
+      );
+      final adapter = _FakeLocationAdapter(
+        throwCurrentPosition: true,
+        lastKnownPosition: boundary,
+      );
+      final manager = LocationManager.forTesting(
+        adapter,
+        _MemorySecureStore(),
+        () => now,
+      );
+      addTearDown(manager.dispose);
+
+      expect(
+        await manager.getLocationForMessage(ownerUserId: 'user-1'),
+        boundary,
+      );
+    },
+  );
 
   test('invalidates corrupt or foreign-owner persisted JSON safely', () async {
     final store = _MemorySecureStore({

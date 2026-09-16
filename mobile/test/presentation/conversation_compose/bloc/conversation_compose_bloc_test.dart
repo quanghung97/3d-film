@@ -39,6 +39,8 @@ void main() {
     expect(input.currentLongitude, current.longitude);
     expect(bloc.state.status, AppBlocStatus.success);
     expect(bloc.state.outcome, ConversationComposeOutcome.success);
+    expect(bloc.state.acceptedSeed?.userMessage, 'What should I focus on?');
+    expect(bloc.state.acceptedSeed?.conversationId, 'conversation-1');
   });
 
   test('forwards a persisted fallback coordinate to POST', () async {
@@ -71,27 +73,22 @@ void main() {
     expect(repository.inputs.single.currentLongitude, lastKnown.longitude);
   });
 
-  test(
-    'does not post and exposes a typed location-unavailable outcome',
-    () async {
-      final location = _FakeLocationManager(null);
-      final repository = _FakeConversationRepository();
-      final bloc = _bloc(repository, location);
-      addTearDown(bloc.close);
+  test('submits without coordinates when no fresh location exists', () async {
+    final location = _FakeLocationManager(null);
+    final repository = _FakeConversationRepository();
+    final bloc = _bloc(repository, location);
+    addTearDown(bloc.close);
 
-      bloc.add(const ConversationComposeEvent.submitted('Needs a location'));
-      await _settle();
+    bloc.add(const ConversationComposeEvent.submitted('No location is okay'));
+    await _settle();
 
-      expect(repository.inputs, isEmpty);
-      expect(bloc.state.status, AppBlocStatus.failure);
-      expect(
-        bloc.state.outcome,
-        ConversationComposeOutcome.locationUnavailable,
-      );
-    },
-  );
+    expect(repository.inputs, hasLength(1));
+    expect(repository.inputs.single.currentLatitude, isNull);
+    expect(repository.inputs.single.currentLongitude, isNull);
+    expect(bloc.state.status, AppBlocStatus.success);
+  });
 
-  test('treats a location manager failure as location unavailable', () async {
+  test('submits without coordinates when location lookup fails', () async {
     final location = _FakeLocationManager(null)..error = StateError('gps');
     final repository = _FakeConversationRepository();
     final bloc = _bloc(repository, location);
@@ -100,9 +97,26 @@ void main() {
     bloc.add(const ConversationComposeEvent.submitted('Needs a location'));
     await _settle();
 
-    expect(repository.inputs, isEmpty);
-    expect(bloc.state.status, AppBlocStatus.failure);
-    expect(bloc.state.outcome, ConversationComposeOutcome.locationUnavailable);
+    expect(repository.inputs, hasLength(1));
+    expect(repository.inputs.single.currentLatitude, isNull);
+    expect(repository.inputs.single.currentLongitude, isNull);
+    expect(bloc.state.status, AppBlocStatus.success);
+  });
+
+  test('does not wait for a slow location lookup before submitting', () async {
+    final repository = _FakeConversationRepository();
+    final location = _DelayedLocationManager(const Duration(seconds: 2));
+    final bloc = _bloc(repository, location);
+    addTearDown(bloc.close);
+
+    final stopwatch = Stopwatch()..start();
+    bloc.add(const ConversationComposeEvent.submitted('Send promptly'));
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    stopwatch.stop();
+
+    expect(repository.inputs, hasLength(1));
+    expect(repository.inputs.single.currentLatitude, isNull);
+    expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
   });
 
   test('reuses the logical client id when unchanged text is retried', () async {
@@ -239,6 +253,30 @@ final class _FakeLocationManager implements ILocationManager {
     ownerUserIds.add(ownerUserId);
     if (error case final failure?) throw failure;
     return coordinate;
+  }
+
+  @override
+  Stream<LocationCoordinate> get positionUpdates => const Stream.empty();
+
+  @override
+  Future<void> dispose() async {}
+}
+
+final class _DelayedLocationManager implements ILocationManager {
+  _DelayedLocationManager(this.delay);
+
+  final Duration delay;
+
+  @override
+  Future<LocationCoordinate?> getLocationForMessage({
+    String? ownerUserId,
+  }) async {
+    await Future<void>.delayed(delay);
+    return LocationCoordinate(
+      latitude: 10,
+      longitude: 20,
+      timestamp: DateTime.utc(2026, 9, 16),
+    );
   }
 
   @override

@@ -12,8 +12,8 @@ _CreateConversationRequest _$CreateConversationRequestFromJson(
   clientMessageId: json['clientMessageId'] as String,
   message: json['message'] as String,
   language: json['language'] as String,
-  currentLatitude: (json['currentLatitude'] as num).toDouble(),
-  currentLongitude: (json['currentLongitude'] as num).toDouble(),
+  currentLatitude: (json['currentLatitude'] as num?)?.toDouble(),
+  currentLongitude: (json['currentLongitude'] as num?)?.toDouble(),
 );
 
 Map<String, dynamic> _$CreateConversationRequestToJson(
@@ -22,6 +22,6 @@ Map<String, dynamic> _$CreateConversationRequestToJson(
   'clientMessageId': instance.clientMessageId,
   'message': instance.message,
   'language': instance.language,
-  'currentLatitude': instance.currentLatitude,
-  'currentLongitude': instance.currentLongitude,
+  'currentLatitude': ?instance.currentLatitude,
+  'currentLongitude': ?instance.currentLongitude,
 };

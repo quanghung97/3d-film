@@ -65,7 +65,10 @@ final class LocationManager
     await _switchOwnerIfNeeded(ownerUserId);
 
     final persisted = await _cache.read(ownerUserId: ownerUserId);
-    final cached = _newerCoordinate(_latestCoordinate, persisted);
+    final cached = _newerCoordinate(
+      _freshestCoordinate(_latestCoordinate),
+      _freshestCoordinate(persisted),
+    );
     _latestCoordinate = cached;
     final permissionGranted = await _ensurePermission();
     if (permissionGranted) await _ensureTracking();
@@ -80,7 +83,7 @@ final class LocationManager
               ),
             )
             .timeout(_currentPositionTimeout);
-        if (current != null) {
+        if (current != null && _isFresh(current)) {
           await _acceptCoordinate(current, ownerUserId: ownerUserId);
           return current;
         }
@@ -93,7 +96,7 @@ final class LocationManager
       final lastKnown = await _adapter.getLastKnownPosition().timeout(
         _currentPositionTimeout,
       );
-      if (lastKnown != null) {
+      if (lastKnown != null && _isFresh(lastKnown)) {
         await _acceptCoordinate(lastKnown, ownerUserId: ownerUserId);
         return lastKnown;
       }
@@ -101,9 +104,7 @@ final class LocationManager
       // The persisted coordinate remains the final fallback.
     }
 
-    // A fresh read failed; the persisted value may be older but is still
-    // preferable to inventing a coordinate or using birthplace data.
-    return cached;
+    return null;
   }
 
   @override
@@ -229,7 +230,9 @@ final class LocationManager
     LocationCoordinate coordinate, {
     required String? ownerUserId,
   }) async {
-    if (_isDisposed || _ownerUserId != ownerUserId) return;
+    if (_isDisposed || _ownerUserId != ownerUserId || !_isFresh(coordinate)) {
+      return;
+    }
     _latestCoordinate = coordinate;
     if (!_updates.isClosed) _updates.add(coordinate);
     try {
@@ -247,4 +250,10 @@ final class LocationManager
     if (second == null) return first;
     return second.timestamp.isAfter(first.timestamp) ? second : first;
   }
+
+  LocationCoordinate? _freshestCoordinate(LocationCoordinate? coordinate) =>
+      coordinate != null && _isFresh(coordinate) ? coordinate : null;
+
+  bool _isFresh(LocationCoordinate coordinate) =>
+      coordinate.isFresh(now: _clock());
 }
