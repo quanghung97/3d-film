@@ -35,6 +35,9 @@ import '../../data/conversation/datasources/conversation_list_local_data_source.
     as _i953;
 import '../../data/conversation/repositories/conversation_repository_impl.dart'
     as _i111;
+import '../../data/location/geolocator_location_adapter.dart' as _i1065;
+import '../../data/location/location_adapter.dart' as _i844;
+import '../../data/location/location_manager.dart' as _i570;
 import '../../data/notification/apis/notification_api.dart' as _i810;
 import '../../data/notification/repositories/notification_repository_impl.dart'
     as _i110;
@@ -52,6 +55,7 @@ import '../../domain/ask/i_ask_repository.dart' as _i704;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
 import '../../domain/conversation/i_conversation_list_cache.dart' as _i608;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
+import '../../domain/location/i_location_manager.dart' as _i442;
 import '../../domain/notification/i_notification_repository.dart' as _i886;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
@@ -99,6 +103,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i525.IIapService>(() => iapModule.iapService());
     gh.lazySingleton<_i393.PushNotificationService>(
       () => _i393.PushNotificationService(gh<_i892.FirebaseMessaging>()),
+    );
+    gh.lazySingleton<_i844.LocationPlatformAdapter>(
+      () => _i1065.GeolocatorLocationAdapter(),
     );
     gh.lazySingleton<_i571.SecureStore>(
       () => _i571.FlutterSecureStore(gh<_i558.FlutterSecureStorage>()),
@@ -148,6 +155,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i668.IBirthPlaceRepository>(
       () => _i1003.BirthPlaceRepositoryImpl(gh<_i779.BirthPlaceApi>()),
+    );
+    gh.lazySingleton<_i442.ILocationManager>(
+      () => _i570.LocationManager(
+        gh<_i844.LocationPlatformAdapter>(),
+        gh<_i571.SecureStore>(),
+      ),
     );
     gh.lazySingleton<_i46.IPaymentRepository>(
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
