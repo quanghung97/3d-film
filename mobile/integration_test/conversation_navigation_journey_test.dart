@@ -30,6 +30,7 @@ import 'package:lifelight/presentation/home/home_page_view.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
 import '../test/support/test_auth_bloc.dart';
+import '../test/support/conversation_repository_test_stubs.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -109,7 +110,9 @@ void main() {
   });
 }
 
-final class _EmptyConversationRepository implements IConversationRepository {
+final class _EmptyConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
   @override
   Future<ConversationPage> getConversations({
     String? after,

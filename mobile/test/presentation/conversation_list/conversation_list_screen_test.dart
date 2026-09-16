@@ -17,6 +17,8 @@ import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_
 import 'package:lifelight/presentation/conversation_list/conversation_list_screen.dart';
 import 'package:lifelight/presentation/conversation_list/keys/conversation_list_key.dart';
 
+import '../../support/conversation_repository_test_stubs.dart';
+
 void main() {
   testWidgets('opens the composer from the empty conversation list', (
     tester,
@@ -128,7 +130,9 @@ Widget _harness(GoRouter router) => ScreenUtilPlusInit(
   ),
 );
 
-final class _EmptyConversationRepository implements IConversationRepository {
+final class _EmptyConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
   @override
   Future<ConversationPage> getConversations({
     String? after,
@@ -145,6 +149,7 @@ final class _EmptyConversationRepository implements IConversationRepository {
 }
 
 final class _RetryableConversationRepository
+    with ConversationRepositoryTestStubs
     implements IConversationRepository {
   int requestCount = 0;
 

@@ -18,6 +18,8 @@ import 'package:lifelight/presentation/conversation_compose/bloc/conversation_co
 import 'package:lifelight/presentation/conversation_compose/conversation_compose_screen.dart';
 import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
 
+import '../../support/conversation_repository_test_stubs.dart';
+
 void main() {
   testWidgets('renders the empty composer content and input bar', (
     tester,
@@ -122,6 +124,7 @@ Widget _routerHarness(GoRouter router) => ScreenUtilPlusInit(
 );
 
 final class _RecordingConversationRepository
+    with ConversationRepositoryTestStubs
     implements IConversationRepository {
   final inputs = <CreateConversationInput>[];
 

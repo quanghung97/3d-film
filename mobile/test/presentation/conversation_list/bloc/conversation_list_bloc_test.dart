@@ -9,6 +9,8 @@ import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
 
+import '../../../support/conversation_repository_test_stubs.dart';
+
 void main() {
   test('loads the first cursor page on start', () async {
     final repository = _ConversationRepository();
@@ -154,7 +156,9 @@ final class _ConversationListCache implements IConversationListCache {
   }
 }
 
-final class _ConversationRepository implements IConversationRepository {
+final class _ConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
   final requestedCursors = <String?>[];
   ApiException? error;
 
@@ -177,7 +181,9 @@ final class _ConversationRepository implements IConversationRepository {
       throw UnimplementedError();
 }
 
-final class _PagedConversationRepository implements IConversationRepository {
+final class _PagedConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
   final requestedCursors = <String?>[];
 
   @override

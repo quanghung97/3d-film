@@ -12,6 +12,8 @@ import 'package:lifelight/domain/location/entities/location_coordinate.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/presentation/conversation_compose/bloc/conversation_compose_bloc.dart';
 
+import '../../../support/conversation_repository_test_stubs.dart';
+
 void main() {
   test('posts the current coordinate with the active language', () async {
     final current = _coordinate(latitude: 10.8231, longitude: 106.6297);
@@ -213,7 +215,9 @@ Future<void> _settle() async {
   await Future<void>.delayed(Duration.zero);
 }
 
-final class _FakeConversationRepository implements IConversationRepository {
+final class _FakeConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
   final inputs = <CreateConversationInput>[];
   ApiException? error;
 

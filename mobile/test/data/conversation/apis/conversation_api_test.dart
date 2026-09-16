@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/conversation/apis/conversation_api.dart';
 import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
+import 'package:lifelight/data/conversation/models/requests/create_message_request.dart';
+import 'package:lifelight/data/conversation/models/requests/report_message_request.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 
 void main() {
@@ -96,7 +98,115 @@ void main() {
       expect(response.data?.generationStatus.name, 'queued');
     },
   );
+
+  test(
+    'gets one Conversation detail with the canonical older cursor',
+    () async {
+      final adapter = _RecordingAdapter(
+        responseBody: {'success': true, 'message': 'OK', 'data': _detailJson()},
+      );
+      final api = ConversationApi(
+        Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+          ..httpClientAdapter = adapter,
+      );
+
+      final response = await api.getConversation(
+        'conversation-1',
+        after: 'older-cursor',
+        limit: 20,
+      );
+
+      expect(adapter.request?.method, 'GET');
+      expect(adapter.request?.path, '/conversations/conversation-1');
+      expect(adapter.request?.queryParameters, {
+        'after': 'older-cursor',
+        'limit': 20,
+      });
+      expect(response.data?.id, 'conversation-1');
+    },
+  );
+
+  test('sends a follow-up with only the accepted two-field body', () async {
+    final adapter = _RecordingAdapter(
+      responseBody: {
+        'success': true,
+        'message': 'Accepted',
+        'data': {
+          'conversationId': 'conversation-1',
+          'userMessageId': 'message-user-2',
+          'assistantMessageId': 'message-assistant-2',
+          'generationStatus': 'queued',
+          'latestEventSequence': 1,
+        },
+      },
+    );
+    final api = ConversationApi(
+      Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+        ..httpClientAdapter = adapter,
+    );
+
+    await api.sendMessage(
+      'conversation-1',
+      const CreateMessageRequest(
+        clientMessageId: '550e8400-e29b-41d4-a716-446655440001',
+        message: 'Can you explain that further?',
+      ),
+    );
+
+    expect(adapter.request?.path, '/conversations/conversation-1/messages');
+    expect(adapter.requestBody, {
+      'clientMessageId': '550e8400-e29b-41d4-a716-446655440001',
+      'message': 'Can you explain that further?',
+    });
+  });
+
+  test('uses canonical read and report paths', () async {
+    final adapter = _RecordingAdapter(
+      responseBody: {'success': true, 'message': 'OK'},
+    );
+    final api = ConversationApi(
+      Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+        ..httpClientAdapter = adapter,
+    );
+
+    await api.markConversationRead('conversation-1');
+    expect(adapter.request?.method, 'POST');
+    expect(adapter.request?.path, '/conversations/conversation-1/read');
+
+    await api.reportMessage(
+      'assistant-message-1',
+      const ReportMessageRequest(reason: 'Not useful'),
+    );
+    expect(adapter.request?.method, 'POST');
+    expect(adapter.request?.path, '/messages/assistant-message-1/report');
+    expect(adapter.requestBody, {'reason': 'Not useful'});
+  });
 }
+
+Map<String, dynamic> _detailJson() => {
+  'id': 'conversation-1',
+  'title': 'A conversation',
+  'settings': {
+    'mode': 'western',
+    'personaId': 'digital-soulmate',
+    'language': 'en',
+    'currentLatitude': null,
+    'currentLongitude': null,
+  },
+  'messages': {
+    'data': [],
+    'meta': {
+      'limit': 20,
+      'startCursor': null,
+      'endCursor': null,
+      'hasNextPage': false,
+      'hasPrevPage': false,
+    },
+  },
+  'lastMessageAt': '2026-09-16T01:00:00.000Z',
+  'lastReadAt': null,
+  'createdAt': '2026-09-16T00:00:00.000Z',
+};
 
 final class _RecordingAdapter implements HttpClientAdapter {
   _RecordingAdapter({required this.responseBody});

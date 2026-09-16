@@ -21,6 +21,7 @@ import 'package:lifelight/presentation/home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
 import '../test/support/test_auth_bloc.dart';
+import '../test/support/conversation_repository_test_stubs.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -98,7 +99,9 @@ Widget _harness() => ScreenUtilPlusInit(
   ),
 );
 
-final class _EmptyConversationRepository implements IConversationRepository {
+final class _EmptyConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
   @override
   Future<ConversationPage> getConversations({
     String? after,

@@ -1,5 +1,8 @@
 import 'entities/conversation_page.dart';
+import 'entities/conversation_detail.dart';
+import 'entities/conversation_stream_event.dart';
 import 'entities/create_conversation_input.dart';
+import 'entities/send_message_input.dart';
 import 'entities/send_message_result.dart';
 
 /// Domain operations currently supported by the Conversation data slice.
@@ -15,4 +18,29 @@ abstract interface class IConversationRepository {
 
   /// Creates a conversation and queues its first user message.
   Future<SendMessageResult> createConversation(CreateConversationInput input);
+
+  /// Reads one Conversation detail page using an optional older-page cursor.
+  Future<ConversationDetail> getConversation(
+    String conversationId, {
+    String? after,
+    int limit = defaultPageSize,
+  });
+
+  /// Queues a follow-up message in an existing idle Conversation.
+  Future<SendMessageResult> sendMessage(
+    String conversationId,
+    SendMessageInput input,
+  );
+
+  /// Opens one cold, cancellable replayable assistant stream.
+  Stream<ConversationStreamEvent> streamMessage(
+    String assistantMessageId, {
+    required int after,
+  });
+
+  /// Marks a visible Conversation as read on a best-effort basis.
+  Future<void> markConversationRead(String conversationId);
+
+  /// Reports one completed or failed assistant message.
+  Future<void> reportMessage(String assistantMessageId, String reason);
 }
