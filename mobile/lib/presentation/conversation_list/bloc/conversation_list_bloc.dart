@@ -1,10 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 
 part 'conversation_list_bloc.freezed.dart';
@@ -25,7 +27,7 @@ class ConversationListBloc
   }
 
   final IConversationRepository _repository;
-  final IConversationListCache _cache;
+  final IConversationCache _cache;
   final String _ownerUserId;
   var _requestVersion = 0;
 
@@ -39,13 +41,17 @@ class ConversationListBloc
     if (event is ConversationListStarted &&
         state.conversations.isEmpty &&
         _ownerUserId.isNotEmpty) {
-      final cachedPage = await _cache.read(ownerUserId: _ownerUserId);
+      final cachedEntries = await _cache.readRecent(ownerUserId: _ownerUserId);
       if (emit.isDone || requestVersion != _requestVersion) return;
-      if (cachedPage != null && cachedPage.conversations.isNotEmpty) {
+      final cachedConversations = cachedEntries
+          .map((entry) => entry.summary)
+          .whereType<ConversationSummary>()
+          .toList(growable: false);
+      if (cachedConversations.isNotEmpty) {
         emit(
           state.copyWith(
             status: AppBlocStatus.success,
-            conversations: cachedPage.conversations,
+            conversations: cachedConversations,
             endCursor: null,
             hasNextPage: false,
             error: null,
@@ -75,9 +81,11 @@ class ConversationListBloc
         ),
       );
       if (_ownerUserId.isNotEmpty) {
-        await _cache.write(
-          ownerUserId: _ownerUserId,
-          conversations: page.conversations,
+        unawaited(
+          _cache.upsertSummaries(
+            ownerUserId: _ownerUserId,
+            summaries: page.conversations,
+          ),
         );
       }
     } on ApiException catch (error) {
@@ -130,6 +138,14 @@ class ConversationListBloc
           error: null,
         ),
       );
+      if (_ownerUserId.isNotEmpty) {
+        unawaited(
+          _cache.upsertSummaries(
+            ownerUserId: _ownerUserId,
+            summaries: page.conversations,
+          ),
+        );
+      }
     } on ApiException catch (error) {
       if (emit.isDone || requestVersion != _requestVersion) return;
       emit(

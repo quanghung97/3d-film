@@ -373,6 +373,12 @@ final class _FakeConversationCache implements IConversationCache {
   }) async {
     writes.add(entry);
   }
+
+  @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
+  }) async {}
 }
 
 final class _FakeConversationRepository

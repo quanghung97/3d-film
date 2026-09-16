@@ -15,6 +15,7 @@ import 'package:firebase_messaging/firebase_messaging.dart' as _i892;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:isar_community/isar.dart' as _i214;
 
 import '../../core/auth/i_social_auth_service.dart' as _i791;
 import '../../core/auth/social_auth_module.dart' as _i90;
@@ -32,8 +33,6 @@ import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
 import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
 import '../../data/conversation/apis/conversation_api.dart' as _i668;
-import '../../data/conversation/datasources/conversation_list_local_data_source.dart'
-    as _i953;
 import '../../data/conversation/datasources/conversation_stream_data_source.dart'
     as _i809;
 import '../../data/conversation/repositories/conversation_repository_impl.dart'
@@ -57,7 +56,6 @@ import '../../data/user/repositories/user_repository_iml.dart' as _i677;
 import '../../domain/ask/i_ask_repository.dart' as _i704;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
 import '../../domain/conversation/i_conversation_cache.dart' as _i355;
-import '../../domain/conversation/i_conversation_list_cache.dart' as _i608;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
 import '../../domain/location/i_location_manager.dart' as _i442;
 import '../../domain/notification/i_notification_repository.dart' as _i886;
@@ -82,20 +80,26 @@ import '../../presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart'
     as _i402;
 import '../../presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart'
     as _i912;
+import 'conversation_cache_module.dart' as _i659;
 import 'network_module.dart' as _i567;
 import 'vendor_module.dart' as _i320;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
-  _i174.GetIt init({
+  Future<_i174.GetIt> init({
     String? environment,
     _i526.EnvironmentFilter? environmentFilter,
-  }) {
+  }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    final conversationCacheModule = _$ConversationCacheModule();
     final networkModule = _$NetworkModule();
     final vendorModule = _$VendorModule();
     final socialAuthModule = _$SocialAuthModule();
     final iapModule = _$IapModule();
+    await gh.lazySingletonAsync<_i214.Isar>(
+      () => conversationCacheModule.conversationIsar(),
+      preResolve: true,
+    );
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => networkModule.secureStorage,
     );
@@ -123,9 +127,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i396.IClientMessageIdGenerator>(
       () => const _i396.UuidClientMessageIdGenerator(),
-    );
-    gh.lazySingleton<_i608.IConversationListCache>(
-      () => _i953.ConversationListLocalDataSource(gh<_i571.SecureStore>()),
     );
     gh.lazySingleton<_i313.AppLanguageBloc>(
       () => _i313.AppLanguageBloc(gh<_i571.SecureStore>()),
@@ -166,6 +167,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i668.IBirthPlaceRepository>(
       () => _i1003.BirthPlaceRepositoryImpl(gh<_i779.BirthPlaceApi>()),
+    );
+    gh.lazySingleton<_i355.IConversationCache>(
+      () => conversationCacheModule.conversationCache(
+        gh<_i214.Isar>(),
+        gh<_i571.SecureStore>(),
+      ),
     );
     gh.lazySingleton<_i442.ILocationManager>(
       () => _i570.LocationManager(
@@ -255,13 +262,15 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factoryParam<_i993.ConversationListBloc, String, dynamic>(
       (_ownerUserId, _) => _i993.ConversationListBloc(
         gh<_i130.IConversationRepository>(),
-        gh<_i608.IConversationListCache>(),
+        gh<_i355.IConversationCache>(),
         _ownerUserId,
       ),
     );
     return this;
   }
 }
+
+class _$ConversationCacheModule extends _i659.ConversationCacheModule {}
 
 class _$NetworkModule extends _i567.NetworkModule {}
 

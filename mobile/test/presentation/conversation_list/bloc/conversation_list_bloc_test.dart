@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
-import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
 
@@ -83,11 +84,13 @@ void main() {
       final repository = _ConversationRepository()
         ..error = ApiException.customError(errorMessage: 'offline');
       final cache = _ConversationListCache()
-        ..cachedPage = ConversationPage(
-          conversations: [_cachedConversation],
-          endCursor: null,
-          hasNextPage: false,
-        );
+        ..cachedEntries = [
+          ConversationCacheEntry(
+            conversationId: _cachedConversation.id,
+            updatedAt: DateTime.utc(2026, 9, 12),
+            summary: _cachedConversation,
+          ),
+        ];
       final bloc = ConversationListBloc(repository, cache, 'user-1');
       addTearDown(bloc.close);
 
@@ -131,28 +134,42 @@ final _cachedConversation = ConversationSummary(
   createdAt: DateTime.utc(2026, 9, 12, 9),
 );
 
-final class _ConversationListCache implements IConversationListCache {
-  ConversationPage? cachedPage;
+final class _ConversationListCache implements IConversationCache {
+  List<ConversationCacheEntry> cachedEntries = const [];
   final readOwners = <String>[];
   String? lastWriteOwner;
   List<ConversationSummary>? lastWrittenConversations;
 
   @override
-  Future<void> clear() async {}
+  Future<void> clearOwner({required String ownerUserId}) async {}
 
   @override
-  Future<ConversationPage?> read({required String ownerUserId}) async {
+  Future<ConversationCacheEntry?> readConversation({
+    required String ownerUserId,
+    required String conversationId,
+  }) async => null;
+
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async {
     readOwners.add(ownerUserId);
-    return cachedPage;
+    return cachedEntries;
   }
 
   @override
-  Future<void> write({
+  Future<void> upsert({
     required String ownerUserId,
-    required List<ConversationSummary> conversations,
+    required ConversationCacheEntry entry,
+  }) async {}
+
+  @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
   }) async {
     lastWriteOwner = ownerUserId;
-    lastWrittenConversations = conversations;
+    lastWrittenConversations = summaries;
   }
 }
 

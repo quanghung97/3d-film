@@ -13,6 +13,7 @@ import 'package:lifelight/domain/conversation/entities/conversation_message.dart
 import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
@@ -267,6 +268,12 @@ final class _Cache implements IConversationCache {
   Future<void> upsert({
     required String ownerUserId,
     required ConversationCacheEntry entry,
+  }) async {}
+
+  @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
   }) async {}
 }
 

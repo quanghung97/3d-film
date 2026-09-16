@@ -1,4 +1,5 @@
 import 'entities/conversation_cache_entry.dart';
+import 'entities/conversation_summary.dart';
 
 /// Owner-scoped local fallback cache for Conversation summaries and detail.
 abstract interface class IConversationCache {
@@ -17,6 +18,15 @@ abstract interface class IConversationCache {
   Future<void> upsert({
     required String ownerUserId,
     required ConversationCacheEntry entry,
+  });
+
+  /// Upserts recent summaries without dropping any cached detail fields.
+  ///
+  /// Implementations must persist the batch and owner eviction atomically so
+  /// a list refresh cannot race a detail stream into a partial cache state.
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
   });
 
   /// Removes every cached Conversation owned by [ownerUserId].

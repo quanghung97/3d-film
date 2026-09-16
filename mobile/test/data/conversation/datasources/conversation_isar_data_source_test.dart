@@ -126,6 +126,47 @@ void main() {
     expect(entries.first.conversationId, 'conversation-20');
   });
 
+  test('summary refresh preserves the cached detail transcript', () async {
+    final detailMessages = [_message('message-1', minute: 1)];
+    await cache.upsert(
+      ownerUserId: 'owner-a',
+      entry: ConversationCacheEntry(
+        conversationId: 'conversation-1',
+        summary: _summary('conversation-1', minute: 1),
+        detail: _detail('conversation-1', messages: detailMessages),
+        messages: detailMessages,
+        updatedAt: DateTime.utc(2026, 9, 16),
+      ),
+    );
+
+    final refreshedSummary = _summary('conversation-1', minute: 2);
+    await cache.upsertSummaries(
+      ownerUserId: 'owner-a',
+      summaries: [refreshedSummary],
+    );
+
+    final entry = await cache.readConversation(
+      ownerUserId: 'owner-a',
+      conversationId: 'conversation-1',
+    );
+    expect(entry!.summary!.id, refreshedSummary.id);
+    expect(
+      entry.summary!.lastMessageAt.toUtc(),
+      refreshedSummary.lastMessageAt,
+    );
+    expect(
+      entry.summary!.latestMessagePreview,
+      refreshedSummary.latestMessagePreview,
+    );
+    expect(
+      entry.detail!.messages.messages.map((message) => message.id),
+      ['message-1'],
+    );
+    expect(entry.messages.map((message) => message.content), [
+      'Message message-1',
+    ]);
+  });
+
   test('keeps the newest twenty messages in chronological order', () async {
     final summary = _summary('conversation-1', minute: 25);
     final messages = [

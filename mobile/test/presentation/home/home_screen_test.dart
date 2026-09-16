@@ -6,11 +6,12 @@ import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
-import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -158,17 +159,31 @@ final class _EmptyConversationRepository
       throw UnimplementedError();
 }
 
-final class _EmptyConversationListCache implements IConversationListCache {
+final class _EmptyConversationListCache implements IConversationCache {
   @override
-  Future<void> clear() async {}
+  Future<void> clearOwner({required String ownerUserId}) async {}
 
   @override
-  Future<ConversationPage?> read({required String ownerUserId}) async => null;
-
-  @override
-  Future<void> write({
+  Future<ConversationCacheEntry?> readConversation({
     required String ownerUserId,
-    required List<ConversationSummary> conversations,
+    required String conversationId,
+  }) async => null;
+
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async => const [];
+
+  @override
+  Future<void> upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
+  }) async {}
+
+  @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
   }) async {}
 }
 

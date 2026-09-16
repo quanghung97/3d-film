@@ -134,6 +134,43 @@ final class ConversationIsarDataSource implements IConversationCache {
   }
 
   @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
+  }) async {
+    if (summaries.isEmpty) return;
+    try {
+      await _isar.writeTxn(() async {
+        final records = await _isar.conversationCacheRecords.where().findAll();
+        for (final summary in summaries) {
+          final existing = records.firstWhereOrNull(
+            (record) =>
+                record.ownerUserId == ownerUserId &&
+                record.conversationId == summary.id,
+          );
+          final existingEntry = existing == null ? null : _toEntry(existing);
+          final entry = ConversationCacheEntry(
+            conversationId: summary.id,
+            updatedAt: _clock().toUtc(),
+            summary: summary,
+            detail: existingEntry?.detail,
+            messages: existingEntry?.messages ?? const [],
+            olderCursor: existingEntry?.olderCursor,
+            hasOlderMessages: existingEntry?.hasOlderMessages ?? false,
+            acceptedSeed: existingEntry?.acceptedSeed,
+          );
+          await _isar.conversationCacheRecords.put(
+            _toRecord(ownerUserId, entry, existing?.id),
+          );
+        }
+        await _evictOwnerRecords(ownerUserId);
+      });
+    } on Object {
+      // Cache persistence is an optimization and must not fail its caller.
+    }
+  }
+
+  @override
   Future<void> clearOwner({required String ownerUserId}) async {
     try {
       await _isar.writeTxn(() async {
@@ -197,6 +234,21 @@ final class ConversationIsarDataSource implements IConversationCache {
       return;
     }
     await reader.clear();
+  }
+
+  Future<void> _evictOwnerRecords(String ownerUserId) async {
+    final ownerRecords =
+        (await _isar.conversationCacheRecords.where().findAll())
+            .where((record) => record.ownerUserId == ownerUserId)
+            .toList(growable: true)
+          ..sort(_compareRecords);
+    final evictedIds = ownerRecords
+        .skip(maxCachedConversations)
+        .map((record) => record.id)
+        .toList(growable: false);
+    if (evictedIds.isNotEmpty) {
+      await _isar.conversationCacheRecords.deleteAll(evictedIds);
+    }
   }
 
   Future<void> _deleteRecord(int id) async {

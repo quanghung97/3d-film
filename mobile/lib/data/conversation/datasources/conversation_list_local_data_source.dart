@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/conversation/models/responses/conversation_summary_response.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
@@ -8,7 +7,7 @@ import 'package:lifelight/domain/conversation/entities/conversation_summary.dart
 import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
 
 /// Local Conversation list cache data source.
-@LazySingleton(as: IConversationListCache)
+/// Legacy SecureStore reader used only for one-time migration into Isar.
 final class ConversationListLocalDataSource implements IConversationListCache {
   ConversationListLocalDataSource(this._secureStore);
 

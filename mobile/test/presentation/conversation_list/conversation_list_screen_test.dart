@@ -5,11 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
-import 'package:lifelight/domain/conversation/i_conversation_list_cache.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
@@ -174,16 +175,30 @@ final class _RetryableConversationRepository
       throw UnimplementedError();
 }
 
-final class _ConversationListCache implements IConversationListCache {
+final class _ConversationListCache implements IConversationCache {
   @override
-  Future<void> clear() async {}
+  Future<void> clearOwner({required String ownerUserId}) async {}
 
   @override
-  Future<ConversationPage?> read({required String ownerUserId}) async => null;
-
-  @override
-  Future<void> write({
+  Future<ConversationCacheEntry?> readConversation({
     required String ownerUserId,
-    required List<ConversationSummary> conversations,
+    required String conversationId,
+  }) async => null;
+
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async => const [];
+
+  @override
+  Future<void> upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
+  }) async {}
+
+  @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
   }) async {}
 }
