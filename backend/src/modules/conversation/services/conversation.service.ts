@@ -341,10 +341,19 @@ export class ConversationService {
     if (!conversation) {
       throw new NotFoundException(`Conversation ${conversationId} not found`);
     }
+    // A failed generation stays persisted for SSE replay, reporting, audit and
+    // the exactly-once quota refund, but it is not history: the client shows a
+    // retry affordance for the unanswered question instead.
     const page = await paginateByCursor(
       this.em,
       Message,
-      { conversationId },
+      {
+        conversationId,
+        $or: [
+          { role: { $ne: MessageRole.ASSISTANT } },
+          { status: { $ne: MessageStatus.FAILED } },
+        ],
+      },
       query,
       { orderBy: { ordinal: 'DESC', id: 'DESC' } },
     );
@@ -365,6 +374,98 @@ export class ConversationService {
     }
     conversation.lastReadAt = new Date();
     await this.em.flush();
+  }
+
+  /**
+   * Re-run a failed generation on its existing assistant row.
+   *
+   * Resubmitting the question cannot do this: the same `clientMessageId` is
+   * treated as a duplicate and returns the failed row without dispatching,
+   * while a new one would persist the question twice. Reviving the row keeps
+   * one user message per turn and keeps the durable event stream continuous.
+   */
+  async retryGeneration(
+    userId: string,
+    conversationId: string,
+    userMessageId: string,
+  ): Promise<SendMessageResultDto> {
+    const result = await this.em.transactional(async (tx) => {
+      // Keyed by the USER message: its failed assistant reply is withheld from
+      // the detail payload, so the client never learns that assistant's id.
+      const userMessage = await tx.findOne(Message, {
+        id: userMessageId,
+        conversationId,
+        role: MessageRole.USER,
+      });
+      if (!userMessage) {
+        throw new NotFoundException(`Conversation message not found`);
+      }
+      const conversation = await tx.findOne(Conversation, {
+        id: conversationId,
+        userId,
+      });
+      if (!conversation) {
+        throw new NotFoundException(`Conversation message not found`);
+      }
+      const assistant = await tx.findOne(
+        Message,
+        {
+          conversationId,
+          replyToMessageId: userMessage.id,
+          role: MessageRole.ASSISTANT,
+        },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      );
+      if (!assistant) {
+        throw new NotFoundException(`Conversation message not found`);
+      }
+      if (assistant.status !== MessageStatus.FAILED) {
+        throw new AppException('RES-002', 409);
+      }
+
+      const user = await tx.findOne(User, { id: userId });
+      if (!user) throw new NotFoundException(`User ${userId} not found`);
+
+      const now = new Date();
+      // The failure refunded the paired reservation, so a retry takes a fresh
+      // slot. Without it a second failure would refund a slot never reserved.
+      if (
+        userMessage &&
+        userMessage.quotaState === MessageQuotaState.REFUNDED
+      ) {
+        userMessage.quotaKey = await this.quota.reserve(
+          { userId },
+          'conversation-daily',
+          tx,
+          now,
+          user.timezone,
+        );
+        userMessage.quotaState = MessageQuotaState.RESERVED;
+      }
+
+      // `latestEventSequence` is deliberately preserved: stream_events has a
+      // UNIQUE (assistant_message_id, sequence), and the client resubscribes
+      // with this value as its `after` watermark.
+      assistant.status = MessageStatus.QUEUED;
+      assistant.attemptCount = 0;
+      assistant.failureCode = undefined;
+      assistant.failedAt = undefined;
+      assistant.leaseUntil = undefined;
+      assistant.nextDispatchAt = now;
+      conversation.lastMessageAt = now;
+      await tx.flush();
+
+      return this.acceptedResult(
+        conversationId,
+        userMessage.id,
+        assistant.id,
+        assistant.status,
+        assistant.latestEventSequence,
+      );
+    });
+
+    await this.dispatchGeneration(result.assistantMessageId);
+    return result;
   }
 
   async report(
@@ -519,6 +620,10 @@ export class ConversationService {
           completed_at as "completedAt"
         from messages
         where conversation_id in (${placeholders})
+          -- A failed generation is withheld from the detail transcript, so it
+          -- must not become the list preview either: its content is empty and
+          -- the two surfaces would tell contradictory stories.
+          and not (role = 'assistant' and status = 'failed')
         order by conversation_id, ordinal desc`,
       conversationIds,
     );

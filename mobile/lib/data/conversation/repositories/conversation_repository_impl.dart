@@ -93,6 +93,21 @@ class ConversationRepositoryImpl implements IConversationRepository {
   }
 
   @override
+  Future<SendMessageResult> retryGeneration(
+    String conversationId,
+    String userMessageId,
+  ) async {
+    try {
+      return (await _api.retryGeneration(
+        conversationId,
+        userMessageId,
+      )).requireData().toEntity();
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
   Stream<ConversationStreamEvent> streamMessage(
     String assistantMessageId, {
     required int after,

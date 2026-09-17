@@ -47,6 +47,16 @@ abstract class ConversationApi {
     @Body() CreateMessageRequest request,
   );
 
+  /// Re-runs the failed generation for one user message.
+  ///
+  /// Keyed by the user message because a failed assistant reply is withheld
+  /// from the detail payload, so its id is never known to this client.
+  @POST('/conversations/{conversationId}/messages/{userMessageId}/retry')
+  Future<ApiResponse<SendMessageResultResponse>> retryGeneration(
+    @Path('conversationId') String conversationId,
+    @Path('userMessageId') String userMessageId,
+  );
+
   /// Marks one Conversation as read. The endpoint returns HTTP 204.
   @POST('/conversations/{conversationId}/read')
   Future<void> markConversationRead(

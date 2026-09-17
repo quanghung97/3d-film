@@ -3,6 +3,7 @@ export * from './create-message.dto';
 export * from './report-message.dto';
 export * from './conversation-id-param.dto';
 export * from './assistant-message-id-param.dto';
+export * from './conversation-message-params.dto';
 export * from './list-conversations-query.dto';
 export * from './conversation-detail-query.dto';
 export * from './stream-events-query.dto';

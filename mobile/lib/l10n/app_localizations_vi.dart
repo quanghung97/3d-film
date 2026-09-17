@@ -871,6 +871,12 @@ class AppLocalizationsVi extends AppLocalizations {
   String get conversationDetailIncomplete => 'Phản hồi chưa hoàn tất';
 
   @override
+  String get conversationDetailGenerationFailed => 'Chưa tạo được câu trả lời.';
+
+  @override
+  String get conversationDetailRetryGeneration => 'Hỏi lại';
+
+  @override
   String get conversationDetailConnecting => 'Đang kết nối...';
 
   @override

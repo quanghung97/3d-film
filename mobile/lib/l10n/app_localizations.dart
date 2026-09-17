@@ -1622,6 +1622,18 @@ abstract class AppLocalizations {
   /// **'Incomplete response'**
   String get conversationDetailIncomplete;
 
+  /// Explains that the assistant never answered the user message above it
+  ///
+  /// In en, this message translates to:
+  /// **'The answer couldn\'t be generated.'**
+  String get conversationDetailGenerationFailed;
+
+  /// Button that re-runs the failed generation for the user message above it
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again'**
+  String get conversationDetailRetryGeneration;
+
   /// Non-blocking status while the Conversation SSE connection opens
   ///
   /// In en, this message translates to:

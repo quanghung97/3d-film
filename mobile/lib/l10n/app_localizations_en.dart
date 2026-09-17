@@ -862,6 +862,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationDetailIncomplete => 'Incomplete response';
 
   @override
+  String get conversationDetailGenerationFailed =>
+      'The answer couldn\'t be generated.';
+
+  @override
+  String get conversationDetailRetryGeneration => 'Ask again';
+
+  @override
   String get conversationDetailConnecting => 'Connecting...';
 
   @override

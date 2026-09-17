@@ -27,6 +27,9 @@ describe('ConversationController realtime contract', () => {
       getConversation: jest.fn().mockResolvedValue({ conversationId: 'c1' }),
       markRead: jest.fn().mockResolvedValue(undefined),
       report: jest.fn().mockResolvedValue({ id: 'r1' }),
+      retryGeneration: jest
+        .fn()
+        .mockResolvedValue({ assistantMessageId: 'a1' }),
     };
     stream = {
       assertOwned: jest.fn().mockResolvedValue(undefined),
@@ -79,6 +82,10 @@ describe('ConversationController realtime contract', () => {
       { assistantMessageId: 'a1' },
       { reason: 'bad' },
     );
+    await controller.retryGeneration('u1', {
+      conversationId: 'c1',
+      userMessageId: 'u-msg-1',
+    });
 
     expect(conversation.createConversation).toHaveBeenCalledWith('u1', create);
     expect(conversation.sendMessage).toHaveBeenCalledWith('u1', 'c1', followup);
@@ -92,6 +99,11 @@ describe('ConversationController realtime contract', () => {
     expect(conversation.report).toHaveBeenCalledWith('u1', 'a1', {
       reason: 'bad',
     });
+    expect(conversation.retryGeneration).toHaveBeenCalledWith(
+      'u1',
+      'c1',
+      'u-msg-1',
+    );
   });
 
   it('writes replayable SSE id/data frames and closes after a terminal event', async () => {

@@ -49,6 +49,11 @@ sealed class ConversationDetailEvent {
   const factory ConversationDetailEvent.retryRequested() =
       ConversationDetailRetryRequested;
 
+  /// Re-runs the failed generation that answers [userMessageId].
+  const factory ConversationDetailEvent.generationRetryRequested(
+    String userMessageId,
+  ) = ConversationDetailGenerationRetryRequested;
+
   /// Applies app lifecycle changes while this route is mounted.
   const factory ConversationDetailEvent.appLifecycleChanged(
     AppLifecycleState lifecycleState,
@@ -132,6 +137,16 @@ final class ConversationDetailReconnectRequested
 final class ConversationDetailRetryRequested extends ConversationDetailEvent {
   /// Creates a retry event.
   const ConversationDetailRetryRequested();
+}
+
+/// Re-runs the failed generation for one user message.
+final class ConversationDetailGenerationRetryRequested
+    extends ConversationDetailEvent {
+  /// Creates a generation retry event.
+  const ConversationDetailGenerationRetryRequested(this.userMessageId);
+
+  /// User message whose answer failed.
+  final String userMessageId;
 }
 
 /// Applies app lifecycle changes while this route is mounted.

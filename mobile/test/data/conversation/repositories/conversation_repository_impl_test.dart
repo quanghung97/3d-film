@@ -198,6 +198,9 @@ final class _ConversationApi implements ConversationApi {
   String? readConversationId;
   String? reportMessageId;
   ReportMessageRequest? reportRequest;
+  String? retryConversationId;
+  String? retryUserMessageId;
+  ApiResponse<SendMessageResultResponse>? retryResponse;
 
   @override
   Future<ApiResponse<List<ConversationSummaryResponse>>> getConversations({
@@ -282,6 +285,16 @@ final class _ConversationApi implements ConversationApi {
   ) async {
     reportMessageId = assistantMessageId;
     reportRequest = request;
+  }
+
+  @override
+  Future<ApiResponse<SendMessageResultResponse>> retryGeneration(
+    String conversationId,
+    String userMessageId,
+  ) async {
+    retryConversationId = conversationId;
+    retryUserMessageId = userMessageId;
+    return retryResponse!;
   }
 }
 

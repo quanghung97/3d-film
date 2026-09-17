@@ -31,4 +31,10 @@ mixin ConversationRepositoryTestStubs {
   /// Fails loudly if a test unexpectedly reports a message.
   Future<void> reportMessage(String assistantMessageId, String reason) =>
       throw UnimplementedError();
+
+  /// Fails loudly if a test unexpectedly re-runs a failed generation.
+  Future<SendMessageResult> retryGeneration(
+    String conversationId,
+    String userMessageId,
+  ) => throw UnimplementedError();
 }

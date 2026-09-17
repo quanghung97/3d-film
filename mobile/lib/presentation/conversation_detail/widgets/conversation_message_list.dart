@@ -5,6 +5,7 @@ import 'package:lifelight/domain/conversation/entities/conversation_message.dart
 import 'package:lifelight/presentation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/conversation_detail/widgets/conversation_accepted_seed_preview.dart';
 import 'package:lifelight/presentation/conversation_detail/widgets/conversation_assistant_message_row.dart';
+import 'package:lifelight/presentation/conversation_detail/widgets/conversation_generation_retry_row.dart';
 import 'package:lifelight/presentation/conversation_detail/widgets/conversation_older_page_indicator.dart';
 import 'package:lifelight/presentation/conversation_detail/widgets/conversation_user_message_row.dart';
 
@@ -19,6 +20,8 @@ class ConversationMessageList extends StatefulWidget {
     required this.hasOlderMessages,
     required this.olderPageError,
     this.acceptedSeed,
+    this.retryableUserMessageId,
+    this.onRetryGeneration,
     super.key,
   });
 
@@ -42,6 +45,12 @@ class ConversationMessageList extends StatefulWidget {
 
   /// Optional accepted user message awaiting authoritative metadata.
   final ConversationAcceptedSeed? acceptedSeed;
+
+  /// Trailing user message whose generation failed and can be re-run.
+  final String? retryableUserMessageId;
+
+  /// Re-runs the failed generation for [retryableUserMessageId].
+  final VoidCallback? onRetryGeneration;
 
   @override
   State<ConversationMessageList> createState() =>
@@ -88,7 +97,15 @@ class _ConversationMessageListState extends State<ConversationMessageList> {
         !widget.messages.any(
           (message) => message.id == widget.acceptedSeed!.userMessageId,
         );
-    final itemCount = widget.messages.length + (showSeed ? 1 : 0);
+    final retryUserMessageId = widget.retryableUserMessageId;
+    // The seed is a message still in flight, so it never coexists with a retry
+    // row for a turn the server has already given up on.
+    final showRetry =
+        !showSeed &&
+        retryUserMessageId != null &&
+        widget.onRetryGeneration != null;
+    final itemCount =
+        widget.messages.length + (showSeed ? 1 : 0) + (showRetry ? 1 : 0);
     final showOlderIndicator = widget.isLoadingOlder || widget.olderPageError;
 
     return Stack(
@@ -106,6 +123,12 @@ class _ConversationMessageListState extends State<ConversationMessageList> {
                 return ConversationAcceptedSeedPreview(
                   key: ConversationDetailKey.acceptedSeed,
                   seed: widget.acceptedSeed!,
+                );
+              }
+              if (showRetry && index == widget.messages.length) {
+                return ConversationGenerationRetryRow(
+                  userMessageId: retryUserMessageId,
+                  onRetry: widget.onRetryGeneration!,
                 );
               }
               final message = widget.messages[index];

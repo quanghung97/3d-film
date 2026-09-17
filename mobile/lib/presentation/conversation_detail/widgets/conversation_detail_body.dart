@@ -22,6 +22,7 @@ class ConversationDetailBody extends StatelessWidget {
     required this.scrollController,
     required this.onOlderMessagesRequested,
     required this.onRetry,
+    required this.onRetryGeneration,
     required this.showJumpToLatest,
     required this.onJumpToLatest,
     super.key,
@@ -38,6 +39,9 @@ class ConversationDetailBody extends StatelessWidget {
 
   /// Retries the initial detail request.
   final VoidCallback onRetry;
+
+  /// Re-runs the failed generation for an unanswered user message.
+  final ValueChanged<String> onRetryGeneration;
 
   /// Visibility of the jump-to-latest action, watched by that button alone.
   final ValueListenable<bool> showJumpToLatest;
@@ -69,6 +73,7 @@ class ConversationDetailBody extends StatelessWidget {
                   scrollController: scrollController,
                   onOlderMessagesRequested: onOlderMessagesRequested,
                   onRetry: onRetry,
+                  onRetryGeneration: onRetryGeneration,
                   showJumpToLatest: showJumpToLatest,
                   onJumpToLatest: onJumpToLatest,
                 ),
@@ -87,6 +92,7 @@ class _ConversationDetailContent extends StatelessWidget {
     required this.scrollController,
     required this.onOlderMessagesRequested,
     required this.onRetry,
+    required this.onRetryGeneration,
     required this.showJumpToLatest,
     required this.onJumpToLatest,
   });
@@ -95,6 +101,7 @@ class _ConversationDetailContent extends StatelessWidget {
   final ScrollController scrollController;
   final VoidCallback onOlderMessagesRequested;
   final VoidCallback onRetry;
+  final ValueChanged<String> onRetryGeneration;
   final ValueListenable<bool> showJumpToLatest;
   final VoidCallback onJumpToLatest;
 
@@ -108,6 +115,7 @@ class _ConversationDetailContent extends StatelessWidget {
     }
 
     final messages = state.conversation?.messages.messages ?? const [];
+    final retryableUserMessageId = state.retryableUserMessage?.id;
     return Column(
       children: [
         ConversationConnectionBanner(state: state),
@@ -117,6 +125,10 @@ class _ConversationDetailContent extends StatelessWidget {
               ConversationMessageList(
                 messages: messages,
                 acceptedSeed: state.acceptedSeed,
+                retryableUserMessageId: retryableUserMessageId,
+                onRetryGeneration: retryableUserMessageId == null
+                    ? null
+                    : () => onRetryGeneration(retryableUserMessageId),
                 scrollController: scrollController,
                 hasOlderMessages: state.hasOlderMessages,
                 isLoadingOlder: state.isLoadingOlder,

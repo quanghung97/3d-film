@@ -116,31 +116,72 @@ void main() {
   testWidgets('renders incomplete assistant content with its footer', (
     tester,
   ) async {
+    // The server withholds a failed assistant from the detail payload, so this
+    // footer is now reachable only from a live SSE error on an active message.
     _setViewport(tester);
-    final bloc = _bloc(
-      _Repository(
-        _detail(
-          messages: [
-            _message(
-              'assistant-1',
-              status: ConversationMessageStatus.failed,
-              isComplete: false,
-              content: 'Partial answer',
-            ),
-          ],
-        ),
+    final repository = _Repository(
+      _detail(
+        messages: [
+          _message(
+            'assistant-1',
+            status: ConversationMessageStatus.generating,
+            isComplete: false,
+            content: 'Partial answer',
+            latestSequence: 1,
+          ),
+        ],
       ),
     );
+    final bloc = _bloc(repository);
     addTearDown(bloc.close);
 
     await tester.pumpWidget(_harness(bloc));
     bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+    repository.streamController.add(
+      const ConversationErrorStreamEvent(
+        assistantMessageId: 'assistant-1',
+        sequence: 2,
+        code: 'AI-001',
+        partial: true,
+        refunded: true,
+      ),
+    );
     await _settle(tester);
 
     expect(
       find.byKey(ConversationDetailKey.incompleteFooter('assistant-1')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('offers a retry for an unanswered user message', (tester) async {
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(
+        messages: [
+          _message(
+            'user-1',
+            role: ConversationMessageRole.user,
+            content: 'What should I eat today',
+          ),
+        ],
+      ),
+    );
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+
+    final retry = find.byKey(ConversationDetailKey.generationRetry('user-1'));
+    expect(retry, findsOneWidget);
+
+    await tester.tap(retry);
+    await _settle(tester);
+
+    expect(repository.retriedUserMessageIds, ['user-1']);
   });
 
   testWidgets('surfaces a toast when the follow-up send fails', (tester) async {
@@ -288,6 +329,7 @@ ConversationMessage _message(
   String content = 'Answer',
   int createdAt = 1,
   bool? isComplete,
+  int latestSequence = 0,
 }) => ConversationMessage(
   id: id,
   role: role,
@@ -295,7 +337,7 @@ ConversationMessage _message(
   status: status,
   isComplete: isComplete ?? status == ConversationMessageStatus.completed,
   createdAt: DateTime.utc(2026, 9, 16, 0, createdAt),
-  latestEventSequence: 0,
+  latestEventSequence: latestSequence,
 );
 
 final class _Repository implements IConversationRepository {
@@ -339,6 +381,24 @@ final class _Repository implements IConversationRepository {
 
   @override
   Future<void> reportMessage(String assistantMessageId, String reason) async {}
+
+  @override
+  Future<SendMessageResult> retryGeneration(
+    String conversationId,
+    String userMessageId,
+  ) async {
+    retriedUserMessageIds.add(userMessageId);
+    return SendMessageResult(
+      conversationId: conversationId,
+      userMessageId: userMessageId,
+      assistantMessageId: 'assistant-retry',
+      generationStatus: ConversationGenerationStatus.queued,
+      latestEventSequence: 3,
+    );
+  }
+
+  /// User messages a retry was requested for.
+  final retriedUserMessageIds = <String>[];
 
   Future<void> closeStream() => streamController.close();
 }

@@ -76,6 +76,12 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                 );
               }
             },
+            onRetryGeneration: (userMessageId) =>
+                context.read<ConversationDetailBloc>().add(
+                  ConversationDetailEvent.generationRetryRequested(
+                    userMessageId,
+                  ),
+                ),
           ),
           bottomNavigationBar: ConversationComposeInputBar(
             controller: _messageController,

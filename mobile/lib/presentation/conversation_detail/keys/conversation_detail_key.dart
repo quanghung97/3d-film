@@ -62,6 +62,10 @@ abstract final class ConversationDetailKey {
   static ValueKey<String> messageTimestamp(String messageId) =>
       ValueKey<String>('conversationDetail.messageTimestamp.$messageId');
 
+  /// Stable retry-action identity for an unanswered user message.
+  static ValueKey<String> generationRetry(String userMessageId) =>
+      ValueKey<String>('conversationDetail.generationRetry.$userMessageId');
+
   /// Stable failed/incomplete footer identity.
   static ValueKey<String> incompleteFooter(String messageId) =>
       ValueKey<String>('conversationDetail.incompleteFooter.$messageId');

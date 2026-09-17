@@ -195,6 +195,38 @@ void main() {
     expect(entry.detail!.messages.messages, entry.messages);
   });
 
+  test('orders a same-timestamp turn as user then assistant', () async {
+    // Real ids from conversation 613ab9d3, where the assistant UUID sorts
+    // before the user UUID. Both rows of a turn share one server timestamp.
+    final messages = [
+      _message(
+        '5b608f7b-e2eb-4a95-aa01-94711d823b70',
+        minute: 1,
+        role: ConversationMessageRole.assistant,
+      ),
+      _message('9aa55d06-33f2-499b-a41c-b768ef897dfb', minute: 1),
+    ];
+    await cache.upsert(
+      ownerUserId: 'owner-a',
+      entry: ConversationCacheEntry(
+        conversationId: 'conversation-1',
+        summary: _summary('conversation-1', minute: 1),
+        detail: _detail('conversation-1', messages: messages),
+        messages: messages,
+        updatedAt: DateTime.utc(2026, 9, 16),
+      ),
+    );
+
+    final entry = await cache.readConversation(
+      ownerUserId: 'owner-a',
+      conversationId: 'conversation-1',
+    );
+    expect(entry!.messages.map((message) => message.role), [
+      ConversationMessageRole.user,
+      ConversationMessageRole.assistant,
+    ]);
+  });
+
   test('keeps the cached transcript when an accepted seed arrives', () async {
     final summary = _summary('conversation-1', minute: 2);
     final messages = [
@@ -403,16 +435,19 @@ ConversationDetail _detail(
   createdAt: DateTime.utc(2026, 9, 15),
 );
 
-ConversationMessage _message(String id, {required int minute}) =>
-    ConversationMessage(
-      id: id,
-      role: ConversationMessageRole.user,
-      content: 'Message $id',
-      status: ConversationMessageStatus.completed,
-      isComplete: true,
-      createdAt: DateTime.utc(2026, 9, 16, 0, minute),
-      latestEventSequence: 0,
-    );
+ConversationMessage _message(
+  String id, {
+  required int minute,
+  ConversationMessageRole role = ConversationMessageRole.user,
+}) => ConversationMessage(
+  id: id,
+  role: role,
+  content: 'Message $id',
+  status: ConversationMessageStatus.completed,
+  isComplete: true,
+  createdAt: DateTime.utc(2026, 9, 16, 0, minute),
+  latestEventSequence: 0,
+);
 
 final class _MemorySecureStore implements SecureStore {
   _MemorySecureStore([Map<String, String>? initialValues])

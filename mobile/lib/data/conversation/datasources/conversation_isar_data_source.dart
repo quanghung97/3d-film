@@ -476,6 +476,12 @@ final class ConversationIsarDataSource implements IConversationCache {
   int _compareMessages(ConversationMessage first, ConversationMessage second) {
     final createdAt = first.createdAt.compareTo(second.createdAt);
     if (createdAt != 0) return createdAt;
+    // Both rows of one turn are persisted with a single server timestamp, so
+    // createdAt ties on every turn. The question always precedes its reply;
+    // id is only a last resort for a deterministic total order.
+    if (first.role != second.role) {
+      return first.role == ConversationMessageRole.user ? -1 : 1;
+    }
     return first.id.compareTo(second.id);
   }
 

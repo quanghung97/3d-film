@@ -78,4 +78,18 @@ abstract class ConversationDetailState with _$ConversationDetailState {
 
   /// Whether the composer can accept a new follow-up message.
   bool get canSubmit => !isSubmitting && !hasActiveGeneration;
+
+  /// User message whose generation failed and can be re-run, if any.
+  ///
+  /// A failed assistant reply is withheld from the transcript, so an
+  /// unanswered trailing user message is what a failure looks like here. It is
+  /// suppressed while a seed or an active generation still owes a reply, so a
+  /// message that is merely in flight never offers a retry.
+  ConversationMessage? get retryableUserMessage {
+    if (hasActiveGeneration || isSubmitting || acceptedSeed != null) return null;
+    final messages = conversation?.messages.messages;
+    if (messages == null || messages.isEmpty) return null;
+    final last = messages.last;
+    return last.role == ConversationMessageRole.user ? last : null;
+  }
 }

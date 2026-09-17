@@ -312,6 +312,11 @@ describe('ConversationService realtime conversations', () => {
       }),
     ]);
     expect(em.getConnection().execute).toHaveBeenCalledTimes(1);
+    // The preview must skip a failed assistant, whose content is empty, so the
+    // list and the detail transcript never tell contradictory stories.
+    expect(em.getConnection().execute.mock.calls[0][0]).toContain(
+      "not (role = 'assistant' and status = 'failed')",
+    );
   });
 
   it('returns a chronological message page for an owned conversation detail', async () => {
@@ -368,8 +373,76 @@ describe('ConversationService realtime conversations', () => {
       expect.objectContaining({
         first: 20,
         after: 'older-page-cursor',
+        // A failed assistant generation is persisted for SSE replay, audit and
+        // the quota refund, but never rendered as history.
+        where: {
+          conversationId: conversation.id,
+          $or: [
+            { role: { $ne: MessageRole.ASSISTANT } },
+            { status: { $ne: MessageStatus.FAILED } },
+          ],
+        },
       }),
     );
+  });
+
+  it('omits a failed assistant generation from the detail transcript', async () => {
+    const conversation = {
+      id: 'conversation-1',
+      userId: USER.id,
+      mode: ConversationMode.WESTERN,
+      personaId: ConversationPersonaId.DIGITAL_SOULMATE,
+      language: 'en',
+      currentLatitude: null,
+      currentLongitude: null,
+      title: 'Question',
+      lastMessageAt: new Date(),
+      createdAt: new Date(),
+    };
+    em.findOne.mockResolvedValue(conversation);
+    // Apply the service's own where clause to a mixed row set, so a filter that
+    // stops excluding failed assistants fails here rather than passing silently.
+    const rows = [
+      {
+        id: 'assistant-failed',
+        role: MessageRole.ASSISTANT,
+        content: '',
+        status: MessageStatus.FAILED,
+        failureCode: 'AI-001',
+        latestEventSequence: 3,
+        createdAt: new Date(),
+      },
+      {
+        id: 'user',
+        role: MessageRole.USER,
+        content: 'Question',
+        status: MessageStatus.COMPLETED,
+        latestEventSequence: 0,
+        createdAt: new Date(),
+      },
+    ];
+    em.findByCursor.mockImplementation((_entity: unknown, options: any) =>
+      Promise.resolve({
+        items: rows.filter((row) =>
+          options.where.$or.some((clause: any) =>
+            clause.role
+              ? row.role !== clause.role.$ne
+              : row.status !== clause.status.$ne,
+          ),
+        ),
+        totalCount: undefined,
+        startCursor: 'newest',
+        endCursor: 'oldest',
+        hasNextPage: false,
+        hasPrevPage: false,
+      }),
+    );
+
+    const result = await service.getConversation(USER.id, conversation.id, {
+      limit: 20,
+    });
+
+    expect(result.messages.data.map((message) => message.id)).toEqual(['user']);
   });
 
   it('loads two detail pages with the prior end cursor without gaps or overlap', async () => {
@@ -542,5 +615,149 @@ describe('ConversationService realtime conversations', () => {
       assistantMessageId: assistant.id,
       reason: 'not relevant',
     });
+  });
+
+  it('requeues a failed assistant message and re-reserves its refunded quota', async () => {
+    const assistant = {
+      id: 'assistant-1',
+      conversationId: 'conversation-1',
+      role: MessageRole.ASSISTANT,
+      status: MessageStatus.FAILED,
+      failureCode: 'AI-001',
+      failedAt: new Date(),
+      attemptCount: 3,
+      leaseUntil: new Date(),
+      replyToMessageId: 'user-1',
+      latestEventSequence: 3,
+    };
+    const userMessage = {
+      id: 'user-1',
+      conversationId: 'conversation-1',
+      role: MessageRole.USER,
+      status: MessageStatus.COMPLETED,
+      quotaState: MessageQuotaState.REFUNDED,
+      quotaKey: 'quota:u1:conversation-daily:20260916',
+      createdAt: new Date(),
+    };
+    em.tx.findOne.mockImplementation((entity: unknown, where: any) => {
+      if (entity === Message) {
+        return Promise.resolve(
+          where?.replyToMessageId ? assistant : userMessage,
+        );
+      }
+      if (entity === Conversation) {
+        return Promise.resolve({ id: 'conversation-1', userId: USER.id });
+      }
+      if (entity === User) return Promise.resolve(USER);
+      return Promise.resolve(null);
+    });
+
+    // Keyed by the user message: the failed assistant is hidden from detail,
+    // so its id is not available to the client.
+    const result = await service.retryGeneration(
+      USER.id,
+      'conversation-1',
+      userMessage.id,
+    );
+
+    expect(assistant.status).toBe(MessageStatus.QUEUED);
+    expect(assistant.failureCode).toBeUndefined();
+    expect(assistant.failedAt).toBeUndefined();
+    expect(assistant.leaseUntil).toBeUndefined();
+    expect(assistant.attemptCount).toBe(0);
+    expect(assistant.nextDispatchAt).toBeInstanceOf(Date);
+    // The failure already refunded the reservation, so a retry must take a new
+    // slot — otherwise a second failure would refund a slot never reserved.
+    expect(quota.reserve).toHaveBeenCalledWith(
+      { userId: USER.id },
+      'conversation-daily',
+      em.tx,
+      expect.any(Date),
+      'UTC',
+    );
+    expect(userMessage.quotaState).toBe(MessageQuotaState.RESERVED);
+    expect(jobs.dispatch).toHaveBeenCalled();
+    expect(result).toMatchObject({
+      conversationId: 'conversation-1',
+      userMessageId: 'user-1',
+      assistantMessageId: assistant.id,
+      generationStatus: MessageStatus.QUEUED,
+    });
+  });
+
+  it('keeps the event sequence watermark so a retry appends rather than collides', async () => {
+    // stream_events has a UNIQUE (assistant_message_id, sequence); resetting the
+    // watermark would collide and would silently drop replayed client events.
+    const assistant = {
+      id: 'assistant-1',
+      conversationId: 'conversation-1',
+      role: MessageRole.ASSISTANT,
+      status: MessageStatus.FAILED,
+      replyToMessageId: 'user-1',
+      attemptCount: 1,
+      latestEventSequence: 3,
+    };
+    em.tx.findOne.mockImplementation((entity: unknown, where: any) => {
+      if (entity === Message) {
+        return Promise.resolve(
+          where?.replyToMessageId
+            ? assistant
+            : {
+                id: 'user-1',
+                quotaState: MessageQuotaState.REFUNDED,
+                createdAt: new Date(),
+              },
+        );
+      }
+      if (entity === Conversation) {
+        return Promise.resolve({ id: 'conversation-1', userId: USER.id });
+      }
+      if (entity === User) return Promise.resolve(USER);
+      return Promise.resolve(null);
+    });
+
+    const result = await service.retryGeneration(
+      USER.id,
+      'conversation-1',
+      'user-1',
+    );
+
+    expect(assistant.latestEventSequence).toBe(3);
+    expect(result.latestEventSequence).toBe(3);
+  });
+
+  it('rejects retrying a turn whose assistant reply is not failed', async () => {
+    em.tx.findOne.mockImplementation((entity: unknown, where: any) => {
+      if (entity === Message) {
+        return Promise.resolve(
+          where?.replyToMessageId
+            ? {
+                id: 'assistant-1',
+                conversationId: 'conversation-1',
+                role: MessageRole.ASSISTANT,
+                status: MessageStatus.COMPLETED,
+              }
+            : { id: 'user-1', conversationId: 'conversation-1' },
+        );
+      }
+      if (entity === Conversation) {
+        return Promise.resolve({ id: 'conversation-1', userId: USER.id });
+      }
+      return Promise.resolve(null);
+    });
+
+    await expect(
+      service.retryGeneration(USER.id, 'conversation-1', 'user-1'),
+    ).rejects.toMatchObject({ code: 'RES-002', status: 409 });
+    expect(jobs.dispatch).not.toHaveBeenCalled();
+  });
+
+  it('rejects retrying a missing or non-owned user message', async () => {
+    em.tx.findOne.mockResolvedValue(null);
+
+    await expect(
+      service.retryGeneration(USER.id, 'conversation-1', 'missing'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(jobs.dispatch).not.toHaveBeenCalled();
   });
 });

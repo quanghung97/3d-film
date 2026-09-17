@@ -170,6 +170,40 @@ class _ConversationApi implements ConversationApi {
   }
 
   @override
+  Future<ApiResponse<SendMessageResultResponse>> retryGeneration(
+    String conversationId,
+    String userMessageId,
+  ) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<ApiResponse<SendMessageResultResponse>>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/conversations/${conversationId}/messages/${userMessageId}/retry',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<SendMessageResultResponse> _value;
+    try {
+      _value = ApiResponse<SendMessageResultResponse>.fromJson(
+        _result.data!,
+        (json) =>
+            SendMessageResultResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<void> markConversationRead(String conversationId) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};

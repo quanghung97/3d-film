@@ -200,6 +200,170 @@ void main() {
     );
   });
 
+  test('orders a same-timestamp turn as user then assistant', () async {
+    // The backend stamps both rows of one turn with a single `now`, so
+    // `createdAt` ties and the tiebreak decides the order. These ids are the
+    // real ones from conversation 613ab9d3: the assistant's UUID sorts before
+    // the user's, so an id-only tiebreak renders the reply above the question.
+    final newest = _detail(
+      messages: [
+        _message(
+          '9aa55d06-33f2-499b-a41c-b768ef897dfb',
+          role: ConversationMessageRole.user,
+          createdAt: 3,
+        ),
+        _message('5b608f7b-e2eb-4a95-aa01-94711d823b70', createdAt: 3),
+      ],
+      hasOlderMessages: true,
+      olderCursor: 'older-1',
+    );
+    final older = _detail(
+      messages: [
+        _message(
+          '7124381e-1985-44e8-b7fd-ea915a445d38',
+          role: ConversationMessageRole.user,
+        ),
+        _message('18860412-ceef-4a20-a524-8de7cf9a3eed'),
+      ],
+    );
+    final repository = _FakeConversationRepository()
+      ..detail = newest
+      ..olderDetail = older;
+    final bloc = _createBloc(repository, _FakeConversationCache());
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+    bloc.add(const ConversationDetailEvent.olderMessagesRequested());
+    await _settle();
+
+    expect(
+      bloc.state.conversation?.messages.messages
+          .map((message) => message.role)
+          .toList(),
+      [
+        ConversationMessageRole.user,
+        ConversationMessageRole.assistant,
+        ConversationMessageRole.user,
+        ConversationMessageRole.assistant,
+      ],
+    );
+  });
+
+  test('offers a retry for a trailing unanswered user message', () async {
+    // A failed generation is withheld from the payload, so an unanswered
+    // trailing user message is what a failure looks like to this client.
+    final repository = _FakeConversationRepository()
+      ..detail = _detail(
+        messages: [
+          _message('user-1', role: ConversationMessageRole.user),
+          _message('assistant-1', createdAt: 2),
+          _message('user-2', role: ConversationMessageRole.user, createdAt: 3),
+        ],
+      );
+    final bloc = _createBloc(repository, _FakeConversationCache());
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+
+    expect(bloc.state.retryableUserMessage?.id, 'user-2');
+  });
+
+  test('does not offer a retry while a generation is still running', () async {
+    final repository = _FakeConversationRepository()
+      ..detail = _detail(
+        messages: [
+          _message('user-1', role: ConversationMessageRole.user),
+          _message(
+            'assistant-1',
+            status: ConversationMessageStatus.generating,
+            createdAt: 2,
+          ),
+        ],
+      );
+    final bloc = _createBloc(repository, _FakeConversationCache());
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+
+    expect(bloc.state.retryableUserMessage, isNull);
+  });
+
+  test('re-runs a failed generation and reconciles the snapshot', () async {
+    final repository = _FakeConversationRepository()
+      ..detail = _detail(
+        messages: [_message('user-1', role: ConversationMessageRole.user)],
+      )
+      ..sendResult = const SendMessageResult(
+        conversationId: 'conversation-1',
+        userMessageId: 'user-1',
+        assistantMessageId: 'assistant-1',
+        generationStatus: ConversationGenerationStatus.queued,
+        latestEventSequence: 3,
+      );
+    final bloc = _createBloc(repository, _FakeConversationCache());
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+    bloc.add(const ConversationDetailEvent.generationRetryRequested('user-1'));
+    await _settle();
+
+    expect(repository.retriedUserMessageIds, ['user-1']);
+    // A reconcile must follow so the revived assistant row and its SSE
+    // subscription come from the authoritative snapshot.
+    expect(repository.detailCursors, [null, null]);
+    expect(bloc.state.isSubmitting, isFalse);
+  });
+
+  test('never caches a failed assistant message', () async {
+    // A live SSE error marks the message failed in memory; persisting it would
+    // outlive the session as history the server no longer returns.
+    final repository = _FakeConversationRepository()
+      ..detail = _detail(
+        messages: [
+          _message('user-1', role: ConversationMessageRole.user),
+          _message(
+            'assistant-1',
+            status: ConversationMessageStatus.queued,
+            createdAt: 2,
+            latestSequence: 1,
+          ),
+        ],
+      );
+    final cache = _FakeConversationCache();
+    final bloc = _createBloc(repository, cache);
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+    repository.streamControllers.single.add(
+      const ConversationErrorStreamEvent(
+        assistantMessageId: 'assistant-1',
+        sequence: 2,
+        code: 'AI-001',
+        partial: false,
+        refunded: true,
+      ),
+    );
+    await _settle();
+
+    expect(
+      bloc.state.conversation?.messages.messages.last.status,
+      ConversationMessageStatus.failed,
+    );
+    expect(
+      cache.writes.every(
+        (entry) => entry.messages.every(
+          (message) => message.status != ConversationMessageStatus.failed,
+        ),
+      ),
+      isTrue,
+    );
+  });
+
   test('persists an accepted seed without rewriting the transcript', () async {
     final repository = _FakeConversationRepository()
       ..detail = _detail(messages: [_message('assistant-1')])
@@ -435,8 +599,20 @@ final class _FakeConversationRepository
   final readConversationIds = <String>[];
   final sentInputs = <SendMessageInput>[];
   final sendErrors = <Object>[];
+  final retriedUserMessageIds = <String>[];
+  final retryErrors = <Object>[];
   SendMessageResult? sendResult;
   int streamCancelCount = 0;
+
+  @override
+  Future<SendMessageResult> retryGeneration(
+    String conversationId,
+    String userMessageId,
+  ) async {
+    retriedUserMessageIds.add(userMessageId);
+    if (retryErrors.isNotEmpty) throw retryErrors.removeAt(0);
+    return sendResult!;
+  }
 
   @override
   Future<ConversationDetail> getConversation(
@@ -498,6 +674,12 @@ mixin _ConversationRepositoryTestStubs implements IConversationRepository {
   @override
   Future<void> reportMessage(String assistantMessageId, String reason) =>
       throw UnimplementedError();
+
+  @override
+  Future<SendMessageResult> retryGeneration(
+    String conversationId,
+    String userMessageId,
+  ) => throw UnimplementedError();
 }
 
 final class _FakeClientMessageIdGenerator implements IClientMessageIdGenerator {

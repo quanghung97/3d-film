@@ -41,6 +41,7 @@ class ConversationDetailBloc
     on<ConversationDetailStreamEnded>(_onStreamEnded);
     on<ConversationDetailReconnectRequested>(_onReconnectRequested);
     on<ConversationDetailRetryRequested>(_onRetryRequested);
+    on<ConversationDetailGenerationRetryRequested>(_onGenerationRetryRequested);
     on<ConversationDetailAppLifecycleChanged>(_onLifecycleChanged);
   }
 
@@ -362,6 +363,39 @@ class ConversationDetailBloc
     add(ConversationDetailEvent.messageSubmitted(message));
   }
 
+  /// Re-runs a failed generation on its existing assistant row.
+  ///
+  /// The result is reconciled through the same path as a follow-up, so SSE
+  /// resubscription stays owned by the snapshot load rather than being opened
+  /// directly from here.
+  Future<void> _onGenerationRetryRequested(
+    ConversationDetailGenerationRetryRequested event,
+    Emitter<ConversationDetailState> emit,
+  ) async {
+    final conversationId = _conversationId;
+    if (conversationId == null || state.isSubmitting) return;
+    emit(state.copyWith(isSubmitting: true, nonBlockingError: null));
+
+    try {
+      await _repository.retryGeneration(conversationId, event.userMessageId);
+      if (emit.isDone || conversationId != _conversationId) return;
+      emit(state.copyWith(isSubmitting: false, nonBlockingError: null));
+      // No accepted seed: the revived assistant row leaves FAILED, so the
+      // authoritative snapshot carries it again and the normal reconcile path
+      // owns both rendering and SSE resubscription.
+      add(const ConversationDetailEvent.reconcileRequested());
+    } on Object catch (error, stackTrace) {
+      if (emit.isDone || conversationId != _conversationId) return;
+      final apiError = _asApiException(error, stackTrace);
+      emit(state.copyWith(isSubmitting: false, nonBlockingError: apiError));
+      // A conflict means the server no longer considers this turn failed, so
+      // the authoritative snapshot already has the answer this retry wanted.
+      if (apiError.isConflict) {
+        add(const ConversationDetailEvent.reconcileRequested());
+      }
+    }
+  }
+
   Future<void> _onStreamEventReceived(
     ConversationDetailStreamEventReceived event,
     Emitter<ConversationDetailState> emit,
@@ -606,6 +640,13 @@ class ConversationDetailBloc
     final seed = state.acceptedSeed;
     if (detail == null && seed == null) return;
     final summary = detail == null ? null : _summaryFromDetail(detail);
+    // A live SSE error can mark a message failed in memory. Persisting it would
+    // outlive the session and reappear as history the server never returns.
+    final cachedMessages =
+        detail?.messages.messages
+            .where((message) => !_isFailedAssistant(message))
+            .toList(growable: false) ??
+        const <ConversationMessage>[];
     try {
       await _cache.upsert(
         ownerUserId: _ownerUserId,
@@ -614,7 +655,7 @@ class ConversationDetailBloc
           updatedAt: DateTime.now().toUtc(),
           summary: summary,
           detail: detail,
-          messages: detail?.messages.messages ?? const [],
+          messages: cachedMessages,
           olderCursor: state.olderCursor,
           hasOlderMessages: state.hasOlderMessages,
           acceptedSeed: seed,
@@ -686,8 +727,11 @@ class ConversationDetailBloc
     final incomingIds = incoming.messages.messages
         .map((message) => message.id)
         .toSet();
+    // A failed assistant absent from the snapshot is withheld deliberately, so
+    // retaining it would resurrect a ghost bubble from a stale cache forever.
     final retained = current.messages.messages.where(
-      (message) => !incomingIds.contains(message.id),
+      (message) =>
+          !incomingIds.contains(message.id) && !_isFailedAssistant(message),
     );
     final messages = [...retained, ...incoming.messages.messages]
       ..sort(_compareMessages);
@@ -770,9 +814,20 @@ class ConversationDetailBloc
     ConversationMessageStatus.failed => ConversationGenerationStatus.failed,
   };
 
+  /// Whether this is an assistant reply the server withholds from history.
+  bool _isFailedAssistant(ConversationMessage message) =>
+      message.role == ConversationMessageRole.assistant &&
+      message.status == ConversationMessageStatus.failed;
+
   int _compareMessages(ConversationMessage first, ConversationMessage second) {
     final createdAt = first.createdAt.compareTo(second.createdAt);
     if (createdAt != 0) return createdAt;
+    // Both rows of one turn are persisted with a single server timestamp, so
+    // createdAt ties on every turn. The question always precedes its reply;
+    // id is only a last resort for a deterministic total order.
+    if (first.role != second.role) {
+      return first.role == ConversationMessageRole.user ? -1 : 1;
+    }
     return first.id.compareTo(second.id);
   }
 

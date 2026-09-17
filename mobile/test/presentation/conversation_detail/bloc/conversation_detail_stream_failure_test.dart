@@ -276,6 +276,12 @@ final class _Repository implements IConversationRepository {
 
   @override
   Future<void> reportMessage(String assistantMessageId, String reason) async {}
+
+  @override
+  Future<SendMessageResult> retryGeneration(
+    String conversationId,
+    String userMessageId,
+  ) => throw UnimplementedError();
 }
 
 /// Yields a fresh stream per subscribe so reconnects can actually reopen.
@@ -330,6 +336,12 @@ final class _ReopeningRepository implements IConversationRepository {
 
   @override
   Future<void> reportMessage(String assistantMessageId, String reason) async {}
+
+  @override
+  Future<SendMessageResult> retryGeneration(
+    String conversationId,
+    String userMessageId,
+  ) => throw UnimplementedError();
 }
 
 final class _Cache implements IConversationCache {

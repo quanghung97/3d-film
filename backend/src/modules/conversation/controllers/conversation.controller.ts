@@ -29,6 +29,7 @@ import {
   AssistantMessageIdParamDto,
   ConversationDetailQueryDto,
   ConversationIdParamDto,
+  ConversationMessageParamsDto,
   StreamEventsQueryDto,
   StreamEventDto,
   CreateConversationDto,
@@ -118,6 +119,27 @@ export class ConversationController {
     @Body() dto: CreateMessageDto,
   ): Promise<SendMessageResultDto> {
     return this.conversation.sendMessage(userId, conversationId, dto);
+  }
+
+  @Post('conversations/:conversationId/messages/:userMessageId/retry')
+  @HttpCode(HttpStatus.ACCEPTED)
+  @ApiOperation({
+    summary: 'Re-run the failed generation for one user message',
+  })
+  @ApiResponse({ status: 202, type: SendMessageResultDto })
+  @ApiResponse({
+    status: 409,
+    description: 'RES-002 — generation is not in a failed state',
+  })
+  retryGeneration(
+    @CurrentUserId() userId: string,
+    @Param() { conversationId, userMessageId }: ConversationMessageParamsDto,
+  ): Promise<SendMessageResultDto> {
+    return this.conversation.retryGeneration(
+      userId,
+      conversationId,
+      userMessageId,
+    );
   }
 
   @Post('conversations/:conversationId/read')

@@ -32,6 +32,15 @@ abstract interface class IConversationRepository {
     SendMessageInput input,
   );
 
+  /// Re-runs the failed generation that answers [userMessageId].
+  ///
+  /// Keyed by the user message: a failed assistant reply is withheld from the
+  /// detail payload, so its id is never known to this client.
+  Future<SendMessageResult> retryGeneration(
+    String conversationId,
+    String userMessageId,
+  );
+
   /// Opens one cold, cancellable replayable assistant stream.
   Stream<ConversationStreamEvent> streamMessage(
     String assistantMessageId, {
