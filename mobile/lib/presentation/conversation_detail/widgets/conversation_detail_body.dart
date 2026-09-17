@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
@@ -38,8 +39,8 @@ class ConversationDetailBody extends StatelessWidget {
   /// Retries the initial detail request.
   final VoidCallback onRetry;
 
-  /// Whether the jump-to-latest action should be visible.
-  final bool showJumpToLatest;
+  /// Visibility of the jump-to-latest action, watched by that button alone.
+  final ValueListenable<bool> showJumpToLatest;
 
   /// Scrolls to the newest message.
   final VoidCallback onJumpToLatest;
@@ -94,7 +95,7 @@ class _ConversationDetailContent extends StatelessWidget {
   final ScrollController scrollController;
   final VoidCallback onOlderMessagesRequested;
   final VoidCallback onRetry;
-  final bool showJumpToLatest;
+  final ValueListenable<bool> showJumpToLatest;
   final VoidCallback onJumpToLatest;
 
   @override
@@ -122,12 +123,16 @@ class _ConversationDetailContent extends StatelessWidget {
                 olderPageError: state.olderPageError != null,
                 onOlderMessagesRequested: onOlderMessagesRequested,
               ),
-              if (showJumpToLatest)
-                Positioned(
-                  right: 16.w,
-                  bottom: 12.h,
+              Positioned(
+                right: 16.w,
+                bottom: 12.h,
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: showJumpToLatest,
+                  builder: (context, visible, child) =>
+                      visible ? child! : const SizedBox.shrink(),
                   child: _JumpToLatestButton(onPressed: onJumpToLatest),
                 ),
+              ),
             ],
           ),
         ),
