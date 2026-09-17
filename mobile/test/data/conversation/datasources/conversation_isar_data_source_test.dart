@@ -195,6 +195,57 @@ void main() {
     expect(entry.detail!.messages.messages, entry.messages);
   });
 
+  test('keeps the cached transcript when an accepted seed arrives', () async {
+    final summary = _summary('conversation-1', minute: 2);
+    final messages = [
+      _message('message-1', minute: 1),
+      _message('message-2', minute: 2),
+    ];
+    await cache.upsert(
+      ownerUserId: 'owner-a',
+      entry: ConversationCacheEntry(
+        conversationId: 'conversation-1',
+        summary: summary,
+        detail: _detail('conversation-1', messages: messages),
+        messages: messages,
+        olderCursor: 'older-1',
+        hasOlderMessages: true,
+        updatedAt: DateTime.utc(2026, 9, 16),
+      ),
+    );
+
+    const seed = ConversationAcceptedSeed(
+      conversationId: 'conversation-1',
+      userMessageId: 'user-message-1',
+      assistantMessageId: 'assistant-message-1',
+      clientMessageId: '550e8400-e29b-41d4-a716-446655440000',
+      userMessage: 'A pending follow-up',
+      generationStatus: ConversationGenerationStatus.queued,
+      latestEventSequence: 1,
+    );
+    await cache.upsertAcceptedSeed(
+      ownerUserId: 'owner-a',
+      seed: seed,
+      updatedAt: DateTime.utc(2026, 9, 16, 1),
+    );
+
+    final entry = await cache.readConversation(
+      ownerUserId: 'owner-a',
+      conversationId: 'conversation-1',
+    );
+    expect(entry!.acceptedSeed, seed);
+    expect(entry.summary!.id, summary.id);
+    expect(entry.summary!.latestMessagePreview, summary.latestMessagePreview);
+    expect(entry.summary!.lastMessageAt.toUtc(), summary.lastMessageAt);
+    expect(entry.messages.map((message) => message.id), [
+      'message-1',
+      'message-2',
+    ]);
+    expect(entry.detail!.messages.messages, entry.messages);
+    expect(entry.olderCursor, 'older-1');
+    expect(entry.hasOlderMessages, isTrue);
+  });
+
   test(
     'persists accepted seed without inventing a message timestamp',
     () async {

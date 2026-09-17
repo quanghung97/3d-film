@@ -41,6 +41,11 @@ abstract final class ConversationDetailKey {
     'conversationDetail.acceptedSeed',
   );
 
+  /// Toast message shown when a follow-up send fails.
+  static const sendFailureToast = ValueKey<String>(
+    'conversationDetail.sendFailureToast',
+  );
+
   /// Stable message row identity.
   static ValueKey<String> messageRow(String messageId) =>
       ValueKey<String>('conversationDetail.messageRow.$messageId');

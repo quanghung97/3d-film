@@ -14,6 +14,7 @@ import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
@@ -557,6 +558,13 @@ final class _TrackingConversationCache implements IConversationCache {
   Future<void> upsertSummaries({
     required String ownerUserId,
     required List<ConversationSummary> summaries,
+  }) async {}
+
+  @override
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
   }) async {}
 }
 

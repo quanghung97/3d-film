@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
@@ -171,6 +172,13 @@ final class _ConversationListCache implements IConversationCache {
     lastWriteOwner = ownerUserId;
     lastWrittenConversations = summaries;
   }
+
+  @override
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
+  }) async {}
 }
 
 final class _ConversationRepository

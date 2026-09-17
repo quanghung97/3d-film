@@ -575,13 +575,10 @@ class ConversationDetailBloc
   Future<void> _persistSeed(ConversationAcceptedSeed seed) async {
     if (_ownerUserId.isEmpty) return;
     try {
-      await _cache.upsert(
+      await _cache.upsertAcceptedSeed(
         ownerUserId: _ownerUserId,
-        entry: ConversationCacheEntry(
-          conversationId: seed.conversationId,
-          updatedAt: DateTime.now().toUtc(),
-          acceptedSeed: seed,
-        ),
+        seed: seed,
+        updatedAt: DateTime.now().toUtc(),
       );
     } on Object {
       // Cache failure is intentionally non-blocking.

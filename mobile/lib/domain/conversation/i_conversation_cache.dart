@@ -1,3 +1,4 @@
+import 'entities/conversation_accepted_seed.dart';
 import 'entities/conversation_cache_entry.dart';
 import 'entities/conversation_summary.dart';
 
@@ -27,6 +28,17 @@ abstract interface class IConversationCache {
   Future<void> upsertSummaries({
     required String ownerUserId,
     required List<ConversationSummary> summaries,
+  });
+
+  /// Attaches an accepted [seed] without dropping any cached transcript.
+  ///
+  /// Implementations must read and write the existing record in one
+  /// transaction so an accepted follow-up cannot replace the cached summary,
+  /// detail, messages, or older cursor that the fallback transcript needs.
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
   });
 
   /// Removes every cached Conversation owned by [ownerUserId].

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
@@ -199,6 +200,37 @@ void main() {
     );
   });
 
+  test('persists an accepted seed without rewriting the transcript', () async {
+    final repository = _FakeConversationRepository()
+      ..detail = _detail(messages: [_message('assistant-1')])
+      ..sendResult = const SendMessageResult(
+        conversationId: 'conversation-1',
+        userMessageId: 'user-2',
+        assistantMessageId: 'assistant-2',
+        generationStatus: ConversationGenerationStatus.queued,
+        latestEventSequence: 1,
+      );
+    final cache = _FakeConversationCache();
+    final bloc = _createBloc(repository, cache);
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+    bloc.add(const ConversationDetailEvent.messageSubmitted('Follow up'));
+    await _settle();
+
+    expect(
+      cache.seedWrites.map((seed) => seed.assistantMessageId),
+      contains('assistant-2'),
+    );
+    expect(
+      cache.writes.any(
+        (entry) => entry.detail == null && entry.messages.isEmpty,
+      ),
+      isFalse,
+    );
+  });
+
   test('retries a failed follow-up with the same client id', () async {
     final repository = _FakeConversationRepository()
       ..detail = _detail(messages: [_message('assistant-1')])
@@ -351,6 +383,7 @@ Future<void> _settle() async {
 final class _FakeConversationCache implements IConversationCache {
   ConversationCacheEntry? cached;
   final writes = <ConversationCacheEntry>[];
+  final seedWrites = <ConversationAcceptedSeed>[];
 
   @override
   Future<void> clearOwner({required String ownerUserId}) async {}
@@ -379,6 +412,15 @@ final class _FakeConversationCache implements IConversationCache {
     required String ownerUserId,
     required List<ConversationSummary> summaries,
   }) async {}
+
+  @override
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
+  }) async {
+    seedWrites.add(seed);
+  }
 }
 
 final class _FakeConversationRepository

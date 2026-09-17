@@ -171,6 +171,41 @@ final class ConversationIsarDataSource implements IConversationCache {
   }
 
   @override
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
+  }) async {
+    try {
+      await _isar.writeTxn(() async {
+        final records = await _isar.conversationCacheRecords.where().findAll();
+        final existing = records.firstWhereOrNull(
+          (record) =>
+              record.ownerUserId == ownerUserId &&
+              record.conversationId == seed.conversationId,
+        );
+        final existingEntry = existing == null ? null : _toEntry(existing);
+        final entry = ConversationCacheEntry(
+          conversationId: seed.conversationId,
+          updatedAt: updatedAt.toUtc(),
+          summary: existingEntry?.summary,
+          detail: existingEntry?.detail,
+          messages: existingEntry?.messages ?? const [],
+          olderCursor: existingEntry?.olderCursor,
+          hasOlderMessages: existingEntry?.hasOlderMessages ?? false,
+          acceptedSeed: seed,
+        );
+        await _isar.conversationCacheRecords.put(
+          _toRecord(ownerUserId, _normalizeEntry(entry), existing?.id),
+        );
+        await _evictOwnerRecords(ownerUserId);
+      });
+    } on Object {
+      // Cache persistence is an optimization and must not fail chat.
+    }
+  }
+
+  @override
   Future<void> clearOwner({required String ownerUserId}) async {
     try {
       await _isar.writeTxn(() async {

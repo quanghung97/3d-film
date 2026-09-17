@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/conversation_compose/widgets/conversation_compose_input_bar.dart';
 import 'package:lifelight/presentation/conversation_detail/bloc/conversation_detail_bloc.dart';
@@ -58,9 +60,21 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
       listenWhen: (previous, current) {
         _previousTranscriptState = previous;
         return previous.conversation != current.conversation ||
-            previous.acceptedSeed != current.acceptedSeed;
+            previous.acceptedSeed != current.acceptedSeed ||
+            previous.nonBlockingError != current.nonBlockingError;
       },
-      listener: _handleTranscriptChanged,
+      listener: (context, state) {
+        final error = state.nonBlockingError;
+        if (error != null &&
+            error != _previousTranscriptState?.nonBlockingError) {
+          AppToast.show(
+            message: error.displayError(l10n),
+            type: AppToastType.error,
+            messageKey: ConversationDetailKey.sendFailureToast,
+          );
+        }
+        _handleTranscriptChanged(context, state);
+      },
       child: BlocBuilder<ConversationDetailBloc, ConversationDetailState>(
         builder: (context, state) => Scaffold(
           key: ConversationDetailKey.screen,

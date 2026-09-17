@@ -4,9 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
@@ -140,6 +143,31 @@ void main() {
     );
   });
 
+  testWidgets('surfaces a toast when the follow-up send fails', (tester) async {
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(messages: [_message('assistant-1', content: 'An answer')]),
+    );
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+
+    repository.sendError = ApiException.customError(errorMessage: 'offline');
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.questionField),
+      'Can you explain that further?',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+    await _settle(tester);
+
+    expect(find.byKey(ConversationDetailKey.sendFailureToast), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
   testWidgets('requests older messages only after a user scroll', (
     tester,
   ) async {
@@ -208,6 +236,7 @@ ConversationDetailBloc _bloc(_Repository repository) =>
 Widget _harness(ConversationDetailBloc bloc) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
+    navigatorKey: rootNavigatorKey,
     theme: AppTheme.dark,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -275,6 +304,9 @@ final class _Repository implements IConversationRepository {
   final ConversationDetail detail;
   final streamController = StreamController<ConversationStreamEvent>();
 
+  /// Thrown by [sendMessage] to exercise follow-up failure surfaces.
+  ApiException? sendError;
+
   @override
   Future<ConversationPage> getConversations({String? after, int limit = 20}) =>
       throw UnimplementedError();
@@ -294,7 +326,7 @@ final class _Repository implements IConversationRepository {
   Future<SendMessageResult> sendMessage(
     String conversationId,
     SendMessageInput input,
-  ) => throw UnimplementedError();
+  ) async => throw sendError ?? UnimplementedError();
 
   @override
   Stream<ConversationStreamEvent> streamMessage(
@@ -336,6 +368,13 @@ final class _Cache implements IConversationCache {
   Future<void> upsertSummaries({
     required String ownerUserId,
     required List<ConversationSummary> summaries,
+  }) async {}
+
+  @override
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
   }) async {}
 }
 

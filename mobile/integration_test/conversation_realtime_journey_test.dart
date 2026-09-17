@@ -671,6 +671,13 @@ final class _ConversationCache implements IConversationCache {
     required String ownerUserId,
     required List<ConversationSummary> summaries,
   }) async {}
+
+  @override
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
+  }) async {}
 }
 
 final class _LocationManager implements ILocationManager {
