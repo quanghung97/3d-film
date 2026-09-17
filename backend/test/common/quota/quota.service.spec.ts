@@ -328,6 +328,43 @@ describe('QuotaService', () => {
     });
   });
 
+  describe('remaining', () => {
+    it('reports the full tier limit before anything is reserved', async () => {
+      const { service } = makeFreeService();
+
+      await expect(
+        service.remaining(freeUser, 'conversation-daily'),
+      ).resolves.toEqual({ remaining: 1, limit: 1 });
+    });
+
+    it('drops to zero once the only free slot is reserved', async () => {
+      const { service } = makeFreeService();
+      await service.checkAndReserve(freeUser, 'conversation-daily');
+
+      await expect(
+        service.remaining(freeUser, 'conversation-daily'),
+      ).resolves.toEqual({ remaining: 0, limit: 1 });
+    });
+
+    it('reports the premium limit for a pro user', async () => {
+      const { service } = makePremiumService();
+      await service.checkAndReserve(premiumUser, 'conversation-daily');
+
+      await expect(
+        service.remaining(premiumUser, 'conversation-daily'),
+      ).resolves.toEqual({ remaining: 2, limit: 3 });
+    });
+
+    it('never reports a negative remaining count', async () => {
+      const { store, service } = makeFreeService();
+      store.counters.set(service.periodKey('u1', 'conversation-daily'), 5);
+
+      await expect(
+        service.remaining(freeUser, 'conversation-daily'),
+      ).resolves.toEqual({ remaining: 0, limit: 1 });
+    });
+  });
+
   describe('runAtomic', () => {
     it('returns the work result when work succeeds (committed transaction)', async () => {
       const { service } = makeFreeService();

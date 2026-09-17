@@ -50,10 +50,24 @@ export class PaymentSubscriptionSnapshotDto {
   pendingEffectiveAt!: string | null;
 }
 
+export class ConversationQuotaDto {
+  @ApiProperty({
+    description:
+      'Conversation slots left in the current day, in the caller tier. Display only — the send endpoint remains authoritative.',
+  })
+  remaining!: number;
+
+  @ApiProperty({ description: "The caller tier's daily conversation limit." })
+  limit!: number;
+}
+
 export class PaymentStateSnapshotDto {
   @ApiProperty({ type: () => PaymentEntitlementDto })
   entitlement!: PaymentEntitlementDto;
 
   @ApiProperty({ type: () => PaymentSubscriptionSnapshotDto, nullable: true })
   subscription!: PaymentSubscriptionSnapshotDto | null;
+
+  @ApiProperty({ type: () => ConversationQuotaDto })
+  conversationQuota!: ConversationQuotaDto;
 }

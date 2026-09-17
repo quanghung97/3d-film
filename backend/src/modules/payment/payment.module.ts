@@ -64,7 +64,10 @@ const adapterClasses = [AppleAdapter, GoogleAdapter];
     },
     {
       provide: PAYMENT_GATEWAY_ADAPTER,
-      useFactory: (apple: AppleAdapter, google: GoogleAdapter) => [apple, google],
+      useFactory: (apple: AppleAdapter, google: GoogleAdapter) => [
+        apple,
+        google,
+      ],
       inject: [AppleAdapter, GoogleAdapter],
     },
   ],

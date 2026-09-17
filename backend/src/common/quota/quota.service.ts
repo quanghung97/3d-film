@@ -11,6 +11,7 @@ import {
   type EntitlementReader,
   type EntitlementTier,
 } from '@common/security/entitlement-reader';
+import type { QuotaReader, QuotaRemaining } from './quota-reader';
 
 /**
  * QuotaService — per-(user, taskType, day) DAILY counters with a user-timezone
@@ -106,7 +107,7 @@ export interface QuotaRefund {
 }
 
 @Injectable()
-export class QuotaService {
+export class QuotaService implements QuotaReader {
   constructor(
     @Inject(QUOTA_STORE) private readonly store: QuotaStore,
     @Optional()
@@ -255,6 +256,29 @@ export class QuotaService {
    */
   async runAtomic<T>(em: EntityManager, work: () => Promise<T>): Promise<T> {
     return em.transactional(async () => work());
+  }
+
+  /**
+   * Read how many slots remain for `taskType` in the current period, for
+   * display only. This never reserves, so a caller must still go through
+   * `checkAndReserve`/`reserve` — the value can be stale by the time it is
+   * acted on.
+   *
+   * The counter is clamped at zero: a reservation that raced past the limit
+   * before being released would otherwise surface as a negative count.
+   */
+  async remaining(
+    user: QuotaUser,
+    taskType: QuotaTaskType,
+    now: Date = new Date(),
+    tz = 'UTC',
+  ): Promise<QuotaRemaining> {
+    const limit = await this.limitFor(user, taskType);
+    const used = await this.store.get(
+      this.periodKey(user.userId, taskType, now, tz),
+    );
+
+    return { remaining: Math.max(0, limit - used), limit };
   }
 
   private async limitFor(
