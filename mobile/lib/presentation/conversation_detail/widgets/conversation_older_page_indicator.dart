@@ -41,7 +41,7 @@ class ConversationOlderPageIndicator extends StatelessWidget {
         alignment: Alignment.center,
         color: colors.surface.overlay.withValues(alpha: 0.92),
         child: isLoading
-            ? const AppCircularPropgress(size: 20)
+            ? const AppCircularProgress(size: 20)
             : AppButton(
                 label: l10n.conversationDetailRetryOlder,
                 onPressed: onRetry,

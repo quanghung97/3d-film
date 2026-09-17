@@ -33,6 +33,7 @@ final class AppColors extends ThemeExtension<AppColors> {
         white: tokens.text.txBaseWhite,
         whiteSecondary: tokens.text.txBaseWhiteSecondary,
       ),
+      darkBlue: AppTextDarkBlueColors(primary: tokens.text.txDarkbluePrimary),
       yellow: AppTextYellowColors(primary: tokens.text.txYellowPrimary),
       primary: scheme.onSurface,
       secondary: scheme.onSurfaceVariant,
@@ -190,8 +191,22 @@ final class AppTextYellowColors {
 }
 
 @immutable
+final class AppTextDarkBlueColors {
+  const AppTextDarkBlueColors({required this.primary});
+
+  final Color primary;
+
+  AppTextDarkBlueColors copyWith({Color? primary}) =>
+      AppTextDarkBlueColors(primary: primary ?? this.primary);
+
+  AppTextDarkBlueColors lerp(AppTextDarkBlueColors other, double t) =>
+      AppTextDarkBlueColors(primary: Color.lerp(primary, other.primary, t)!);
+}
+
+@immutable
 final class AppTextColors {
   const AppTextColors({
+    required this.darkBlue,
     required this.base,
     required this.yellow,
     required this.primary,
@@ -206,6 +221,7 @@ final class AppTextColors {
 
   final AppTextBaseColors base;
   final AppTextYellowColors yellow;
+  final AppTextDarkBlueColors darkBlue;
   final Color primary;
   final Color secondary;
   final Color onPrimary;
@@ -218,6 +234,7 @@ final class AppTextColors {
   AppTextColors copyWith({
     AppTextBaseColors? base,
     AppTextYellowColors? yellow,
+    AppTextDarkBlueColors? darkBlue,
     Color? primary,
     Color? secondary,
     Color? onPrimary,
@@ -229,6 +246,7 @@ final class AppTextColors {
   }) => AppTextColors(
     base: base ?? this.base,
     yellow: yellow ?? this.yellow,
+    darkBlue: darkBlue ?? this.darkBlue,
     primary: primary ?? this.primary,
     secondary: secondary ?? this.secondary,
     onPrimary: onPrimary ?? this.onPrimary,
@@ -242,6 +260,7 @@ final class AppTextColors {
   AppTextColors lerp(AppTextColors other, double t) => AppTextColors(
     base: base.lerp(other.base, t),
     yellow: yellow.lerp(other.yellow, t),
+    darkBlue: darkBlue.lerp(other.darkBlue, t),
     primary: Color.lerp(primary, other.primary, t)!,
     secondary: Color.lerp(secondary, other.secondary, t)!,
     onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,

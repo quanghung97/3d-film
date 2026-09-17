@@ -68,6 +68,7 @@ class _ConversationComposeInputBarState
 
   void _submit() {
     if (_canSend) widget.onSend?.call();
+    widget.controller.clear();
   }
 
   @override
@@ -124,28 +125,15 @@ class _ConversationComposeInputBarState
                 textInputAction: TextInputAction.send,
                 style: inputStyle,
                 decoration: InputDecoration(
-                  isDense: true,
                   hintText: widget.placeholder,
                   hintStyle: placeholderStyle,
                   filled: true,
                   fillColor: Colors.white,
                   contentPadding: EdgeInsets.symmetric(horizontal: 16.r),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.xs / 2),
-                    borderSide: BorderSide.none,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.xs / 2),
-                    borderSide: BorderSide.none,
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.xs / 2),
-                    borderSide: BorderSide.none,
-                  ),
-                  disabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.xs / 2),
-                    borderSide: BorderSide.none,
-                  ),
+                  border: _defaultInputBorder(),
+                  enabledBorder: _defaultInputBorder(),
+                  focusedBorder: _defaultInputBorder(),
+                  disabledBorder: _defaultInputBorder(),
                 ),
               ),
             ),
@@ -184,6 +172,13 @@ class _ConversationComposeInputBarState
           ),
         ],
       ),
+    );
+  }
+
+  OutlineInputBorder _defaultInputBorder() {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(AppRadius.xs / 2),
+      borderSide: BorderSide.none,
     );
   }
 }

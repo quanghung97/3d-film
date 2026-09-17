@@ -111,7 +111,7 @@ class _ConversationDetailContent extends StatelessWidget {
       if (state.status.isFailure) {
         return ConversationDetailErrorState(onRetry: onRetry);
       }
-      return const Center(child: AppCircularPropgress(size: 28));
+      return const Center(child: AppCircularProgress(size: 28));
     }
 
     final messages = state.conversation?.messages.messages ?? const [];

@@ -30,7 +30,7 @@ class NotificationTurnList extends StatelessWidget {
       builder: (context, state) {
         if (state.status.isLoading && state.turns.isEmpty) {
           return const Center(
-            child: AppCircularPropgress(key: NotificationKey.loading),
+            child: AppCircularProgress(key: NotificationKey.loading),
           );
         }
 

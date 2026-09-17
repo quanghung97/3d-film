@@ -25,7 +25,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(AppCircularPropgress), findsOneWidget);
+    expect(find.byType(AppCircularProgress), findsOneWidget);
     expect(find.byKey(AppLoadingKey.hideButton), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

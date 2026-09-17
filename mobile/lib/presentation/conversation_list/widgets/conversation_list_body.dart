@@ -31,7 +31,7 @@ class ConversationListBody extends StatelessWidget {
     return BlocBuilder<ConversationListBloc, ConversationListState>(
       builder: (context, state) {
         if (state.status.isLoading && state.conversations.isEmpty) {
-          return const Center(child: AppCircularPropgress(size: 28));
+          return const Center(child: AppCircularProgress(size: 28));
         }
         if (state.conversations.isNotEmpty) {
           return ConversationListContent(

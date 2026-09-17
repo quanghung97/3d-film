@@ -170,7 +170,7 @@ void main() {
 
     final indicatorFinder = find.byKey(RefreshWrapperKey.indicator);
     expect(indicatorFinder, findsOneWidget);
-    final indicator = tester.widget<AppCircularPropgress>(indicatorFinder);
+    final indicator = tester.widget<AppCircularProgress>(indicatorFinder);
     expect(indicator.size, 20);
     expect(indicator.progress, isNull);
 

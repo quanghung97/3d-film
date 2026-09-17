@@ -13,7 +13,7 @@ class AppBlocObserver extends BlocObserver {
   @override
   void onEvent(Bloc<dynamic, dynamic> bloc, Object? event) {
     super.onEvent(bloc, event);
-    appTalker.debug('[BLOC EVENT] ${bloc.runtimeType}: $event');
+    // appTalker.debug('[BLOC EVENT] ${bloc.runtimeType}: $event');
   }
 
   @override
@@ -22,20 +22,20 @@ class AppBlocObserver extends BlocObserver {
     Transition<dynamic, dynamic> transition,
   ) {
     super.onTransition(bloc, transition);
-    appTalker.debug(
-      '[BLOC STATE] ${bloc.runtimeType}: '
-      '${transition.currentState} -> '
-      '${transition.nextState}',
-    );
+    // appTalker.debug(
+    //   '[BLOC STATE] ${bloc.runtimeType}: '
+    //   '${transition.currentState} -> '
+    //   '${transition.nextState}',
+    // );
   }
 
   @override
   void onError(BlocBase<dynamic> bloc, Object error, StackTrace stackTrace) {
-    appTalker.handle(
-      error,
-      stackTrace,
-      '[BLOC ERROR] ${bloc.runtimeType} error',
-    );
+    // appTalker.handle(
+    //   error,
+    //   stackTrace,
+    //   '[BLOC ERROR] ${bloc.runtimeType} error',
+    // );
     super.onError(bloc, error, stackTrace);
   }
 }

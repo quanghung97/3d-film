@@ -27,7 +27,7 @@ class AppLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Expanded(child: Center(child: AppCircularPropgress())),
+        const Expanded(child: Center(child: AppCircularProgress())),
         if (kDebugMode)
           TextButton(
             key: AppLoadingKey.hideButton,

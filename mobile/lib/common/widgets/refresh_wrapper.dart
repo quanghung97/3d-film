@@ -94,7 +94,7 @@ class _RefreshWrapperState extends State<RefreshWrapper> {
                   context,
                 ).refreshIndicatorSemanticLabel,
                 child: const Center(
-                  child: AppCircularPropgress(
+                  child: AppCircularProgress(
                     key: RefreshWrapperKey.indicator,
                     size: 20,
                   ),

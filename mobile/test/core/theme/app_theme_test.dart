@@ -144,7 +144,7 @@ void main() {
           const AppScaffold(
             body: Column(
               children: [
-                AppCircularPropgress(progress: 1),
+                AppCircularProgress(progress: 1),
                 AppToast(message: 'Success'),
                 AppToast(message: 'Error', type: AppToastType.error),
               ],
