@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
@@ -49,12 +50,18 @@ class ConversationSummaryCard extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 8.h),
-                  Text(
-                    conversation.latestMessagePreview,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                  // The preview arrives as markdown; every inline style it
+                  // produces inherits this dimmed color, so the whole preview
+                  // recedes behind the title.
+                  MarkdownPreview(
+                    key: ConversationListKey.conversationPreview(
+                      conversation.id,
+                    ),
+                    data: conversation.latestMessagePreview,
                     style: typography.text4Intrinsic.copyWith(
-                      color: colors.text.darkBlue.primary.withValues(alpha: 0.6),
+                      color: colors.text.darkBlue.primary.withValues(
+                        alpha: 0.6,
+                      ),
                     ),
                   ),
                 ],

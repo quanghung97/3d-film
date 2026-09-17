@@ -56,4 +56,8 @@ abstract final class ConversationListKey {
   /// A stable summary row keyed by the backend conversation id.
   static ValueKey<String> conversationItem(String conversationId) =>
       ValueKey<String>('conversationList.conversationItem.$conversationId');
+
+  /// The latest-message preview inside a summary row.
+  static ValueKey<String> conversationPreview(String conversationId) =>
+      ValueKey<String>('conversationList.conversationPreview.$conversationId');
 }
