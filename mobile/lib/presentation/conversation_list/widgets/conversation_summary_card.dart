@@ -58,6 +58,7 @@ class ConversationSummaryCard extends StatelessWidget {
                       conversation.id,
                     ),
                     data: conversation.latestMessagePreview,
+                    maxLines: 2,
                     style: typography.text4Intrinsic.copyWith(
                       color: colors.text.darkBlue.primary.withValues(
                         alpha: 0.6,

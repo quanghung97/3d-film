@@ -28,10 +28,7 @@ class ConversationAssistantMessageRow extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final maxBubbleWidth = math.max<double>(
-          0,
-          constraints.maxWidth - 32.r,
-        );
+        final maxBubbleWidth = math.max<double>(0, constraints.maxWidth - 32.r);
         final time = message.createdAt.toLocalizedTime(locale: locale);
         final semanticsLabel = message.isComplete
             ? l10n.conversationDetailMessageSemantics(
@@ -78,6 +75,9 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                         key: ConversationDetailKey.messageContent(message.id),
                         text: message.content,
                         isStreaming: message.status.isActive,
+                        // Only an answer still being generated types itself
+                        // out; history already on screen is shown whole.
+                        revealText: message.status.isActive,
                         styleSheet: _markdownStyle(context),
                       ),
                     ),

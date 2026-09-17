@@ -254,6 +254,81 @@ void main() {
       expect(completed, 1, reason: 'completion fires once per message, not per frame');
     });
 
+    testWidgets('shows a finished message in full without replaying it', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          const StreamingMarkdownBody(
+            text: 'a already finished answer',
+            contentKey: contentKey,
+            revealText: false,
+            tickInterval: Duration(milliseconds: 20),
+            charsPerTick: 1,
+          ),
+        ),
+      );
+
+      expect(
+        markdownBody(tester).data,
+        'a already finished answer',
+        reason: 'reopening a completed message must not retype it',
+      );
+    });
+
+    testWidgets('animates a fresh answer that starts after restored history', (tester) async {
+      Widget body(String text, {required bool reveal}) => harness(
+            StreamingMarkdownBody(
+              text: text,
+              contentKey: contentKey,
+              revealText: reveal,
+              isStreaming: reveal,
+              tickInterval: const Duration(milliseconds: 20),
+              charsPerTick: 5,
+            ),
+          );
+
+      // Restored history is shown whole.
+      await tester.pumpWidget(body('restored', reveal: false));
+      expect(markdownBody(tester).data, 'restored');
+
+      // A new generation starts, so its tail must type itself out.
+      await tester.pumpWidget(body('restored then streamed', reveal: true));
+      expect(
+        markdownBody(tester).data,
+        'restored',
+        reason: 'the new tail must animate instead of appearing at once',
+      );
+
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(markdownBody(tester).data, 'restored then');
+    });
+
+    testWidgets('does not replay a message that finished while it was open', (tester) async {
+      Widget body(String text, {required bool reveal}) => harness(
+            StreamingMarkdownBody(
+              text: text,
+              contentKey: contentKey,
+              revealText: reveal,
+              isStreaming: reveal,
+              tickInterval: const Duration(milliseconds: 20),
+              charsPerTick: 5,
+            ),
+          );
+
+      await tester.pumpWidget(body('hello wor', reveal: true));
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(markdownBody(tester).data, 'hello');
+
+      // The stream ends and the server's canonical text replaces the deltas,
+      // which does not extend what was revealed so far.
+      await tester.pumpWidget(body('Hello world!', reveal: false));
+
+      expect(
+        markdownBody(tester).data,
+        'Hello world!',
+        reason: 'a finished message must not retype itself from the start',
+      );
+    });
+
     testWidgets('shows a caret while streaming and removes it when done', (tester) async {
       await tester.pumpWidget(
         harness(

@@ -39,6 +39,7 @@ class StreamingMarkdownBody extends StatefulWidget {
     this.showCaret = false,
     this.caret,
     this.contentKey,
+    this.revealText = true,
     this.tapToSkip = false,
     this.onCompleted,
     this.selectable = false,
@@ -63,6 +64,13 @@ class StreamingMarkdownBody extends StatefulWidget {
   /// Keep it true after the current buffer is revealed to retain the caret and
   /// defer [onCompleted] until the BLoC reports that the response has ended.
   final bool isStreaming;
+
+  /// Whether [text] is revealed one tick at a time.
+  ///
+  /// Pass false for an answer that is already finished — whether it was
+  /// complete at mount or just ended — so it appears whole instead of being
+  /// retyped. Set it back to true only while an answer is actively generating.
+  final bool revealText;
 
   /// Styles applied to the rendered markdown.
   final MarkdownStyleSheet? styleSheet;
@@ -150,6 +158,12 @@ class _StreamingMarkdownBodyState extends State<StreamingMarkdownBody> with Sing
         _controller.reset();
       } else {
         _controller.setText(widget.text!);
+        // Text handed to a message that is no longer revealing is a finished
+        // answer — often the server's canonical copy replacing the deltas.
+        // Typing it out again would replay an answer the reader already saw.
+        if (!widget.revealText) {
+          _controller.skipToEnd();
+        }
       }
     }
 
@@ -200,6 +214,12 @@ class _StreamingMarkdownBodyState extends State<StreamingMarkdownBody> with Sing
       return;
     }
     _controller.setText(text);
+
+    // Text already present at mount is history, not a live answer, so a caller
+    // that reopens a finished message can show it whole instead of retyping it.
+    if (!widget.revealText) {
+      _controller.skipToEnd();
+    }
   }
 
   void _onReveal() {

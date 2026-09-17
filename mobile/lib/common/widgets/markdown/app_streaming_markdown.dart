@@ -25,6 +25,7 @@ class AppStreamingMarkdown extends StatelessWidget {
     this.stream,
     this.isStreaming = false,
     this.styleSheet,
+    this.revealText = true,
     this.charsPerTick = 2,
     this.tickInterval = const Duration(milliseconds: 33),
     this.showCaret = true,
@@ -48,6 +49,13 @@ class AppStreamingMarkdown extends StatelessWidget {
   /// It keeps the caret visible and postpones [onCompleted] after the revealed
   /// buffer catches up. A stream source remains active until it closes instead.
   final bool isStreaming;
+
+  /// Whether [text] is typed out or shown at once.
+  ///
+  /// Pass false for an answer that is already finished — whether it was
+  /// complete at mount or just ended — so it is never retyped. Keep it true
+  /// only while an answer is actively generating.
+  final bool revealText;
 
   /// Overrides merged over the app's default markdown styling.
   final MarkdownStyleSheet? styleSheet;
@@ -83,6 +91,7 @@ class AppStreamingMarkdown extends StatelessWidget {
       contentKey: AppStreamingMarkdownKey.body,
       stream: stream,
       isStreaming: isStreaming,
+      revealText: revealText,
       styleSheet: _defaultStyleSheet(context).merge(styleSheet),
       charsPerTick: charsPerTick,
       tickInterval: tickInterval,

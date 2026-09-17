@@ -63,7 +63,7 @@ void main() {
       for (final style in colored) {
         expect(
           style.color!.a,
-          closeTo(0.5, 0.001),
+          closeTo(0.6, 0.001),
           reason: 'bold/code spans must stay as dimmed as the plain text',
         );
       }
