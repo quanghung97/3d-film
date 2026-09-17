@@ -68,8 +68,14 @@
 
   "askPriestTitle": "Ask The Priest",
   "@askPriestTitle": {"description": "Ask The Priest screen title"},
-  "askPriestRemainingToday": "1 of 1 remaining today",
-  "@askPriestRemainingToday": {"description": "Remaining daily questions"},
+  "askPriestRemainingToday": "{remaining} of {limit} remaining today",
+  "@askPriestRemainingToday": {
+    "description": "Remaining daily questions",
+    "placeholders": {
+      "remaining": {"type": "int"},
+      "limit": {"type": "int"}
+    }
+  },
 
   "cardSelectPro": "PRO",
   "@cardSelectPro": {"description": "Paid-tier badge on a selectable card"},

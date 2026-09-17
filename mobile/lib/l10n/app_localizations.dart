@@ -227,8 +227,8 @@ abstract class AppLocalizations {
   /// Remaining daily questions
   ///
   /// In en, this message translates to:
-  /// **'1 of 1 remaining today'**
-  String get askPriestRemainingToday;
+  /// **'{remaining} of {limit} remaining today'**
+  String askPriestRemainingToday(int remaining, int limit);
 
   /// Paid-tier badge on a selectable card
   ///

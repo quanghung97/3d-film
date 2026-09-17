@@ -105,6 +105,32 @@ abstract class PaymentSubscriptionSnapshotEntity
   }) = _PaymentSubscriptionSnapshotEntity;
 }
 
+/// Server-reported conversation asks left in the current period.
+///
+/// Display only — the send endpoint stays authoritative, so a UI must treat a
+/// non-zero [remaining] as "probably allowed", never as a guarantee.
+@freezed
+abstract class ConversationQuotaEntity with _$ConversationQuotaEntity {
+  const ConversationQuotaEntity._();
+
+  const factory ConversationQuotaEntity({
+    /// Asks still available in the current period; never negative.
+    required int remaining,
+
+    /// The account tier's limit for the current period.
+    required int limit,
+  }) = _ConversationQuotaEntity;
+
+  /// Stand-in for a server response that omitted the quota.
+  ///
+  /// Deliberately exhausted: offering an ask the user does not have is worse
+  /// than hiding one they do.
+  static const unknown = ConversationQuotaEntity(remaining: 0, limit: 0);
+
+  /// Whether the user still has at least one ask in this period.
+  bool get hasRemaining => remaining > 0;
+}
+
 /// Raw authoritative payment state consumed by authenticated mobile features.
 @freezed
 abstract class PaymentStateSnapshotEntity with _$PaymentStateSnapshotEntity {
@@ -116,6 +142,10 @@ abstract class PaymentStateSnapshotEntity with _$PaymentStateSnapshotEntity {
 
     /// Latest verified Store subscription, null before any Store lineage exists.
     PaymentSubscriptionSnapshotEntity? subscription,
+
+    /// Conversation asks left in the current period, for display only.
+    @Default(ConversationQuotaEntity.unknown)
+    ConversationQuotaEntity conversationQuota,
   }) = _PaymentStateSnapshotEntity;
 
   /// True only when the server has returned the Pro entitlement tier.

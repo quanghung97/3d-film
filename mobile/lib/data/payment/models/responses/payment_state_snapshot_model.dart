@@ -13,6 +13,9 @@ abstract class PaymentStateSnapshotModel with _$PaymentStateSnapshotModel {
 
     /// `subscription` is null before any Store lineage exists for the account.
     PaymentSubscriptionSnapshotModel? subscription,
+
+    /// `conversationQuota` is absent on servers older than the quota contract.
+    ConversationQuotaModel? conversationQuota,
   }) = _PaymentStateSnapshotModel;
 
   factory PaymentStateSnapshotModel.fromJson(Map<String, dynamic> json) =>
@@ -25,7 +28,30 @@ PaymentStateSnapshotEntity paymentStateSnapshotToEntity(
 ) => PaymentStateSnapshotEntity(
   entitlement: snapshot.entitlement.toEntity(),
   subscription: snapshot.subscription?.toEntity(),
+  conversationQuota:
+      snapshot.conversationQuota?.toEntity() ??
+      ConversationQuotaEntity.unknown,
 );
+
+/// Raw conversation quota returned inside a payment state snapshot.
+@Freezed(fromJson: true, toJson: false)
+abstract class ConversationQuotaModel with _$ConversationQuotaModel {
+  const ConversationQuotaModel._();
+
+  const factory ConversationQuotaModel({
+    /// `remaining` is the server-counted asks left in the current period.
+    required int remaining,
+
+    /// `limit` is the account tier's allowance for the current period.
+    required int limit,
+  }) = _ConversationQuotaModel;
+
+  factory ConversationQuotaModel.fromJson(Map<String, dynamic> json) =>
+      _$ConversationQuotaModelFromJson(json);
+
+  ConversationQuotaEntity toEntity() =>
+      ConversationQuotaEntity(remaining: remaining, limit: limit);
+}
 
 /// Raw nested entitlement object returned inside a payment state snapshot.
 @Freezed(fromJson: true, toJson: false)

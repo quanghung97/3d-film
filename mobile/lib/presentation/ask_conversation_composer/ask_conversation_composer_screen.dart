@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
-import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/common/widgets/ask_priest_app_bar.dart';
 import 'package:lifelight/presentation/ask_conversation_composer/keys/ask_conversation_composer_key.dart';
 
 class AskConversationComposerScreen extends StatelessWidget {
@@ -8,16 +7,9 @@ class AskConversationComposerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-
-    return Scaffold(
+    return const Scaffold(
       key: AskConversationComposerKey.screen,
-      body: SafeArea(
-        child: AppBarWrapper(
-          title: l10n.askPriestTitle,
-          description: l10n.askPriestRemainingToday,
-        ),
-      ),
+      body: SafeArea(child: AskPriestAppBar()),
     );
   }
 }

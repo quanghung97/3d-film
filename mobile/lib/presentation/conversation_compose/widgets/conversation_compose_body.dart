@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
+import 'package:lifelight/common/widgets/ask_priest_app_bar.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/conversation_compose/widgets/conversation_compose_empty_state.dart';
@@ -24,10 +24,7 @@ class ConversationComposeBody extends StatelessWidget {
               //* Conversation Header Section: back navigation, title, and quota copy.
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: AppBarWrapper(
-                  title: l10n.askPriestTitle,
-                  description: l10n.askPriestRemainingToday,
-                ),
+                child: const AskPriestAppBar(),
               ),
               //* Empty Composer Section: priest illustration and guidance.
               Expanded(

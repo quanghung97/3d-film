@@ -13,7 +13,7 @@
   "bottomNavProfile": "Hồ sơ",
 
   "askPriestTitle": "Hỏi The Priest",
-  "askPriestRemainingToday": "Còn 1 lượt trong hôm nay",
+  "askPriestRemainingToday": "Còn {remaining}/{limit} lượt trong hôm nay",
 
   "cardSelectPro": "PRO",
   "inputCharacterCount": "{count}/{max} ký tự",

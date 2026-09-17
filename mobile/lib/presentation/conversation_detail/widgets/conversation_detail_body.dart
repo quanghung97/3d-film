@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
+import 'package:lifelight/common/widgets/ask_priest_app_bar.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -51,7 +51,6 @@ class ConversationDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -62,10 +61,7 @@ class ConversationDetailBody extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: AppBarWrapper(
-                  title: l10n.askPriestTitle,
-                  description: l10n.askPriestRemainingToday,
-                ),
+                child: const AskPriestAppBar(),
               ),
               Expanded(
                 child: _ConversationDetailContent(

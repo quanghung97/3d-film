@@ -88,7 +88,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askPriestTitle => 'Ask The Priest';
 
   @override
-  String get askPriestRemainingToday => '1 of 1 remaining today';
+  String askPriestRemainingToday(int remaining, int limit) {
+    return '$remaining of $limit remaining today';
+  }
 
   @override
   String get cardSelectPro => 'PRO';

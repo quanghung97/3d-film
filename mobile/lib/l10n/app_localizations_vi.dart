@@ -88,7 +88,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get askPriestTitle => 'Hỏi The Priest';
 
   @override
-  String get askPriestRemainingToday => 'Còn 1 lượt trong hôm nay';
+  String askPriestRemainingToday(int remaining, int limit) {
+    return 'Còn $remaining/$limit lượt trong hôm nay';
+  }
 
   @override
   String get cardSelectPro => 'PRO';
