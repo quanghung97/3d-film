@@ -24,6 +24,7 @@ import 'package:lifelight/presentation/conversation_compose/keys/conversation_co
 import 'package:lifelight/presentation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/conversation_detail/conversation_detail_screen.dart';
 import 'package:lifelight/presentation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/conversation_detail/widgets/conversation_message_list.dart';
 
 void main() {
   testWidgets('renders distinct user and assistant chat bubbles', (
@@ -137,6 +138,67 @@ void main() {
       find.byKey(ConversationDetailKey.incompleteFooter('assistant-1')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('requests older messages only after a user scroll', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final scrollController = ScrollController();
+    addTearDown(scrollController.dispose);
+    var requestCount = 0;
+
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          theme: AppTheme.dark,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ConversationMessageList(
+              messages: [
+                for (var index = 0; index < 20; index++)
+                  _message(
+                    'message-$index',
+                    content: 'Message $index with enough text to fill a row.',
+                    createdAt: index,
+                  ),
+              ],
+              scrollController: scrollController,
+              onOlderMessagesRequested: () => requestCount++,
+              isLoadingOlder: false,
+              hasOlderMessages: true,
+              olderPageError: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    scrollController.jumpTo(scrollController.position.maxScrollExtent);
+    await tester.pump();
+
+    unawaited(
+      scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.linear,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(requestCount, 0);
+
+    scrollController.jumpTo(scrollController.position.maxScrollExtent);
+    await tester.pump();
+    await tester.drag(
+      find.byKey(ConversationDetailKey.scrollable),
+      const Offset(0, 2000),
+    );
+    await tester.pump();
+
+    expect(requestCount, greaterThan(0));
   });
 }
 

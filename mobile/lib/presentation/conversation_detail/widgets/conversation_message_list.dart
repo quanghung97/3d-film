@@ -143,6 +143,7 @@ class _ConversationMessageListState extends State<ConversationMessageList> {
       return false;
     }
     if (notification is ScrollUpdateNotification &&
+        notification.dragDetails != null &&
         notification.metrics.extentBefore <= _topThreshold &&
         widget.hasOlderMessages &&
         !widget.isLoadingOlder) {
