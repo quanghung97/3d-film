@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../support/test_auth_bloc.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +9,7 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -282,8 +284,14 @@ Widget _harness(ConversationDetailBloc bloc) => ScreenUtilPlusInit(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider.value(
-      value: bloc,
+    home: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: bloc),
+        // The composer gates its send action on a resolved entitlement.
+        BlocProvider<AuthBloc>(
+          create: (_) => TestAuthBloc.withQuota(remaining: 1, limit: 1),
+        ),
+      ],
       child: const ConversationDetailScreen(),
     ),
   ),

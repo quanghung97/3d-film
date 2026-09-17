@@ -880,13 +880,13 @@ return unauthenticated(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError)?  authenticated,TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isColdStartSession)?  onboardingRequired,TResult Function()?  unauthenticated,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement)?  authenticated,TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement,  bool isColdStartSession)?  onboardingRequired,TResult Function()?  unauthenticated,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
 return loading();case AuthAuthenticated() when authenticated != null:
-return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError);case AuthOnboardingRequired() when onboardingRequired != null:
-return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isColdStartSession);case AuthUnauthenticated() when unauthenticated != null:
+return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement);case AuthOnboardingRequired() when onboardingRequired != null:
+return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.isColdStartSession);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated();case _:
   return orElse();
 
@@ -905,13 +905,13 @@ return unauthenticated();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError)  authenticated,required TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isColdStartSession)  onboardingRequired,required TResult Function()  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement)  authenticated,required TResult Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement,  bool isColdStartSession)  onboardingRequired,required TResult Function()  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthInitial():
 return initial();case AuthLoading():
 return loading();case AuthAuthenticated():
-return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError);case AuthOnboardingRequired():
-return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isColdStartSession);case AuthUnauthenticated():
+return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement);case AuthOnboardingRequired():
+return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.isColdStartSession);case AuthUnauthenticated():
 return unauthenticated();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -926,13 +926,13 @@ return unauthenticated();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError)?  authenticated,TResult? Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isColdStartSession)?  onboardingRequired,TResult? Function()?  unauthenticated,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement)?  authenticated,TResult? Function( UserEntity user,  PaymentStateSnapshotEntity? paymentState,  ApiException? entitlementRefreshError,  bool isRefreshingEntitlement,  bool isColdStartSession)?  onboardingRequired,TResult? Function()?  unauthenticated,}) {final _that = this;
 switch (_that) {
 case AuthInitial() when initial != null:
 return initial();case AuthLoading() when loading != null:
 return loading();case AuthAuthenticated() when authenticated != null:
-return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError);case AuthOnboardingRequired() when onboardingRequired != null:
-return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isColdStartSession);case AuthUnauthenticated() when unauthenticated != null:
+return authenticated(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement);case AuthOnboardingRequired() when onboardingRequired != null:
+return onboardingRequired(_that.user,_that.paymentState,_that.entitlementRefreshError,_that.isRefreshingEntitlement,_that.isColdStartSession);case AuthUnauthenticated() when unauthenticated != null:
 return unauthenticated();case _:
   return null;
 
@@ -1009,12 +1009,14 @@ String toString() {
 
 
 class AuthAuthenticated implements AuthState {
-  const AuthAuthenticated(this.user, {this.paymentState, this.entitlementRefreshError});
+  const AuthAuthenticated(this.user, {this.paymentState, this.entitlementRefreshError, this.isRefreshingEntitlement = false});
   
 
  final  UserEntity user;
  final  PaymentStateSnapshotEntity? paymentState;
  final  ApiException? entitlementRefreshError;
+/// True while a payment-state refresh is in flight for this session.
+@JsonKey() final  bool isRefreshingEntitlement;
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
@@ -1026,16 +1028,16 @@ $AuthAuthenticatedCopyWith<AuthAuthenticated> get copyWith => _$AuthAuthenticate
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAuthenticated&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAuthenticated&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isRefreshingEntitlement, isRefreshingEntitlement) || other.isRefreshingEntitlement == isRefreshingEntitlement));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user,paymentState,entitlementRefreshError);
+int get hashCode => Object.hash(runtimeType,user,paymentState,entitlementRefreshError,isRefreshingEntitlement);
 
 @override
 String toString() {
-  return 'AuthState.authenticated(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError)';
+  return 'AuthState.authenticated(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isRefreshingEntitlement: $isRefreshingEntitlement)';
 }
 
 
@@ -1046,7 +1048,7 @@ abstract mixin class $AuthAuthenticatedCopyWith<$Res> implements $AuthStateCopyW
   factory $AuthAuthenticatedCopyWith(AuthAuthenticated value, $Res Function(AuthAuthenticated) _then) = _$AuthAuthenticatedCopyWithImpl;
 @useResult
 $Res call({
- UserEntity user, PaymentStateSnapshotEntity? paymentState, ApiException? entitlementRefreshError
+ UserEntity user, PaymentStateSnapshotEntity? paymentState, ApiException? entitlementRefreshError, bool isRefreshingEntitlement
 });
 
 
@@ -1063,12 +1065,13 @@ class _$AuthAuthenticatedCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? paymentState = freezed,Object? entitlementRefreshError = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? paymentState = freezed,Object? entitlementRefreshError = freezed,Object? isRefreshingEntitlement = null,}) {
   return _then(AuthAuthenticated(
 null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
 as PaymentStateSnapshotEntity?,entitlementRefreshError: freezed == entitlementRefreshError ? _self.entitlementRefreshError : entitlementRefreshError // ignore: cast_nullable_to_non_nullable
-as ApiException?,
+as ApiException?,isRefreshingEntitlement: null == isRefreshingEntitlement ? _self.isRefreshingEntitlement : isRefreshingEntitlement // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -1100,12 +1103,14 @@ $PaymentStateSnapshotEntityCopyWith<$Res>? get paymentState {
 
 
 class AuthOnboardingRequired implements AuthState {
-  const AuthOnboardingRequired(this.user, {this.paymentState, this.entitlementRefreshError, this.isColdStartSession = false});
+  const AuthOnboardingRequired(this.user, {this.paymentState, this.entitlementRefreshError, this.isRefreshingEntitlement = false, this.isColdStartSession = false});
   
 
  final  UserEntity user;
  final  PaymentStateSnapshotEntity? paymentState;
  final  ApiException? entitlementRefreshError;
+/// True while a payment-state refresh is in flight for this session.
+@JsonKey() final  bool isRefreshingEntitlement;
 /// True only when this onboarding state came from startup restoration.
 @JsonKey() final  bool isColdStartSession;
 
@@ -1119,16 +1124,16 @@ $AuthOnboardingRequiredCopyWith<AuthOnboardingRequired> get copyWith => _$AuthOn
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingRequired&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isColdStartSession, isColdStartSession) || other.isColdStartSession == isColdStartSession));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingRequired&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isRefreshingEntitlement, isRefreshingEntitlement) || other.isRefreshingEntitlement == isRefreshingEntitlement)&&(identical(other.isColdStartSession, isColdStartSession) || other.isColdStartSession == isColdStartSession));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user,paymentState,entitlementRefreshError,isColdStartSession);
+int get hashCode => Object.hash(runtimeType,user,paymentState,entitlementRefreshError,isRefreshingEntitlement,isColdStartSession);
 
 @override
 String toString() {
-  return 'AuthState.onboardingRequired(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isColdStartSession: $isColdStartSession)';
+  return 'AuthState.onboardingRequired(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isRefreshingEntitlement: $isRefreshingEntitlement, isColdStartSession: $isColdStartSession)';
 }
 
 
@@ -1139,7 +1144,7 @@ abstract mixin class $AuthOnboardingRequiredCopyWith<$Res> implements $AuthState
   factory $AuthOnboardingRequiredCopyWith(AuthOnboardingRequired value, $Res Function(AuthOnboardingRequired) _then) = _$AuthOnboardingRequiredCopyWithImpl;
 @useResult
 $Res call({
- UserEntity user, PaymentStateSnapshotEntity? paymentState, ApiException? entitlementRefreshError, bool isColdStartSession
+ UserEntity user, PaymentStateSnapshotEntity? paymentState, ApiException? entitlementRefreshError, bool isRefreshingEntitlement, bool isColdStartSession
 });
 
 
@@ -1156,12 +1161,13 @@ class _$AuthOnboardingRequiredCopyWithImpl<$Res>
 
 /// Create a copy of AuthState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? paymentState = freezed,Object? entitlementRefreshError = freezed,Object? isColdStartSession = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? user = null,Object? paymentState = freezed,Object? entitlementRefreshError = freezed,Object? isRefreshingEntitlement = null,Object? isColdStartSession = null,}) {
   return _then(AuthOnboardingRequired(
 null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity,paymentState: freezed == paymentState ? _self.paymentState : paymentState // ignore: cast_nullable_to_non_nullable
 as PaymentStateSnapshotEntity?,entitlementRefreshError: freezed == entitlementRefreshError ? _self.entitlementRefreshError : entitlementRefreshError // ignore: cast_nullable_to_non_nullable
-as ApiException?,isColdStartSession: null == isColdStartSession ? _self.isColdStartSession : isColdStartSession // ignore: cast_nullable_to_non_nullable
+as ApiException?,isRefreshingEntitlement: null == isRefreshingEntitlement ? _self.isRefreshingEntitlement : isRefreshingEntitlement // ignore: cast_nullable_to_non_nullable
+as bool,isColdStartSession: null == isColdStartSession ? _self.isColdStartSession : isColdStartSession // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

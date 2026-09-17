@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -17,6 +18,7 @@ class ConversationComposeInputBar extends StatefulWidget {
     this.onSend,
     this.isSending = false,
     this.enabled = true,
+    this.isLoading = false,
     super.key,
   });
 
@@ -26,6 +28,12 @@ class ConversationComposeInputBar extends StatefulWidget {
   final String placeholder;
   final bool isSending;
   final bool enabled;
+
+  /// Whether the composer is waiting on the data that decides if it can send.
+  ///
+  /// Shows a spinner on the send action; the field itself stays usable so the
+  /// reader can type while the entitlement resolves.
+  final bool isLoading;
 
   @override
   State<ConversationComposeInputBar> createState() =>
@@ -62,6 +70,7 @@ class _ConversationComposeInputBarState
 
   bool get _canSend =>
       _fieldEnabled &&
+      !widget.isLoading &&
       widget.onSend != null &&
       widget.controller.text.trim().isNotEmpty &&
       widget.controller.text.length <= SendMessageInput.maxMessageLength;
@@ -160,13 +169,18 @@ class _ConversationComposeInputBarState
                 onPressed: _canSend ? _submit : null,
                 padding: EdgeInsets.zero,
                 constraints: BoxConstraints.tightFor(width: 44.r, height: 44.r),
-                icon: Icon(
-                  Icons.north_east,
-                  size: 24.r,
-                  color: colors.text.onPrimary.withValues(
-                    alpha: _canSend ? 1 : 0.5,
-                  ),
-                ),
+                icon: widget.isLoading
+                    ? AppCircularProgress(
+                        key: ConversationComposeKey.sendLoading,
+                        size: 20.r,
+                      )
+                    : Icon(
+                        Icons.north_east,
+                        size: 24.r,
+                        color: colors.text.onPrimary.withValues(
+                          alpha: _canSend ? 1 : 0.5,
+                        ),
+                      ),
               ),
             ),
           ),

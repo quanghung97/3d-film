@@ -126,6 +126,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     final requestId = ++_entitlementRequestId;
     final userId = user.id;
+    _emitUserState(emit, user, isRefreshingEntitlement: true);
     try {
       final snapshot = await _paymentRepository.getEntitlement();
       add(
@@ -198,6 +199,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     PaymentStateSnapshotEntity? paymentState,
     ApiException? entitlementRefreshError,
     bool? isColdStartSession,
+    bool isRefreshingEntitlement = false,
   }) {
     final shouldUseColdStartProfileCheck =
         isColdStartSession ??
@@ -207,13 +209,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           _ => false,
         };
 
+    // A refresh keeps the previous snapshot on screen while it runs, so the
+    // quota copy does not blank out between two known-good values.
+    final resolvedPaymentState = paymentState ?? state.paymentState;
+
     if (!user.hasCompletedOnboarding) {
       emit(
         AuthState.onboardingRequired(
           user,
-          paymentState: paymentState,
+          paymentState: resolvedPaymentState,
           entitlementRefreshError: entitlementRefreshError,
           isColdStartSession: shouldUseColdStartProfileCheck,
+          isRefreshingEntitlement: isRefreshingEntitlement,
         ),
       );
       return;
@@ -222,8 +229,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(
       AuthState.authenticated(
         user,
-        paymentState: paymentState,
+        paymentState: resolvedPaymentState,
         entitlementRefreshError: entitlementRefreshError,
+        isRefreshingEntitlement: isRefreshingEntitlement,
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/common/widgets/entitlement_gate.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -83,13 +84,21 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                   ),
                 ),
           ),
-          bottomNavigationBar: ConversationComposeInputBar(
-            controller: _messageController,
-            placeholder: l10n.conversationComposePlaceholder,
-            isSending: state.isSubmitting || state.hasActiveGeneration,
-            enabled: state.conversation != null || state.acceptedSeed != null,
-            onSend: () => context.read<ConversationDetailBloc>().add(
-              ConversationDetailEvent.messageSubmitted(_messageController.text),
+          bottomNavigationBar: EntitlementGate(
+            // The composer also needs a thread to send into, so both the quota
+            // and the conversation must have landed.
+            alsoWaitFor:
+                state.conversation != null || state.acceptedSeed != null,
+            builder: (context, isReady) => ConversationComposeInputBar(
+              controller: _messageController,
+              placeholder: l10n.conversationComposePlaceholder,
+              isSending: state.isSubmitting || state.hasActiveGeneration,
+              isLoading: !isReady,
+              onSend: () => context.read<ConversationDetailBloc>().add(
+                ConversationDetailEvent.messageSubmitted(
+                  _messageController.text,
+                ),
+              ),
             ),
           ),
         ),

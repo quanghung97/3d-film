@@ -29,7 +29,7 @@ void main() {
     expect(tester.widget<IconButton>(send).onPressed, isNull);
     expect(
       tester.getSize(find.byKey(ConversationComposeKey.inputBar)).height,
-      closeTo(88, 0.001),
+      closeTo(92, 0.001),
     );
   });
 
@@ -83,6 +83,54 @@ void main() {
     final send = find.byKey(ConversationComposeKey.sendAction);
     expect(tester.widget<TextField>(field).enabled, isFalse);
     expect(tester.widget<IconButton>(send).onPressed, isNull);
+  });
+
+  testWidgets('shows a spinner in place of the send icon while disabled', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final controller = TextEditingController(text: 'A question');
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _harness(
+        ConversationComposeInputBar(
+          controller: controller,
+          onChanged: (_) {},
+          onSend: () {},
+          placeholder: 'Enter your question...',
+          isLoading: true,
+        ),
+      ),
+    );
+
+    expect(find.byKey(ConversationComposeKey.sendLoading), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(ConversationComposeKey.sendAction))
+          .onPressed,
+      isNull,
+      reason: 'a loading composer must not accept a submit',
+    );
+  });
+
+  testWidgets('shows no spinner once the composer is usable', (tester) async {
+    _setFigmaViewport(tester);
+    final controller = TextEditingController(text: 'A question');
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _harness(
+        ConversationComposeInputBar(
+          controller: controller,
+          onChanged: (_) {},
+          onSend: () {},
+          placeholder: 'Enter your question...',
+        ),
+      ),
+    );
+
+    expect(find.byKey(ConversationComposeKey.sendLoading), findsNothing);
   });
 }
 

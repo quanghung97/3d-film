@@ -514,6 +514,77 @@ void main() {
       await bloc.close();
     },
   );
+
+  group('isRefreshingEntitlement', () {
+    test('is set while a refresh is in flight and cleared when it lands', () async {
+      final pending = Completer<PaymentStateSnapshotEntity>();
+      final bloc = _bloc(
+        paymentRepository: _QueuedPaymentRepository([pending.future]),
+      );
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        bloc.state.isRefreshingEntitlement,
+        isFalse,
+        reason: 'no refresh has been requested yet',
+      );
+
+      // The refresh stays pending until this test completes it, so the
+      // in-flight window is observable rather than a timing race.
+      bloc.add(const AuthEvent.entitlementRefreshRequested());
+      await Future<void>.delayed(Duration.zero);
+      expect(
+        bloc.state.isRefreshingEntitlement,
+        isTrue,
+        reason: 'the send action must stay disabled until the quota lands',
+      );
+
+      pending.complete(
+        const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+      expect(bloc.state.isRefreshingEntitlement, isFalse);
+      await bloc.close();
+    });
+
+    test('clears the flag when the refresh fails', () async {
+      final bloc = _bloc(
+        paymentRepository: _PaymentRepository(
+          error: ApiException.error(Exception('offline')),
+        ),
+      );
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'en',
+      );
+
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const AuthEvent.entitlementRefreshRequested());
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        bloc.state.isRefreshingEntitlement,
+        isFalse,
+        reason: 'a failed refresh must not leave send disabled forever',
+      );
+      await bloc.close();
+    });
+  });
 }
 
 AuthBloc _bloc({

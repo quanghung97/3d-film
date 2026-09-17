@@ -17,6 +17,9 @@ abstract final class ConversationComposeKey {
   );
 
   /// The action that submits the current question.
+  /// The spinner shown in place of the send icon while the composer is busy.
+  static const sendLoading = ValueKey<String>('conversationCompose.sendLoading');
+
   static const sendAction = ValueKey<String>('conversationCompose.sendAction');
 
   /// The localized empty-state description.

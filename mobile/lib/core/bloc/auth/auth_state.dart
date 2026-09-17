@@ -14,6 +14,9 @@ sealed class AuthState with _$AuthState {
     UserEntity user, {
     PaymentStateSnapshotEntity? paymentState,
     ApiException? entitlementRefreshError,
+
+    /// True while a payment-state refresh is in flight for this session.
+    @Default(false) bool isRefreshingEntitlement,
   }) = AuthAuthenticated;
 
   /// Authentication succeeded but the user must complete onboarding first.
@@ -21,6 +24,9 @@ sealed class AuthState with _$AuthState {
     UserEntity user, {
     PaymentStateSnapshotEntity? paymentState,
     ApiException? entitlementRefreshError,
+
+    /// True while a payment-state refresh is in flight for this session.
+    @Default(false) bool isRefreshingEntitlement,
     /// True only when this onboarding state came from startup restoration.
     @Default(false) bool isColdStartSession,
   }) = AuthOnboardingRequired;
@@ -44,6 +50,17 @@ extension AuthStateX on AuthState {
       : this is AuthOnboardingRequired
       ? (this as AuthOnboardingRequired).paymentState
       : null;
+
+  /// True while the payment-state refresh for this session is still in flight.
+  ///
+  /// Ask surfaces keep their send action disabled until this clears, so a user
+  /// cannot submit against a quota that has not been resolved yet.
+  bool get isRefreshingEntitlement => switch (this) {
+    AuthAuthenticated(:final isRefreshingEntitlement) ||
+    AuthOnboardingRequired(:final isRefreshingEntitlement) =>
+      isRefreshingEntitlement,
+    _ => false,
+  };
 
   ApiException? get entitlementRefreshError => this is AuthAuthenticated
       ? (this as AuthAuthenticated).entitlementRefreshError

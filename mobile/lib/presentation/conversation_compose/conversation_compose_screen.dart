@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/common/widgets/entitlement_gate.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/app/router/routes.dart';
@@ -60,12 +61,17 @@ class _ConversationComposeScreenState extends State<ConversationComposeScreen> {
         body: const ConversationComposeBody(),
         bottomNavigationBar:
             BlocBuilder<ConversationComposeBloc, ConversationComposeState>(
-              builder: (context, state) => ConversationComposeInputBar(
-                controller: _questionController,
-                placeholder: l10n.conversationComposePlaceholder,
-                isSending: state.isSubmitting,
-                onSend: () => context.read<ConversationComposeBloc>().add(
-                  ConversationComposeEvent.submitted(_questionController.text),
+              builder: (context, state) => EntitlementGate(
+                builder: (context, isReady) => ConversationComposeInputBar(
+                  controller: _questionController,
+                  placeholder: l10n.conversationComposePlaceholder,
+                  isSending: state.isSubmitting,
+                  isLoading: !isReady,
+                  onSend: () => context.read<ConversationComposeBloc>().add(
+                    ConversationComposeEvent.submitted(
+                      _questionController.text,
+                    ),
+                  ),
                 ),
               ),
             ),

@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
@@ -18,6 +19,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/conversation_compose/bloc/conversation_compose_bloc.dart';
 import 'package:lifelight/presentation/conversation_compose/conversation_compose_screen.dart';
 import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
+import '../../support/test_auth_bloc.dart';
 
 import '../../support/conversation_repository_test_stubs.dart';
 
@@ -52,8 +54,13 @@ void main() {
         GoRoute(path: '/home', builder: (context, state) => const SizedBox()),
         GoRoute(
           path: '/compose',
-          builder: (context, state) => BlocProvider.value(
-            value: bloc,
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider.value(value: bloc),
+              BlocProvider<AuthBloc>(
+                create: (_) => TestAuthBloc.withQuota(remaining: 1, limit: 1),
+              ),
+            ],
             child: const ConversationComposeScreen(),
           ),
         ),
@@ -118,8 +125,14 @@ Widget _harness(ConversationComposeBloc bloc) => ScreenUtilPlusInit(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider.value(
-      value: bloc,
+    home: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: bloc),
+        // The composer gates its send action on a resolved entitlement.
+        BlocProvider<AuthBloc>(
+          create: (_) => TestAuthBloc.withQuota(remaining: 1, limit: 1),
+        ),
+      ],
       child: const ConversationComposeScreen(),
     ),
   ),
