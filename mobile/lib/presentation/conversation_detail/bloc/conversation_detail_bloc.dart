@@ -568,9 +568,15 @@ class ConversationDetailBloc
     );
   }
 
+  /// Arms the next reconnect attempt for the current outage.
+  ///
+  /// Handlers for different events run concurrently under the default bloc
+  /// transformer, so a stream failure can reach this while a reconcile is still
+  /// in flight. An armed timer already represents this outage's next attempt,
+  /// so a second caller is a no-op rather than a second increment.
   void _scheduleReconnect() {
     if (_isBackground || _conversationId == null) return;
-    _reconnectTimer?.cancel();
+    if (_reconnectTimer != null) return;
     final seconds = 1 << _reconnectAttempt.clamp(0, 4);
     final delay = Duration(
       milliseconds: Duration(seconds: seconds).inMilliseconds,
