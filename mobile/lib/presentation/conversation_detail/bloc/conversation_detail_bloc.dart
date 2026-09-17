@@ -33,6 +33,7 @@ class ConversationDetailBloc
     @factoryParam this._ownerUserId,
   ) : super(const ConversationDetailState()) {
     on<ConversationDetailStarted>(_onStarted);
+    on<ConversationDetailReconcileRequested>(_onReconcileRequested);
     on<ConversationDetailOlderMessagesRequested>(_onOlderMessagesRequested);
     on<ConversationDetailMessageSubmitted>(_onMessageSubmitted);
     on<ConversationDetailStreamEventReceived>(_onStreamEventReceived);
@@ -78,19 +79,48 @@ class ConversationDetailBloc
   ) async {
     final conversationId = event.conversationId.trim();
     if (conversationId.isEmpty) return;
+    // A fresh route lifecycle: no realtime history carries over.
+    _reconnectAttempt = 0;
+    _retryableMessage = null;
+    _retryableClientMessageId = null;
+    await _loadRoute(
+      emit,
+      conversationId: conversationId,
+      acceptedSeed: event.acceptedSeed,
+    );
+  }
 
+  Future<void> _onReconcileRequested(
+    ConversationDetailReconcileRequested event,
+    Emitter<ConversationDetailState> emit,
+  ) async {
+    final conversationId = _conversationId;
+    if (conversationId == null) return;
+    // Same logical session: keep the accumulated reconnect history so a resume,
+    // an accepted follow-up, or a 409 recovery cannot reset an ongoing outage
+    // back to its first step.
+    await _loadRoute(
+      emit,
+      conversationId: conversationId,
+      acceptedSeed: event.acceptedSeed,
+    );
+  }
+
+  Future<void> _loadRoute(
+    Emitter<ConversationDetailState> emit, {
+    required String conversationId,
+    ConversationAcceptedSeed? acceptedSeed,
+  }) async {
     final requestVersion = ++_requestVersion;
     _conversationId = conversationId;
     _isBackground = false;
-    _reconnectAttempt = 0;
     _reconnectTimer?.cancel();
-    _retryableMessage = null;
-    _retryableClientMessageId = null;
+    _reconnectTimer = null;
     await _cancelStream();
     if (emit.isDone || requestVersion != _requestVersion) return;
 
-    final routeSeed = event.acceptedSeed?.conversationId == conversationId
-        ? event.acceptedSeed
+    final routeSeed = acceptedSeed?.conversationId == conversationId
+        ? acceptedSeed
         : null;
     final cachedEntry = await _readCache(conversationId);
     if (emit.isDone || requestVersion != _requestVersion) return;
@@ -143,24 +173,33 @@ class ConversationDetailBloc
       unawaited(_persistSeed(cachedSeed));
     }
 
-    await _loadNetworkSnapshot(
+    final outcome = await _loadNetworkSnapshot(
       emit,
       requestVersion: requestVersion,
       retainCacheOnFailure: cachedDetail != null,
     );
+    if (outcome == _SnapshotOutcome.offlineWithActiveGeneration) {
+      _scheduleReconnect();
+    }
   }
 
-  Future<void> _loadNetworkSnapshot(
+  /// Fetches and reconciles the authoritative snapshot.
+  ///
+  /// It reports what happened and never schedules a retry itself: reconnect
+  /// policy belongs to the event handler that orchestrates the cycle.
+  Future<_SnapshotOutcome> _loadNetworkSnapshot(
     Emitter<ConversationDetailState> emit, {
     required int requestVersion,
     required bool retainCacheOnFailure,
   }) async {
     final conversationId = _conversationId;
-    if (conversationId == null) return;
+    if (conversationId == null) return _SnapshotOutcome.aborted;
 
     try {
       final detail = await _repository.getConversation(conversationId);
-      if (emit.isDone || requestVersion != _requestVersion) return;
+      if (emit.isDone || requestVersion != _requestVersion) {
+        return _SnapshotOutcome.aborted;
+      }
 
       final nextState =
           _stateFromSnapshot(
@@ -179,8 +218,11 @@ class ConversationDetailBloc
       unawaited(_writeCache());
       unawaited(_markRead(conversationId));
       await _subscribeToActive(emit);
+      return _SnapshotOutcome.success;
     } on Object catch (error, stackTrace) {
-      if (emit.isDone || requestVersion != _requestVersion) return;
+      if (emit.isDone || requestVersion != _requestVersion) {
+        return _SnapshotOutcome.aborted;
+      }
       final apiError = _asApiException(error, stackTrace);
       if (retainCacheOnFailure && state.conversation != null) {
         final hasActiveGeneration = state.hasActiveGeneration;
@@ -195,18 +237,20 @@ class ConversationDetailBloc
             nonBlockingError: apiError,
           ),
         );
-        if (hasActiveGeneration) _scheduleReconnect();
-      } else {
-        emit(
-          state.copyWith(
-            status: AppBlocStatus.failure,
-            isRefreshing: false,
-            connectionState: ConversationConnectionState.offline,
-            pageError: apiError,
-            nonBlockingError: null,
-          ),
-        );
+        return hasActiveGeneration
+            ? _SnapshotOutcome.offlineWithActiveGeneration
+            : _SnapshotOutcome.failed;
       }
+      emit(
+        state.copyWith(
+          status: AppBlocStatus.failure,
+          isRefreshing: false,
+          connectionState: ConversationConnectionState.offline,
+          pageError: apiError,
+          nonBlockingError: null,
+        ),
+      );
+      return _SnapshotOutcome.failed;
     }
   }
 
@@ -298,13 +342,13 @@ class ConversationDetailBloc
         ),
       );
       unawaited(_persistSeed(seed));
-      add(ConversationDetailEvent.started(conversationId, acceptedSeed: seed));
+      add(ConversationDetailEvent.reconcileRequested(acceptedSeed: seed));
     } on Object catch (error, stackTrace) {
       if (emit.isDone || conversationId != _conversationId) return;
       final apiError = _asApiException(error, stackTrace);
       emit(state.copyWith(isSubmitting: false, nonBlockingError: apiError));
       if (apiError.isConflict) {
-        add(ConversationDetailEvent.started(conversationId));
+        add(const ConversationDetailEvent.reconcileRequested());
       }
     }
   }
@@ -443,14 +487,13 @@ class ConversationDetailBloc
         connectionState: ConversationConnectionState.reconnecting,
       ),
     );
-    await _loadNetworkSnapshot(
+    final outcome = await _loadNetworkSnapshot(
       emit,
       requestVersion: requestVersion,
       retainCacheOnFailure: state.conversation != null,
     );
-    if (!emit.isDone &&
-        state.hasActiveGeneration &&
-        state.connectionState == ConversationConnectionState.offline) {
+    if (outcome == _SnapshotOutcome.offlineWithActiveGeneration &&
+        !emit.isDone) {
       emit(
         state.copyWith(
           connectionState: ConversationConnectionState.reconnecting,
@@ -470,7 +513,7 @@ class ConversationDetailBloc
       case AppLifecycleState.resumed:
         _isBackground = false;
         if (_conversationId != null) {
-          add(ConversationDetailEvent.started(_conversationId!));
+          add(const ConversationDetailEvent.reconcileRequested());
         }
         return;
       case AppLifecycleState.hidden:
@@ -729,4 +772,24 @@ class ConversationDetailBloc
 
   ApiException _asApiException(Object error, [StackTrace? stackTrace]) =>
       error is ApiException ? error : ApiException.error(error, stackTrace);
+}
+
+/// Result of one snapshot fetch, used by handlers to decide on a retry.
+///
+/// This describes presentation orchestration only, so it stays private to the
+/// BLoC rather than becoming a domain concept.
+enum _SnapshotOutcome {
+  /// The snapshot was applied.
+  success,
+
+  /// The fetch failed while a generation is still running, so the route is
+  /// showing cached content and the realtime channel needs another attempt.
+  offlineWithActiveGeneration,
+
+  /// The fetch failed with no generation left to reconnect to.
+  failed,
+
+  /// Superseded by a newer request, or the emitter closed. The caller that
+  /// replaced it owns any follow-up.
+  aborted,
 }

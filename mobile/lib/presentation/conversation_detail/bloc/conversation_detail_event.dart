@@ -10,6 +10,16 @@ sealed class ConversationDetailEvent {
     ConversationAcceptedSeed? acceptedSeed,
   }) = ConversationDetailStarted;
 
+  /// Re-syncs the current route against the authoritative server snapshot.
+  ///
+  /// Covers foreground resume, an accepted follow-up, and 409 reconciliation:
+  /// all three continue one logical realtime session. Unlike
+  /// [ConversationDetailEvent.started] the reconnect history is preserved, so a
+  /// successful REST call cannot hide an ongoing SSE outage.
+  const factory ConversationDetailEvent.reconcileRequested({
+    ConversationAcceptedSeed? acceptedSeed,
+  }) = ConversationDetailReconcileRequested;
+
   /// Requests the next older message page.
   const factory ConversationDetailEvent.olderMessagesRequested() =
       ConversationDetailOlderMessagesRequested;
@@ -54,6 +64,16 @@ final class ConversationDetailStarted extends ConversationDetailEvent {
   final String conversationId;
 
   /// Optional accepted seed from the previous compose route.
+  final ConversationAcceptedSeed? acceptedSeed;
+}
+
+/// Re-syncs the current route against the authoritative server snapshot.
+final class ConversationDetailReconcileRequested
+    extends ConversationDetailEvent {
+  /// Creates a reconcile event.
+  const ConversationDetailReconcileRequested({this.acceptedSeed});
+
+  /// Seed accepted by a follow-up that triggered this reconcile.
   final ConversationAcceptedSeed? acceptedSeed;
 }
 

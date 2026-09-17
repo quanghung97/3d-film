@@ -104,6 +104,93 @@ void main() {
     expect(repository.streamOpenCount, opensAfterStart);
   }, timeout: const Timeout(Duration(seconds: 30)));
 
+  test('increments the backoff once per failed reconnect cycle', () async {
+    // The reconnect GET fails, so the cycle must produce exactly one attempt
+    // increment. Two scheduling owners would jump 1s, 4s instead of 1s, 2s.
+    final repository = _ReopeningRepository()..failDetailAfterFirst = true;
+    final bloc = ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+
+    final waits = <Duration>[];
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final detailsBefore = repository.detailCallCount;
+      final start = DateTime.now();
+      if (attempt == 0) {
+        bloc.add(
+          const ConversationDetailEvent.streamFailed(
+            ConversationStreamException('transport down'),
+          ),
+        );
+      }
+      while (repository.detailCallCount == detailsBefore &&
+          DateTime.now().difference(start) < const Duration(seconds: 12)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      waits.add(DateTime.now().difference(start));
+    }
+
+    // 1s then 2s. A double increment per cycle would make the second wait ~4s.
+    expect(waits[0], lessThan(const Duration(milliseconds: 1500)));
+    expect(waits[1], greaterThan(const Duration(milliseconds: 1500)));
+    expect(waits[1], lessThan(const Duration(milliseconds: 3000)));
+  }, timeout: const Timeout(Duration(seconds: 40)));
+
+  test('foreground resume keeps the accumulated backoff', () async {
+    final repository = _ReopeningRepository();
+    final bloc = ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+
+    // One failure moves the backoff past its initial step.
+    var opensBefore = repository.streamOpenCount;
+    bloc.add(
+      const ConversationDetailEvent.streamFailed(
+        ConversationStreamException('transport down'),
+      ),
+    );
+    var start = DateTime.now();
+    while (repository.streamOpenCount == opensBefore &&
+        DateTime.now().difference(start) < const Duration(seconds: 10)) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+
+    bloc
+      ..add(
+        const ConversationDetailEvent.appLifecycleChanged(
+          AppLifecycleState.paused,
+        ),
+      )
+      ..add(
+        const ConversationDetailEvent.appLifecycleChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+    await _settle();
+
+    // The next outage must continue the accumulated backoff, not restart at 1s.
+    opensBefore = repository.streamOpenCount;
+    start = DateTime.now();
+    bloc.add(
+      const ConversationDetailEvent.streamFailed(
+        ConversationStreamException('transport down again'),
+      ),
+    );
+    while (repository.streamOpenCount == opensBefore &&
+        DateTime.now().difference(start) < const Duration(seconds: 10)) {
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+
+    expect(
+      DateTime.now().difference(start),
+      greaterThan(const Duration(milliseconds: 1500)),
+    );
+  }, timeout: const Timeout(Duration(seconds: 40)));
+
   test('does not reset reconnect backoff on a detail fetch alone', () async {
     // Each reconnect performs a successful detail GET before reopening SSE.
     // If that success resets the attempt counter, the scheduled delay collapses
@@ -195,6 +282,13 @@ final class _Repository implements IConversationRepository {
 final class _ReopeningRepository implements IConversationRepository {
   int streamOpenCount = 0;
 
+  /// Number of detail GETs served.
+  int detailCallCount = 0;
+
+  /// Makes every detail GET after the first one fail, so a reconnect cycle
+  /// exercises the retain-cache failure path.
+  bool failDetailAfterFirst = false;
+
   @override
   Future<ConversationPage> getConversations({String? after, int limit = 20}) =>
       throw UnimplementedError();
@@ -204,7 +298,13 @@ final class _ReopeningRepository implements IConversationRepository {
     String conversationId, {
     String? after,
     int limit = 20,
-  }) async => _detail();
+  }) async {
+    detailCallCount++;
+    if (failDetailAfterFirst && detailCallCount > 1) {
+      throw const ConversationStreamException('detail unavailable');
+    }
+    return _detail();
+  }
 
   @override
   Future<SendMessageResult> createConversation(CreateConversationInput input) =>
