@@ -176,7 +176,6 @@ class ConversationDetailBloc
             acceptedSeed: null,
           );
       emit(nextState);
-      _reconnectAttempt = 0;
       unawaited(_writeCache());
       unawaited(_markRead(conversationId));
       await _subscribeToActive(emit);
@@ -341,6 +340,11 @@ class ConversationDetailBloc
       return;
     }
 
+    // The realtime channel is proven healthy only once an open connection
+    // delivers an event this BLoC actually applies. A successful REST detail
+    // fetch says nothing about SSE, so the backoff is never reset there.
+    _reconnectAttempt = 0;
+
     final current = messages[index];
     final updated = switch (streamEvent) {
       ConversationStatusStreamEvent(:final status) => current.copyWith(
@@ -391,8 +395,6 @@ class ConversationDetailBloc
       ),
     );
     if (terminal) {
-      _reconnectAttempt = 0;
-      _terminalStreamAssistantId.remove(assistantId);
       await _cancelStream();
       unawaited(_writeCache());
     } else {
@@ -419,7 +421,9 @@ class ConversationDetailBloc
     ConversationDetailStreamEnded event,
     Emitter<ConversationDetailState> emit,
   ) async {
-    if (_terminalStreamAssistantId.remove(event.assistantMessageId)) return;
+    // A generation that already reached a terminal event keeps its outcome no
+    // matter when the socket closes, so EOF cannot downgrade it to a failure.
+    if (_terminalStreamAssistantId.contains(event.assistantMessageId)) return;
     add(
       const ConversationDetailEvent.streamFailed(
         ConversationStreamException('Stream ended before terminal event'),

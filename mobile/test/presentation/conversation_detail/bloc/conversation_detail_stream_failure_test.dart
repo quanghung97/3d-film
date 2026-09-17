@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -38,6 +40,104 @@ void main() {
     );
     expect(bloc.state.nonBlockingError, isA<ApiException>());
   });
+
+  test('keeps the terminal outcome when EOF arrives after done', () async {
+    final repository = _Repository();
+    final bloc = ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+
+    // Terminal event and EOF land in the same microtask drain, so the BLoC
+    // queues `streamEnded` before it has finished applying `done`.
+    bloc
+      ..add(
+        ConversationDetailEvent.streamEventReceived(
+          ConversationDoneStreamEvent(
+            sequence: 2,
+            assistantMessageId: 'assistant-1',
+            completedAt: DateTime.utc(2026, 9, 16, 1),
+          ),
+        ),
+      )
+      ..add(const ConversationDetailEvent.streamEnded('assistant-1'));
+    await _settle();
+
+    final message = bloc.state.conversation!.messages.messages.single;
+    expect(message.status, ConversationMessageStatus.completed);
+    expect(message.isComplete, isTrue);
+    expect(bloc.state.connectionState, ConversationConnectionState.idle);
+    expect(bloc.state.nonBlockingError, isNull);
+  });
+
+  test('pause is not overwritten by a queued EOF or failure', () async {
+    final repository = _ReopeningRepository();
+    final bloc = ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+    final opensAfterStart = repository.streamOpenCount;
+
+    // Backgrounding cancels the stream; the socket's EOF and a transport error
+    // are already queued behind it and must not revive the connection.
+    bloc
+      ..add(
+        const ConversationDetailEvent.appLifecycleChanged(
+          AppLifecycleState.paused,
+        ),
+      )
+      ..add(const ConversationDetailEvent.streamEnded('assistant-1'))
+      ..add(
+        const ConversationDetailEvent.streamFailed(
+          ConversationStreamException('socket closed by cancel'),
+        ),
+      );
+    await _settle();
+
+    expect(bloc.state.connectionState, ConversationConnectionState.idle);
+    expect(bloc.state.nonBlockingError, isNull);
+
+    // No reconnect may be scheduled while backgrounded.
+    await Future<void>.delayed(const Duration(milliseconds: 1400));
+    expect(repository.streamOpenCount, opensAfterStart);
+  }, timeout: const Timeout(Duration(seconds: 30)));
+
+  test('does not reset reconnect backoff on a detail fetch alone', () async {
+    // Each reconnect performs a successful detail GET before reopening SSE.
+    // If that success resets the attempt counter, the scheduled delay collapses
+    // back to 1s instead of growing 1s, 2s, 4s.
+    final repository = _ReopeningRepository();
+    final bloc = ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+    addTearDown(bloc.close);
+
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle();
+
+    // Measure the real wait between an SSE failure and the reconnect actually
+    // reopening the stream. Reconnect fetches detail successfully first, so a
+    // reset-on-detail-success pins every wait near 1s.
+    final waits = <Duration>[];
+    for (var attempt = 0; attempt < 2; attempt++) {
+      final opensBefore = repository.streamOpenCount;
+      final start = DateTime.now();
+      bloc.add(
+        const ConversationDetailEvent.streamFailed(
+          ConversationStreamException('transport down'),
+        ),
+      );
+      while (repository.streamOpenCount == opensBefore &&
+          DateTime.now().difference(start) < const Duration(seconds: 10)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      waits.add(DateTime.now().difference(start));
+    }
+
+    expect(waits[0], lessThan(const Duration(milliseconds: 1500)));
+    expect(waits[1], greaterThan(const Duration(milliseconds: 1500)));
+    expect(waits[1], greaterThan(waits[0]));
+  }, timeout: const Timeout(Duration(seconds: 30)));
 }
 
 Future<void> _settle() async {
@@ -50,6 +150,9 @@ final class _Repository implements IConversationRepository {
   // Closed by the test tear-down after the EOF assertion.
   // ignore: close_sinks
   final controller = StreamController<ConversationStreamEvent>();
+
+  /// Number of times the BLoC opened an SSE subscription.
+  int streamOpenCount = 0;
 
   @override
   Future<ConversationPage> getConversations({String? after, int limit = 20}) =>
@@ -76,7 +179,51 @@ final class _Repository implements IConversationRepository {
   Stream<ConversationStreamEvent> streamMessage(
     String assistantMessageId, {
     required int after,
-  }) => controller.stream;
+  }) {
+    streamOpenCount++;
+    return controller.stream;
+  }
+
+  @override
+  Future<void> markConversationRead(String conversationId) async {}
+
+  @override
+  Future<void> reportMessage(String assistantMessageId, String reason) async {}
+}
+
+/// Yields a fresh stream per subscribe so reconnects can actually reopen.
+final class _ReopeningRepository implements IConversationRepository {
+  int streamOpenCount = 0;
+
+  @override
+  Future<ConversationPage> getConversations({String? after, int limit = 20}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ConversationDetail> getConversation(
+    String conversationId, {
+    String? after,
+    int limit = 20,
+  }) async => _detail();
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
+
+  @override
+  Future<SendMessageResult> sendMessage(
+    String conversationId,
+    SendMessageInput input,
+  ) => throw UnimplementedError();
+
+  @override
+  Stream<ConversationStreamEvent> streamMessage(
+    String assistantMessageId, {
+    required int after,
+  }) {
+    streamOpenCount++;
+    return StreamController<ConversationStreamEvent>().stream;
+  }
 
   @override
   Future<void> markConversationRead(String conversationId) async {}
