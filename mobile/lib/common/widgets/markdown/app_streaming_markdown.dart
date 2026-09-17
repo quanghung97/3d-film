@@ -26,7 +26,7 @@ class AppStreamingMarkdown extends StatelessWidget {
     this.isStreaming = false,
     this.styleSheet,
     this.charsPerTick = 2,
-    this.tickInterval = const Duration(milliseconds: 16),
+    this.tickInterval = const Duration(milliseconds: 33),
     this.showCaret = true,
     this.tapToSkip = true,
     this.onCompleted,
@@ -56,6 +56,9 @@ class AppStreamingMarkdown extends StatelessWidget {
   final int charsPerTick;
 
   /// Delay between two reveals.
+  ///
+  /// Paired with [charsPerTick] this sets the reading cadence — the default
+  /// reveals roughly 60 characters per second.
   final Duration tickInterval;
 
   /// Whether to show a caret while the answer is still being revealed.

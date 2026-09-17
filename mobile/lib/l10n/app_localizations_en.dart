@@ -680,6 +680,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your session has expired. Please sign in again.';
 
   @override
+  String get apiErrorAuthAccountUnavailable =>
+      'This account is no longer available. Please sign in again.';
+
+  @override
   String get apiErrorAuthProviderAlreadyLinked =>
       'This social account is already linked to another account.';
 

@@ -243,6 +243,7 @@
   "apiErrorAuthJournalLocked": "Nhật ký đang tạm khóa do nhập sai quá nhiều lần. Vui lòng thử lại sau.",
   "apiErrorAuthInvalidSocialCredential": "Không thể xác minh thông tin đăng nhập mạng xã hội. Vui lòng đăng nhập lại.",
   "apiErrorAuthSessionExpired": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+  "apiErrorAuthAccountUnavailable": "Tài khoản không còn khả dụng. Vui lòng đăng nhập lại.",
   "apiErrorAuthProviderAlreadyLinked": "Tài khoản mạng xã hội này đã được liên kết với một tài khoản khác.",
   "apiErrorAuthLastSignInMethod": "Bạn không thể xóa phương thức đăng nhập duy nhất. Hãy thêm một phương thức đăng nhập khác trước.",
 

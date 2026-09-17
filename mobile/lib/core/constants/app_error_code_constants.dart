@@ -304,6 +304,22 @@ abstract final class AppErrorCodeConstants {
   static bool isInvalidRefreshToken(String? code) =>
       code == invalidRefreshToken;
 
+  /// Returns whether a 401 carrying [code] means the session itself is dead and
+  /// the user must be signed out.
+  ///
+  /// A null [code] is treated as session-invalidating because a bare 401 with
+  /// no envelope carries no evidence that the session is still usable.
+  ///
+  /// Deliberately excluded even though they can arrive with a 401:
+  /// - [accessRestricted] (`AUTH-003`) reports an onboarding/entitlement
+  ///   restriction, not a dead session.
+  /// - [internalServerError] (`SRV-001`) is the backend's fallback code and is
+  ///   documented as an unreliable authentication signal.
+  ///
+  /// Signing the user out for either would evict a perfectly valid session.
+  static bool requiresForceLogout(String? code) =>
+      code == null || code == invalidSession || code == invalidRefreshToken;
+
   /// Returns whether [code] indicates that Premium access is required.
   static bool isPremiumRequired(String? code) => code == premiumRequired;
 

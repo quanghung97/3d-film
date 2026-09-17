@@ -343,6 +343,8 @@
   "apiErrorAuthJournalLocked": "Your journal is temporarily locked after too many incorrect attempts. Please try again later.",
   "apiErrorAuthInvalidSocialCredential": "We couldn't verify your social sign-in. Please sign in again.",
   "apiErrorAuthSessionExpired": "Your session has expired. Please sign in again.",
+  "apiErrorAuthAccountUnavailable": "This account is no longer available. Please sign in again.",
+  "@apiErrorAuthAccountUnavailable": {"description": "Forced-logout toast shown when the session was invalidated because the account no longer exists (AUTH-001)"},
   "apiErrorAuthProviderAlreadyLinked": "This social account is already linked to another account.",
   "apiErrorAuthLastSignInMethod": "You can't remove your only sign-in method. Add another sign-in method first.",
 

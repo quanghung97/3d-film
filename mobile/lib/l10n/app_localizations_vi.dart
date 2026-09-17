@@ -689,6 +689,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
 
   @override
+  String get apiErrorAuthAccountUnavailable =>
+      'Tài khoản không còn khả dụng. Vui lòng đăng nhập lại.';
+
+  @override
   String get apiErrorAuthProviderAlreadyLinked =>
       'Tài khoản mạng xã hội này đã được liên kết với một tài khoản khác.';
 

@@ -1316,6 +1316,12 @@ abstract class AppLocalizations {
   /// **'Your session has expired. Please sign in again.'**
   String get apiErrorAuthSessionExpired;
 
+  /// Forced-logout toast shown when the session was invalidated because the account no longer exists (AUTH-001)
+  ///
+  /// In en, this message translates to:
+  /// **'This account is no longer available. Please sign in again.'**
+  String get apiErrorAuthAccountUnavailable;
+
   /// No description provided for @apiErrorAuthProviderAlreadyLinked.
   ///
   /// In en, this message translates to:

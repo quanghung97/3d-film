@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/token_interceptor.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 
@@ -45,6 +46,177 @@ void main() {
       );
     },
   );
+
+  group('force-logout gating', () {
+    test(
+      'clears tokens when refresh fails on a 401 without a business code',
+      () async {
+        final secureStore = _MemorySecureStore({
+          TokenInterceptor.accessTokenKey: 'old-access',
+          TokenInterceptor.refreshTokenKey: 'old-refresh',
+        });
+        final appDio = Dio()
+          ..httpClientAdapter = _Adapter(
+            (_, _) => _jsonResponse({'message': 'nope'}, 401),
+          );
+        final refreshDio = Dio()
+          ..httpClientAdapter = _Adapter(
+            (_, _) => _jsonResponse({'message': 'nope'}, 401),
+          );
+        appDio.interceptors.add(
+          TokenInterceptor(
+            dio: appDio,
+            refreshDio: refreshDio,
+            store: secureStore,
+          ),
+        );
+
+        await expectLater(
+          appDio.get<Map<String, dynamic>>('/protected'),
+          throwsA(isA<DioException>()),
+        );
+
+        expect(secureStore.values, isEmpty);
+      },
+    );
+
+    test('keeps the session for a 401 carrying AUTH-003', () async {
+      final secureStore = _MemorySecureStore({
+        TokenInterceptor.accessTokenKey: 'old-access',
+        TokenInterceptor.refreshTokenKey: 'old-refresh',
+      });
+      final refreshAdapter = _Adapter(
+        (_, _) => _jsonResponse({'message': 'nope'}, 401),
+      );
+      final appDio = Dio()
+        ..httpClientAdapter = _Adapter(
+          (_, _) => _jsonResponse({'error': 'locked', 'code': 'AUTH-003'}, 401),
+        );
+      final refreshDio = Dio()..httpClientAdapter = refreshAdapter;
+      appDio.interceptors.add(
+        TokenInterceptor(
+          dio: appDio,
+          refreshDio: refreshDio,
+          store: secureStore,
+        ),
+      );
+
+      await expectLater(
+        appDio.get<Map<String, dynamic>>('/protected'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(
+        refreshAdapter.calls,
+        0,
+        reason: 'AUTH-003 must not spend a refresh',
+      );
+      expect(secureStore.values[TokenInterceptor.accessTokenKey], 'old-access');
+      expect(
+        secureStore.values[TokenInterceptor.refreshTokenKey],
+        'old-refresh',
+      );
+    });
+
+    test('keeps the session for a 401 carrying SRV-001', () async {
+      final secureStore = _MemorySecureStore({
+        TokenInterceptor.accessTokenKey: 'old-access',
+        TokenInterceptor.refreshTokenKey: 'old-refresh',
+      });
+      final appDio = Dio()
+        ..httpClientAdapter = _Adapter(
+          (_, _) => _jsonResponse({'error': 'boom', 'code': 'SRV-001'}, 401),
+        );
+      final refreshDio = Dio()
+        ..httpClientAdapter = _Adapter(
+          (_, _) => _jsonResponse({'message': 'nope'}, 401),
+        );
+      appDio.interceptors.add(
+        TokenInterceptor(
+          dio: appDio,
+          refreshDio: refreshDio,
+          store: secureStore,
+        ),
+      );
+
+      await expectLater(
+        appDio.get<Map<String, dynamic>>('/protected'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(secureStore.values[TokenInterceptor.accessTokenKey], 'old-access');
+    });
+
+    test('clears tokens when AUTH-006 survives a failed refresh', () async {
+      final secureStore = _MemorySecureStore({
+        TokenInterceptor.accessTokenKey: 'old-access',
+        TokenInterceptor.refreshTokenKey: 'old-refresh',
+      });
+      final appDio = Dio()
+        ..httpClientAdapter = _Adapter(
+          (_, _) =>
+              _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
+        );
+      final refreshDio = Dio()
+        ..httpClientAdapter = _Adapter(
+          (_, _) =>
+              _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
+        );
+      appDio.interceptors.add(
+        TokenInterceptor(
+          dio: appDio,
+          refreshDio: refreshDio,
+          store: secureStore,
+        ),
+      );
+
+      await expectLater(
+        appDio.get<Map<String, dynamic>>('/protected'),
+        throwsA(isA<DioException>()),
+      );
+
+      expect(secureStore.values, isEmpty);
+    });
+  });
+
+  group('AppErrorCodeConstants.requiresForceLogout', () {
+    test('accepts only the session-invalidating auth codes', () {
+      expect(AppErrorCodeConstants.requiresForceLogout(null), isTrue);
+      expect(
+        AppErrorCodeConstants.requiresForceLogout(
+          AppErrorCodeConstants.invalidSession,
+        ),
+        isTrue,
+      );
+      expect(
+        AppErrorCodeConstants.requiresForceLogout(
+          AppErrorCodeConstants.invalidRefreshToken,
+        ),
+        isTrue,
+      );
+    });
+
+    test('rejects codes that only restrict access or report server faults', () {
+      expect(
+        AppErrorCodeConstants.requiresForceLogout(
+          AppErrorCodeConstants.accessRestricted,
+        ),
+        isFalse,
+      );
+      expect(
+        AppErrorCodeConstants.requiresForceLogout(
+          AppErrorCodeConstants.internalServerError,
+        ),
+        isFalse,
+      );
+      expect(
+        AppErrorCodeConstants.requiresForceLogout(
+          AppErrorCodeConstants.accessDenied,
+        ),
+        isFalse,
+      );
+    });
+  });
 }
 
 Map<String, dynamic> _refreshEnvelope() => {

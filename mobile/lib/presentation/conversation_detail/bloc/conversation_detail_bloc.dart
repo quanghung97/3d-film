@@ -6,6 +6,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -64,6 +65,10 @@ class ConversationDetailBloc
   var _reconnectAttempt = 0;
   var _isBackground = false;
   final _terminalStreamAssistantId = <String>{};
+
+  /// SSE event kinds already logged for the current stream, so each kind is
+  /// reported once instead of once per event.
+  final _loggedStreamKinds = <Type>{};
 
   @override
   Future<void> close() async {
@@ -459,6 +464,7 @@ class ConversationDetailBloc
         streamEvent is ConversationDoneStreamEvent ||
         streamEvent is ConversationErrorStreamEvent;
     if (terminal) _terminalStreamAssistantId.add(assistantId);
+    _logStreamPhase(streamEvent);
     emit(
       state.copyWith(
         conversation: updatedDetail,
@@ -480,10 +486,21 @@ class ConversationDetailBloc
     }
   }
 
+  /// Logs each SSE event kind the first time this stream delivers it.
+  ///
+  /// Only the kind is recorded — never delta text, sequences, or any other
+  /// message content — and repeats are dropped so a long answer does not
+  /// emit one line per delta.
+  void _logStreamPhase(ConversationStreamEvent event) {
+    final kind = event.runtimeType;
+    if (_loggedStreamKinds.add(kind)) appTalker.debug('[SSE] $kind');
+  }
+
   Future<void> _onStreamFailed(
     ConversationDetailStreamFailed event,
     Emitter<ConversationDetailState> emit,
   ) async {
+    appTalker.debug('[SSE] stream failed, reconnecting');
     await _cancelStream();
     if (emit.isDone || _isBackground || _conversationId == null) return;
     emit(
@@ -581,6 +598,8 @@ class ConversationDetailBloc
     emit(
       state.copyWith(connectionState: ConversationConnectionState.connecting),
     );
+    _loggedStreamKinds.clear();
+    appTalker.debug('[SSE] connecting');
     final stream = _repository.streamMessage(assistantId, after: after);
     _streamSubscription = stream.listen(
       (event) {
