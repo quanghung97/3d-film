@@ -1,4 +1,4 @@
-import { Inject, Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import type { EntityManager } from '@mikro-orm/core';
 import { AppException } from '../exceptions';
 import {
@@ -109,11 +109,12 @@ export interface QuotaRefund {
 @Injectable()
 export class QuotaService implements QuotaReader {
   constructor(
-    @Inject(QUOTA_STORE) private readonly store: QuotaStore,
-    @Optional()
+    @Inject(QUOTA_STORE)
+    private readonly store: QuotaStore,
+
     @Inject(ENTITLEMENT_READER)
-    private readonly entitlement: EntitlementReader | null,
-  ) {}
+    private readonly entitlement: EntitlementReader,
+  ) { }
 
   /**
    * Counter key: `quota:{userId}:{taskType}:{period bucket in user tz}` — the
@@ -286,10 +287,14 @@ export class QuotaService implements QuotaReader {
     taskType: QuotaTaskType,
   ): Promise<number> {
     const limits = QUOTA_LIMITS[taskType];
-    if (!this.entitlement) return limits.free;
-    const tier: EntitlementTier = await this.entitlement.getTier(user.userId);
-    if (tier === 'free') return limits.free;
-    return limits.premium;
+
+    const tier: EntitlementTier = await this.entitlement.getTier(
+      user.userId,
+    );
+
+    return tier === 'free'
+      ? limits.free
+      : limits.premium;
   }
 
   // YYYYMMDD for `now` rendered in IANA `tz`.

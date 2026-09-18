@@ -53,6 +53,10 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
     super.dispose();
   }
 
+  void _onPageChanged(int index) {
+    context.read<HomePageControllerCubit>().pageChanged(index);
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<HomePageControllerCubit, int>(
@@ -85,7 +89,7 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
           body: PageView(
             key: HomeKey.content,
             controller: _pageController,
-            onPageChanged: context.read<HomePageControllerCubit>().pageChanged,
+            onPageChanged: _onPageChanged,
             children: tabBodies,
           ),
           selectedIndex: selectedIndex,

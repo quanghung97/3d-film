@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { SecurityModule } from '@common/security/security.module';
-import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 
 import { subscriptionSchema } from './entities/subscription.entity';
 import { planSchema } from './entities/plan.entity';
@@ -23,9 +22,10 @@ import { PaymentStateService } from './services/payment-state.service';
 import { PaymentController } from './controllers/payment.controller';
 import { PaymentWebhookController } from './controllers/payment-webhook.controller';
 import { EntitlementController } from './controllers/entitlement.controller';
+import { PaymentEntitlementModule } from './payment-entitlement.module';
+
 const services = [
   PlanService,
-  EntitlementService,
   EntitlementTicketService,
   PaymentStateService,
   StoreClaimService,
@@ -48,6 +48,7 @@ const adapterClasses = [AppleAdapter, GoogleAdapter];
       subscriptionTransactionEventSchema,
     ]),
     SecurityModule,
+    PaymentEntitlementModule,
   ],
   controllers: [
     PaymentController,
@@ -59,10 +60,6 @@ const adapterClasses = [AppleAdapter, GoogleAdapter];
     ...adapterClasses,
     PaymentGatewayRegistry,
     {
-      provide: ENTITLEMENT_READER,
-      useExisting: EntitlementService,
-    },
-    {
       provide: PAYMENT_GATEWAY_ADAPTER,
       useFactory: (apple: AppleAdapter, google: GoogleAdapter) => [
         apple,
@@ -71,6 +68,8 @@ const adapterClasses = [AppleAdapter, GoogleAdapter];
       inject: [AppleAdapter, GoogleAdapter],
     },
   ],
-  exports: [...services, PaymentGatewayRegistry, ENTITLEMENT_READER],
+  exports: [...services,
+    PaymentGatewayRegistry,
+    PaymentEntitlementModule,],
 })
-export class PaymentModule {}
+export class PaymentModule { }

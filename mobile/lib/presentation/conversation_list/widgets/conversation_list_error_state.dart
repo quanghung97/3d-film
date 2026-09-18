@@ -28,11 +28,7 @@ class ConversationListErrorState extends StatelessWidget {
 
     return KeyedSubtree(
       key: ConversationListKey.errorState,
-      child: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.lg,
-          vertical: AppSpacing.xxl,
-        ),
+      child: SizedBox.expand(
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 358.w),
@@ -61,7 +57,7 @@ class ConversationListErrorState extends StatelessWidget {
                 AppButton(
                   label: retryLabel,
                   onPressed: onRetry,
-                  size: AppButtonSize.l,
+                  variant: AppButtonVariant.link,
                   buttonKey: ConversationListKey.retryButton,
                 ),
               ],
