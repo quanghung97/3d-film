@@ -31,6 +31,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       bgInput: AppTokenLightColors.background.bgInput,
       bgInputDisable: AppTokenLightColors.background.bgInputDisable,
       bgUnactive: AppTokenLightColors.background.bgUnactive,
+      bgchatBubble: AppTokenLightColors.background.bgchatBubble,
     ),
     button: AppButtonColors(btPrimary: AppTokenLightColors.button.btPrimary),
     card: AppCardColors(cardDarkblue: AppTokenLightColors.card.cardDarkblue),
@@ -68,6 +69,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       bgInput: AppTokenDarkColors.background.bgInput,
       bgInputDisable: AppTokenDarkColors.background.bgInputDisable,
       bgUnactive: AppTokenDarkColors.background.bgUnactive,
+      bgchatBubble: AppTokenDarkColors.background.bgchatBubble,
     ),
     button: AppButtonColors(btPrimary: AppTokenDarkColors.button.btPrimary),
     card: AppCardColors(cardDarkblue: AppTokenDarkColors.card.cardDarkblue),
@@ -152,6 +154,7 @@ final class AppBackgroundColors {
     required this.bgInput,
     required this.bgInputDisable,
     required this.bgUnactive,
+    required this.bgchatBubble,
   });
 
   final Color bgButtonPressed;
@@ -162,6 +165,7 @@ final class AppBackgroundColors {
   final Color bgInput;
   final Color bgInputDisable;
   final Color bgUnactive;
+  final Color bgchatBubble;
 
   static AppBackgroundColors lerp(
     AppBackgroundColors a,
@@ -176,6 +180,7 @@ final class AppBackgroundColors {
     bgInput: Color.lerp(a.bgInput, b.bgInput, t)!,
     bgInputDisable: Color.lerp(a.bgInputDisable, b.bgInputDisable, t)!,
     bgUnactive: Color.lerp(a.bgUnactive, b.bgUnactive, t)!,
+    bgchatBubble: Color.lerp(a.bgchatBubble, b.bgchatBubble, t)!,
   );
 }
 

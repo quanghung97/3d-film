@@ -23,12 +23,12 @@ import 'package:lifelight/domain/location/entities/location_coordinate.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/conversation_compose/conversation_compose_screen.dart';
-import 'package:lifelight/presentation/conversation_compose/bloc/conversation_compose_bloc.dart';
-import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
-import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/conversation_list/keys/conversation_list_key.dart';
-import 'package:lifelight/presentation/home/home_page_view.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/conversation_compose_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/bloc/conversation_compose_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
 import '../test/support/test_auth_bloc.dart';

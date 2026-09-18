@@ -50,7 +50,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       overlay: tokens.card.cardDarkblue,
       frame: tokens.background.bgCard2,
       muted: tokens.background.bgUnactive,
-      assistantBubble: tokens.text.txYellowPrimary,
+      assistantBubble: tokens.background.bgchatBubble,
     ),
     border: AppBorderColors(
       subtle: scheme.outlineVariant,

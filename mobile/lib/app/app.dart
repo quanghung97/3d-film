@@ -17,8 +17,8 @@ import 'package:lifelight/presentation/app_language/keys/app_language_key.dart';
 /// 390×844 design size, then boots `MaterialApp.router` with the central
 /// GoRouter. The app-scoped [AuthBloc] is provided once here and reused
 /// across every route.
-class MyApp extends StatefulWidget {
-  const MyApp({
+class LifelightApp extends StatefulWidget {
+  const LifelightApp({
     super.key,
     this.authBloc,
     this.appLanguageBloc,
@@ -32,10 +32,10 @@ class MyApp extends StatefulWidget {
   final GoRouter? routerConfig;
 
   @override
-  State<MyApp> createState() => _MyAppState();
+  State<LifelightApp> createState() => _LifelightAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _LifelightAppState extends State<LifelightApp> {
   // App-scoped @lazySingleton — its lifecycle is owned by DI, so it is
   // provided (not created/closed) here and lives for the whole app.
   late final AuthBloc _authBloc = widget.authBloc ?? sl<AuthBloc>()
@@ -81,6 +81,7 @@ class _MyAppState extends State<MyApp> {
                   debugShowCheckedModeBanner: false,
                   theme: AppTheme.light,
                   darkTheme: AppTheme.dark,
+                  themeMode: ThemeMode.light,
                   locale: Locale(languageCode),
                   routerConfig: _router,
                   localizationsDelegates:

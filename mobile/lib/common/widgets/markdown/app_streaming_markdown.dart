@@ -28,7 +28,7 @@ class AppStreamingMarkdown extends StatelessWidget {
     this.revealText = true,
     this.charsPerTick = 2,
     this.tickInterval = const Duration(milliseconds: 33),
-    this.showCaret = true,
+    this.showStreamingIndicator = true,
     this.tapToSkip = true,
     this.onCompleted,
     this.selectable = false,
@@ -70,7 +70,7 @@ class AppStreamingMarkdown extends StatelessWidget {
   final Duration tickInterval;
 
   /// Whether to show a caret while the answer is still being revealed.
-  final bool showCaret;
+  final bool showStreamingIndicator;
 
   /// Whether tapping reveals the rest of the answer immediately.
   final bool tapToSkip;
@@ -95,8 +95,10 @@ class AppStreamingMarkdown extends StatelessWidget {
       styleSheet: _defaultStyleSheet(context).merge(styleSheet),
       charsPerTick: charsPerTick,
       tickInterval: tickInterval,
-      showCaret: showCaret,
-      caret: showCaret ? _Caret(color: context.appColors.text.onPrimary) : null,
+      showStreamingIndicator: showStreamingIndicator,
+      streamingIndicator: showStreamingIndicator
+          ? _AnimatedDots(color: context.appColors.text.onPrimary)
+          : null,
       tapToSkip: tapToSkip,
       onCompleted: onCompleted,
       selectable: selectable,
@@ -121,44 +123,70 @@ class AppStreamingMarkdown extends StatelessWidget {
   }
 }
 
-/// The blinking bar marking where the next word will land.
-class _Caret extends StatefulWidget {
-  const _Caret({required this.color});
+/// Animated trailing dots shown while the answer is streaming.
+class _AnimatedDots extends StatefulWidget {
+  const _AnimatedDots({required this.color});
 
   final Color color;
 
   @override
-  State<_Caret> createState() => _CaretState();
+  State<_AnimatedDots> createState() => _AnimatedDotsState();
 }
 
-class _CaretState extends State<_Caret> with SingleTickerProviderStateMixin {
-  late final AnimationController _blink = AnimationController(
+class _AnimatedDotsState extends State<_AnimatedDots>
+    with SingleTickerProviderStateMixin {
+  static const _duration = Duration(milliseconds: 1000);
+
+  late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 900),
+    duration: _duration,
   )..repeat();
 
   @override
   void dispose() {
-    _blink.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return FadeTransition(
+    return AnimatedBuilder(
       key: AppStreamingMarkdownKey.caret,
-      opacity: _blink.drive(
-        TweenSequence<double>(<TweenSequenceItem<double>>[
-          TweenSequenceItem(tween: ConstantTween<double>(1), weight: 1),
-          TweenSequenceItem(tween: ConstantTween<double>(0), weight: 1),
-        ]),
-      ),
-      child: Container(
-        width: 2.w,
-        height: 14.h,
-        margin: EdgeInsetsDirectional.only(start: 2.w, bottom: 2.h),
-        color: widget.color,
-      ),
+      animation: _controller,
+      builder: (context, child) {
+        return Padding(
+          padding: EdgeInsetsDirectional.only(start: 4.w),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(
+              3,
+              (index) => Padding(
+                padding: EdgeInsetsDirectional.only(end: index < 2 ? 2.w : 0),
+                child: Opacity(
+                  opacity: _opacityFor(index),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: widget.color,
+                      shape: BoxShape.circle,
+                    ),
+                    child: SizedBox.square(dimension: 3.r),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
+  }
+
+  double _opacityFor(int index) {
+    const dotCount = 3;
+
+    final shifted = (_controller.value - (index / dotCount)) % 1.0;
+
+    final wave = 1 - ((shifted - 0.5).abs() * 2);
+
+    return 0.25 + (wave.clamp(0.0, 1.0) * 0.75);
   }
 }

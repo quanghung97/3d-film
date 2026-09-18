@@ -36,8 +36,8 @@ class StreamingMarkdownBody extends StatefulWidget {
     this.styleSheet,
     this.charsPerTick = 2,
     this.tickInterval = const Duration(milliseconds: 16),
-    this.showCaret = false,
-    this.caret,
+    this.showStreamingIndicator = false,
+    this.streamingIndicator,
     this.contentKey,
     this.revealText = true,
     this.tapToSkip = false,
@@ -82,10 +82,10 @@ class StreamingMarkdownBody extends StatefulWidget {
   final Duration tickInterval;
 
   /// Whether to show a caret at the end of the revealed text while streaming.
-  final bool showCaret;
+  final bool showStreamingIndicator;
 
   /// The caret widget. Defaults to a thin bar matching the paragraph style.
-  final Widget? caret;
+  final Widget? streamingIndicator;
 
   /// Key attached to the rendered markdown body.
   ///
@@ -249,37 +249,72 @@ class _StreamingMarkdownBodyState extends State<StreamingMarkdownBody> with Sing
   Widget build(BuildContext context) {
     final String visible = _controller.visibleText;
     final bool streaming = !_controller.isComplete || _sourceIsStreaming;
+    final bool showIndicator = widget.showStreamingIndicator && streaming;
+
+    final String renderedText = _sourceIsStreaming ? sanitizePartialMarkdown(visible) : visible;
+
+    // Chưa có text: chỉ hiển thị animated dots.
+    if (showIndicator && renderedText.isEmpty) {
+      return _wrapTapToSkip(
+        widget.streamingIndicator ??
+            _DefaultStreamingIndicator(
+              style: widget.styleSheet?.p,
+            ),
+      );
+    }
 
     Widget body = MarkdownBody(
       key: widget.contentKey,
-      data: _sourceIsStreaming ? sanitizePartialMarkdown(visible) : visible,
+      data: renderedText,
       styleSheet: widget.styleSheet,
       selectable: widget.selectable,
       onTapLink: widget.onTapLink,
     );
 
-    if (widget.showCaret && streaming) {
+    // Có text: indicator nằm ở trailing edge của rendered markdown.
+    if (showIndicator) {
+      const indicatorWidth = 20.0;
+
       body = Stack(
-        alignment: AlignmentDirectional.bottomEnd,
-        children: <Widget>[body, widget.caret ?? _DefaultCaret(style: widget.styleSheet?.p)],
+        clipBehavior: Clip.none,
+        children: <Widget>[
+          Padding(
+            padding: const EdgeInsetsDirectional.only(
+              end: indicatorWidth,
+            ),
+            child: body,
+          ),
+          PositionedDirectional(
+            end: 0,
+            bottom: 4,
+            child: widget.streamingIndicator ??
+                _DefaultStreamingIndicator(
+                  style: widget.styleSheet?.p,
+                ),
+          ),
+        ],
       );
     }
 
+    return _wrapTapToSkip(body);
+  }
+
+  Widget _wrapTapToSkip(Widget child) {
     if (!widget.tapToSkip) {
-      return body;
+      return child;
     }
 
     return GestureDetector(
       onTap: _controller.skipToEnd,
       behavior: HitTestBehavior.opaque,
-      child: body,
+      child: child,
     );
   }
 }
 
 /// A thin bar sized to the paragraph text, marking where the next word lands.
-class _DefaultCaret extends StatelessWidget {
-  const _DefaultCaret({this.style});
+class _DefaultStreamingIndicator extends StatelessWidget {
+  const _DefaultStreamingIndicator({this.style});
 
   final TextStyle? style;
 

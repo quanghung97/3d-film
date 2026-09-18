@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/presentation/conversation_list/keys/conversation_list_key.dart';
-import 'package:lifelight/presentation/conversation_list/widgets/conversation_list_empty_state.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_list_empty_state.dart';
 
 void main() {
   testWidgets('renders empty-state copy and starts asking when tapped', (

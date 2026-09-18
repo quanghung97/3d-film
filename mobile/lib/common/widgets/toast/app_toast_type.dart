@@ -1,21 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 
-/// Semantic style for [AppToast] — selects the accent color and default icon.
+/// Semantic style for [AppToast] — selects the accent color and glyph.
 enum AppToastType { success, error, warning, info }
 
 extension AppToastTypeX on AppToastType {
-  Color accentColor(BuildContext context) => switch (this) {
-    AppToastType.success => context.appColors.status.success,
-    AppToastType.error => context.appColors.status.error,
-    AppToastType.warning => context.appColors.status.warning,
-    AppToastType.info => context.appColors.status.info,
+  /// The variant's accent, driving the glyph tint, border and glow.
+  ///
+  /// These four hues are hard-coded in the Figma component itself (no bound
+  /// variable), so they live here as literals rather than in `AppColors`.
+  Color get accentColor => switch (this) {
+    AppToastType.success => const Color(0xFF88A48E),
+    AppToastType.error => const Color(0xFFC87A80),
+    AppToastType.warning => const Color(0xFFE5A95C),
+    AppToastType.info => const Color(0xFF6B8EBF),
   };
 
-  IconData get icon => switch (this) {
-    AppToastType.success => Icons.check_circle,
-    AppToastType.error => Icons.error,
-    AppToastType.warning => Icons.warning,
-    AppToastType.info => Icons.info,
+  /// The 20x20 stroke glyph exported from this variant's Figma frame.
+  SvgGenImage get icon => switch (this) {
+    AppToastType.success => Assets.icons.iconToastCheck,
+    AppToastType.error => Assets.icons.iconToastX,
+    AppToastType.warning => Assets.icons.iconToastAlertTriangle,
+    AppToastType.info => Assets.icons.iconToastInfo,
   };
 }

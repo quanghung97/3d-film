@@ -14,6 +14,7 @@ import { User } from '@/modules/users/entities/user.entity';
 import {
   CONVERSATIONS_LIST_WINDOW_MS,
   CONVERSATION_TITLE_MAX,
+  CONVERSATION_MESSAGE_PREVIEW_MAX,
 } from '../constants';
 import { Conversation, Message, MessageReport, StreamEvent } from '../entities';
 import {
@@ -37,10 +38,10 @@ import {
 
 type LatestMessageRow = {
   conversationId: string;
-  content: string;
-  role: MessageRole;
-  status: MessageStatus;
-  completedAt: Date | null;
+  userContent: string;
+  assistantContent: string | null;
+  assistantStatus: MessageStatus | null;
+  assistantCompletedAt: Date | null;
 };
 
 /**
@@ -52,11 +53,36 @@ type LatestMessageRow = {
 export class ConversationService {
   private readonly logger = new Logger(ConversationService.name);
 
+  private previewFor(content: string): string {
+    const compact = content.trim().replace(/\s+/g, ' ');
+
+    if (compact.length <= CONVERSATION_MESSAGE_PREVIEW_MAX) {
+      return compact;
+    }
+
+    const truncated =
+      compact.slice(0, CONVERSATION_MESSAGE_PREVIEW_MAX - 1).trimEnd() + '…';
+
+    return this.closeOpenMarkdown(truncated);
+  }
+
+  private closeOpenMarkdown(content: string): string {
+    let result = content;
+
+    // Close unmatched bold marker: **
+    const boldMarkers = result.match(/\*\*/g)?.length ?? 0;
+    if (boldMarkers % 2 !== 0) {
+      result += '**';
+    }
+
+    return result;
+  }
+
   constructor(
     private readonly em: EntityManager,
     private readonly quota: QuotaService,
     private readonly jobs: JobDispatcher,
-  ) {}
+  ) { }
 
   async createConversation(
     userId: string,
@@ -304,23 +330,43 @@ export class ConversationService {
     const page = await paginateByCursor(
       this.em,
       Conversation,
-      { userId, lastMessageAt: { $gte: since } },
+      {
+        userId,
+        lastMessageAt: { $gte: since },
+      },
       query,
-      { orderBy: { lastMessageAt: 'DESC', id: 'DESC' } },
+      {
+        orderBy: {
+          createdAt: 'DESC',
+          id: 'DESC',
+        },
+      },
     );
-    const latest = await this.latestMessages(page.data.map((row) => row.id));
+    const latest = await this.latestMessages(
+      page.data.map((row) => row.id),
+    );
+
     return new PaginatedResponseDto(
       page.data.map((conversation) => {
         const message = latest.get(conversation.id);
-        const status = message?.status ?? MessageStatus.QUEUED;
+
+        const status =
+          message?.assistantStatus ?? MessageStatus.QUEUED;
+
+        const preview =
+          message?.assistantStatus === MessageStatus.COMPLETED &&
+            message.assistantContent
+            ? message.assistantContent
+            : message?.userContent || conversation.title;
+
         const hasUnreadReply =
-          message?.role === MessageRole.ASSISTANT &&
-          status === MessageStatus.COMPLETED &&
+          message?.assistantStatus === MessageStatus.COMPLETED &&
           (!conversation.lastReadAt ||
-            (!!message.completedAt &&
-              message.completedAt > conversation.lastReadAt));
+            (!!message.assistantCompletedAt &&
+              message.assistantCompletedAt > conversation.lastReadAt));
+
         return ConversationSummaryDto.fromEntity(conversation, {
-          latestMessagePreview: message?.content || conversation.title,
+          latestMessagePreview: this.previewFor(preview),
           latestGenerationStatus: status,
           hasUnreadReply,
         });
@@ -571,8 +617,7 @@ export class ConversationService {
       // The queued assistant row is the durable dispatch record. The scheduler
       // retries it; returning 202 is correct even while SQS is unavailable.
       this.logger.warn(
-        `Conversation generation dispatch deferred for ${assistantMessageId}: ${
-          error instanceof Error ? error.message : String(error)
+        `Conversation generation dispatch deferred for ${assistantMessageId}: ${error instanceof Error ? error.message : String(error)
         }`,
       );
     }
@@ -607,26 +652,34 @@ export class ConversationService {
     conversationIds: string[],
   ): Promise<Map<string, LatestMessageRow>> {
     if (conversationIds.length === 0) return new Map();
-    // REASON: PostgreSQL DISTINCT ON returns one latest message per arbitrary
-    // conversation set in one bounded query; UUID-only entities have no ORM
-    // relation to populate, and one query per summary would be N+1.
+
     const placeholders = conversationIds.map(() => '?').join(', ');
-    const rows = await this.em.getConnection().execute<LatestMessageRow[]>(
-      `select distinct on (conversation_id)
-          conversation_id as "conversationId",
-          content,
-          role,
-          status,
-          completed_at as "completedAt"
-        from messages
-        where conversation_id in (${placeholders})
-          -- A failed generation is withheld from the detail transcript, so it
-          -- must not become the list preview either: its content is empty and
-          -- the two surfaces would tell contradictory stories.
-          and not (role = 'assistant' and status = 'failed')
-        order by conversation_id, ordinal desc`,
-      conversationIds,
+
+    const rows = await this.em
+      .getConnection()
+      .execute<LatestMessageRow[]>(
+        `
+      select distinct on (u.conversation_id)
+        u.conversation_id as "conversationId",
+        u.content as "userContent",
+        a.content as "assistantContent",
+        a.status as "assistantStatus",
+        a.completed_at as "assistantCompletedAt"
+      from messages u
+      left join messages a
+        on a.reply_to_message_id = u.id
+        and a.role = 'assistant'
+      where u.conversation_id in (${placeholders})
+        and u.role = 'user'
+      order by
+        u.conversation_id,
+        u.ordinal desc
+      `,
+        conversationIds,
+      );
+
+    return new Map(
+      rows.map((row) => [row.conversationId, row]),
     );
-    return new Map(rows.map((row) => [row.conversationId, row]));
   }
 }

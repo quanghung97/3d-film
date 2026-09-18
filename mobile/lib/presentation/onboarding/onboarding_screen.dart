@@ -14,6 +14,7 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/address/onboarding_address.dart';
@@ -145,9 +146,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       return;
     }
 
-    // Keep the user's paid preference in the onboarding flow. The Store action
-    // is intentionally deferred until the first personal Aha Moment is shown.
-    _onReadingLengthChanged(length);
+    // A locked option is only selectable once the Store purchase is verified,
+    // so send the user to the paywall and keep the previous choice until then.
+    final result = await context.push<PaywallResult>(
+      Routes.paywall,
+      extra: PaywallTrigger.onboarding,
+    );
+    if (!mounted) return;
+
+    final snapshot = result?.snapshot;
+    if (result?.verified != true || snapshot == null) return;
+
+    context.read<AuthBloc>().add(
+      AuthEvent.entitlementSnapshotApplied(snapshot),
+    );
+    _onboardingBloc.add(OnboardingEvent.proStatusChanged(snapshot.isPro));
+    if (snapshot.isPro) _onReadingLengthChanged(length);
   }
 
   void _onReadingLengthChanged(OnboardingReadingLengthEnum length) {
@@ -456,18 +470,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   label: l10n.onboardingContinue,
                                   buttonKey: OnboardingKey.continueButton,
                                   size: AppButtonSize.l,
-                                  trailing: state.isSubmitting
-                                      ? SizedBox(
-                                          key: OnboardingKey.continueLoading,
-                                          width: 16.w,
-                                          height: 16.w,
-                                          child:
-                                              const CircularProgressIndicator(
-                                                strokeWidth: 2,
-                                                color: Colors.white,
-                                              ),
-                                        )
-                                      : null,
                                   enabled: canContinue,
                                   onPressed: canContinue
                                       ? () => _onContinue(context)

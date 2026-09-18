@@ -337,7 +337,7 @@ void main() {
             contentKey: contentKey,
             tickInterval: Duration(milliseconds: 20),
             charsPerTick: 2,
-            showCaret: true,
+            showStreamingIndicator: true,
           ),
         ),
       );
@@ -357,7 +357,7 @@ void main() {
               isStreaming: isStreaming,
               tickInterval: const Duration(milliseconds: 20),
               charsPerTick: 100,
-              showCaret: true,
+              showStreamingIndicator: true,
               onCompleted: () => completed++,
             ),
           );
@@ -386,7 +386,7 @@ void main() {
             contentKey: contentKey,
             tickInterval: const Duration(milliseconds: 20),
             charsPerTick: 100,
-            showCaret: true,
+            showStreamingIndicator: true,
             onCompleted: () => completed++,
           ),
         ),

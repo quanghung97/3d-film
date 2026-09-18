@@ -349,5 +349,26 @@
   "conversationDetailMessageSemantics": "{sender}, {time}: {content}",
   "@conversationDetailMessageSemantics": {"description": "Nhãn hỗ trợ tiếp cận gộp cho một tin nhắn trong cuộc trò chuyện", "placeholders": {"sender": {"type": "String"}, "time": {"type": "String"}, "content": {"type": "String"}}},
   "conversationDetailAcceptedMessageSemantics": "{sender}: {content}",
-  "@conversationDetailAcceptedMessageSemantics": {"description": "Nhãn hỗ trợ tiếp cận cho tin nhắn Conversation đã được chấp nhận nhưng đang chờ metadata từ máy chủ", "placeholders": {"sender": {"type": "String"}, "content": {"type": "String"}}}
+  "@conversationDetailAcceptedMessageSemantics": {"description": "Nhãn hỗ trợ tiếp cận cho tin nhắn Conversation đã được chấp nhận nhưng đang chờ metadata từ máy chủ", "placeholders": {"sender": {"type": "String"}, "content": {"type": "String"}}},
+  
+  "settingsReadingVoiceTitle": "Giọng đọc",
+  "settingsReadingVoicePoeticStoryteller": "Người kể chuyện thi vị",
+
+  "settingsReadingDepthTitle": "Mức độ luận giải",
+  "settingsReadingDepthBalanced": "Cân bằng",
+
+  "settingsJournalSecurityPinTitle": "Mã PIN bảo mật nhật ký",
+  "settingsJournalSecurityPinChange": "Đổi mã PIN",
+
+  "settingsSubscriptionWalletSectionTitle": "GÓI ĐĂNG KÝ & VÍ",
+  "settingsCurrentSubscriptionTitle": "Gói đăng ký hiện tại",
+  "settingsCurrentSubscriptionFreeActive": "Miễn phí (Đang hoạt động)",
+  "settingsCurrentSubscriptionProActive": "PRO (Đang hoạt động)",
+  "settingsRestorePurchasesTitle": "Khôi phục giao dịch mua",
+
+  "settingsLegalsSectionTitle": "PHÁP LÝ",
+  "settingsTermsAndConditionsTitle": "Điều khoản & Điều kiện",
+  "settingsPrivacyPolicyTitle": "Chính sách quyền riêng tư",
+  "settingsLogoutTitle": "Đăng xuất",
+  "settingsDeleteAccountTitle": "Xóa tài khoản"
 }

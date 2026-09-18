@@ -87,6 +87,22 @@ class $AssetsIconsGen {
   SvgGenImage get iconSearch =>
       const SvgGenImage('assets/icons/icon_search.svg');
 
+  /// File path: assets/icons/icon_toast_alert_triangle.svg
+  SvgGenImage get iconToastAlertTriangle =>
+      const SvgGenImage('assets/icons/icon_toast_alert_triangle.svg');
+
+  /// File path: assets/icons/icon_toast_check.svg
+  SvgGenImage get iconToastCheck =>
+      const SvgGenImage('assets/icons/icon_toast_check.svg');
+
+  /// File path: assets/icons/icon_toast_info.svg
+  SvgGenImage get iconToastInfo =>
+      const SvgGenImage('assets/icons/icon_toast_info.svg');
+
+  /// File path: assets/icons/icon_toast_x.svg
+  SvgGenImage get iconToastX =>
+      const SvgGenImage('assets/icons/icon_toast_x.svg');
+
   /// List of all assets
   List<dynamic> get values => [
     activeBadge,
@@ -107,6 +123,10 @@ class $AssetsIconsGen {
     iconNavProfile,
     iconNavSynastry,
     iconSearch,
+    iconToastAlertTriangle,
+    iconToastCheck,
+    iconToastInfo,
+    iconToastX,
   ];
 }
 

@@ -25,4 +25,9 @@ abstract final class ComponentAuditKey {
   /// The preview surface of one state group inside a detail page.
   static ValueKey<String> statePreview(String label) =>
       ValueKey<String>('componentAudit.statePreview.$label');
+
+  /// Action that surfaces a real overlay toast of one type, so its
+  /// drag-to-dismiss behaviour can be exercised from the gallery.
+  static ValueKey<String> toastTrigger(String type) =>
+      ValueKey<String>('componentAudit.toastTrigger.$type');
 }

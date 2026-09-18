@@ -102,4 +102,8 @@ abstract final class AppConstants {
   //* PIN SETUP
   /// Max number of the PIN setup
   static const int pinSetupMaxLength = 6;
+
+  //* PROFILE 
+  // Profile avtar size
+  static const double profileAvatarSize = 48;
 }

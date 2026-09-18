@@ -10,7 +10,7 @@ import 'package:lifelight/domain/conversation/entities/send_message_result.dart'
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/location/entities/location_coordinate.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
-import 'package:lifelight/presentation/conversation_compose/bloc/conversation_compose_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/bloc/conversation_compose_bloc.dart';
 
 import '../../../support/conversation_repository_test_stubs.dart';
 

@@ -75,7 +75,7 @@ const QUOTA_LIMITS: Record<QuotaTaskType, TierLimits> = {
   affirmation_regen: { free: 0, premium: 2 },
   story: { free: 0, premium: 1 },
   'rectification-monthly': { free: 0, premium: 1 },
-  'conversation-daily': { free: 1, premium: 3 },
+  'conversation-daily': { free: 200, premium: 500 },
 };
 
 // Over-limit error per taskType — code + HTTP status (08-error-catalog.md).

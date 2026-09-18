@@ -924,4 +924,52 @@ class AppLocalizationsEn extends AppLocalizations {
   ) {
     return '$sender: $content';
   }
+
+  @override
+  String get settingsReadingVoiceTitle => 'Reading Voice';
+
+  @override
+  String get settingsReadingVoicePoeticStoryteller => 'Poetic Storyteller';
+
+  @override
+  String get settingsReadingDepthTitle => 'Reading Depth';
+
+  @override
+  String get settingsReadingDepthBalanced => 'Balanced';
+
+  @override
+  String get settingsJournalSecurityPinTitle => 'Journal Security PIN';
+
+  @override
+  String get settingsJournalSecurityPinChange => 'Change PIN';
+
+  @override
+  String get settingsSubscriptionWalletSectionTitle => 'SUBSCRIPTION & WALLET';
+
+  @override
+  String get settingsCurrentSubscriptionTitle => 'Current Subscription';
+
+  @override
+  String get settingsCurrentSubscriptionFreeActive => 'Free (Active)';
+
+  @override
+  String get settingsCurrentSubscriptionProActive => 'PRO (Active)';
+
+  @override
+  String get settingsRestorePurchasesTitle => 'Restore Purchases';
+
+  @override
+  String get settingsLegalsSectionTitle => 'LEGALS';
+
+  @override
+  String get settingsTermsAndConditionsTitle => 'Terms & Conditions';
+
+  @override
+  String get settingsPrivacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get settingsLogoutTitle => 'Log Out';
+
+  @override
+  String get settingsDeleteAccountTitle => 'Delete Account';
 }

@@ -4,8 +4,8 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
-import 'package:lifelight/presentation/conversation_list/keys/conversation_list_key.dart';
-import 'package:lifelight/presentation/conversation_list/widgets/conversation_summary_card.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_summary_card.dart';
 
 void main() {
   group('ConversationSummaryCard preview', () {

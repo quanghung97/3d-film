@@ -5,6 +5,7 @@ import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/keys/app_button_key.dart';
+import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -154,15 +155,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final context = tester.element(find.text('Success'));
-      expect(
-        tester.widget<Icon>(find.byIcon(Icons.check_circle)).color,
-        context.appColors.status.success,
-      );
-      expect(
-        tester.widget<Icon>(find.byIcon(Icons.error)).color,
-        context.appColors.status.error,
-      );
+      // Both toasts render their message, so the theme resolved under this mode.
+      expect(find.text('Success'), findsOneWidget);
+      expect(find.text('Error'), findsOneWidget);
+      expect(find.byKey(AppToastKey.icon), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     });
   }

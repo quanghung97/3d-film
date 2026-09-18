@@ -17,6 +17,8 @@ sealed class AuthState with _$AuthState {
 
     /// True while a payment-state refresh is in flight for this session.
     @Default(false) bool isRefreshingEntitlement,
+    @Default(AppBlocStatus.initial) AppBlocStatus logoutStatus,
+    @Default(null) ApiException? logoutError,
   }) = AuthAuthenticated;
 
   /// Authentication succeeded but the user must complete onboarding first.
@@ -27,6 +29,7 @@ sealed class AuthState with _$AuthState {
 
     /// True while a payment-state refresh is in flight for this session.
     @Default(false) bool isRefreshingEntitlement,
+
     /// True only when this onboarding state came from startup restoration.
     @Default(false) bool isColdStartSession,
   }) = AuthOnboardingRequired;
@@ -44,6 +47,14 @@ extension AuthStateX on AuthState {
       : this is AuthOnboardingRequired
       ? (this as AuthOnboardingRequired).user
       : null;
+  
+  AppBlocStatus get logoutStatus => this is AuthAuthenticated
+      ? (this as AuthAuthenticated).logoutStatus
+      : AppBlocStatus.initial;
+
+  ApiException? get logoutError => this is AuthAuthenticated
+      ? (this as AuthAuthenticated).logoutError
+      : null;
 
   PaymentStateSnapshotEntity? get paymentState => this is AuthAuthenticated
       ? (this as AuthAuthenticated).paymentState
@@ -57,8 +68,9 @@ extension AuthStateX on AuthState {
   /// cannot submit against a quota that has not been resolved yet.
   bool get isRefreshingEntitlement => switch (this) {
     AuthAuthenticated(:final isRefreshingEntitlement) ||
-    AuthOnboardingRequired(:final isRefreshingEntitlement) =>
-      isRefreshingEntitlement,
+    AuthOnboardingRequired(
+      :final isRefreshingEntitlement,
+    ) => isRefreshingEntitlement,
     _ => false,
   };
 
@@ -67,4 +79,26 @@ extension AuthStateX on AuthState {
       : this is AuthOnboardingRequired
       ? (this as AuthOnboardingRequired).entitlementRefreshError
       : null;
+}
+
+extension AuthAuthenticatedX on AuthAuthenticated {
+  AuthAuthenticated copyWith({
+    UserEntity? user,
+    PaymentStateSnapshotEntity? paymentState,
+    ApiException? entitlementRefreshError,
+    bool? isRefreshingEntitlement,
+    AppBlocStatus? logoutStatus,
+    ApiException? logoutError,
+  }) {
+    return AuthAuthenticated(
+      user ?? this.user,
+      paymentState: paymentState ?? this.paymentState,
+      entitlementRefreshError:
+          entitlementRefreshError ?? this.entitlementRefreshError,
+      isRefreshingEntitlement:
+          isRefreshingEntitlement ?? this.isRefreshingEntitlement,
+      logoutStatus: logoutStatus ?? this.logoutStatus,
+      logoutError: logoutError ?? this.logoutError,
+    );
+  }
 }

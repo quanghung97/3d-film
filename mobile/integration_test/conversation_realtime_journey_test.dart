@@ -26,15 +26,15 @@ import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/location/entities/location_coordinate.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/conversation_compose/bloc/conversation_compose_bloc.dart';
-import 'package:lifelight/presentation/conversation_compose/conversation_compose_screen.dart';
-import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
-import 'package:lifelight/presentation/conversation_detail/bloc/conversation_detail_bloc.dart';
-import 'package:lifelight/presentation/conversation_detail/conversation_detail_screen.dart';
-import 'package:lifelight/presentation/conversation_detail/keys/conversation_detail_key.dart';
-import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/conversation_list/conversation_list_screen.dart';
-import 'package:lifelight/presentation/conversation_list/keys/conversation_list_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/bloc/conversation_compose_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/conversation_compose_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 
 import '../test/support/conversation_repository_test_stubs.dart';
 

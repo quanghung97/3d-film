@@ -23,6 +23,7 @@ const _expectedEntries = <String>[
   'appBtnBg',
   'appCardBg',
   'appDialogBg',
+  'appToast',
 ];
 
 void main() {

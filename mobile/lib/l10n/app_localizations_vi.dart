@@ -932,4 +932,53 @@ class AppLocalizationsVi extends AppLocalizations {
   ) {
     return '$sender: $content';
   }
+
+  @override
+  String get settingsReadingVoiceTitle => 'Giọng đọc';
+
+  @override
+  String get settingsReadingVoicePoeticStoryteller => 'Người kể chuyện thi vị';
+
+  @override
+  String get settingsReadingDepthTitle => 'Mức độ luận giải';
+
+  @override
+  String get settingsReadingDepthBalanced => 'Cân bằng';
+
+  @override
+  String get settingsJournalSecurityPinTitle => 'Mã PIN bảo mật nhật ký';
+
+  @override
+  String get settingsJournalSecurityPinChange => 'Đổi mã PIN';
+
+  @override
+  String get settingsSubscriptionWalletSectionTitle => 'GÓI ĐĂNG KÝ & VÍ';
+
+  @override
+  String get settingsCurrentSubscriptionTitle => 'Gói đăng ký hiện tại';
+
+  @override
+  String get settingsCurrentSubscriptionFreeActive =>
+      'Miễn phí (Đang hoạt động)';
+
+  @override
+  String get settingsCurrentSubscriptionProActive => 'PRO (Đang hoạt động)';
+
+  @override
+  String get settingsRestorePurchasesTitle => 'Khôi phục giao dịch mua';
+
+  @override
+  String get settingsLegalsSectionTitle => 'PHÁP LÝ';
+
+  @override
+  String get settingsTermsAndConditionsTitle => 'Điều khoản & Điều kiện';
+
+  @override
+  String get settingsPrivacyPolicyTitle => 'Chính sách quyền riêng tư';
+
+  @override
+  String get settingsLogoutTitle => 'Đăng xuất';
+
+  @override
+  String get settingsDeleteAccountTitle => 'Xóa tài khoản';
 }

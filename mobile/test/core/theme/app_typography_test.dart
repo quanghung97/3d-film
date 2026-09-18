@@ -196,6 +196,27 @@ void main() {
     expect(style.letterSpacing, 0);
   });
 
+  testWidgets('provides intrinsic body text 3 regular', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text3Intrinsic;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 16.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 20.48 / 16);
+    expect(style.letterSpacing, 0);
+  });
+
   testWidgets('provides intrinsic body text 4 regular', (tester) async {
     late TextStyle style;
 

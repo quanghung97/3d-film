@@ -456,5 +456,26 @@
   "conversationDetailMessageSemantics": "{sender}, {time}: {content}",
   "@conversationDetailMessageSemantics": {"description": "Combined accessibility label for one Conversation message", "placeholders": {"sender": {"type": "String"}, "time": {"type": "String"}, "content": {"type": "String"}}},
   "conversationDetailAcceptedMessageSemantics": "{sender}: {content}",
-  "@conversationDetailAcceptedMessageSemantics": {"description": "Accessibility label for an accepted Conversation message awaiting server metadata", "placeholders": {"sender": {"type": "String"}, "content": {"type": "String"}}}
+  "@conversationDetailAcceptedMessageSemantics": {"description": "Accessibility label for an accepted Conversation message awaiting server metadata", "placeholders": {"sender": {"type": "String"}, "content": {"type": "String"}}},
+
+  "settingsReadingVoiceTitle": "Reading Voice",
+  "settingsReadingVoicePoeticStoryteller": "Poetic Storyteller",
+
+  "settingsReadingDepthTitle": "Reading Depth",
+  "settingsReadingDepthBalanced": "Balanced",
+
+  "settingsJournalSecurityPinTitle": "Journal Security PIN",
+  "settingsJournalSecurityPinChange": "Change PIN",
+
+  "settingsSubscriptionWalletSectionTitle": "SUBSCRIPTION & WALLET",
+  "settingsCurrentSubscriptionTitle": "Current Subscription",
+  "settingsCurrentSubscriptionFreeActive": "Free (Active)",
+  "settingsCurrentSubscriptionProActive": "PRO (Active)",
+  "settingsRestorePurchasesTitle": "Restore Purchases",
+
+  "settingsLegalsSectionTitle": "LEGALS",
+  "settingsTermsAndConditionsTitle": "Terms & Conditions",
+  "settingsPrivacyPolicyTitle": "Privacy Policy",
+  "settingsLogoutTitle": "Log Out",
+  "settingsDeleteAccountTitle": "Delete Account"
 }

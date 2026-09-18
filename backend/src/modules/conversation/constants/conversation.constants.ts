@@ -9,3 +9,5 @@ export const CONVERSATIONS_LIST_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** Memory window used by Conversation generation to build the 30-day context. */
 export const CONVERSATION_MEMORY_WINDOW_DAYS = 30;
+
+export const CONVERSATION_MESSAGE_PREVIEW_MAX = 120;

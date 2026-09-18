@@ -19,5 +19,5 @@ Future<void> main() async {
   // Push notifications are best-effort: the service swallows its own errors,
   // so this never blocks startup.
   unawaited(sl<PushNotificationService>().init());
-  runApp(const MyApp());
+  runApp(const LifelightApp());
 }

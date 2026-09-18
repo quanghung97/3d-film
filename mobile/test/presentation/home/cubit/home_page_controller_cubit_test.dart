@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/presentation/home/cubit/home_page_controller_cubit.dart';
+import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit.dart';
 
 void main() {
   test('emits the selected page for bottom navigation and swipes', () async {

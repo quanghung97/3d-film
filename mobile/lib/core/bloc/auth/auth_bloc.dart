@@ -1,17 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/shared/extensions/string_extensions.dart';
 
@@ -269,6 +268,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLoggedOut event,
     Emitter<AuthState> emit,
   ) async {
+    if (state is AuthAuthenticated) {
+      emit(
+        (state as AuthAuthenticated).copyWith(
+          logoutStatus: AppBlocStatus.loading,
+          logoutError: null,
+        ),
+      );
+    }
     var ownerId = state.user?.id;
     try {
       if (ownerId == null) {
@@ -312,54 +319,3 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(const AuthState.unauthenticated());
   }
 }
-
-const mockUserStep1 = UserEntity(
-  id: 'user_001',
-  isNewUser: true,
-  hasCompletedOnboarding: false,
-  language: 'en',
-  name: 'John Doe',
-  gender: Gender.male,
-  sexualOrientation: SexualOrientation.heterosexual,
-);
-
-final mockUserStep2 = mockUserStep1.copyWith(birthDate: DateTime(1995, 8, 20));
-
-final mockUserStep3 = mockUserStep2.copyWith(
-  birthCity: mockBirthPlace.city,
-  birthLatitude: mockBirthPlace.latitude,
-  birthLongitude: mockBirthPlace.longitude,
-);
-
-final mockUserStep4 = mockUserStep3.copyWith(
-  birthTimeKnowledge: BirthTimeKnowledge.known,
-  birthHour: 8,
-  birthMinute: 30,
-);
-
-final mockUserStep5 = mockUserStep4.copyWith(
-  interests: const [OnboardingInterest.spiritual],
-);
-
-final mockUserStep6 = mockUserStep5.copyWith(
-  readingVoice: OnboardingReadingVoice.digitalSoulmate,
-);
-
-final mockUserStep7 = mockUserStep6.copyWith(
-  readingLength: OnboardingReadingLengthEnum.brief,
-);
-
-final mockUserStep8 = mockUserStep7.copyWith(
-  isNewUser: false,
-  consentAccepted: true,
-  hasCompletedOnboarding: true,
-);
-
-const mockBirthPlace = BirthPlaceEntity(
-  placeId: 158874958,
-  displayName: 'Hanoi, Vietnam',
-  latitude: 21.028511,
-  longitude: 105.804817,
-  city: 'Hanoi',
-  country: 'Vietnam',
-);

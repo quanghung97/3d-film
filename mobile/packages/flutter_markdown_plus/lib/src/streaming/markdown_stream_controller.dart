@@ -26,7 +26,7 @@ class MarkdownStreamController extends ChangeNotifier {
   MarkdownStreamController({
     required TickerProvider vsync,
     int charsPerTick = 2,
-    Duration tickInterval = const Duration(milliseconds: 16),
+    Duration tickInterval = const Duration(milliseconds: 100),
   })  : assert(charsPerTick > 0, 'charsPerTick must be positive'),
         assert(tickInterval > Duration.zero, 'tickInterval must be positive'),
         _charsPerTick = charsPerTick,

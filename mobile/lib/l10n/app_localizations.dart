@@ -1718,6 +1718,102 @@ abstract class AppLocalizations {
     String sender,
     String content,
   );
+
+  /// No description provided for @settingsReadingVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Voice'**
+  String get settingsReadingVoiceTitle;
+
+  /// No description provided for @settingsReadingVoicePoeticStoryteller.
+  ///
+  /// In en, this message translates to:
+  /// **'Poetic Storyteller'**
+  String get settingsReadingVoicePoeticStoryteller;
+
+  /// No description provided for @settingsReadingDepthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Depth'**
+  String get settingsReadingDepthTitle;
+
+  /// No description provided for @settingsReadingDepthBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get settingsReadingDepthBalanced;
+
+  /// No description provided for @settingsJournalSecurityPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal Security PIN'**
+  String get settingsJournalSecurityPinTitle;
+
+  /// No description provided for @settingsJournalSecurityPinChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get settingsJournalSecurityPinChange;
+
+  /// No description provided for @settingsSubscriptionWalletSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBSCRIPTION & WALLET'**
+  String get settingsSubscriptionWalletSectionTitle;
+
+  /// No description provided for @settingsCurrentSubscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Subscription'**
+  String get settingsCurrentSubscriptionTitle;
+
+  /// No description provided for @settingsCurrentSubscriptionFreeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Free (Active)'**
+  String get settingsCurrentSubscriptionFreeActive;
+
+  /// No description provided for @settingsCurrentSubscriptionProActive.
+  ///
+  /// In en, this message translates to:
+  /// **'PRO (Active)'**
+  String get settingsCurrentSubscriptionProActive;
+
+  /// No description provided for @settingsRestorePurchasesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Purchases'**
+  String get settingsRestorePurchasesTitle;
+
+  /// No description provided for @settingsLegalsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LEGALS'**
+  String get settingsLegalsSectionTitle;
+
+  /// No description provided for @settingsTermsAndConditionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & Conditions'**
+  String get settingsTermsAndConditionsTitle;
+
+  /// No description provided for @settingsPrivacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get settingsPrivacyPolicyTitle;
+
+  /// No description provided for @settingsLogoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out'**
+  String get settingsLogoutTitle;
+
+  /// No description provided for @settingsDeleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Account'**
+  String get settingsDeleteAccountTitle;
 }
 
 class _AppLocalizationsDelegate

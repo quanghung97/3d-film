@@ -35,6 +35,7 @@ import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_l
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
+import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
@@ -1039,7 +1040,7 @@ void main() {
     OnboardingReadingLengthEnum.deep,
   ]) {
     testWidgets(
-      'retains ${paidOption.name} without opening the paywall before Aha',
+      'opens the paywall when a free user taps ${paidOption.name}',
       (tester) async {
         final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
         addTearDown(onboardingBloc.close);
@@ -1048,11 +1049,55 @@ void main() {
         await tester.tap(
           find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
         );
-        await tester.pump();
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(PaywallKey.planTitle('test')), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'keeps brief and stays locked when the ${paidOption.name} paywall is cancelled',
+      (tester) async {
+        final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
+        addTearDown(onboardingBloc.close);
+        await _openReadingLength(tester, onboardingBloc: onboardingBloc);
+
+        await tester.tap(
+          find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(PaywallKey.planTitle('test')));
+        await tester.pumpAndSettle();
+
+        expect(
+          onboardingBloc.state.readingLength,
+          OnboardingReadingLengthEnum.brief,
+        );
+        expect(onboardingBloc.state.isPro, isFalse);
+        _expectPaidReadingLengthsLocked();
+      },
+    );
+
+    testWidgets(
+      'selects ${paidOption.name} after a verified purchase unlocks Pro',
+      (tester) async {
+        final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
+        addTearDown(onboardingBloc.close);
+        await _openReadingLength(
+          tester,
+          onboardingBloc: onboardingBloc,
+          paywallResult: true,
+        );
+
+        await tester.tap(
+          find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(PaywallKey.planTitle('test')));
+        await tester.pumpAndSettle();
 
         expect(onboardingBloc.state.readingLength, paidOption);
-        expect(onboardingBloc.state.isPro, isFalse);
-        expect(find.byKey(PaywallKey.planTitle('test')), findsNothing);
+        expect(onboardingBloc.state.isPro, isTrue);
         expect(
           tester
               .getSemantics(
@@ -1062,7 +1107,7 @@ void main() {
               .isSelected,
           Tristate.isTrue,
         );
-        _expectPaidReadingLengthsLocked();
+        _expectPaidReadingLengthsUnlocked();
       },
     );
   }
@@ -1143,7 +1188,7 @@ void main() {
     expect(find.byKey(AhaMomentKey.continueButton), findsNothing);
   });
 
-  testWidgets('shows keyed inline loading for the submitting page only', (
+  testWidgets('disables the continue button while submitting without a spinner', (
     tester,
   ) async {
     final onboardingRepository = _DeferredOnboardingRepository();
@@ -1157,7 +1202,7 @@ void main() {
     await tester.tap(find.byKey(OnboardingKey.continueButton));
     await tester.pump();
 
-    expect(find.byKey(OnboardingKey.continueLoading), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.byKey(AppLoadingKey.hideButton), findsNothing);
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
@@ -1185,7 +1230,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(OnboardingKey.continueLoading), findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
   });
 
@@ -1593,13 +1638,26 @@ Widget _harness({
 class _TestPaywallScreen extends StatelessWidget {
   const _TestPaywallScreen({required this.result});
 
+  /// When true the fake paywall pops a verified Pro result, mirroring the real
+  /// screen's `PaywallResult` contract rather than a bare boolean.
   final bool result;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     body: InkWell(
       key: PaywallKey.planTitle('test'),
-      onTap: () => context.pop(result),
+      onTap: () => context.pop(
+        result
+            ? const PaywallResult.verified(
+                PaywallTrigger.onboarding,
+                PaymentStateSnapshotEntity(
+                  entitlement: PaymentEntitlementEntity(
+                    plan: PaymentPlan.pro,
+                  ),
+                ),
+              )
+            : const PaywallResult.cancelled(PaywallTrigger.onboarding),
+      ),
       child: const Text('test paywall'),
     ),
   );

@@ -58,7 +58,6 @@ abstract final class OnboardingKey {
   static const nameField = ValueKey<String>('onboarding.nameField');
   static const pageView = ValueKey<String>('onboarding.pageView');
   static const continueButton = ValueKey<String>('onboarding.continueButton');
-  static const continueLoading = ValueKey<String>('onboarding.continueLoading');
   static const continueError = ValueKey<String>('onboarding.continueError');
   static const consentCard = ValueKey<String>('onboarding.consentCard');
   static const consentDescription = ValueKey<String>(

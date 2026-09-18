@@ -9,14 +9,13 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
-import 'package:lifelight/presentation/home/home_page_view.dart';
-import 'package:lifelight/presentation/conversation_compose/bloc/conversation_compose_bloc.dart';
-import 'package:lifelight/presentation/conversation_compose/conversation_compose_screen.dart';
+import 'package:lifelight/presentation/home_page_view.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/bloc/conversation_compose_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/conversation_compose_screen.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
-import 'package:lifelight/presentation/conversation_detail/bloc/conversation_detail_bloc.dart';
-import 'package:lifelight/presentation/conversation_detail/conversation_detail_screen.dart';
-import 'package:lifelight/presentation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -126,11 +125,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: Routes.notifications,
         name: Routes.notifications,
-        builder: (context, state) => BlocProvider<AskLetterListBloc>(
-          create: (_) =>
-              sl<AskLetterListBloc>()..add(const AskLetterListEvent.started()),
-          child: const NotificationScreen(),
-        ),
+        builder: (context, state) => const NotificationScreen(),
       ),
       GoRoute(
         path: Routes.conversationCompose,

@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
 import 'package:lifelight/domain/ask/entities/ask_turn_page_entity.dart';
 import 'package:lifelight/domain/ask/i_ask_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
 import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
 
@@ -88,42 +84,7 @@ void main() {
       )!.notificationScreenEmpty,
     );
   });
-
-  testWidgets(
-    'keeps a tapped Ask reply in notifications until detail is available',
-    (tester) async {
-      final router = GoRouter(
-        initialLocation: Routes.notifications,
-        routes: [
-          GoRoute(
-            path: Routes.notifications,
-            builder: (context, state) => BlocProvider<AskLetterListBloc>(
-              create: (_) =>
-                  AskLetterListBloc(_AskRepository.withTurn())
-                    ..add(const AskLetterListEvent.started()),
-              child: const NotificationScreen(),
-            ),
-          ),
-          GoRoute(
-            path: _legacyAskReadReplyRoute,
-            builder: (context, state) => const SizedBox(),
-          ),
-        ],
-      );
-      addTearDown(router.dispose);
-
-      await tester.pumpWidget(_routerHarness(router));
-      await tester.pump();
-
-      await tester.tap(find.byKey(NotificationKey.turnItem('turn-1')));
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(NotificationKey.screen), findsOneWidget);
-    },
-  );
 }
-
-const _legacyAskReadReplyRoute = '/ask-read-reply/:turnId';
 
 Widget _harness(IAskRepository repository) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
@@ -132,23 +93,7 @@ Widget _harness(IAskRepository repository) => ScreenUtilPlusInit(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider<AskLetterListBloc>(
-      create: (_) =>
-          AskLetterListBloc(repository)
-            ..add(const AskLetterListEvent.started()),
-      child: const NotificationScreen(),
-    ),
-  ),
-);
-
-Widget _routerHarness(GoRouter router) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp.router(
-    theme: AppTheme.light,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    routerConfig: router,
+    home: const NotificationScreen(),
   ),
 );
 

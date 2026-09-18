@@ -63,15 +63,13 @@ import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
 import '../../domain/user/i_user_repository.dart' as _i553;
-import '../../presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart'
-    as _i541;
-import '../../presentation/conversation_compose/bloc/conversation_compose_bloc.dart'
-    as _i338;
-import '../../presentation/conversation_detail/bloc/conversation_detail_bloc.dart'
-    as _i165;
-import '../../presentation/conversation_list/bloc/conversation_list_bloc.dart'
-    as _i993;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
+import '../../presentation/nav_conversation/conversation_compose/bloc/conversation_compose_bloc.dart'
+    as _i799;
+import '../../presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart'
+    as _i699;
+import '../../presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart'
+    as _i252;
 import '../../presentation/notification/cubit/notification_badge_cubit.dart'
     as _i201;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
@@ -209,9 +207,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i541.LocalAuthSessionStore>(),
       ),
     );
-    gh.factory<_i541.AskLetterListBloc>(
-      () => _i541.AskLetterListBloc(gh<_i704.IAskRepository>()),
-    );
     gh.factory<_i201.NotificationBadgeCubit>(
       () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
     );
@@ -234,8 +229,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i541.LocalAuthSessionStore>(),
       ),
     );
-    gh.factoryParam<_i338.ConversationComposeBloc, String, dynamic>(
-      (_ownerUserId, _) => _i338.ConversationComposeBloc(
+    gh.factoryParam<_i799.ConversationComposeBloc, String, dynamic>(
+      (_ownerUserId, _) => _i799.ConversationComposeBloc(
         gh<_i130.IConversationRepository>(),
         gh<_i442.ILocationManager>(),
         gh<_i741.AppLanguageManager>(),
@@ -252,16 +247,16 @@ extension GetItInjectableX on _i174.GetIt {
         conversationCache: gh<_i355.IConversationCache>(),
       ),
     );
-    gh.factoryParam<_i165.ConversationDetailBloc, String, dynamic>(
-      (_ownerUserId, _) => _i165.ConversationDetailBloc(
+    gh.factoryParam<_i699.ConversationDetailBloc, String, dynamic>(
+      (_ownerUserId, _) => _i699.ConversationDetailBloc(
         gh<_i130.IConversationRepository>(),
         gh<_i355.IConversationCache>(),
         gh<_i396.IClientMessageIdGenerator>(),
         _ownerUserId,
       ),
     );
-    gh.factoryParam<_i993.ConversationListBloc, String, dynamic>(
-      (_ownerUserId, _) => _i993.ConversationListBloc(
+    gh.factoryParam<_i252.ConversationListBloc, String, dynamic>(
+      (_ownerUserId, _) => _i252.ConversationListBloc(
         gh<_i130.IConversationRepository>(),
         gh<_i355.IConversationCache>(),
         _ownerUserId,

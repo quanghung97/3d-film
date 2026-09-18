@@ -134,6 +134,8 @@ extension UserEntityDefaults on UserEntity {
 
     return OnboardingCheckpoint.consent;
   }
+
+  bool get isPro => plan == PaymentPlan.pro;
 }
 
 /// Source of the canonical profile name supplied by the backend.

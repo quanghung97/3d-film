@@ -32,7 +32,7 @@ void main() {
     addTearDown(authBloc.close);
 
     await tester.pumpWidget(
-      MyApp(
+      LifelightApp(
         authBloc: authBloc,
         appLanguageBloc: languageBloc,
         appLanguageManager: manager,

@@ -25,11 +25,11 @@ import 'package:lifelight/domain/conversation/entities/send_message_result.dart'
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/conversation_compose/keys/conversation_compose_key.dart';
-import 'package:lifelight/presentation/conversation_detail/bloc/conversation_detail_bloc.dart';
-import 'package:lifelight/presentation/conversation_detail/conversation_detail_screen.dart';
-import 'package:lifelight/presentation/conversation_detail/keys/conversation_detail_key.dart';
-import 'package:lifelight/presentation/conversation_detail/widgets/conversation_message_list.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_message_list.dart';
 
 void main() {
   testWidgets('renders distinct user and assistant chat bubbles', (
