@@ -149,6 +149,9 @@ void main() {
             .estimatedChildCount,
         2,
       );
+      // The controller must open directly on the resume page instead of
+      // starting at page 0 and animating through the completed pages.
+      expect((pageView.controller as PageController).initialPage, 1);
       expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
       expect(find.byKey(OnboardingKey.addressCard), findsNothing);
       expect(find.byKey(OnboardingKey.birthTimeCard), findsNothing);

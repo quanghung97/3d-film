@@ -67,7 +67,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _initialUser?.computedNextRequiredCheckpoint ==
             OnboardingCheckpoint.profile;
 
-    _pageController = PageController();
+    _pageController = PageController(initialPage: initialPage ?? 0);
     _showCarousel = ValueNotifier(!_shouldLogout && _initialUser == null);
 
     if (_shouldLogout) {
