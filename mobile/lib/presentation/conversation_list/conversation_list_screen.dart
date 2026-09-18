@@ -59,6 +59,23 @@ class _ConversationListActions {
     if (_context.mounted) _refresh();
   }
 
+  void loadMore() {
+    _context.read<ConversationListBloc>().add(
+      const ConversationListEvent.loadMoreRequested(),
+    );
+  }
+
+  Future<void> openConversation(String conversationId) async {
+    await _context.push<void>(Routes.conversationDetailPath(conversationId));
+    if (_context.mounted) _refresh();
+  }
+
+  void _refresh() {
+    _context.read<ConversationListBloc>().add(
+      const ConversationListEvent.refreshed(),
+    );
+  }
+
   Future<void> refresh() async {
     final bloc = _context.read<ConversationListBloc>();
     final completed = bloc.stream.firstWhere(
@@ -66,21 +83,5 @@ class _ConversationListActions {
     );
     bloc.add(const ConversationListEvent.refreshed());
     await completed;
-  }
-
-  void loadMore() {
-    _context.read<ConversationListBloc>().add(
-      const ConversationListEvent.loadMoreRequested(),
-    );
-  }
-
-  void openConversation(String conversationId) {
-    _context.push<void>(Routes.conversationDetailPath(conversationId));
-  }
-
-  void _refresh() {
-    _context.read<ConversationListBloc>().add(
-      const ConversationListEvent.refreshed(),
-    );
   }
 }
