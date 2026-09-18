@@ -87,6 +87,9 @@ final class _UnusedAuthRepository implements IAuthRepository {
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() async => throw ApiException.customError();
+
+  @override
+  Future<void> deleteAccount() async => throw ApiException.customError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {

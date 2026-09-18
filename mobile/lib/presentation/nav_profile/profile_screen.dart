@@ -3,13 +3,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/bottom_sheet/app_bottom_sheet.dart';
+import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
+import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/bottom_sheet/language_bottom_sheet.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/legals_section.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/logout_confirm_content.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/preferences_section.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/subscription_wallet_section.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/user_profile_section/user_profile_section.dart';
@@ -22,6 +28,19 @@ class ProfileScreen extends StatelessWidget {
       AppLoading.show();
     } else {
       AppLoading.dismiss(context);
+    }
+  }
+
+  void _authDeleteAccountStatusListener(BuildContext context, AuthState state) {
+    if (state.deleteAccountStatus.isLoading) {
+      AppLoading.show();
+    } else {
+      AppLoading.dismiss(context);
+      if (state.deleteAccountStatus.isFailure) {
+        AppToast.show(message: state.deleteAccountError.displayErrorWithNull);
+      } else if (state.deleteAccountStatus.isSuccess) {
+        AppToast.show(message: l10n.deleteAccountSuccess);
+      }
     }
   }
 
@@ -40,6 +59,11 @@ class ProfileScreen extends StatelessWidget {
           listenWhen: (previous, current) =>
               previous.logoutStatus != current.logoutStatus,
           listener: _authLogoutStatusListener,
+        ),
+        BlocListener<AuthBloc, AuthState>(
+          listenWhen: (previous, current) =>
+              previous.deleteAccountStatus != current.deleteAccountStatus,
+          listener: _authDeleteAccountStatusListener,
         ),
         BlocListener<AppLanguageBloc, AppLanguageState>(
           listenWhen: (previous, current) =>
@@ -117,13 +141,12 @@ class ProfileScreen extends StatelessWidget {
 
   void _onReadingVoicePressed(BuildContext context) {
     context.push(Routes.settingReadingVoice);
-  }     
-
+  }
 
   void _onReadingDepthPressed(BuildContext context) {
     context.push(Routes.settingReadingDepth);
   }
-    // TODO: Navigate to reading depth settings.
+  // TODO: Navigate to reading depth settings.
 
   void _onJournalPinPressed(BuildContext context) {
     // TODO: Navigate to journal PIN settings.
@@ -158,11 +181,25 @@ class ProfileScreen extends StatelessWidget {
     // TODO: Open Privacy Policy.
   }
 
-  void _onLogoutPressed(BuildContext context) {
-    context.read<AuthBloc>().add(const AuthEvent.loggedOut());
+  Future<void> _onLogoutPressed(BuildContext context) async {
+    await AppDialogWrapper.showOrnamentalDialog(
+      context: context,
+      content: LogoutConfirmContent(
+        onLogoutConfirmed: () {
+          context.read<AuthBloc>().add(const AuthEvent.loggedOut());
+        },
+      ),
+    );
   }
 
   void _onDeleteAccountPressed(BuildContext context) {
-    // TODO: Open delete-account confirmation.
+    AppDialogWrapper.showOrnamentalDialog(
+      context: context,
+      content: DeleteAccountContent(
+        onDeleteConfirmed: () {
+          context.read<AuthBloc>().add(const AuthEvent.deleteAccount());
+        },
+      ),
+    );
   }
 }

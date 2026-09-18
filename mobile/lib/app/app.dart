@@ -4,9 +4,11 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -49,6 +51,18 @@ class _LifelightAppState extends State<LifelightApp> {
   late final GoRouter _router =
       widget.routerConfig ?? buildAppRouter(_authBloc);
 
+  void _unAuthenticatedReasonListener(BuildContext context, AuthState state) {
+    if (state is AuthUnauthenticated) {
+      final reason = state.reason;
+      final msg = reason?.displayMessage ?? '';
+      if (msg.isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          AppToast.show(message: msg);
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -56,14 +70,23 @@ class _LifelightAppState extends State<LifelightApp> {
         BlocProvider<AuthBloc>.value(value: _authBloc),
         BlocProvider<AppLanguageBloc>.value(value: _appLanguageBloc),
       ],
-      child: BlocListener<AppLanguageBloc, AppLanguageState>(
-        listenWhen: (previous, current) =>
-            current is AppLanguageReady && current != previous,
-        listener: (context, state) {
-          if (state case AppLanguageReady(:final languageCode)) {
-            _appLanguageManager.updateLanguage(languageCode);
-          }
-        },
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<AppLanguageBloc, AppLanguageState>(
+            listenWhen: (previous, current) =>
+                current is AppLanguageReady && current != previous,
+            listener: (context, state) {
+              if (state case AppLanguageReady(:final languageCode)) {
+                _appLanguageManager.updateLanguage(languageCode);
+              }
+            },
+          ),
+          BlocListener<AuthBloc, AuthState>(
+            listenWhen: (previous, current) =>
+                current is AuthUnauthenticated && current != previous,
+            listener: _unAuthenticatedReasonListener,
+          ),
+        ],
         child: ScreenUtilPlusInit(
           designSize: const Size(390, 844),
           minTextAdapt: true,

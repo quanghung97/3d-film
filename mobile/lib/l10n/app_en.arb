@@ -488,5 +488,19 @@
   "settingsLanguageOptionVietnamese": "Vietnamese",
 
   "somethingWentWrong": "Something went wrong, please try again.",
-  "updateSuccess": "Update successfully"
+  "updateSuccess": "Update successfully",
+  
+  "logoutConfirmTitle": "Leave for now?",
+  "logoutConfirmDescription": "You can sign back in anytime. Your journal, readings, and journey will remain safe.",
+  "logoutConfirmStay": "Stay",
+
+  "deleteAccountConfirmTitle": "Delete Your Account?",
+  "deleteAccountConfirmDescription": "This action cannot be undone. You will lose permanent access to:",
+  "deleteAccountJournalData": "All custom journal logs & notes",
+  "deleteAccountAskHistory": "Complete Astrological Ask history",
+  "deleteAccountSubscriptionData": "Subscription data",
+  "deleteAccountPermanently": "Permanently Delete Account",
+  "commonCancel": "Cancel",
+  "deleteAccountSuccess": "Your account has been successfully deleted.",
+  "logoutSuccess": "You have been successfully logged out."
 }

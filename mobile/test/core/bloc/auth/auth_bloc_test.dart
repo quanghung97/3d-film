@@ -655,6 +655,8 @@ final class _UnusedAuthRepository implements IAuthRepository {
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 final class _StartupUserRepository implements IUserRepository {
@@ -664,6 +666,9 @@ final class _StartupUserRepository implements IUserRepository {
 
   @override
   Future<UserEntity> fetchMe() async => user;
+
+  @override
+  Future<void> deleteAccount() async => throw UnimplementedError();
 }
 
 final class _RestoredSessionStore extends LocalAuthSessionStore {

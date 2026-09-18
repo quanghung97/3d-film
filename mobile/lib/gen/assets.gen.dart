@@ -17,6 +17,10 @@ import 'package:vector_graphics/vector_graphics.dart' as _vg;
 class $AssetsIconsGen {
   const $AssetsIconsGen();
 
+  /// File path: assets/icons/HexTech_Close.svg
+  SvgGenImage get hexTechClose =>
+      const SvgGenImage('assets/icons/HexTech_Close.svg');
+
   /// File path: assets/icons/active-badge.svg
   SvgGenImage get activeBadge =>
       const SvgGenImage('assets/icons/active-badge.svg');
@@ -43,6 +47,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/icon_calendar.svg
   SvgGenImage get iconCalendar =>
       const SvgGenImage('assets/icons/icon_calendar.svg');
+
+  /// File path: assets/icons/icon_check.svg
+  SvgGenImage get iconCheck => const SvgGenImage('assets/icons/icon_check.svg');
 
   /// File path: assets/icons/icon_clock.svg
   SvgGenImage get iconClock => const SvgGenImage('assets/icons/icon_clock.svg');
@@ -112,6 +119,7 @@ class $AssetsIconsGen {
 
   /// List of all assets
   List<dynamic> get values => [
+    hexTechClose,
     activeBadge,
     chevronLeft,
     circleXmark,
@@ -119,6 +127,7 @@ class $AssetsIconsGen {
     iconAppLogo,
     iconApple,
     iconCalendar,
+    iconCheck,
     iconClock,
     iconGoogle,
     iconLetter,
@@ -239,6 +248,10 @@ class $AssetsImagesGen {
     'assets/images/notification_notice_board_background.png',
   );
 
+  /// File path: assets/images/ornamental_dialog_background.webp
+  AssetGenImage get ornamentalDialogBackground =>
+      const AssetGenImage('assets/images/ornamental_dialog_background.webp');
+
   /// File path: assets/images/pin_setup_background.webp
   AssetGenImage get pinSetupBackground =>
       const AssetGenImage('assets/images/pin_setup_background.webp');
@@ -269,6 +282,7 @@ class $AssetsImagesGen {
     imgGlowSpot2,
     notificationEnvelope,
     notificationNoticeBoardBackground,
+    ornamentalDialogBackground,
     pinSetupBackground,
   ];
 }

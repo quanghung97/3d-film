@@ -1004,4 +1004,43 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get updateSuccess => 'Cập nhật thành công.';
+
+  @override
+  String get logoutConfirmTitle => 'Tạm rời đi?';
+
+  @override
+  String get logoutConfirmDescription =>
+      'Bạn có thể đăng nhập lại bất cứ lúc nào. Nhật ký, các bài luận giải và hành trình của bạn vẫn sẽ được lưu giữ an toàn.';
+
+  @override
+  String get logoutConfirmStay => 'Ở lại';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Xóa tài khoản của bạn?';
+
+  @override
+  String get deleteAccountConfirmDescription =>
+      'Hành động này không thể hoàn tác. Bạn sẽ mất vĩnh viễn quyền truy cập vào:';
+
+  @override
+  String get deleteAccountJournalData => 'Toàn bộ nhật ký và ghi chú cá nhân';
+
+  @override
+  String get deleteAccountAskHistory => 'Toàn bộ lịch sử hỏi đáp chiêm tinh';
+
+  @override
+  String get deleteAccountSubscriptionData => 'Dữ liệu gói đăng ký';
+
+  @override
+  String get deleteAccountPermanently => 'Xóa tài khoản vĩnh viễn';
+
+  @override
+  String get commonCancel => 'Hủy';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Tài khoản của bạn đã được xóa thành công.';
+
+  @override
+  String get logoutSuccess => 'Bạn đã đăng xuất thành công.';
 }

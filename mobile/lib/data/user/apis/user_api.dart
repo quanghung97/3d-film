@@ -18,6 +18,9 @@ abstract class UserApi {
   @GET('/user/me')
   Future<ApiResponse<AuthUserResponse>> fetchMe();
 
+  @DELETE('/users/me')
+  Future<void> deleteAccount();
+
   @PATCH('/users/me/interpretation-preferences')
   Future<ApiResponse<AuthUserResponse>> updateInterpretationPreferences(
     @Body() UpdateInterpretationPreferencesRequest request,

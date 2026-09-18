@@ -19,6 +19,9 @@ sealed class AuthState with _$AuthState {
     @Default(false) bool isRefreshingEntitlement,
     @Default(AppBlocStatus.initial) AppBlocStatus logoutStatus,
     @Default(null) ApiException? logoutError,
+
+    @Default(AppBlocStatus.initial) AppBlocStatus deleteAccountStatus,
+    @Default(null) ApiException? deleteAccountError,
   }) = AuthAuthenticated;
 
   /// Authentication succeeded but the user must complete onboarding first.
@@ -35,7 +38,8 @@ sealed class AuthState with _$AuthState {
   }) = AuthOnboardingRequired;
 
   /// No valid session
-  const factory AuthState.unauthenticated() = AuthUnauthenticated;
+  const factory AuthState.unauthenticated({String? reason}) =
+      AuthUnauthenticated;
 }
 
 extension AuthStateX on AuthState {
@@ -47,13 +51,21 @@ extension AuthStateX on AuthState {
       : this is AuthOnboardingRequired
       ? (this as AuthOnboardingRequired).user
       : null;
-  
+
   AppBlocStatus get logoutStatus => this is AuthAuthenticated
       ? (this as AuthAuthenticated).logoutStatus
       : AppBlocStatus.initial;
 
   ApiException? get logoutError => this is AuthAuthenticated
       ? (this as AuthAuthenticated).logoutError
+      : null;
+
+  AppBlocStatus get deleteAccountStatus => this is AuthAuthenticated
+      ? (this as AuthAuthenticated).deleteAccountStatus
+      : AppBlocStatus.initial;
+
+  ApiException? get deleteAccountError => this is AuthAuthenticated
+      ? (this as AuthAuthenticated).deleteAccountError
       : null;
 
   PaymentStateSnapshotEntity? get paymentState => this is AuthAuthenticated
@@ -89,6 +101,8 @@ extension AuthAuthenticatedX on AuthAuthenticated {
     bool? isRefreshingEntitlement,
     AppBlocStatus? logoutStatus,
     ApiException? logoutError,
+    AppBlocStatus? deleteAccountStatus,
+    ApiException? deleteAccountError,
   }) {
     return AuthAuthenticated(
       user ?? this.user,
@@ -99,6 +113,8 @@ extension AuthAuthenticatedX on AuthAuthenticated {
           isRefreshingEntitlement ?? this.isRefreshingEntitlement,
       logoutStatus: logoutStatus ?? this.logoutStatus,
       logoutError: logoutError ?? this.logoutError,
+      deleteAccountStatus: deleteAccountStatus ?? this.deleteAccountStatus,
+      deleteAccountError: deleteAccountError ?? this.deleteAccountError,
     );
   }
 }

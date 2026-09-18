@@ -995,4 +995,43 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateSuccess => 'Update successfully';
+
+  @override
+  String get logoutConfirmTitle => 'Leave for now?';
+
+  @override
+  String get logoutConfirmDescription =>
+      'You can sign back in anytime. Your journal, readings, and journey will remain safe.';
+
+  @override
+  String get logoutConfirmStay => 'Stay';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete Your Account?';
+
+  @override
+  String get deleteAccountConfirmDescription =>
+      'This action cannot be undone. You will lose permanent access to:';
+
+  @override
+  String get deleteAccountJournalData => 'All custom journal logs & notes';
+
+  @override
+  String get deleteAccountAskHistory => 'Complete Astrological Ask history';
+
+  @override
+  String get deleteAccountSubscriptionData => 'Subscription data';
+
+  @override
+  String get deleteAccountPermanently => 'Permanently Delete Account';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Your account has been successfully deleted.';
+
+  @override
+  String get logoutSuccess => 'You have been successfully logged out.';
 }

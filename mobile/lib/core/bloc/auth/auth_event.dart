@@ -40,4 +40,7 @@ sealed class AuthEvent with _$AuthEvent {
 
   /// Fired on sign-out.
   const factory AuthEvent.loggedOut() = AuthLoggedOut;
+
+  /// Fired on account deletion.
+  const factory AuthEvent.deleteAccount() = AuthDeleteAccount;
 }

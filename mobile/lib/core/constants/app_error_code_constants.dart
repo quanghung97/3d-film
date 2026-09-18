@@ -1,3 +1,5 @@
+import 'package:lifelight/core/i18n/l10n.dart';
+
 /// Backend business error codes returned by the LifeLight API.
 ///
 /// Runtime error envelope:
@@ -329,4 +331,21 @@ abstract final class AppErrorCodeConstants {
       code == aiUnavailable ||
       code == jobDispatchFailed ||
       code == storageFailure;
+
+  static const String deleteAccountReason = 'DELETE-001';
+  static const String logoutReason = 'LOGOUT-001';
+}
+
+extension AppErrorCodeConstantsHelpers on String {
+  String get displayMessage {
+    switch (this) {
+      case AppErrorCodeConstants.deleteAccountReason:
+        return l10n.deleteAccountSuccess;
+      case AppErrorCodeConstants.logoutReason:
+        return l10n.logoutSuccess;
+
+      default:
+        return '';
+    }
+  }
 }

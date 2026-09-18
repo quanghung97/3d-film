@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
@@ -50,6 +51,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthOnboardingSnapshotUpdated>(_onOnboardingSnapshotUpdated);
     on<AuthOnboardingSessionSaved>(_onOnboardingSessionSaved);
     on<AuthLoggedOut>(_onLoggedOut);
+    on<AuthDeleteAccount>(_onDeleteAccount);
   }
 
   final IAuthRepository _authRepository;
@@ -291,10 +293,64 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } on ApiException {
       // A network/server failure must not keep the user signed in locally.
     } finally {
-      await _localAuthSession.clear();
-      await _clearConversationCache(ownerId);
-      await _emitUnauthenticated(emit);
+      await _clearAllDataAndLogout(
+        ownerId,
+        emit,
+        reason: AppErrorCodeConstants.logoutReason,
+      );
     }
+  }
+
+  Future<void> _onDeleteAccount(
+    AuthDeleteAccount event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (state is AuthAuthenticated) {
+      emit(
+        (state as AuthAuthenticated).copyWith(
+          deleteAccountStatus: AppBlocStatus.loading,
+          deleteAccountError: null,
+        ),
+      );
+    }
+    var ownerId = state.user?.id;
+    try {
+      if (ownerId == null) {
+        try {
+          ownerId = (await _localAuthSession.read())?.cachedUser.id;
+        } catch (_) {
+          // A malformed cached profile must not prevent remote account deletion.
+        }
+      }
+      if (await _localAuthSession.hasSession()) {
+        await _userRepository.deleteAccount();
+      }
+
+      await _clearAllDataAndLogout(
+        ownerId,
+        emit,
+        reason: AppErrorCodeConstants.deleteAccountReason,
+      );
+    } on ApiException catch (e) {
+      if (state is AuthAuthenticated) {
+        emit(
+          (state as AuthAuthenticated).copyWith(
+            deleteAccountStatus: AppBlocStatus.failure,
+            deleteAccountError: e,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _clearAllDataAndLogout(
+    String? ownerId,
+    Emitter<AuthState> emit, {
+    required String reason,
+  }) async {
+    await _localAuthSession.clear();
+    await _clearConversationCache(ownerId);
+    await _emitUnauthenticated(emit, reason: reason);
   }
 
   Future<void> _clearConversationCacheIfAccountChanged(
@@ -315,7 +371,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     }
   }
 
-  Future<void> _emitUnauthenticated(Emitter<AuthState> emit) async {
-    emit(const AuthState.unauthenticated());
+  Future<void> _emitUnauthenticated(
+    Emitter<AuthState> emit, {
+    required String reason,
+  }) async {
+    emit(AuthState.unauthenticated(reason: reason));
   }
 }

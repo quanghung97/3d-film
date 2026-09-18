@@ -1966,6 +1966,9 @@ final class _LogoutTrackingAuthRepository implements IAuthRepository {
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 final class _FreePaymentRepository implements IPaymentRepository {

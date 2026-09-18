@@ -378,5 +378,19 @@
   "settingsLanguageOptionVietnamese": "Tiếng Việt",
 
   "somethingWentWrong": "Đã có lỗi xảy ra, vui lòng thử lại.",
-  "updateSuccess": "Cập nhật thành công."
+  "updateSuccess": "Cập nhật thành công.",
+
+  "logoutConfirmTitle": "Tạm rời đi?",
+  "logoutConfirmDescription": "Bạn có thể đăng nhập lại bất cứ lúc nào. Nhật ký, các bài luận giải và hành trình của bạn vẫn sẽ được lưu giữ an toàn.",
+  "logoutConfirmStay": "Ở lại",
+
+  "deleteAccountConfirmTitle": "Xóa tài khoản của bạn?",
+  "deleteAccountConfirmDescription": "Hành động này không thể hoàn tác. Bạn sẽ mất vĩnh viễn quyền truy cập vào:",
+  "deleteAccountJournalData": "Toàn bộ nhật ký và ghi chú cá nhân",
+  "deleteAccountAskHistory": "Toàn bộ lịch sử hỏi đáp chiêm tinh",
+  "deleteAccountSubscriptionData": "Dữ liệu gói đăng ký",
+  "deleteAccountPermanently": "Xóa tài khoản vĩnh viễn",
+  "commonCancel": "Hủy",
+  "deleteAccountSuccess": "Tài khoản của bạn đã được xóa thành công.",
+  "logoutSuccess": "Bạn đã đăng xuất thành công."
 }

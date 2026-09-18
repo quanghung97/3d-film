@@ -1856,6 +1856,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update successfully'**
   String get updateSuccess;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave for now?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sign back in anytime. Your journal, readings, and journey will remain safe.'**
+  String get logoutConfirmDescription;
+
+  /// No description provided for @logoutConfirmStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get logoutConfirmStay;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Your Account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone. You will lose permanent access to:'**
+  String get deleteAccountConfirmDescription;
+
+  /// No description provided for @deleteAccountJournalData.
+  ///
+  /// In en, this message translates to:
+  /// **'All custom journal logs & notes'**
+  String get deleteAccountJournalData;
+
+  /// No description provided for @deleteAccountAskHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Astrological Ask history'**
+  String get deleteAccountAskHistory;
+
+  /// No description provided for @deleteAccountSubscriptionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription data'**
+  String get deleteAccountSubscriptionData;
+
+  /// No description provided for @deleteAccountPermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently Delete Account'**
+  String get deleteAccountPermanently;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @deleteAccountSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been successfully deleted.'**
+  String get deleteAccountSuccess;
+
+  /// No description provided for @logoutSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been successfully logged out.'**
+  String get logoutSuccess;
 }
 
 class _AppLocalizationsDelegate

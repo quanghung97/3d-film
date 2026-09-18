@@ -20,4 +20,13 @@ class UserRepositoryImpl implements IUserRepository {
       throw ApiException.error(e, st);
     }
   }
+
+  @override
+  Future<void> deleteAccount() async {
+    try {
+      await _api.deleteAccount();
+    } catch (e, st) {
+      throw ApiException.error(e, st);
+    }
+  }
 }
