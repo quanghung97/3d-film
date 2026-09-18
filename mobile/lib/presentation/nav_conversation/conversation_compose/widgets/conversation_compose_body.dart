@@ -24,12 +24,14 @@ class ConversationComposeBody extends StatelessWidget {
         SafeArea(
           bottom: false,
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               //* Conversation Header Section: back navigation, title, and quota copy.
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: const AskPriestAppBar(),
               ),
+             
               //* Empty Composer Section: priest illustration and guidance.
               Expanded(
                 child: Container(

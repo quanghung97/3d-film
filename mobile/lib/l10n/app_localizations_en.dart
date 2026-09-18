@@ -981,4 +981,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguageOptionVietnamese => 'Vietnamese';
+
+  @override
+  String get somethingWentWrong => 'Something went wrong, please try again.';
 }

@@ -22,8 +22,8 @@ _$UpdateInterpretationPreferencesRequestFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$UpdateInterpretationPreferencesRequestToJson(
   UpdateInterpretationPreferencesRequest instance,
 ) => <String, dynamic>{
-  'reading_voice': _$ReadingVoiceEnumEnumMap[instance.readingVoice],
-  'reading_depth': _$ReadingLengthEnumEnumMap[instance.readingDepth],
+  'reading_voice': ?_$ReadingVoiceEnumEnumMap[instance.readingVoice],
+  'reading_depth': ?_$ReadingLengthEnumEnumMap[instance.readingDepth],
 };
 
 const _$ReadingVoiceEnumEnumMap = {

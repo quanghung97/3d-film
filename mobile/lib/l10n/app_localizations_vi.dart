@@ -990,4 +990,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsLanguageOptionVietnamese => 'Tiếng Việt';
+
+  @override
+  String get somethingWentWrong => 'Đã có lỗi xảy ra, vui lòng thử lại.';
 }

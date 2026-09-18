@@ -29,7 +29,7 @@ class ConversationComposeEmptyState extends StatelessWidget {
           width: double.infinity,
           child: Column(
             children: [
-              40.verticalSpace,
+              const Spacer(),
               //* Illustration Section: Center the supplied priest artwork.
               SizedBox(width: 143.r, height: 254.r, child: illustration),
               SizedBox(height: 20.r),
@@ -42,6 +42,8 @@ class ConversationComposeEmptyState extends StatelessWidget {
                   color: colors.text.base.white.withValues(alpha: 0.8),
                 ),
               ),
+              120.verticalSpace,
+              const Spacer(),
             ],
           ),
         ),

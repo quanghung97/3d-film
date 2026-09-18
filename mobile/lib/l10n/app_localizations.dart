@@ -1832,6 +1832,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Vietnamese'**
   String get settingsLanguageOptionVietnamese;
+
+  /// No description provided for @somethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong, please try again.'**
+  String get somethingWentWrong;
 }
 
 class _AppLocalizationsDelegate

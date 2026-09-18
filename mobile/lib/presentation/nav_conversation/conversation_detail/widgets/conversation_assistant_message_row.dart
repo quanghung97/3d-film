@@ -117,10 +117,17 @@ class ConversationAssistantMessageRow extends StatelessWidget {
   }
 
   MarkdownStyleSheet _markdownStyle(BuildContext context) {
+    final lineHeight = 1.4.h;
     final typography = AppTypography.of(context);
     final textColor = context.appColors.text.base.white;
-    final body = typography.body.text4Intrinsic.copyWith(color: textColor);
-    final heading = typography.body.text4Medium.copyWith(color: textColor);
+    final body = typography.body.text4Intrinsic.copyWith(
+      color: textColor,
+      height: lineHeight,
+    );
+    final heading = typography.body.text4Medium.copyWith(
+      color: textColor,
+      height: lineHeight,
+    );
     return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
       p: body,
       h1: heading,

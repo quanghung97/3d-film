@@ -97,7 +97,7 @@ class AppStreamingMarkdown extends StatelessWidget {
       tickInterval: tickInterval,
       showStreamingIndicator: showStreamingIndicator,
       streamingIndicator: showStreamingIndicator
-          ? _AnimatedDots(color: context.appColors.text.onPrimary)
+          ? _AnimatedDots(color: context.appColors.text.base.white)
           : null,
       tapToSkip: tapToSkip,
       onCompleted: onCompleted,

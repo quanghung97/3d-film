@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/scaffold/home_scaffold.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
@@ -40,6 +41,8 @@ class _HomeScreenView extends StatefulWidget {
 class _HomeScreenViewState extends State<_HomeScreenView> {
   late final PageController _pageController;
 
+  bool isFirstBuild = true;
+
   @override
   void initState() {
     super.initState();
@@ -56,6 +59,15 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
 
   void _onPageChanged(int index) {
     context.read<HomePageControllerCubit>().pageChanged(index);
+
+    if (index == AppBottomNavDestination.ask.index) {
+      if (!isFirstBuild) {
+        context.read<ConversationListBloc>().add(
+          const ConversationListEvent.refreshed(),
+        );
+      }
+      isFirstBuild = false;
+    }
   }
 
   @override

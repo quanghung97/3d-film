@@ -480,5 +480,7 @@
   "settingsDeleteAccountTitle": "Delete Account",
   "settingsLanguageTitle": "Language",
   "settingsLanguageOptionEnglish": "English",
-  "settingsLanguageOptionVietnamese": "Vietnamese"
+  "settingsLanguageOptionVietnamese": "Vietnamese",
+
+  "somethingWentWrong": "Something went wrong, please try again."
 }

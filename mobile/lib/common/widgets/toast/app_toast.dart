@@ -10,6 +10,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/shared/extensions/string_extensions.dart';
 
 /// A self-dismissing notification card: accent glyph, optional title, message.
 ///
@@ -147,18 +148,18 @@ class AppToast extends StatelessWidget {
                       Text(
                         title,
                         key: AppToastKey.title,
-                        style: typography.body.text3Intrinsic.semibold.copyWith(
-                          color: colors.text.yellow.primary,
-                        ),
+                        style: _titleTextStyle(context),
                       ),
                       SizedBox(height: AppSpacing.xs),
                     ],
                     Text(
                       message,
                       key: messageKey ?? AppToastKey.message,
-                      style: typography.body.text4Intrinsic.copyWith(
-                        color: colors.text.base.whiteSecondary,
-                      ),
+                      style: title.isNullOrEmpty
+                          ? _titleTextStyle(context)
+                          : typography.body.text4Intrinsic.copyWith(
+                              color: colors.text.base.whiteSecondary,
+                            ),
                     ),
                   ],
                 ),
@@ -169,6 +170,13 @@ class AppToast extends StatelessWidget {
       ),
     );
   }
+
+  TextStyle _titleTextStyle(BuildContext context) => context
+      .textTheme
+      .body
+      .text3Intrinsic
+      .semibold
+      .copyWith(color: context.appColors.text.yellow.primary);
 }
 
 /// Wraps the card so an upward drag dismisses it, matching the Figma

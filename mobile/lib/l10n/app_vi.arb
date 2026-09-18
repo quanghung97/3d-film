@@ -373,5 +373,7 @@
   "settingsDeleteAccountTitle": "Xóa tài khoản",
   "settingsLanguageTitle": "Ngôn ngữ",
   "settingsLanguageOptionEnglish": "Tiếng Anh",
-  "settingsLanguageOptionVietnamese": "Tiếng Việt"
+  "settingsLanguageOptionVietnamese": "Tiếng Việt",
+
+  "somethingWentWrong": "Đã có lỗi xảy ra, vui lòng thử lại."
 }

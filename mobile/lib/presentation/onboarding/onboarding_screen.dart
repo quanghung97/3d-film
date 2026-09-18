@@ -7,9 +7,12 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/loading/app_loading.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_submit_result.dart';
@@ -199,6 +202,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
+  void _onStatusListener(BuildContext context, OnboardingState state) {
+    if (state.status.isLoading) {
+      AppLoading.show();
+    } else {
+      AppLoading.dismiss(context);
+
+      if (state.status.isFailure) {
+        AppToast.show(
+          message: state.error?.displayError(l10n) ?? l10n.somethingWentWrong,
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_shouldLogout) return const SizedBox.shrink();
@@ -216,275 +233,279 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         key: OnboardingKey.screen,
         backgroundColor: Colors.black,
         resizeToAvoidBottomInset: false,
-        body: BlocListener<OnboardingBloc, OnboardingState>(
-          listenWhen: (previous, current) =>
-              previous.currentPage != current.currentPage,
-          listener: _onPageListener,
-          child: BlocListener<OnboardingBloc, OnboardingState>(
-            listenWhen: (previous, current) =>
-                previous.submitResult != current.submitResult &&
-                current.submitResult != null &&
-                current.status == AppBlocStatus.success,
-            listener: _onSubmitResult,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Positioned.fill(
-                  child: Assets.images.imageOnboardingBackground.image(
-                    fit: BoxFit.cover,
-                  ),
+        body: MultiBlocListener(
+          listeners: [
+            BlocListener<OnboardingBloc, OnboardingState>(
+              listenWhen: (previous, current) =>
+                  previous.submitResult != current.submitResult &&
+                  current.submitResult != null &&
+                  current.status == AppBlocStatus.success,
+              listener: _onSubmitResult,
+            ),
+            BlocListener<OnboardingBloc, OnboardingState>(
+              listenWhen: (previous, current) =>
+                  previous.currentPage != current.currentPage,
+              listener: _onPageListener,
+            ),
+            BlocListener<OnboardingBloc, OnboardingState>(
+              listenWhen: (previous, current) =>
+                  previous.status != current.status,
+              listener: _onStatusListener,
+            ),
+          ],
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned.fill(
+                child: Assets.images.imageOnboardingBackground.image(
+                  fit: BoxFit.cover,
                 ),
-                ValueListenableBuilder<bool>(
-                  valueListenable: _showCarousel,
-                  builder: (context, showCarousel, child) => showCarousel
-                      ? OnboardingCarousel(onComplete: _onCarouselComplete)
-                      : child!,
-                  child: Column(
-                    children: [
-                      44.verticalSpace,
-                      Expanded(
-                        child: BlocBuilder<OnboardingBloc, OnboardingState>(
-                          buildWhen: (previous, current) => previous != current,
-                          builder: (context, state) => AbsorbPointer(
-                            absorbing: state.isSubmitting,
-                            child: PageView(
-                              key: OnboardingKey.pageView,
-                              controller: _pageController,
-                              physics: state.isSubmitting
-                                  ? const NeverScrollableScrollPhysics()
-                                  : const PageScrollPhysics(),
-                              onPageChanged: _onPageChanged,
-                              children: _visiblePages(state, [
-                                //* Profile Section: Collects identity and orientation details.
-                                OnboardingProfile(
-                                  step:
-                                      AppConstants.onboardingSemanticStepForPhysicalPage(
-                                        AppConstants
-                                            .onboardingProfilePhysicalPage,
-                                      ),
-                                  totalSteps: AppConstants.onboardingTotalSteps,
-                                  name: state.name,
-                                  gender: state.gender,
-                                  sexualOrientation: state.sexualOrientation,
-                                  onNameChanged: (name) {
-                                    _onboardingBloc.add(
-                                      OnboardingEvent.nameChanged(name),
-                                    );
-                                  },
-                                  onGenderChanged: (gender) {
-                                    _onboardingBloc.add(
-                                      OnboardingEvent.genderChanged(gender),
-                                    );
-                                  },
-                                  onOrientationChanged: (orientation) {
-                                    _onboardingBloc.add(
-                                      OnboardingEvent.orientationChanged(
-                                        orientation,
-                                      ),
-                                    );
-                                  },
-                                ),
-                                //* Birthdate Section: Collects the user's birth date.
-                                OnboardingBirthDate(
-                                  step:
-                                      AppConstants.onboardingSemanticStepForPhysicalPage(
-                                        AppConstants
-                                            .onboardingBirthDatePhysicalPage,
-                                      ),
-                                  totalSteps: AppConstants.onboardingTotalSteps,
-                                  birthDate:
-                                      state.birthDate ??
-                                      AppConstants.onboardingDefaultBirthDate,
-                                  onBirthDateChanged: (birthDate) {
-                                    _onboardingBloc.add(
-                                      OnboardingEvent.birthDateChanged(
-                                        birthDate,
-                                      ),
-                                    );
-                                  },
-                                ),
-                                //* Address Section: Collects the birthplace used by the birth chart.
-                                OnboardingAddress(
-                                  step:
-                                      AppConstants.onboardingSemanticStepForPhysicalPage(
-                                        AppConstants
-                                            .onboardingAddressPhysicalPage,
-                                      ),
-                                  totalSteps: AppConstants.onboardingTotalSteps,
-                                  selectedBirthPlace: state.birthPlace,
-                                  initialBirthCity: state.birthCity,
-                                  onBirthPlaceSelected: (birthPlace) {
-                                    _onboardingBloc.add(
-                                      OnboardingEvent.birthPlaceChanged(
-                                        birthPlace,
-                                      ),
-                                    );
-                                  },
-                                ),
-                                //* Birth Time Section: Captures whether the exact birth time is known.
-                                OnboardingBirthTime(
-                                  step:
-                                      AppConstants.onboardingSemanticStepForPhysicalPage(
-                                        AppConstants
-                                            .onboardingBirthTimePhysicalPage,
-                                      ),
-                                  totalSteps: AppConstants.onboardingTotalSteps,
-                                  selected: state.birthTimeKnowledge,
-                                  onChanged: (knowledge) {
-                                    _onboardingBloc.add(
-                                      OnboardingEvent.birthTimeKnowledgeChanged(
-                                        knowledge,
-                                      ),
-                                    );
-                                  },
-                                ),
-                                //* Birth Time Picker Section: Collects the exact time or Journal-mode choice.
-                                OnboardingBirthTimePicker(
-                                  step: AppConstants.onboardingSemanticStepForPhysicalPage(
-                                    AppConstants
-                                        .onboardingBirthTimePickerPhysicalPage,
-                                  ),
-                                  totalSteps: AppConstants.onboardingTotalSteps,
-                                  birthTime:
-                                      state.birthTime ??
-                                      AppConstants.onboardingDefaultBirthTime,
-                                  knowledge: state.birthTimeKnowledge,
-                                  onTimeChanged: (birthTime) {
-                                    _onboardingBloc.add(
-                                      OnboardingEvent.birthTimeChanged(
-                                        birthTime,
-                                      ),
-                                    );
-                                  },
-                                  onPeriodChanged: (period) {
-                                    _onboardingBloc.add(
-                                      OnboardingEvent.birthTimePeriodChanged(
-                                        period,
-                                      ),
-                                    );
-                                  },
-                                  onUnknownSelected: () {
-                                    _onboardingBloc.add(
-                                      const OnboardingEvent.birthTimeKnowledgeChanged(
-                                        BirthTimeKnowledge.unknown,
-                                      ),
-                                    );
-                                  },
-                                ),
-                                //* Interests Section: Selects the life domains for the initial reading.
-                                OnboardingInterests(
-                                  step:
-                                      AppConstants.onboardingSemanticStepForPhysicalPage(
-                                        AppConstants
-                                            .onboardingInterestsPhysicalPage,
-                                      ),
-                                  totalSteps: AppConstants.onboardingTotalSteps,
-                                  selected: state.interests,
-                                  onInterestToggled: (interest) {
-                                    _onboardingBloc.add(
-                                      OnboardingEvent.interestToggled(
-                                        interest: interest,
-                                      ),
-                                    );
-                                  },
-                                ),
-                                //* Reading Voice Section: A technical seventh page that remains labeled step six.
-                                OnboardingReadingVoiceStep(
-                                  step:
-                                      AppConstants.onboardingSemanticStepForPhysicalPage(
-                                        AppConstants
-                                            .onboardingReadingVoicePhysicalPage,
-                                      ),
-                                  totalSteps: AppConstants.onboardingTotalSteps,
-                                  selected: state.readingVoice,
-                                  onChanged: (voice) {
-                                    _onboardingBloc.add(
-                                      OnboardingEvent.readingVoiceChanged(
-                                        voice,
-                                      ),
-                                    );
-                                  },
-                                ),
-                                BlocBuilder<OnboardingBloc, OnboardingState>(
-                                  buildWhen: (previous, current) =>
-                                      previous.readingLength !=
-                                          current.readingLength ||
-                                      previous.isPro != current.isPro,
-                                  builder: (context, state) => OnboardingReadingLength(
-                                    step: AppConstants.onboardingSemanticStepForPhysicalPage(
+              ),
+              ValueListenableBuilder<bool>(
+                valueListenable: _showCarousel,
+                builder: (context, showCarousel, child) => showCarousel
+                    ? OnboardingCarousel(onComplete: _onCarouselComplete)
+                    : child!,
+                child: Column(
+                  children: [
+                    44.verticalSpace,
+                    Expanded(
+                      child: BlocBuilder<OnboardingBloc, OnboardingState>(
+                        buildWhen: (previous, current) => previous != current,
+                        builder: (context, state) => AbsorbPointer(
+                          absorbing: state.isSubmitting,
+                          child: PageView(
+                            key: OnboardingKey.pageView,
+                            controller: _pageController,
+                            physics: state.isSubmitting
+                                ? const NeverScrollableScrollPhysics()
+                                : const PageScrollPhysics(),
+                            onPageChanged: _onPageChanged,
+                            children: _visiblePages(state, [
+                              //* Profile Section: Collects identity and orientation details.
+                              OnboardingProfile(
+                                step:
+                                    AppConstants.onboardingSemanticStepForPhysicalPage(
                                       AppConstants
-                                          .onboardingReadingLengthPhysicalPage,
+                                          .onboardingProfilePhysicalPage,
                                     ),
-                                    totalSteps:
-                                        AppConstants.onboardingTotalSteps,
-                                    selected: state.readingLength,
-                                    isPro: state.isPro,
-                                    onBriefSelected: _onReadingLengthChanged,
-                                    onPaidOptionSelected: _onPaidOptionSelected,
-                                  ),
-                                ),
-                                OnboardingConsent(
+                                totalSteps: AppConstants.onboardingTotalSteps,
+                                name: state.name,
+                                gender: state.gender,
+                                sexualOrientation: state.sexualOrientation,
+                                onNameChanged: (name) {
+                                  _onboardingBloc.add(
+                                    OnboardingEvent.nameChanged(name),
+                                  );
+                                },
+                                onGenderChanged: (gender) {
+                                  _onboardingBloc.add(
+                                    OnboardingEvent.genderChanged(gender),
+                                  );
+                                },
+                                onOrientationChanged: (orientation) {
+                                  _onboardingBloc.add(
+                                    OnboardingEvent.orientationChanged(
+                                      orientation,
+                                    ),
+                                  );
+                                },
+                              ),
+                              //* Birthdate Section: Collects the user's birth date.
+                              OnboardingBirthDate(
+                                step:
+                                    AppConstants.onboardingSemanticStepForPhysicalPage(
+                                      AppConstants
+                                          .onboardingBirthDatePhysicalPage,
+                                    ),
+                                totalSteps: AppConstants.onboardingTotalSteps,
+                                birthDate:
+                                    state.birthDate ??
+                                    AppConstants.onboardingDefaultBirthDate,
+                                onBirthDateChanged: (birthDate) {
+                                  _onboardingBloc.add(
+                                    OnboardingEvent.birthDateChanged(birthDate),
+                                  );
+                                },
+                              ),
+                              //* Address Section: Collects the birthplace used by the birth chart.
+                              OnboardingAddress(
+                                step:
+                                    AppConstants.onboardingSemanticStepForPhysicalPage(
+                                      AppConstants
+                                          .onboardingAddressPhysicalPage,
+                                    ),
+                                totalSteps: AppConstants.onboardingTotalSteps,
+                                selectedBirthPlace: state.birthPlace,
+                                initialBirthCity: state.birthCity,
+                                onBirthPlaceSelected: (birthPlace) {
+                                  _onboardingBloc.add(
+                                    OnboardingEvent.birthPlaceChanged(
+                                      birthPlace,
+                                    ),
+                                  );
+                                },
+                              ),
+                              //* Birth Time Section: Captures whether the exact birth time is known.
+                              OnboardingBirthTime(
+                                step:
+                                    AppConstants.onboardingSemanticStepForPhysicalPage(
+                                      AppConstants
+                                          .onboardingBirthTimePhysicalPage,
+                                    ),
+                                totalSteps: AppConstants.onboardingTotalSteps,
+                                selected: state.birthTimeKnowledge,
+                                onChanged: (knowledge) {
+                                  _onboardingBloc.add(
+                                    OnboardingEvent.birthTimeKnowledgeChanged(
+                                      knowledge,
+                                    ),
+                                  );
+                                },
+                              ),
+                              //* Birth Time Picker Section: Collects the exact time or Journal-mode choice.
+                              OnboardingBirthTimePicker(
+                                step:
+                                    AppConstants.onboardingSemanticStepForPhysicalPage(
+                                      AppConstants
+                                          .onboardingBirthTimePickerPhysicalPage,
+                                    ),
+                                totalSteps: AppConstants.onboardingTotalSteps,
+                                birthTime:
+                                    state.birthTime ??
+                                    AppConstants.onboardingDefaultBirthTime,
+                                knowledge: state.birthTimeKnowledge,
+                                onTimeChanged: (birthTime) {
+                                  _onboardingBloc.add(
+                                    OnboardingEvent.birthTimeChanged(birthTime),
+                                  );
+                                },
+                                onPeriodChanged: (period) {
+                                  _onboardingBloc.add(
+                                    OnboardingEvent.birthTimePeriodChanged(
+                                      period,
+                                    ),
+                                  );
+                                },
+                                onUnknownSelected: () {
+                                  _onboardingBloc.add(
+                                    const OnboardingEvent.birthTimeKnowledgeChanged(
+                                      BirthTimeKnowledge.unknown,
+                                    ),
+                                  );
+                                },
+                              ),
+                              //* Interests Section: Selects the life domains for the initial reading.
+                              OnboardingInterests(
+                                step:
+                                    AppConstants.onboardingSemanticStepForPhysicalPage(
+                                      AppConstants
+                                          .onboardingInterestsPhysicalPage,
+                                    ),
+                                totalSteps: AppConstants.onboardingTotalSteps,
+                                selected: state.interests,
+                                onInterestToggled: (interest) {
+                                  _onboardingBloc.add(
+                                    OnboardingEvent.interestToggled(
+                                      interest: interest,
+                                    ),
+                                  );
+                                },
+                              ),
+                              //* Reading Voice Section: A technical seventh page that remains labeled step six.
+                              OnboardingReadingVoiceStep(
+                                step:
+                                    AppConstants.onboardingSemanticStepForPhysicalPage(
+                                      AppConstants
+                                          .onboardingReadingVoicePhysicalPage,
+                                    ),
+                                totalSteps: AppConstants.onboardingTotalSteps,
+                                selected: state.readingVoice,
+                                onChanged: (voice) {
+                                  _onboardingBloc.add(
+                                    OnboardingEvent.readingVoiceChanged(voice),
+                                  );
+                                },
+                              ),
+                              BlocBuilder<OnboardingBloc, OnboardingState>(
+                                buildWhen: (previous, current) =>
+                                    previous.readingLength !=
+                                        current.readingLength ||
+                                    previous.isPro != current.isPro,
+                                builder: (context, state) => OnboardingReadingLength(
                                   step:
                                       AppConstants.onboardingSemanticStepForPhysicalPage(
                                         AppConstants
-                                            .onboardingConsentPhysicalPage,
+                                            .onboardingReadingLengthPhysicalPage,
                                       ),
                                   totalSteps: AppConstants.onboardingTotalSteps,
-                                  accepted: state.consentAccepted,
-                                  onAcceptedChanged: (accepted) {
-                                    _onboardingBloc.add(
-                                      OnboardingEvent.consentChanged(accepted),
-                                    );
-                                  },
+                                  selected: state.readingLength,
+                                  isPro: state.isPro,
+                                  onBriefSelected: _onReadingLengthChanged,
+                                  onPaidOptionSelected: _onPaidOptionSelected,
                                 ),
-                              ]),
-                            ),
+                              ),
+                              OnboardingConsent(
+                                step:
+                                    AppConstants.onboardingSemanticStepForPhysicalPage(
+                                      AppConstants
+                                          .onboardingConsentPhysicalPage,
+                                    ),
+                                totalSteps: AppConstants.onboardingTotalSteps,
+                                accepted: state.consentAccepted,
+                                onAcceptedChanged: (accepted) {
+                                  _onboardingBloc.add(
+                                    OnboardingEvent.consentChanged(accepted),
+                                  );
+                                },
+                              ),
+                            ]),
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: EdgeInsets.only(
-                          left: 20.w,
-                          right: 20.w,
-                          bottom: 40.h,
-                        ),
-                        child: BlocBuilder<OnboardingBloc, OnboardingState>(
-                          buildWhen: (previous, current) => previous != current,
-                          builder: (context, state) {
-                            final canContinue =
-                                state.canContinue && !state.isSubmitting;
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (state.status == AppBlocStatus.failure)
-                                  Padding(
-                                    padding: EdgeInsets.only(bottom: 12.h),
-                                    child: Text(
-                                      state.error?.displayError(l10n) ??
-                                          l10n.onboardingCompleteFailed,
-                                      key: OnboardingKey.continueError,
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ),
-                                AppButton(
-                                  label: l10n.onboardingContinue,
-                                  buttonKey: OnboardingKey.continueButton,
-                                  size: AppButtonSize.l,
-                                  enabled: canContinue,
-                                  onPressed: canContinue
-                                      ? () => _onContinue(context)
-                                      : null,
-                                ),
-                              ],
-                            );
-                          },
-                        ),
+                    ),
+                    Padding(
+                      padding: EdgeInsets.only(
+                        left: 20.w,
+                        right: 20.w,
+                        bottom: 40.h,
                       ),
-                    ],
-                  ),
+                      child: BlocBuilder<OnboardingBloc, OnboardingState>(
+                        buildWhen: (previous, current) => previous != current,
+                        builder: (context, state) {
+                          final canContinue =
+                              state.canContinue && !state.isSubmitting;
+                          return Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (state.status == AppBlocStatus.failure)
+                                Padding(
+                                  padding: EdgeInsets.only(bottom: 12.h),
+                                  child: Text(
+                                    state.error?.displayError(l10n) ??
+                                        l10n.onboardingCompleteFailed,
+                                    key: OnboardingKey.continueError,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              AppButton(
+                                label: l10n.onboardingContinue,
+                                buttonKey: OnboardingKey.continueButton,
+                                size: AppButtonSize.l,
+                                enabled: canContinue,
+                                onPressed: canContinue
+                                    ? () => _onContinue(context)
+                                    : null,
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
