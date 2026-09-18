@@ -218,7 +218,7 @@ void main() {
             birthMinute: 0,
             interests: const [OnboardingInterest.health],
             readingVoice: ReadingVoiceEnum.practicalCoach,
-            readingLength: ReadingLengthEnum.brief,
+            readingLength: ReadingDepthEnum.brief,
             nextRequiredCheckpoint: OnboardingCheckpoint.consent,
           ),
         ),
@@ -411,7 +411,7 @@ UserEntity _incompleteUser({
   int? birthMinute,
   List<OnboardingInterest>? interests,
   ReadingVoiceEnum? readingVoice,
-  ReadingLengthEnum? readingLength,
+  ReadingDepthEnum? readingLength,
 }) {
   final isProfile = nextRequiredCheckpoint == OnboardingCheckpoint.profile;
   return UserEntity(
@@ -458,7 +458,7 @@ AuthSessionEntity _completedSession() {
     entitlement: EntitlementEntity(
       plan: PaymentPlan.free,
       preferredInterpretationStyle: ReadingVoiceEnum.practicalCoach,
-      preferredInterpretationLength: ReadingLengthEnum.brief,
+      preferredInterpretationLength: ReadingDepthEnum.brief,
       ahaConsumed: false,
     ),
   );

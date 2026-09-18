@@ -79,7 +79,7 @@ void main() {
     );
     expect(
       session.entitlement.preferredInterpretationLength,
-      ReadingLengthEnum.brief,
+      ReadingDepthEnum.brief,
     );
     expect(session.entitlement.ahaConsumed, isFalse);
   });

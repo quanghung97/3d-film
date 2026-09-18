@@ -128,7 +128,7 @@ return onReadingDepthSubmitted(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ReadingVoiceEnum? readingVoice,  ReadingLengthEnum? readingDepth)?  initial,TResult Function( ReadingVoiceEnum value)?  readingVoiceChanged,TResult Function( ReadingLengthEnum value)?  readingDepthChanged,TResult Function()?  onReadingVoiceSubmitted,TResult Function()?  onReadingDepthSubmitted,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( ReadingVoiceEnum? readingVoice,  ReadingDepthEnum? readingDepth)?  initial,TResult Function( ReadingVoiceEnum value)?  readingVoiceChanged,TResult Function( ReadingDepthEnum value)?  readingDepthChanged,TResult Function()?  onReadingVoiceSubmitted,TResult Function()?  onReadingDepthSubmitted,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case InterpretationPreferencesInitial() when initial != null:
 return initial(_that.readingVoice,_that.readingDepth);case InterpretationPreferencesReadingVoiceChanged() when readingVoiceChanged != null:
@@ -153,7 +153,7 @@ return onReadingDepthSubmitted();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ReadingVoiceEnum? readingVoice,  ReadingLengthEnum? readingDepth)  initial,required TResult Function( ReadingVoiceEnum value)  readingVoiceChanged,required TResult Function( ReadingLengthEnum value)  readingDepthChanged,required TResult Function()  onReadingVoiceSubmitted,required TResult Function()  onReadingDepthSubmitted,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( ReadingVoiceEnum? readingVoice,  ReadingDepthEnum? readingDepth)  initial,required TResult Function( ReadingVoiceEnum value)  readingVoiceChanged,required TResult Function( ReadingDepthEnum value)  readingDepthChanged,required TResult Function()  onReadingVoiceSubmitted,required TResult Function()  onReadingDepthSubmitted,}) {final _that = this;
 switch (_that) {
 case InterpretationPreferencesInitial():
 return initial(_that.readingVoice,_that.readingDepth);case InterpretationPreferencesReadingVoiceChanged():
@@ -174,7 +174,7 @@ return onReadingDepthSubmitted();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ReadingVoiceEnum? readingVoice,  ReadingLengthEnum? readingDepth)?  initial,TResult? Function( ReadingVoiceEnum value)?  readingVoiceChanged,TResult? Function( ReadingLengthEnum value)?  readingDepthChanged,TResult? Function()?  onReadingVoiceSubmitted,TResult? Function()?  onReadingDepthSubmitted,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( ReadingVoiceEnum? readingVoice,  ReadingDepthEnum? readingDepth)?  initial,TResult? Function( ReadingVoiceEnum value)?  readingVoiceChanged,TResult? Function( ReadingDepthEnum value)?  readingDepthChanged,TResult? Function()?  onReadingVoiceSubmitted,TResult? Function()?  onReadingDepthSubmitted,}) {final _that = this;
 switch (_that) {
 case InterpretationPreferencesInitial() when initial != null:
 return initial(_that.readingVoice,_that.readingDepth);case InterpretationPreferencesReadingVoiceChanged() when readingVoiceChanged != null:
@@ -197,7 +197,7 @@ class InterpretationPreferencesInitial implements InterpretationPreferencesEvent
   
 
  final  ReadingVoiceEnum? readingVoice;
- final  ReadingLengthEnum? readingDepth;
+ final  ReadingDepthEnum? readingDepth;
 
 /// Create a copy of InterpretationPreferencesEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -229,7 +229,7 @@ abstract mixin class $InterpretationPreferencesInitialCopyWith<$Res> implements 
   factory $InterpretationPreferencesInitialCopyWith(InterpretationPreferencesInitial value, $Res Function(InterpretationPreferencesInitial) _then) = _$InterpretationPreferencesInitialCopyWithImpl;
 @useResult
 $Res call({
- ReadingVoiceEnum? readingVoice, ReadingLengthEnum? readingDepth
+ ReadingVoiceEnum? readingVoice, ReadingDepthEnum? readingDepth
 });
 
 
@@ -250,7 +250,7 @@ class _$InterpretationPreferencesInitialCopyWithImpl<$Res>
   return _then(InterpretationPreferencesInitial(
 readingVoice: freezed == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum?,readingDepth: freezed == readingDepth ? _self.readingDepth : readingDepth // ignore: cast_nullable_to_non_nullable
-as ReadingLengthEnum?,
+as ReadingDepthEnum?,
   ));
 }
 
@@ -330,7 +330,7 @@ class InterpretationPreferencesReadingDepthChanged implements InterpretationPref
   const InterpretationPreferencesReadingDepthChanged(this.value);
   
 
- final  ReadingLengthEnum value;
+ final  ReadingDepthEnum value;
 
 /// Create a copy of InterpretationPreferencesEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -362,7 +362,7 @@ abstract mixin class $InterpretationPreferencesReadingDepthChangedCopyWith<$Res>
   factory $InterpretationPreferencesReadingDepthChangedCopyWith(InterpretationPreferencesReadingDepthChanged value, $Res Function(InterpretationPreferencesReadingDepthChanged) _then) = _$InterpretationPreferencesReadingDepthChangedCopyWithImpl;
 @useResult
 $Res call({
- ReadingLengthEnum value
+ ReadingDepthEnum value
 });
 
 
@@ -382,7 +382,7 @@ class _$InterpretationPreferencesReadingDepthChangedCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? value = null,}) {
   return _then(InterpretationPreferencesReadingDepthChanged(
 null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
-as ReadingLengthEnum,
+as ReadingDepthEnum,
   ));
 }
 
@@ -456,7 +456,7 @@ String toString() {
 /// @nodoc
 mixin _$InterpretationPreferencesState {
 
- ReadingVoiceEnum get readingVoice; ReadingLengthEnum get readingDepth; AppBlocStatus get status; ApiException? get error; UserEntity? get user;
+ ReadingVoiceEnum get readingVoice; ReadingDepthEnum get readingDepth; AppBlocStatus get status; ApiException? get error; UserEntity? get user;
 /// Create a copy of InterpretationPreferencesState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -487,7 +487,7 @@ abstract mixin class $InterpretationPreferencesStateCopyWith<$Res>  {
   factory $InterpretationPreferencesStateCopyWith(InterpretationPreferencesState value, $Res Function(InterpretationPreferencesState) _then) = _$InterpretationPreferencesStateCopyWithImpl;
 @useResult
 $Res call({
- ReadingVoiceEnum readingVoice, ReadingLengthEnum readingDepth, AppBlocStatus status, ApiException? error, UserEntity? user
+ ReadingVoiceEnum readingVoice, ReadingDepthEnum readingDepth, AppBlocStatus status, ApiException? error, UserEntity? user
 });
 
 
@@ -508,7 +508,7 @@ class _$InterpretationPreferencesStateCopyWithImpl<$Res>
   return _then(_self.copyWith(
 readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,readingDepth: null == readingDepth ? _self.readingDepth : readingDepth // ignore: cast_nullable_to_non_nullable
-as ReadingLengthEnum,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as ReadingDepthEnum,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as ApiException?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity?,
@@ -608,7 +608,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReadingVoiceEnum readingVoice,  ReadingLengthEnum readingDepth,  AppBlocStatus status,  ApiException? error,  UserEntity? user)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingDepth,  AppBlocStatus status,  ApiException? error,  UserEntity? user)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InterpretationPreferencesState() when $default != null:
 return $default(_that.readingVoice,_that.readingDepth,_that.status,_that.error,_that.user);case _:
@@ -629,7 +629,7 @@ return $default(_that.readingVoice,_that.readingDepth,_that.status,_that.error,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReadingVoiceEnum readingVoice,  ReadingLengthEnum readingDepth,  AppBlocStatus status,  ApiException? error,  UserEntity? user)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingDepth,  AppBlocStatus status,  ApiException? error,  UserEntity? user)  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationPreferencesState():
 return $default(_that.readingVoice,_that.readingDepth,_that.status,_that.error,_that.user);case _:
@@ -649,7 +649,7 @@ return $default(_that.readingVoice,_that.readingDepth,_that.status,_that.error,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReadingVoiceEnum readingVoice,  ReadingLengthEnum readingDepth,  AppBlocStatus status,  ApiException? error,  UserEntity? user)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingDepth,  AppBlocStatus status,  ApiException? error,  UserEntity? user)?  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationPreferencesState() when $default != null:
 return $default(_that.readingVoice,_that.readingDepth,_that.status,_that.error,_that.user);case _:
@@ -664,11 +664,11 @@ return $default(_that.readingVoice,_that.readingDepth,_that.status,_that.error,_
 
 
 class _InterpretationPreferencesState implements InterpretationPreferencesState {
-  const _InterpretationPreferencesState({this.readingVoice = ReadingVoiceEnum.beginnerFriendly, this.readingDepth = ReadingLengthEnum.balanced, this.status = AppBlocStatus.initial, this.error, this.user});
+  const _InterpretationPreferencesState({this.readingVoice = ReadingVoiceEnum.beginnerFriendly, this.readingDepth = ReadingDepthEnum.balanced, this.status = AppBlocStatus.initial, this.error, this.user});
   
 
 @override@JsonKey() final  ReadingVoiceEnum readingVoice;
-@override@JsonKey() final  ReadingLengthEnum readingDepth;
+@override@JsonKey() final  ReadingDepthEnum readingDepth;
 @override@JsonKey() final  AppBlocStatus status;
 @override final  ApiException? error;
 @override final  UserEntity? user;
@@ -703,7 +703,7 @@ abstract mixin class _$InterpretationPreferencesStateCopyWith<$Res> implements $
   factory _$InterpretationPreferencesStateCopyWith(_InterpretationPreferencesState value, $Res Function(_InterpretationPreferencesState) _then) = __$InterpretationPreferencesStateCopyWithImpl;
 @override @useResult
 $Res call({
- ReadingVoiceEnum readingVoice, ReadingLengthEnum readingDepth, AppBlocStatus status, ApiException? error, UserEntity? user
+ ReadingVoiceEnum readingVoice, ReadingDepthEnum readingDepth, AppBlocStatus status, ApiException? error, UserEntity? user
 });
 
 
@@ -724,7 +724,7 @@ class __$InterpretationPreferencesStateCopyWithImpl<$Res>
   return _then(_InterpretationPreferencesState(
 readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,readingDepth: null == readingDepth ? _self.readingDepth : readingDepth // ignore: cast_nullable_to_non_nullable
-as ReadingLengthEnum,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as ReadingDepthEnum,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as ApiException?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
 as UserEntity?,

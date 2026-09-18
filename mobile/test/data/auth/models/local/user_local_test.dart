@@ -30,7 +30,7 @@ void main() {
       birthMinute: 0,
       interests: const [OnboardingInterest.career],
       readingVoice: ReadingVoiceEnum.beginnerFriendly,
-      readingLength: ReadingLengthEnum.brief,
+      readingLength: ReadingDepthEnum.brief,
       plan: PaymentPlan.pro,
       profileSubmittedAt: DateTime.utc(2026, 9, 11, 3),
       lastSubmittedCheckpoint: OnboardingCheckpoint.birthDate,

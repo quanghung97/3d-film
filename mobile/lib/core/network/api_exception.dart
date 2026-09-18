@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/constants/app_status_code_constants.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
@@ -536,4 +537,11 @@ class ApiException implements Exception {
   String toString() =>
       'ApiException(kind: $kind, code: $code, errorCode: $errorCode, '
       'message: $message)';
+}
+
+extension ApiExceptionExtension on ApiException? {
+  String get displayErrorWithNull {
+    if (this != null) return this!.displayError(l10n);
+    return l10n.somethingWentWrong;
+  }
 }

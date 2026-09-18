@@ -478,7 +478,7 @@ void main() {
       ..add(const OnboardingEvent.pageChanged(7))
       ..add(
         const OnboardingEvent.readingLengthChanged(
-          ReadingLengthEnum.balanced,
+          ReadingDepthEnum.balanced,
         ),
       )
       ..add(const OnboardingEvent.continueRequested());
@@ -486,7 +486,7 @@ void main() {
 
     final submission = repository.submissions.single;
     expect(submission.checkpoint, OnboardingCheckpoint.readingLength);
-    expect(submission.readingLength, ReadingLengthEnum.balanced);
+    expect(submission.readingLength, ReadingDepthEnum.balanced);
     expect(submission.selectedInterest, isNull);
 
     await bloc.close();
@@ -879,7 +879,7 @@ UserEntity _user({
   int? birthMinute,
   List<OnboardingInterest>? interests,
   ReadingVoiceEnum? readingVoice,
-  ReadingLengthEnum? readingLength,
+  ReadingDepthEnum? readingLength,
 }) {
   final nextIndex = next?.index ?? -1;
   bool completed(OnboardingCheckpoint checkpoint) =>
@@ -937,7 +937,7 @@ UserEntity _user({
     interests: resolvedInterests,
     readingVoice: resolvedReadingVoice,
     readingLength: readingLength ??
-        (readingLengthCompleted ? ReadingLengthEnum.brief : null),
+        (readingLengthCompleted ? ReadingDepthEnum.brief : null),
     nextRequiredCheckpoint: next,
   );
 }
@@ -956,7 +956,7 @@ AuthSessionEntity _session() {
     entitlement: const EntitlementEntity(
       plan: PaymentPlan.free,
       preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-      preferredInterpretationLength: ReadingLengthEnum.brief,
+      preferredInterpretationLength: ReadingDepthEnum.brief,
       ahaConsumed: false,
     ),
   );

@@ -133,7 +133,7 @@ OnboardingCheckpointSubmission _submission(OnboardingCheckpoint checkpoint) {
     birthTime: '16:00:00',
     selectedInterest: OnboardingInterest.career,
     readingVoice: ReadingVoiceEnum.beginnerFriendly,
-    readingLength: ReadingLengthEnum.brief,
+    readingLength: ReadingDepthEnum.brief,
     tosAccepted: true,
     financeDisclaimerShown: true,
   );

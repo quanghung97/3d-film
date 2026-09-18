@@ -68,7 +68,7 @@ final class OnboardingCheckpointRequest {
   final ReadingVoiceEnum? readingVoice;
 
   /// `reading_length` is the closed length value for `readingLength`.
-  final ReadingLengthEnum? readingLength;
+  final ReadingDepthEnum? readingLength;
 
   /// `tos_accepted` must be true on the final `consent` checkpoint.
   final bool? tosAccepted;
@@ -207,7 +207,7 @@ class _OnboardingCheckpointRequestWire {
   @JsonKey(name: 'reading_voice')
   final ReadingVoiceEnum? readingVoice;
   @JsonKey(name: 'reading_length')
-  final ReadingLengthEnum? readingLength;
+  final ReadingDepthEnum? readingLength;
   @JsonKey(name: 'tos_accepted')
   final bool? tosAccepted;
   @JsonKey(name: 'finance_disclaimer_shown')

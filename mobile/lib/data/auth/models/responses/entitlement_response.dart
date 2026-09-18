@@ -19,7 +19,7 @@ abstract class EntitlementResponse with _$EntitlementResponse {
 
     /// User's preferred interpretation length.
     @JsonKey(name: 'preferred_interpretation_length')
-    required ReadingLengthEnum preferredInterpretationLength,
+    required ReadingDepthEnum preferredInterpretationLength,
 
     /// Whether the one-time Aha moment has already been consumed.
     @JsonKey(name: 'aha_consumed') required bool ahaConsumed,

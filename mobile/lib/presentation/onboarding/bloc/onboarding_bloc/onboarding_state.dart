@@ -20,8 +20,8 @@ abstract class OnboardingState with _$OnboardingState {
     List<OnboardingInterest> interests,
     @Default(ReadingVoiceEnum.digitalSoulmate)
     ReadingVoiceEnum readingVoice,
-    @Default(ReadingLengthEnum.brief)
-    ReadingLengthEnum readingLength,
+    @Default(ReadingDepthEnum.brief)
+    ReadingDepthEnum readingLength,
     @Default(false) bool isPro,
     @Default(false) bool consentAccepted,
     @Default(AppBlocStatus.initial) AppBlocStatus status,

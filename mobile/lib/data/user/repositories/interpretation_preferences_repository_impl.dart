@@ -28,7 +28,7 @@ class InterpretationPreferencesRepository
   }
 
   @override
-  Future<UserEntity> updateReadingDepth(ReadingLengthEnum readingDepth) async {
+  Future<UserEntity> updateReadingDepth(ReadingDepthEnum readingDepth) async {
     try {
       final response = await _userApi.updateInterpretationPreferences(
         UpdateInterpretationPreferencesRequest(readingDepth: readingDepth),

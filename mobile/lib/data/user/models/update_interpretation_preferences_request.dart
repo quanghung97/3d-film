@@ -9,7 +9,7 @@ class UpdateInterpretationPreferencesRequest {
   final ReadingVoiceEnum? readingVoice;
 
   @JsonKey(name: 'reading_depth')
-  final ReadingLengthEnum? readingDepth;
+  final ReadingDepthEnum? readingDepth;
 
   UpdateInterpretationPreferencesRequest({
     this.readingVoice,

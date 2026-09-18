@@ -940,10 +940,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get settingsReadingVoicePoeticStoryteller => 'Người kể chuyện thi vị';
 
   @override
+  String get onboardingReadingVoiceArchetypeDescription =>
+      'Chọn hình mẫu sẽ dẫn dắt cách diễn giải vũ trụ dành cho bạn';
+
+  @override
   String get settingsReadingDepthTitle => 'Mức độ luận giải';
 
   @override
   String get settingsReadingDepthBalanced => 'Cân bằng';
+
+  @override
+  String get onboardingLifeMapDetailLevelDescription =>
+      'Chọn mức độ chi tiết tâm linh cho Bản đồ Cuộc đời của bạn';
 
   @override
   String get settingsJournalSecurityPinTitle => 'Mã PIN bảo mật nhật ký';
@@ -993,4 +1001,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get somethingWentWrong => 'Đã có lỗi xảy ra, vui lòng thử lại.';
+
+  @override
+  String get updateSuccess => 'Cập nhật thành công.';
 }

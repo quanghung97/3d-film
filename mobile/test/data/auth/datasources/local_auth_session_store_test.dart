@@ -115,7 +115,7 @@ AuthSessionEntity _session({required String userName}) {
     entitlement: const EntitlementEntity(
       plan: PaymentPlan.free,
       preferredInterpretationStyle: ReadingVoiceEnum.beginnerFriendly,
-      preferredInterpretationLength: ReadingLengthEnum.brief,
+      preferredInterpretationLength: ReadingDepthEnum.brief,
       ahaConsumed: false,
     ),
   );

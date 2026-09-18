@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 
 /// Shared page scaffold: gradient background, optional back button, and a
 /// consistent safe-area padded body. Every screen composes this instead of a
 /// bare `Scaffold` so the background/padding stay consistent app-wide.
-class AppScaffold extends StatelessWidget {
-  const AppScaffold({
+class OnboardingScaffold extends StatelessWidget {
+  const OnboardingScaffold({
     required this.body,
     this.showBackButton = false,
     this.onBack,
@@ -78,6 +82,53 @@ class AppScaffold extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class AppScaffold extends StatelessWidget {
+  const AppScaffold({
+    required this.body,
+    required this.title,
+    this.subtitle,
+    this.titleTextStyle,
+    super.key,
+  });
+
+  final Widget body;
+  final String title;
+  final String? subtitle;
+  final TextStyle? titleTextStyle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      extendBody: true,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Assets.images.imageOnboardingBackground.image(fit: BoxFit.cover),
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Column(
+                children: [
+                  // Appbar
+                  AppBarWrapper(
+                    title: title,
+                    description: subtitle,
+                    titleStyle: context.textTheme.body.text1.medium.copyWith(
+                      color: context.appColors.text.base.white,
+                    ),
+                  ),
+                  // Main page content
+                  Expanded(child: body),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

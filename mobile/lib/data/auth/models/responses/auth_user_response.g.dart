@@ -46,7 +46,7 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
         json['reading_voice'],
       ),
       readingLength: $enumDecodeNullable(
-        _$ReadingLengthEnumEnumMap,
+        _$ReadingDepthEnumEnumMap,
         json['reading_length'],
       ),
       isPro: json['is_pro'] as bool? ?? false,
@@ -107,10 +107,10 @@ const _$ReadingVoiceEnumEnumMap = {
   ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
 };
 
-const _$ReadingLengthEnumEnumMap = {
-  ReadingLengthEnum.brief: 'brief',
-  ReadingLengthEnum.balanced: 'balanced',
-  ReadingLengthEnum.deep: 'deep',
+const _$ReadingDepthEnumEnumMap = {
+  ReadingDepthEnum.brief: 'brief',
+  ReadingDepthEnum.balanced: 'balanced',
+  ReadingDepthEnum.deep: 'deep',
 };
 
 const _$OnboardingCheckpointEnumMap = {

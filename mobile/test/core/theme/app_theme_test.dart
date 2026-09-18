@@ -107,7 +107,7 @@ void main() {
               ),
             ),
             child: Builder(
-              builder: (context) => AppScaffold(
+              builder: (context) => OnboardingScaffold(
                 body: Column(
                   children: [
                     Text(
@@ -142,7 +142,7 @@ void main() {
     testWidgets('feedback and progress render with $mode', (tester) async {
       await tester.pumpWidget(
         _harness(
-          const AppScaffold(
+          const OnboardingScaffold(
             body: Column(
               children: [
                 AppCircularProgress(progress: 1),
@@ -179,7 +179,7 @@ class _Content extends StatelessWidget {
   const _Content();
 
   @override
-  Widget build(BuildContext context) => AppScaffold(
+  Widget build(BuildContext context) => OnboardingScaffold(
     body: Text('Heading', style: AppTypography.of(context).title.display),
   );
 }

@@ -4,21 +4,21 @@ import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 export 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 
 /// The reading lengths available after a user chooses their reading voice.
-extension OnboardingReadingLengthDisplay on ReadingLengthEnum {
+extension OnboardingReadingDepthDisplay on ReadingDepthEnum {
   String title(AppLocalizations l10n) => switch (this) {
-    ReadingLengthEnum.brief => l10n.onboardingReadingLengthBriefTitle,
-    ReadingLengthEnum.balanced =>
+    ReadingDepthEnum.brief => l10n.onboardingReadingLengthBriefTitle,
+    ReadingDepthEnum.balanced =>
       l10n.onboardingReadingLengthBalancedTitle,
-    ReadingLengthEnum.deep =>
+    ReadingDepthEnum.deep =>
       l10n.onboardingReadingLengthPracticalCoachTitle,
   };
 
   String description(AppLocalizations l10n) => switch (this) {
-    ReadingLengthEnum.brief =>
+    ReadingDepthEnum.brief =>
       l10n.onboardingReadingLengthBriefDescription,
-    ReadingLengthEnum.balanced =>
+    ReadingDepthEnum.balanced =>
       l10n.onboardingReadingLengthBalancedDescription,
-    ReadingLengthEnum.deep =>
+    ReadingDepthEnum.deep =>
       l10n.onboardingReadingLengthPracticalCoachDescription,
   };
 }

@@ -15,7 +15,7 @@ abstract class EntitlementEntity with _$EntitlementEntity {
     required ReadingVoiceEnum preferredInterpretationStyle,
 
     /// User's preferred interpretation length.
-    required ReadingLengthEnum preferredInterpretationLength,
+    required ReadingDepthEnum preferredInterpretationLength,
 
     /// Whether the one-time Aha moment has already been consumed.
     required bool ahaConsumed,

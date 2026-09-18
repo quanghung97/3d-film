@@ -39,6 +39,8 @@ class InterpretationPreferencesBloc
     }
 
     emit(state.copyWith(readingVoice: event.value));
+
+    add(const InterpretationPreferencesReadingVoiceSubmitted());
   }
 
   Future<void> _onReadingDepthChanged(
@@ -50,6 +52,8 @@ class InterpretationPreferencesBloc
     }
 
     emit(state.copyWith(readingDepth: event.value));
+
+    add(const InterpretationPreferencesReadingDepthSubmitted());
   }
 
   Future<void> _onReadingVoiceSubmitted(

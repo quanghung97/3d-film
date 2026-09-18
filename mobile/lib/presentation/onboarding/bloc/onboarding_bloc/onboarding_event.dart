@@ -46,7 +46,7 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   ) = OnboardingReadingVoiceChanged;
 
   const factory OnboardingEvent.readingLengthChanged(
-    ReadingLengthEnum length,
+    ReadingDepthEnum length,
   ) = OnboardingReadingLengthChanged;
 
   const factory OnboardingEvent.proStatusChanged(bool isPro) =

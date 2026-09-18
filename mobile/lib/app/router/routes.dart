@@ -20,6 +20,9 @@ abstract final class Routes {
   /// Existing Conversation detail route with a backend-owned id segment.
   static const String conversationDetail = '/conversations/:conversationId';
 
+  static const String settingReadingVoice = '/settings-reading-voice';
+  static const String settingReadingDepth = '/settings-reading-depth';
+
   /// Builds a concrete detail location for a stable Conversation id.
   static String conversationDetailPath(String conversationId) =>
       '/conversations/${Uri.encodeComponent(conversationId)}';

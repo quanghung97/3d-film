@@ -8,8 +8,8 @@ import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
 /// Feature-local reading-length card matching the active/deactive Figma frame.
-class OnboardingReadingLengthCard extends StatelessWidget {
-  const OnboardingReadingLengthCard({
+class OnboardingReadingDepthCard extends StatelessWidget {
+  const OnboardingReadingDepthCard({
     required this.cardKey,
     required this.lockKey,
     required this.title,

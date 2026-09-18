@@ -44,10 +44,10 @@ void main() {
   });
 
   test('decodes every interpretation length wire value into its enum', () {
-    const wireValues = <ReadingLengthEnum, String>{
-      ReadingLengthEnum.brief: 'brief',
-      ReadingLengthEnum.balanced: 'balanced',
-      ReadingLengthEnum.deep: 'deep',
+    const wireValues = <ReadingDepthEnum, String>{
+      ReadingDepthEnum.brief: 'brief',
+      ReadingDepthEnum.balanced: 'balanced',
+      ReadingDepthEnum.deep: 'deep',
     };
 
     for (final entry in wireValues.entries) {

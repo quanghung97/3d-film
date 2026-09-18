@@ -84,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return OnboardingScaffold(
       safeArenaBottom: false,
       safeArenaTop: false,
       padding: EdgeInsets.all(AppSpacing.xl),

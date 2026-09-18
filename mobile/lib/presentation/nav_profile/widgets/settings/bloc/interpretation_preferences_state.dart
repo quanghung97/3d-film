@@ -5,7 +5,7 @@ abstract class InterpretationPreferencesState
     with _$InterpretationPreferencesState {
   const factory InterpretationPreferencesState({
     @Default(ReadingVoiceEnum.beginnerFriendly) ReadingVoiceEnum readingVoice,
-    @Default(ReadingLengthEnum.balanced) ReadingLengthEnum readingDepth,
+    @Default(ReadingDepthEnum.balanced) ReadingDepthEnum readingDepth,
 
     @Default(AppBlocStatus.initial) AppBlocStatus status,
 

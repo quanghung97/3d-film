@@ -6,7 +6,7 @@ sealed class InterpretationPreferencesEvent
   //* Initial data event
   factory InterpretationPreferencesEvent.initial({
     ReadingVoiceEnum? readingVoice,
-    ReadingLengthEnum? readingDepth,
+    ReadingDepthEnum? readingDepth,
   }) = InterpretationPreferencesInitial;
 
   const factory InterpretationPreferencesEvent.readingVoiceChanged(
@@ -14,7 +14,7 @@ sealed class InterpretationPreferencesEvent
   ) = InterpretationPreferencesReadingVoiceChanged;
 
   const factory InterpretationPreferencesEvent.readingDepthChanged(
-    ReadingLengthEnum value,
+    ReadingDepthEnum value,
   ) = InterpretationPreferencesReadingDepthChanged;
 
   const factory InterpretationPreferencesEvent.onReadingVoiceSubmitted() =

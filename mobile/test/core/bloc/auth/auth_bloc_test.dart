@@ -85,7 +85,7 @@ void main() {
         entitlement: EntitlementEntity(
           plan: PaymentPlan.free,
           preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-          preferredInterpretationLength: ReadingLengthEnum.brief,
+          preferredInterpretationLength: ReadingDepthEnum.brief,
           ahaConsumed: false,
         ),
       );
@@ -122,7 +122,7 @@ void main() {
         entitlement: EntitlementEntity(
           plan: PaymentPlan.free,
           preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-          preferredInterpretationLength: ReadingLengthEnum.brief,
+          preferredInterpretationLength: ReadingDepthEnum.brief,
           ahaConsumed: false,
         ),
       );
@@ -222,7 +222,7 @@ void main() {
             plan: plan,
             preferredInterpretationStyle:
                 ReadingVoiceEnum.digitalSoulmate,
-            preferredInterpretationLength: ReadingLengthEnum.brief,
+            preferredInterpretationLength: ReadingDepthEnum.brief,
             ahaConsumed: false,
           ),
         );

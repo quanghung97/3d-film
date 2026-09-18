@@ -1731,6 +1731,12 @@ abstract class AppLocalizations {
   /// **'Poetic Storyteller'**
   String get settingsReadingVoicePoeticStoryteller;
 
+  /// Description for selecting the archetype that guides the user's cosmic interpretation
+  ///
+  /// In en, this message translates to:
+  /// **'Select the archetype that guides your cosmic interpretation'**
+  String get onboardingReadingVoiceArchetypeDescription;
+
   /// No description provided for @settingsReadingDepthTitle.
   ///
   /// In en, this message translates to:
@@ -1742,6 +1748,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Balanced'**
   String get settingsReadingDepthBalanced;
+
+  /// Description for selecting the spiritual detail level of the Life Map generation
+  ///
+  /// In en, this message translates to:
+  /// **'Decide the spiritual detail level of your Life Map generation'**
+  String get onboardingLifeMapDetailLevelDescription;
 
   /// No description provided for @settingsJournalSecurityPinTitle.
   ///
@@ -1838,6 +1850,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong, please try again.'**
   String get somethingWentWrong;
+
+  /// No description provided for @updateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Update successfully'**
+  String get updateSuccess;
 }
 
 class _AppLocalizationsDelegate

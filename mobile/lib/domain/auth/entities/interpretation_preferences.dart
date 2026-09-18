@@ -17,7 +17,7 @@ enum ReadingVoiceEnum {
 }
 
 /// Reading lengths shared by onboarding and authenticated API snapshots.
-enum ReadingLengthEnum {
+enum ReadingDepthEnum {
   @JsonValue('brief')
   brief,
   @JsonValue('balanced')

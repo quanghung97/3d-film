@@ -67,7 +67,7 @@ abstract class UserEntity with _$UserEntity {
 
     ReadingVoiceEnum? readingVoice,
 
-    ReadingLengthEnum? readingLength,
+    ReadingDepthEnum? readingLength,
 
     /// Server-resolved entitlement tier.
     @Default(PaymentPlan.free) PaymentPlan plan,

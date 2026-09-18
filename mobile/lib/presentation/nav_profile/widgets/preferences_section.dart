@@ -6,7 +6,7 @@ import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart'
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length_options.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
 
 class PreferencesSection extends StatelessWidget {

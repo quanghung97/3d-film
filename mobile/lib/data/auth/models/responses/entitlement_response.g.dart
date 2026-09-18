@@ -18,7 +18,7 @@ _EntitlementResponse _$EntitlementResponseFromJson(Map<String, dynamic> json) =>
         json['preferred_interpretation_style'],
       ),
       preferredInterpretationLength: $enumDecode(
-        _$ReadingLengthEnumEnumMap,
+        _$ReadingDepthEnumEnumMap,
         json['preferred_interpretation_length'],
       ),
       ahaConsumed: json['aha_consumed'] as bool,
@@ -35,8 +35,8 @@ const _$ReadingVoiceEnumEnumMap = {
   ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
 };
 
-const _$ReadingLengthEnumEnumMap = {
-  ReadingLengthEnum.brief: 'brief',
-  ReadingLengthEnum.balanced: 'balanced',
-  ReadingLengthEnum.deep: 'deep',
+const _$ReadingDepthEnumEnumMap = {
+  ReadingDepthEnum.brief: 'brief',
+  ReadingDepthEnum.balanced: 'balanced',
+  ReadingDepthEnum.deep: 'deep',
 };

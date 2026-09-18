@@ -932,10 +932,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsReadingVoicePoeticStoryteller => 'Poetic Storyteller';
 
   @override
+  String get onboardingReadingVoiceArchetypeDescription =>
+      'Select the archetype that guides your cosmic interpretation';
+
+  @override
   String get settingsReadingDepthTitle => 'Reading Depth';
 
   @override
   String get settingsReadingDepthBalanced => 'Balanced';
+
+  @override
+  String get onboardingLifeMapDetailLevelDescription =>
+      'Decide the spiritual detail level of your Life Map generation';
 
   @override
   String get settingsJournalSecurityPinTitle => 'Journal Security PIN';
@@ -984,4 +992,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get somethingWentWrong => 'Something went wrong, please try again.';
+
+  @override
+  String get updateSuccess => 'Update successfully';
 }

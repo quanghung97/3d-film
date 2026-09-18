@@ -353,9 +353,11 @@
   
   "settingsReadingVoiceTitle": "Giọng đọc",
   "settingsReadingVoicePoeticStoryteller": "Người kể chuyện thi vị",
+  "onboardingReadingVoiceArchetypeDescription": "Chọn hình mẫu sẽ dẫn dắt cách diễn giải vũ trụ dành cho bạn",
 
   "settingsReadingDepthTitle": "Mức độ luận giải",
   "settingsReadingDepthBalanced": "Cân bằng",
+  "onboardingLifeMapDetailLevelDescription": "Chọn mức độ chi tiết tâm linh cho Bản đồ Cuộc đời của bạn",
 
   "settingsJournalSecurityPinTitle": "Mã PIN bảo mật nhật ký",
   "settingsJournalSecurityPinChange": "Đổi mã PIN",
@@ -375,5 +377,6 @@
   "settingsLanguageOptionEnglish": "Tiếng Anh",
   "settingsLanguageOptionVietnamese": "Tiếng Việt",
 
-  "somethingWentWrong": "Đã có lỗi xảy ra, vui lòng thử lại."
+  "somethingWentWrong": "Đã có lỗi xảy ra, vui lòng thử lại.",
+  "updateSuccess": "Cập nhật thành công."
 }

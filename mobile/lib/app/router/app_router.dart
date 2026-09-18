@@ -16,6 +16,8 @@ import 'package:lifelight/domain/conversation/entities/conversation_accepted_see
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_voice_screen.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -63,6 +65,8 @@ const Set<String> _authenticatedReachable = {
   Routes.ahaMoment,
   Routes.componentAudit,
   Routes.pinSetup,
+  Routes.settingReadingVoice,
+  Routes.settingReadingDepth,
 };
 
 /// Paths an authenticated user still completing onboarding may access.
@@ -211,6 +215,16 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         path: Routes.componentAudit,
         name: Routes.componentAudit,
         builder: (context, state) => const ComponentAuditScreen(),
+      ),
+      GoRoute(
+        path: Routes.settingReadingVoice,
+        name: Routes.settingReadingVoice,
+        builder: (context, state) => const SettingReadingVoiceScreen(),
+      ),
+      GoRoute(
+        path: Routes.settingReadingDepth,
+        name: Routes.settingReadingDepth,
+        builder: (context, state) => const SettingReadingDepthScreen(),
       ),
     ],
     errorBuilder: (context, state) => _PlaceholderScreen(

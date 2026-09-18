@@ -14,7 +14,7 @@ _$UpdateInterpretationPreferencesRequestFromJson(Map<String, dynamic> json) =>
         json['reading_voice'],
       ),
       readingDepth: $enumDecodeNullable(
-        _$ReadingLengthEnumEnumMap,
+        _$ReadingDepthEnumEnumMap,
         json['reading_depth'],
       ),
     );
@@ -23,7 +23,7 @@ Map<String, dynamic> _$UpdateInterpretationPreferencesRequestToJson(
   UpdateInterpretationPreferencesRequest instance,
 ) => <String, dynamic>{
   'reading_voice': ?_$ReadingVoiceEnumEnumMap[instance.readingVoice],
-  'reading_depth': ?_$ReadingLengthEnumEnumMap[instance.readingDepth],
+  'reading_depth': ?_$ReadingDepthEnumEnumMap[instance.readingDepth],
 };
 
 const _$ReadingVoiceEnumEnumMap = {
@@ -35,8 +35,8 @@ const _$ReadingVoiceEnumEnumMap = {
   ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
 };
 
-const _$ReadingLengthEnumEnumMap = {
-  ReadingLengthEnum.brief: 'brief',
-  ReadingLengthEnum.balanced: 'balanced',
-  ReadingLengthEnum.deep: 'deep',
+const _$ReadingDepthEnumEnumMap = {
+  ReadingDepthEnum.brief: 'brief',
+  ReadingDepthEnum.balanced: 'balanced',
+  ReadingDepthEnum.deep: 'deep',
 };

@@ -74,8 +74,8 @@ import '../../presentation/nav_conversation/conversation_detail/bloc/conversatio
     as _i699;
 import '../../presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart'
     as _i252;
-import '../../presentation/nav_profile/widgets/settings/reading_voice/bloc/interpretation_preferences_bloc.dart'
-    as _i607;
+import '../../presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart'
+    as _i988;
 import '../../presentation/notification/cubit/notification_badge_cubit.dart'
     as _i201;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
@@ -193,8 +193,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i553.IUserRepository>(
       () => _i677.UserRepositoryImpl(gh<_i802.UserApi>()),
     );
-    gh.factory<_i607.InterpretationPreferencesBloc>(
-      () => _i607.InterpretationPreferencesBloc(
+    gh.factory<_i988.InterpretationPreferencesBloc>(
+      () => _i988.InterpretationPreferencesBloc(
         gh<_i242.IInterpretationPreferencesRepository>(),
       ),
     );

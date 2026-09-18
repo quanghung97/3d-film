@@ -29,8 +29,8 @@ import 'package:lifelight/presentation/onboarding/birthdate/onboarding_birthdate
 import 'package:lifelight/presentation/onboarding/carousel/onboarding_carousel.dart';
 import 'package:lifelight/presentation/onboarding/consent/onboarding_consent.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_interests.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length_options.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
@@ -143,7 +143,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Future<void> _onPaidOptionSelected(ReadingLengthEnum length) async {
+  Future<void> _onPaidOptionSelected(ReadingDepthEnum length) async {
     if (_onboardingBloc.state.isPro) {
       _onReadingLengthChanged(length);
       return;
@@ -167,7 +167,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (snapshot.isPro) _onReadingLengthChanged(length);
   }
 
-  void _onReadingLengthChanged(ReadingLengthEnum length) {
+  void _onReadingLengthChanged(ReadingDepthEnum length) {
     _onboardingBloc.add(OnboardingEvent.readingLengthChanged(length));
   }
 
@@ -432,7 +432,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     previous.readingLength !=
                                         current.readingLength ||
                                     previous.isPro != current.isPro,
-                                builder: (context, state) => OnboardingReadingLength(
+                                builder: (context, state) => OnboardingReadingDepth(
                                   step:
                                       AppConstants.onboardingSemanticStepForPhysicalPage(
                                         AppConstants

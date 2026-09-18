@@ -63,7 +63,7 @@ final class OnboardingCheckpointSubmission {
   final ReadingVoiceEnum? readingVoice;
 
   /// Reading length submitted at the `readingLength` checkpoint.
-  final ReadingLengthEnum? readingLength;
+  final ReadingDepthEnum? readingLength;
 
   /// Terms-of-service acknowledgement submitted at `consent`.
   final bool? tosAccepted;

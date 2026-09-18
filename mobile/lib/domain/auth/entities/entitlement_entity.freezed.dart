@@ -17,7 +17,7 @@ mixin _$EntitlementEntity {
 /// Server-resolved Free or Pro entitlement from the auth/session API.
  PaymentPlan get plan;/// User's preferred interpretation style.
  ReadingVoiceEnum get preferredInterpretationStyle;/// User's preferred interpretation length.
- ReadingLengthEnum get preferredInterpretationLength;/// Whether the one-time Aha moment has already been consumed.
+ ReadingDepthEnum get preferredInterpretationLength;/// Whether the one-time Aha moment has already been consumed.
  bool get ahaConsumed;
 /// Create a copy of EntitlementEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -49,7 +49,7 @@ abstract mixin class $EntitlementEntityCopyWith<$Res>  {
   factory $EntitlementEntityCopyWith(EntitlementEntity value, $Res Function(EntitlementEntity) _then) = _$EntitlementEntityCopyWithImpl;
 @useResult
 $Res call({
- PaymentPlan plan, ReadingVoiceEnum preferredInterpretationStyle, ReadingLengthEnum preferredInterpretationLength, bool ahaConsumed
+ PaymentPlan plan, ReadingVoiceEnum preferredInterpretationStyle, ReadingDepthEnum preferredInterpretationLength, bool ahaConsumed
 });
 
 
@@ -71,7 +71,7 @@ class _$EntitlementEntityCopyWithImpl<$Res>
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as PaymentPlan,preferredInterpretationStyle: null == preferredInterpretationStyle ? _self.preferredInterpretationStyle : preferredInterpretationStyle // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
-as ReadingLengthEnum,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
+as ReadingDepthEnum,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -157,7 +157,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentPlan plan,  ReadingVoiceEnum preferredInterpretationStyle,  ReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentPlan plan,  ReadingVoiceEnum preferredInterpretationStyle,  ReadingDepthEnum preferredInterpretationLength,  bool ahaConsumed)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EntitlementEntity() when $default != null:
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -178,7 +178,7 @@ return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentPlan plan,  ReadingVoiceEnum preferredInterpretationStyle,  ReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentPlan plan,  ReadingVoiceEnum preferredInterpretationStyle,  ReadingDepthEnum preferredInterpretationLength,  bool ahaConsumed)  $default,) {final _that = this;
 switch (_that) {
 case _EntitlementEntity():
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -198,7 +198,7 @@ return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentPlan plan,  ReadingVoiceEnum preferredInterpretationStyle,  ReadingLengthEnum preferredInterpretationLength,  bool ahaConsumed)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentPlan plan,  ReadingVoiceEnum preferredInterpretationStyle,  ReadingDepthEnum preferredInterpretationLength,  bool ahaConsumed)?  $default,) {final _that = this;
 switch (_that) {
 case _EntitlementEntity() when $default != null:
 return $default(_that.plan,_that.preferredInterpretationStyle,_that.preferredInterpretationLength,_that.ahaConsumed);case _:
@@ -221,7 +221,7 @@ class _EntitlementEntity implements EntitlementEntity {
 /// User's preferred interpretation style.
 @override final  ReadingVoiceEnum preferredInterpretationStyle;
 /// User's preferred interpretation length.
-@override final  ReadingLengthEnum preferredInterpretationLength;
+@override final  ReadingDepthEnum preferredInterpretationLength;
 /// Whether the one-time Aha moment has already been consumed.
 @override final  bool ahaConsumed;
 
@@ -255,7 +255,7 @@ abstract mixin class _$EntitlementEntityCopyWith<$Res> implements $EntitlementEn
   factory _$EntitlementEntityCopyWith(_EntitlementEntity value, $Res Function(_EntitlementEntity) _then) = __$EntitlementEntityCopyWithImpl;
 @override @useResult
 $Res call({
- PaymentPlan plan, ReadingVoiceEnum preferredInterpretationStyle, ReadingLengthEnum preferredInterpretationLength, bool ahaConsumed
+ PaymentPlan plan, ReadingVoiceEnum preferredInterpretationStyle, ReadingDepthEnum preferredInterpretationLength, bool ahaConsumed
 });
 
 
@@ -277,7 +277,7 @@ class __$EntitlementEntityCopyWithImpl<$Res>
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as PaymentPlan,preferredInterpretationStyle: null == preferredInterpretationStyle ? _self.preferredInterpretationStyle : preferredInterpretationStyle // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
-as ReadingLengthEnum,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
+as ReadingDepthEnum,ahaConsumed: null == ahaConsumed ? _self.ahaConsumed : ahaConsumed // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

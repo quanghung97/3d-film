@@ -35,7 +35,7 @@ _OnboardingCheckpointRequestWire _$OnboardingCheckpointRequestWireFromJson(
     json['reading_voice'],
   ),
   readingLength: $enumDecodeNullable(
-    _$ReadingLengthEnumEnumMap,
+    _$ReadingDepthEnumEnumMap,
     json['reading_length'],
   ),
   tosAccepted: json['tos_accepted'] as bool?,
@@ -59,7 +59,7 @@ Map<String, dynamic> _$OnboardingCheckpointRequestWireToJson(
   'birth_time': ?instance.birthTime,
   'selected_interest': ?_$OnboardingInterestEnumMap[instance.selectedInterest],
   'reading_voice': ?_$ReadingVoiceEnumEnumMap[instance.readingVoice],
-  'reading_length': ?_$ReadingLengthEnumEnumMap[instance.readingLength],
+  'reading_length': ?_$ReadingDepthEnumEnumMap[instance.readingLength],
   'tos_accepted': ?instance.tosAccepted,
   'finance_disclaimer_shown': ?instance.financeDisclaimerShown,
 };
@@ -113,8 +113,8 @@ const _$ReadingVoiceEnumEnumMap = {
   ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
 };
 
-const _$ReadingLengthEnumEnumMap = {
-  ReadingLengthEnum.brief: 'brief',
-  ReadingLengthEnum.balanced: 'balanced',
-  ReadingLengthEnum.deep: 'deep',
+const _$ReadingDepthEnumEnumMap = {
+  ReadingDepthEnum.brief: 'brief',
+  ReadingDepthEnum.balanced: 'balanced',
+  ReadingDepthEnum.deep: 'deep',
 };

@@ -4,7 +4,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/settings/reading_voice/bloc/interpretation_preferences_bloc.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 
 void main() {
   test('initial seeds readingVoice/readingDepth from the current user', () {
@@ -16,7 +16,7 @@ void main() {
     bloc.add(
       InterpretationPreferencesInitial(
         readingVoice: ReadingVoiceEnum.classicJyotishi,
-        readingDepth: ReadingLengthEnum.deep,
+        readingDepth: ReadingDepthEnum.deep,
       ),
     );
 
@@ -26,7 +26,7 @@ void main() {
         predicate<InterpretationPreferencesState>(
           (state) =>
               state.readingVoice == ReadingVoiceEnum.classicJyotishi &&
-              state.readingDepth == ReadingLengthEnum.deep,
+              state.readingDepth == ReadingDepthEnum.deep,
         ),
       ),
     );
@@ -60,7 +60,7 @@ void main() {
 
     bloc.add(
       const InterpretationPreferencesReadingDepthChanged(
-        ReadingLengthEnum.deep,
+        ReadingDepthEnum.deep,
       ),
     );
     bloc.add(const InterpretationPreferencesEvent.onReadingDepthSubmitted());
@@ -69,7 +69,7 @@ void main() {
     );
 
     expect(repository.updateReadingDepthCallCount, 1);
-    expect(repository.lastReadingDepth, ReadingLengthEnum.deep);
+    expect(repository.lastReadingDepth, ReadingDepthEnum.deep);
     expect(repository.updateReadingVoiceCallCount, 0);
   });
 
@@ -99,7 +99,7 @@ final class _FakeInterpretationPreferencesRepository
   int updateReadingVoiceCallCount = 0;
   int updateReadingDepthCallCount = 0;
   ReadingVoiceEnum? lastReadingVoice;
-  ReadingLengthEnum? lastReadingDepth;
+  ReadingDepthEnum? lastReadingDepth;
   final UserEntity result = const UserEntity(
     id: 'user-1',
     isNewUser: false,
@@ -118,7 +118,7 @@ final class _FakeInterpretationPreferencesRepository
   }
 
   @override
-  Future<UserEntity> updateReadingDepth(ReadingLengthEnum readingDepth) async {
+  Future<UserEntity> updateReadingDepth(ReadingDepthEnum readingDepth) async {
     updateReadingDepthCallCount++;
     lastReadingDepth = readingDepth;
     if (error != null) {

@@ -460,9 +460,14 @@
 
   "settingsReadingVoiceTitle": "Reading Voice",
   "settingsReadingVoicePoeticStoryteller": "Poetic Storyteller",
+  "onboardingReadingVoiceArchetypeDescription": "Select the archetype that guides your cosmic interpretation",
+  "@onboardingReadingVoiceArchetypeDescription": {"description": "Description for selecting the archetype that guides the user's cosmic interpretation"},
 
   "settingsReadingDepthTitle": "Reading Depth",
   "settingsReadingDepthBalanced": "Balanced",
+  "onboardingLifeMapDetailLevelDescription": "Decide the spiritual detail level of your Life Map generation",
+  "@onboardingLifeMapDetailLevelDescription": {"description": "Description for selecting the spiritual detail level of the Life Map generation"},
+  
 
   "settingsJournalSecurityPinTitle": "Journal Security PIN",
   "settingsJournalSecurityPinChange": "Change PIN",
@@ -482,5 +487,6 @@
   "settingsLanguageOptionEnglish": "English",
   "settingsLanguageOptionVietnamese": "Vietnamese",
 
-  "somethingWentWrong": "Something went wrong, please try again."
+  "somethingWentWrong": "Something went wrong, please try again.",
+  "updateSuccess": "Update successfully"
 }

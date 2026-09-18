@@ -116,12 +116,14 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _onReadingVoicePressed(BuildContext context) {
-    // TODO: Navigate to reading voice settings.
-  }
+    context.push(Routes.settingReadingVoice);
+  }     
+
 
   void _onReadingDepthPressed(BuildContext context) {
-    // TODO: Navigate to reading depth settings.
+    context.push(Routes.settingReadingDepth);
   }
+    // TODO: Navigate to reading depth settings.
 
   void _onJournalPinPressed(BuildContext context) {
     // TODO: Navigate to journal PIN settings.

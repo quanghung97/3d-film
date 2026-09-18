@@ -31,7 +31,7 @@ import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
-import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_length_options.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
 import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/presentation/onboarding/profile/onboarding_profile.dart';
@@ -1034,13 +1034,13 @@ void main() {
 
     expect(
       onboardingBloc.state.readingLength,
-      ReadingLengthEnum.brief,
+      ReadingDepthEnum.brief,
     );
   });
 
   for (final paidOption in [
-    ReadingLengthEnum.balanced,
-    ReadingLengthEnum.deep,
+    ReadingDepthEnum.balanced,
+    ReadingDepthEnum.deep,
   ]) {
     testWidgets(
       'opens the paywall when a free user taps ${paidOption.name}',
@@ -1074,7 +1074,7 @@ void main() {
 
         expect(
           onboardingBloc.state.readingLength,
-          ReadingLengthEnum.brief,
+          ReadingDepthEnum.brief,
         );
         expect(onboardingBloc.state.isPro, isFalse);
         _expectPaidReadingLengthsLocked();
@@ -1125,8 +1125,8 @@ void main() {
     await tester.pump();
 
     for (final paidOption in [
-      ReadingLengthEnum.balanced,
-      ReadingLengthEnum.deep,
+      ReadingDepthEnum.balanced,
+      ReadingDepthEnum.deep,
     ]) {
       await tester.tap(
         find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
@@ -1488,8 +1488,8 @@ void main() {
 
 void _expectPaidReadingLengthsLocked() {
   for (final length in [
-    ReadingLengthEnum.balanced,
-    ReadingLengthEnum.deep,
+    ReadingDepthEnum.balanced,
+    ReadingDepthEnum.deep,
   ]) {
     expect(
       find.byKey(OnboardingKey.readingLengthLock(length.name)),
@@ -1500,8 +1500,8 @@ void _expectPaidReadingLengthsLocked() {
 
 void _expectPaidReadingLengthsUnlocked() {
   for (final length in [
-    ReadingLengthEnum.balanced,
-    ReadingLengthEnum.deep,
+    ReadingDepthEnum.balanced,
+    ReadingDepthEnum.deep,
   ]) {
     expect(
       find.byKey(OnboardingKey.readingLengthLock(length.name)),
@@ -1857,7 +1857,7 @@ const _finalSessionResult = OnboardingSubmitResult.finalSession(
     entitlement: EntitlementEntity(
       plan: PaymentPlan.free,
       preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
-      preferredInterpretationLength: ReadingLengthEnum.brief,
+      preferredInterpretationLength: ReadingDepthEnum.brief,
       ahaConsumed: false,
     ),
   ),

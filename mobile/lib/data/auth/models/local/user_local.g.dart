@@ -42,7 +42,7 @@ UserLocal _$UserLocalFromJson(Map<String, dynamic> json) => UserLocal(
     json['reading_voice'],
   ),
   readingLength: $enumDecodeNullable(
-    _$ReadingLengthEnumEnumMap,
+    _$ReadingDepthEnumEnumMap,
     json['reading_length'],
   ),
   isPro: json['is_pro'] as bool? ?? false,
@@ -85,7 +85,7 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
       ?.map((e) => _$OnboardingInterestEnumMap[e]!)
       .toList(),
   'reading_voice': _$ReadingVoiceEnumEnumMap[instance.readingVoice],
-  'reading_length': _$ReadingLengthEnumEnumMap[instance.readingLength],
+  'reading_length': _$ReadingDepthEnumEnumMap[instance.readingLength],
   'is_pro': instance.isPro,
   'consent_accepted': instance.consentAccepted,
   'profile_submitted_at': instance.profileSubmittedAt?.toIso8601String(),
@@ -138,10 +138,10 @@ const _$ReadingVoiceEnumEnumMap = {
   ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
 };
 
-const _$ReadingLengthEnumEnumMap = {
-  ReadingLengthEnum.brief: 'brief',
-  ReadingLengthEnum.balanced: 'balanced',
-  ReadingLengthEnum.deep: 'deep',
+const _$ReadingDepthEnumEnumMap = {
+  ReadingDepthEnum.brief: 'brief',
+  ReadingDepthEnum.balanced: 'balanced',
+  ReadingDepthEnum.deep: 'deep',
 };
 
 const _$OnboardingCheckpointEnumMap = {
