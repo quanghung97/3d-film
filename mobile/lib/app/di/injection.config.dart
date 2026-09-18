@@ -52,6 +52,8 @@ import '../../data/onboarding/repositories/onboarding_repository_impl.dart'
 import '../../data/payment/apis/payment_api.dart' as _i538;
 import '../../data/payment/repositories/payment_repository_impl.dart' as _i583;
 import '../../data/user/apis/user_api.dart' as _i802;
+import '../../data/user/repositories/interpretation_preferences_repository_impl.dart'
+    as _i156;
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
 import '../../domain/ask/i_ask_repository.dart' as _i704;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
@@ -62,6 +64,8 @@ import '../../domain/notification/i_notification_repository.dart' as _i886;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
+import '../../domain/user/i_interpretation_preferences_repository.dart'
+    as _i242;
 import '../../domain/user/i_user_repository.dart' as _i553;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
 import '../../presentation/nav_conversation/conversation_compose/bloc/conversation_compose_bloc.dart'
@@ -70,6 +74,8 @@ import '../../presentation/nav_conversation/conversation_detail/bloc/conversatio
     as _i699;
 import '../../presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart'
     as _i252;
+import '../../presentation/nav_profile/widgets/settings/reading_voice/bloc/interpretation_preferences_bloc.dart'
+    as _i607;
 import '../../presentation/notification/cubit/notification_badge_cubit.dart'
     as _i201;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
@@ -166,6 +172,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i668.IBirthPlaceRepository>(
       () => _i1003.BirthPlaceRepositoryImpl(gh<_i779.BirthPlaceApi>()),
     );
+    gh.lazySingleton<_i242.IInterpretationPreferencesRepository>(
+      () => _i156.InterpretationPreferencesRepository(gh<_i802.UserApi>()),
+    );
     gh.lazySingleton<_i355.IConversationCache>(
       () => conversationCacheModule.conversationCache(
         gh<_i214.Isar>(),
@@ -183,6 +192,11 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i553.IUserRepository>(
       () => _i677.UserRepositoryImpl(gh<_i802.UserApi>()),
+    );
+    gh.factory<_i607.InterpretationPreferencesBloc>(
+      () => _i607.InterpretationPreferencesBloc(
+        gh<_i242.IInterpretationPreferencesRepository>(),
+      ),
     );
     gh.lazySingleton<_i704.IAskRepository>(
       () => _i439.AskRepositoryImpl(gh<_i571.AskApi>()),

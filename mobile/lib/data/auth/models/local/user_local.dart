@@ -95,8 +95,8 @@ class UserLocal {
   final int? birthHour;
   final int? birthMinute;
   final List<OnboardingInterest>? interests;
-  final OnboardingReadingVoice? readingVoice;
-  final OnboardingReadingLengthEnum? readingLength;
+  final ReadingVoiceEnum? readingVoice;
+  final ReadingLengthEnum? readingLength;
   final bool isPro;
   final bool consentAccepted;
   final DateTime? profileSubmittedAt;

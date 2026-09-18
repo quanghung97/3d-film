@@ -215,11 +215,11 @@
   "billedAnnual": "Thanh toán hàng năm",
   "deepenYourCosmicJourneyTitle": "Khám phá sâu hơn hành trình vũ trụ của bạn",
   "deepenYourCosmicJourneyDescription": "Mở khóa các phân tích siêu hình chuyên sâu và tử vi hằng ngày.",
-  "proAskPriestDaily": "Hỏi Thầy 3 lần mỗi ngày",
+  "proAskPriestDaily": "Hỏi The Priest 3 lần mỗi ngày",
   "proExplorePersonalProfiles": "Khám phá 5 hồ sơ cá nhân",
   "proDiscoverSynastry": "Khám phá sự tương hợp trong mối quan hệ với Synastry",
   "proFreeBirthChartRectification": "Tinh chỉnh lá số ngày sinh với tính năng hiệu chỉnh miễn phí",
-  "lifetimeAskPriestDaily": "Hỏi Thầy 10 lần mỗi ngày",
+  "lifetimeAskPriestDaily": "Hỏi The Priest 10 lần mỗi ngày",
   "lifetimeExploreProfiles": "Khám phá tối đa 8 hồ sơ",
   "lifetimePayOnceForever": "Thanh toán một lần. Khám phá mãi mãi.",
   "lifetimeDiscoverSynastry": "Khám phá những kết nối sâu sắc hơn với Synastry",
@@ -370,5 +370,8 @@
   "settingsTermsAndConditionsTitle": "Điều khoản & Điều kiện",
   "settingsPrivacyPolicyTitle": "Chính sách quyền riêng tư",
   "settingsLogoutTitle": "Đăng xuất",
-  "settingsDeleteAccountTitle": "Xóa tài khoản"
+  "settingsDeleteAccountTitle": "Xóa tài khoản",
+  "settingsLanguageTitle": "Ngôn ngữ",
+  "settingsLanguageOptionEnglish": "Tiếng Anh",
+  "settingsLanguageOptionVietnamese": "Tiếng Việt"
 }

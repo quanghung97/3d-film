@@ -22,13 +22,13 @@ void main() {
   }
 
   test('decodes every interpretation style wire value into its enum', () {
-    const wireValues = <OnboardingReadingVoice, String>{
-      OnboardingReadingVoice.digitalSoulmate: 'digital_soulmate',
-      OnboardingReadingVoice.warmFriend: 'warm_friend',
-      OnboardingReadingVoice.practicalCoach: 'practical_coach',
-      OnboardingReadingVoice.classicJyotishi: 'classic_jyotishi',
-      OnboardingReadingVoice.poeticStoryteller: 'poetic_storyteller',
-      OnboardingReadingVoice.beginnerFriendly: 'beginner_friendly',
+    const wireValues = <ReadingVoiceEnum, String>{
+      ReadingVoiceEnum.digitalSoulmate: 'digital_soulmate',
+      ReadingVoiceEnum.warmFriend: 'warm_friend',
+      ReadingVoiceEnum.practicalCoach: 'practical_coach',
+      ReadingVoiceEnum.classicJyotishi: 'classic_jyotishi',
+      ReadingVoiceEnum.poeticStoryteller: 'poetic_storyteller',
+      ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
     };
 
     for (final entry in wireValues.entries) {
@@ -44,10 +44,10 @@ void main() {
   });
 
   test('decodes every interpretation length wire value into its enum', () {
-    const wireValues = <OnboardingReadingLengthEnum, String>{
-      OnboardingReadingLengthEnum.brief: 'brief',
-      OnboardingReadingLengthEnum.balanced: 'balanced',
-      OnboardingReadingLengthEnum.deep: 'deep',
+    const wireValues = <ReadingLengthEnum, String>{
+      ReadingLengthEnum.brief: 'brief',
+      ReadingLengthEnum.balanced: 'balanced',
+      ReadingLengthEnum.deep: 'deep',
     };
 
     for (final entry in wireValues.entries) {

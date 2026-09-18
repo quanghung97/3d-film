@@ -477,5 +477,8 @@
   "settingsTermsAndConditionsTitle": "Terms & Conditions",
   "settingsPrivacyPolicyTitle": "Privacy Policy",
   "settingsLogoutTitle": "Log Out",
-  "settingsDeleteAccountTitle": "Delete Account"
+  "settingsDeleteAccountTitle": "Delete Account",
+  "settingsLanguageTitle": "Language",
+  "settingsLanguageOptionEnglish": "English",
+  "settingsLanguageOptionVietnamese": "Vietnamese"
 }

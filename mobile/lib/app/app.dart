@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
+import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -68,12 +69,8 @@ class _LifelightAppState extends State<LifelightApp> {
           minTextAdapt: true,
           autoRebuild: false,
           builder: (context, child) {
-            return BlocBuilder<AppLanguageBloc, AppLanguageState>(
-              builder: (context, state) {
-                if (state is AppLanguageInitial) {
-                  return const SizedBox.shrink();
-                }
-                final languageCode = (state as AppLanguageReady).languageCode;
+            return AppLanguageBlocWrapper(
+              builder: (context, selectedLanguage) {
                 return MaterialApp.router(
                   key: AppLanguageKey.materialApp,
                   onGenerateTitle: (context) =>
@@ -82,7 +79,7 @@ class _LifelightAppState extends State<LifelightApp> {
                   theme: AppTheme.light,
                   darkTheme: AppTheme.dark,
                   themeMode: ThemeMode.light,
-                  locale: Locale(languageCode),
+                  locale: Locale(selectedLanguage),
                   routerConfig: _router,
                   localizationsDelegates:
                       AppLocalizations.localizationsDelegates,

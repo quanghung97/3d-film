@@ -16,7 +16,11 @@ class ConversationComposeBody extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Assets.images.imageOnboardingBackground.image(fit: BoxFit.cover),
+        Positioned.fill(
+          child: Assets.images.imageOnboardingBackground.image(
+            fit: BoxFit.cover,
+          ),
+        ),
         SafeArea(
           bottom: false,
           child: Column(

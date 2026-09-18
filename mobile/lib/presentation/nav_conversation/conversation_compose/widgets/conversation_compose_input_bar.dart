@@ -1,16 +1,14 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_radius.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 
-/// Bottom composer input that delegates text and submit behavior to its owner.
-class ConversationComposeInputBar extends StatefulWidget {
+class ConversationComposeInputBar extends StatelessWidget {
   const ConversationComposeInputBar({
     required this.controller,
     required this.placeholder,
@@ -28,160 +26,45 @@ class ConversationComposeInputBar extends StatefulWidget {
   final String placeholder;
   final bool isSending;
   final bool enabled;
-
-  /// Whether the composer is waiting on the data that decides if it can send.
-  ///
-  /// Shows a spinner on the send action; the field itself stays usable so the
-  /// reader can type while the entitlement resolves.
   final bool isLoading;
 
-  @override
-  State<ConversationComposeInputBar> createState() =>
-      _ConversationComposeInputBarState();
-}
+  bool get _fieldEnabled => enabled && !isSending;
 
-class _ConversationComposeInputBarState
-    extends State<ConversationComposeInputBar> {
-  @override
-  void initState() {
-    super.initState();
-    widget.controller.addListener(_handleControllerChanged);
-  }
-
-  @override
-  void didUpdateWidget(covariant ConversationComposeInputBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller == widget.controller) return;
-    oldWidget.controller.removeListener(_handleControllerChanged);
-    widget.controller.addListener(_handleControllerChanged);
-  }
-
-  @override
-  void dispose() {
-    widget.controller.removeListener(_handleControllerChanged);
-    super.dispose();
-  }
-
-  void _handleControllerChanged() {
-    if (mounted) setState(() {});
-  }
-
-  bool get _fieldEnabled => widget.enabled && !widget.isSending;
-
-  bool get _canSend =>
+  bool _canSendText(String text) =>
       _fieldEnabled &&
-      !widget.isLoading &&
-      widget.onSend != null &&
-      widget.controller.text.trim().isNotEmpty &&
-      widget.controller.text.length <= SendMessageInput.maxMessageLength;
+      !isLoading &&
+      onSend != null &&
+      text.trim().isNotEmpty &&
+      text.length <= SendMessageInput.maxMessageLength;
 
   void _submit() {
-    if (_canSend) widget.onSend?.call();
-    widget.controller.clear();
+    if (!_canSendText(controller.text)) return;
+
+    onSend?.call();
+    controller.clear();
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final typography = AppTypography.of(context);
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom > 0
-        ? 12.r
-        : math.max(32.r, MediaQuery.viewPaddingOf(context).bottom);
-    final inputStyle = typography.body.text4Medium.copyWith(
-      color: colors.text.onPrimary,
-    );
-    final placeholderStyle = inputStyle.copyWith(
-      color: colors.text.placeholder,
-    );
-
     return Container(
       key: ConversationComposeKey.inputBar,
+      padding: EdgeInsets.fromLTRB(12.r, 16.r, 12.r, 16.r),
       decoration: BoxDecoration(
-        // Figma's bottom-input-bar fill is an unbound resolved value.
-        color: const Color(0xFFFEF6DF),
-        border: Border.all(color: colors.border.strong, width: 1.r),
-      ),
-      padding: EdgeInsets.only(
-        // The one-pixel border is painted inside the Figma frame.
-        top: 11.r,
-        right: 16.r,
-        bottom: bottomInset - 1.r,
-        left: 16.r,
+        color: context.appColors.input.wrapBackground,
+        border: Border(
+          top: BorderSide(color: context.appColors.input.border, width: 1.r),
+        ),
       ),
       child: Row(
         children: [
-          //* Question Field Section: Capture the localized user question.
-          Expanded(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: 44.r, maxHeight: 96.r),
-              child: TextField(
-                key: ConversationComposeKey.questionField,
-                controller: widget.controller,
-                enabled: _fieldEnabled,
-                minLines: 1,
-                maxLines: 3,
-                maxLength: SendMessageInput.maxMessageLength,
-                buildCounter:
-                    (
-                      _, {
-                      required currentLength,
-                      required isFocused,
-                      maxLength,
-                    }) => null,
-                onChanged: widget.onChanged,
-                onSubmitted: (_) => _submit(),
-                onTapOutside: (_) => FocusScope.of(context).unfocus(),
-                textInputAction: TextInputAction.send,
-                style: inputStyle,
-                decoration: InputDecoration(
-                  hintText: widget.placeholder,
-                  hintStyle: placeholderStyle,
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 16.r),
-                  border: _defaultInputBorder(),
-                  enabledBorder: _defaultInputBorder(),
-                  focusedBorder: _defaultInputBorder(),
-                  disabledBorder: _defaultInputBorder(),
-                ),
-              ),
-            ),
-          ),
-          SizedBox(width: 8.r),
-          //* Send Action Section: Submit only a non-empty question.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: colors.action.primary,
-              borderRadius: BorderRadius.circular(AppRadius.xs / 2),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x33D4AF37),
-                  offset: Offset(0, 4),
-                  blurRadius: 12,
-                ),
-              ],
-            ),
-            child: SizedBox(
-              width: 44.r,
-              height: 44.r,
-              child: IconButton(
-                key: ConversationComposeKey.sendAction,
-                onPressed: _canSend ? _submit : null,
-                padding: EdgeInsets.zero,
-                constraints: BoxConstraints.tightFor(width: 44.r, height: 44.r),
-                icon: widget.isLoading
-                    ? AppCircularProgress(
-                        key: ConversationComposeKey.sendLoading,
-                        size: 20.r,
-                      )
-                    : Icon(
-                        Icons.north_east,
-                        size: 24.r,
-                        color: colors.text.onPrimary.withValues(
-                          alpha: _canSend ? 1 : 0.5,
-                        ),
-                      ),
-              ),
+          Expanded(child: _buildTextField(context)),
+          8.horizontalSpace,
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: controller,
+            builder: (_, value, _) => _SendButton(
+              enabled: _canSendText(value.text),
+              loading: isLoading || isSending,
+              onPressed: _submit,
             ),
           ),
         ],
@@ -189,10 +72,111 @@ class _ConversationComposeInputBarState
     );
   }
 
-  OutlineInputBorder _defaultInputBorder() {
-    return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.xs / 2),
-      borderSide: BorderSide.none,
+  Widget _buildTextField(BuildContext context) {
+    final typography = AppTypography.of(context);
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(minHeight: 52.r, maxHeight: 96.r),
+      child: TextField(
+        key: ConversationComposeKey.questionField,
+        controller: controller,
+        enabled: _fieldEnabled,
+        minLines: 1,
+        maxLines: 3,
+        maxLength: SendMessageInput.maxMessageLength,
+        textInputAction: TextInputAction.send,
+        onChanged: onChanged,
+        onSubmitted: (_) => _submit(),
+        onTapOutside: (_) => FocusScope.of(context).unfocus(),
+        buildCounter:
+            (_, {required currentLength, required isFocused, maxLength}) =>
+                null,
+        style: typography.body.text4.copyWith(
+          color: context.appColors.text.base.white,
+        ),
+        decoration: InputDecoration(
+          hintText: placeholder,
+          hintStyle: typography.body.text4.copyWith(
+            color: const Color(0xFF8E8E93),
+          ),
+          filled: true,
+          fillColor: const Color(0xFF1D1F20),
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: 16.r,
+            vertical: 15.r,
+          ),
+
+          // Figma node 1402:12193.
+          prefixIcon: Padding(
+            padding: EdgeInsets.only(left: 16.r, right: 10.r, bottom: 2.h),
+            child: Assets.icons.iconMessageStar.image(
+              width: 30.r,
+              height: 30.r,
+              fit: BoxFit.cover,
+            ),
+          ),
+          prefixIconConstraints: BoxConstraints(
+            minWidth: 30.r,
+            minHeight: 30.r,
+          ),
+          border: _border(context),
+          enabledBorder: _border(context),
+          focusedBorder: _border(context, isFocused: true),
+          disabledBorder: _border(context),
+        ),
+      ),
+    );
+  }
+
+  OutlineInputBorder _border(BuildContext context, {bool? isFocused = false}) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(26.r),
+        borderSide: BorderSide(
+          color: isFocused!
+              ? context.appColors.text.base.white.withValues(alpha: 0.5)
+              : context.appColors.input.wrapBackground,
+          width: 1.r,
+        ),
+      );
+}
+
+class _SendButton extends StatelessWidget {
+  const _SendButton({
+    required this.enabled,
+    required this.loading,
+    required this.onPressed,
+  });
+
+  final bool enabled;
+  final bool loading;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: 44.r,
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          shape: BoxShape.circle,
+          // Nếu bạn download chính background của send-btn từ Figma
+          // thì thay phần này bằng DecorationImage.
+          gradient: AppGradients.subtleCardBorder,
+        ),
+        child: IconButton(
+          key: ConversationComposeKey.sendAction,
+          onPressed: enabled && !loading ? onPressed : null,
+          padding: EdgeInsets.zero,
+          icon: loading
+              ? AppCircularProgress(
+                  key: ConversationComposeKey.sendLoading,
+                  size: 20.r,
+                )
+              : Opacity(
+                  opacity: enabled ? 1 : 0.5,
+                  child: Assets.icons.iconSend.svg(width: 24.r, height: 24.r),
+                ),
+        ),
+      ),
     );
   }
 }

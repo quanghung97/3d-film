@@ -118,8 +118,8 @@ OnboardingCheckpointSubmission _submission(OnboardingCheckpoint checkpoint) {
     birthTimeKnowledge: BirthTimeKnowledge.known,
     birthTime: '09:07:00',
     selectedInterest: OnboardingInterest.spiritual,
-    readingVoice: OnboardingReadingVoice.beginnerFriendly,
-    readingLength: OnboardingReadingLengthEnum.deep,
+    readingVoice: ReadingVoiceEnum.beginnerFriendly,
+    readingLength: ReadingLengthEnum.deep,
     tosAccepted: true,
     financeDisclaimerShown: true,
   );

@@ -21,10 +21,15 @@ abstract interface class IConversationCache {
     required ConversationCacheEntry entry,
   });
 
-  /// Upserts recent summaries without dropping any cached detail fields.
+  /// Upserts recent summaries without dropping any cached detail fields, and
+  /// reconciles the owner's cache against this authoritative fetch: a
+  /// summary-only record absent from [summaries] and holding no detail or
+  /// accepted seed is evicted, so a conversation the server no longer
+  /// returns cannot linger as stale data.
   ///
-  /// Implementations must persist the batch and owner eviction atomically so
-  /// a list refresh cannot race a detail stream into a partial cache state.
+  /// Implementations must persist the batch, reconciliation, and owner
+  /// eviction atomically so a list refresh cannot race a detail stream into
+  /// a partial cache state.
   Future<void> upsertSummaries({
     required String ownerUserId,
     required List<ConversationSummary> summaries,

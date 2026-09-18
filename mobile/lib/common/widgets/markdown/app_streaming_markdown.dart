@@ -110,7 +110,7 @@ class AppStreamingMarkdown extends StatelessWidget {
   MarkdownStyleSheet _defaultStyleSheet(BuildContext context) {
     final answerStyle = context.textTheme.body.text4.copyWith(
       color: context.appColors.text.onPrimary,
-      height: 1.3,
+      height: 1.4,
     );
 
     return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(

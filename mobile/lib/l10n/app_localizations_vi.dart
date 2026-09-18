@@ -525,7 +525,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mở khóa các phân tích siêu hình chuyên sâu và tử vi hằng ngày.';
 
   @override
-  String get proAskPriestDaily => 'Hỏi Thầy 3 lần mỗi ngày';
+  String get proAskPriestDaily => 'Hỏi The Priest 3 lần mỗi ngày';
 
   @override
   String get proExplorePersonalProfiles => 'Khám phá 5 hồ sơ cá nhân';
@@ -539,7 +539,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tinh chỉnh lá số ngày sinh với tính năng hiệu chỉnh miễn phí';
 
   @override
-  String get lifetimeAskPriestDaily => 'Hỏi Thầy 10 lần mỗi ngày';
+  String get lifetimeAskPriestDaily => 'Hỏi The Priest 10 lần mỗi ngày';
 
   @override
   String get lifetimeExploreProfiles => 'Khám phá tối đa 8 hồ sơ';
@@ -981,4 +981,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsDeleteAccountTitle => 'Xóa tài khoản';
+
+  @override
+  String get settingsLanguageTitle => 'Ngôn ngữ';
+
+  @override
+  String get settingsLanguageOptionEnglish => 'Tiếng Anh';
+
+  @override
+  String get settingsLanguageOptionVietnamese => 'Tiếng Việt';
 }

@@ -84,8 +84,8 @@ void main() {
         language: 'vi',
         entitlement: EntitlementEntity(
           plan: PaymentPlan.free,
-          preferredInterpretationStyle: OnboardingReadingVoice.digitalSoulmate,
-          preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
+          preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
+          preferredInterpretationLength: ReadingLengthEnum.brief,
           ahaConsumed: false,
         ),
       );
@@ -121,8 +121,8 @@ void main() {
         language: 'vi',
         entitlement: EntitlementEntity(
           plan: PaymentPlan.free,
-          preferredInterpretationStyle: OnboardingReadingVoice.digitalSoulmate,
-          preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
+          preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
+          preferredInterpretationLength: ReadingLengthEnum.brief,
           ahaConsumed: false,
         ),
       );
@@ -221,8 +221,8 @@ void main() {
           entitlement: EntitlementEntity(
             plan: plan,
             preferredInterpretationStyle:
-                OnboardingReadingVoice.digitalSoulmate,
-            preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
+                ReadingVoiceEnum.digitalSoulmate,
+            preferredInterpretationLength: ReadingLengthEnum.brief,
             ahaConsumed: false,
           ),
         );

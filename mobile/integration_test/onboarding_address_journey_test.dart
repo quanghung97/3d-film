@@ -201,7 +201,7 @@ void main() {
             birthHour: 4,
             birthMinute: 0,
             interests: const [OnboardingInterest.health],
-            readingVoice: OnboardingReadingVoice.practicalCoach,
+            readingVoice: ReadingVoiceEnum.practicalCoach,
             nextRequiredCheckpoint: OnboardingCheckpoint.readingLength,
           ),
         ),
@@ -217,8 +217,8 @@ void main() {
             birthHour: 4,
             birthMinute: 0,
             interests: const [OnboardingInterest.health],
-            readingVoice: OnboardingReadingVoice.practicalCoach,
-            readingLength: OnboardingReadingLengthEnum.brief,
+            readingVoice: ReadingVoiceEnum.practicalCoach,
+            readingLength: ReadingLengthEnum.brief,
             nextRequiredCheckpoint: OnboardingCheckpoint.consent,
           ),
         ),
@@ -310,7 +310,7 @@ void main() {
       expect(preferencesSubmission.selectedInterest, OnboardingInterest.health);
       expect(
         preferencesSubmission.readingVoice,
-        OnboardingReadingVoice.practicalCoach,
+        ReadingVoiceEnum.practicalCoach,
       );
 
       await tester.tap(find.byKey(OnboardingKey.readingLengthOption('brief')));
@@ -410,8 +410,8 @@ UserEntity _incompleteUser({
   int? birthHour,
   int? birthMinute,
   List<OnboardingInterest>? interests,
-  OnboardingReadingVoice? readingVoice,
-  OnboardingReadingLengthEnum? readingLength,
+  ReadingVoiceEnum? readingVoice,
+  ReadingLengthEnum? readingLength,
 }) {
   final isProfile = nextRequiredCheckpoint == OnboardingCheckpoint.profile;
   return UserEntity(
@@ -457,8 +457,8 @@ AuthSessionEntity _completedSession() {
     language: 'en',
     entitlement: EntitlementEntity(
       plan: PaymentPlan.free,
-      preferredInterpretationStyle: OnboardingReadingVoice.practicalCoach,
-      preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
+      preferredInterpretationStyle: ReadingVoiceEnum.practicalCoach,
+      preferredInterpretationLength: ReadingLengthEnum.brief,
       ahaConsumed: false,
     ),
   );

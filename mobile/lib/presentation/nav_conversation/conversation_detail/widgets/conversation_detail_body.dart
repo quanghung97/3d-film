@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/ask_priest_app_bar.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -54,7 +55,11 @@ class ConversationDetailBody extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Assets.images.imageOnboardingBackground.image(fit: BoxFit.cover),
+        Positioned.fill(
+          child: Assets.images.imageOnboardingBackground.image(
+            fit: BoxFit.fitHeight,
+          ),
+        ),
         SafeArea(
           bottom: false,
           child: Column(
@@ -74,6 +79,7 @@ class ConversationDetailBody extends StatelessWidget {
                   onJumpToLatest: onJumpToLatest,
                 ),
               ),
+              AppConstants.intputBarHeight.verticalSpace,
             ],
           ),
         ),
@@ -112,6 +118,7 @@ class _ConversationDetailContent extends StatelessWidget {
 
     final messages = state.conversation?.messages.messages ?? const [];
     final retryableUserMessageId = state.retryableUserMessage?.id;
+
     return Column(
       children: [
         ConversationConnectionBanner(state: state),
@@ -134,7 +141,7 @@ class _ConversationDetailContent extends StatelessWidget {
               ),
               Positioned(
                 right: 16.w,
-                bottom: 12.h,
+                bottom: 12.h + AppConstants.intputBarHeight.h,
                 child: ValueListenableBuilder<bool>(
                   valueListenable: showJumpToLatest,
                   builder: (context, visible, child) =>

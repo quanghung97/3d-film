@@ -82,6 +82,8 @@ final class AppColors extends ThemeExtension<AppColors> {
     input: AppInputColors(
       background: tokens.background.bgInput,
       disabledBackground: tokens.background.bgInputDisable,
+      border: const Color(0x33FFFFFF).withValues(alpha: 0.3),
+      wrapBackground: const Color(0xFF131312),
     ),
   );
 
@@ -453,16 +455,26 @@ final class AppInputColors {
   const AppInputColors({
     required this.background,
     required this.disabledBackground,
+    required this.border,
+    required this.wrapBackground,
   });
 
   final Color background;
   final Color disabledBackground;
+  final Color border;
+  final Color wrapBackground;
 
-  AppInputColors copyWith({Color? background, Color? disabledBackground}) =>
-      AppInputColors(
-        background: background ?? this.background,
-        disabledBackground: disabledBackground ?? this.disabledBackground,
-      );
+  AppInputColors copyWith({
+    Color? background,
+    Color? disabledBackground,
+    Color? border,
+    Color? wrapBackground,
+  }) => AppInputColors(
+    background: background ?? this.background,
+    disabledBackground: disabledBackground ?? this.disabledBackground,
+    border: border ?? this.border,
+    wrapBackground: wrapBackground ?? this.wrapBackground,
+  );
 
   AppInputColors lerp(AppInputColors other, double t) => AppInputColors(
     background: Color.lerp(background, other.background, t)!,
@@ -471,6 +483,8 @@ final class AppInputColors {
       other.disabledBackground,
       t,
     )!,
+    border: Color.lerp(border, other.border, t)!,
+    wrapBackground: Color.lerp(wrapBackground, other.wrapBackground, t)!,
   );
 }
 

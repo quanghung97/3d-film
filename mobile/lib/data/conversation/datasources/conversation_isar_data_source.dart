@@ -163,6 +163,27 @@ final class ConversationIsarDataSource implements IConversationCache {
             _toRecord(ownerUserId, entry, existing?.id),
           );
         }
+
+        // Reconcile: a fresh authoritative page no longer returning a
+        // conversation means it's gone (deleted/archived/fallen out of the
+        // owner's recent window). Drop cached records with nothing else
+        // worth keeping so they cannot resurface as stale/phantom entries
+        // through readRecent's next cold-start paint.
+        final fetchedIds = summaries.map((summary) => summary.id).toSet();
+        final staleIds = records
+            .where(
+              (record) =>
+                  record.ownerUserId == ownerUserId &&
+                  !record.hasDetail &&
+                  record.acceptedSeed == null &&
+                  !fetchedIds.contains(record.conversationId),
+            )
+            .map((record) => record.id)
+            .toList(growable: false);
+        if (staleIds.isNotEmpty) {
+          await _isar.conversationCacheRecords.deleteAll(staleIds);
+        }
+
         await _evictOwnerRecords(ownerUserId);
       });
     } on Object {

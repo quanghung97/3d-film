@@ -63,6 +63,10 @@ class $AssetsIconsGen {
   SvgGenImage get iconLineRight =>
       const SvgGenImage('assets/icons/icon_line_right.svg');
 
+  /// File path: assets/icons/icon_message_star.png
+  AssetGenImage get iconMessageStar =>
+      const AssetGenImage('assets/icons/icon_message_star.png');
+
   /// File path: assets/icons/icon_nav_ask.svg
   SvgGenImage get iconNavAsk =>
       const SvgGenImage('assets/icons/icon_nav_ask.svg');
@@ -86,6 +90,9 @@ class $AssetsIconsGen {
   /// File path: assets/icons/icon_search.svg
   SvgGenImage get iconSearch =>
       const SvgGenImage('assets/icons/icon_search.svg');
+
+  /// File path: assets/icons/icon_send.svg
+  SvgGenImage get iconSend => const SvgGenImage('assets/icons/icon_send.svg');
 
   /// File path: assets/icons/icon_toast_alert_triangle.svg
   SvgGenImage get iconToastAlertTriangle =>
@@ -117,12 +124,14 @@ class $AssetsIconsGen {
     iconLetter,
     iconLineLeft,
     iconLineRight,
+    iconMessageStar,
     iconNavAsk,
     iconNavHome,
     iconNavJournal,
     iconNavProfile,
     iconNavSynastry,
     iconSearch,
+    iconSend,
     iconToastAlertTriangle,
     iconToastCheck,
     iconToastInfo,

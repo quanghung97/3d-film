@@ -167,6 +167,39 @@ void main() {
     ]);
   });
 
+  test(
+    'upsertSummaries evicts a stale summary-only record the fresh page '
+    'no longer returns, but keeps one with a cached detail transcript',
+    () async {
+      await cache.upsert(
+        ownerUserId: 'owner-a',
+        entry: _entry('conversation-stale', minute: 1),
+      );
+      final detailMessages = [_message('message-1', minute: 2)];
+      await cache.upsert(
+        ownerUserId: 'owner-a',
+        entry: ConversationCacheEntry(
+          conversationId: 'conversation-detail',
+          summary: _summary('conversation-detail', minute: 2),
+          detail: _detail('conversation-detail', messages: detailMessages),
+          messages: detailMessages,
+          updatedAt: DateTime.utc(2026, 9, 16),
+        ),
+      );
+
+      await cache.upsertSummaries(
+        ownerUserId: 'owner-a',
+        summaries: [_summary('conversation-fresh', minute: 3)],
+      );
+
+      final ids = (await cache.readRecent(ownerUserId: 'owner-a'))
+          .map((entry) => entry.conversationId)
+          .toSet();
+      expect(ids, isNot(contains('conversation-stale')));
+      expect(ids, containsAll(['conversation-detail', 'conversation-fresh']));
+    },
+  );
+
   test('keeps the newest twenty messages in chronological order', () async {
     final summary = _summary('conversation-1', minute: 25);
     final messages = [

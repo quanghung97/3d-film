@@ -14,11 +14,11 @@ _EntitlementResponse _$EntitlementResponseFromJson(Map<String, dynamic> json) =>
         unknownValue: PaymentPlan.free,
       ),
       preferredInterpretationStyle: $enumDecode(
-        _$OnboardingReadingVoiceEnumMap,
+        _$ReadingVoiceEnumEnumMap,
         json['preferred_interpretation_style'],
       ),
       preferredInterpretationLength: $enumDecode(
-        _$OnboardingReadingLengthEnumEnumMap,
+        _$ReadingLengthEnumEnumMap,
         json['preferred_interpretation_length'],
       ),
       ahaConsumed: json['aha_consumed'] as bool,
@@ -26,17 +26,17 @@ _EntitlementResponse _$EntitlementResponseFromJson(Map<String, dynamic> json) =>
 
 const _$PaymentPlanEnumMap = {PaymentPlan.free: 'free', PaymentPlan.pro: 'pro'};
 
-const _$OnboardingReadingVoiceEnumMap = {
-  OnboardingReadingVoice.digitalSoulmate: 'digital_soulmate',
-  OnboardingReadingVoice.warmFriend: 'warm_friend',
-  OnboardingReadingVoice.practicalCoach: 'practical_coach',
-  OnboardingReadingVoice.classicJyotishi: 'classic_jyotishi',
-  OnboardingReadingVoice.poeticStoryteller: 'poetic_storyteller',
-  OnboardingReadingVoice.beginnerFriendly: 'beginner_friendly',
+const _$ReadingVoiceEnumEnumMap = {
+  ReadingVoiceEnum.digitalSoulmate: 'digital_soulmate',
+  ReadingVoiceEnum.warmFriend: 'warm_friend',
+  ReadingVoiceEnum.practicalCoach: 'practical_coach',
+  ReadingVoiceEnum.classicJyotishi: 'classic_jyotishi',
+  ReadingVoiceEnum.poeticStoryteller: 'poetic_storyteller',
+  ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
 };
 
-const _$OnboardingReadingLengthEnumEnumMap = {
-  OnboardingReadingLengthEnum.brief: 'brief',
-  OnboardingReadingLengthEnum.balanced: 'balanced',
-  OnboardingReadingLengthEnum.deep: 'deep',
+const _$ReadingLengthEnumEnumMap = {
+  ReadingLengthEnum.brief: 'brief',
+  ReadingLengthEnum.balanced: 'balanced',
+  ReadingLengthEnum.deep: 'deep',
 };

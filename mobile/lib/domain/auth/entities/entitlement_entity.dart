@@ -12,10 +12,10 @@ abstract class EntitlementEntity with _$EntitlementEntity {
     required PaymentPlan plan,
 
     /// User's preferred interpretation style.
-    required OnboardingReadingVoice preferredInterpretationStyle,
+    required ReadingVoiceEnum preferredInterpretationStyle,
 
     /// User's preferred interpretation length.
-    required OnboardingReadingLengthEnum preferredInterpretationLength,
+    required ReadingLengthEnum preferredInterpretationLength,
 
     /// Whether the one-time Aha moment has already been consumed.
     required bool ahaConsumed,

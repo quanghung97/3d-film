@@ -60,10 +60,10 @@ final class OnboardingCheckpointSubmission {
   final OnboardingInterest? selectedInterest;
 
   /// Reading voice submitted with the `preferences` checkpoint.
-  final OnboardingReadingVoice? readingVoice;
+  final ReadingVoiceEnum? readingVoice;
 
   /// Reading length submitted at the `readingLength` checkpoint.
-  final OnboardingReadingLengthEnum? readingLength;
+  final ReadingLengthEnum? readingLength;
 
   /// Terms-of-service acknowledgement submitted at `consent`.
   final bool? tosAccepted;

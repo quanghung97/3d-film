@@ -80,46 +80,57 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
         buildWhen: (previous, current) => previous != current,
         builder: (context, state) => Scaffold(
           key: ConversationDetailKey.screen,
-          body: ConversationTranscript(
-            scrollController: _scrollController,
-            onOlderMessagesRequested: () => context
-                .read<ConversationDetailBloc>()
-                .add(const ConversationDetailEvent.olderMessagesRequested()),
-            onRetry: () {
-              final conversationId = state.conversationId;
-              if (conversationId != null) {
-                context.read<ConversationDetailBloc>().add(
-                  ConversationDetailEvent.started(conversationId),
-                );
-              }
-            },
-            onRetryGeneration: (userMessageId) =>
-                context.read<ConversationDetailBloc>().add(
-                  ConversationDetailEvent.generationRetryRequested(
-                    userMessageId,
+          resizeToAvoidBottomInset: false,
+          body: Stack(
+            children: [
+              ConversationTranscript(
+                scrollController: _scrollController,
+                onOlderMessagesRequested: () =>
+                    context.read<ConversationDetailBloc>().add(
+                      const ConversationDetailEvent.olderMessagesRequested(),
+                    ),
+                onRetry: () {
+                  final conversationId = state.conversationId;
+                  if (conversationId != null) {
+                    context.read<ConversationDetailBloc>().add(
+                      ConversationDetailEvent.started(conversationId),
+                    );
+                  }
+                },
+                onRetryGeneration: (userMessageId) =>
+                    context.read<ConversationDetailBloc>().add(
+                      ConversationDetailEvent.generationRetryRequested(
+                        userMessageId,
+                      ),
+                    ),
+              ),
+              Positioned(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+                left: 0,
+                right: 0,
+                child: EntitlementGate(
+                  // The composer also needs a thread to send into, so both the quota
+                  // and the conversation must have landed.
+                  alsoWaitFor:
+                      state.conversation != null || state.acceptedSeed != null,
+                  builder: (context, isReady) => ConversationComposeInputBar(
+                    controller: _messageController,
+                    placeholder: l10n.conversationComposePlaceholder,
+                    isSending: state.isSubmitting || state.hasActiveGeneration,
+                    isLoading: !isReady,
+                    onSend: () {
+                      context.read<ConversationDetailBloc>().add(
+                        ConversationDetailEvent.messageSubmitted(
+                          _messageController.text,
+                        ),
+                      );
+                      // Jump to latest message after sending.
+                      _scrollToBottom();
+                    },
                   ),
                 ),
-          ),
-          bottomNavigationBar: EntitlementGate(
-            // The composer also needs a thread to send into, so both the quota
-            // and the conversation must have landed.
-            alsoWaitFor:
-                state.conversation != null || state.acceptedSeed != null,
-            builder: (context, isReady) => ConversationComposeInputBar(
-              controller: _messageController,
-              placeholder: l10n.conversationComposePlaceholder,
-              isSending: state.isSubmitting || state.hasActiveGeneration,
-              isLoading: !isReady,
-              onSend: () {
-                context.read<ConversationDetailBloc>().add(
-                  ConversationDetailEvent.messageSubmitted(
-                    _messageController.text,
-                  ),
-                );
-                // Jump to latest message after sending.
-                _scrollToBottom();
-              },
-            ),
+              ),
+            ],
           ),
         ),
       ),

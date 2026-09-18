@@ -20,10 +20,10 @@ class OnboardingReadingLength extends StatelessWidget {
 
   final int step;
   final int totalSteps;
-  final OnboardingReadingLengthEnum selected;
+  final ReadingLengthEnum selected;
   final bool isPro;
-  final ValueChanged<OnboardingReadingLengthEnum> onBriefSelected;
-  final ValueChanged<OnboardingReadingLengthEnum> onPaidOptionSelected;
+  final ValueChanged<ReadingLengthEnum> onBriefSelected;
+  final ValueChanged<ReadingLengthEnum> onPaidOptionSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -40,24 +40,24 @@ class OnboardingReadingLength extends StatelessWidget {
           child: ListView.separated(
             key: OnboardingKey.readingLengthList,
             padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
-            itemCount: OnboardingReadingLengthEnum.values.length,
+            itemCount: ReadingLengthEnum.values.length,
             separatorBuilder: (_, _) => SizedBox(height: 16.h),
             itemBuilder: (context, index) {
-              final length = OnboardingReadingLengthEnum.values[index];
+              final length = ReadingLengthEnum.values[index];
               return OnboardingReadingLengthCard(
                 cardKey: OnboardingKey.readingLengthOption(length.name),
                 lockKey: OnboardingKey.readingLengthLock(length.name),
                 title: length.title(l10n),
                 description: length.description(l10n),
                 selected: length == selected,
-                pro: length != OnboardingReadingLengthEnum.brief,
-                locked: length != OnboardingReadingLengthEnum.brief && !isPro,
+                pro: length != ReadingLengthEnum.brief,
+                locked: length != ReadingLengthEnum.brief && !isPro,
                 onTap: switch (length) {
-                  OnboardingReadingLengthEnum.brief => () => onBriefSelected(
+                  ReadingLengthEnum.brief => () => onBriefSelected(
                     length,
                   ),
-                  OnboardingReadingLengthEnum.balanced ||
-                  OnboardingReadingLengthEnum.deep =>
+                  ReadingLengthEnum.balanced ||
+                  ReadingLengthEnum.deep =>
                     () => onPaidOptionSelected(length),
                 },
               );

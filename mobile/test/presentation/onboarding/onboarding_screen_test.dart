@@ -1031,13 +1031,13 @@ void main() {
 
     expect(
       onboardingBloc.state.readingLength,
-      OnboardingReadingLengthEnum.brief,
+      ReadingLengthEnum.brief,
     );
   });
 
   for (final paidOption in [
-    OnboardingReadingLengthEnum.balanced,
-    OnboardingReadingLengthEnum.deep,
+    ReadingLengthEnum.balanced,
+    ReadingLengthEnum.deep,
   ]) {
     testWidgets(
       'opens the paywall when a free user taps ${paidOption.name}',
@@ -1071,7 +1071,7 @@ void main() {
 
         expect(
           onboardingBloc.state.readingLength,
-          OnboardingReadingLengthEnum.brief,
+          ReadingLengthEnum.brief,
         );
         expect(onboardingBloc.state.isPro, isFalse);
         _expectPaidReadingLengthsLocked();
@@ -1122,8 +1122,8 @@ void main() {
     await tester.pump();
 
     for (final paidOption in [
-      OnboardingReadingLengthEnum.balanced,
-      OnboardingReadingLengthEnum.deep,
+      ReadingLengthEnum.balanced,
+      ReadingLengthEnum.deep,
     ]) {
       await tester.tap(
         find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
@@ -1485,8 +1485,8 @@ void main() {
 
 void _expectPaidReadingLengthsLocked() {
   for (final length in [
-    OnboardingReadingLengthEnum.balanced,
-    OnboardingReadingLengthEnum.deep,
+    ReadingLengthEnum.balanced,
+    ReadingLengthEnum.deep,
   ]) {
     expect(
       find.byKey(OnboardingKey.readingLengthLock(length.name)),
@@ -1497,8 +1497,8 @@ void _expectPaidReadingLengthsLocked() {
 
 void _expectPaidReadingLengthsUnlocked() {
   for (final length in [
-    OnboardingReadingLengthEnum.balanced,
-    OnboardingReadingLengthEnum.deep,
+    ReadingLengthEnum.balanced,
+    ReadingLengthEnum.deep,
   ]) {
     expect(
       find.byKey(OnboardingKey.readingLengthLock(length.name)),
@@ -1853,8 +1853,8 @@ const _finalSessionResult = OnboardingSubmitResult.finalSession(
     language: 'vi',
     entitlement: EntitlementEntity(
       plan: PaymentPlan.free,
-      preferredInterpretationStyle: OnboardingReadingVoice.digitalSoulmate,
-      preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
+      preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
+      preferredInterpretationLength: ReadingLengthEnum.brief,
       ahaConsumed: false,
     ),
   ),

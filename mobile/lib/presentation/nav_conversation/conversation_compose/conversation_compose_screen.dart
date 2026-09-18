@@ -64,27 +64,42 @@ class _ConversationComposeScreenState extends State<ConversationComposeScreen> {
       },
       child: Scaffold(
         key: ConversationComposeKey.screen,
-        body: const ConversationComposeBody(),
-        bottomNavigationBar:
-            BlocBuilder<ConversationComposeBloc, ConversationComposeState>(
-              buildWhen: (previous, current) =>
-                  previous.isSubmitting != current.isSubmitting,
-              builder: (context, state) => EntitlementGate(
-                builder: (context, isReady) => ConversationComposeInputBar(
-                  controller: _questionController,
-                  placeholder: l10n.conversationComposePlaceholder,
-                  isSending: state.isSubmitting,
-                  isLoading: !isReady,
-                  onSend: () {
-                    context.read<ConversationComposeBloc>().add(
-                      ConversationComposeEvent.submitted(
-                        _questionController.text,
-                      ),
-                    );
-                  },
-                ),
-              ),
+        resizeToAvoidBottomInset: false,
+        body: Stack(
+          children: [
+            const ConversationComposeBody(),
+
+            Positioned(
+              bottom: MediaQuery.of(context).viewInsets.bottom,
+              left: 0,
+              right: 0,
+              child:
+                  BlocBuilder<
+                    ConversationComposeBloc,
+                    ConversationComposeState
+                  >(
+                    buildWhen: (previous, current) =>
+                        previous.isSubmitting != current.isSubmitting,
+                    builder: (context, state) => EntitlementGate(
+                      builder: (context, isReady) =>
+                          ConversationComposeInputBar(
+                            controller: _questionController,
+                            placeholder: l10n.conversationComposePlaceholder,
+                            isSending: state.isSubmitting,
+                            isLoading: !isReady,
+                            onSend: () {
+                              context.read<ConversationComposeBloc>().add(
+                                ConversationComposeEvent.submitted(
+                                  _questionController.text,
+                                ),
+                              );
+                            },
+                          ),
+                    ),
+                  ),
             ),
+          ],
+        ),
       ),
     );
   }

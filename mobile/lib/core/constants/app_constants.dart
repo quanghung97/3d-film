@@ -106,4 +106,7 @@ abstract final class AppConstants {
   //* PROFILE 
   // Profile avtar size
   static const double profileAvatarSize = 48;
+
+  /// Height of the input bar in the conversation detail screen.
+  static const double intputBarHeight = 104;
 }

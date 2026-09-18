@@ -65,9 +65,9 @@ abstract class UserEntity with _$UserEntity {
 
     List<OnboardingInterest>? interests,
 
-    OnboardingReadingVoice? readingVoice,
+    ReadingVoiceEnum? readingVoice,
 
-    OnboardingReadingLengthEnum? readingLength,
+    ReadingLengthEnum? readingLength,
 
     /// Server-resolved entitlement tier.
     @Default(PaymentPlan.free) PaymentPlan plan,

@@ -9,7 +9,11 @@ import { UsersService } from '@/modules/users/services/users.service';
 describe('UsersController', () => {
   let controller: UsersController;
   let userMeController: UserMeController;
-  const usersService = { deleteAccount: jest.fn(), getMe: jest.fn() };
+  const usersService = {
+    deleteAccount: jest.fn(),
+    getMe: jest.fn(),
+    updateInterpretationPreferences: jest.fn(),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -29,6 +33,25 @@ describe('UsersController', () => {
       const result = await controller.deleteAccount('user-1');
 
       expect(usersService.deleteAccount).toHaveBeenCalledWith('user-1');
+      expect(result).toBe(expected);
+    });
+  });
+
+  describe('PATCH /users/me/interpretation-preferences', () => {
+    it('delegates to UsersService.updateInterpretationPreferences with the current user ID and body', async () => {
+      const expected = { user_id: 'user-1', reading_voice: 'warm_friend' };
+      usersService.updateInterpretationPreferences.mockResolvedValue(expected);
+      const dto = { reading_voice: 'warm_friend' };
+
+      const result = await controller.updateInterpretationPreferences(
+        'user-1',
+        dto,
+      );
+
+      expect(usersService.updateInterpretationPreferences).toHaveBeenCalledWith(
+        'user-1',
+        dto,
+      );
       expect(result).toBe(expected);
     });
   });

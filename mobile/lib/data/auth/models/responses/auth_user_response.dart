@@ -78,10 +78,10 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     List<OnboardingInterest>? interests,
 
     /// Nullable `reading_voice` preference using its closed wire enum.
-    @JsonKey(name: 'reading_voice') OnboardingReadingVoice? readingVoice,
+    @JsonKey(name: 'reading_voice') ReadingVoiceEnum? readingVoice,
 
     /// Nullable `reading_length` preference using its closed wire enum.
-    @JsonKey(name: 'reading_length') OnboardingReadingLengthEnum? readingLength,
+    @JsonKey(name: 'reading_length') ReadingLengthEnum? readingLength,
 
     /// `is_pro` entitlement flag; defaults to false only when absent.
     @JsonKey(name: 'is_pro') @Default(false) bool isPro,

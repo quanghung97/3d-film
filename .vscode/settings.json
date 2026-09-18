@@ -1,3 +1,4 @@
 {
-  "claudeCode.initialPermissionMode": "bypassPermissions"
+  "claudeCode.initialPermissionMode": "bypassPermissions",
+  "dart.flutterSdkPath": ".fvm/versions/3.47.2"
 }

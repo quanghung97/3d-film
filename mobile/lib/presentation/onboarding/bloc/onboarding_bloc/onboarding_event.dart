@@ -42,11 +42,11 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   }) = OnboardingInterestToggled;
 
   const factory OnboardingEvent.readingVoiceChanged(
-    OnboardingReadingVoice voice,
+    ReadingVoiceEnum voice,
   ) = OnboardingReadingVoiceChanged;
 
   const factory OnboardingEvent.readingLengthChanged(
-    OnboardingReadingLengthEnum length,
+    ReadingLengthEnum length,
   ) = OnboardingReadingLengthChanged;
 
   const factory OnboardingEvent.proStatusChanged(bool isPro) =

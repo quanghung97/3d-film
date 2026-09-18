@@ -75,11 +75,11 @@ void main() {
     expect(session.entitlement.plan, PaymentPlan.free);
     expect(
       session.entitlement.preferredInterpretationStyle,
-      OnboardingReadingVoice.beginnerFriendly,
+      ReadingVoiceEnum.beginnerFriendly,
     );
     expect(
       session.entitlement.preferredInterpretationLength,
-      OnboardingReadingLengthEnum.brief,
+      ReadingLengthEnum.brief,
     );
     expect(session.entitlement.ahaConsumed, isFalse);
   });

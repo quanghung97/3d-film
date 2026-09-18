@@ -972,4 +972,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDeleteAccountTitle => 'Delete Account';
+
+  @override
+  String get settingsLanguageTitle => 'Language';
+
+  @override
+  String get settingsLanguageOptionEnglish => 'English';
+
+  @override
+  String get settingsLanguageOptionVietnamese => 'Vietnamese';
 }

@@ -435,7 +435,7 @@ void main() {
         _user(
           next: OnboardingCheckpoint.readingLength,
           interests: const [OnboardingInterest.finance],
-          readingVoice: OnboardingReadingVoice.practicalCoach,
+          readingVoice: ReadingVoiceEnum.practicalCoach,
         ),
       ),
     );
@@ -450,7 +450,7 @@ void main() {
       )
       ..add(
         const OnboardingEvent.readingVoiceChanged(
-          OnboardingReadingVoice.practicalCoach,
+          ReadingVoiceEnum.practicalCoach,
         ),
       )
       ..add(const OnboardingEvent.continueRequested());
@@ -459,7 +459,7 @@ void main() {
     final submission = repository.submissions.single;
     expect(submission.checkpoint, OnboardingCheckpoint.preferences);
     expect(submission.selectedInterest, OnboardingInterest.finance);
-    expect(submission.readingVoice, OnboardingReadingVoice.practicalCoach);
+    expect(submission.readingVoice, ReadingVoiceEnum.practicalCoach);
     expect(submission.readingLength, isNull);
     expect(bloc.state.currentPage, 7);
 
@@ -478,7 +478,7 @@ void main() {
       ..add(const OnboardingEvent.pageChanged(7))
       ..add(
         const OnboardingEvent.readingLengthChanged(
-          OnboardingReadingLengthEnum.balanced,
+          ReadingLengthEnum.balanced,
         ),
       )
       ..add(const OnboardingEvent.continueRequested());
@@ -486,7 +486,7 @@ void main() {
 
     final submission = repository.submissions.single;
     expect(submission.checkpoint, OnboardingCheckpoint.readingLength);
-    expect(submission.readingLength, OnboardingReadingLengthEnum.balanced);
+    expect(submission.readingLength, ReadingLengthEnum.balanced);
     expect(submission.selectedInterest, isNull);
 
     await bloc.close();
@@ -739,7 +739,7 @@ void main() {
         next: OnboardingCheckpoint.readingLength,
         name: 'Corrected Linh',
         interests: const [OnboardingInterest.finance],
-        readingVoice: OnboardingReadingVoice.practicalCoach,
+        readingVoice: ReadingVoiceEnum.practicalCoach,
       );
       final repository = _ScriptedOnboardingRepository(
         onSubmit: (_) async => OnboardingSubmitResult.intermediate(corrected),
@@ -752,7 +752,7 @@ void main() {
             user: _user(
               next: OnboardingCheckpoint.readingLength,
               interests: const [OnboardingInterest.finance],
-              readingVoice: OnboardingReadingVoice.practicalCoach,
+              readingVoice: ReadingVoiceEnum.practicalCoach,
             ),
           ),
         )
@@ -767,7 +767,7 @@ void main() {
       );
       expect(bloc.state.currentPage, 1);
       expect(bloc.state.interests, [OnboardingInterest.finance]);
-      expect(bloc.state.readingVoice, OnboardingReadingVoice.practicalCoach);
+      expect(bloc.state.readingVoice, ReadingVoiceEnum.practicalCoach);
 
       await bloc.close();
     },
@@ -878,8 +878,8 @@ UserEntity _user({
   int? birthHour,
   int? birthMinute,
   List<OnboardingInterest>? interests,
-  OnboardingReadingVoice? readingVoice,
-  OnboardingReadingLengthEnum? readingLength,
+  ReadingVoiceEnum? readingVoice,
+  ReadingLengthEnum? readingLength,
 }) {
   final nextIndex = next?.index ?? -1;
   bool completed(OnboardingCheckpoint checkpoint) =>
@@ -903,7 +903,7 @@ UserEntity _user({
       interests ?? (preferencesCompleted ? const [OnboardingInterest.spiritual] : null);
   final resolvedReadingVoice =
       readingVoice ??
-      (preferencesCompleted ? OnboardingReadingVoice.digitalSoulmate : null);
+      (preferencesCompleted ? ReadingVoiceEnum.digitalSoulmate : null);
 
   return UserEntity(
     id: 'user-1',
@@ -937,7 +937,7 @@ UserEntity _user({
     interests: resolvedInterests,
     readingVoice: resolvedReadingVoice,
     readingLength: readingLength ??
-        (readingLengthCompleted ? OnboardingReadingLengthEnum.brief : null),
+        (readingLengthCompleted ? ReadingLengthEnum.brief : null),
     nextRequiredCheckpoint: next,
   );
 }
@@ -955,8 +955,8 @@ AuthSessionEntity _session() {
     language: 'vi',
     entitlement: const EntitlementEntity(
       plan: PaymentPlan.free,
-      preferredInterpretationStyle: OnboardingReadingVoice.digitalSoulmate,
-      preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
+      preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
+      preferredInterpretationLength: ReadingLengthEnum.brief,
       ahaConsumed: false,
     ),
   );

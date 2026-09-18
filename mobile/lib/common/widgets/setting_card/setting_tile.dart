@@ -107,7 +107,7 @@ class _SettingsTileContent extends StatelessWidget {
         ),
 
         if (hasSubtitle) ...[
-          2.verticalSpace,
+          4.verticalSpace,
           Text(
             subtitle!,
             maxLines: 1,

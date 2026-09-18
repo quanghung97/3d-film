@@ -38,11 +38,11 @@ UserLocal _$UserLocalFromJson(Map<String, dynamic> json) => UserLocal(
       ?.map((e) => $enumDecode(_$OnboardingInterestEnumMap, e))
       .toList(),
   readingVoice: $enumDecodeNullable(
-    _$OnboardingReadingVoiceEnumMap,
+    _$ReadingVoiceEnumEnumMap,
     json['reading_voice'],
   ),
   readingLength: $enumDecodeNullable(
-    _$OnboardingReadingLengthEnumEnumMap,
+    _$ReadingLengthEnumEnumMap,
     json['reading_length'],
   ),
   isPro: json['is_pro'] as bool? ?? false,
@@ -84,9 +84,8 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
   'interests': instance.interests
       ?.map((e) => _$OnboardingInterestEnumMap[e]!)
       .toList(),
-  'reading_voice': _$OnboardingReadingVoiceEnumMap[instance.readingVoice],
-  'reading_length':
-      _$OnboardingReadingLengthEnumEnumMap[instance.readingLength],
+  'reading_voice': _$ReadingVoiceEnumEnumMap[instance.readingVoice],
+  'reading_length': _$ReadingLengthEnumEnumMap[instance.readingLength],
   'is_pro': instance.isPro,
   'consent_accepted': instance.consentAccepted,
   'profile_submitted_at': instance.profileSubmittedAt?.toIso8601String(),
@@ -130,19 +129,19 @@ const _$OnboardingInterestEnumMap = {
   OnboardingInterest.spiritual: 'spiritual',
 };
 
-const _$OnboardingReadingVoiceEnumMap = {
-  OnboardingReadingVoice.digitalSoulmate: 'digital_soulmate',
-  OnboardingReadingVoice.warmFriend: 'warm_friend',
-  OnboardingReadingVoice.practicalCoach: 'practical_coach',
-  OnboardingReadingVoice.classicJyotishi: 'classic_jyotishi',
-  OnboardingReadingVoice.poeticStoryteller: 'poetic_storyteller',
-  OnboardingReadingVoice.beginnerFriendly: 'beginner_friendly',
+const _$ReadingVoiceEnumEnumMap = {
+  ReadingVoiceEnum.digitalSoulmate: 'digital_soulmate',
+  ReadingVoiceEnum.warmFriend: 'warm_friend',
+  ReadingVoiceEnum.practicalCoach: 'practical_coach',
+  ReadingVoiceEnum.classicJyotishi: 'classic_jyotishi',
+  ReadingVoiceEnum.poeticStoryteller: 'poetic_storyteller',
+  ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
 };
 
-const _$OnboardingReadingLengthEnumEnumMap = {
-  OnboardingReadingLengthEnum.brief: 'brief',
-  OnboardingReadingLengthEnum.balanced: 'balanced',
-  OnboardingReadingLengthEnum.deep: 'deep',
+const _$ReadingLengthEnumEnumMap = {
+  ReadingLengthEnum.brief: 'brief',
+  ReadingLengthEnum.balanced: 'balanced',
+  ReadingLengthEnum.deep: 'deep',
 };
 
 const _$OnboardingCheckpointEnumMap = {

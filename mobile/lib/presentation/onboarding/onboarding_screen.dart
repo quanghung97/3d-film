@@ -140,7 +140,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  Future<void> _onPaidOptionSelected(OnboardingReadingLengthEnum length) async {
+  Future<void> _onPaidOptionSelected(ReadingLengthEnum length) async {
     if (_onboardingBloc.state.isPro) {
       _onReadingLengthChanged(length);
       return;
@@ -164,7 +164,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     if (snapshot.isPro) _onReadingLengthChanged(length);
   }
 
-  void _onReadingLengthChanged(OnboardingReadingLengthEnum length) {
+  void _onReadingLengthChanged(ReadingLengthEnum length) {
     _onboardingBloc.add(OnboardingEvent.readingLengthChanged(length));
   }
 
