@@ -10,8 +10,6 @@ import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/bloc/conversation_compose_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/conversation_compose_screen.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
@@ -59,7 +57,6 @@ const Set<String> _authenticatedReachable = {
   Routes.home,
   Routes.conversationList,
   Routes.notifications,
-  Routes.conversationCompose,
   Routes.conversationDetail,
   Routes.paywall,
   Routes.ahaMoment,
@@ -132,16 +129,6 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         builder: (context, state) => const NotificationScreen(),
       ),
       GoRoute(
-        path: Routes.conversationCompose,
-        name: Routes.conversationCompose,
-        builder: (context, state) => BlocProvider<ConversationComposeBloc>(
-          create: (_) => sl<ConversationComposeBloc>(
-            param1: authBloc.state.user?.id ?? '',
-          ),
-          child: const ConversationComposeScreen(),
-        ),
-      ),
-      GoRoute(
         path: Routes.conversationDetail,
         name: Routes.conversationDetail,
         builder: (context, state) {
@@ -154,16 +141,19 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           final acceptedSeed = state.extra is ConversationAcceptedSeed
               ? state.extra! as ConversationAcceptedSeed
               : null;
+          // The draft id has no server-side Conversation to load: the screen
+          // opens empty and creates one on its first send.
+          final startEvent = conversationId == Routes.draftConversationId
+              ? const ConversationDetailEvent.draftStarted()
+              : ConversationDetailEvent.started(
+                  conversationId,
+                  acceptedSeed: acceptedSeed,
+                );
           return BlocProvider<ConversationDetailBloc>(
             create: (_) =>
                 sl<ConversationDetailBloc>(
                   param1: authBloc.state.user?.id ?? '',
-                )..add(
-                  ConversationDetailEvent.started(
-                    conversationId,
-                    acceptedSeed: acceptedSeed,
-                  ),
-                ),
+                )..add(startEvent),
             child: const ConversationDetailScreen(),
           );
         },

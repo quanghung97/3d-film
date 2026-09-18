@@ -23,9 +23,10 @@ import 'package:lifelight/domain/location/entities/location_coordinate.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/conversation_compose_screen.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/bloc/conversation_compose_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
@@ -65,16 +66,28 @@ void main() {
           ),
         ),
         GoRoute(
-          path: Routes.conversationCompose,
-          builder: (context, state) => BlocProvider(
-            create: (_) => ConversationComposeBloc(
-              _EmptyConversationRepository(),
-              _LocationManager(),
-              AppLanguageManager()..updateLanguage('en'),
-              const _ClientMessageIdGenerator(),
-              'user-1',
-            ),
-            child: const ConversationComposeScreen(),
+          path: Routes.conversationDetail,
+          // The draft id opens the detail route with no server-side
+          // Conversation: the compose empty state renders in place.
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              // The composer gates its send action on a resolved entitlement.
+              BlocProvider<AuthBloc>(
+                create: (_) => TestAuthBloc.withQuota(remaining: 1, limit: 1),
+              ),
+              BlocProvider(
+                create: (_) =>
+                    ConversationDetailBloc(
+                      _EmptyConversationRepository(),
+                      _ConversationListCache(),
+                      _LocationManager(),
+                      AppLanguageManager()..updateLanguage('en'),
+                      const _ClientMessageIdGenerator(),
+                      'user-1',
+                    )..add(const ConversationDetailEvent.draftStarted()),
+              ),
+            ],
+            child: const ConversationDetailScreen(),
           ),
         ),
       ],
@@ -106,9 +119,9 @@ void main() {
     await tester.tap(startAsking);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(ConversationComposeKey.screen), findsOneWidget);
+    expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
     expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
-    await binding.takeScreenshot('conversation_compose_empty');
+    await binding.takeScreenshot('conversation_draft_empty');
   });
 }
 

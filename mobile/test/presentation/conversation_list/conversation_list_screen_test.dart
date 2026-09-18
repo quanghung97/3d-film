@@ -14,7 +14,7 @@ import 'package:lifelight/domain/conversation/entities/send_message_result.dart'
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
@@ -45,7 +45,7 @@ void main() {
         GoRoute(
           path: '/conversations/new',
           builder: (context, state) =>
-              const Scaffold(key: ConversationComposeKey.screen),
+              const Scaffold(key: ConversationDetailKey.screen),
         ),
       ],
     );
@@ -64,7 +64,7 @@ void main() {
     await tester.tap(action);
     await tester.pumpAndSettle();
 
-    expect(find.byKey(ConversationComposeKey.screen), findsOneWidget);
+    expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
   });
 
   testWidgets('shows retry after an initial load error and reloads the list', (

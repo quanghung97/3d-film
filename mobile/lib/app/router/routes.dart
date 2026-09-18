@@ -15,7 +15,11 @@ abstract final class Routes {
 
   static const String conversationList = '/conversations';
 
-  static const String conversationCompose = '/conversations/new';
+  /// Id segment that opens the detail route as an unsent draft.
+  static const String draftConversationId = 'new';
+
+  /// Detail route for a Conversation that does not exist on the server yet.
+  static const String conversationDraft = '/conversations/new';
 
   /// Existing Conversation detail route with a backend-owned id segment.
   static const String conversationDetail = '/conversations/:conversationId';

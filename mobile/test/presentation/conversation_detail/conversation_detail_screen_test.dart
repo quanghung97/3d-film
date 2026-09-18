@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../../support/conversation_location_test_doubles.dart';
 import '../../support/test_auth_bloc.dart';
 
 import 'package:flutter/material.dart';
@@ -211,6 +212,84 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
+  testWidgets('renders the compose empty state for a draft conversation', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final bloc = _bloc(_Repository(_detail(messages: [_message('a')])));
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.draftStarted());
+    await _settle(tester);
+
+    expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.description), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.sendAction), findsOneWidget);
+    // Without a conversation to wait for, the gate must already have resolved.
+    expect(find.byKey(ConversationComposeKey.sendLoading), findsNothing);
+  });
+
+  testWidgets('creates the conversation in place on the first draft send', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(messages: [_message('assistant-1', content: 'An answer')]),
+    );
+    final bloc = _bloc(repository);
+    // The reconciled snapshot has no active generation, so no SSE subscription
+    // opens: closing the unlistened controller here would never complete.
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.draftStarted());
+    await _settle(tester);
+
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.questionField),
+      'What should I focus on next?',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+    await _settle(tester);
+
+    expect(repository.createdInputs, hasLength(1));
+    expect(
+      repository.createdInputs.single.message,
+      'What should I focus on next?',
+    );
+    expect(find.byKey(ConversationComposeKey.content), findsNothing);
+    expect(
+      find.byKey(ConversationDetailKey.messageRow('assistant-1')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('surfaces a toast when the draft send fails', (tester) async {
+    _setViewport(tester);
+    final repository = _Repository(_detail(messages: [_message('a')]))
+      ..createError = ApiException.customError(errorMessage: 'offline');
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.draftStarted());
+    await _settle(tester);
+
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.questionField),
+      'Show the error',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+    await _settle(tester);
+
+    expect(find.byKey(ConversationDetailKey.sendFailureToast), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
   testWidgets('requests older messages only after a user scroll', (
     tester,
   ) async {
@@ -273,8 +352,14 @@ void main() {
   });
 }
 
-ConversationDetailBloc _bloc(_Repository repository) =>
-    ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+ConversationDetailBloc _bloc(_Repository repository) => ConversationDetailBloc(
+  repository,
+  _Cache(),
+  FakeLocationManager(testCoordinate()),
+  testLanguageManager('en'),
+  _Ids(),
+  'user-1',
+);
 
 Widget _harness(ConversationDetailBloc bloc) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
@@ -368,9 +453,26 @@ final class _Repository implements IConversationRepository {
     int limit = 20,
   }) async => detail;
 
+  /// Inputs recorded by the draft's create request.
+  final createdInputs = <CreateConversationInput>[];
+
+  /// Thrown by [createConversation] to exercise draft failure surfaces.
+  ApiException? createError;
+
   @override
-  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
-      throw UnimplementedError();
+  Future<SendMessageResult> createConversation(
+    CreateConversationInput input,
+  ) async {
+    createdInputs.add(input);
+    if (createError case final failure?) throw failure;
+    return const SendMessageResult(
+      conversationId: 'conversation-1',
+      userMessageId: 'user-1',
+      assistantMessageId: 'assistant-1',
+      generationStatus: ConversationGenerationStatus.queued,
+      latestEventSequence: 1,
+    );
+  }
 
   @override
   Future<SendMessageResult> sendMessage(

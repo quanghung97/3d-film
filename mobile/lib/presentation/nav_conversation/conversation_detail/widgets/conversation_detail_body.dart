@@ -9,6 +9,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_empty_state.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_connection_banner.dart';
@@ -109,7 +110,23 @@ class _ConversationDetailContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (state.conversation == null && state.acceptedSeed == null) {
+    if (state.conversation == null &&
+        state.acceptedSeed == null &&
+        state.pendingUserMessage == null) {
+      // An unsent draft has nothing to load: invite the first question instead.
+      if (state.isDraft) {
+        final l10n = AppLocalizations.of(context)!;
+        return Container(
+          alignment: Alignment.center,
+          child: ConversationComposeEmptyState(
+            illustration: Assets.images.conversationComposeEmpty.image(
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
+            ),
+            description: l10n.conversationComposeDescription,
+          ),
+        );
+      }
       if (state.status.isFailure) {
         return ConversationDetailErrorState(onRetry: onRetry);
       }

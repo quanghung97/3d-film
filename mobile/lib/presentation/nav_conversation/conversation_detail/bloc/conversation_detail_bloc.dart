@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -14,10 +15,13 @@ import 'package:lifelight/domain/conversation/entities/conversation_detail.dart'
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/conversation/entities/pending_conversation_message.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
 
 part 'conversation_detail_bloc.freezed.dart';
 part 'conversation_detail_event.dart';
@@ -31,10 +35,13 @@ class ConversationDetailBloc
   ConversationDetailBloc(
     this._repository,
     this._cache,
+    this._locationManager,
+    this._languageManager,
     this._clientMessageIdGenerator,
     @factoryParam this._ownerUserId,
   ) : super(const ConversationDetailState()) {
     on<ConversationDetailStarted>(_onStarted);
+    on<ConversationDetailDraftStarted>(_onDraftStarted);
     on<ConversationDetailReconcileRequested>(_onReconcileRequested);
     on<ConversationDetailOlderMessagesRequested>(_onOlderMessagesRequested);
     on<ConversationDetailMessageSubmitted>(_onMessageSubmitted);
@@ -49,9 +56,12 @@ class ConversationDetailBloc
 
   static const _cacheWriteDelay = Duration(milliseconds: 500);
   static const _maxReconnectDelay = Duration(seconds: 15);
+  static const _locationLookupTimeout = Duration(milliseconds: 500);
 
   final IConversationRepository _repository;
   final IConversationCache _cache;
+  final ILocationManager _locationManager;
+  final AppLanguageManager _languageManager;
   final IClientMessageIdGenerator _clientMessageIdGenerator;
   final String _ownerUserId;
 
@@ -82,6 +92,16 @@ class ConversationDetailBloc
     await _streamSubscription?.cancel();
     await _writeCache();
     return super.close();
+  }
+
+  void _onDraftStarted(
+    ConversationDetailDraftStarted event,
+    Emitter<ConversationDetailState> emit,
+  ) {
+    // No Conversation exists yet: the first submit creates it in place.
+    emit(
+      state.copyWith(isDraft: true, status: AppBlocStatus.success),
+    );
   }
 
   Future<void> _onStarted(
@@ -333,9 +353,9 @@ class ConversationDetailBloc
     final conversationId = _conversationId;
     final message = event.message.trim();
 
-    if (conversationId == null || message.isEmpty || !state.canSubmit) {
-      return;
-    }
+    if (message.isEmpty || !state.canSubmit) return;
+    // A draft route has no Conversation yet: the first submit creates one.
+    if (conversationId == null && !state.isDraft) return;
 
     final canReuse =
         _retryableMessage == message && _retryableClientMessageId != null;
@@ -367,11 +387,29 @@ class ConversationDetailBloc
       ),
     );
 
+    final coordinate = conversationId == null
+        ? await _bestEffortCoordinate()
+        : null;
+    if (emit.isDone) return;
+
     try {
-      final result = await _repository.sendMessage(
-        conversationId,
-        SendMessageInput(clientMessageId: clientMessageId, message: message),
-      );
+      final result = conversationId == null
+          ? await _repository.createConversation(
+              CreateConversationInput(
+                clientMessageId: clientMessageId,
+                message: message,
+                language: _languageManager.languageCode,
+                currentLatitude: coordinate?.latitude,
+                currentLongitude: coordinate?.longitude,
+              ),
+            )
+          : await _repository.sendMessage(
+              conversationId,
+              SendMessageInput(
+                clientMessageId: clientMessageId,
+                message: message,
+              ),
+            );
 
       if (emit.isDone || conversationId != _conversationId) return;
 
@@ -385,6 +423,10 @@ class ConversationDetailBloc
         userMessage: message,
       );
 
+      // The accepted draft continues on this same route: adopt the server id
+      // so reconciliation and SSE open here instead of on a second screen.
+      _conversationId = seed.conversationId;
+
       // Move from:
       //
       // pendingUserMessage
@@ -394,6 +436,8 @@ class ConversationDetailBloc
       // in one emit, so there is no visual gap.
       emit(
         state.copyWith(
+          conversationId: seed.conversationId,
+          isDraft: false,
           isSubmitting: false,
           nonBlockingError: null,
           pendingUserMessage: null,
@@ -745,6 +789,18 @@ class ConversationDetailBloc
       );
     } on Object {
       // Cache is a fallback optimization and never blocks the Conversation.
+    }
+  }
+
+  /// Resolves a coordinate for a new Conversation without blocking the send.
+  Future<LocationCoordinate?> _bestEffortCoordinate() async {
+    try {
+      return await _locationManager
+          .getLocationForMessage(ownerUserId: _ownerUserId)
+          .timeout(_locationLookupTimeout, onTimeout: () => null);
+    } on Object {
+      // GPS/permission failures are best effort; the command can omit them.
+      return null;
     }
   }
 

@@ -2,9 +2,6 @@ import 'package:flutter/foundation.dart';
 
 /// Stable widget keys for the Conversation compose presentation components.
 abstract final class ConversationComposeKey {
-  /// The route-level conversation composer screen.
-  static const screen = ValueKey<String>('conversationCompose.screen');
-
   /// The Figma-sized bottom input bar.
   static const inputBar = ValueKey<String>('conversationCompose.inputBar');
 

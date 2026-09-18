@@ -55,7 +55,7 @@ class _ConversationListActions {
   final BuildContext _context;
 
   Future<void> compose() async {
-    await _context.push<bool>(Routes.conversationCompose);
+    await _context.push<bool>(Routes.conversationDraft);
     if (_context.mounted) _refresh();
   }
 

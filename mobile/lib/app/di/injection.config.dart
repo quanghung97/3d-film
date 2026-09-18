@@ -68,8 +68,6 @@ import '../../domain/user/i_interpretation_preferences_repository.dart'
     as _i242;
 import '../../domain/user/i_user_repository.dart' as _i553;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
-import '../../presentation/nav_conversation/conversation_compose/bloc/conversation_compose_bloc.dart'
-    as _i799;
 import '../../presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart'
     as _i699;
 import '../../presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart'
@@ -243,15 +241,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i541.LocalAuthSessionStore>(),
       ),
     );
-    gh.factoryParam<_i799.ConversationComposeBloc, String, dynamic>(
-      (_ownerUserId, _) => _i799.ConversationComposeBloc(
-        gh<_i130.IConversationRepository>(),
-        gh<_i442.ILocationManager>(),
-        gh<_i741.AppLanguageManager>(),
-        gh<_i396.IClientMessageIdGenerator>(),
-        _ownerUserId,
-      ),
-    );
     gh.lazySingleton<_i138.AuthBloc>(
       () => _i138.AuthBloc(
         gh<_i367.IAuthRepository>(),
@@ -265,6 +254,8 @@ extension GetItInjectableX on _i174.GetIt {
       (_ownerUserId, _) => _i699.ConversationDetailBloc(
         gh<_i130.IConversationRepository>(),
         gh<_i355.IConversationCache>(),
+        gh<_i442.ILocationManager>(),
+        gh<_i741.AppLanguageManager>(),
         gh<_i396.IClientMessageIdGenerator>(),
         _ownerUserId,
       ),

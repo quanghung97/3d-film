@@ -20,10 +20,12 @@ import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 
+import '../../../support/conversation_location_test_doubles.dart';
+
 void main() {
   test('treats stream EOF without a terminal event as reconnecting', () async {
     final repository = _Repository();
-    final bloc = ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+    final bloc = _createBloc(repository);
     addTearDown(() async {
       await bloc.close();
       await repository.controller.close();
@@ -43,7 +45,7 @@ void main() {
 
   test('keeps the terminal outcome when EOF arrives after done', () async {
     final repository = _Repository();
-    final bloc = ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+    final bloc = _createBloc(repository);
     addTearDown(bloc.close);
 
     bloc.add(const ConversationDetailEvent.started('conversation-1'));
@@ -73,7 +75,7 @@ void main() {
 
   test('pause is not overwritten by a queued EOF or failure', () async {
     final repository = _ReopeningRepository();
-    final bloc = ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+    final bloc = _createBloc(repository);
     addTearDown(bloc.close);
 
     bloc.add(const ConversationDetailEvent.started('conversation-1'));
@@ -108,7 +110,7 @@ void main() {
     // The reconnect GET fails, so the cycle must produce exactly one attempt
     // increment. Two scheduling owners would jump 1s, 4s instead of 1s, 2s.
     final repository = _ReopeningRepository()..failDetailAfterFirst = true;
-    final bloc = ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+    final bloc = _createBloc(repository);
     addTearDown(bloc.close);
 
     bloc.add(const ConversationDetailEvent.started('conversation-1'));
@@ -140,7 +142,7 @@ void main() {
 
   test('foreground resume keeps the accumulated backoff', () async {
     final repository = _ReopeningRepository();
-    final bloc = ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+    final bloc = _createBloc(repository);
     addTearDown(bloc.close);
 
     bloc.add(const ConversationDetailEvent.started('conversation-1'));
@@ -196,7 +198,7 @@ void main() {
     // If that success resets the attempt counter, the scheduled delay collapses
     // back to 1s instead of growing 1s, 2s, 4s.
     final repository = _ReopeningRepository();
-    final bloc = ConversationDetailBloc(repository, _Cache(), _Ids(), 'user-1');
+    final bloc = _createBloc(repository);
     addTearDown(bloc.close);
 
     bloc.add(const ConversationDetailEvent.started('conversation-1'));
@@ -226,6 +228,16 @@ void main() {
     expect(waits[1], greaterThan(waits[0]));
   }, timeout: const Timeout(Duration(seconds: 30)));
 }
+
+ConversationDetailBloc _createBloc(IConversationRepository repository) =>
+    ConversationDetailBloc(
+      repository,
+      _Cache(),
+      FakeLocationManager(),
+      testLanguageManager(),
+      _Ids(),
+      'user-1',
+    );
 
 Future<void> _settle() async {
   for (var index = 0; index < 8; index++) {

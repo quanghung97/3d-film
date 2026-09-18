@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -26,8 +27,6 @@ import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/location/entities/location_coordinate.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/bloc/conversation_compose_bloc.dart';
-import 'package:lifelight/presentation/nav_conversation/conversation_compose/conversation_compose_screen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
@@ -37,6 +36,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/conver
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 
 import '../test/support/conversation_repository_test_stubs.dart';
+import '../test/support/test_auth_bloc.dart';
 
 const _figmaUserMessage =
     "I'm feeling stagnant in my creative work. Is there a planetary blockage "
@@ -69,7 +69,10 @@ void main() {
       expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
       await tester.tap(find.byKey(ConversationListKey.startAskingButton));
       await _pumpFrames(tester);
-      expect(find.byKey(ConversationComposeKey.screen), findsOneWidget);
+      // The draft opens the detail route itself: the empty state and the
+      // transcript that replaces it share one screen and one bloc.
+      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+      expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
 
       await tester.enterText(
         find.byKey(ConversationComposeKey.questionField),
@@ -77,8 +80,7 @@ void main() {
       );
       await tester.pump();
       await tester.tap(find.byKey(ConversationComposeKey.sendAction));
-      await _pumpUntilFound(tester, ConversationDetailKey.screen);
-      await _pumpUntilAbsent(tester, ConversationComposeKey.screen);
+      await _pumpUntilAbsent(tester, ConversationComposeKey.content);
 
       expect(repository.createdInputs, hasLength(1));
       expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
@@ -258,35 +260,35 @@ GoRouter _buildRouter(
       ),
     ),
     GoRoute(
-      path: Routes.conversationCompose,
-      builder: (context, state) => BlocProvider(
-        create: (_) => ConversationComposeBloc(
-          repository,
-          _LocationManager(),
-          AppLanguageManager()..updateLanguage('en'),
-          _ClientMessageIdGenerator(),
-          'user-1',
-        ),
-        child: const ConversationComposeScreen(),
-      ),
-    ),
-    GoRoute(
       path: Routes.conversationDetail,
       builder: (context, state) {
         final seed = state.extra as ConversationAcceptedSeed?;
-        return BlocProvider(
-          create: (_) =>
-              ConversationDetailBloc(
-                repository,
-                cache,
-                _ClientMessageIdGenerator(),
-                'user-1',
-              )..add(
-                ConversationDetailEvent.started(
-                  state.pathParameters['conversationId']!,
-                  acceptedSeed: seed,
-                ),
-              ),
+        final conversationId = state.pathParameters['conversationId']!;
+        // The draft id opens empty and creates its Conversation on first send.
+        final startEvent = conversationId == Routes.draftConversationId
+            ? const ConversationDetailEvent.draftStarted()
+            : ConversationDetailEvent.started(
+                conversationId,
+                acceptedSeed: seed,
+              );
+        return MultiBlocProvider(
+          providers: [
+            // The composer gates its send action on a resolved entitlement.
+            BlocProvider<AuthBloc>(
+              create: (_) => TestAuthBloc.withQuota(remaining: 5, limit: 5),
+            ),
+            BlocProvider(
+              create: (_) =>
+                  ConversationDetailBloc(
+                    repository,
+                    cache,
+                    _LocationManager(),
+                    AppLanguageManager()..updateLanguage('en'),
+                    _ClientMessageIdGenerator(),
+                    'user-1',
+                  )..add(startEvent),
+            ),
+          ],
           child: const ConversationDetailScreen(),
         );
       },
@@ -309,20 +311,6 @@ Widget _harness(GoRouter router) => ScreenUtilPlusInit(
 Future<void> _pumpFrames(WidgetTester tester) async {
   for (var index = 0; index < 8; index++) {
     await tester.pump(const Duration(milliseconds: 20));
-  }
-}
-
-Future<void> _pumpUntilFound(
-  WidgetTester tester,
-  Key key, {
-  Duration timeout = const Duration(seconds: 5),
-}) async {
-  const frame = Duration(milliseconds: 20);
-  var elapsed = Duration.zero;
-  final finder = find.byKey(key);
-  while (finder.evaluate().isEmpty && elapsed < timeout) {
-    await tester.pump(frame);
-    elapsed += frame;
   }
 }
 

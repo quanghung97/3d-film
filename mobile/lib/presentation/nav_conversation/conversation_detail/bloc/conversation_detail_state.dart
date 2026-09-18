@@ -69,6 +69,9 @@ abstract class ConversationDetailState with _$ConversationDetailState {
 
     /// Optimistic user message waiting for server acknowledgement.
     PendingConversationMessage? pendingUserMessage,
+
+    /// Whether the route opened as a draft with no server-side Conversation.
+    @Default(false) bool isDraft,
   }) = _ConversationDetailState;
 
   const ConversationDetailState._();

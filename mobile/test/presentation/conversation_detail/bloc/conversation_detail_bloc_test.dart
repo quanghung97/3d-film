@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
@@ -18,7 +19,10 @@ import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+
+import '../../../support/conversation_location_test_doubles.dart';
 
 void main() {
   test(
@@ -409,12 +413,7 @@ void main() {
     final ids = _FakeClientMessageIdGenerator(
       '550e8400-e29b-41d4-a716-446655440000',
     );
-    final bloc = ConversationDetailBloc(
-      repository,
-      _FakeConversationCache(),
-      ids,
-      'user-1',
-    );
+    final bloc = _createBloc(repository, _FakeConversationCache(), ids: ids);
     addTearDown(bloc.close);
 
     bloc.add(const ConversationDetailEvent.started('conversation-1'));
@@ -481,15 +480,255 @@ void main() {
       expect(repository.streamAfter, [1, 1]);
     },
   );
+
+  group('draft', () {
+    test('posts the current coordinate with the active language', () async {
+      final current = testCoordinate(latitude: 10.8231, longitude: 106.6297);
+      final location = FakeLocationManager(current);
+      final repository = _FakeConversationRepository()
+        ..detail = _detail(messages: [_message('assistant-message-1')]);
+      final ids = _FakeClientMessageIdGenerator(
+        '550e8400-e29b-41d4-a716-446655440000',
+      );
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        location: location,
+        language: testLanguageManager('en'),
+        ids: ids,
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.draftStarted());
+      bloc.add(
+        const ConversationDetailEvent.messageSubmitted(
+          '  What should I focus on?  ',
+        ),
+      );
+      await _settle();
+
+      expect(location.ownerUserIds, ['user-1']);
+      expect(repository.createdInputs, hasLength(1));
+      final input = repository.createdInputs.single;
+      expect(input.clientMessageId, ids.generatedIds.single);
+      expect(input.message, 'What should I focus on?');
+      expect(input.language, 'en');
+      expect(input.currentLatitude, current.latitude);
+      expect(input.currentLongitude, current.longitude);
+      // The accepted conversation continues in place: no second route, so the
+      // snapshot and its SSE subscription must open from this same bloc, and
+      // the transient seed is replaced by the authoritative transcript.
+      expect(repository.detailCursors, [null]);
+      expect(bloc.state.conversationId, 'conversation-1');
+      expect(bloc.state.isDraft, isFalse);
+      expect(
+        bloc.state.conversation?.messages.messages.single.id,
+        'assistant-message-1',
+      );
+    });
+
+    test('forwards a persisted fallback coordinate to POST', () async {
+      final persisted = testCoordinate(latitude: 21.0278, longitude: 105.8342);
+      final repository = _FakeConversationRepository()
+        ..detail = _detail(messages: [_message('assistant-message-1')]);
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        location: FakeLocationManager(persisted),
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.draftStarted());
+      bloc.add(
+        const ConversationDetailEvent.messageSubmitted('Use my saved place'),
+      );
+      await _settle();
+
+      expect(repository.createdInputs.single.currentLatitude, persisted.latitude);
+      expect(
+        repository.createdInputs.single.currentLongitude,
+        persisted.longitude,
+      );
+    });
+
+    test('forwards a last-known fallback coordinate to POST', () async {
+      final lastKnown = testCoordinate(latitude: 40.7128, longitude: -74.0060);
+      final repository = _FakeConversationRepository()
+        ..detail = _detail(messages: [_message('assistant-message-1')]);
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        location: FakeLocationManager(lastKnown),
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.draftStarted());
+      bloc.add(
+        const ConversationDetailEvent.messageSubmitted(
+          'Use my last known place',
+        ),
+      );
+      await _settle();
+
+      expect(
+        repository.createdInputs.single.currentLatitude,
+        lastKnown.latitude,
+      );
+      expect(
+        repository.createdInputs.single.currentLongitude,
+        lastKnown.longitude,
+      );
+    });
+
+    test('submits without coordinates when no fresh location exists', () async {
+      final repository = _FakeConversationRepository()
+        ..detail = _detail(messages: [_message('assistant-message-1')]);
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        location: FakeLocationManager(),
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.draftStarted());
+      bloc.add(
+        const ConversationDetailEvent.messageSubmitted('No location is okay'),
+      );
+      await _settle();
+
+      expect(repository.createdInputs, hasLength(1));
+      expect(repository.createdInputs.single.currentLatitude, isNull);
+      expect(repository.createdInputs.single.currentLongitude, isNull);
+      expect(bloc.state.nonBlockingError, isNull);
+    });
+
+    test('submits without coordinates when location lookup fails', () async {
+      final repository = _FakeConversationRepository()
+        ..detail = _detail(messages: [_message('assistant-message-1')]);
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        location: FakeLocationManager()..error = StateError('gps'),
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.draftStarted());
+      bloc.add(
+        const ConversationDetailEvent.messageSubmitted('Needs a location'),
+      );
+      await _settle();
+
+      expect(repository.createdInputs, hasLength(1));
+      expect(repository.createdInputs.single.currentLatitude, isNull);
+      expect(repository.createdInputs.single.currentLongitude, isNull);
+      expect(bloc.state.nonBlockingError, isNull);
+    });
+
+    test('does not wait for a slow location lookup before submitting', () async {
+      final repository = _FakeConversationRepository()
+        ..detail = _detail(messages: [_message('assistant-message-1')]);
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        location: DelayedLocationManager(const Duration(seconds: 2)),
+      );
+      addTearDown(bloc.close);
+
+      final stopwatch = Stopwatch()..start();
+      bloc.add(const ConversationDetailEvent.draftStarted());
+      bloc.add(const ConversationDetailEvent.messageSubmitted('Send promptly'));
+      await Future<void>.delayed(const Duration(milliseconds: 600));
+      stopwatch.stop();
+
+      expect(repository.createdInputs, hasLength(1));
+      expect(repository.createdInputs.single.currentLatitude, isNull);
+      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
+    });
+
+    test('reuses the logical client id when unchanged text is retried', () async {
+      final repository = _FakeConversationRepository()
+        ..createError = ApiException.customError(errorMessage: 'offline');
+      final ids = _FakeClientMessageIdGenerator(
+        '550e8400-e29b-41d4-a716-446655440000',
+      );
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        ids: ids,
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.draftStarted());
+      bloc.add(const ConversationDetailEvent.messageSubmitted('Retry me'));
+      await _settle();
+      bloc.add(const ConversationDetailEvent.messageSubmitted('  Retry me  '));
+      await _settle();
+
+      expect(ids.generateCount, 1);
+      expect(repository.createdInputs, hasLength(2));
+      expect(
+        repository.createdInputs.map((input) => input.clientMessageId),
+        everyElement(ids.generatedIds.single),
+      );
+    });
+
+    test('generates a new client id when the normalized text changes', () async {
+      final repository = _FakeConversationRepository()
+        ..createError = ApiException.customError(errorMessage: 'offline');
+      final ids = _FakeClientMessageIdGenerator.sequence([
+        '550e8400-e29b-41d4-a716-446655440000',
+        '550e8400-e29b-41d4-a716-446655440001',
+      ]);
+      final bloc = _createBloc(
+        repository,
+        _FakeConversationCache(),
+        ids: ids,
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.draftStarted());
+      bloc.add(const ConversationDetailEvent.messageSubmitted('First message'));
+      await _settle();
+      bloc.add(const ConversationDetailEvent.messageSubmitted('Second message'));
+      await _settle();
+
+      expect(ids.generateCount, 2);
+      expect(repository.createdInputs.map((input) => input.clientMessageId), [
+        '550e8400-e29b-41d4-a716-446655440000',
+        '550e8400-e29b-41d4-a716-446655440001',
+      ]);
+    });
+
+    test('retains the typed API exception after POST fails', () async {
+      final error = ApiException.customError(errorMessage: 'offline');
+      final repository = _FakeConversationRepository()..createError = error;
+      final bloc = _createBloc(repository, _FakeConversationCache());
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.draftStarted());
+      bloc.add(const ConversationDetailEvent.messageSubmitted('Show the error'));
+      await _settle();
+
+      expect(identical(bloc.state.nonBlockingError, error), isTrue);
+      // The typed message stays on screen so the user can retry it.
+      expect(bloc.state.pendingUserMessage?.content, 'Show the error');
+      expect(bloc.state.conversationId, isNull);
+    });
+  });
 }
 
 ConversationDetailBloc _createBloc(
   _FakeConversationRepository repository,
-  _FakeConversationCache cache,
-) => ConversationDetailBloc(
+  _FakeConversationCache cache, {
+  ILocationManager? location,
+  AppLanguageManager? language,
+  IClientMessageIdGenerator? ids,
+}) => ConversationDetailBloc(
   repository,
   cache,
-  _FakeClientMessageIdGenerator('550e8400-e29b-41d4-a716-446655440000'),
+  location ?? FakeLocationManager(),
+  language ?? testLanguageManager(),
+  ids ?? _FakeClientMessageIdGenerator('550e8400-e29b-41d4-a716-446655440000'),
   'user-1',
 );
 
@@ -598,6 +837,8 @@ final class _FakeConversationRepository
   final streamControllers = <StreamController<ConversationStreamEvent>>[];
   final readConversationIds = <String>[];
   final sentInputs = <SendMessageInput>[];
+  final createdInputs = <CreateConversationInput>[];
+  ApiException? createError;
   final sendErrors = <Object>[];
   final retriedUserMessageIds = <String>[];
   final retryErrors = <Object>[];
@@ -638,6 +879,21 @@ final class _FakeConversationRepository
     sentInputs.add(input);
     if (sendErrors.isNotEmpty) throw sendErrors.removeAt(0);
     return sendResult!;
+  }
+
+  @override
+  Future<SendMessageResult> createConversation(
+    CreateConversationInput input,
+  ) async {
+    createdInputs.add(input);
+    if (createError case final failure?) throw failure;
+    return const SendMessageResult(
+      conversationId: 'conversation-1',
+      userMessageId: 'user-message-1',
+      assistantMessageId: 'assistant-message-1',
+      generationStatus: ConversationGenerationStatus.queued,
+      latestEventSequence: 1,
+    );
   }
 
   @override
@@ -683,14 +939,19 @@ mixin _ConversationRepositoryTestStubs implements IConversationRepository {
 }
 
 final class _FakeClientMessageIdGenerator implements IClientMessageIdGenerator {
-  _FakeClientMessageIdGenerator(this.id);
+  _FakeClientMessageIdGenerator(String id) : _ids = [id];
 
-  final String id;
+  _FakeClientMessageIdGenerator.sequence(List<String> ids) : _ids = [...ids];
+
+  final List<String> _ids;
+  final generatedIds = <String>[];
   int generateCount = 0;
 
   @override
   String generate() {
     generateCount++;
+    final id = _ids.length == 1 ? _ids.single : _ids.removeAt(0);
+    generatedIds.add(id);
     return id;
   }
 }

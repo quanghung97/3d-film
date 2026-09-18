@@ -10,6 +10,10 @@ sealed class ConversationDetailEvent {
     ConversationAcceptedSeed? acceptedSeed,
   }) = ConversationDetailStarted;
 
+  /// Opens the route as an unsent draft with no server-side Conversation yet.
+  const factory ConversationDetailEvent.draftStarted() =
+      ConversationDetailDraftStarted;
+
   /// Re-syncs the current route against the authoritative server snapshot.
   ///
   /// Covers foreground resume, an accepted follow-up, and 409 reconciliation:
@@ -70,6 +74,12 @@ final class ConversationDetailStarted extends ConversationDetailEvent {
 
   /// Optional accepted seed from the previous compose route.
   final ConversationAcceptedSeed? acceptedSeed;
+}
+
+/// Opens the route as an unsent draft with no server-side Conversation yet.
+final class ConversationDetailDraftStarted extends ConversationDetailEvent {
+  /// Creates a draft start event.
+  const ConversationDetailDraftStarted();
 }
 
 /// Re-syncs the current route against the authoritative server snapshot.

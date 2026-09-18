@@ -182,7 +182,7 @@ void main() {
 
     expect(await _redirectFor(router, context, _conversationListPath), isNull);
     expect(
-      await _redirectFor(router, context, _conversationComposePath),
+      await _redirectFor(router, context, _conversationDraftPath),
       isNull,
     );
     expect(
@@ -210,7 +210,7 @@ void main() {
 
 const _legacyAskReadReplyLocation = '/ask-read-reply/turn-1';
 const _conversationListPath = '/conversations';
-const _conversationComposePath = '/conversations/new';
+const _conversationDraftPath = '/conversations/new';
 const _legacyAskLetterListPath = '/ask-letters';
 const _legacyAskPriestPath = '/ask-the-priest';
 
@@ -274,7 +274,7 @@ const _redirectCases = <_RedirectCase>[
   _RedirectCase(AuthState.authenticated(_user), Routes.home, null),
   _RedirectCase(
     AuthState.authenticated(_user),
-    Routes.conversationCompose,
+    Routes.conversationDraft,
     null,
   ),
   _RedirectCase(AuthState.authenticated(_user), Routes.paywall, null),

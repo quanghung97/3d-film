@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/widgets/entitlement_gate.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
@@ -63,19 +64,31 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return BlocListener<ConversationDetailBloc, ConversationDetailState>(
-      listenWhen: (previous, current) =>
-          previous.nonBlockingError != current.nonBlockingError,
-      listener: (context, state) {
-        final error = state.nonBlockingError;
-        if (error == null || error == _lastToastedError) return;
-        _lastToastedError = error;
-        AppToast.show(
-          message: error.displayError(l10n),
-          type: AppToastType.error,
-          messageKey: ConversationDetailKey.sendFailureToast,
-        );
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ConversationDetailBloc, ConversationDetailState>(
+          listenWhen: (previous, current) =>
+              previous.nonBlockingError != current.nonBlockingError,
+          listener: (context, state) {
+            final error = state.nonBlockingError;
+            if (error == null || error == _lastToastedError) return;
+            _lastToastedError = error;
+            AppToast.show(
+              message: error.displayError(l10n),
+              type: AppToastType.error,
+              messageKey: ConversationDetailKey.sendFailureToast,
+            );
+          },
+        ),
+        BlocListener<ConversationDetailBloc, ConversationDetailState>(
+          // Creating the Conversation consumed one entitlement.
+          listenWhen: (previous, current) =>
+              previous.isDraft && !current.isDraft,
+          listener: (context, state) => context.read<AuthBloc>().add(
+            const AuthEvent.entitlementRefreshRequested(),
+          ),
+        ),
+      ],
       child: BlocBuilder<ConversationDetailBloc, ConversationDetailState>(
         buildWhen: (previous, current) => previous != current,
         builder: (context, state) => Scaffold(
@@ -110,9 +123,12 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
                 right: 0,
                 child: EntitlementGate(
                   // The composer also needs a thread to send into, so both the quota
-                  // and the conversation must have landed.
+                  // and the conversation must have landed. A draft creates its own
+                  // thread on send, so it waits for the quota alone.
                   alsoWaitFor:
-                      state.conversation != null || state.acceptedSeed != null,
+                      state.isDraft ||
+                      state.conversation != null ||
+                      state.acceptedSeed != null,
                   builder: (context, isReady) => ConversationComposeInputBar(
                     controller: _messageController,
                     placeholder: l10n.conversationComposePlaceholder,
