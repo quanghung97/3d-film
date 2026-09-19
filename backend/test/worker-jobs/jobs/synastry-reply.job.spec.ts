@@ -88,11 +88,14 @@ describe('SynastryReplyJob', () => {
     expect(turn.answeredAt).toBeDefined();
     expect(wallet.refund).not.toHaveBeenCalled();
     expect(outbox.enqueue).not.toHaveBeenCalled();
+    // The narrative CONTENT must never ride in the durable SQS payload — only
+    // the turnId (an identifier) goes; the notification worker resolves the
+    // preview from the encrypted source at send time.
     expect(notifications.sendToUser).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'u1',
         type: NotificationType.SYNASTRY_ANSWERED,
-        args: { preview: 'Hello world' },
+        args: { turnId: 't1' },
       }),
     );
   });

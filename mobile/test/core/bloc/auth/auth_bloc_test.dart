@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -515,6 +516,127 @@ void main() {
     },
   );
 
+  group('delete account', () {
+    test(
+      'always calls the remote delete endpoint, even without a local token session',
+      () async {
+        final userRepository = _DeleteAccountUserRepository();
+        final bloc = _bloc(
+          store: LocalAuthSessionStore(_InMemorySecureStore()),
+          userRepository: userRepository,
+        );
+
+        bloc.add(const AuthEvent.deleteAccount());
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(userRepository.deleteCalls, 1);
+        await bloc.close();
+      },
+    );
+
+    test(
+      'keeps the session and reports failure instead of wiping data when '
+      'the delete call fails without a local token session',
+      () async {
+        final secureStore = _MutableSecureStore({});
+        final userRepository = _DeleteAccountUserRepository(
+          error: ApiException.customError(errorMessage: 'unauthorized'),
+        );
+        final bloc = AuthBloc(
+          _UnusedAuthRepository(),
+          LocalAuthSessionStore(secureStore),
+          userRepository,
+          _PaymentRepository(),
+        );
+
+        bloc.add(const AuthEvent.deleteAccount());
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(userRepository.deleteCalls, 1);
+        expect(bloc.state, isNot(isA<AuthUnauthenticated>()));
+        await bloc.close();
+      },
+    );
+
+    test(
+      'resolves the loading status instead of leaving it stuck when a '
+      'non-ApiException is thrown',
+      () async {
+        final userRepository = _ThrowingUserRepository(
+          Exception('socket closed'),
+        );
+        final bloc = _bloc(userRepository: userRepository);
+        const user = UserEntity(
+          id: 'user-1',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'en',
+        );
+
+        bloc.add(const AuthEvent.loginSucceeded(user));
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(const AuthEvent.deleteAccount());
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(bloc.state, isNot(isA<AuthUnauthenticated>()));
+        expect(bloc.state.deleteAccountStatus, isNot(AppBlocStatus.loading));
+        expect(bloc.state.deleteAccountStatus, AppBlocStatus.failure);
+        await bloc.close();
+      },
+    );
+
+    test(
+      'clears a previous attempt\'s error so a later untyped failure is not '
+      'explained by a stale message',
+      () async {
+        // The UI renders `deleteAccountError` whenever the status is failure,
+        // falling back to a generic message when it is null. A leftover error
+        // from a PREVIOUS attempt would therefore be shown as the reason for
+        // an unrelated socket/timeout failure — specific, and wrong.
+        //
+        // What protects against that is the `loading` emit at the top of the
+        // handler: Freezed's generated copyWith uses a sentinel default, so
+        // passing an explicit null genuinely clears the field. This test pins
+        // that behaviour, because the hand-written extension copyWith in
+        // auth_state.dart uses `??` semantics that could NOT clear it — if the
+        // generated one were ever shadowed by that extension, this goes red.
+        final userRepository = _SwitchableUserRepository(
+          ApiException.customError(errorMessage: 'account is locked'),
+        );
+        final bloc = _bloc(userRepository: userRepository);
+        const user = UserEntity(
+          id: 'user-1',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'en',
+        );
+
+        bloc.add(const AuthEvent.loginSucceeded(user));
+        await Future<void>.delayed(Duration.zero);
+
+        // First attempt fails with a typed ApiException.
+        bloc.add(const AuthEvent.deleteAccount());
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.deleteAccountError, isNotNull);
+
+        // Second attempt fails with an untyped transport error.
+        userRepository.error = Exception('socket closed');
+        bloc.add(const AuthEvent.deleteAccount());
+        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(Duration.zero);
+
+        expect(bloc.state.deleteAccountStatus, AppBlocStatus.failure);
+        expect(bloc.state.deleteAccountError, isNull);
+        expect(bloc.state, isNot(isA<AuthUnauthenticated>()));
+        await bloc.close();
+      },
+    );
+  });
+
   group('isRefreshingEntitlement', () {
     test('is set while a refresh is in flight and cleared when it lands', () async {
       final pending = Completer<PaymentStateSnapshotEntity>();
@@ -646,6 +768,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
   }) => throw UnimplementedError();
 
   @override
@@ -657,6 +780,48 @@ final class _UnusedUserRepository implements IUserRepository {
   Future<UserEntity> fetchMe() => throw UnimplementedError();
   @override
   Future<void> deleteAccount() => throw UnimplementedError();
+}
+
+final class _DeleteAccountUserRepository implements IUserRepository {
+  _DeleteAccountUserRepository({this.error});
+
+  final ApiException? error;
+  int deleteCalls = 0;
+
+  @override
+  Future<UserEntity> fetchMe() => throw UnimplementedError();
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteCalls++;
+    if (error != null) throw error!;
+  }
+}
+
+final class _ThrowingUserRepository implements IUserRepository {
+  _ThrowingUserRepository(this.error);
+
+  final Object error;
+
+  @override
+  Future<UserEntity> fetchMe() => throw UnimplementedError();
+
+  @override
+  Future<void> deleteAccount() async => throw error;
+}
+
+/// Throws a different error on each attempt, so a second failure can be shown
+/// not to inherit the first one's message.
+final class _SwitchableUserRepository implements IUserRepository {
+  _SwitchableUserRepository(this.error);
+
+  Object error;
+
+  @override
+  Future<UserEntity> fetchMe() => throw UnimplementedError();
+
+  @override
+  Future<void> deleteAccount() async => throw error;
 }
 
 final class _StartupUserRepository implements IUserRepository {
@@ -802,6 +967,7 @@ final class _LogoutAuthRepository implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
   }) => throw UnimplementedError();
 }
 
@@ -817,12 +983,14 @@ final class _FailingLogoutAuthRepository implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
   }) => throw UnimplementedError();
 }
 
 final class _SocialAuthService implements ISocialAuthService {
   @override
-  Future<String> getIdToken(String provider) async => 'id-token';
+  Future<SocialSignInResult> signIn(String provider) async =>
+      const SocialSignInResult(idToken: 'id-token');
 }
 
 final class _SessionAuthRepository implements IAuthRepository {
@@ -834,6 +1002,7 @@ final class _SessionAuthRepository implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
   }) async => session;
   @override
   Future<void> logout() async {}

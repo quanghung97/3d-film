@@ -15,10 +15,7 @@ import { User } from '@/modules/users/entities/user.entity';
 import { SynastryWalletService } from '@/modules/synastry/services/synastry-wallet.service';
 import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
 import { SynastryTurnStatus } from '@/modules/synastry/enums';
-import {
-  SYNASTRY_REPLY_FAILED_TYPE,
-  SYNASTRY_TEASER_MAX,
-} from '@/modules/synastry/constants';
+import { SYNASTRY_REPLY_FAILED_TYPE } from '@/modules/synastry/constants';
 
 /** Wire payload for the `synastry-reply` SQS job. */
 export type SynastryReplyCommand = { turnId: string };
@@ -120,7 +117,10 @@ export class SynastryReplyJob implements SqsJobHandler {
         type: NotificationType.SYNASTRY_ANSWERED,
         titleKey: 'notifications.synastry-answered.title',
         bodyKey: 'notifications.synastry-answered.body',
-        args: { preview: answer.slice(0, SYNASTRY_TEASER_MAX) },
+        // IDENTIFIER ONLY — the narrative is CONTENT and must not ride the
+        // durable SQS payload. The notification worker resolves the preview
+        // from `synastry_turns.result_text` at send time.
+        args: { turnId: turn.id },
       });
     } catch (err) {
       this.logger.warn(

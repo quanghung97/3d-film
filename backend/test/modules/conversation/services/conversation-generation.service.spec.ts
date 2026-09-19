@@ -255,4 +255,66 @@ describe('ConversationGenerationService', () => {
     expect(harness.userMessage.quotaState).toBe(MessageQuotaState.REFUNDED);
     expect(harness.quota.refund).toHaveBeenCalledTimes(1);
   });
+
+  it('terminally fails without refund when the account is missing during finalizeFailure, instead of escaping generate() and causing an SQS redrive', async () => {
+    const harness = makeHarness([
+      { kind: 'session_started', event: { sessionId: 'engine-1' } },
+      { kind: 'text_delta', event: { content: 'Partial' } },
+      {
+        kind: 'error',
+        event: { code: 'UNAVAILABLE', message: 'provider down' },
+      },
+    ]);
+    const baseFindOne = harness.em.findOne;
+    harness.em.findOne = jest.fn(async (entity, where) => {
+      if (entity === User) return null;
+      return baseFindOne(entity, where);
+    });
+    const service = new ConversationGenerationService(
+      harness.em as never,
+      harness.vedic as never,
+      harness.quota as never,
+      undefined,
+    );
+
+    await expect(
+      service.generate(harness.assistant.id),
+    ).resolves.toBeUndefined();
+
+    expect(harness.assistant.status).toBe(MessageStatus.FAILED);
+    expect(harness.assistant.failureCode).toBe('AI-001');
+    expect(harness.userMessage.quotaState).toBe(MessageQuotaState.RESERVED);
+    expect(harness.quota.refund).not.toHaveBeenCalled();
+  });
+
+  it('terminally fails without refund when the conversation is missing during finalizeFailure, instead of escaping generate() and causing an SQS redrive', async () => {
+    const harness = makeHarness([
+      { kind: 'session_started', event: { sessionId: 'engine-1' } },
+      { kind: 'text_delta', event: { content: 'Partial' } },
+      {
+        kind: 'error',
+        event: { code: 'UNAVAILABLE', message: 'provider down' },
+      },
+    ]);
+    const baseFindOne = harness.em.findOne;
+    harness.em.findOne = jest.fn(async (entity, where) => {
+      if (entity === Conversation) return null;
+      return baseFindOne(entity, where);
+    });
+    const service = new ConversationGenerationService(
+      harness.em as never,
+      harness.vedic as never,
+      harness.quota as never,
+      undefined,
+    );
+
+    await expect(
+      service.generate(harness.assistant.id),
+    ).resolves.toBeUndefined();
+
+    expect(harness.assistant.status).toBe(MessageStatus.FAILED);
+    expect(harness.assistant.failureCode).toBe('AI-001');
+    expect(harness.userMessage.quotaState).toBe(MessageQuotaState.RESERVED);
+    expect(harness.quota.refund).not.toHaveBeenCalled();
+  });
 });

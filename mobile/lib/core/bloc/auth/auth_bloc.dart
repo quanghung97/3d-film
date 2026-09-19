@@ -322,9 +322,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           // A malformed cached profile must not prevent remote account deletion.
         }
       }
-      if (await _localAuthSession.hasSession()) {
-        await _userRepository.deleteAccount();
-      }
+      await _userRepository.deleteAccount();
 
       await _clearAllDataAndLogout(
         ownerId,
@@ -337,6 +335,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           (state as AuthAuthenticated).copyWith(
             deleteAccountStatus: AppBlocStatus.failure,
             deleteAccountError: e,
+          ),
+        );
+      }
+    } catch (_) {
+      // Backstop for a non-ApiException failure (socket drop, timeout, TLS
+      // error, ...). The cause is not a typed ApiException, so deleteAccountError
+      // is deliberately NOT set — the UI falls back to a generic message rather
+      // than a fabricated or stale one. It cannot go stale: the `loading` emit
+      // at the top of this handler already resets it each attempt (Freezed's
+      // generated copyWith uses a sentinel, so an explicit null really clears).
+      //
+      // The status must still resolve out of `loading` so the user is never
+      // stranded on an indeterminate spinner not knowing whether the account
+      // was deleted. Session and local data are preserved, same as above.
+      if (state is AuthAuthenticated) {
+        emit(
+          (state as AuthAuthenticated).copyWith(
+            deleteAccountStatus: AppBlocStatus.failure,
           ),
         );
       }

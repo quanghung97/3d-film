@@ -7,7 +7,9 @@ abstract interface class IUserRepository {
 
   /// Ask the backend to delete the account for the current session.
   ///
-  /// The app-scoped [AuthBloc] clears the persisted token pair regardless of
-  /// whether this remote request succeeds.
+  /// Throws `ApiException` when the server does not confirm the deletion.
+  /// The app-scoped [AuthBloc] only clears the persisted token pair and
+  /// local caches after this call succeeds; on failure it keeps the
+  /// session and surfaces the error instead of reporting success.
   Future<void> deleteAccount();
 }

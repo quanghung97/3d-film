@@ -624,12 +624,40 @@ export class ConversationGenerationService {
       const conversation = (await tx.findOne(Conversation, {
         id: assistant.conversationId,
       })) as unknown as ConversationRecord | null;
-      if (!conversation)
-        throw new Error('conversation missing while refunding');
-      const user = (await tx.findOne(User, {
-        id: conversation.userId,
-      })) as ConversationUserRecord | null;
-      if (!user) throw new Error('account missing while refunding');
+      const user = conversation
+        ? ((await tx.findOne(User, {
+            id: conversation.userId,
+          })) as ConversationUserRecord | null)
+        : null;
+
+      // A missing conversation/account during refund is terminal, not
+      // retryable: there is no one to refund. Marking the message FAILED
+      // here (instead of throwing) keeps this inside generate()'s catch so
+      // the SQS message is acked rather than redriven into worker_failed_jobs.
+      if (!conversation || !user) {
+        this.logger?.error?.(
+          `conversation-generate-reply: ${
+            conversation ? 'account' : 'conversation'
+          } missing while refunding for ${assistantMessageId}; failing without refund`,
+        );
+        const now = new Date();
+        assistant.status = STATUS_FAILED;
+        assistant.failureCode = AI_FAILURE_CODE;
+        assistant.failedAt = now;
+        assistant.leaseUntil = null;
+        if (conversation) {
+          conversation.engineSessionId = null;
+          conversation.lastMessageAt = now;
+        }
+        this.appendEventInTransaction(tx, assistant, EVENT_ERROR, {
+          assistantMessageId,
+          code: AI_FAILURE_CODE,
+          partial: Boolean(assistant.content),
+          refunded: false,
+        });
+        await tx.flush();
+        return;
+      }
       const userMessage = await this.findReplyMessage(tx, assistant);
       let refunded = false;
 

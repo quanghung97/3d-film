@@ -8,8 +8,6 @@ import { NotificationType } from '@common/enums/notification-type.enum';
 
 import { NotificationService } from '@/modules/notifications/services/notification.service';
 import { Notification } from '@/modules/notifications/entities/notification.entity';
-import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
-import { SYNASTRY_TEASER_MAX } from '@/modules/synastry/constants';
 
 /** Wire payload for the `synastry-reply-failed` SQS job (emitted via the outbox). */
 export type SynastryReplyFailedCommand = { turnId: string; userId: string };
@@ -44,12 +42,6 @@ export class SynastryReplyFailedJob implements SqsJobHandler {
   ) {}
 
   async handle(payload: SynastryReplyFailedCommand): Promise<void> {
-    let preview = '';
-    const turn = await this.em.findOne(SynastryTurn, { id: payload.turnId });
-    if (turn?.resultText) {
-      preview = turn.resultText.slice(0, SYNASTRY_TEASER_MAX);
-    }
-
     // Idempotent on SQS at-least-once redelivery: skip if a SYNASTRY_FAILED
     // notification for this turn already exists. `turnId` lives in `data.args`
     // (stripped from the client feed DTO), so it dedupes without leaking it.
@@ -72,7 +64,11 @@ export class SynastryReplyFailedJob implements SqsJobHandler {
         type: NotificationType.SYNASTRY_FAILED,
         titleKey: 'notifications.synastry-failed.title',
         bodyKey: 'notifications.synastry-failed.body',
-        args: { preview, turnId: payload.turnId },
+        // IDENTIFIER ONLY — no narrative content in the durable SQS payload.
+        // (There is nothing to preview here anyway: a failed turn never got
+        // a `resultText`.) The notification worker resolves any preview from
+        // `synastry_turns.result_text` at send time.
+        args: { turnId: payload.turnId },
       });
     } catch (err) {
       this.logger.warn(
