@@ -36,12 +36,13 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   ) async {
     emit(state.copyWith(status: AppBlocStatus.loading, error: null));
     try {
-      final idToken = await _socialAuthService.getIdToken(event.provider);
+      final result = await _socialAuthService.signIn(event.provider);
       final session = await _authRepository.loginWithSocial(
         provider: event.provider,
-        idToken: idToken,
+        idToken: result.idToken,
         language: event.language,
         timezone: event.timezone,
+        authorizationCode: result.authorizationCode,
       );
       final resolvedSession = session.copyWith(
         user: session.user.copyWith(plan: session.entitlement.plan),

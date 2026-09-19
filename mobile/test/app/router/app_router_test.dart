@@ -341,6 +341,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
   }) => throw UnimplementedError();
 }
 

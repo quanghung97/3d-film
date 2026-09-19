@@ -18,6 +18,7 @@ class AuthRepositoryImpl implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
   }) async {
     try {
       final response = await _api.login(
@@ -26,6 +27,7 @@ class AuthRepositoryImpl implements IAuthRepository {
           idToken: idToken,
           language: language,
           timezone: timezone,
+          authorizationCode: authorizationCode,
         ),
       );
       return response.requireData().toEntity();

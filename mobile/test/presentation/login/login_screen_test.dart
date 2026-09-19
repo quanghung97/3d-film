@@ -97,7 +97,7 @@ final class _FailingSocialAuthService implements ISocialAuthService {
   final ApiException error;
 
   @override
-  Future<String> getIdToken(String provider) => Future.error(error);
+  Future<SocialSignInResult> signIn(String provider) => Future.error(error);
 }
 
 final class _UnusedAuthRepository implements IAuthRepository {
@@ -110,6 +110,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
   }) => throw UnimplementedError();
 }
 

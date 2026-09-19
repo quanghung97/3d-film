@@ -12,4 +12,5 @@ Map<String, dynamic> _$SocialLoginRequestToJson(_SocialLoginRequest instance) =>
       'id_token': instance.idToken,
       'language': instance.language,
       'timezone': instance.timezone,
+      'authorization_code': ?instance.authorizationCode,
     };

@@ -11,6 +11,14 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
     @JsonKey(name: 'id_token') required String idToken,
     required String language,
     String? timezone,
+
+    /// One-time provider authorization code (Google `serverAuthCode`, Apple
+    /// `authorizationCode`). The backend exchanges it server-side for a
+    /// provider refresh token so this sign-in's grant can later be revoked.
+    /// Optional; omitted from the request body entirely when the provider
+    /// SDK did not return one.
+    @JsonKey(name: 'authorization_code', includeIfNull: false)
+    String? authorizationCode,
   }) = _SocialLoginRequest;
 
   factory SocialLoginRequest.fromEntity({
@@ -18,10 +26,12 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
     required String idToken,
     String language = 'en',
     String? timezone,
+    String? authorizationCode,
   }) => SocialLoginRequest(
     provider: provider,
     idToken: idToken,
     language: language,
     timezone: timezone,
+    authorizationCode: authorizationCode,
   );
 }

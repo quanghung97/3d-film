@@ -30,6 +30,23 @@ void main() {
     expect(session.entitlement.plan, PaymentPlan.free);
   });
 
+  test('forwards the provider authorization code when supplied', () async {
+    final api = _RecordingAuthApi();
+    final repository = AuthRepositoryImpl(api);
+
+    await repository.loginWithSocial(
+      provider: 'google',
+      idToken: 'provider-id-token',
+      language: 'en',
+      authorizationCode: 'provider-authorization-code',
+    );
+
+    expect(
+      api.request?.toJson()['authorization_code'],
+      'provider-authorization-code',
+    );
+  });
+
   test('calls the backend logout endpoint', () async {
     final api = _RecordingAuthApi();
     final repository = AuthRepositoryImpl(api);

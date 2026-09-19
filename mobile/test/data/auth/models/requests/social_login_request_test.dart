@@ -27,4 +27,26 @@ void main() {
     expect(request.toJson()['timezone'], 'Asia/Ho_Chi_Minh');
     expect(request.toJson()['language'], 'vi');
   });
+
+  test('serializes the optional authorization_code when supplied', () {
+    final request = SocialLoginRequest.fromEntity(
+      provider: 'google',
+      idToken: 'provider-id-token',
+      authorizationCode: 'provider-authorization-code',
+    );
+
+    expect(
+      request.toJson()['authorization_code'],
+      'provider-authorization-code',
+    );
+  });
+
+  test('omits authorization_code from the payload when not supplied', () {
+    final request = SocialLoginRequest.fromEntity(
+      provider: 'google',
+      idToken: 'provider-id-token',
+    );
+
+    expect(request.toJson().containsKey('authorization_code'), isFalse);
+  });
 }

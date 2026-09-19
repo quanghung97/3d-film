@@ -4,11 +4,17 @@ import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 /// they never return null to signal an error.
 abstract interface class IAuthRepository {
   /// Verify a provider id token server-side and start a session.
+  ///
+  /// [authorizationCode] is the optional one-time provider authorization
+  /// code (Google `serverAuthCode`, Apple `authorizationCode`); the backend
+  /// exchanges it for a provider refresh token so the grant can later be
+  /// revoked. Sign-in still succeeds when it is omitted.
   Future<AuthSessionEntity> loginWithSocial({
     required String provider,
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
   });
 
   /// Ask the backend to acknowledge logout for the current session.

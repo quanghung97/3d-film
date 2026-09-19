@@ -18,22 +18,27 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 /// backend distinguishes by provider). Native config (OAuth client ids,
 /// Apple capability, Facebook app id) is required for these to succeed at
 /// runtime — see the bootstrap script's follow-up notes.
+///
+/// Google and Apple also yield a one-time authorization code alongside the
+/// id token (Facebook is out of scope for this — see
+/// [_facebookSignIn]). Capturing it is best-effort: sign-in must still
+/// succeed when it is unavailable.
 class StoreSocialAuthService implements ISocialAuthService {
   @override
-  Future<String> getIdToken(String provider) async {
+  Future<SocialSignInResult> signIn(String provider) async {
     switch (provider) {
       case SocialAuthProvider.google:
-        return _googleIdToken();
+        return _googleSignIn();
       case SocialAuthProvider.apple:
-        return _appleIdToken();
+        return _appleSignIn();
       case SocialAuthProvider.facebook:
-        return _facebookToken();
+        return _facebookSignIn();
       default:
         throw ArgumentError.value(provider, 'provider', 'Unsupported provider');
     }
   }
 
-  Future<String> _googleIdToken() async {
+  Future<SocialSignInResult> _googleSignIn() async {
     // google_sign_in 7.x: initialize the singleton, then authenticate; the id
     // token comes off the account's authentication tokens. Pass the Web
     // client id as serverClientId so the issued id token's `aud` matches the
@@ -46,10 +51,28 @@ class StoreSocialAuthService implements ISocialAuthService {
     if (idToken == null) {
       throw StateError('Google sign-in returned no id token');
     }
-    return idToken;
+    return SocialSignInResult(
+      idToken: idToken,
+      authorizationCode: await _googleServerAuthCode(account),
+    );
   }
 
-  Future<String> _appleIdToken() async {
+  // Requests the one-time server auth code for the already-granted scopes.
+  // Optional: some accounts/devices never return one, and sign-in must still
+  // succeed without it — it only disables later server-side revocation of
+  // this grant.
+  Future<String?> _googleServerAuthCode(GoogleSignInAccount account) async {
+    try {
+      final serverAuth = await account.authorizationClient.authorizeServer(
+        const <String>[],
+      );
+      return serverAuth?.serverAuthCode;
+    } on GoogleSignInException {
+      return null;
+    }
+  }
+
+  Future<SocialSignInResult> _appleSignIn() async {
     final credential = await SignInWithApple.getAppleIDCredential(
       scopes: const [
         AppleIDAuthorizationScopes.email,
@@ -61,10 +84,13 @@ class StoreSocialAuthService implements ISocialAuthService {
     if (identityToken == null) {
       throw StateError('Apple sign-in returned no identity token');
     }
-    return identityToken;
+    return SocialSignInResult(
+      idToken: identityToken,
+      authorizationCode: credential.authorizationCode,
+    );
   }
 
-  Future<String> _facebookToken() async {
+  Future<SocialSignInResult> _facebookSignIn() async {
     await _requestTrackingPermission();
     final result = await FacebookAuth.instance.login(
       permissions: ['public_profile'],
@@ -75,8 +101,9 @@ class StoreSocialAuthService implements ISocialAuthService {
       throw StateError('Facebook login failed: ${result.status.name}');
     }
     // Facebook gives an access token, not an OIDC id token; the backend
-    // treats the facebook provider's token as the access token.
-    return token.tokenString;
+    // treats the facebook provider's token as the access token. Facebook is
+    // out of scope for revocation, so no authorization code is captured.
+    return SocialSignInResult(idToken: token.tokenString);
   }
 
   // ATT must be requested before Facebook Classic Login on iOS 14.5+, and the
