@@ -769,6 +769,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String language,
     String? timezone,
     String? authorizationCode,
+    String? fullName,
   }) => throw UnimplementedError();
 
   @override
@@ -968,6 +969,7 @@ final class _LogoutAuthRepository implements IAuthRepository {
     required String language,
     String? timezone,
     String? authorizationCode,
+    String? fullName,
   }) => throw UnimplementedError();
 }
 
@@ -984,6 +986,7 @@ final class _FailingLogoutAuthRepository implements IAuthRepository {
     required String language,
     String? timezone,
     String? authorizationCode,
+    String? fullName,
   }) => throw UnimplementedError();
 }
 
@@ -1003,6 +1006,7 @@ final class _SessionAuthRepository implements IAuthRepository {
     required String language,
     String? timezone,
     String? authorizationCode,
+    String? fullName,
   }) async => session;
   @override
   Future<void> logout() async {}

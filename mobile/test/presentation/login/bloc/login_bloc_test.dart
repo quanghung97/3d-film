@@ -74,6 +74,36 @@ void main() {
       expect(authRepository.receivedAuthorizationCode, isNull);
     },
   );
+
+  test('forwards the captured provider display name to the repository', () async {
+    // Apple exposes the name on the credential and only on the first
+    // authorization, so the bloc must pass it through or it is lost for good.
+    final socialAuthService = _StubSocialAuthService(
+      const SocialSignInResult(
+        idToken: 'provider-id-token',
+        fullName: 'Apple Alice',
+      ),
+    );
+    final authRepository = _RecordingAuthRepository();
+    final bloc = LoginBloc(
+      socialAuthService,
+      authRepository,
+      LocalAuthSessionStore(_InMemorySecureStore()),
+    );
+    addTearDown(bloc.close);
+
+    bloc.add(
+      const LoginEvent.socialRequested(
+        provider: SocialAuthProvider.apple,
+        language: 'en',
+      ),
+    );
+    await bloc.stream.firstWhere(
+      (state) => state.status != AppBlocStatus.loading,
+    );
+
+    expect(authRepository.receivedFullName, 'Apple Alice');
+  });
 }
 
 final class _StubSocialAuthService implements ISocialAuthService {
@@ -87,6 +117,7 @@ final class _StubSocialAuthService implements ISocialAuthService {
 
 final class _RecordingAuthRepository implements IAuthRepository {
   String? receivedAuthorizationCode;
+  String? receivedFullName;
 
   @override
   Future<void> logout() => throw UnimplementedError();
@@ -98,8 +129,10 @@ final class _RecordingAuthRepository implements IAuthRepository {
     required String language,
     String? timezone,
     String? authorizationCode,
+    String? fullName,
   }) async {
     receivedAuthorizationCode = authorizationCode;
+    receivedFullName = fullName;
     return const AuthSessionEntity(
       accessToken: 'access',
       refreshToken: 'refresh',

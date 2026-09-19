@@ -14,7 +14,11 @@ abstract final class SocialAuthProvider {
 
 /// Outcome of a native social sign-in.
 class SocialSignInResult {
-  const SocialSignInResult({required this.idToken, this.authorizationCode});
+  const SocialSignInResult({
+    required this.idToken,
+    this.authorizationCode,
+    this.fullName,
+  });
 
   /// Provider id token the backend verifies via `loginWithSocial`.
   final String idToken;
@@ -25,6 +29,15 @@ class SocialSignInResult {
   /// Facebook never does — and callers must still complete sign-in when it
   /// is absent.
   final String? authorizationCode;
+
+  /// Display name the native SDK exposed alongside the credential, when the
+  /// provider does not carry it inside the verified token.
+  ///
+  /// Apple returns `givenName`/`familyName` on the FIRST authorization only
+  /// and never inside the identity token, so this is the sole opportunity to
+  /// capture an Apple user's name. Google and Facebook put the name in the
+  /// token the backend already verifies, so they leave this null.
+  final String? fullName;
 }
 
 /// Runs native sign-in and returns its tokens for backend verification.

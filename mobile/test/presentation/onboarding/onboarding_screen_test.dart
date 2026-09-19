@@ -1941,6 +1941,7 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String language,
     String? timezone,
     String? authorizationCode,
+    String? fullName,
   }) => throw UnimplementedError();
 
   @override
@@ -1962,6 +1963,7 @@ final class _LogoutTrackingAuthRepository implements IAuthRepository {
     required String language,
     String? timezone,
     String? authorizationCode,
+    String? fullName,
   }) => throw UnimplementedError();
 }
 

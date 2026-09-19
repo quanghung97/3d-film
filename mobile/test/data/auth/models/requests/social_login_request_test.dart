@@ -49,4 +49,25 @@ void main() {
 
     expect(request.toJson().containsKey('authorization_code'), isFalse);
   });
+
+  test('serializes the optional full_name when supplied', () {
+    final request = SocialLoginRequest.fromEntity(
+      provider: 'apple',
+      idToken: 'provider-id-token',
+      fullName: 'Apple Alice',
+    );
+
+    expect(request.toJson()['full_name'], 'Apple Alice');
+  });
+
+  test('omits full_name from the payload when not supplied', () {
+    // The backend runs forbidNonWhitelisted, so a null full_name must be
+    // absent from the body rather than sent as an explicit null.
+    final request = SocialLoginRequest.fromEntity(
+      provider: 'google',
+      idToken: 'provider-id-token',
+    );
+
+    expect(request.toJson().containsKey('full_name'), isFalse);
+  });
 }

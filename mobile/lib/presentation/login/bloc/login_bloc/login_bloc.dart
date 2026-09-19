@@ -43,6 +43,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         language: event.language,
         timezone: event.timezone,
         authorizationCode: result.authorizationCode,
+        fullName: result.fullName,
       );
       final resolvedSession = session.copyWith(
         user: session.user.copyWith(plan: session.entitlement.plan),

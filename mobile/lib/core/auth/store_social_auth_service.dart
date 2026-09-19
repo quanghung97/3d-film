@@ -87,27 +87,51 @@ class StoreSocialAuthService implements ISocialAuthService {
     return SocialSignInResult(
       idToken: identityToken,
       authorizationCode: credential.authorizationCode,
+      fullName: _appleFullName(credential),
     );
   }
 
+  // Apple puts the name on the credential and ONLY on the first authorization
+  // — never inside the identity token. Capturing it here is the single chance
+  // to learn it; every later sign-in returns null and the backend keeps the
+  // name it already stored.
+  String? _appleFullName(AuthorizationCredentialAppleID credential) {
+    final parts = [
+      credential.givenName,
+      credential.familyName,
+    ].whereType<String>().map((part) => part.trim()).where((p) => p.isNotEmpty);
+    return parts.isEmpty ? null : parts.join(' ');
+  }
+
   Future<SocialSignInResult> _facebookSignIn() async {
-    await _requestTrackingPermission();
+    final isTrackingAuthorized = await _requestTrackingPermission();
     final result = await FacebookAuth.instance.login(
-      permissions: ['public_profile'],
-      loginTracking: LoginTracking.enabled,
+      // `email` is required for Facebook to return one at all: the backend
+      // asks Graph for the email field and reads the `email` claim from the
+      // Limited Login token, but without this grant both come back empty and
+      // the account is created with no email.
+      permissions: ['public_profile', 'email'],
+      // Classic Login is only permitted once ATT is authorized. Without
+      // consent iOS requires Limited Login, which returns an OIDC token the
+      // backend verifies through its JWKS path instead.
+      loginTracking: isTrackingAuthorized
+          ? LoginTracking.enabled
+          : LoginTracking.limited,
     );
     final token = result.accessToken;
     if (result.status != LoginStatus.success || token == null) {
       throw StateError('Facebook login failed: ${result.status.name}');
     }
-    // Facebook gives an access token, not an OIDC id token; the backend
-    // treats the facebook provider's token as the access token. Facebook is
-    // out of scope for revocation, so no authorization code is captured.
+    // Classic Login yields an access token and Limited Login an OIDC JWT; the
+    // backend detects which by trying to decode a JWT header. Facebook is out
+    // of scope for revocation, so no authorization code is captured, and it
+    // carries the name in the token itself, so no fullName fallback is sent.
     return SocialSignInResult(idToken: token.tokenString);
   }
 
-  // ATT must be requested before Facebook Classic Login on iOS 14.5+, and the
-  // ATT modal needs 600ms to fully dismiss before the Facebook modal opens —
+  // ATT must be requested before Facebook login on iOS 14.5+, and its answer
+  // selects Classic vs Limited Login above. The ATT modal needs 600ms to fully
+  // dismiss before the Facebook modal opens —
   // otherwise iOS treats opening it as an immediate cancel of the ATT prompt
   // and FBSDK reports a false "user cancelled" login.
   Future<bool> _requestTrackingPermission() async {
