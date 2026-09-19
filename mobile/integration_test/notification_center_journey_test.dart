@@ -1,0 +1,206 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/notification/entities/notification_entity.dart';
+import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
+import 'package:lifelight/presentation/notification/keys/notification_key.dart';
+import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
+import 'package:lifelight/presentation/notification/notification_screen.dart';
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('reads a notice from the notification center', (tester) async {
+    final repository = _NotificationRepository();
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      initialLocation: Routes.notifications,
+      routes: [
+        GoRoute(
+          path: Routes.notifications,
+          builder: (context, state) => BlocProvider<NotificationListBloc>(
+            create: (_) =>
+                NotificationListBloc(repository)
+                  ..add(const NotificationListEvent.started()),
+            child: const NotificationScreen(),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(NotificationKey.turnItem('n-1')), findsOneWidget);
+    expect(find.byKey(NotificationKey.turnUnreadDot('n-1')), findsOneWidget);
+    await binding.takeScreenshot('notification_center_list');
+
+    await tester.tap(find.byKey(NotificationKey.turnItem('n-1')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(NotificationKey.detailSheet), findsOneWidget);
+    expect(find.byKey(NotificationKey.detailBannerLabel), findsOneWidget);
+    await binding.takeScreenshot('notification_detail_sheet');
+
+    expect(repository.markedRead, ['n-1']);
+
+    await tester.tap(find.byKey(NotificationKey.detailCloseButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(NotificationKey.detailSheet), findsNothing);
+    expect(find.byKey(NotificationKey.turnUnreadDot('n-1')), findsNothing);
+  });
+
+  testWidgets('follows a notice deep link after its sheet closes', (
+    tester,
+  ) async {
+    final repository = _NotificationRepository();
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      initialLocation: Routes.notifications,
+      routes: [
+        GoRoute(
+          path: Routes.notifications,
+          builder: (context, state) => BlocProvider<NotificationListBloc>(
+            create: (_) =>
+                NotificationListBloc(repository)
+                  ..add(const NotificationListEvent.started()),
+            child: const NotificationScreen(),
+          ),
+        ),
+        GoRoute(
+          path: Routes.conversationList,
+          builder: (context, state) =>
+              const Scaffold(key: _askListKey, body: SizedBox.shrink()),
+        ),
+        GoRoute(
+          path: Routes.conversationDetail,
+          builder: (context, state) => Scaffold(
+            key: _conversationKey,
+            body: Text(state.pathParameters['conversationId'] ?? ''),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // n-2 is an `ask-failed` notice, which routes to the ask list.
+    await tester.tap(find.byKey(NotificationKey.turnItem('n-2')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(NotificationKey.detailSheet), findsOneWidget);
+
+    await tester.tap(find.byKey(NotificationKey.detailCloseButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(_askListKey), findsOneWidget);
+
+    // Back to the center, then open the notice carrying a deep-link turnId.
+    router.go(Routes.notifications);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(NotificationKey.turnItem('n-3')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NotificationKey.detailCloseButton));
+    await tester.pumpAndSettle();
+
+    final conversation = find.byKey(_conversationKey);
+    expect(conversation, findsOneWidget);
+    expect(
+      tester.widget<Text>(
+        find.descendant(of: conversation, matching: find.byType(Text)),
+      ).data,
+      'turn-42',
+    );
+  });
+}
+
+const _askListKey = ValueKey<String>('journey.askList');
+const _conversationKey = ValueKey<String>('journey.conversation');
+
+final class _NotificationRepository implements INotificationRepository {
+  final markedRead = <String>[];
+
+  @override
+  Future<int> getUnreadCount() async => 1;
+
+  @override
+  Future<NotificationPageEntity> getFeed({
+    int page = 1,
+    int limit = INotificationRepository.defaultPageSize,
+  }) async => NotificationPageEntity(
+    notifications: [
+      NotificationEntity(
+        id: 'n-1',
+        type: NotificationType.inspirational,
+        title: 'Tử vi hôm nay: Sư Tử',
+        body:
+            'Hôm nay, vũ trụ mở ra một cánh cổng năng lượng vô cùng dồi dào '
+            'cho các Sư Tử. Mặt Trời, hành tinh chủ quản của bạn, đang tạo '
+            'những góc chiếu hài hòa, thúc đẩy lòng kiêu hãnh và khao khát '
+            'khẳng định bản thân.',
+        createdAt: DateTime.now().toUtc(),
+      ),
+      NotificationEntity(
+        id: 'n-2',
+        type: NotificationType.askFailed,
+        title: 'Thư từ The Priest đã tới',
+        body: 'Hãy vào và kiểm tra ngay',
+        createdAt: DateTime.now().toUtc().subtract(const Duration(hours: 5)),
+        readAt: DateTime.now().toUtc(),
+      ),
+      // Carries the deep-link id the backend forwards from `args.turnId`.
+      NotificationEntity(
+        id: 'n-3',
+        type: NotificationType.askAnswered,
+        title: 'Your Ask Answer',
+        body: 'Your advisor has answered your question.',
+        data: const {NotificationRouteMapper.turnIdKey: 'turn-42'},
+        createdAt: DateTime.now().toUtc().subtract(const Duration(days: 1)),
+        readAt: DateTime.now().toUtc(),
+      ),
+    ],
+    hasNextPage: false,
+  );
+
+  @override
+  Future<void> markRead(String notificationId) async {
+    markedRead.add(notificationId);
+  }
+}
