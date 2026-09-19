@@ -11,7 +11,6 @@ import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/linked_provider_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -102,16 +101,6 @@ final class _FailingSocialAuthService implements ISocialAuthService {
 }
 
 final class _UnusedAuthRepository implements IAuthRepository {
-  @override
-  Future<LinkedProviderEntity> linkProvider({
-    required String provider,
-    required String idToken,
-    String? authorizationCode,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<void> unlinkProvider(String provider) => throw UnimplementedError();
-
   @override
   Future<void> logout() => throw UnimplementedError();
 

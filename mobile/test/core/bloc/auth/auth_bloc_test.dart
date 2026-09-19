@@ -14,7 +14,6 @@ import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/entities/linked_provider_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -764,16 +763,6 @@ final class _TrackingConversationCache implements IConversationCache {
 
 final class _UnusedAuthRepository implements IAuthRepository {
   @override
-  Future<LinkedProviderEntity> linkProvider({
-    required String provider,
-    required String idToken,
-    String? authorizationCode,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<void> unlinkProvider(String provider) => throw UnimplementedError();
-
-  @override
   Future<AuthSessionEntity> loginWithSocial({
     required String provider,
     required String idToken,
@@ -965,16 +954,6 @@ final class _MutableSecureStore implements SecureStore {
 }
 
 final class _LogoutAuthRepository implements IAuthRepository {
-  @override
-  Future<LinkedProviderEntity> linkProvider({
-    required String provider,
-    required String idToken,
-    String? authorizationCode,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<void> unlinkProvider(String provider) => throw UnimplementedError();
-
   int logoutCalls = 0;
 
   @override
@@ -993,16 +972,6 @@ final class _LogoutAuthRepository implements IAuthRepository {
 }
 
 final class _FailingLogoutAuthRepository implements IAuthRepository {
-  @override
-  Future<LinkedProviderEntity> linkProvider({
-    required String provider,
-    required String idToken,
-    String? authorizationCode,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<void> unlinkProvider(String provider) => throw UnimplementedError();
-
   @override
   Future<void> logout() => Future<void>.error(
     ApiException.customError(errorMessage: 'logout failed'),
@@ -1025,16 +994,6 @@ final class _SocialAuthService implements ISocialAuthService {
 }
 
 final class _SessionAuthRepository implements IAuthRepository {
-  @override
-  Future<LinkedProviderEntity> linkProvider({
-    required String provider,
-    required String idToken,
-    String? authorizationCode,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<void> unlinkProvider(String provider) => throw UnimplementedError();
-
   _SessionAuthRepository(this.session);
   final AuthSessionEntity session;
   @override
