@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -36,11 +37,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     this._userRepository,
     this._paymentRepository, {
     IConversationCache? conversationCache,
+    ISocialAuthService? socialAuthService,
   })
     // Keep the public parameter name for Injectable while keeping the field
     // private to the auth coordinator.
     // ignore: prefer_initializing_formals
     : _conversationCache = conversationCache,
+       // ignore: prefer_initializing_formals
+       _socialAuthService = socialAuthService,
        super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
     on<AuthSessionAdopted>(_onSessionAdopted);
@@ -59,6 +63,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final IUserRepository _userRepository;
   final IPaymentRepository _paymentRepository;
   final IConversationCache? _conversationCache;
+  final ISocialAuthService? _socialAuthService;
   int _entitlementRequestId = 0;
 
   Future<void> _onStartupRequested(
@@ -365,8 +370,20 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required String reason,
   }) async {
     await _localAuthSession.clear();
+    await _clearProviderSession();
     await _clearConversationCache(ownerId);
     await _emitUnauthenticated(emit, reason: reason);
+  }
+
+  /// Drops the native provider session so the next sign-in can choose a
+  /// different account instead of silently reusing the cached one.
+  Future<void> _clearProviderSession() async {
+    try {
+      await _socialAuthService?.signOut();
+    } catch (_) {
+      // Best effort: a provider SDK failure must not keep the user signed in
+      // locally, and the app's own tokens are already cleared above.
+    }
   }
 
   Future<void> _clearConversationCacheIfAccountChanged(

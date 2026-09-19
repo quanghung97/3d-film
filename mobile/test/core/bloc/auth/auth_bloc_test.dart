@@ -390,6 +390,48 @@ void main() {
     await bloc.close();
   });
 
+  test('logged out clears the native provider session', () async {
+    // Without this the native SDK stays signed in, so the next tap silently
+    // re-authenticates the same account and the user cannot switch accounts.
+    final socialAuthService = _RecordingSocialAuthService();
+    final bloc = AuthBloc(
+      _LogoutAuthRepository(),
+      LocalAuthSessionStore(_MutableSecureStore({})),
+      _UnusedUserRepository(),
+      _PaymentRepository(),
+      socialAuthService: socialAuthService,
+    );
+
+    bloc.add(const AuthEvent.loggedOut());
+    await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+    expect(socialAuthService.signOutCalls, 1);
+    await bloc.close();
+  });
+
+  test('logged out still completes when the provider sign-out fails', () async {
+    // Clearing the local session must never depend on a native SDK call
+    // succeeding, or a provider fault would strand the user signed in.
+    final secureStore = _MutableSecureStore({
+      TokenInterceptor.accessTokenKey: 'access',
+      TokenInterceptor.refreshTokenKey: 'refresh',
+      'app.user': '{}',
+    });
+    final bloc = AuthBloc(
+      _LogoutAuthRepository(),
+      LocalAuthSessionStore(secureStore),
+      _UnusedUserRepository(),
+      _PaymentRepository(),
+      socialAuthService: _FailingSignOutSocialAuthService(),
+    );
+
+    bloc.add(const AuthEvent.loggedOut());
+    await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+    expect(secureStore.values, isEmpty);
+    await bloc.close();
+  });
+
   test('logged out clears the current owner conversation cache', () async {
     final cache = _TrackingConversationCache();
     final bloc = _bloc(conversationCache: cache);
@@ -994,6 +1036,31 @@ final class _SocialAuthService implements ISocialAuthService {
   @override
   Future<SocialSignInResult> signIn(String provider) async =>
       const SocialSignInResult(idToken: 'id-token');
+
+  @override
+  Future<void> signOut() async {}
+}
+
+final class _RecordingSocialAuthService implements ISocialAuthService {
+  int signOutCalls = 0;
+
+  @override
+  Future<SocialSignInResult> signIn(String provider) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> signOut() async {
+    signOutCalls++;
+  }
+}
+
+final class _FailingSignOutSocialAuthService implements ISocialAuthService {
+  @override
+  Future<SocialSignInResult> signIn(String provider) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> signOut() => Future<void>.error(StateError('sign-out failed'));
 }
 
 final class _SessionAuthRepository implements IAuthRepository {

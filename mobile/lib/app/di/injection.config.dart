@@ -225,6 +225,16 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i201.NotificationBadgeCubit>(
       () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
     );
+    gh.lazySingleton<_i138.AuthBloc>(
+      () => _i138.AuthBloc(
+        gh<_i367.IAuthRepository>(),
+        gh<_i541.LocalAuthSessionStore>(),
+        gh<_i553.IUserRepository>(),
+        gh<_i46.IPaymentRepository>(),
+        conversationCache: gh<_i355.IConversationCache>(),
+        socialAuthService: gh<_i791.ISocialAuthService>(),
+      ),
+    );
     gh.factory<_i912.PaywallBloc>(
       () => _i912.PaywallBloc(
         gh<_i525.IIapService>(),
@@ -242,15 +252,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i791.ISocialAuthService>(),
         gh<_i367.IAuthRepository>(),
         gh<_i541.LocalAuthSessionStore>(),
-      ),
-    );
-    gh.lazySingleton<_i138.AuthBloc>(
-      () => _i138.AuthBloc(
-        gh<_i367.IAuthRepository>(),
-        gh<_i541.LocalAuthSessionStore>(),
-        gh<_i553.IUserRepository>(),
-        gh<_i46.IPaymentRepository>(),
-        conversationCache: gh<_i355.IConversationCache>(),
       ),
     );
     gh.factoryParam<_i699.ConversationDetailBloc, String, dynamic>(
