@@ -28,7 +28,8 @@ void main() {
       tester.widget<Text>(description).data,
       'Share what you are wondering about.',
     );
-    expect(tester.getSize(content), const Size(358, 358));
+    // The content box only clamps width; its height fills the viewport.
+    expect(tester.getSize(content).width, 358);
   });
 
   testWidgets('keeps the description usable at narrow width and large text', (

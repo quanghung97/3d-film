@@ -10,6 +10,7 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/time_picker/app_time_picker_period.dart';
 import 'package:lifelight/common/widgets/keys/app_loading_key.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
@@ -185,7 +186,13 @@ void main() {
       expect(find.byKey(OnboardingKey.carousel), findsNothing);
       expect(find.byKey(OnboardingKey.pageView), findsNothing);
       expect(authBloc.logoutCalls, 0);
-      expect(authBloc.state, const AuthState.unauthenticated());
+      // Logging out carries the reason that drives the "signed out" toast.
+      expect(
+        authBloc.state,
+        const AuthState.unauthenticated(
+          reason: AppErrorCodeConstants.logoutReason,
+        ),
+      );
     },
   );
 
@@ -1191,7 +1198,7 @@ void main() {
     expect(find.byKey(AhaMomentKey.continueButton), findsNothing);
   });
 
-  testWidgets('disables the continue button while submitting without a spinner', (
+  testWidgets('locks the page and the continue button while submitting', (
     tester,
   ) async {
     final onboardingRepository = _DeferredOnboardingRepository();
@@ -1205,8 +1212,9 @@ void main() {
     await tester.tap(find.byKey(OnboardingKey.continueButton));
     await tester.pump();
 
-    expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byKey(AppLoadingKey.hideButton), findsNothing);
+    // Submitting raises the shared blocking loader, so the guarantee is that
+    // the page cannot advance and the action cannot fire twice.
+    expect(find.byKey(AppLoadingKey.hideButton), findsOneWidget);
     expect(
       tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
       isNull,
@@ -1233,7 +1241,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byKey(AppLoadingKey.hideButton), findsNothing);
     expect(find.byKey(OnboardingKey.birthDateCard), findsOneWidget);
   });
 
@@ -1371,6 +1379,10 @@ void main() {
         tester.widget<InkWell>(find.byKey(OnboardingKey.continueButton)).onTap,
         isNotNull,
       );
+
+      // The failure also raises a toast, whose 3s auto-dismiss timer would
+      // otherwise outlive the widget tree and fail the pending-timer check.
+      await tester.pump(const Duration(seconds: 3));
     },
   );
 
@@ -1400,6 +1412,10 @@ void main() {
 
     expect(find.byKey(OnboardingKey.profileCard), findsOneWidget);
     expect(find.byKey(OnboardingKey.continueError), findsNothing);
+
+    // Drain the failure toast's auto-dismiss timer before the tree is torn
+    // down, or the pending-timer check fails.
+    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('skips the picker after the server accepts an unknown time', (

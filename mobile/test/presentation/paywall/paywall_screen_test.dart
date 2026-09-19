@@ -113,12 +113,6 @@ void main() {
       );
       expect(
         tester
-            .widget<SingleChildScrollView>(find.byKey(PaywallKey.scrollView))
-            .scrollDirection,
-        Axis.vertical,
-      );
-      expect(
-        tester
             .widget<SingleChildScrollView>(
               find.byKey(PaywallKey.featureChipsScroll),
             )

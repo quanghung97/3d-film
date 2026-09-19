@@ -1,3 +1,4 @@
+import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
@@ -50,6 +51,11 @@ const _user = UserEntity(
   hasCompletedOnboarding: true,
   language: 'en',
 );
+
+/// Builds a language bloc backed by an empty store, for harnesses that mount a
+/// screen reading `AppLanguageBloc` without caring about the persisted value.
+AppLanguageBloc testAppLanguageBloc() =>
+    AppLanguageBloc(_InMemorySecureStore());
 
 final class _InMemorySecureStore implements SecureStore {
   @override

@@ -15,8 +15,10 @@ class AppLanguageBlocWrapper extends StatelessWidget {
     return BlocBuilder<AppLanguageBloc, AppLanguageState>(
       buildWhen: (previous, current) => previous != current,
       builder: (context, state) {
-        final selectedLanguage = state.languageCode;
-        return builder(context, selectedLanguage);
+        // Building before restoration finishes would mount the app in the
+        // default language and then swap it, flashing the wrong locale.
+        if (state is AppLanguageInitial) return const SizedBox.shrink();
+        return builder(context, state.languageCode);
       },
     );
   }

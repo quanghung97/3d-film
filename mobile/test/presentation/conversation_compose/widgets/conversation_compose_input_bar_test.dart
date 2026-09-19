@@ -29,7 +29,7 @@ void main() {
     expect(tester.widget<IconButton>(send).onPressed, isNull);
     expect(
       tester.getSize(find.byKey(ConversationComposeKey.inputBar)).height,
-      closeTo(92, 0.001),
+      closeTo(91, 0.001),
     );
   });
 

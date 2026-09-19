@@ -144,9 +144,7 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    final item = find.byKey(
-      ConversationListKey.conversationItem('conversation-1'),
-    );
+    final item = find.byKey(ConversationListKey.openedItem('conversation-1'));
     expect(item, findsOneWidget);
     await tester.ensureVisible(item);
     await tester.tap(item);

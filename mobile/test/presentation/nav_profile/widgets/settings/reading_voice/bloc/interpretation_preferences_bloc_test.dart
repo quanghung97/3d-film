@@ -37,12 +37,13 @@ void main() {
     final bloc = InterpretationPreferencesBloc(repository);
     addTearDown(bloc.close);
 
+    // Changing the value is the only thing the screen dispatches; the bloc
+    // chains its own submit, so adding one here would persist twice.
     bloc.add(
       const InterpretationPreferencesReadingVoiceChanged(
         ReadingVoiceEnum.warmFriend,
       ),
     );
-    bloc.add(const InterpretationPreferencesEvent.onReadingVoiceSubmitted());
     await bloc.stream.firstWhere(
       (state) => state.status == AppBlocStatus.success,
     );
@@ -63,7 +64,6 @@ void main() {
         ReadingDepthEnum.deep,
       ),
     );
-    bloc.add(const InterpretationPreferencesEvent.onReadingDepthSubmitted());
     await bloc.stream.firstWhere(
       (state) => state.status == AppBlocStatus.success,
     );

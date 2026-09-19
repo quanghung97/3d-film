@@ -9,6 +9,12 @@ void main() {
   testWidgets('renders empty-state copy and starts asking when tapped', (
     tester,
   ) async {
+    // Matches the harness designSize; the 800x600 default is too short for
+    // this column and overflows by 27px.
+    tester.view
+      ..physicalSize = const Size(390, 844)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     var taps = 0;
     await tester.pumpWidget(
       _harness(

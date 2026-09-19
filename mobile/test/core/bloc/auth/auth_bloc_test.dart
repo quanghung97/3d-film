@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -386,7 +387,13 @@ void main() {
 
     expect(logoutRepository.logoutCalls, 1);
     expect(secureStore.values, isEmpty);
-    expect(bloc.state, const AuthState.unauthenticated());
+    // The reason drives the "signed out" toast, so it must survive logout.
+    expect(
+      bloc.state,
+      const AuthState.unauthenticated(
+        reason: AppErrorCodeConstants.logoutReason,
+      ),
+    );
     await bloc.close();
   });
 

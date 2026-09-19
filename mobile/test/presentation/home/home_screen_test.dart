@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
@@ -29,6 +31,7 @@ void main() {
   testWidgets('renders the background, five tabs, and the home page', (
     tester,
   ) async {
+    _setViewport(tester);
     await tester.pumpWidget(_harness(const HomePageView()));
     await tester.pumpAndSettle();
 
@@ -56,6 +59,7 @@ void main() {
   testWidgets('renders the unread marker after a positive badge count', (
     tester,
   ) async {
+    _setViewport(tester);
     await tester.pumpWidget(_harness(const HomePageView(), unreadCount: 1));
     await tester.pump();
 
@@ -64,6 +68,7 @@ void main() {
 
   for (final destination in AppBottomNavDestination.values.skip(1)) {
     testWidgets('selects the ${destination.name} tab', (tester) async {
+      _setViewport(tester);
       await tester.pumpWidget(_harness(const HomePageView()));
       await tester.pumpAndSettle();
 
@@ -88,6 +93,7 @@ void main() {
   testWidgets('selects a distant tab without activating intermediate tabs', (
     tester,
   ) async {
+    _setViewport(tester);
     await tester.pumpWidget(_harness(const HomePageView()));
     await tester.pumpAndSettle();
 
@@ -116,9 +122,21 @@ void main() {
   });
 }
 
+/// Matches the harness `designSize`; the 800x600 test default is shorter than
+/// the phone layout and overflows the ask tab.
+void _setViewport(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(390, 844)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
+    // The profile tab reads strings through the global `l10n` getter, which
+    // resolves off the root navigator's context.
+    navigatorKey: rootNavigatorKey,
     theme: AppTheme.light,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -131,11 +149,17 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
       )..add(const ConversationListEvent.started()),
       child: BlocProvider<AuthBloc>(
         create: (_) => TestAuthBloc(),
-        child: BlocProvider<NotificationBadgeCubit>(
-          create: (_) =>
-              NotificationBadgeCubit(_EmptyNotificationRepository(unreadCount))
-                ..load(),
-          child: child,
+        // The profile tab listens to the language bloc, so every tab that the
+        // page view can reach needs it in scope.
+        child: BlocProvider<AppLanguageBloc>(
+          create: (_) => testAppLanguageBloc(),
+          child: BlocProvider<NotificationBadgeCubit>(
+            create: (_) =>
+                NotificationBadgeCubit(
+                  _EmptyNotificationRepository(unreadCount),
+                )..load(),
+            child: child,
+          ),
         ),
       ),
     ),

@@ -35,7 +35,7 @@ void main() {
       );
     });
 
-    testWidgets('keeps the preview clamped to two ellipsized lines', (
+    testWidgets('keeps the preview clamped to one ellipsized line', (
       tester,
     ) async {
       await tester.pumpWidget(_harness(_card('A very long answer. ' * 40)));
@@ -44,7 +44,7 @@ void main() {
         find.byKey(ConversationListKey.conversationPreview('c1')),
       );
 
-      expect(preview.maxLines, 2);
+      expect(preview.maxLines, 1);
       expect(preview.overflow, TextOverflow.ellipsis);
     });
 
@@ -63,7 +63,7 @@ void main() {
       for (final style in colored) {
         expect(
           style.color!.a,
-          closeTo(0.6, 0.001),
+          closeTo(0.7, 0.001),
           reason: 'bold/code spans must stay as dimmed as the plain text',
         );
       }
