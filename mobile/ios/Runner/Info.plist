@@ -49,10 +49,14 @@
 		<string>1461003242180393</string>
 		<key>FacebookDisplayName</key>
 		<string>Lifelight</string>
+		<key>ITSAppUsesNonExemptEncryption</key>
+		<false/>
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>NSLocationWhenInUseUsageDescription</key>
 		<string>Lifelight uses your current location to personalize conversation guidance.</string>
+		<key>NSUserTrackingUsageDescription</key>
+		<string>Lifelight uses this to sign you in with Facebook and keep your account connected across sessions.</string>
 		<key>UIApplicationSceneManifest</key>
 		<dict>
 			<key>UIApplicationSupportsMultipleScenes</key>
