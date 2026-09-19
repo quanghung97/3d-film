@@ -68,6 +68,8 @@ export interface AppConfig {
   accountDeletion: {
     /** Master switch for the DESTRUCTIVE purge. Off until Task 3a is reviewed. */
     purgeEnabled: boolean;
+    /** Rollback lever for server-side session enforcement. */
+    sessionEnforcementEnabled: boolean;
   };
 
   // Apple (OAuth + IAP)
@@ -242,6 +244,11 @@ export const appConfigFactory = (
       // Defaults false. Stays false until the Task 3a production discovery has
       // been reviewed and every UNRESOLVABLE infrastructure shape triaged.
       purgeEnabled: getEnvVar(configService, 'ACCOUNT_PURGE_ENABLED', false),
+      sessionEnforcementEnabled: getEnvVar(
+        configService,
+        'AUTH_SESSION_ENFORCEMENT_ENABLED',
+        true,
+      ),
     },
 
     apple: {

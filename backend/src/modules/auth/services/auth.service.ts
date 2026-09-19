@@ -414,6 +414,18 @@ export class AuthService {
     // stays set, so sign-in must be refused here — mirroring `refresh()` —
     // otherwise a logically-deleted account could be re-activated through a
     // social provider and issued a JWT.
+    // A purge still in flight is a DIFFERENT situation from "deleted": the
+    // identity becomes usable again once it finishes, at which point it creates
+    // a brand-new account. AUTH-006 reads as final and would invite the user to
+    // abandon an identity that is about to work, so say "in progress" instead.
+    // Checked BEFORE deletedAt, since permanent deletion sets both.
+    if (
+      user.deletionState &&
+      user.deletionState !== AccountDeletionState.ACTIVE
+    ) {
+      throw new AppException('AUTH-011', 409);
+    }
+
     if (user.deletedAt) {
       throw new AppException('AUTH-006', 401);
     }

@@ -50,6 +50,19 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
    * because its session row is live, not because a number matches.
    */
   async validate(payload: JwtPayload) {
+    // Rollback lever: back out session enforcement without a deploy. The
+    // legacy path still checks deletion_state, so turning this off never
+    // re-opens access to an account that is being deleted — it only stops
+    // requiring a live session row.
+    // Rollback lever: back out session enforcement without a deploy. Distinct
+    // from the legacy-token grace below — this one applies to tokens that DO
+    // carry a sid, so it is not gated by AUTH_LEGACY_TOKEN_GRACE_ENABLED.
+    // Account state is still checked, so backing out never re-opens access to
+    // an account being deleted.
+    if (!this.config.accountDeletion?.sessionEnforcementEnabled) {
+      return this.validateAccountOnly(payload);
+    }
+
     if (!payload.sid) {
       return this.validateLegacy(payload);
     }
@@ -90,7 +103,16 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!this.config.auth.legacyTokenGraceEnabled) {
       throw new AppException('AUTH-009', 401);
     }
+    return this.validateAccountOnly(payload);
+  }
 
+  /**
+   * Account-state check with no session requirement. Reached two ways: the
+   * bounded legacy-token grace, and the session-enforcement rollback lever.
+   * Both still refuse a user whose account is being deleted — that guarantee
+   * does not depend on either flag.
+   */
+  private async validateAccountOnly(payload: JwtPayload) {
     const rows = await this.em
       .getConnection()
       .execute<

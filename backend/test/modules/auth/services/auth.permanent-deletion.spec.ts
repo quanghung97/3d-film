@@ -142,6 +142,25 @@ describe('AuthService.social — permanent vs legacy deletion', () => {
     expect(owner.deletedAt).toBeInstanceOf(Date);
   });
 
+  it('reports AUTH-011 (deletion in progress), not a generic deleted-account error', async () => {
+    // AUTH-006 means "this account was deleted" — final, nothing to wait for.
+    // An account mid-purge is a DIFFERENT situation: the identity will become
+    // usable again once the purge finishes, at which point it creates a
+    // brand-new account. Telling the user "deleted" invites them to give up on
+    // an identity that is about to work.
+    const owner = {
+      id: 'user-1',
+      deletedAt: new Date(Date.now() - 60_000),
+      deletionState: AccountDeletionState.DELETION_PENDING,
+      timezone: 'UTC',
+    };
+    const service = await buildService(buildEm(owner));
+
+    await expect(service.social(dto)).rejects.toMatchObject({
+      code: 'AUTH-011',
+    });
+  });
+
   it('still restores a LEGACY soft-deleted account inside its original window', async () => {
     // Decision 2: accounts deleted before cutover keep the restore window they
     // were originally promised. deletionState is ACTIVE because the old path

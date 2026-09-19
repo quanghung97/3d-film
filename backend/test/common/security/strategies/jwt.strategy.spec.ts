@@ -25,7 +25,10 @@ describe('JwtStrategy', () => {
   beforeEach(() => {
     execute = jest.fn();
     em = { getConnection: jest.fn(() => ({ execute })) };
-    appConfig = { auth: { legacyTokenGraceEnabled: false } };
+    appConfig = {
+      auth: { legacyTokenGraceEnabled: false },
+      accountDeletion: { sessionEnforcementEnabled: true },
+    };
   });
 
   describe('session-backed tokens (sid claim present)', () => {
@@ -219,5 +222,44 @@ describe('JwtStrategy', () => {
 
     expect(result.email).toBeNull();
     expect(result.userId).toBe('user-uuid');
+  });
+
+  describe('rollback lever (AUTH_SESSION_ENFORCEMENT_ENABLED=false)', () => {
+    const payload = {
+      sub: 'user-uuid',
+      email: 'test@example.com',
+      type: 'user',
+      language: 'en',
+      sid: 'session-1',
+    };
+
+    beforeEach(() => {
+      appConfig.accountDeletion.sessionEnforcementEnabled = false;
+    });
+
+    it('skips the session lookup so a rollback does not need a deploy', async () => {
+      execute.mockResolvedValue([{ deletion_state: 'active' }]);
+      const strategy = (await compile()).get(JwtStrategy);
+
+      const result = await strategy.validate(payload);
+
+      expect(result.userId).toBe('user-uuid');
+      // One query for the account state, not the session join.
+      const sql = String(execute.mock.calls[0][0]);
+      expect(sql).not.toMatch(/auth_sessions/);
+    });
+
+    it('STILL refuses an account that is being deleted', async () => {
+      // The whole point of the lever is to back out session enforcement, not
+      // to re-open access to a deleted account. If turning it off restored a
+      // deleting user's access, the rollback would be more dangerous than the
+      // bug it works around.
+      execute.mockResolvedValue([{ deletion_state: 'deletion_pending' }]);
+      const strategy = (await compile()).get(JwtStrategy);
+
+      await expect(strategy.validate(payload)).rejects.toBeInstanceOf(
+        AppException,
+      );
+    });
   });
 });

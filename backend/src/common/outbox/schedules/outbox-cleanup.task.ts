@@ -41,6 +41,7 @@ export class OutboxCleanupTask {
     await Promise.all([
       this.cleanupOutboxMessages(em, cutoff),
       this.cleanupWorkerFailedJobs(em, cutoff),
+      this.stripNarrativePreviews(em),
     ]);
   }
 
@@ -58,6 +59,44 @@ export class OutboxCleanupTask {
     const deleted = result.affectedRows ?? 0;
     if (deleted > 0) {
       this.logger.info(`Cleaned up ${deleted} terminal outbox message(s)`);
+    }
+  }
+
+  /**
+   * Remove `args.preview` from historical failed-job payloads.
+   *
+   * The source leak is fixed — durable payloads now carry identifiers only and
+   * the worker resolves content at send time. But rows written BEFORE that
+   * still hold a verbatim excerpt of AI narrative about the user and, for
+   * synastry, a named third party, in an unencrypted jsonb column. This table
+   * only deletes rows once `retried_at` is set, so a never-retried row would
+   * keep that content forever; per-user purge does not reach it either, since
+   * the rows may belong to users who are not being deleted.
+   *
+   * Strips only the `preview` key. The rest of the payload is the evidence an
+   * operator needs to diagnose the failure, and deleting whole rows would throw
+   * that away to solve a narrower problem.
+   *
+   * Idempotent: rows already stripped no longer match the `?` containment test.
+   */
+  private async stripNarrativePreviews(em: EntityManager): Promise<void> {
+    const result = await em.getConnection().execute<QueryResult>(
+      `UPDATE "worker_failed_jobs"
+          SET "payload" = jsonb_set(
+                "payload",
+                '{args}',
+                ("payload"->'args') #- '{preview}'
+              )
+        WHERE "payload"->'args' ? 'preview'`,
+      [],
+      'run',
+    );
+
+    const stripped = result.affectedRows ?? 0;
+    if (stripped > 0) {
+      this.logger.info(
+        `Stripped narrative preview from ${stripped} historical failed job(s)`,
+      );
     }
   }
 

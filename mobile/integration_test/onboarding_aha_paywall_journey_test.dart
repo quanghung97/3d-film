@@ -14,6 +14,7 @@ import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/entities/linked_provider_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
@@ -190,6 +191,16 @@ final class _InMemorySecureStore implements SecureStore {
 }
 
 final class _UnusedAuthRepository implements IAuthRepository {
+  @override
+  Future<LinkedProviderEntity> linkProvider({
+    required String provider,
+    required String idToken,
+    String? authorizationCode,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> unlinkProvider(String provider) => throw UnimplementedError();
+
   @override
   Future<void> logout() => throw UnimplementedError();
 

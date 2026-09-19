@@ -212,6 +212,20 @@ export class EnvironmentVariables {
   ACCOUNT_PURGE_ENABLED: boolean = false;
 
   /**
+   * Rollback lever for server-side session enforcement. When false the guard
+   * skips the auth_sessions lookup and falls back to payload passthrough —
+   * BUT still refuses a user whose account is being deleted, so turning it off
+   * never re-opens access to a deleted account.
+   *
+   * Sessions keep being written while it is off, so re-enabling does not
+   * invalidate anything issued in between. Defaults true: the safe state is
+   * enforcement on.
+   */
+  @IsBoolean()
+  @IsOptional()
+  AUTH_SESSION_ENFORCEMENT_ENABLED: boolean = true;
+
+  /**
    * Gate for the `quota:{quotaSubjectId}:...` key format (database
    * reference, migration M2: expand → dual-read → copy → contract). Off
    * until the identity backfill has run — flipping it is the migration's

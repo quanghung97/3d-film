@@ -2,6 +2,8 @@ import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/apis/auth_api.dart';
 import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/data/auth/models/requests/link_provider_request.dart';
+import 'package:lifelight/data/auth/models/responses/link_provider_response.dart';
 import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
 import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
 import 'package:lifelight/data/auth/repositories/auth_repository_impl.dart';
@@ -58,6 +60,14 @@ void main() {
 }
 
 final class _RecordingAuthApi implements AuthApi {
+  @override
+  Future<ApiResponse<LinkProviderResponse>> linkProvider(
+    LinkProviderRequest request,
+  ) => throw UnimplementedError();
+
+  @override
+  Future<void> unlinkProvider(String provider) => throw UnimplementedError();
+
   SocialLoginRequest? request;
   int logoutCalls = 0;
 

@@ -7,6 +7,7 @@ import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/entities/linked_provider_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -86,6 +87,16 @@ final class _StubSocialAuthService implements ISocialAuthService {
 }
 
 final class _RecordingAuthRepository implements IAuthRepository {
+  @override
+  Future<LinkedProviderEntity> linkProvider({
+    required String provider,
+    required String idToken,
+    String? authorizationCode,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> unlinkProvider(String provider) => throw UnimplementedError();
+
   String? receivedAuthorizationCode;
 
   @override
