@@ -29,8 +29,59 @@ void main() {
     expect(tester.widget<IconButton>(send).onPressed, isNull);
     expect(
       tester.getSize(find.byKey(ConversationComposeKey.inputBar)).height,
-      closeTo(91, 0.001),
+      closeTo(81, 0.001),
     );
+  });
+
+  testWidgets('sizes the collapsed field and the send action alike', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _harness(
+        ConversationComposeInputBar(
+          controller: controller,
+          onChanged: (_) {},
+          onSend: () {},
+          placeholder: 'Enter your question...',
+        ),
+      ),
+    );
+
+    final field = tester.getSize(
+      find.byKey(ConversationComposeKey.questionField),
+    );
+    final send = tester.getSize(find.byKey(ConversationComposeKey.sendAction));
+    expect(field.height, closeTo(48, 0.5));
+    expect(send.height, closeTo(field.height, 0.5));
+    expect(send.width, closeTo(send.height, 0.001));
+  });
+
+  testWidgets('still grows the field as the question wraps', (tester) async {
+    _setFigmaViewport(tester);
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _harness(
+        ConversationComposeInputBar(
+          controller: controller,
+          onChanged: (_) {},
+          onSend: () {},
+          placeholder: 'Enter your question...',
+        ),
+      ),
+    );
+
+    final field = find.byKey(ConversationComposeKey.questionField);
+    final collapsed = tester.getSize(field).height;
+    await tester.enterText(field, 'What does my chart say? ' * 12);
+    await tester.pump();
+
+    expect(tester.getSize(field).height, greaterThan(collapsed));
   });
 
   testWidgets('enables and invokes send after text is entered', (tester) async {

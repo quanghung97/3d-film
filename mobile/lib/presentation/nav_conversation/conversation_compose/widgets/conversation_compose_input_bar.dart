@@ -28,6 +28,9 @@ class ConversationComposeInputBar extends StatelessWidget {
   final bool enabled;
   final bool isLoading;
 
+  /// Shared height of the collapsed field and the send action.
+  static double get _controlSize => 48.r;
+
   bool get _fieldEnabled => enabled && !isSending;
 
   bool _canSendText(String text) =>
@@ -62,6 +65,7 @@ class ConversationComposeInputBar extends StatelessWidget {
           ValueListenableBuilder<TextEditingValue>(
             valueListenable: controller,
             builder: (_, value, _) => _SendButton(
+              size: _controlSize,
               enabled: _canSendText(value.text),
               loading: isLoading || isSending,
               onPressed: _submit,
@@ -76,7 +80,7 @@ class ConversationComposeInputBar extends StatelessWidget {
     final typography = AppTypography.of(context);
 
     return ConstrainedBox(
-      constraints: BoxConstraints(minHeight: 52.r, maxHeight: 96.r),
+      constraints: BoxConstraints(minHeight: _controlSize, maxHeight: 96.r),
       child: TextField(
         key: ConversationComposeKey.questionField,
         controller: controller,
@@ -103,7 +107,7 @@ class ConversationComposeInputBar extends StatelessWidget {
           fillColor: const Color(0xFF1D1F20),
           contentPadding: EdgeInsets.symmetric(
             horizontal: 16.r,
-            vertical: 15.r,
+            vertical: 10.r,
           ),
 
           // Figma node 1402:12193.
@@ -142,11 +146,13 @@ class ConversationComposeInputBar extends StatelessWidget {
 
 class _SendButton extends StatelessWidget {
   const _SendButton({
+    required this.size,
     required this.enabled,
     required this.loading,
     required this.onPressed,
   });
 
+  final double size;
   final bool enabled;
   final bool loading;
   final VoidCallback onPressed;
@@ -154,7 +160,7 @@ class _SendButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
-      dimension: 44.r,
+      dimension: size,
       child: DecoratedBox(
         decoration: const BoxDecoration(
           shape: BoxShape.circle,
