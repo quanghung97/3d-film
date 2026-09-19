@@ -23,7 +23,7 @@ class _AuthApi implements AuthApi {
   Future<ApiResponse<AuthSessionResponse>> login(
     SocialLoginRequest request,
   ) async {
-    final _extra = <String, dynamic>{};
+    final _extra = <String, dynamic>{'skip_auth': true};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
     final _data = request;

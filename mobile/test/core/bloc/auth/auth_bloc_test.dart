@@ -364,7 +364,14 @@ void main() {
     bloc.add(const AuthEvent.entitlementRefreshRequested());
     await Future<void>.delayed(Duration.zero);
 
-    expect(bloc.state, const AuthState.unauthenticated());
+    // Carries the backend's reason like every other teardown, so it cannot
+    // report a successful sign-out or split into a second redirect.
+    expect(
+      bloc.state,
+      const AuthState.unauthenticated(
+        reason: AppErrorCodeConstants.invalidSession,
+      ),
+    );
     await bloc.close();
   });
 
@@ -756,6 +763,186 @@ void main() {
       await bloc.close();
     });
   });
+
+  group('expired session', () {
+    test('reports the backend code, not a successful sign-out', () async {
+      final secureStore = _MutableSecureStore({
+        TokenInterceptor.accessTokenKey: 'access',
+        TokenInterceptor.refreshTokenKey: 'refresh',
+        'app.user': '{}',
+      });
+      final logoutRepository = _LogoutAuthRepository();
+      final bloc = AuthBloc(
+        logoutRepository,
+        LocalAuthSessionStore(secureStore),
+        _UnusedUserRepository(),
+        _PaymentRepository(),
+      );
+
+      bloc.add(const AuthEvent.sessionExpired('AUTH-001'));
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+      expect(
+        bloc.state,
+        const AuthState.unauthenticated(
+          reason: AppErrorCodeConstants.invalidSession,
+        ),
+      );
+      expect(secureStore.values, isEmpty);
+      expect(
+        logoutRepository.logoutCalls,
+        0,
+        reason: 'the session is already dead; calling it earns another 401',
+      );
+      await bloc.close();
+    });
+
+    test('falls back to the expired reason for a bare 401', () async {
+      final bloc = _bloc();
+
+      bloc.add(const AuthEvent.sessionExpired(null));
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+      expect(
+        bloc.state,
+        const AuthState.unauthenticated(
+          reason: AppErrorCodeConstants.sessionExpiredReason,
+        ),
+      );
+      await bloc.close();
+    });
+
+    test('startup reports the same reason the interceptor would', () async {
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+      );
+      final bloc = _bloc(
+        store: _RestoredSessionStore(user),
+        userRepository: _ExpiredSessionUserRepository(
+          _unauthorized(AppErrorCodeConstants.invalidSession),
+        ),
+      );
+
+      bloc.add(const AuthEvent.startupRequested());
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+      expect(
+        bloc.state,
+        const AuthState.unauthenticated(
+          reason: AppErrorCodeConstants.invalidSession,
+        ),
+      );
+      await bloc.close();
+    });
+
+    test('emits once when both teardown paths fire for one session', () async {
+      // The real sequence behind the bug: /user/me 401s during startup while
+      // the interceptor independently tears the same dead session down. Two
+      // different reasons meant two states, so the redirect ran twice.
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+      );
+      final bloc = _bloc(
+        store: _RestoredSessionStore(user),
+        userRepository: _ExpiredSessionUserRepository(
+          _unauthorized(AppErrorCodeConstants.invalidSession),
+        ),
+      );
+      final unauthenticated = <AuthState>[];
+      final subscription = bloc.stream
+          .where((state) => state is AuthUnauthenticated)
+          .listen(unauthenticated.add);
+
+      bloc.add(const AuthEvent.startupRequested());
+      bloc.add(
+        const AuthEvent.sessionExpired(AppErrorCodeConstants.invalidSession),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(
+        unauthenticated,
+        hasLength(1),
+        reason: 'one dead session must redirect to /login exactly once',
+      );
+      await subscription.cancel();
+      await bloc.close();
+    });
+
+    test('keeps the success confirmation for a user-initiated logout', () async {
+      final bloc = AuthBloc(
+        _LogoutAuthRepository(),
+        LocalAuthSessionStore(_MutableSecureStore({})),
+        _UnusedUserRepository(),
+        _PaymentRepository(),
+      );
+
+      bloc.add(const AuthEvent.loggedOut());
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+      expect(
+        bloc.state,
+        const AuthState.unauthenticated(
+          reason: AppErrorCodeConstants.logoutReason,
+        ),
+      );
+      await bloc.close();
+    });
+
+    test('stays silent when onboarding resets its own session', () async {
+      final bloc = AuthBloc(
+        _LogoutAuthRepository(),
+        LocalAuthSessionStore(_MutableSecureStore({})),
+        _UnusedUserRepository(),
+        _PaymentRepository(),
+      );
+
+      bloc.add(
+        const AuthEvent.loggedOut(
+          reason: AppErrorCodeConstants.onboardingResetReason,
+        ),
+      );
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+      expect(
+        bloc.state,
+        const AuthState.unauthenticated(
+          reason: AppErrorCodeConstants.onboardingResetReason,
+        ),
+      );
+      await bloc.close();
+    });
+  });
+}
+
+/// A 401 envelope carrying [code], as the backend actually returns it.
+ApiException _unauthorized(String code) => ApiException.error(
+  DioException(
+    requestOptions: RequestOptions(path: '/user/me'),
+    response: Response<Map<String, dynamic>>(
+      requestOptions: RequestOptions(path: '/user/me'),
+      statusCode: 401,
+      data: {'message': 'Session expired', 'error': {'code': code}},
+    ),
+    type: DioExceptionType.badResponse,
+  ),
+);
+
+final class _ExpiredSessionUserRepository implements IUserRepository {
+  _ExpiredSessionUserRepository(this.error);
+
+  final ApiException error;
+
+  @override
+  Future<UserEntity> fetchMe() async => throw error;
+
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 AuthBloc _bloc({

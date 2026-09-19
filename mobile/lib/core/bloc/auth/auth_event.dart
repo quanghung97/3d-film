@@ -39,7 +39,20 @@ sealed class AuthEvent with _$AuthEvent {
       AuthOnboardingSessionSaved;
 
   /// Fired on sign-out.
-  const factory AuthEvent.loggedOut() = AuthLoggedOut;
+  ///
+  /// [reason] is what the resulting unauthenticated state reports to the user,
+  /// defaulting to the "signed out successfully" confirmation. An automatic
+  /// sign-out the user did not ask for must pass a silent reason instead.
+  const factory AuthEvent.loggedOut({
+    @Default(AppErrorCodeConstants.logoutReason) String reason,
+  }) = AuthLoggedOut;
+
+  /// Fired when the backend rejected the session itself.
+  ///
+  /// [code] is the backend business code that invalidated it (null when the
+  /// 401 carried no envelope), so the user is told their session ended rather
+  /// than that they signed out successfully.
+  const factory AuthEvent.sessionExpired(String? code) = AuthSessionExpired;
 
   /// Fired on account deletion.
   const factory AuthEvent.deleteAccount() = AuthDeleteAccount;

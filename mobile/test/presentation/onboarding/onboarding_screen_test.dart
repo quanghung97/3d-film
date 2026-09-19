@@ -186,11 +186,12 @@ void main() {
       expect(find.byKey(OnboardingKey.carousel), findsNothing);
       expect(find.byKey(OnboardingKey.pageView), findsNothing);
       expect(authBloc.logoutCalls, 0);
-      // Logging out carries the reason that drives the "signed out" toast.
+      // The app reset this session; the user never asked to sign out, so the
+      // reason is one that announces nothing.
       expect(
         authBloc.state,
         const AuthState.unauthenticated(
-          reason: AppErrorCodeConstants.logoutReason,
+          reason: AppErrorCodeConstants.onboardingResetReason,
         ),
       );
     },

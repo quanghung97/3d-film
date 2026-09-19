@@ -55,6 +55,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthOnboardingSnapshotUpdated>(_onOnboardingSnapshotUpdated);
     on<AuthOnboardingSessionSaved>(_onOnboardingSessionSaved);
     on<AuthLoggedOut>(_onLoggedOut);
+    on<AuthSessionExpired>(_onSessionExpired);
     on<AuthDeleteAccount>(_onDeleteAccount);
   }
 
@@ -85,7 +86,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } on ApiException catch (e) {
       if (e.isUnauthorized) {
         await _clearConversationCache(previousOwnerId);
-        emit(const AuthState.unauthenticated());
+        emit(_unauthenticatedFor(e));
         return;
       }
       user = session?.cachedUser;
@@ -149,7 +150,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       if (error.isUnauthorized) {
         await _localAuthSession.clear();
         await _clearConversationCache(userId);
-        emit(const AuthState.unauthenticated());
+        emit(_unauthenticatedFor(error));
         return;
       }
       _emitUserState(emit, user, entitlementRefreshError: error);
@@ -298,12 +299,34 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     } on ApiException {
       // A network/server failure must not keep the user signed in locally.
     } finally {
-      await _clearAllDataAndLogout(
-        ownerId,
-        emit,
-        reason: AppErrorCodeConstants.logoutReason,
-      );
+      await _clearAllDataAndLogout(ownerId, emit, reason: event.reason);
     }
+  }
+
+  /// Tears down a session the backend has already rejected.
+  ///
+  /// Unlike [_onLoggedOut] this never calls the logout endpoint: the
+  /// credential is dead, so the call could only earn another 401. The reason
+  /// carries the backend's own code so the user is told their session ended
+  /// rather than that they signed out successfully.
+  Future<void> _onSessionExpired(
+    AuthSessionExpired event,
+    Emitter<AuthState> emit,
+  ) async {
+    var ownerId = state.user?.id;
+    if (ownerId == null) {
+      try {
+        ownerId = (await _localAuthSession.read())?.cachedUser.id;
+      } catch (_) {
+        // A malformed cached profile must not prevent the teardown.
+      }
+    }
+
+    await _clearAllDataAndLogout(
+      ownerId,
+      emit,
+      reason: event.code ?? AppErrorCodeConstants.sessionExpiredReason,
+    );
   }
 
   Future<void> _onDeleteAccount(
@@ -410,4 +433,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   }) async {
     emit(AuthState.unauthenticated(reason: reason));
   }
+
+  /// The unauthenticated state for a 401 raised inside this bloc.
+  ///
+  /// Carries the same reason the token interceptor reports for the same dead
+  /// session, so the two teardown paths produce one equal state — which the
+  /// bloc collapses into a single emission, and therefore a single redirect.
+  AuthState _unauthenticatedFor(ApiException error) => AuthState.unauthenticated(
+    reason: error.code ?? AppErrorCodeConstants.sessionExpiredReason,
+  );
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -27,11 +28,7 @@ void main() {
       final appDio = Dio()..httpClientAdapter = appAdapter;
       final refreshDio = Dio()..httpClientAdapter = refreshAdapter;
       appDio.interceptors.add(
-        TokenInterceptor(
-          dio: appDio,
-          refreshDio: refreshDio,
-          store: secureStore,
-        ),
+        _interceptor(dio: appDio, refreshDio: refreshDio, store: secureStore),
       );
 
       final response = await appDio.get<Map<String, dynamic>>('/protected');
@@ -64,11 +61,7 @@ void main() {
             (_, _) => _jsonResponse({'message': 'nope'}, 401),
           );
         appDio.interceptors.add(
-          TokenInterceptor(
-            dio: appDio,
-            refreshDio: refreshDio,
-            store: secureStore,
-          ),
+          _interceptor(dio: appDio, refreshDio: refreshDio, store: secureStore),
         );
 
         await expectLater(
@@ -94,11 +87,7 @@ void main() {
         );
       final refreshDio = Dio()..httpClientAdapter = refreshAdapter;
       appDio.interceptors.add(
-        TokenInterceptor(
-          dio: appDio,
-          refreshDio: refreshDio,
-          store: secureStore,
-        ),
+        _interceptor(dio: appDio, refreshDio: refreshDio, store: secureStore),
       );
 
       await expectLater(
@@ -132,11 +121,7 @@ void main() {
           (_, _) => _jsonResponse({'message': 'nope'}, 401),
         );
       appDio.interceptors.add(
-        TokenInterceptor(
-          dio: appDio,
-          refreshDio: refreshDio,
-          store: secureStore,
-        ),
+        _interceptor(dio: appDio, refreshDio: refreshDio, store: secureStore),
       );
 
       await expectLater(
@@ -163,11 +148,7 @@ void main() {
               _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
         );
       appDio.interceptors.add(
-        TokenInterceptor(
-          dio: appDio,
-          refreshDio: refreshDio,
-          store: secureStore,
-        ),
+        _interceptor(dio: appDio, refreshDio: refreshDio, store: secureStore),
       );
 
       await expectLater(
@@ -217,7 +198,212 @@ void main() {
       );
     });
   });
+
+  group('dead session', () {
+    test('announces the backend code once for parallel 401s', () async {
+      final expiredCodes = <String?>[];
+      final store = _MemorySecureStore({
+        TokenInterceptor.accessTokenKey: 'old-access',
+        TokenInterceptor.refreshTokenKey: 'old-refresh',
+      });
+      final appDio = Dio()
+        ..httpClientAdapter = _Adapter(
+          (_, _) =>
+              _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
+        );
+      final refreshDio = Dio()
+        ..httpClientAdapter = _Adapter(
+          (_, _) =>
+              _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
+        );
+      appDio.interceptors.add(
+        _interceptor(
+          dio: appDio,
+          refreshDio: refreshDio,
+          store: store,
+          expiredCodes: expiredCodes,
+        ),
+      );
+
+      await Future.wait([
+        _swallow(appDio.get<dynamic>('/a')),
+        _swallow(appDio.get<dynamic>('/b')),
+        _swallow(appDio.get<dynamic>('/c')),
+      ]);
+
+      expect(
+        expiredCodes,
+        ['AUTH-006'],
+        reason: 'one dead session must announce exactly once',
+      );
+    });
+
+    test('cancels a request already in flight when the session dies', () async {
+      final store = _MemorySecureStore({
+        TokenInterceptor.accessTokenKey: 'old-access',
+        TokenInterceptor.refreshTokenKey: 'old-refresh',
+      });
+      // The slow request is still open when the fast one kills the session.
+      final slowRequest = Completer<void>();
+      final appDio = Dio()
+        ..httpClientAdapter = _Adapter((options, _) async {
+          if (options.path == '/slow') await slowRequest.future;
+          return _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401);
+        });
+      final refreshDio = Dio()
+        ..httpClientAdapter = _Adapter(
+          (_, _) =>
+              _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
+        );
+      appDio.interceptors.add(
+        _interceptor(dio: appDio, refreshDio: refreshDio, store: store),
+      );
+
+      final slow = appDio.get<dynamic>('/slow');
+      await _swallow(appDio.get<dynamic>('/fast'));
+
+      await expectLater(
+        slow,
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.type,
+            'type',
+            DioExceptionType.cancel,
+          ),
+        ),
+      );
+      slowRequest.complete();
+    });
+
+    test('rejects a later request without sending it', () async {
+      final store = _MemorySecureStore({
+        TokenInterceptor.accessTokenKey: 'old-access',
+        TokenInterceptor.refreshTokenKey: 'old-refresh',
+      });
+      final appAdapter = _Adapter(
+        (_, _) => _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
+      );
+      final appDio = Dio()..httpClientAdapter = appAdapter;
+      final refreshDio = Dio()
+        ..httpClientAdapter = _Adapter(
+          (_, _) =>
+              _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
+        );
+      appDio.interceptors.add(
+        _interceptor(dio: appDio, refreshDio: refreshDio, store: store),
+      );
+
+      await _swallow(appDio.get<dynamic>('/protected'));
+      final callsAfterLogout = appAdapter.calls;
+
+      await expectLater(
+        appDio.get<dynamic>('/again'),
+        throwsA(
+          isA<DioException>().having(
+            (e) => e.type,
+            'type',
+            DioExceptionType.cancel,
+          ),
+        ),
+      );
+      expect(
+        appAdapter.calls,
+        callsAfterLogout,
+        reason: 'a dead session must not reach the network again',
+      );
+    });
+
+    test('still lets sign-in through, so the user can recover', () async {
+      final store = _MemorySecureStore({
+        TokenInterceptor.accessTokenKey: 'old-access',
+        TokenInterceptor.refreshTokenKey: 'old-refresh',
+      });
+      final appAdapter = _Adapter(
+        (options, _) => options.path == '/auth/social'
+            ? _jsonResponse({'ok': true}, 200)
+            : _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
+      );
+      final appDio = Dio()..httpClientAdapter = appAdapter;
+      final refreshDio = Dio()
+        ..httpClientAdapter = _Adapter(
+          (_, _) =>
+              _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
+        );
+      appDio.interceptors.add(
+        _interceptor(dio: appDio, refreshDio: refreshDio, store: store),
+      );
+
+      await _swallow(appDio.get<dynamic>('/protected'));
+
+      final response = await appDio.post<Map<String, dynamic>>(
+        '/auth/social',
+        options: Options(
+          extra: const {TokenInterceptor.skipAuthKey: true},
+        ),
+      );
+
+      expect(
+        response.data,
+        {'ok': true},
+        reason: 'blocking sign-in would strand the user permanently',
+      );
+    });
+
+    test('reopens the gate once a new token is stored', () async {
+      final store = _MemorySecureStore({
+        TokenInterceptor.accessTokenKey: 'old-access',
+        TokenInterceptor.refreshTokenKey: 'old-refresh',
+      });
+      final appAdapter = _Adapter(
+        (options, _) => options.headers['Authorization'] == 'Bearer fresh'
+            ? _jsonResponse({'ok': true}, 200)
+            : _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
+      );
+      final appDio = Dio()..httpClientAdapter = appAdapter;
+      final refreshDio = Dio()
+        ..httpClientAdapter = _Adapter(
+          (_, _) =>
+              _jsonResponse({'error': 'expired', 'code': 'AUTH-006'}, 401),
+        );
+      appDio.interceptors.add(
+        _interceptor(dio: appDio, refreshDio: refreshDio, store: store),
+      );
+
+      await _swallow(appDio.get<dynamic>('/protected'));
+      // Signing in again writes a fresh pair through LocalAuthSessionStore.
+      store.values[TokenInterceptor.accessTokenKey] = 'fresh';
+      store.values[TokenInterceptor.refreshTokenKey] = 'fresh-refresh';
+
+      final response = await appDio.get<Map<String, dynamic>>('/protected');
+
+      expect(response.data, {'ok': true});
+    });
+  });
 }
+
+Future<void> _swallow(Future<void> request) async {
+  try {
+    await request;
+  } on DioException {
+    // The failure itself is what arms the behavior under test.
+  }
+}
+
+/// Builds the interceptor under test, recording what it announced.
+///
+/// [expiredCodes] receives one entry per announced dead session, so a test can
+/// assert both the reported code and that N parallel 401s announce only once.
+TokenInterceptor _interceptor({
+  required Dio dio,
+  required Dio refreshDio,
+  required SecureStore store,
+  List<String?>? expiredCodes,
+}) => TokenInterceptor(
+  dio: dio,
+  refreshDio: refreshDio,
+  store: store,
+  onSessionExpired: (code) => expiredCodes?.add(code),
+);
 
 Map<String, dynamic> _refreshEnvelope() => {
   'success': true,
@@ -257,7 +443,8 @@ ResponseBody _jsonResponse(Object body, int statusCode) =>
 final class _Adapter implements HttpClientAdapter {
   _Adapter(this._respond);
 
-  final ResponseBody Function(RequestOptions options, int call) _respond;
+  final FutureOr<ResponseBody> Function(RequestOptions options, int call)
+  _respond;
   int calls = 0;
 
   @override

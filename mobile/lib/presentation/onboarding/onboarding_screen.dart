@@ -11,6 +11,7 @@ import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -74,7 +75,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     _showCarousel = ValueNotifier(!_shouldLogout && _initialUser == null);
 
     if (_shouldLogout) {
-      context.read<AuthBloc>().add(const AuthEvent.loggedOut());
+      // The app reset this unfinished session; the user did not ask to sign
+      // out, so nothing is announced.
+      context.read<AuthBloc>().add(
+        const AuthEvent.loggedOut(
+          reason: AppErrorCodeConstants.onboardingResetReason,
+        ),
+      );
       return;
     }
 

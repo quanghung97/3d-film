@@ -55,7 +55,7 @@ extension AuthEventPatterns on AuthEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStartupRequested value)?  startupRequested,TResult Function( AuthSessionAdopted value)?  sessionAdopted,TResult Function( AuthLoginSucceeded value)?  loginSucceeded,TResult Function( AuthEntitlementRefreshRequested value)?  entitlementRefreshRequested,TResult Function( AuthEntitlementSnapshotReceived value)?  entitlementSnapshotReceived,TResult Function( AuthEntitlementSnapshotApplied value)?  entitlementSnapshotApplied,TResult Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult Function( AuthLoggedOut value)?  loggedOut,TResult Function( AuthDeleteAccount value)?  deleteAccount,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( AuthStartupRequested value)?  startupRequested,TResult Function( AuthSessionAdopted value)?  sessionAdopted,TResult Function( AuthLoginSucceeded value)?  loginSucceeded,TResult Function( AuthEntitlementRefreshRequested value)?  entitlementRefreshRequested,TResult Function( AuthEntitlementSnapshotReceived value)?  entitlementSnapshotReceived,TResult Function( AuthEntitlementSnapshotApplied value)?  entitlementSnapshotApplied,TResult Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult Function( AuthLoggedOut value)?  loggedOut,TResult Function( AuthSessionExpired value)?  sessionExpired,TResult Function( AuthDeleteAccount value)?  deleteAccount,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
@@ -67,7 +67,8 @@ return entitlementSnapshotReceived(_that);case AuthEntitlementSnapshotApplied() 
 return entitlementSnapshotApplied(_that);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
 return onboardingSnapshotUpdated(_that);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
 return onboardingSessionSaved(_that);case AuthLoggedOut() when loggedOut != null:
-return loggedOut(_that);case AuthDeleteAccount() when deleteAccount != null:
+return loggedOut(_that);case AuthSessionExpired() when sessionExpired != null:
+return sessionExpired(_that);case AuthDeleteAccount() when deleteAccount != null:
 return deleteAccount(_that);case _:
   return orElse();
 
@@ -86,7 +87,7 @@ return deleteAccount(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStartupRequested value)  startupRequested,required TResult Function( AuthSessionAdopted value)  sessionAdopted,required TResult Function( AuthLoginSucceeded value)  loginSucceeded,required TResult Function( AuthEntitlementRefreshRequested value)  entitlementRefreshRequested,required TResult Function( AuthEntitlementSnapshotReceived value)  entitlementSnapshotReceived,required TResult Function( AuthEntitlementSnapshotApplied value)  entitlementSnapshotApplied,required TResult Function( AuthOnboardingSnapshotUpdated value)  onboardingSnapshotUpdated,required TResult Function( AuthOnboardingSessionSaved value)  onboardingSessionSaved,required TResult Function( AuthLoggedOut value)  loggedOut,required TResult Function( AuthDeleteAccount value)  deleteAccount,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( AuthStartupRequested value)  startupRequested,required TResult Function( AuthSessionAdopted value)  sessionAdopted,required TResult Function( AuthLoginSucceeded value)  loginSucceeded,required TResult Function( AuthEntitlementRefreshRequested value)  entitlementRefreshRequested,required TResult Function( AuthEntitlementSnapshotReceived value)  entitlementSnapshotReceived,required TResult Function( AuthEntitlementSnapshotApplied value)  entitlementSnapshotApplied,required TResult Function( AuthOnboardingSnapshotUpdated value)  onboardingSnapshotUpdated,required TResult Function( AuthOnboardingSessionSaved value)  onboardingSessionSaved,required TResult Function( AuthLoggedOut value)  loggedOut,required TResult Function( AuthSessionExpired value)  sessionExpired,required TResult Function( AuthDeleteAccount value)  deleteAccount,}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested():
@@ -98,7 +99,8 @@ return entitlementSnapshotReceived(_that);case AuthEntitlementSnapshotApplied():
 return entitlementSnapshotApplied(_that);case AuthOnboardingSnapshotUpdated():
 return onboardingSnapshotUpdated(_that);case AuthOnboardingSessionSaved():
 return onboardingSessionSaved(_that);case AuthLoggedOut():
-return loggedOut(_that);case AuthDeleteAccount():
+return loggedOut(_that);case AuthSessionExpired():
+return sessionExpired(_that);case AuthDeleteAccount():
 return deleteAccount(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -113,7 +115,7 @@ return deleteAccount(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStartupRequested value)?  startupRequested,TResult? Function( AuthSessionAdopted value)?  sessionAdopted,TResult? Function( AuthLoginSucceeded value)?  loginSucceeded,TResult? Function( AuthEntitlementRefreshRequested value)?  entitlementRefreshRequested,TResult? Function( AuthEntitlementSnapshotReceived value)?  entitlementSnapshotReceived,TResult? Function( AuthEntitlementSnapshotApplied value)?  entitlementSnapshotApplied,TResult? Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult? Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult? Function( AuthLoggedOut value)?  loggedOut,TResult? Function( AuthDeleteAccount value)?  deleteAccount,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( AuthStartupRequested value)?  startupRequested,TResult? Function( AuthSessionAdopted value)?  sessionAdopted,TResult? Function( AuthLoginSucceeded value)?  loginSucceeded,TResult? Function( AuthEntitlementRefreshRequested value)?  entitlementRefreshRequested,TResult? Function( AuthEntitlementSnapshotReceived value)?  entitlementSnapshotReceived,TResult? Function( AuthEntitlementSnapshotApplied value)?  entitlementSnapshotApplied,TResult? Function( AuthOnboardingSnapshotUpdated value)?  onboardingSnapshotUpdated,TResult? Function( AuthOnboardingSessionSaved value)?  onboardingSessionSaved,TResult? Function( AuthLoggedOut value)?  loggedOut,TResult? Function( AuthSessionExpired value)?  sessionExpired,TResult? Function( AuthDeleteAccount value)?  deleteAccount,}){
 final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
@@ -125,7 +127,8 @@ return entitlementSnapshotReceived(_that);case AuthEntitlementSnapshotApplied() 
 return entitlementSnapshotApplied(_that);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
 return onboardingSnapshotUpdated(_that);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
 return onboardingSessionSaved(_that);case AuthLoggedOut() when loggedOut != null:
-return loggedOut(_that);case AuthDeleteAccount() when deleteAccount != null:
+return loggedOut(_that);case AuthSessionExpired() when sessionExpired != null:
+return sessionExpired(_that);case AuthDeleteAccount() when deleteAccount != null:
 return deleteAccount(_that);case _:
   return null;
 
@@ -143,7 +146,7 @@ return deleteAccount(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  startupRequested,TResult Function( AuthSessionEntity session)?  sessionAdopted,TResult Function( UserEntity user)?  loginSucceeded,TResult Function()?  entitlementRefreshRequested,TResult Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotReceived,TResult Function( PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotApplied,TResult Function( UserEntity user)?  onboardingSnapshotUpdated,TResult Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult Function()?  loggedOut,TResult Function()?  deleteAccount,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  startupRequested,TResult Function( AuthSessionEntity session)?  sessionAdopted,TResult Function( UserEntity user)?  loginSucceeded,TResult Function()?  entitlementRefreshRequested,TResult Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotReceived,TResult Function( PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotApplied,TResult Function( UserEntity user)?  onboardingSnapshotUpdated,TResult Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult Function( String reason)?  loggedOut,TResult Function( String? code)?  sessionExpired,TResult Function()?  deleteAccount,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
 return startupRequested();case AuthSessionAdopted() when sessionAdopted != null:
@@ -154,7 +157,8 @@ return entitlementSnapshotReceived(_that.userId,_that.requestId,_that.snapshot);
 return entitlementSnapshotApplied(_that.snapshot);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
 return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
 return onboardingSessionSaved(_that.session);case AuthLoggedOut() when loggedOut != null:
-return loggedOut();case AuthDeleteAccount() when deleteAccount != null:
+return loggedOut(_that.reason);case AuthSessionExpired() when sessionExpired != null:
+return sessionExpired(_that.code);case AuthDeleteAccount() when deleteAccount != null:
 return deleteAccount();case _:
   return orElse();
 
@@ -173,7 +177,7 @@ return deleteAccount();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  startupRequested,required TResult Function( AuthSessionEntity session)  sessionAdopted,required TResult Function( UserEntity user)  loginSucceeded,required TResult Function()  entitlementRefreshRequested,required TResult Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)  entitlementSnapshotReceived,required TResult Function( PaymentStateSnapshotEntity snapshot)  entitlementSnapshotApplied,required TResult Function( UserEntity user)  onboardingSnapshotUpdated,required TResult Function( AuthSessionEntity session)  onboardingSessionSaved,required TResult Function()  loggedOut,required TResult Function()  deleteAccount,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  startupRequested,required TResult Function( AuthSessionEntity session)  sessionAdopted,required TResult Function( UserEntity user)  loginSucceeded,required TResult Function()  entitlementRefreshRequested,required TResult Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)  entitlementSnapshotReceived,required TResult Function( PaymentStateSnapshotEntity snapshot)  entitlementSnapshotApplied,required TResult Function( UserEntity user)  onboardingSnapshotUpdated,required TResult Function( AuthSessionEntity session)  onboardingSessionSaved,required TResult Function( String reason)  loggedOut,required TResult Function( String? code)  sessionExpired,required TResult Function()  deleteAccount,}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested():
 return startupRequested();case AuthSessionAdopted():
@@ -184,7 +188,8 @@ return entitlementSnapshotReceived(_that.userId,_that.requestId,_that.snapshot);
 return entitlementSnapshotApplied(_that.snapshot);case AuthOnboardingSnapshotUpdated():
 return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved():
 return onboardingSessionSaved(_that.session);case AuthLoggedOut():
-return loggedOut();case AuthDeleteAccount():
+return loggedOut(_that.reason);case AuthSessionExpired():
+return sessionExpired(_that.code);case AuthDeleteAccount():
 return deleteAccount();}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -199,7 +204,7 @@ return deleteAccount();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  startupRequested,TResult? Function( AuthSessionEntity session)?  sessionAdopted,TResult? Function( UserEntity user)?  loginSucceeded,TResult? Function()?  entitlementRefreshRequested,TResult? Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotReceived,TResult? Function( PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotApplied,TResult? Function( UserEntity user)?  onboardingSnapshotUpdated,TResult? Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult? Function()?  loggedOut,TResult? Function()?  deleteAccount,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  startupRequested,TResult? Function( AuthSessionEntity session)?  sessionAdopted,TResult? Function( UserEntity user)?  loginSucceeded,TResult? Function()?  entitlementRefreshRequested,TResult? Function( String userId,  int requestId,  PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotReceived,TResult? Function( PaymentStateSnapshotEntity snapshot)?  entitlementSnapshotApplied,TResult? Function( UserEntity user)?  onboardingSnapshotUpdated,TResult? Function( AuthSessionEntity session)?  onboardingSessionSaved,TResult? Function( String reason)?  loggedOut,TResult? Function( String? code)?  sessionExpired,TResult? Function()?  deleteAccount,}) {final _that = this;
 switch (_that) {
 case AuthStartupRequested() when startupRequested != null:
 return startupRequested();case AuthSessionAdopted() when sessionAdopted != null:
@@ -210,7 +215,8 @@ return entitlementSnapshotReceived(_that.userId,_that.requestId,_that.snapshot);
 return entitlementSnapshotApplied(_that.snapshot);case AuthOnboardingSnapshotUpdated() when onboardingSnapshotUpdated != null:
 return onboardingSnapshotUpdated(_that.user);case AuthOnboardingSessionSaved() when onboardingSessionSaved != null:
 return onboardingSessionSaved(_that.session);case AuthLoggedOut() when loggedOut != null:
-return loggedOut();case AuthDeleteAccount() when deleteAccount != null:
+return loggedOut(_that.reason);case AuthSessionExpired() when sessionExpired != null:
+return sessionExpired(_that.code);case AuthDeleteAccount() when deleteAccount != null:
 return deleteAccount();case _:
   return null;
 
@@ -741,33 +747,133 @@ $AuthSessionEntityCopyWith<$Res> get session {
 
 
 class AuthLoggedOut implements AuthEvent {
-  const AuthLoggedOut();
+  const AuthLoggedOut({this.reason = AppErrorCodeConstants.logoutReason});
   
 
+@JsonKey() final  String reason;
 
-
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthLoggedOutCopyWith<AuthLoggedOut> get copyWith => _$AuthLoggedOutCopyWithImpl<AuthLoggedOut>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLoggedOut);
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLoggedOut&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode => Object.hash(runtimeType,reason);
 
 @override
 String toString() {
-  return 'AuthEvent.loggedOut()';
+  return 'AuthEvent.loggedOut(reason: $reason)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $AuthLoggedOutCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $AuthLoggedOutCopyWith(AuthLoggedOut value, $Res Function(AuthLoggedOut) _then) = _$AuthLoggedOutCopyWithImpl;
+@useResult
+$Res call({
+ String reason
+});
 
 
+
+
+}
+/// @nodoc
+class _$AuthLoggedOutCopyWithImpl<$Res>
+    implements $AuthLoggedOutCopyWith<$Res> {
+  _$AuthLoggedOutCopyWithImpl(this._self, this._then);
+
+  final AuthLoggedOut _self;
+  final $Res Function(AuthLoggedOut) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? reason = null,}) {
+  return _then(AuthLoggedOut(
+reason: null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AuthSessionExpired implements AuthEvent {
+  const AuthSessionExpired(this.code);
+  
+
+ final  String? code;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AuthSessionExpiredCopyWith<AuthSessionExpired> get copyWith => _$AuthSessionExpiredCopyWithImpl<AuthSessionExpired>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionExpired&&(identical(other.code, code) || other.code == code));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,code);
+
+@override
+String toString() {
+  return 'AuthEvent.sessionExpired(code: $code)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AuthSessionExpiredCopyWith<$Res> implements $AuthEventCopyWith<$Res> {
+  factory $AuthSessionExpiredCopyWith(AuthSessionExpired value, $Res Function(AuthSessionExpired) _then) = _$AuthSessionExpiredCopyWithImpl;
+@useResult
+$Res call({
+ String? code
+});
+
+
+
+
+}
+/// @nodoc
+class _$AuthSessionExpiredCopyWithImpl<$Res>
+    implements $AuthSessionExpiredCopyWith<$Res> {
+  _$AuthSessionExpiredCopyWithImpl(this._self, this._then);
+
+  final AuthSessionExpired _self;
+  final $Res Function(AuthSessionExpired) _then;
+
+/// Create a copy of AuthEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? code = freezed,}) {
+  return _then(AuthSessionExpired(
+freezed == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
 
 /// @nodoc
 

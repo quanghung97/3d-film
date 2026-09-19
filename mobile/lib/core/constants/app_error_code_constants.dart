@@ -1,3 +1,4 @@
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 
 /// Backend business error codes returned by the LifeLight API.
@@ -365,9 +366,27 @@ abstract final class AppErrorCodeConstants {
 
   static const String deleteAccountReason = 'DELETE-001';
   static const String logoutReason = 'LOGOUT-001';
+
+  /// The session died without the backend naming a code (a bare 401).
+  ///
+  /// Client-side only, like [logoutReason]: it exists so a forced sign-out
+  /// still reports an expired session rather than falling back to the
+  /// user-initiated "signed out successfully" confirmation.
+  static const String sessionExpiredReason = 'SESSION-001';
+
+  /// The app reset an unfinished onboarding session on cold start.
+  ///
+  /// Client-side only and deliberately absent from [displayMessage]'s switch:
+  /// the user did not ask to sign out, so nothing is announced.
+  static const String onboardingResetReason = 'ONBOARDING-001';
 }
 
 extension AppErrorCodeConstantsHelpers on String {
+  /// The toast copy for an unauthenticated state carrying this reason, or an
+  /// empty string when the sign-out should pass silently.
+  ///
+  /// Only a sign-out the user actually asked for may confirm success; every
+  /// other teardown keeps the backend's own meaning.
   String get displayMessage {
     switch (this) {
       case AppErrorCodeConstants.deleteAccountReason:
@@ -375,8 +394,25 @@ extension AppErrorCodeConstantsHelpers on String {
       case AppErrorCodeConstants.logoutReason:
         return l10n.logoutSuccess;
 
+      case AppErrorCodeConstants.invalidSession:
+        return l10n.apiErrorAuthAccountUnavailable;
+      case AppErrorCodeConstants.invalidRefreshToken:
+      case AppErrorCodeConstants.sessionExpiredReason:
+        return l10n.apiErrorAuthSessionExpired;
+      case AppErrorCodeConstants.sessionRevoked:
+      case AppErrorCodeConstants.refreshTokenReuse:
+        return l10n.apiErrorAuthSessionRevoked;
+
       default:
         return '';
     }
   }
+
+  /// The toast styling for this reason: only a user-initiated sign-out or a
+  /// completed account deletion is a success, everything else is a failure.
+  AppToastType get displayToastType =>
+      this == AppErrorCodeConstants.logoutReason ||
+          this == AppErrorCodeConstants.deleteAccountReason
+      ? AppToastType.success
+      : AppToastType.error;
 }

@@ -57,7 +57,7 @@ class _LifelightAppState extends State<LifelightApp> {
       final msg = reason?.displayMessage ?? '';
       if (msg.isNotEmpty) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          AppToast.show(message: msg);
+          AppToast.show(message: msg, type: reason!.displayToastType);
         });
       }
     }
