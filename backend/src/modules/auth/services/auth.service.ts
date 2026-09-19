@@ -203,7 +203,7 @@ export class AuthService {
             // Backfill the USER's display name / avatar from the provider when
             // missing. Apple only emits name/email on the FIRST authorization, so
             // this is the durable place we keep them.
-            const providerName = this.deriveName(identity);
+            const providerName = this.deriveName(identity, dto.full_name);
             const providerAvatar = identity.avatarUrl ?? null;
             const onboarding =
               providerName && !owner.name
@@ -324,7 +324,7 @@ export class AuthService {
       // UniqueConstraintViolationException on flush — recover idempotently by
       // loading the now-existing identity instead of surfacing a 500.
       try {
-        const providerName = this.deriveName(identity);
+        const providerName = this.deriveName(identity, dto.full_name);
         const created = tx.create(
           User,
           {
@@ -866,12 +866,23 @@ export class AuthService {
 
   /**
    * Derive a display name for the USER from the provider identity: prefer the
-   * provider's display name, then fall back to "first last".
+   * provider's display name, then "first last".
+   *
+   * [fallback] is the client-supplied `full_name` and is consulted LAST, only
+   * when the verified identity carries no name — Apple omits the name on every
+   * authorization after the first, and never puts it in the identity token.
+   * Being unverified input it can only fill a gap, never override a
+   * provider-attested value.
    */
-  private deriveName(identity: SocialIdentity): string | null {
+  private deriveName(
+    identity: SocialIdentity,
+    fallback?: string,
+  ): string | null {
     if (identity.displayName) return identity.displayName;
     const parts = [identity.firstName, identity.lastName].filter(Boolean);
-    return parts.length ? parts.join(' ') : null;
+    if (parts.length) return parts.join(' ');
+    const trimmed = fallback?.trim();
+    return trimmed ? trimmed : null;
   }
 
   /**

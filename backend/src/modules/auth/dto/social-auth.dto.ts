@@ -4,6 +4,7 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  MaxLength,
 } from 'class-validator';
 
 import { Language } from '@common/enums';
@@ -37,6 +38,22 @@ export class SocialAuthDto {
   @IsString()
   @IsNotEmpty()
   authorization_code?: string;
+
+  /**
+   * Display name captured by the client at sign-in, used ONLY as a fallback
+   * when the verified identity carries no name of its own. Apple returns
+   * `givenName`/`familyName` exclusively on the FIRST authorization and never
+   * inside the identity token, so without this an Apple account is created
+   * with no name at all.
+   *
+   * Unverified client input: it never establishes identity, never overwrites a
+   * provider-attested name, and never overwrites an existing stored name.
+   */
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  full_name?: string;
 
   @IsEnum(Language)
   language!: Language;

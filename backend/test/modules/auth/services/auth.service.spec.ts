@@ -556,6 +556,54 @@ describe('AuthService.social', () => {
       });
     });
 
+    it('falls back to the client-supplied full_name when Apple omits the name', async () => {
+      // Apple returns givenName/familyName ONLY on the first authorization, and
+      // never inside the identity token, so the verified identity carries no
+      // name at all. Without the client-supplied fallback every Apple account
+      // would be created with name: null.
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({
+          providerUserId: 'apple-123',
+          email: 'a@example.com',
+        }),
+      );
+      const { em, created } = buildEm(() => null);
+      const service = await buildService(em);
+
+      await service.social({
+        ...baseDto,
+        provider: 'apple',
+        full_name: 'Apple Alice',
+      });
+
+      expect(
+        created.find((entry) => entry.entity === User)?.data,
+      ).toMatchObject({
+        name: 'Apple Alice',
+        nameSource: 'social_default',
+      });
+    });
+
+    it('prefers the verified provider name over a client-supplied full_name', async () => {
+      // full_name is unverified client input. It is a fallback only — it must
+      // never override a name the provider actually attested to.
+      verifier.verify = jest.fn(() =>
+        Promise.resolve({
+          providerUserId: 'g-123',
+          email: 'a@example.com',
+          displayName: 'Provider Alice',
+        }),
+      );
+      const { em, created } = buildEm(() => null);
+      const service = await buildService(em);
+
+      await service.social({ ...baseDto, full_name: 'Spoofed Mallory' });
+
+      expect(
+        created.find((entry) => entry.entity === User)?.data,
+      ).toMatchObject({ name: 'Provider Alice' });
+    });
+
     it('never replaces an onboarding-authored name when a provider later returns one', async () => {
       const identity = {
         userId: 'user-uuid',
