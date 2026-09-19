@@ -1,0 +1,320 @@
+import { Inject, Injectable } from '@nestjs/common';
+import { EntityManager } from '@mikro-orm/postgresql';
+import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
+
+import type { AppConfig } from '@/config/app.config';
+import { AccountDeletionRequest } from '../entities/account-deletion-request.entity';
+import { DeletionRequestState } from '../enums';
+import {
+  DATA_DISPOSITION_REGISTRY,
+  DataDisposition,
+  LocatedByKind,
+  PURGE_PHASE_ORDER,
+  PurgePhase,
+  type DataDispositionEntry,
+} from '../registry/data-disposition.registry';
+import { ResidueCheckerService } from './residue-checker.service';
+
+/** How long a tombstone survives before the retention sweep removes it. */
+const TOMBSTONE_RETENTION_DAYS = 30;
+
+/**
+ * The asynchronous purge: physically removes a deleted account's data, proves
+ * the removal is complete, and only then deletes the `users` row.
+ *
+ * Driven entirely by the data-disposition registry, so this class contains no
+ * per-table knowledge of its own — the registry and the residue checker read
+ * the same structure, which is what makes "we deleted it" and "we verified it
+ * is gone" impossible to drift apart.
+ *
+ * Three properties matter more than anything else here:
+ *
+ * 1. ATTRIBUTION IS STAMPED FIRST. Two infrastructure payload shapes carry
+ *    identity only indirectly (turnId, assistantMessageId). Deleting domain
+ *    rows before stamping would destroy the only path to ownership — the purge
+ *    would erase its own evidence and strand rows nobody can ever attribute.
+ *
+ * 2. THE USERS ROW IS DELETED LAST, AND ONLY AFTER CERTIFICATION. This schema
+ *    has one FK to `users` (ON DELETE SET NULL), so `DELETE FROM users`
+ *    succeeds and silently orphans 33 tables. Ordering plus the residue gate
+ *    is the entire safety mechanism.
+ *
+ * 3. IT NEVER REVERTS. A failed purge leaves the account inaccessible and the
+ *    request in `residue_failed` for an operator. There is no path back to an
+ *    active account.
+ */
+@Injectable()
+export class PurgeExecutorService {
+  constructor(
+    private readonly em: EntityManager,
+    private readonly residue: ResidueCheckerService,
+    @Inject('APP_CONFIG') private readonly config: AppConfig,
+    @InjectPinoLogger(PurgeExecutorService.name)
+    private readonly logger: PinoLogger,
+  ) {}
+
+  async purge(deletionRequestId: string): Promise<void> {
+    // The Task 3a gate, enforced in code rather than by convention: nothing
+    // destructive runs until the production targetability discovery has been
+    // reviewed and this flag deliberately turned on.
+    if (!this.config.accountDeletion?.purgeEnabled) {
+      this.logger.warn(
+        `account purge is disabled; skipping request ${deletionRequestId}`,
+      );
+      return;
+    }
+
+    const request = await this.em.findOne(AccountDeletionRequest, {
+      id: deletionRequestId,
+    });
+    if (!request) {
+      // Terminal, not retryable: a missing request cannot appear later, and
+      // redriving would only fill the DLQ with an identifier we are deleting.
+      this.logger.error(
+        `deletion request ${deletionRequestId} not found; nothing to purge`,
+      );
+      return;
+    }
+
+    // SQS is at-least-once. A redelivery after completion must do nothing.
+    if (
+      request.state === DeletionRequestState.PURGED ||
+      request.userId == null
+    ) {
+      this.logger.info(
+        `deletion request ${deletionRequestId} already purged; no-op`,
+      );
+      return;
+    }
+
+    const userId = request.userId;
+    request.state = DeletionRequestState.PURGING;
+    request.attempts += 1;
+    await this.em.flush();
+
+    try {
+      for (const phase of PURGE_PHASE_ORDER) {
+        await this.runPhase(phase, userId);
+      }
+    } catch (err) {
+      request.state = DeletionRequestState.FAILED;
+      request.lastError =
+        err instanceof Error ? err.message : String(err).slice(0, 500);
+      await this.em.flush();
+      this.logger.error(
+        `purge of request ${deletionRequestId} failed: ${request.lastError}`,
+      );
+      // The account stays inaccessible. Never reverts to active.
+      return;
+    }
+
+    // THE GATE. Everything above may have succeeded and still left data behind
+    // — the database will not tell us. This is the only check that can.
+    const report = await this.residue.verify(userId);
+    request.residueCheckedAt = new Date();
+    if (!report.clean) {
+      request.state = DeletionRequestState.RESIDUE_FAILED;
+      request.lastError = `residue check found ${report.residues.length} finding(s)`;
+      await this.em.flush();
+      this.logger.error(
+        `residue check FAILED for request ${deletionRequestId}; users row retained for triage`,
+      );
+      return;
+    }
+
+    // Certified clean — now, and only now, the account record itself.
+    await this.deleteUsersRow(userId);
+    await this.tombstone(request);
+  }
+
+  /**
+   * Run one phase of the registry's ordered plan. Each phase is its own short
+   * transaction so an interrupted purge can be resumed rather than restarted.
+   */
+  private async runPhase(phase: PurgePhase, userId: string): Promise<void> {
+    // Handled inside the deletion request transaction (Task 4), not here.
+    if (phase === PurgePhase.SYNCHRONOUS_PRE_PURGE) return;
+    // Not table work: the account is already non-active and sessions revoked.
+    if (phase === PurgePhase.QUIESCE) return;
+    // The residue gate and the users row are handled explicitly by purge().
+    if (phase === PurgePhase.RESIDUE_CHECK || phase === PurgePhase.USERS) {
+      return;
+    }
+    if (phase === PurgePhase.STAMP_INFRASTRUCTURE_ATTRIBUTION) {
+      await this.stampInfrastructureAttribution(userId);
+      return;
+    }
+    if (phase === PurgePhase.TOMBSTONE_AND_SELF_CLEANUP) return;
+
+    const entries = DATA_DISPOSITION_REGISTRY.filter(
+      (entry) =>
+        entry.phase === phase &&
+        (entry.disposition === DataDisposition.DELETE ||
+          entry.disposition === DataDisposition.RE_KEY),
+    ).sort((a, b) => (a.phaseOrder ?? 0) - (b.phaseOrder ?? 0));
+
+    for (const entry of entries) {
+      await this.applyEntry(entry, userId);
+    }
+  }
+
+  /**
+   * Resolve `subject_user_id` on this user's infrastructure rows while the
+   * domain rows those payloads join through still exist. Runs before every
+   * domain deletion — see property (1) in the class docblock.
+   *
+   * Idempotent: rows already stamped are skipped, so a resumed purge re-runs
+   * this harmlessly.
+   */
+  private async stampInfrastructureAttribution(userId: string): Promise<void> {
+    const conn = this.em.getConnection();
+
+    for (const table of ['outbox_messages', 'worker_failed_jobs']) {
+      // Direct: the payload carries the userId itself.
+      await conn.execute(
+        `UPDATE "${table}" SET "subject_user_id" = ?
+         WHERE "subject_user_id" IS NULL AND payload->>'userId' = ?`,
+        [userId, userId],
+      );
+
+      // Indirect: turnId -> synastry_turns.user_id.
+      await conn.execute(
+        `UPDATE "${table}" t SET "subject_user_id" = ?
+         WHERE t."subject_user_id" IS NULL
+           AND t.payload->>'turnId' IS NOT NULL
+           AND EXISTS (SELECT 1 FROM "synastry_turns" s
+                       WHERE s."id"::text = t.payload->>'turnId'
+                         AND s."user_id" = ?)`,
+        [userId, userId],
+      );
+
+      // Indirect: assistantMessageId -> messages -> conversations.user_id.
+      await conn.execute(
+        `UPDATE "${table}" t SET "subject_user_id" = ?
+         WHERE t."subject_user_id" IS NULL
+           AND t.payload->>'assistantMessageId' IS NOT NULL
+           AND EXISTS (SELECT 1 FROM "messages" m
+                       JOIN "conversations" c ON c."id" = m."conversation_id"
+                       WHERE m."id"::text = t.payload->>'assistantMessageId'
+                         AND c."user_id" = ?)`,
+        [userId, userId],
+      );
+    }
+  }
+
+  /** Delete (or re-key) one registry entry's rows for this user. */
+  private async applyEntry(
+    entry: DataDispositionEntry,
+    userId: string,
+  ): Promise<void> {
+    const conn = this.em.getConnection();
+
+    if (entry.disposition === DataDisposition.RE_KEY) {
+      // Only the user linkage is removed; the row survives for accounting.
+      if (entry.locatedBy.kind === LocatedByKind.DIRECT_COLUMN) {
+        await conn.execute(
+          `UPDATE "${entry.table}" SET "${entry.locatedBy.detail}" = NULL
+           WHERE "${entry.locatedBy.detail}" = ?`,
+          [userId],
+        );
+      }
+      return;
+    }
+
+    const predicate = this.predicateFor(entry);
+    if (!predicate) return;
+    await conn.execute(
+      `DELETE FROM "${entry.table}" WHERE ${predicate}`,
+      this.paramsFor(entry, userId),
+    );
+  }
+
+  /**
+   * Mirrors ResidueCheckerService.predicateFor — deliberately the same shapes,
+   * derived from the same registry declarations, so a table cannot be deleted
+   * one way and verified another.
+   */
+  private predicateFor(entry: DataDispositionEntry): string | null {
+    switch (entry.locatedBy.kind) {
+      case LocatedByKind.DIRECT_COLUMN:
+        return `"${entry.locatedBy.detail}" = ?`;
+      case LocatedByKind.SUBJECT_COLUMN:
+        return `"subject_user_id" = ?`;
+      case LocatedByKind.JOIN_PATH:
+        return this.joinPredicate(entry.locatedBy.detail);
+      case LocatedByKind.SELF:
+      case LocatedByKind.KEY_PREFIX:
+      case LocatedByKind.NOT_APPLICABLE:
+      default:
+        // SELF is the users row (handled last, explicitly). KEY_PREFIX is
+        // quota, owned by the retention sweep because the subject deliberately
+        // outlives the account.
+        return null;
+    }
+  }
+
+  private paramsFor(entry: DataDispositionEntry, userId: string): unknown[] {
+    if (entry.table === 'quota_subject_merges') return [userId, userId];
+    return [userId];
+  }
+
+  /** See ResidueCheckerService.joinPredicate — same construction. */
+  private joinPredicate(path: string): string | null {
+    const hops = path.split('->').map((hop) => hop.trim());
+    const parseable = hops
+      .slice(1)
+      .every((hop) => /^[a-z_]+\.[a-z_]+$/.test(hop));
+    if (hops.length < 2 || !parseable) return null;
+
+    const [localColumn, ...rest] = hops;
+    const segments: string[] = [];
+    let parentRef = `"${localColumn}"`;
+    let alias = 0;
+
+    for (let i = 0; i < rest.length; i++) {
+      const [table, column] = rest[i].split('.');
+      const isLast = i === rest.length - 1;
+      const next = rest[i + 1]?.split('.');
+
+      if (!isLast && next?.[0] === table) {
+        segments.push(
+          `EXISTS (SELECT 1 FROM "${table}" t${alias} WHERE t${alias}."${column}" = ${parentRef}`,
+        );
+        parentRef = `t${alias}."${next[1]}"`;
+        alias++;
+        i++;
+        continue;
+      }
+
+      segments.push(
+        `EXISTS (SELECT 1 FROM "${table}" t${alias} WHERE t${alias}."id" = ${parentRef} AND t${alias}."${column}" = ?`,
+      );
+      alias++;
+    }
+
+    return segments.join(' AND ') + ')'.repeat(segments.length);
+  }
+
+  /** The last physical act. Nulls the single FK that references users. */
+  private async deleteUsersRow(userId: string): Promise<void> {
+    await this.em
+      .getConnection()
+      .execute(`DELETE FROM "users" WHERE "id" = ?`, [userId]);
+  }
+
+  /**
+   * Reduce the request to a user-less tombstone: enough to keep the
+   * idempotency guarantee and prove completion, nothing that identifies anyone.
+   */
+  private async tombstone(request: AccountDeletionRequest): Promise<void> {
+    const completedAt = new Date();
+    request.state = DeletionRequestState.PURGED;
+    request.userId = null;
+    request.responseBody = null;
+    request.completedAt = completedAt;
+    request.expiresAt = new Date(
+      completedAt.getTime() + TOMBSTONE_RETENTION_DAYS * 24 * 60 * 60 * 1000,
+    );
+    await this.em.flush();
+  }
+}

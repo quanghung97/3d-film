@@ -24,6 +24,19 @@ export class OutboxMessage {
   lastError?: string;
   createdAt!: Date;
   sentAt?: Date;
+  /**
+   * Infrastructure targetability (permanent-deletion decision 7, revision 2).
+   * Makes the row targetable by column instead of a JSON predicate — the
+   * account-purge job deletes by this column only, no join, no time bound.
+   * Set by `OutboxService.enqueue(tx, type, payload, subjectUserId?)`.
+   */
+  subjectUserId?: string;
+  /**
+   * Set by the M3 historical backfill when a payload contains a UUID-shaped
+   * value that no declared extractor claimed. A `true` row blocks residue
+   * certification until triaged (Task 3b).
+   */
+  subjectUnresolved: boolean = false;
 }
 
 export const outboxMessageSchema = new EntitySchema<OutboxMessage>({
@@ -31,7 +44,15 @@ export const outboxMessageSchema = new EntitySchema<OutboxMessage>({
   tableName: 'outbox_messages',
   // The relay polls `where status = 'PENDING' order by created_at` — index both
   // so the sweep stays an index scan as the SENT history grows.
-  indexes: [{ properties: ['status', 'createdAt'] }],
+  indexes: [
+    { properties: ['status', 'createdAt'] },
+    // Partial — most rows are never user-attributable.
+    {
+      name: 'outbox_messages_subject_user_id_index',
+      properties: ['subjectUserId'],
+      where: '"subject_user_id" is not null',
+    },
+  ],
   properties: {
     id: { type: 'uuid', primary: true, defaultRaw: 'gen_random_uuid()' },
     type: { type: 'string' },
@@ -46,5 +67,15 @@ export const outboxMessageSchema = new EntitySchema<OutboxMessage>({
       onCreate: () => new Date(),
     },
     sentAt: { type: 'Date', fieldName: 'sent_at', nullable: true },
+    subjectUserId: {
+      type: 'uuid',
+      fieldName: 'subject_user_id',
+      nullable: true,
+    },
+    subjectUnresolved: {
+      type: 'boolean',
+      fieldName: 'subject_unresolved',
+      default: false,
+    },
   },
 });

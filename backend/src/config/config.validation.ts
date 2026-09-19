@@ -137,13 +137,31 @@ export class EnvironmentVariables {
   @IsOptional()
   JWT_ACCESS_EXPIRATION: number = 3600;
 
-  @IsNumber()
-  @IsOptional()
-  JWT_REFRESH_EXPIRATION: number = 604800;
-
   @IsString()
   @IsOptional()
   JWT_REFRESH_TOKEN_TTL: string = '30d';
+
+  // ── Auth session enforcement (permanent account deletion, Task 2) ────
+  /**
+   * Accept an access token with no `sid` claim (minted before session
+   * enforcement shipped) for `JWT_ACCESS_EXPIRATION` after deploy, falling
+   * back to a direct `users.deletion_state` lookup. Off by default — flip on
+   * for the deploy window, then off once every live access token necessarily
+   * carries a `sid` (api-contract reference §2).
+   */
+  @IsBoolean()
+  @IsOptional()
+  AUTH_LEGACY_TOKEN_GRACE_ENABLED: boolean = false;
+
+  /**
+   * End of the one-time legacy refresh-token bridge window (ISO 8601). A
+   * pre-session refresh token presented before this instant is exchanged once
+   * into a real `auth_sessions` row; after it, legacy exchange is refused
+   * (api-contract reference §3). Empty = bridge closed.
+   */
+  @IsString()
+  @IsOptional()
+  AUTH_LEGACY_BRIDGE_UNTIL: string = '';
 
   // Rate limiting
   @IsNumber()
@@ -169,6 +187,49 @@ export class EnvironmentVariables {
   @Length(64, 64)
   ENCRYPTION_KEY: string = '';
 
+  // ── Quota subject identity (permanent account deletion, Task 3/3c) ───
+  /**
+   * HMAC key for `QuotaIdentityService`'s alias hash
+   * (`HMAC-SHA256(secret, provider + ':' + providerSubject)`). Required — no
+   * default. Rotating this secret silently resets every user's quota
+   * carryover: every alias re-hashes to a different value, so re-registering
+   * through a previously linked provider no longer resolves to the same
+   * quota subject.
+   */
+  @IsString()
+  @IsNotEmpty()
+  QUOTA_ALIAS_HMAC_SECRET: string = '';
+
+  /**
+   * Master switch for the DESTRUCTIVE account purge. Defaults to false and must
+   * stay false until the Task 3a production targetability discovery has been
+   * run and every UNRESOLVABLE infrastructure shape triaged — otherwise a purge
+   * could report success while leaving attributable rows nobody has examined.
+   * The residue checker enforces the same gate independently.
+   */
+  @IsBoolean()
+  @IsOptional()
+  ACCOUNT_PURGE_ENABLED: boolean = false;
+
+  /**
+   * Gate for the `quota:{quotaSubjectId}:...` key format (database
+   * reference, migration M2: expand → dual-read → copy → contract). Off
+   * until the identity backfill has run — flipping it is the migration's
+   * rollback lever.
+   */
+  @IsBoolean()
+  @IsOptional()
+  QUOTA_SUBJECT_KEYS_ENABLED: boolean = false;
+
+  /**
+   * `quota_subject_merges` retention, in days. Default = longest monthly
+   * quota window (31) + the outbox/DLQ redelivery margin (database
+   * reference, "Merge ledger lifecycle").
+   */
+  @IsNumber()
+  @IsOptional()
+  QUOTA_MERGE_LEDGER_DAYS: number = 35;
+
   // ── Apple ──────────────────────────────────────────────────────────
   @IsString()
   @IsOptional()
@@ -177,6 +238,18 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   APPLE_PRIVATE_KEY_BASE64?: string;
+  /**
+   * Apple Developer Team ID + Sign in with Apple Key ID. Required to sign the
+   * ES256 `client_secret` JWT that Apple's token/revoke endpoints demand.
+   * Optional so the app still boots without them — provider credential capture
+   * is simply inert until all three (team, key id, key) are set.
+   */
+  @IsString()
+  @IsOptional()
+  APPLE_TEAM_ID?: string;
+  @IsString()
+  @IsOptional()
+  APPLE_KEY_ID?: string;
   /** App Store Server API issuer, key, and signing key; checked lazily by IAP. */
   @IsString()
   @IsOptional()

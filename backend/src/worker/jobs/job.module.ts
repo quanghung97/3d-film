@@ -14,6 +14,8 @@ import { streamEventSchema } from '@/modules/conversation/entities/stream-event.
 
 import { SendNotificationJob } from './handlers/send-notification.job';
 import { ConversationGenerateReplyJob } from './handlers/conversation-generate-reply.job';
+import { AccountPurgeJob } from './handlers/account-purge.job';
+import { AccountDeletionModule } from '@/modules/account-deletion/account-deletion.module';
 import { ConversationGenerationService } from '@/modules/conversation/services/conversation-generation.service';
 import { SynastryReplyJob } from './handlers/synastry-reply.job';
 import { SynastryReplyFailedJob } from './handlers/synastry-reply-failed.job';
@@ -52,6 +54,8 @@ import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module'
     I18nModule,
     // SynastryWalletService — refund a pool turn on reply failure
     SynastryWalletModule,
+    // PurgeExecutorService + ResidueCheckerService for the account purge.
+    AccountDeletionModule,
   ],
   providers: [
     SendNotificationJob,
@@ -59,6 +63,7 @@ import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module'
     ConversationGenerateReplyJob,
     SynastryReplyJob,
     SynastryReplyFailedJob,
+    AccountPurgeJob,
   ],
 })
 export class JobModule {}

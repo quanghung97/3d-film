@@ -21,6 +21,7 @@ import { outboxMessageSchema } from './common/outbox/entities/outbox-message.ent
 import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
 import { OutboxCleanupTask } from './common/outbox/schedules/outbox-cleanup.task';
 import { QuotaCleanupTask } from './common/quota/schedules/quota-cleanup.task';
+import { QuotaSubjectRetentionTask } from './common/quota/schedules/quota-subject-retention.task';
 import { planSchema } from './modules/payment/entities/plan.entity';
 import { SynastryWalletModule } from './modules/synastry/synastry-wallet.module';
 import { SynastrySubscriptionSyncTask } from './modules/synastry/schedules/synastry-subscription-sync.task';
@@ -52,6 +53,7 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
  *   - OutboxCleanupTask        — daily deletion of terminal outbox_messages/worker_failed_jobs rows
  *   - AccountAnonymizeTask     — daily anonymization of soft-deleted accounts past window
  *   - QuotaCleanupTask         — daily deletion of expired quota_counters rows
+ *   - QuotaSubjectRetentionTask — daily deletion of expired quota_subjects/quota_subject_merges rows
  *
  * Imports only the infra each task injects:
  *   - LoggerModule        — PinoLogger (all tasks use @InjectPinoLogger)
@@ -112,6 +114,7 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
     SynastrySubscriptionSyncTask,
     AccountAnonymizeTask,
     QuotaCleanupTask,
+    QuotaSubjectRetentionTask,
     ConversationGenerationService,
     ConversationGenerationDispatchTask,
     ConversationGenerationReconcileTask,

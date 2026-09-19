@@ -11,6 +11,21 @@ export const SOFT_DELETE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
  */
 export const APPLE_ISSUER = 'https://appleid.apple.com';
 export const APPLE_JWKS_URI = 'https://appleid.apple.com/auth/keys';
+
+/**
+ * OAuth2 token endpoints used to exchange an authorization code for a provider
+ * REFRESH TOKEN. Capture is a prerequisite for provider revocation on account
+ * deletion — Apple's `/auth/revoke` (App Store Review Guideline 5.1.1(v))
+ * requires a refresh/access token, and an `id_token` cannot be exchanged for
+ * one.
+ */
+export const APPLE_TOKEN_URL = 'https://appleid.apple.com/auth/token';
+
+/**
+ * Lifetime of the ES256 `client_secret` JWT minted per Apple token exchange.
+ * Apple caps it at 6 months; it is minted fresh per call, so keep it short.
+ */
+export const APPLE_CLIENT_SECRET_TTL_SECONDS = 300;
 export const FACEBOOK_ISSUER = 'https://www.facebook.com';
 export const FACEBOOK_JWKS_URI =
   'https://www.facebook.com/.well-known/oauth/openid/jwks/';

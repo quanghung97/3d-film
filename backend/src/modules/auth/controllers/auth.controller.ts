@@ -80,8 +80,9 @@ export class AuthController {
   @ApiOperation({ summary: 'Log out the current mobile session' })
   @ApiResponse({ status: 200, description: 'Logout acknowledged' })
   @ApiResponse({ status: 401, description: 'No valid JWT' })
-  logout(): void {
-    this.authService.logout();
+  logout(@Req() req: Request): Promise<void> {
+    const sid = (req as Request & { user: { sid?: string } }).user.sid;
+    return this.authService.logout(sid);
   }
 
   // Authenticated route — requires a valid JWT (JwtAuthGuard). Links an extra

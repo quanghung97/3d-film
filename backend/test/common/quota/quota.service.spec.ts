@@ -402,4 +402,143 @@ describe('QuotaService', () => {
       expect(committed).toBe(false);
     });
   });
+
+  // Task 3 — `quota:{quotaSubjectId}:...` key format (database reference M2).
+  describe('subject-keyed counters (QUOTA_SUBJECT_KEYS_ENABLED)', () => {
+    const SUBJECT_ID = '11111111-1111-1111-1111-111111111111';
+
+    const makeSubjectService = (
+      subjectId: string | null,
+      overrides: { subjectKeysEnabled?: boolean } = {},
+    ) => {
+      const store = makeStore();
+      const entitlement: jest.Mocked<EntitlementReader> = {
+        isPremium: jest.fn().mockResolvedValue(true),
+        getTier: jest.fn().mockResolvedValue('pro'),
+        invalidate: jest.fn(),
+      };
+      const execute = jest.fn(async () => [
+        { quota_subject_id: subjectId },
+      ]);
+      const em = { getConnection: () => ({ execute }) };
+      const config = {
+        quota: {
+          subjectKeysEnabled: overrides.subjectKeysEnabled ?? true,
+        },
+      };
+      return {
+        store,
+        execute,
+        service: new QuotaService(store, entitlement, em, config),
+      };
+    };
+
+    it('regression — split_part(key, \':\', 4) still isolates the bucket for the new format (segment 4, no embedded colon)', () => {
+      const { service } = makeSubjectService(SUBJECT_ID);
+      const key = service.periodKey(SUBJECT_ID, 'story', new Date('2026-06-16T00:00:00Z'), 'UTC');
+
+      // split_part(key, ':', 4) ≡ key.split(':')[3] (1-indexed vs 0-indexed).
+      const bucket = key.split(':')[3];
+      expect(bucket).toBe('20260616');
+      expect(key.split(':')).toHaveLength(4);
+    });
+
+    it('gated off (QUOTA_SUBJECT_KEYS_ENABLED=false) — reserve writes the legacy quota:{userId}:... key unchanged', async () => {
+      const { store, service, execute } = makeSubjectService(SUBJECT_ID, {
+        subjectKeysEnabled: false,
+      });
+
+      const now = new Date('2026-06-16T00:00:00Z');
+      await service.checkAndReserve({ userId: 'u1' }, 'story', now, 'UTC');
+
+      expect(execute).not.toHaveBeenCalled();
+      expect(store.incr).toHaveBeenCalledWith('quota:u1:story:20260616');
+    });
+
+    it('gated on — reserve writes to the subject key, not the legacy user key', async () => {
+      const { store, service } = makeSubjectService(SUBJECT_ID);
+      const now = new Date('2026-06-16T00:00:00Z');
+      // Caller-owned transaction (e.g. conversation.service.ts) — the lookup
+      // must go through IT, not the ambient `em`, to read-your-own-writes.
+      const tx = {
+        getConnection: () => ({
+          execute: jest.fn(async () => [{ quota_subject_id: SUBJECT_ID }]),
+        }),
+        getTransactionContext: () => ({}),
+      };
+
+      const key = await service.reserve(
+        { userId: 'u1' },
+        'story',
+        tx as never,
+        now,
+        'UTC',
+      );
+
+      expect(key).toBe(`quota:${SUBJECT_ID}:story:20260616`);
+      expect(store.incr).toHaveBeenCalledWith(key, tx);
+    });
+
+    it('gated on but the user has no resolved subject yet — falls back to the legacy key', async () => {
+      const { store, service } = makeSubjectService(null);
+      const now = new Date('2026-06-16T00:00:00Z');
+      const tx = {
+        getConnection: () => ({
+          execute: jest.fn(async () => [{ quota_subject_id: null }]),
+        }),
+        getTransactionContext: () => ({}),
+      };
+
+      const key = await service.reserve(
+        { userId: 'u1' },
+        'story',
+        tx as never,
+        now,
+        'UTC',
+      );
+
+      expect(key).toBe('quota:u1:story:20260616');
+      expect(store.incr).toHaveBeenCalledWith(key, tx);
+    });
+
+    it('dual-read — remaining() reads the subject key first', async () => {
+      const { store, service } = makeSubjectService(SUBJECT_ID);
+      const now = new Date('2026-06-16T00:00:00Z');
+      store.counters.set(`quota:${SUBJECT_ID}:story:20260616`, 1);
+
+      const result = await service.remaining({ userId: 'u1' }, 'story', now, 'UTC');
+
+      expect(result).toEqual({ remaining: 0, limit: 1 });
+    });
+
+    it('dual-read — remaining() falls back to the legacy key when the subject key has no usage yet', async () => {
+      const { store, service } = makeSubjectService(SUBJECT_ID);
+      const now = new Date('2026-06-16T00:00:00Z');
+      // Usage recorded before the migration, under the legacy key only.
+      store.counters.set('quota:u1:story:20260616', 1);
+
+      const result = await service.remaining({ userId: 'u1' }, 'story', now, 'UTC');
+
+      expect(result).toEqual({ remaining: 0, limit: 1 });
+    });
+
+    it('refund accepts BOTH the legacy and subject-keyed formats — refund is format-agnostic', async () => {
+      const { store } = makeSubjectService(SUBJECT_ID);
+      const entitlement: jest.Mocked<EntitlementReader> = {
+        isPremium: jest.fn().mockResolvedValue(true),
+        getTier: jest.fn().mockResolvedValue('pro'),
+        invalidate: jest.fn(),
+      };
+      const service = new QuotaService(store, entitlement);
+
+      await service.refund('quota:u1:story:20260616', {} as never);
+      await service.refund(`quota:${SUBJECT_ID}:story:20260616`, {} as never);
+
+      expect(store.decr).toHaveBeenCalledWith('quota:u1:story:20260616', {});
+      expect(store.decr).toHaveBeenCalledWith(
+        `quota:${SUBJECT_ID}:story:20260616`,
+        {},
+      );
+    });
+  });
 });

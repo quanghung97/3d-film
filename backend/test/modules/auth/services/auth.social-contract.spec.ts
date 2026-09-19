@@ -5,6 +5,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 
 import { AuthService } from '@/modules/auth/services/auth.service';
 import { SocialVerifierService } from '@/modules/auth/services/social-verifier.service';
+import { SessionService } from '@/modules/auth/services/session.service';
 import { TokenService } from '@/common/security/services/token.service';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.entity';
@@ -90,6 +91,16 @@ describe('POST /auth/social contract — user.is_new_user', () => {
       }),
     ),
   };
+  const sessions = {
+    issue: jest.fn(() =>
+      Promise.resolve({
+        id: 'session-uuid',
+        familyId: 'family-uuid',
+        expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+        revokedAt: null,
+      }),
+    ),
+  };
 
   const buildService = async (em: unknown) => {
     const moduleRef = await Test.createTestingModule({
@@ -97,6 +108,7 @@ describe('POST /auth/social contract — user.is_new_user', () => {
         AuthService,
         { provide: SocialVerifierService, useValue: verifier },
         { provide: TokenService, useValue: tokenService },
+        { provide: SessionService, useValue: sessions },
         { provide: EntityManager, useValue: em },
         { provide: UsersService, useValue: users },
         { provide: 'APP_CONFIG', useValue: { jwt: { expiresIn: 3600 } } },

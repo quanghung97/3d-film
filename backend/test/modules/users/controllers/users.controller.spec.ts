@@ -5,6 +5,7 @@ import { Test } from '@nestjs/testing';
 import { UsersController } from '@/modules/users/controllers/users.controller';
 import { UserMeController } from '@/modules/users/controllers/user-me.controller';
 import { UsersService } from '@/modules/users/services/users.service';
+import { AccountDeletionService } from '@/modules/account-deletion/services/account-deletion.service';
 
 describe('UsersController', () => {
   let controller: UsersController;
@@ -14,25 +15,37 @@ describe('UsersController', () => {
     getMe: jest.fn(),
     updateInterpretationPreferences: jest.fn(),
   };
+  const accountDeletion = { requestDeletion: jest.fn() };
 
   beforeEach(async () => {
     jest.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       controllers: [UsersController, UserMeController],
-      providers: [{ provide: UsersService, useValue: usersService }],
+      providers: [
+        { provide: UsersService, useValue: usersService },
+        { provide: AccountDeletionService, useValue: accountDeletion },
+      ],
     }).compile();
     controller = moduleRef.get(UsersController);
     userMeController = moduleRef.get(UserMeController);
   });
 
   describe('DELETE /users/me', () => {
-    it('delegates to UsersService.deleteAccount', async () => {
-      const expected = { status: 'account_deleted' };
-      usersService.deleteAccount.mockResolvedValue(expected);
+    // Routes to the PERMANENT deletion lifecycle, not the legacy soft delete.
+    // Detailed coverage (idempotency-key validation, response shape) lives in
+    // users.controller.deletion.spec.ts.
+    it('delegates to AccountDeletionService.requestDeletion', async () => {
+      const expected = { status: 'account_deleted', deletionRequestId: 'r-1' };
+      accountDeletion.requestDeletion.mockResolvedValue(expected);
+      const key = 'k'.repeat(43);
 
-      const result = await controller.deleteAccount('user-1');
+      const result = await controller.deleteAccount('user-1', key);
 
-      expect(usersService.deleteAccount).toHaveBeenCalledWith('user-1');
+      expect(accountDeletion.requestDeletion).toHaveBeenCalledWith(
+        'user-1',
+        key,
+      );
+      expect(usersService.deleteAccount).not.toHaveBeenCalled();
       expect(result).toBe(expected);
     });
   });

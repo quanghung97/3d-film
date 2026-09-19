@@ -29,8 +29,15 @@ export interface AppConfig {
     secret: string;
     refreshSecret: string;
     expiresIn: number;
-    refreshExpiresIn: number;
     refreshTokenTtl: string;
+  };
+
+  // Auth session enforcement (permanent account deletion, Task 2)
+  auth: {
+    /** Legacy access-token grace — see api-contract reference §2. */
+    legacyTokenGraceEnabled: boolean;
+    /** End of the one-time legacy refresh-token bridge window — §3. `undefined` = bridge closed. */
+    legacyBridgeUntil: Date | undefined;
   };
 
   // Rate limiting
@@ -50,10 +57,28 @@ export interface AppConfig {
     key: string;
   };
 
+  // Quota subject identity (permanent account deletion, Task 3/3c)
+  quota: {
+    aliasHmacSecret: string;
+    subjectKeysEnabled: boolean;
+    mergeLedgerDays: number;
+  };
+
+  // Permanent account deletion
+  accountDeletion: {
+    /** Master switch for the DESTRUCTIVE purge. Off until Task 3a is reviewed. */
+    purgeEnabled: boolean;
+  };
+
   // Apple (OAuth + IAP)
   apple: {
     clientId: string;
     privateKeyBase64: string | undefined;
+    /** Team/key ids + decoded .p8, used to sign the Sign in with Apple
+     * client_secret for authorization-code exchange and token revocation. */
+    teamId: string | undefined;
+    keyId: string | undefined;
+    signInPrivateKey: string | undefined;
     appStoreIssuerId: string | undefined;
     appStoreKeyId: string | undefined;
     appStorePrivateKey: string | undefined;
@@ -170,12 +195,23 @@ export const appConfigFactory = (
       secret: getEnvVar(configService, 'JWT_SECRET', ''),
       refreshSecret: getEnvVar(configService, 'JWT_REFRESH_SECRET', ''),
       expiresIn: getEnvVar(configService, 'JWT_ACCESS_EXPIRATION', 3600),
-      refreshExpiresIn: getEnvVar(
-        configService,
-        'JWT_REFRESH_EXPIRATION',
-        604800,
-      ),
       refreshTokenTtl: getEnvVar(configService, 'JWT_REFRESH_TOKEN_TTL', '30d'),
+    },
+
+    auth: {
+      legacyTokenGraceEnabled: getEnvVar(
+        configService,
+        'AUTH_LEGACY_TOKEN_GRACE_ENABLED',
+        false,
+      ),
+      legacyBridgeUntil: (() => {
+        const raw = getEnvVar<string>(
+          configService,
+          'AUTH_LEGACY_BRIDGE_UNTIL',
+          '',
+        );
+        return raw ? new Date(raw) : undefined;
+      })(),
     },
 
     rateLimit: {
@@ -192,6 +228,22 @@ export const appConfigFactory = (
       key: getEnvVar(configService, 'ENCRYPTION_KEY', ''),
     },
 
+    quota: {
+      aliasHmacSecret: getEnvVar(configService, 'QUOTA_ALIAS_HMAC_SECRET', ''),
+      subjectKeysEnabled: getEnvVar(
+        configService,
+        'QUOTA_SUBJECT_KEYS_ENABLED',
+        false,
+      ),
+      mergeLedgerDays: getEnvVar(configService, 'QUOTA_MERGE_LEDGER_DAYS', 35),
+    },
+
+    accountDeletion: {
+      // Defaults false. Stays false until the Task 3a production discovery has
+      // been reviewed and every UNRESOLVABLE infrastructure shape triaged.
+      purgeEnabled: getEnvVar(configService, 'ACCOUNT_PURGE_ENABLED', false),
+    },
+
     apple: {
       clientId: getEnvVar(configService, 'APPLE_CLIENT_ID', ''),
       privateKeyBase64: getEnvVar<string | undefined>(
@@ -199,6 +251,29 @@ export const appConfigFactory = (
         'APPLE_PRIVATE_KEY_BASE64',
         undefined,
       ),
+      teamId: getEnvVar<string | undefined>(
+        configService,
+        'APPLE_TEAM_ID',
+        undefined,
+      ),
+      keyId: getEnvVar<string | undefined>(
+        configService,
+        'APPLE_KEY_ID',
+        undefined,
+      ),
+      // APPLE_PRIVATE_KEY_BASE64 was previously loaded but never read by any
+      // service. Decode it once here so the Sign in with Apple flows consume a
+      // PEM, matching how appStorePrivateKey is handled below.
+      signInPrivateKey: (() => {
+        const encoded = getEnvVar<string | undefined>(
+          configService,
+          'APPLE_PRIVATE_KEY_BASE64',
+          undefined,
+        );
+        return encoded
+          ? Buffer.from(encoded, 'base64').toString('utf-8')
+          : undefined;
+      })(),
       appStoreIssuerId: getEnvVar<string | undefined>(
         configService,
         'APPLE_APP_STORE_ISSUER_ID',

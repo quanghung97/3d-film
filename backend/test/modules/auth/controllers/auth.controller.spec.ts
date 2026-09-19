@@ -62,11 +62,19 @@ describe('AuthController', () => {
   });
 
   describe('POST /auth/logout', () => {
-    it('delegates to AuthService.logout', async () => {
-      const result = await controller.logout();
+    it('delegates to AuthService.logout with the calling session id (sid)', async () => {
+      const result = await controller.logout({
+        user: { userId: 'user-1', sid: 'session-1' },
+      } as never);
 
-      expect(authService.logout).toHaveBeenCalledTimes(1);
+      expect(authService.logout).toHaveBeenCalledWith('session-1');
       expect(result).toBeUndefined();
+    });
+
+    it('passes undefined when the access token carries no sid (legacy grace period)', async () => {
+      await controller.logout({ user: { userId: 'user-1' } } as never);
+
+      expect(authService.logout).toHaveBeenCalledWith(undefined);
     });
   });
 

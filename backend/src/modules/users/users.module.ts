@@ -11,6 +11,7 @@ import { userSchema } from './entities/user.entity';
 import { userOAuthIdentitySchema } from './entities/user-oauth-identity.entity';
 import { UsersController } from './controllers/users.controller';
 import { ConfigController } from './controllers/config.controller';
+import { AccountDeletionModule } from '@/modules/account-deletion/account-deletion.module';
 import { UserMeController } from './controllers/user-me.controller';
 import { UsersService } from './services/users.service';
 
@@ -28,6 +29,8 @@ import { UsersService } from './services/users.service';
     // SecurityModule is @Global (JwtAuthGuard strategy); imported for clarity.
     SecurityModule,
     PaymentModule,
+    // DELETE /users/me routes to the permanent deletion lifecycle.
+    AccountDeletionModule,
   ],
   controllers: [UsersController, UserMeController, ConfigController],
   providers: [UsersService],

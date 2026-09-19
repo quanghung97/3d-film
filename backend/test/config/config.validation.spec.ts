@@ -12,6 +12,7 @@ const fullValidFixture = {
   GRPC_TARGET_HOST: 'grpc.vedic.example.com',
   PARTNER_API_KEY: 'test-partner-api-key',
   REST_TARGET_BASE_URL: 'https://rest.vedic.example.com',
+  QUOTA_ALIAS_HMAC_SECRET: 'b'.repeat(64),
 };
 
 type FixtureKey = keyof typeof fullValidFixture;
@@ -31,6 +32,10 @@ describe('config.validation - validate()', () => {
 
   it('throws when JWT_SECRET is missing', () => {
     expect(() => validate(fixtureWithout('JWT_SECRET'))).toThrow();
+  });
+
+  it('throws when QUOTA_ALIAS_HMAC_SECRET is missing', () => {
+    expect(() => validate(fixtureWithout('QUOTA_ALIAS_HMAC_SECRET'))).toThrow();
   });
 
   it('does not throw with a full valid fixture', () => {
@@ -149,6 +154,27 @@ describe('config.validation - Apple App Store Server API credentials', () => {
         GOOGLE_RTDN_OIDC_AUDIENCE: 'https://example.com/webhooks/google',
       }),
     ).not.toThrow();
+  });
+});
+
+describe('config.validation - Auth session enforcement (Task 2)', () => {
+  it('defaults AUTH_LEGACY_TOKEN_GRACE_ENABLED to false and AUTH_LEGACY_BRIDGE_UNTIL to empty', () => {
+    const result = validate({ ...fullValidFixture });
+    expect(result.AUTH_LEGACY_TOKEN_GRACE_ENABLED).toBe(false);
+    expect(result.AUTH_LEGACY_BRIDGE_UNTIL).toBe('');
+  });
+
+  it('coerces AUTH_LEGACY_TOKEN_GRACE_ENABLED string to boolean', () => {
+    const result = validate({
+      ...fullValidFixture,
+      AUTH_LEGACY_TOKEN_GRACE_ENABLED: 'true',
+    });
+    expect(typeof result.AUTH_LEGACY_TOKEN_GRACE_ENABLED).toBe('boolean');
+    expect(result.AUTH_LEGACY_TOKEN_GRACE_ENABLED).toBe(true);
+  });
+
+  it('does not throw when JWT_REFRESH_EXPIRATION is absent (removed — dead config)', () => {
+    expect(() => validate({ ...fullValidFixture })).not.toThrow();
   });
 });
 

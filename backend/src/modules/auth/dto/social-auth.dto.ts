@@ -23,6 +23,21 @@ export class SocialAuthDto {
   @IsNotEmpty()
   id_token!: string;
 
+  /**
+   * One-time provider authorization code (Google `serverAuthCode`, Apple
+   * `authorizationCode`). Exchanged server-side for a provider refresh token so
+   * the grant can be revoked when the account is deleted — Apple requires this
+   * (App Store Review Guideline 5.1.1(v)) and `id_token` cannot supply it.
+   *
+   * Optional so older clients keep working: without it the identity is simply
+   * not revocable later. Never authenticates anything on its own — identity is
+   * still established solely by the verified `id_token`.
+   */
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  authorization_code?: string;
+
   @IsEnum(Language)
   language!: Language;
 

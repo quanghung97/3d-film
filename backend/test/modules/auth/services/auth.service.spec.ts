@@ -5,6 +5,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 
 import { AuthService } from '@/modules/auth/services/auth.service';
 import { SocialVerifierService } from '@/modules/auth/services/social-verifier.service';
+import { SessionService } from '@/modules/auth/services/session.service';
 import { TokenService } from '@/common/security/services/token.service';
 import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 import { User } from '@/modules/users/entities/user.entity';
@@ -119,15 +120,38 @@ describe('AuthService.social', () => {
     verifyRefreshToken: jest.Mock;
   };
   let users: { getCanonicalSnapshot: jest.Mock };
+  let sessions: {
+    issue: jest.Mock;
+    rotate: jest.Mock;
+    findByRefreshToken: jest.Mock;
+    findById: jest.Mock;
+    revoke: jest.Mock;
+    revokeFamily: jest.Mock;
+    revokeAllForUser: jest.Mock;
+    findLegacyConsumption: jest.Mock;
+    recordLegacyConsumption: jest.Mock;
+  };
 
-  const buildService = async (em: unknown, entitlementReader?: unknown) => {
+  const buildService = async (
+    em: unknown,
+    entitlementReader?: unknown,
+    configOverrides: Record<string, unknown> = {},
+  ) => {
     const moduleRef = await Test.createTestingModule({
       providers: [
         AuthService,
         { provide: SocialVerifierService, useValue: verifier },
         { provide: TokenService, useValue: tokenService },
+        { provide: SessionService, useValue: sessions },
         { provide: EntityManager, useValue: em },
-        { provide: 'APP_CONFIG', useValue: { jwt: { expiresIn: 3600 } } },
+        {
+          provide: 'APP_CONFIG',
+          useValue: {
+            jwt: { expiresIn: 3600 },
+            auth: { legacyBridgeUntil: undefined },
+            ...configOverrides,
+          },
+        },
         { provide: UsersService, useValue: users },
         // REQ-AUTH-02: ENTITLEMENT_READER is @Optional() on AuthService — most
         // tests omit it (undefined injected) to prove the 'free' fallback;
@@ -155,6 +179,35 @@ describe('AuthService.social', () => {
       getCanonicalSnapshot: jest.fn((userId: string) =>
         Promise.resolve(canonicalSnapshot(userId)),
       ),
+    };
+    sessions = {
+      issue: jest.fn((userId: string) =>
+        Promise.resolve({
+          id: 'session-uuid',
+          familyId: 'family-uuid',
+          userId,
+          expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          revokedAt: null,
+        }),
+      ),
+      rotate: jest.fn(
+        (current: { familyId: string; id: string; userId: string }) =>
+          Promise.resolve({
+            id: 'session-rotated',
+            familyId: current.familyId,
+            userId: current.userId,
+            rotatedFrom: current.id,
+            expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+            revokedAt: null,
+          }),
+      ),
+      findByRefreshToken: jest.fn(() => Promise.resolve(null)),
+      findById: jest.fn(() => Promise.resolve(null)),
+      revoke: jest.fn(() => Promise.resolve()),
+      revokeFamily: jest.fn(() => Promise.resolve()),
+      revokeAllForUser: jest.fn(() => Promise.resolve(0)),
+      findLegacyConsumption: jest.fn(() => Promise.resolve(null)),
+      recordLegacyConsumption: jest.fn(() => Promise.resolve()),
     };
   });
 
@@ -224,7 +277,9 @@ describe('AuthService.social', () => {
 
       await service.social(baseDto);
 
-      expect(created.find((entry) => entry.entity === User)?.data).toMatchObject({
+      expect(
+        created.find((entry) => entry.entity === User)?.data,
+      ).toMatchObject({
         name: 'Provider Alice',
         nameSource: 'social_default',
       });
@@ -478,7 +533,10 @@ describe('AuthService.social', () => {
         nameSource: undefined,
       };
       verifier.verify = jest.fn(() =>
-        Promise.resolve({ providerUserId: 'g-123', displayName: 'Provider Alice' }),
+        Promise.resolve({
+          providerUserId: 'g-123',
+          displayName: 'Provider Alice',
+        }),
       );
       const { em } = buildEm((entity, where) => {
         const w = where as { providerUserId?: string; id?: string };
@@ -513,7 +571,10 @@ describe('AuthService.social', () => {
         nameSource: 'onboarding',
       };
       verifier.verify = jest.fn(() =>
-        Promise.resolve({ providerUserId: 'g-123', displayName: 'Provider Alice' }),
+        Promise.resolve({
+          providerUserId: 'g-123',
+          displayName: 'Provider Alice',
+        }),
       );
       const { em } = buildEm((entity, where) => {
         const w = where as { providerUserId?: string; id?: string };
@@ -736,8 +797,15 @@ describe('AuthService.social', () => {
   });
 
   describe('refresh()', () => {
-    it('exchanges a valid refresh token for new tokens', async () => {
-      tokenService.verifyRefreshToken.mockReturnValue({ sub: 'user-uuid' });
+    it('rotates an existing session: hashes+looks up by the presented token, new row copies family_id, old row revoked', async () => {
+      const existingSession = {
+        id: 'session-old',
+        familyId: 'family-1',
+        userId: 'user-uuid',
+        expiresAt: new Date(Date.now() + 60_000),
+        revokedAt: null,
+      };
+      sessions.findByRefreshToken.mockResolvedValue(existingSession);
       tokenService.generateToken.mockReturnValue('new.access.token');
       tokenService.generateRefreshToken.mockReturnValue('new.refresh.token');
 
@@ -762,11 +830,14 @@ describe('AuthService.social', () => {
 
       const result = await service.refresh('old.refresh.token');
 
-      expect(tokenService.verifyRefreshToken).toHaveBeenCalledWith(
+      expect(sessions.findByRefreshToken).toHaveBeenCalledWith(
         'old.refresh.token',
       );
-      expect(tokenService.generateToken).toHaveBeenCalled();
-      expect(tokenService.generateRefreshToken).toHaveBeenCalled();
+      expect(sessions.rotate).toHaveBeenCalledWith(
+        existingSession,
+        'new.refresh.token',
+        expect.any(Date),
+      );
       expect(result.access_token).toBe('new.access.token');
       expect(result.refresh_token).toBe('new.refresh.token');
       expect(result.user.is_new_user).toBe(false);
@@ -780,18 +851,54 @@ describe('AuthService.social', () => {
       });
     });
 
-    it('throws AUTH-006 when refresh token is invalid', async () => {
-      tokenService.verifyRefreshToken.mockReturnValue(null);
+    it('replaying an already-rotated (revoked) refresh token revokes the whole family and throws AUTH-010', async () => {
+      const revokedSession = {
+        id: 'session-old',
+        familyId: 'family-1',
+        userId: 'user-uuid',
+        expiresAt: new Date(Date.now() + 60_000),
+        revokedAt: new Date(),
+      };
+      sessions.findByRefreshToken.mockResolvedValue(revokedSession);
       const { em } = buildEm(() => null);
       const service = await buildService(em);
 
-      await expect(service.refresh('bad.token')).rejects.toMatchObject({
-        code: 'AUTH-006',
-      });
+      await expect(
+        service.refresh('reused.refresh.token'),
+      ).rejects.toMatchObject({ code: 'AUTH-010' });
+      expect(sessions.revokeFamily).toHaveBeenCalledWith(
+        'family-1',
+        'refresh_reuse',
+      );
+      expect(sessions.rotate).not.toHaveBeenCalled();
     });
 
-    it('throws AUTH-006 when user not found or soft-deleted', async () => {
-      tokenService.verifyRefreshToken.mockReturnValue({ sub: 'deleted-user' });
+    it('throws AUTH-006 when the found session has expired', async () => {
+      const expiredSession = {
+        id: 'session-old',
+        familyId: 'family-1',
+        userId: 'user-uuid',
+        expiresAt: new Date(Date.now() - 1000),
+        revokedAt: null,
+      };
+      sessions.findByRefreshToken.mockResolvedValue(expiredSession);
+      const { em } = buildEm(() => null);
+      const service = await buildService(em);
+
+      await expect(
+        service.refresh('expired.refresh.token'),
+      ).rejects.toMatchObject({ code: 'AUTH-006' });
+    });
+
+    it('throws AUTH-006 when the session user is gone or soft-deleted', async () => {
+      const session = {
+        id: 'session-old',
+        familyId: 'family-1',
+        userId: 'deleted-user',
+        expiresAt: new Date(Date.now() + 60_000),
+        revokedAt: null,
+      };
+      sessions.findByRefreshToken.mockResolvedValue(session);
       const { em } = buildEm(() => null);
       em.findOne.mockResolvedValue(null);
       const service = await buildService(em);
@@ -801,28 +908,122 @@ describe('AuthService.social', () => {
       });
     });
 
-    it('throws AUTH-006 when user is soft-deleted', async () => {
-      tokenService.verifyRefreshToken.mockReturnValue({ sub: 'deleted-user' });
-      const { em } = buildEm(() => null);
-      em.findOne.mockResolvedValue({
-        id: 'deleted-user',
-        email: 'a@example.com',
-        deletedAt: new Date(),
-      });
-      const service = await buildService(em);
+    describe('legacy bridge (pre-session refresh tokens)', () => {
+      it('exchanges a valid legacy token once into a new session (new family) and records the consumption', async () => {
+        sessions.findByRefreshToken.mockResolvedValue(null);
+        sessions.findLegacyConsumption.mockResolvedValue(null);
+        tokenService.verifyRefreshToken.mockReturnValue({ sub: 'user-uuid' });
+        tokenService.generateRefreshToken.mockReturnValue(
+          'exchanged.refresh.token',
+        );
+        tokenService.generateToken.mockReturnValue('exchanged.access.token');
+        const { em } = buildEm(() => null);
+        em.findOne.mockResolvedValue({
+          id: 'user-uuid',
+          email: 'a@example.com',
+          language: 'vi',
+          deletedAt: undefined,
+        });
+        const bridgeUntil = new Date(Date.now() + 60_000);
+        const service = await buildService(em, undefined, {
+          auth: { legacyBridgeUntil: bridgeUntil },
+        });
 
-      await expect(service.refresh('token')).rejects.toMatchObject({
-        code: 'AUTH-006',
+        const result = await service.refresh('legacy.raw.token');
+
+        expect(sessions.issue).toHaveBeenCalledWith(
+          'user-uuid',
+          'exchanged.refresh.token',
+          expect.any(Date),
+        );
+        expect(sessions.recordLegacyConsumption).toHaveBeenCalledWith(
+          'legacy.raw.token',
+          'session-uuid',
+          expect.any(Date),
+        );
+        expect(result.access_token).toBe('exchanged.access.token');
+        expect(result.refresh_token).toBe('exchanged.refresh.token');
+      });
+
+      it('replaying an already-consumed legacy token revokes the family it produced and throws AUTH-010', async () => {
+        sessions.findByRefreshToken.mockResolvedValue(null);
+        sessions.findLegacyConsumption.mockResolvedValue({
+          id: 'consumption-1',
+          sessionId: 'session-from-legacy',
+        });
+        sessions.findById.mockResolvedValue({
+          id: 'session-from-legacy',
+          familyId: 'family-from-legacy',
+        });
+        const { em } = buildEm(() => null);
+        const service = await buildService(em);
+
+        await expect(service.refresh('legacy.raw.token')).rejects.toMatchObject(
+          { code: 'AUTH-010' },
+        );
+        expect(sessions.revokeFamily).toHaveBeenCalledWith(
+          'family-from-legacy',
+          'refresh_reuse',
+        );
+        expect(sessions.issue).not.toHaveBeenCalled();
+      });
+
+      it('refuses legacy exchange after the bridge window has closed', async () => {
+        sessions.findByRefreshToken.mockResolvedValue(null);
+        sessions.findLegacyConsumption.mockResolvedValue(null);
+        tokenService.verifyRefreshToken.mockReturnValue({ sub: 'user-uuid' });
+        const { em } = buildEm(() => null);
+        const pastWindow = new Date(Date.now() - 60_000);
+        const service = await buildService(em, undefined, {
+          auth: { legacyBridgeUntil: pastWindow },
+        });
+
+        await expect(service.refresh('legacy.raw.token')).rejects.toMatchObject(
+          { code: 'AUTH-006' },
+        );
+        expect(sessions.issue).not.toHaveBeenCalled();
+      });
+
+      it('refuses legacy exchange when no bridge window is configured', async () => {
+        sessions.findByRefreshToken.mockResolvedValue(null);
+        sessions.findLegacyConsumption.mockResolvedValue(null);
+        const { em } = buildEm(() => null);
+        const service = await buildService(em);
+
+        await expect(service.refresh('legacy.raw.token')).rejects.toMatchObject(
+          { code: 'AUTH-006' },
+        );
+      });
+
+      it('refuses an unrecognized/garbage token even during an open bridge window', async () => {
+        sessions.findByRefreshToken.mockResolvedValue(null);
+        sessions.findLegacyConsumption.mockResolvedValue(null);
+        tokenService.verifyRefreshToken.mockReturnValue(null);
+        const { em } = buildEm(() => null);
+        const service = await buildService(em, undefined, {
+          auth: { legacyBridgeUntil: new Date(Date.now() + 60_000) },
+        });
+
+        await expect(service.refresh('garbage')).rejects.toMatchObject({
+          code: 'AUTH-006',
+        });
       });
     });
 
-    it('SEC Vuln1: a bare refresh() does NOT clear an active journal PIN lock', async () => {
+    it('SEC Vuln1: a rotated refresh() does NOT clear an active journal PIN lock', async () => {
       // refresh() only proves possession of a long-lived (30d) refresh token,
       // sent silently by the client — not a genuine re-authentication. If it
       // cleared the lock, a stolen refresh token could repeatedly reset the
       // 3-hour journal PIN lockout and brute-force the PIN. Only a fresh IdP
       // re-verification (social()) may clear it.
-      tokenService.verifyRefreshToken.mockReturnValue({ sub: 'user-uuid' });
+      const session = {
+        id: 'session-old',
+        familyId: 'family-1',
+        userId: 'user-uuid',
+        expiresAt: new Date(Date.now() + 60_000),
+        revokedAt: null,
+      };
+      sessions.findByRefreshToken.mockResolvedValue(session);
       const lockedUntil = new Date(Date.now() + 3 * 60 * 60 * 1000);
       const mockUser = {
         id: 'user-uuid',
@@ -839,6 +1040,26 @@ describe('AuthService.social', () => {
 
       expect(mockUser.journalPinLockedUntil).toBe(lockedUntil);
       expect(em.flush).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('logout()', () => {
+    it('revokes the calling session when a sid is provided', async () => {
+      const { em } = buildEm(() => null);
+      const service = await buildService(em);
+
+      await service.logout('session-1');
+
+      expect(sessions.revoke).toHaveBeenCalledWith('session-1', 'logout');
+    });
+
+    it('no-ops when no sid is provided (legacy grace-period access token)', async () => {
+      const { em } = buildEm(() => null);
+      const service = await buildService(em);
+
+      await service.logout(undefined);
+
+      expect(sessions.revoke).not.toHaveBeenCalled();
     });
   });
 

@@ -1,5 +1,8 @@
-import { Inject, Injectable } from '@nestjs/common';
-import type { EntityManager } from '@mikro-orm/core';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+// Value import, not `import type`: it is used as a DI token at runtime below,
+// and a type-only import is erased, leaving `EntityManager is not defined`.
+// @mikro-orm/postgresql is the token the rest of the codebase injects.
+import { EntityManager } from '@mikro-orm/postgresql';
 import { AppException } from '../exceptions';
 import {
   QUOTA_STORE,
@@ -12,6 +15,7 @@ import {
   type EntitlementTier,
 } from '@common/security/entitlement-reader';
 import type { QuotaReader, QuotaRemaining } from './quota-reader';
+import type { AppConfig } from '@/config/app.config';
 
 /**
  * QuotaService — per-(user, taskType, day) DAILY counters with a user-timezone
@@ -114,7 +118,24 @@ export class QuotaService implements QuotaReader {
 
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement: EntitlementReader,
-  ) { }
+
+    // Task 3 (quota:{quotaSubjectId}:... key format, database reference M2):
+    // resolves `userId` -> `quotaSubjectId`. Optional-in-practice only for
+    // the handful of pre-existing unit tests that instantiate this service
+    // directly with 2 args — real DI (QuotaModule) always supplies both.
+    //
+    // @Optional() + explicit @Inject() are BOTH required: a `?` parameter makes
+    // TypeScript emit `Object` as the design:type, so Nest cannot infer the
+    // token and every process fails to boot with "argument Function at index
+    // [2] is not available". Naming the token restores resolution.
+    @Optional()
+    @Inject(EntityManager)
+    private readonly em?: EntityManager,
+
+    @Optional()
+    @Inject('APP_CONFIG')
+    private readonly config?: AppConfig,
+  ) {}
 
   /**
    * Counter key: `quota:{userId}:{taskType}:{period bucket in user tz}` — the
@@ -134,6 +155,55 @@ export class QuotaService implements QuotaReader {
         ? this.monthInTz(now, tz)
         : this.dateInTz(now, tz);
     return `quota:${userId}:${taskType}:${bucket}`;
+  }
+
+  private subjectKeysEnabled(): boolean {
+    return Boolean(this.config?.quota?.subjectKeysEnabled);
+  }
+
+  /**
+   * The user's `quota_subject_id`, or null. Raw SQL, not the ORM: `common/
+   * quota` must not import the `users` module's entity (would invert the
+   * common → module dependency direction). One column, parameterized.
+   */
+  private async lookupSubjectId(
+    userId: string,
+    transaction?: QuotaTransaction,
+  ): Promise<string | null> {
+    const em = transaction ?? this.em;
+    if (!em) return null;
+    const sql = 'select quota_subject_id from users where id = ?';
+    // Annotated explicitly: the two branches' return types union to `error`
+    // without it, which trips no-unsafe-return on the line below.
+    const rows: { quota_subject_id: string | null }[] = transaction
+      ? await transaction
+          .getConnection()
+          .execute<
+            { quota_subject_id: string | null }[]
+          >(sql, [userId], 'all', transaction.getTransactionContext())
+      : await em
+          .getConnection()
+          .execute<{ quota_subject_id: string | null }[]>(sql, [userId]);
+    return rows[0]?.quota_subject_id ?? null;
+  }
+
+  /**
+   * The key a WRITE (incr/decr) targets: the quota subject's key once
+   * `QUOTA_SUBJECT_KEYS_ENABLED` and the user has a resolved subject, the
+   * legacy `quota:{userId}:...` key otherwise (database reference M2,
+   * "Dual-read" — writes go to the subject key only).
+   */
+  private async writeKey(
+    userId: string,
+    taskType: QuotaTaskType,
+    now: Date,
+    tz: string,
+    transaction?: QuotaTransaction,
+  ): Promise<string> {
+    if (!this.subjectKeysEnabled())
+      return this.periodKey(userId, taskType, now, tz);
+    const subjectId = await this.lookupSubjectId(userId, transaction);
+    return this.periodKey(subjectId ?? userId, taskType, now, tz);
   }
 
   /**
@@ -206,7 +276,13 @@ export class QuotaService implements QuotaReader {
       throw new AppException(OVER_LIMIT_ERROR[taskType].code, 429);
     }
 
-    const key = this.periodKey(user.userId, taskType, now, tz);
+    const key = await this.writeKey(
+      user.userId,
+      taskType,
+      now,
+      tz,
+      transaction,
+    );
 
     const reserved = transaction
       ? await this.store.incr(key, transaction)
@@ -242,7 +318,7 @@ export class QuotaService implements QuotaReader {
     now: Date = new Date(),
     tz = 'UTC',
   ): Promise<void> {
-    const key = this.periodKey(user.userId, taskType, now, tz);
+    const key = await this.writeKey(user.userId, taskType, now, tz);
     await this.store.decr(key);
   }
 
@@ -275,9 +351,21 @@ export class QuotaService implements QuotaReader {
     tz = 'UTC',
   ): Promise<QuotaRemaining> {
     const limit = await this.limitFor(user, taskType);
-    const used = await this.store.get(
-      this.periodKey(user.userId, taskType, now, tz),
-    );
+    const legacyKey = this.periodKey(user.userId, taskType, now, tz);
+
+    let used: number;
+    if (this.subjectKeysEnabled()) {
+      // Dual-read (database reference M2): the subject key first, falling
+      // back to the legacy user key — writes only ever go to the subject
+      // key, so pre-migration usage can still live under the legacy key.
+      const subjectId = await this.lookupSubjectId(user.userId);
+      used = subjectId
+        ? await this.store.get(this.periodKey(subjectId, taskType, now, tz))
+        : 0;
+      if (used === 0) used = await this.store.get(legacyKey);
+    } else {
+      used = await this.store.get(legacyKey);
+    }
 
     return { remaining: Math.max(0, limit - used), limit };
   }
@@ -288,13 +376,9 @@ export class QuotaService implements QuotaReader {
   ): Promise<number> {
     const limits = QUOTA_LIMITS[taskType];
 
-    const tier: EntitlementTier = await this.entitlement.getTier(
-      user.userId,
-    );
+    const tier: EntitlementTier = await this.entitlement.getTier(user.userId);
 
-    return tier === 'free'
-      ? limits.free
-      : limits.premium;
+    return tier === 'free' ? limits.free : limits.premium;
   }
 
   // YYYYMMDD for `now` rendered in IANA `tz`.
