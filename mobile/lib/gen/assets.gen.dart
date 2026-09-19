@@ -239,9 +239,24 @@ class $AssetsImagesGen {
   SvgGenImage get imgGlowSpot2 =>
       const SvgGenImage('assets/images/img_glow_spot_2.svg');
 
-  /// File path: assets/images/notification_envelope.png
-  AssetGenImage get notificationEnvelope =>
-      const AssetGenImage('assets/images/notification_envelope.png');
+  /// File path: assets/images/notification_detail_parchment_background.webp
+  AssetGenImage get notificationDetailParchmentBackground =>
+      const AssetGenImage(
+        'assets/images/notification_detail_parchment_background.webp',
+      );
+
+  /// File path: assets/images/notification_detail_ribbon_banner.webp
+  AssetGenImage get notificationDetailRibbonBanner => const AssetGenImage(
+    'assets/images/notification_detail_ribbon_banner.webp',
+  );
+
+  /// File path: assets/images/notification_envelope_opened.webp
+  AssetGenImage get notificationEnvelopeOpened =>
+      const AssetGenImage('assets/images/notification_envelope_opened.webp');
+
+  /// File path: assets/images/notification_envelope_sealed.webp
+  AssetGenImage get notificationEnvelopeSealed =>
+      const AssetGenImage('assets/images/notification_envelope_sealed.webp');
 
   /// File path: assets/images/notification_notice_board_background.png
   AssetGenImage get notificationNoticeBoardBackground => const AssetGenImage(
@@ -280,7 +295,10 @@ class $AssetsImagesGen {
     imageWelcomeBackground,
     imageWelcomeHero,
     imgGlowSpot2,
-    notificationEnvelope,
+    notificationDetailParchmentBackground,
+    notificationDetailRibbonBanner,
+    notificationEnvelopeOpened,
+    notificationEnvelopeSealed,
     notificationNoticeBoardBackground,
     ornamentalDialogBackground,
     pinSetupBackground,

@@ -48,6 +48,10 @@
     "description": "Relative timestamp for a sealed reply created years ago in the notification center",
     "placeholders": {"count": {"type": "int"}}
   },
+  "notificationDetailBannerLabel": "Notice detail",
+  "@notificationDetailBannerLabel": {"description": "Title on the ribbon banner at the top of the notification detail sheet"},
+  "notificationDetailClose": "Close",
+  "@notificationDetailClose": {"description": "Accessibility label for the close button on the notification detail sheet"},
 
   "routeNotFound": "Not found: {route}",
   "@routeNotFound": {

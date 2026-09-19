@@ -65,6 +65,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get notificationDetailBannerLabel => 'Notice detail';
+
+  @override
+  String get notificationDetailClose => 'Close';
+
+  @override
   String routeNotFound(String route) {
     return 'Not found: $route';
   }

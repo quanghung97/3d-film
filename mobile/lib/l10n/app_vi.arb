@@ -190,6 +190,10 @@
     "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài năm trong trung tâm thông báo",
     "placeholders": {"count": {"type": "int"}}
   },
+  "notificationDetailBannerLabel": "Notice detail",
+  "@notificationDetailBannerLabel": {"description": "Tiêu đề trên dải ruy băng ở đầu bottom sheet chi tiết thông báo"},
+  "notificationDetailClose": "Đóng",
+  "@notificationDetailClose": {"description": "Nhãn trợ năng cho nút đóng trên bottom sheet chi tiết thông báo"},
 
   "paywallTitle": "Nâng cấp Premium",
   "paywallBenefit1Title": "Truy cập không giới hạn",

@@ -182,6 +182,18 @@ abstract class AppLocalizations {
   /// **'{count} yr'**
   String notificationElapsedYears(int count);
 
+  /// Title on the ribbon banner at the top of the notification detail sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Notice detail'**
+  String get notificationDetailBannerLabel;
+
+  /// Accessibility label for the close button on the notification detail sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get notificationDetailClose;
+
   /// Fallback screen message for an unknown route
   ///
   /// In en, this message translates to:

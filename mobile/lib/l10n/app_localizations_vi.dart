@@ -65,6 +65,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get notificationDetailBannerLabel => 'Notice detail';
+
+  @override
+  String get notificationDetailClose => 'Đóng';
+
+  @override
   String routeNotFound(String route) {
     return 'Không tìm thấy: $route';
   }
