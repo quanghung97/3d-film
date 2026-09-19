@@ -1640,6 +1640,18 @@ abstract class AppLocalizations {
   /// **'The Priest'**
   String get conversationDetailPriestLabel;
 
+  /// Sender label for an assistant Conversation message that is still queued or generating
+  ///
+  /// In en, this message translates to:
+  /// **'The Priest is reading...'**
+  String get conversationDetailPriestReadingLabel;
+
+  /// Status label shown beside the animated dots before an assistant answer has produced any text
+  ///
+  /// In en, this message translates to:
+  /// **'Looking to your chart for insight and guidance'**
+  String get conversationDetailChartGuidanceLabel;
+
   /// Footer shown below an assistant response that ended before completion
   ///
   /// In en, this message translates to:

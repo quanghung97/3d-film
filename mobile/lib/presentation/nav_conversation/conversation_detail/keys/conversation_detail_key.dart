@@ -46,6 +46,10 @@ abstract final class ConversationDetailKey {
     'conversationDetail.sendFailureToast',
   );
 
+  /// Stable sender-label identity (e.g. "The Priest").
+  static ValueKey<String> senderLabel(String messageId) =>
+      ValueKey<String>('conversationDetail.senderLabel.$messageId');
+
   /// Stable message row identity.
   static ValueKey<String> messageRow(String messageId) =>
       ValueKey<String>('conversationDetail.messageRow.$messageId');

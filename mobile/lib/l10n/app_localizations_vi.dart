@@ -886,6 +886,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get conversationDetailPriestLabel => 'The Priest';
 
   @override
+  String get conversationDetailPriestReadingLabel => 'The Priest đang đọc...';
+
+  @override
+  String get conversationDetailChartGuidanceLabel =>
+      'Đang xem biểu đồ của bạn để mang đến góc nhìn và định hướng';
+
+  @override
   String get conversationDetailIncomplete => 'Phản hồi chưa hoàn tất';
 
   @override

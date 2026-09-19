@@ -29,6 +29,7 @@ class AppStreamingMarkdown extends StatelessWidget {
     this.charsPerTick = 2,
     this.tickInterval = const Duration(milliseconds: 33),
     this.showStreamingIndicator = true,
+    this.waitingLabel,
     this.tapToSkip = true,
     this.onCompleted,
     this.selectable = false,
@@ -72,6 +73,13 @@ class AppStreamingMarkdown extends StatelessWidget {
   /// Whether to show a caret while the answer is still being revealed.
   final bool showStreamingIndicator;
 
+  /// Status copy shown beside the animated dots before [text] has any
+  /// content, e.g. "Looking to your chart for insight and guidance".
+  ///
+  /// Ignored once [text] is non-empty, where the dots trail the revealed
+  /// answer instead.
+  final String? waitingLabel;
+
   /// Whether tapping reveals the rest of the answer immediately.
   final bool tapToSkip;
 
@@ -97,12 +105,36 @@ class AppStreamingMarkdown extends StatelessWidget {
       tickInterval: tickInterval,
       showStreamingIndicator: showStreamingIndicator,
       streamingIndicator: showStreamingIndicator
-          ? _AnimatedDots(color: context.appColors.text.base.white)
+          ? _streamingIndicator(context)
           : null,
       tapToSkip: tapToSkip,
       onCompleted: onCompleted,
       selectable: selectable,
       onTapLink: onTapLink,
+    );
+  }
+
+  /// The dots alone, or paired with [waitingLabel] before any text arrives.
+  Widget _streamingIndicator(BuildContext context) {
+    final dots = _AnimatedDots(color: context.appColors.text.base.white);
+    final label = waitingLabel;
+    if (label == null || (text != null && text!.isNotEmpty)) {
+      return dots;
+    }
+    return Row(
+      key: AppStreamingMarkdownKey.waitingLabel,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(
+          child: Text(
+            label,
+            style: context.textTheme.body.text4Intrinsic.copyWith(
+              color: context.appColors.text.base.whiteSecondary,
+            ),
+          ),
+        ),
+        dots,
+      ],
     );
   }
 

@@ -5,6 +5,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -50,7 +51,10 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.conversationDetailPriestLabel,
+                      message.status.isActive
+                          ? l10n.conversationDetailPriestReadingLabel
+                          : l10n.conversationDetailPriestLabel,
+                      key: ConversationDetailKey.senderLabel(message.id),
                       style: typography.body.text4Medium.copyWith(
                         color: colors.text.base.white,
                       ),
@@ -84,6 +88,7 @@ class ConversationAssistantMessageRow extends StatelessWidget {
                         // Only an answer still being generated types itself
                         // out; history already on screen is shown whole.
                         revealText: message.status.isActive,
+                        waitingLabel: l10n.conversationDetailChartGuidanceLabel,
                         styleSheet: _markdownStyle(context),
                       ),
                     ),
@@ -116,30 +121,64 @@ class ConversationAssistantMessageRow extends StatelessWidget {
     );
   }
 
+  /// Long-form markdown styling for a multi-paragraph Priest answer.
+  ///
+  /// Headings stay close to body size and lean on weight and leading space for
+  /// hierarchy, so a long answer scans as conversation rather than an article.
   MarkdownStyleSheet _markdownStyle(BuildContext context) {
-    final lineHeight = 1.4.h;
+    const lineHeight = 1.5;
     final typography = AppTypography.of(context);
-    final textColor = context.appColors.text.base.white;
+    final colors = context.appColors;
+    final textColor = colors.text.base.white;
     final body = typography.body.text4Intrinsic.copyWith(
       color: textColor,
       height: lineHeight,
     );
-    final heading = typography.body.text4Medium.copyWith(
-      color: textColor,
-      height: lineHeight,
-    );
+    // Headings share the body colour and only step up in weight and size.
+    final heading = body.semibold;
+    // More air above a heading than below it ties it to the text it opens.
+    EdgeInsets headingPadding(double top) =>
+        EdgeInsets.only(top: top, bottom: AppSpacing.xs);
+
     return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
       p: body,
-      h1: heading,
-      h2: heading,
-      h3: heading,
+      h1: heading.copyWith(fontSize: body.fontSize! * 1.25),
+      h2: heading.copyWith(fontSize: body.fontSize! * 1.15),
+      h3: heading.copyWith(fontSize: body.fontSize! * 1.07),
       h4: heading,
       h5: heading,
       h6: heading,
+      h1Padding: headingPadding(AppSpacing.md),
+      h2Padding: headingPadding(AppSpacing.md),
+      h3Padding: headingPadding(AppSpacing.sm),
+      h4Padding: headingPadding(AppSpacing.sm),
+      h5Padding: headingPadding(AppSpacing.sm),
+      h6Padding: headingPadding(AppSpacing.sm),
+      // Semibold keeps several bold spans in one paragraph readable; bold
+      // would pull the eye away from the sentence around them.
+      strong: body.semibold,
+      em: body.copyWith(fontStyle: FontStyle.italic),
       listBullet: body,
+      listIndent: AppSpacing.lg,
+      listBulletPadding: EdgeInsets.only(right: AppSpacing.sm),
+      blockquote: body.copyWith(
+        color: colors.text.base.whiteSecondary,
+        fontStyle: FontStyle.italic,
+      ),
+      blockquotePadding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
+      // The Priest card already carries a gold left rule; a second framed
+      // block inside it would compete with that identity.
+      blockquoteDecoration: BoxDecoration(
+        border: Border(
+          left: BorderSide(color: colors.border.secondary, width: 2.w),
+        ),
+      ),
       a: body.copyWith(color: textColor, decoration: TextDecoration.underline),
       pPadding: EdgeInsets.zero,
-      blockSpacing: 4.h,
+      blockSpacing: AppSpacing.sm,
     );
   }
 }

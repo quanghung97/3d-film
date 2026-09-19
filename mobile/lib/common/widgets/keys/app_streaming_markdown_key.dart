@@ -8,4 +8,9 @@ abstract final class AppStreamingMarkdownKey {
 
   /// The blinking caret shown while text is still being revealed.
   static const caret = ValueKey<String>('common.appStreamingMarkdown.caret');
+
+  /// The status label shown beside the dots before any text has streamed in.
+  static const waitingLabel = ValueKey<String>(
+    'common.appStreamingMarkdown.waitingLabel',
+  );
 }

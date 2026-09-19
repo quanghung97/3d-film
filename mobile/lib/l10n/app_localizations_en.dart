@@ -877,6 +877,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get conversationDetailPriestLabel => 'The Priest';
 
   @override
+  String get conversationDetailPriestReadingLabel => 'The Priest is reading...';
+
+  @override
+  String get conversationDetailChartGuidanceLabel =>
+      'Looking to your chart for insight and guidance';
+
+  @override
   String get conversationDetailIncomplete => 'Incomplete response';
 
   @override
