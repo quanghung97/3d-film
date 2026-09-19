@@ -1046,4 +1046,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutSuccess => 'You have been successfully logged out.';
+
+  @override
+  String get locationPermissionSettingsTitle => 'Turn on location access';
+
+  @override
+  String get locationPermissionSettingsDescription =>
+      'Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.';
+
+  @override
+  String get locationPermissionSettingsOpenAction => 'Open Settings';
+
+  @override
+  String get locationPermissionSettingsDismiss => 'Not now';
 }

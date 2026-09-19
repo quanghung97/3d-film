@@ -69,4 +69,19 @@ abstract final class ConversationDetailKey {
   /// Stable failed/incomplete footer identity.
   static ValueKey<String> incompleteFooter(String messageId) =>
       ValueKey<String>('conversationDetail.incompleteFooter.$messageId');
+
+  /// Dialog shown when location was permanently denied.
+  static const locationSettingsDialog = ValueKey<String>(
+    'conversationDetail.locationSettingsDialog',
+  );
+
+  /// Action opening the app's system settings page.
+  static const locationSettingsConfirm = ValueKey<String>(
+    'conversationDetail.locationSettingsConfirm',
+  );
+
+  /// Action closing the dialog without leaving the app.
+  static const locationSettingsDismiss = ValueKey<String>(
+    'conversationDetail.locationSettingsDismiss',
+  );
 }

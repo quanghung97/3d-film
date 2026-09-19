@@ -37,6 +37,9 @@ final class GeolocatorLocationAdapter implements LocationPlatformAdapter {
     locationSettings: _toGeolocatorSettings(settings),
   ).map(_toCoordinate).where((coordinate) => coordinate != null).cast();
 
+  @override
+  Future<void> openAppSettings() => Geolocator.openAppSettings();
+
   LocationSettings _toGeolocatorSettings(LocationRequestSettings settings) =>
       LocationSettings(
         accuracy: LocationAccuracy.medium,

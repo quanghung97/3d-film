@@ -1946,6 +1946,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have been successfully logged out.'**
   String get logoutSuccess;
+
+  /// No description provided for @locationPermissionSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location access'**
+  String get locationPermissionSettingsTitle;
+
+  /// No description provided for @locationPermissionSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.'**
+  String get locationPermissionSettingsDescription;
+
+  /// No description provided for @locationPermissionSettingsOpenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get locationPermissionSettingsOpenAction;
+
+  /// No description provided for @locationPermissionSettingsDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get locationPermissionSettingsDismiss;
 }
 
 class _AppLocalizationsDelegate

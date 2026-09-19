@@ -508,5 +508,10 @@
   "deleteAccountPermanently": "Permanently Delete Account",
   "commonCancel": "Cancel",
   "deleteAccountSuccess": "Your account has been successfully deleted.",
-  "logoutSuccess": "You have been successfully logged out."
+  "logoutSuccess": "You have been successfully logged out.",
+
+  "locationPermissionSettingsTitle": "Turn on location access",
+  "locationPermissionSettingsDescription": "Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.",
+  "locationPermissionSettingsOpenAction": "Open Settings",
+  "locationPermissionSettingsDismiss": "Not now"
 }

@@ -25,6 +25,7 @@ import 'package:lifelight/domain/conversation/entities/send_message_result.dart'
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
@@ -278,15 +279,14 @@ GoRouter _buildRouter(
               create: (_) => TestAuthBloc.withQuota(remaining: 5, limit: 5),
             ),
             BlocProvider(
-              create: (_) =>
-                  ConversationDetailBloc(
-                    repository,
-                    cache,
-                    _LocationManager(),
-                    AppLanguageManager()..updateLanguage('en'),
-                    _ClientMessageIdGenerator(),
-                    'user-1',
-                  )..add(startEvent),
+              create: (_) => ConversationDetailBloc(
+                repository,
+                cache,
+                _LocationManager(),
+                AppLanguageManager()..updateLanguage('en'),
+                _ClientMessageIdGenerator(),
+                'user-1',
+              )..add(startEvent),
             ),
           ],
           child: const ConversationDetailScreen(),
@@ -673,6 +673,13 @@ final class _LocationManager implements ILocationManager {
   Future<LocationCoordinate?> getLocationForMessage({
     String? ownerUserId,
   }) async => null;
+
+  @override
+  Future<LocationPermissionState> ensureLocationPermission() async =>
+      LocationPermissionState.whileInUse;
+
+  @override
+  Future<void> openLocationSettings() async {}
 
   @override
   Stream<LocationCoordinate> get positionUpdates => const Stream.empty();

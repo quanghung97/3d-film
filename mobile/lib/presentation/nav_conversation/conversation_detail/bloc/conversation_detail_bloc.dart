@@ -21,6 +21,7 @@ import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
 
 part 'conversation_detail_bloc.freezed.dart';
@@ -52,6 +53,13 @@ class ConversationDetailBloc
     on<ConversationDetailRetryRequested>(_onRetryRequested);
     on<ConversationDetailGenerationRetryRequested>(_onGenerationRetryRequested);
     on<ConversationDetailAppLifecycleChanged>(_onLifecycleChanged);
+    on<ConversationDetailLocationPermissionRequested>(
+      _onLocationPermissionRequested,
+    );
+    on<ConversationDetailLocationSettingsPromptDismissed>(
+      _onLocationSettingsPromptDismissed,
+    );
+    on<ConversationDetailLocationSettingsOpened>(_onLocationSettingsOpened);
   }
 
   static const _cacheWriteDelay = Duration(milliseconds: 500);
@@ -78,6 +86,10 @@ class ConversationDetailBloc
   var _requestVersion = 0;
   var _streamVersion = 0;
   var _reconnectAttempt = 0;
+
+  /// Guards the one permission prompt this route is allowed to trigger, so a
+  /// rebuild or a returning route never re-asks within the same session.
+  var _locationPermissionAsked = false;
   var _isBackground = false;
   final _terminalStreamAssistantId = <String>{};
 
@@ -99,9 +111,7 @@ class ConversationDetailBloc
     Emitter<ConversationDetailState> emit,
   ) {
     // No Conversation exists yet: the first submit creates it in place.
-    emit(
-      state.copyWith(isDraft: true, status: AppBlocStatus.success),
-    );
+    emit(state.copyWith(isDraft: true, status: AppBlocStatus.success));
   }
 
   Future<void> _onStarted(
@@ -790,6 +800,41 @@ class ConversationDetailBloc
     } on Object {
       // Cache is a fallback optimization and never blocks the Conversation.
     }
+  }
+
+  /// Asks for foreground location once, so a message sent from this route can
+  /// carry a coordinate instead of silently omitting one.
+  Future<void> _onLocationPermissionRequested(
+    ConversationDetailLocationPermissionRequested event,
+    Emitter<ConversationDetailState> emit,
+  ) async {
+    if (_locationPermissionAsked) return;
+    _locationPermissionAsked = true;
+
+    LocationPermissionState permission;
+    try {
+      permission = await _locationManager.ensureLocationPermission();
+    } on Object {
+      // A permission failure must never take down the transcript.
+      return;
+    }
+    if (emit.isDone || !permission.requiresSettingsRedirect) return;
+    emit(state.copyWith(showLocationSettingsPrompt: true));
+  }
+
+  void _onLocationSettingsPromptDismissed(
+    ConversationDetailLocationSettingsPromptDismissed event,
+    Emitter<ConversationDetailState> emit,
+  ) => emit(state.copyWith(showLocationSettingsPrompt: false));
+
+  Future<void> _onLocationSettingsOpened(
+    ConversationDetailLocationSettingsOpened event,
+    Emitter<ConversationDetailState> emit,
+  ) async {
+    // Leaving for settings must re-arm the check, so returning with access
+    // granted is picked up instead of staying stale for the whole session.
+    _locationPermissionAsked = false;
+    await _locationManager.openLocationSettings();
   }
 
   /// Resolves a coordinate for a new Conversation without blocking the send.

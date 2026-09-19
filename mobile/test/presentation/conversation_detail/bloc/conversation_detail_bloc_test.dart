@@ -19,6 +19,7 @@ import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 
@@ -544,7 +545,10 @@ void main() {
       );
       await _settle();
 
-      expect(repository.createdInputs.single.currentLatitude, persisted.latitude);
+      expect(
+        repository.createdInputs.single.currentLatitude,
+        persisted.latitude,
+      );
       expect(
         repository.createdInputs.single.currentLongitude,
         persisted.longitude,
@@ -624,80 +628,97 @@ void main() {
       expect(bloc.state.nonBlockingError, isNull);
     });
 
-    test('does not wait for a slow location lookup before submitting', () async {
-      final repository = _FakeConversationRepository()
-        ..detail = _detail(messages: [_message('assistant-message-1')]);
-      final bloc = _createBloc(
-        repository,
-        _FakeConversationCache(),
-        location: DelayedLocationManager(const Duration(seconds: 2)),
-      );
-      addTearDown(bloc.close);
+    test(
+      'does not wait for a slow location lookup before submitting',
+      () async {
+        final repository = _FakeConversationRepository()
+          ..detail = _detail(messages: [_message('assistant-message-1')]);
+        final bloc = _createBloc(
+          repository,
+          _FakeConversationCache(),
+          location: DelayedLocationManager(const Duration(seconds: 2)),
+        );
+        addTearDown(bloc.close);
 
-      final stopwatch = Stopwatch()..start();
-      bloc.add(const ConversationDetailEvent.draftStarted());
-      bloc.add(const ConversationDetailEvent.messageSubmitted('Send promptly'));
-      await Future<void>.delayed(const Duration(milliseconds: 600));
-      stopwatch.stop();
+        final stopwatch = Stopwatch()..start();
+        bloc.add(const ConversationDetailEvent.draftStarted());
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted('Send promptly'),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        stopwatch.stop();
 
-      expect(repository.createdInputs, hasLength(1));
-      expect(repository.createdInputs.single.currentLatitude, isNull);
-      expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
-    });
+        expect(repository.createdInputs, hasLength(1));
+        expect(repository.createdInputs.single.currentLatitude, isNull);
+        expect(stopwatch.elapsed, lessThan(const Duration(seconds: 1)));
+      },
+    );
 
-    test('reuses the logical client id when unchanged text is retried', () async {
-      final repository = _FakeConversationRepository()
-        ..createError = ApiException.customError(errorMessage: 'offline');
-      final ids = _FakeClientMessageIdGenerator(
-        '550e8400-e29b-41d4-a716-446655440000',
-      );
-      final bloc = _createBloc(
-        repository,
-        _FakeConversationCache(),
-        ids: ids,
-      );
-      addTearDown(bloc.close);
+    test(
+      'reuses the logical client id when unchanged text is retried',
+      () async {
+        final repository = _FakeConversationRepository()
+          ..createError = ApiException.customError(errorMessage: 'offline');
+        final ids = _FakeClientMessageIdGenerator(
+          '550e8400-e29b-41d4-a716-446655440000',
+        );
+        final bloc = _createBloc(
+          repository,
+          _FakeConversationCache(),
+          ids: ids,
+        );
+        addTearDown(bloc.close);
 
-      bloc.add(const ConversationDetailEvent.draftStarted());
-      bloc.add(const ConversationDetailEvent.messageSubmitted('Retry me'));
-      await _settle();
-      bloc.add(const ConversationDetailEvent.messageSubmitted('  Retry me  '));
-      await _settle();
+        bloc.add(const ConversationDetailEvent.draftStarted());
+        bloc.add(const ConversationDetailEvent.messageSubmitted('Retry me'));
+        await _settle();
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted('  Retry me  '),
+        );
+        await _settle();
 
-      expect(ids.generateCount, 1);
-      expect(repository.createdInputs, hasLength(2));
-      expect(
-        repository.createdInputs.map((input) => input.clientMessageId),
-        everyElement(ids.generatedIds.single),
-      );
-    });
+        expect(ids.generateCount, 1);
+        expect(repository.createdInputs, hasLength(2));
+        expect(
+          repository.createdInputs.map((input) => input.clientMessageId),
+          everyElement(ids.generatedIds.single),
+        );
+      },
+    );
 
-    test('generates a new client id when the normalized text changes', () async {
-      final repository = _FakeConversationRepository()
-        ..createError = ApiException.customError(errorMessage: 'offline');
-      final ids = _FakeClientMessageIdGenerator.sequence([
-        '550e8400-e29b-41d4-a716-446655440000',
-        '550e8400-e29b-41d4-a716-446655440001',
-      ]);
-      final bloc = _createBloc(
-        repository,
-        _FakeConversationCache(),
-        ids: ids,
-      );
-      addTearDown(bloc.close);
+    test(
+      'generates a new client id when the normalized text changes',
+      () async {
+        final repository = _FakeConversationRepository()
+          ..createError = ApiException.customError(errorMessage: 'offline');
+        final ids = _FakeClientMessageIdGenerator.sequence([
+          '550e8400-e29b-41d4-a716-446655440000',
+          '550e8400-e29b-41d4-a716-446655440001',
+        ]);
+        final bloc = _createBloc(
+          repository,
+          _FakeConversationCache(),
+          ids: ids,
+        );
+        addTearDown(bloc.close);
 
-      bloc.add(const ConversationDetailEvent.draftStarted());
-      bloc.add(const ConversationDetailEvent.messageSubmitted('First message'));
-      await _settle();
-      bloc.add(const ConversationDetailEvent.messageSubmitted('Second message'));
-      await _settle();
+        bloc.add(const ConversationDetailEvent.draftStarted());
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted('First message'),
+        );
+        await _settle();
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted('Second message'),
+        );
+        await _settle();
 
-      expect(ids.generateCount, 2);
-      expect(repository.createdInputs.map((input) => input.clientMessageId), [
-        '550e8400-e29b-41d4-a716-446655440000',
-        '550e8400-e29b-41d4-a716-446655440001',
-      ]);
-    });
+        expect(ids.generateCount, 2);
+        expect(repository.createdInputs.map((input) => input.clientMessageId), [
+          '550e8400-e29b-41d4-a716-446655440000',
+          '550e8400-e29b-41d4-a716-446655440001',
+        ]);
+      },
+    );
 
     test('retains the typed API exception after POST fails', () async {
       final error = ApiException.customError(errorMessage: 'offline');
@@ -706,13 +727,129 @@ void main() {
       addTearDown(bloc.close);
 
       bloc.add(const ConversationDetailEvent.draftStarted());
-      bloc.add(const ConversationDetailEvent.messageSubmitted('Show the error'));
+      bloc.add(
+        const ConversationDetailEvent.messageSubmitted('Show the error'),
+      );
       await _settle();
 
       expect(identical(bloc.state.nonBlockingError, error), isTrue);
       // The typed message stays on screen so the user can retry it.
       expect(bloc.state.pendingUserMessage?.content, 'Show the error');
       expect(bloc.state.conversationId, isNull);
+    });
+  });
+
+  group('location permission on route entry', () {
+    test('asks once and stays quiet when access is granted', () async {
+      final location = FakeLocationManager(testCoordinate());
+      final bloc = _createBloc(
+        _FakeConversationRepository(),
+        _FakeConversationCache(),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.locationPermissionRequested());
+      await _settle();
+
+      expect(location.ensurePermissionCalls, 1);
+      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+    });
+
+    test('prompts for settings when access is denied forever', () async {
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.deniedForever,
+      );
+      final bloc = _createBloc(
+        _FakeConversationRepository(),
+        _FakeConversationCache(),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.locationPermissionRequested());
+      await _settle();
+
+      expect(bloc.state.showLocationSettingsPrompt, isTrue);
+    });
+
+    test('never re-asks within the same route session', () async {
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.denied,
+      );
+      final bloc = _createBloc(
+        _FakeConversationRepository(),
+        _FakeConversationCache(),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.locationPermissionRequested());
+      await _settle();
+      bloc.add(const ConversationDetailEvent.locationPermissionRequested());
+      await _settle();
+
+      expect(location.ensurePermissionCalls, 1);
+    });
+
+    test('an ordinary refusal does not point at settings', () async {
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.denied,
+      );
+      final bloc = _createBloc(
+        _FakeConversationRepository(),
+        _FakeConversationCache(),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.locationPermissionRequested());
+      await _settle();
+
+      // The OS will still prompt next time, so settings would be misleading.
+      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+    });
+
+    test('survives a permission channel failure', () async {
+      final location = FakeLocationManager()
+        ..permissionError = StateError('permission channel down');
+      final bloc = _createBloc(
+        _FakeConversationRepository(),
+        _FakeConversationCache(),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.locationPermissionRequested());
+      await _settle();
+
+      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+      expect(bloc.state.pageError, isNull);
+    });
+
+    test('clears the prompt once the route has shown it', () async {
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.deniedForever,
+      );
+      final bloc = _createBloc(
+        _FakeConversationRepository(),
+        _FakeConversationCache(),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationDetailEvent.locationPermissionRequested());
+      await _settle();
+      expect(bloc.state.showLocationSettingsPrompt, isTrue);
+
+      bloc.add(const ConversationDetailEvent.locationSettingsPromptDismissed());
+      await _settle();
+
+      expect(bloc.state.showLocationSettingsPrompt, isFalse);
     });
   });
 }

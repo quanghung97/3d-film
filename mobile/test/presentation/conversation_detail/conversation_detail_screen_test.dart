@@ -16,6 +16,7 @@ import 'package:lifelight/domain/conversation/entities/conversation_accepted_see
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
@@ -350,12 +351,145 @@ void main() {
 
     expect(requestCount, greaterThan(0));
   });
+
+  group('location permission prompt', () {
+    testWidgets('offers settings when access is denied forever', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.deniedForever,
+      );
+      final bloc = _bloc(
+        _Repository(_detail(messages: const [])),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      await _settle(tester);
+
+      expect(
+        find.byKey(ConversationDetailKey.locationSettingsDialog),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('stays hidden once access is granted', (tester) async {
+      _setViewport(tester);
+      final location = FakeLocationManager(testCoordinate());
+      final bloc = _bloc(
+        _Repository(_detail(messages: const [])),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      await _settle(tester);
+
+      expect(
+        find.byKey(ConversationDetailKey.locationSettingsDialog),
+        findsNothing,
+      );
+    });
+
+    testWidgets('opening settings leaves the app and closes the dialog', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.deniedForever,
+      );
+      final bloc = _bloc(
+        _Repository(_detail(messages: const [])),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      await _settle(tester);
+
+      await tester.tap(
+        find.byKey(ConversationDetailKey.locationSettingsConfirm),
+      );
+      await _settle(tester);
+
+      expect(location.openSettingsCalls, 1);
+      expect(
+        find.byKey(ConversationDetailKey.locationSettingsDialog),
+        findsNothing,
+      );
+    });
+
+    testWidgets('dismissing keeps the user in the conversation', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.deniedForever,
+      );
+      final bloc = _bloc(
+        _Repository(_detail(messages: const [])),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      await _settle(tester);
+
+      await tester.tap(
+        find.byKey(ConversationDetailKey.locationSettingsDismiss),
+      );
+      await _settle(tester);
+
+      expect(location.openSettingsCalls, 0);
+      expect(
+        find.byKey(ConversationDetailKey.locationSettingsDialog),
+        findsNothing,
+      );
+      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    });
+
+    testWidgets('clears the prompt flag once the dialog closes', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.deniedForever,
+      );
+      final bloc = _bloc(
+        _Repository(_detail(messages: const [])),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      await _settle(tester);
+      expect(bloc.state.showLocationSettingsPrompt, isTrue);
+
+      await tester.tap(
+        find.byKey(ConversationDetailKey.locationSettingsDismiss),
+      );
+      await _settle(tester);
+
+      // Without this the flag stays latched and the dialog never returns.
+      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
 
-ConversationDetailBloc _bloc(_Repository repository) => ConversationDetailBloc(
+ConversationDetailBloc _bloc(
+  _Repository repository, {
+  FakeLocationManager? location,
+}) => ConversationDetailBloc(
   repository,
   _Cache(),
-  FakeLocationManager(testCoordinate()),
+  location ?? FakeLocationManager(testCoordinate()),
   testLanguageManager('en'),
   _Ids(),
   'user-1',

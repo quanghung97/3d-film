@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/entitlement_gate.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
@@ -31,6 +34,14 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Asking after the first frame keeps the OS prompt off the route
+    // transition, where iOS can drop it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ConversationDetailBloc>().add(
+        const ConversationDetailEvent.locationPermissionRequested(),
+      );
+    });
   }
 
   @override
@@ -47,6 +58,51 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     context.read<ConversationDetailBloc>().add(
       ConversationDetailEvent.appLifecycleChanged(state),
     );
+  }
+
+  /// Points the user at system settings once the OS has stopped prompting.
+  Future<void> _showLocationSettingsDialog(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
+    final bloc = context.read<ConversationDetailBloc>();
+    final colors = context.appColors;
+    final typography = AppTypography.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: ConversationDetailKey.locationSettingsDialog,
+        backgroundColor: colors.surface.card,
+        title: Text(
+          l10n.locationPermissionSettingsTitle,
+          style: typography.body.text1.copyWith(color: colors.text.base.white),
+        ),
+        content: Text(
+          l10n.locationPermissionSettingsDescription,
+          style: typography.body.text4.copyWith(color: colors.text.secondary),
+        ),
+        actions: [
+          AppButton(
+            label: l10n.locationPermissionSettingsDismiss,
+            variant: AppButtonVariant.link,
+            buttonKey: ConversationDetailKey.locationSettingsDismiss,
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
+          AppButton(
+            label: l10n.locationPermissionSettingsOpenAction,
+            buttonKey: ConversationDetailKey.locationSettingsConfirm,
+            onPressed: () {
+              bloc.add(const ConversationDetailEvent.locationSettingsOpened());
+              Navigator.of(dialogContext).pop();
+            },
+          ),
+        ],
+      ),
+    );
+    // Clearing on close lets a later denial surface the dialog again. The
+    // route can be popped while the dialog is up, so the bloc may be gone.
+    if (bloc.isClosed) return;
+    bloc.add(const ConversationDetailEvent.locationSettingsPromptDismissed());
   }
 
   void _scrollToBottom() {
@@ -87,6 +143,12 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
           listener: (context, state) => context.read<AuthBloc>().add(
             const AuthEvent.entitlementRefreshRequested(),
           ),
+        ),
+        BlocListener<ConversationDetailBloc, ConversationDetailState>(
+          listenWhen: (previous, current) =>
+              !previous.showLocationSettingsPrompt &&
+              current.showLocationSettingsPrompt,
+          listener: (context, _) => _showLocationSettingsDialog(context, l10n),
         ),
       ],
       child: BlocBuilder<ConversationDetailBloc, ConversationDetailState>(

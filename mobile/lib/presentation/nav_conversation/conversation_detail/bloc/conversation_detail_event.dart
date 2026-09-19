@@ -62,6 +62,18 @@ sealed class ConversationDetailEvent {
   const factory ConversationDetailEvent.appLifecycleChanged(
     AppLifecycleState lifecycleState,
   ) = ConversationDetailAppLifecycleChanged;
+
+  /// Resolves foreground location permission once per mounted route.
+  const factory ConversationDetailEvent.locationPermissionRequested() =
+      ConversationDetailLocationPermissionRequested;
+
+  /// Clears the settings prompt after the route has shown it.
+  const factory ConversationDetailEvent.locationSettingsPromptDismissed() =
+      ConversationDetailLocationSettingsPromptDismissed;
+
+  /// Sends the user to the app's system settings page.
+  const factory ConversationDetailEvent.locationSettingsOpened() =
+      ConversationDetailLocationSettingsOpened;
 }
 
 /// Starts or reloads one Conversation route.
@@ -167,4 +179,25 @@ final class ConversationDetailAppLifecycleChanged
 
   /// New app lifecycle state.
   final AppLifecycleState lifecycleState;
+}
+
+/// Resolves foreground location permission once per mounted route.
+final class ConversationDetailLocationPermissionRequested
+    extends ConversationDetailEvent {
+  /// Creates a location permission event.
+  const ConversationDetailLocationPermissionRequested();
+}
+
+/// Clears the settings prompt after the route has shown it.
+final class ConversationDetailLocationSettingsPromptDismissed
+    extends ConversationDetailEvent {
+  /// Creates a prompt dismissal event.
+  const ConversationDetailLocationSettingsPromptDismissed();
+}
+
+/// Sends the user to the app's system settings page.
+final class ConversationDetailLocationSettingsOpened
+    extends ConversationDetailEvent {
+  /// Creates a settings-open event.
+  const ConversationDetailLocationSettingsOpened();
 }

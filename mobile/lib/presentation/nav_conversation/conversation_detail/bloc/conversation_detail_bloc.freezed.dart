@@ -32,7 +32,9 @@ mixin _$ConversationDetailState {
  ApiException? get olderPageError;/// Temporary accepted command data without invented timestamps.
  ConversationAcceptedSeed? get acceptedSeed;/// Optimistic user message waiting for server acknowledgement.
  PendingConversationMessage? get pendingUserMessage;/// Whether the route opened as a draft with no server-side Conversation.
- bool get isDraft;
+ bool get isDraft;/// Whether location access was permanently denied, so the route must point
+/// the user at system settings instead of the suppressed OS prompt.
+ bool get showLocationSettingsPrompt;
 /// Create a copy of ConversationDetailState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -43,16 +45,16 @@ $ConversationDetailStateCopyWith<ConversationDetailState> get copyWith => _$Conv
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationDetailState&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.conversation, conversation) || other.conversation == conversation)&&(identical(other.status, status) || other.status == status)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.isLoadingOlder, isLoadingOlder) || other.isLoadingOlder == isLoadingOlder)&&(identical(other.hasOlderMessages, hasOlderMessages) || other.hasOlderMessages == hasOlderMessages)&&(identical(other.olderCursor, olderCursor) || other.olderCursor == olderCursor)&&(identical(other.activeAssistantMessageId, activeAssistantMessageId) || other.activeAssistantMessageId == activeAssistantMessageId)&&const DeepCollectionEquality().equals(other.lastAppliedSequences, lastAppliedSequences)&&(identical(other.isSubmitting, isSubmitting) || other.isSubmitting == isSubmitting)&&(identical(other.connectionState, connectionState) || other.connectionState == connectionState)&&(identical(other.snapshotSource, snapshotSource) || other.snapshotSource == snapshotSource)&&(identical(other.pageError, pageError) || other.pageError == pageError)&&(identical(other.nonBlockingError, nonBlockingError) || other.nonBlockingError == nonBlockingError)&&(identical(other.olderPageError, olderPageError) || other.olderPageError == olderPageError)&&(identical(other.acceptedSeed, acceptedSeed) || other.acceptedSeed == acceptedSeed)&&(identical(other.pendingUserMessage, pendingUserMessage) || other.pendingUserMessage == pendingUserMessage)&&(identical(other.isDraft, isDraft) || other.isDraft == isDraft));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationDetailState&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.conversation, conversation) || other.conversation == conversation)&&(identical(other.status, status) || other.status == status)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.isLoadingOlder, isLoadingOlder) || other.isLoadingOlder == isLoadingOlder)&&(identical(other.hasOlderMessages, hasOlderMessages) || other.hasOlderMessages == hasOlderMessages)&&(identical(other.olderCursor, olderCursor) || other.olderCursor == olderCursor)&&(identical(other.activeAssistantMessageId, activeAssistantMessageId) || other.activeAssistantMessageId == activeAssistantMessageId)&&const DeepCollectionEquality().equals(other.lastAppliedSequences, lastAppliedSequences)&&(identical(other.isSubmitting, isSubmitting) || other.isSubmitting == isSubmitting)&&(identical(other.connectionState, connectionState) || other.connectionState == connectionState)&&(identical(other.snapshotSource, snapshotSource) || other.snapshotSource == snapshotSource)&&(identical(other.pageError, pageError) || other.pageError == pageError)&&(identical(other.nonBlockingError, nonBlockingError) || other.nonBlockingError == nonBlockingError)&&(identical(other.olderPageError, olderPageError) || other.olderPageError == olderPageError)&&(identical(other.acceptedSeed, acceptedSeed) || other.acceptedSeed == acceptedSeed)&&(identical(other.pendingUserMessage, pendingUserMessage) || other.pendingUserMessage == pendingUserMessage)&&(identical(other.isDraft, isDraft) || other.isDraft == isDraft)&&(identical(other.showLocationSettingsPrompt, showLocationSettingsPrompt) || other.showLocationSettingsPrompt == showLocationSettingsPrompt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,conversationId,conversation,status,isRefreshing,isLoadingOlder,hasOlderMessages,olderCursor,activeAssistantMessageId,const DeepCollectionEquality().hash(lastAppliedSequences),isSubmitting,connectionState,snapshotSource,pageError,nonBlockingError,olderPageError,acceptedSeed,pendingUserMessage,isDraft);
+int get hashCode => Object.hashAll([runtimeType,conversationId,conversation,status,isRefreshing,isLoadingOlder,hasOlderMessages,olderCursor,activeAssistantMessageId,const DeepCollectionEquality().hash(lastAppliedSequences),isSubmitting,connectionState,snapshotSource,pageError,nonBlockingError,olderPageError,acceptedSeed,pendingUserMessage,isDraft,showLocationSettingsPrompt]);
 
 @override
 String toString() {
-  return 'ConversationDetailState(conversationId: $conversationId, conversation: $conversation, status: $status, isRefreshing: $isRefreshing, isLoadingOlder: $isLoadingOlder, hasOlderMessages: $hasOlderMessages, olderCursor: $olderCursor, activeAssistantMessageId: $activeAssistantMessageId, lastAppliedSequences: $lastAppliedSequences, isSubmitting: $isSubmitting, connectionState: $connectionState, snapshotSource: $snapshotSource, pageError: $pageError, nonBlockingError: $nonBlockingError, olderPageError: $olderPageError, acceptedSeed: $acceptedSeed, pendingUserMessage: $pendingUserMessage, isDraft: $isDraft)';
+  return 'ConversationDetailState(conversationId: $conversationId, conversation: $conversation, status: $status, isRefreshing: $isRefreshing, isLoadingOlder: $isLoadingOlder, hasOlderMessages: $hasOlderMessages, olderCursor: $olderCursor, activeAssistantMessageId: $activeAssistantMessageId, lastAppliedSequences: $lastAppliedSequences, isSubmitting: $isSubmitting, connectionState: $connectionState, snapshotSource: $snapshotSource, pageError: $pageError, nonBlockingError: $nonBlockingError, olderPageError: $olderPageError, acceptedSeed: $acceptedSeed, pendingUserMessage: $pendingUserMessage, isDraft: $isDraft, showLocationSettingsPrompt: $showLocationSettingsPrompt)';
 }
 
 
@@ -63,7 +65,7 @@ abstract mixin class $ConversationDetailStateCopyWith<$Res>  {
   factory $ConversationDetailStateCopyWith(ConversationDetailState value, $Res Function(ConversationDetailState) _then) = _$ConversationDetailStateCopyWithImpl;
 @useResult
 $Res call({
- String? conversationId, ConversationDetail? conversation, AppBlocStatus status, bool isRefreshing, bool isLoadingOlder, bool hasOlderMessages, String? olderCursor, String? activeAssistantMessageId, Map<String, int> lastAppliedSequences, bool isSubmitting, ConversationConnectionState connectionState, ConversationSnapshotSource snapshotSource, ApiException? pageError, ApiException? nonBlockingError, ApiException? olderPageError, ConversationAcceptedSeed? acceptedSeed, PendingConversationMessage? pendingUserMessage, bool isDraft
+ String? conversationId, ConversationDetail? conversation, AppBlocStatus status, bool isRefreshing, bool isLoadingOlder, bool hasOlderMessages, String? olderCursor, String? activeAssistantMessageId, Map<String, int> lastAppliedSequences, bool isSubmitting, ConversationConnectionState connectionState, ConversationSnapshotSource snapshotSource, ApiException? pageError, ApiException? nonBlockingError, ApiException? olderPageError, ConversationAcceptedSeed? acceptedSeed, PendingConversationMessage? pendingUserMessage, bool isDraft, bool showLocationSettingsPrompt
 });
 
 
@@ -80,7 +82,7 @@ class _$ConversationDetailStateCopyWithImpl<$Res>
 
 /// Create a copy of ConversationDetailState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? conversationId = freezed,Object? conversation = freezed,Object? status = null,Object? isRefreshing = null,Object? isLoadingOlder = null,Object? hasOlderMessages = null,Object? olderCursor = freezed,Object? activeAssistantMessageId = freezed,Object? lastAppliedSequences = null,Object? isSubmitting = null,Object? connectionState = null,Object? snapshotSource = null,Object? pageError = freezed,Object? nonBlockingError = freezed,Object? olderPageError = freezed,Object? acceptedSeed = freezed,Object? pendingUserMessage = freezed,Object? isDraft = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? conversationId = freezed,Object? conversation = freezed,Object? status = null,Object? isRefreshing = null,Object? isLoadingOlder = null,Object? hasOlderMessages = null,Object? olderCursor = freezed,Object? activeAssistantMessageId = freezed,Object? lastAppliedSequences = null,Object? isSubmitting = null,Object? connectionState = null,Object? snapshotSource = null,Object? pageError = freezed,Object? nonBlockingError = freezed,Object? olderPageError = freezed,Object? acceptedSeed = freezed,Object? pendingUserMessage = freezed,Object? isDraft = null,Object? showLocationSettingsPrompt = null,}) {
   return _then(_self.copyWith(
 conversationId: freezed == conversationId ? _self.conversationId : conversationId // ignore: cast_nullable_to_non_nullable
 as String?,conversation: freezed == conversation ? _self.conversation : conversation // ignore: cast_nullable_to_non_nullable
@@ -100,6 +102,7 @@ as ApiException?,olderPageError: freezed == olderPageError ? _self.olderPageErro
 as ApiException?,acceptedSeed: freezed == acceptedSeed ? _self.acceptedSeed : acceptedSeed // ignore: cast_nullable_to_non_nullable
 as ConversationAcceptedSeed?,pendingUserMessage: freezed == pendingUserMessage ? _self.pendingUserMessage : pendingUserMessage // ignore: cast_nullable_to_non_nullable
 as PendingConversationMessage?,isDraft: null == isDraft ? _self.isDraft : isDraft // ignore: cast_nullable_to_non_nullable
+as bool,showLocationSettingsPrompt: null == showLocationSettingsPrompt ? _self.showLocationSettingsPrompt : showLocationSettingsPrompt // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -221,10 +224,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? conversationId,  ConversationDetail? conversation,  AppBlocStatus status,  bool isRefreshing,  bool isLoadingOlder,  bool hasOlderMessages,  String? olderCursor,  String? activeAssistantMessageId,  Map<String, int> lastAppliedSequences,  bool isSubmitting,  ConversationConnectionState connectionState,  ConversationSnapshotSource snapshotSource,  ApiException? pageError,  ApiException? nonBlockingError,  ApiException? olderPageError,  ConversationAcceptedSeed? acceptedSeed,  PendingConversationMessage? pendingUserMessage,  bool isDraft)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? conversationId,  ConversationDetail? conversation,  AppBlocStatus status,  bool isRefreshing,  bool isLoadingOlder,  bool hasOlderMessages,  String? olderCursor,  String? activeAssistantMessageId,  Map<String, int> lastAppliedSequences,  bool isSubmitting,  ConversationConnectionState connectionState,  ConversationSnapshotSource snapshotSource,  ApiException? pageError,  ApiException? nonBlockingError,  ApiException? olderPageError,  ConversationAcceptedSeed? acceptedSeed,  PendingConversationMessage? pendingUserMessage,  bool isDraft,  bool showLocationSettingsPrompt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ConversationDetailState() when $default != null:
-return $default(_that.conversationId,_that.conversation,_that.status,_that.isRefreshing,_that.isLoadingOlder,_that.hasOlderMessages,_that.olderCursor,_that.activeAssistantMessageId,_that.lastAppliedSequences,_that.isSubmitting,_that.connectionState,_that.snapshotSource,_that.pageError,_that.nonBlockingError,_that.olderPageError,_that.acceptedSeed,_that.pendingUserMessage,_that.isDraft);case _:
+return $default(_that.conversationId,_that.conversation,_that.status,_that.isRefreshing,_that.isLoadingOlder,_that.hasOlderMessages,_that.olderCursor,_that.activeAssistantMessageId,_that.lastAppliedSequences,_that.isSubmitting,_that.connectionState,_that.snapshotSource,_that.pageError,_that.nonBlockingError,_that.olderPageError,_that.acceptedSeed,_that.pendingUserMessage,_that.isDraft,_that.showLocationSettingsPrompt);case _:
   return orElse();
 
 }
@@ -242,10 +245,10 @@ return $default(_that.conversationId,_that.conversation,_that.status,_that.isRef
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? conversationId,  ConversationDetail? conversation,  AppBlocStatus status,  bool isRefreshing,  bool isLoadingOlder,  bool hasOlderMessages,  String? olderCursor,  String? activeAssistantMessageId,  Map<String, int> lastAppliedSequences,  bool isSubmitting,  ConversationConnectionState connectionState,  ConversationSnapshotSource snapshotSource,  ApiException? pageError,  ApiException? nonBlockingError,  ApiException? olderPageError,  ConversationAcceptedSeed? acceptedSeed,  PendingConversationMessage? pendingUserMessage,  bool isDraft)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? conversationId,  ConversationDetail? conversation,  AppBlocStatus status,  bool isRefreshing,  bool isLoadingOlder,  bool hasOlderMessages,  String? olderCursor,  String? activeAssistantMessageId,  Map<String, int> lastAppliedSequences,  bool isSubmitting,  ConversationConnectionState connectionState,  ConversationSnapshotSource snapshotSource,  ApiException? pageError,  ApiException? nonBlockingError,  ApiException? olderPageError,  ConversationAcceptedSeed? acceptedSeed,  PendingConversationMessage? pendingUserMessage,  bool isDraft,  bool showLocationSettingsPrompt)  $default,) {final _that = this;
 switch (_that) {
 case _ConversationDetailState():
-return $default(_that.conversationId,_that.conversation,_that.status,_that.isRefreshing,_that.isLoadingOlder,_that.hasOlderMessages,_that.olderCursor,_that.activeAssistantMessageId,_that.lastAppliedSequences,_that.isSubmitting,_that.connectionState,_that.snapshotSource,_that.pageError,_that.nonBlockingError,_that.olderPageError,_that.acceptedSeed,_that.pendingUserMessage,_that.isDraft);case _:
+return $default(_that.conversationId,_that.conversation,_that.status,_that.isRefreshing,_that.isLoadingOlder,_that.hasOlderMessages,_that.olderCursor,_that.activeAssistantMessageId,_that.lastAppliedSequences,_that.isSubmitting,_that.connectionState,_that.snapshotSource,_that.pageError,_that.nonBlockingError,_that.olderPageError,_that.acceptedSeed,_that.pendingUserMessage,_that.isDraft,_that.showLocationSettingsPrompt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -262,10 +265,10 @@ return $default(_that.conversationId,_that.conversation,_that.status,_that.isRef
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? conversationId,  ConversationDetail? conversation,  AppBlocStatus status,  bool isRefreshing,  bool isLoadingOlder,  bool hasOlderMessages,  String? olderCursor,  String? activeAssistantMessageId,  Map<String, int> lastAppliedSequences,  bool isSubmitting,  ConversationConnectionState connectionState,  ConversationSnapshotSource snapshotSource,  ApiException? pageError,  ApiException? nonBlockingError,  ApiException? olderPageError,  ConversationAcceptedSeed? acceptedSeed,  PendingConversationMessage? pendingUserMessage,  bool isDraft)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? conversationId,  ConversationDetail? conversation,  AppBlocStatus status,  bool isRefreshing,  bool isLoadingOlder,  bool hasOlderMessages,  String? olderCursor,  String? activeAssistantMessageId,  Map<String, int> lastAppliedSequences,  bool isSubmitting,  ConversationConnectionState connectionState,  ConversationSnapshotSource snapshotSource,  ApiException? pageError,  ApiException? nonBlockingError,  ApiException? olderPageError,  ConversationAcceptedSeed? acceptedSeed,  PendingConversationMessage? pendingUserMessage,  bool isDraft,  bool showLocationSettingsPrompt)?  $default,) {final _that = this;
 switch (_that) {
 case _ConversationDetailState() when $default != null:
-return $default(_that.conversationId,_that.conversation,_that.status,_that.isRefreshing,_that.isLoadingOlder,_that.hasOlderMessages,_that.olderCursor,_that.activeAssistantMessageId,_that.lastAppliedSequences,_that.isSubmitting,_that.connectionState,_that.snapshotSource,_that.pageError,_that.nonBlockingError,_that.olderPageError,_that.acceptedSeed,_that.pendingUserMessage,_that.isDraft);case _:
+return $default(_that.conversationId,_that.conversation,_that.status,_that.isRefreshing,_that.isLoadingOlder,_that.hasOlderMessages,_that.olderCursor,_that.activeAssistantMessageId,_that.lastAppliedSequences,_that.isSubmitting,_that.connectionState,_that.snapshotSource,_that.pageError,_that.nonBlockingError,_that.olderPageError,_that.acceptedSeed,_that.pendingUserMessage,_that.isDraft,_that.showLocationSettingsPrompt);case _:
   return null;
 
 }
@@ -277,7 +280,7 @@ return $default(_that.conversationId,_that.conversation,_that.status,_that.isRef
 
 
 class _ConversationDetailState extends ConversationDetailState {
-  const _ConversationDetailState({this.conversationId, this.conversation, this.status = AppBlocStatus.initial, this.isRefreshing = false, this.isLoadingOlder = false, this.hasOlderMessages = false, this.olderCursor, this.activeAssistantMessageId, final  Map<String, int> lastAppliedSequences = const <String, int>{}, this.isSubmitting = false, this.connectionState = ConversationConnectionState.idle, this.snapshotSource = ConversationSnapshotSource.none, this.pageError, this.nonBlockingError, this.olderPageError, this.acceptedSeed, this.pendingUserMessage, this.isDraft = false}): _lastAppliedSequences = lastAppliedSequences,super._();
+  const _ConversationDetailState({this.conversationId, this.conversation, this.status = AppBlocStatus.initial, this.isRefreshing = false, this.isLoadingOlder = false, this.hasOlderMessages = false, this.olderCursor, this.activeAssistantMessageId, final  Map<String, int> lastAppliedSequences = const <String, int>{}, this.isSubmitting = false, this.connectionState = ConversationConnectionState.idle, this.snapshotSource = ConversationSnapshotSource.none, this.pageError, this.nonBlockingError, this.olderPageError, this.acceptedSeed, this.pendingUserMessage, this.isDraft = false, this.showLocationSettingsPrompt = false}): _lastAppliedSequences = lastAppliedSequences,super._();
   
 
 /// Stable Conversation route identifier.
@@ -323,6 +326,9 @@ class _ConversationDetailState extends ConversationDetailState {
 @override final  PendingConversationMessage? pendingUserMessage;
 /// Whether the route opened as a draft with no server-side Conversation.
 @override@JsonKey() final  bool isDraft;
+/// Whether location access was permanently denied, so the route must point
+/// the user at system settings instead of the suppressed OS prompt.
+@override@JsonKey() final  bool showLocationSettingsPrompt;
 
 /// Create a copy of ConversationDetailState
 /// with the given fields replaced by the non-null parameter values.
@@ -334,16 +340,16 @@ _$ConversationDetailStateCopyWith<_ConversationDetailState> get copyWith => __$C
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationDetailState&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.conversation, conversation) || other.conversation == conversation)&&(identical(other.status, status) || other.status == status)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.isLoadingOlder, isLoadingOlder) || other.isLoadingOlder == isLoadingOlder)&&(identical(other.hasOlderMessages, hasOlderMessages) || other.hasOlderMessages == hasOlderMessages)&&(identical(other.olderCursor, olderCursor) || other.olderCursor == olderCursor)&&(identical(other.activeAssistantMessageId, activeAssistantMessageId) || other.activeAssistantMessageId == activeAssistantMessageId)&&const DeepCollectionEquality().equals(other._lastAppliedSequences, _lastAppliedSequences)&&(identical(other.isSubmitting, isSubmitting) || other.isSubmitting == isSubmitting)&&(identical(other.connectionState, connectionState) || other.connectionState == connectionState)&&(identical(other.snapshotSource, snapshotSource) || other.snapshotSource == snapshotSource)&&(identical(other.pageError, pageError) || other.pageError == pageError)&&(identical(other.nonBlockingError, nonBlockingError) || other.nonBlockingError == nonBlockingError)&&(identical(other.olderPageError, olderPageError) || other.olderPageError == olderPageError)&&(identical(other.acceptedSeed, acceptedSeed) || other.acceptedSeed == acceptedSeed)&&(identical(other.pendingUserMessage, pendingUserMessage) || other.pendingUserMessage == pendingUserMessage)&&(identical(other.isDraft, isDraft) || other.isDraft == isDraft));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationDetailState&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.conversation, conversation) || other.conversation == conversation)&&(identical(other.status, status) || other.status == status)&&(identical(other.isRefreshing, isRefreshing) || other.isRefreshing == isRefreshing)&&(identical(other.isLoadingOlder, isLoadingOlder) || other.isLoadingOlder == isLoadingOlder)&&(identical(other.hasOlderMessages, hasOlderMessages) || other.hasOlderMessages == hasOlderMessages)&&(identical(other.olderCursor, olderCursor) || other.olderCursor == olderCursor)&&(identical(other.activeAssistantMessageId, activeAssistantMessageId) || other.activeAssistantMessageId == activeAssistantMessageId)&&const DeepCollectionEquality().equals(other._lastAppliedSequences, _lastAppliedSequences)&&(identical(other.isSubmitting, isSubmitting) || other.isSubmitting == isSubmitting)&&(identical(other.connectionState, connectionState) || other.connectionState == connectionState)&&(identical(other.snapshotSource, snapshotSource) || other.snapshotSource == snapshotSource)&&(identical(other.pageError, pageError) || other.pageError == pageError)&&(identical(other.nonBlockingError, nonBlockingError) || other.nonBlockingError == nonBlockingError)&&(identical(other.olderPageError, olderPageError) || other.olderPageError == olderPageError)&&(identical(other.acceptedSeed, acceptedSeed) || other.acceptedSeed == acceptedSeed)&&(identical(other.pendingUserMessage, pendingUserMessage) || other.pendingUserMessage == pendingUserMessage)&&(identical(other.isDraft, isDraft) || other.isDraft == isDraft)&&(identical(other.showLocationSettingsPrompt, showLocationSettingsPrompt) || other.showLocationSettingsPrompt == showLocationSettingsPrompt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,conversationId,conversation,status,isRefreshing,isLoadingOlder,hasOlderMessages,olderCursor,activeAssistantMessageId,const DeepCollectionEquality().hash(_lastAppliedSequences),isSubmitting,connectionState,snapshotSource,pageError,nonBlockingError,olderPageError,acceptedSeed,pendingUserMessage,isDraft);
+int get hashCode => Object.hashAll([runtimeType,conversationId,conversation,status,isRefreshing,isLoadingOlder,hasOlderMessages,olderCursor,activeAssistantMessageId,const DeepCollectionEquality().hash(_lastAppliedSequences),isSubmitting,connectionState,snapshotSource,pageError,nonBlockingError,olderPageError,acceptedSeed,pendingUserMessage,isDraft,showLocationSettingsPrompt]);
 
 @override
 String toString() {
-  return 'ConversationDetailState(conversationId: $conversationId, conversation: $conversation, status: $status, isRefreshing: $isRefreshing, isLoadingOlder: $isLoadingOlder, hasOlderMessages: $hasOlderMessages, olderCursor: $olderCursor, activeAssistantMessageId: $activeAssistantMessageId, lastAppliedSequences: $lastAppliedSequences, isSubmitting: $isSubmitting, connectionState: $connectionState, snapshotSource: $snapshotSource, pageError: $pageError, nonBlockingError: $nonBlockingError, olderPageError: $olderPageError, acceptedSeed: $acceptedSeed, pendingUserMessage: $pendingUserMessage, isDraft: $isDraft)';
+  return 'ConversationDetailState(conversationId: $conversationId, conversation: $conversation, status: $status, isRefreshing: $isRefreshing, isLoadingOlder: $isLoadingOlder, hasOlderMessages: $hasOlderMessages, olderCursor: $olderCursor, activeAssistantMessageId: $activeAssistantMessageId, lastAppliedSequences: $lastAppliedSequences, isSubmitting: $isSubmitting, connectionState: $connectionState, snapshotSource: $snapshotSource, pageError: $pageError, nonBlockingError: $nonBlockingError, olderPageError: $olderPageError, acceptedSeed: $acceptedSeed, pendingUserMessage: $pendingUserMessage, isDraft: $isDraft, showLocationSettingsPrompt: $showLocationSettingsPrompt)';
 }
 
 
@@ -354,7 +360,7 @@ abstract mixin class _$ConversationDetailStateCopyWith<$Res> implements $Convers
   factory _$ConversationDetailStateCopyWith(_ConversationDetailState value, $Res Function(_ConversationDetailState) _then) = __$ConversationDetailStateCopyWithImpl;
 @override @useResult
 $Res call({
- String? conversationId, ConversationDetail? conversation, AppBlocStatus status, bool isRefreshing, bool isLoadingOlder, bool hasOlderMessages, String? olderCursor, String? activeAssistantMessageId, Map<String, int> lastAppliedSequences, bool isSubmitting, ConversationConnectionState connectionState, ConversationSnapshotSource snapshotSource, ApiException? pageError, ApiException? nonBlockingError, ApiException? olderPageError, ConversationAcceptedSeed? acceptedSeed, PendingConversationMessage? pendingUserMessage, bool isDraft
+ String? conversationId, ConversationDetail? conversation, AppBlocStatus status, bool isRefreshing, bool isLoadingOlder, bool hasOlderMessages, String? olderCursor, String? activeAssistantMessageId, Map<String, int> lastAppliedSequences, bool isSubmitting, ConversationConnectionState connectionState, ConversationSnapshotSource snapshotSource, ApiException? pageError, ApiException? nonBlockingError, ApiException? olderPageError, ConversationAcceptedSeed? acceptedSeed, PendingConversationMessage? pendingUserMessage, bool isDraft, bool showLocationSettingsPrompt
 });
 
 
@@ -371,7 +377,7 @@ class __$ConversationDetailStateCopyWithImpl<$Res>
 
 /// Create a copy of ConversationDetailState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? conversationId = freezed,Object? conversation = freezed,Object? status = null,Object? isRefreshing = null,Object? isLoadingOlder = null,Object? hasOlderMessages = null,Object? olderCursor = freezed,Object? activeAssistantMessageId = freezed,Object? lastAppliedSequences = null,Object? isSubmitting = null,Object? connectionState = null,Object? snapshotSource = null,Object? pageError = freezed,Object? nonBlockingError = freezed,Object? olderPageError = freezed,Object? acceptedSeed = freezed,Object? pendingUserMessage = freezed,Object? isDraft = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? conversationId = freezed,Object? conversation = freezed,Object? status = null,Object? isRefreshing = null,Object? isLoadingOlder = null,Object? hasOlderMessages = null,Object? olderCursor = freezed,Object? activeAssistantMessageId = freezed,Object? lastAppliedSequences = null,Object? isSubmitting = null,Object? connectionState = null,Object? snapshotSource = null,Object? pageError = freezed,Object? nonBlockingError = freezed,Object? olderPageError = freezed,Object? acceptedSeed = freezed,Object? pendingUserMessage = freezed,Object? isDraft = null,Object? showLocationSettingsPrompt = null,}) {
   return _then(_ConversationDetailState(
 conversationId: freezed == conversationId ? _self.conversationId : conversationId // ignore: cast_nullable_to_non_nullable
 as String?,conversation: freezed == conversation ? _self.conversation : conversation // ignore: cast_nullable_to_non_nullable
@@ -391,6 +397,7 @@ as ApiException?,olderPageError: freezed == olderPageError ? _self.olderPageErro
 as ApiException?,acceptedSeed: freezed == acceptedSeed ? _self.acceptedSeed : acceptedSeed // ignore: cast_nullable_to_non_nullable
 as ConversationAcceptedSeed?,pendingUserMessage: freezed == pendingUserMessage ? _self.pendingUserMessage : pendingUserMessage // ignore: cast_nullable_to_non_nullable
 as PendingConversationMessage?,isDraft: null == isDraft ? _self.isDraft : isDraft // ignore: cast_nullable_to_non_nullable
+as bool,showLocationSettingsPrompt: null == showLocationSettingsPrompt ? _self.showLocationSettingsPrompt : showLocationSettingsPrompt // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

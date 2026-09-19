@@ -1055,4 +1055,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get logoutSuccess => 'Bạn đã đăng xuất thành công.';
+
+  @override
+  String get locationPermissionSettingsTitle => 'Bật quyền vị trí';
+
+  @override
+  String get locationPermissionSettingsDescription =>
+      'Lifelight chưa được cấp quyền vị trí. Hãy bật trong Cài đặt để nội dung phản ánh đúng nơi bạn đang ở.';
+
+  @override
+  String get locationPermissionSettingsOpenAction => 'Mở Cài đặt';
+
+  @override
+  String get locationPermissionSettingsDismiss => 'Để sau';
 }

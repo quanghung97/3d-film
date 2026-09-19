@@ -395,5 +395,10 @@
   "deleteAccountPermanently": "Xóa tài khoản vĩnh viễn",
   "commonCancel": "Hủy",
   "deleteAccountSuccess": "Tài khoản của bạn đã được xóa thành công.",
-  "logoutSuccess": "Bạn đã đăng xuất thành công."
+  "logoutSuccess": "Bạn đã đăng xuất thành công.",
+
+  "locationPermissionSettingsTitle": "Bật quyền vị trí",
+  "locationPermissionSettingsDescription": "Lifelight chưa được cấp quyền vị trí. Hãy bật trong Cài đặt để nội dung phản ánh đúng nơi bạn đang ở.",
+  "locationPermissionSettingsOpenAction": "Mở Cài đặt",
+  "locationPermissionSettingsDismiss": "Để sau"
 }

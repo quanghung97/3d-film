@@ -70,7 +70,7 @@ final class LocationManager
       _freshestCoordinate(persisted),
     );
     _latestCoordinate = cached;
-    final permissionGranted = await _ensurePermission();
+    final permissionGranted = (await _ensurePermission()).isGranted;
     if (permissionGranted) await _ensureTracking();
     if (cached?.isFresh(now: _clock()) ?? false) return cached;
 
@@ -108,6 +108,25 @@ final class LocationManager
   }
 
   @override
+  Future<LocationPermissionState> ensureLocationPermission() async {
+    if (_isDisposed) return LocationPermissionState.unableToDetermine;
+    final permission = await _ensurePermission();
+    // Granting on entry is the earliest point tracking can legally start.
+    if (permission.isGranted) await _ensureTracking();
+    return permission;
+  }
+
+  @override
+  Future<void> openLocationSettings() async {
+    try {
+      await _adapter.openAppSettings();
+    } catch (_) {
+      // Opening settings is a convenience; a platform refusal must not throw
+      // into the caller's UI.
+    }
+  }
+
+  @override
   Future<void> dispose() async {
     if (_isDisposed) return;
     _isDisposed = true;
@@ -128,29 +147,32 @@ final class LocationManager
     }
   }
 
-  Future<bool> _ensurePermission() async {
-    if (_permission?.isGranted == true) return true;
+  Future<LocationPermissionState> _ensurePermission() async {
+    final cached = _permission;
+    if (cached != null && cached.isGranted) return cached;
 
     LocationPermissionState permission;
     try {
       permission = await _adapter.checkPermission();
     } catch (_) {
-      return false;
+      return LocationPermissionState.unableToDetermine;
     }
     _permission = permission;
-    if (permission.isGranted) return true;
+    if (permission.isGranted) return permission;
+    // deniedForever is terminal: the OS no longer surfaces its prompt, so
+    // requesting again would return the same answer without any UI.
     if (permission != LocationPermissionState.denied &&
         permission != LocationPermissionState.unableToDetermine) {
-      return false;
+      return permission;
     }
 
     try {
       permission = await _adapter.requestPermission();
     } catch (_) {
-      return false;
+      return LocationPermissionState.unableToDetermine;
     }
     _permission = permission;
-    return permission.isGranted;
+    return permission;
   }
 
   Future<void> _ensureTracking() async {

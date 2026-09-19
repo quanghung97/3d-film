@@ -72,6 +72,10 @@ abstract class ConversationDetailState with _$ConversationDetailState {
 
     /// Whether the route opened as a draft with no server-side Conversation.
     @Default(false) bool isDraft,
+
+    /// Whether location access was permanently denied, so the route must point
+    /// the user at system settings instead of the suppressed OS prompt.
+    @Default(false) bool showLocationSettingsPrompt,
   }) = _ConversationDetailState;
 
   const ConversationDetailState._();

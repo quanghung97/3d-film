@@ -1,24 +1,7 @@
 import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
 
-/// Permission states needed by the location manager without exposing the
-/// geolocator enum above the data layer.
-enum LocationPermissionState {
-  /// The user has not granted foreground location access.
-  denied,
-
-  /// The user has denied location access permanently in system settings.
-  deniedForever,
-
-  /// The user granted location access while the app is in use.
-  whileInUse,
-
-  /// The platform reports background-capable access; tracking still remains
-  /// foreground-only in this app.
-  always,
-
-  /// The platform could not determine the current permission state.
-  unableToDetermine,
-}
+export 'package:lifelight/domain/location/entities/location_permission_state.dart';
 
 /// Accuracy modes understood by the platform adapter.
 enum LocationAccuracyMode {
@@ -65,11 +48,8 @@ abstract interface class LocationPlatformAdapter {
   Stream<LocationCoordinate> getPositionStream({
     required LocationRequestSettings settings,
   });
-}
 
-extension LocationPermissionStateX on LocationPermissionState {
-  /// Whether this state authorizes foreground location reads.
-  bool get isGranted =>
-      this == LocationPermissionState.whileInUse ||
-      this == LocationPermissionState.always;
+  /// Opens the app's system settings page so the user can restore a
+  /// permanently denied permission.
+  Future<void> openAppSettings();
 }

@@ -20,6 +20,7 @@ import 'package:lifelight/domain/conversation/entities/send_message_result.dart'
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
 import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -76,15 +77,14 @@ void main() {
                 create: (_) => TestAuthBloc.withQuota(remaining: 1, limit: 1),
               ),
               BlocProvider(
-                create: (_) =>
-                    ConversationDetailBloc(
-                      _EmptyConversationRepository(),
-                      _ConversationListCache(),
-                      _LocationManager(),
-                      AppLanguageManager()..updateLanguage('en'),
-                      const _ClientMessageIdGenerator(),
-                      'user-1',
-                    )..add(const ConversationDetailEvent.draftStarted()),
+                create: (_) => ConversationDetailBloc(
+                  _EmptyConversationRepository(),
+                  _ConversationListCache(),
+                  _LocationManager(),
+                  AppLanguageManager()..updateLanguage('en'),
+                  const _ClientMessageIdGenerator(),
+                  'user-1',
+                )..add(const ConversationDetailEvent.draftStarted()),
               ),
             ],
             child: const ConversationDetailScreen(),
@@ -188,6 +188,13 @@ final class _LocationManager implements ILocationManager {
   Future<LocationCoordinate?> getLocationForMessage({
     String? ownerUserId,
   }) async => null;
+
+  @override
+  Future<LocationPermissionState> ensureLocationPermission() async =>
+      LocationPermissionState.whileInUse;
+
+  @override
+  Future<void> openLocationSettings() async {}
 
   @override
   Stream<LocationCoordinate> get positionUpdates => const Stream.empty();

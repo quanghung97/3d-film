@@ -262,6 +262,93 @@ void main() {
       expect(adapter.positionStreamSubscriptions, 2);
     },
   );
+
+  group('ensureLocationPermission', () {
+    test('reports deniedForever without prompting again', () async {
+      final adapter = _FakeLocationAdapter(
+        permission: LocationPermissionState.deniedForever,
+      );
+      final manager = LocationManager.forTesting(
+        adapter,
+        _MemorySecureStore(),
+        () => now,
+      );
+      addTearDown(manager.dispose);
+
+      final result = await manager.ensureLocationPermission();
+
+      expect(result, LocationPermissionState.deniedForever);
+      expect(result.requiresSettingsRedirect, isTrue);
+      // The OS suppresses its prompt in this state, so requesting is pointless.
+      expect(adapter.requestPermissionCalls, 0);
+    });
+
+    test('prompts when denied and reports the granted outcome', () async {
+      final adapter = _FakeLocationAdapter(
+        permission: LocationPermissionState.denied,
+        permissionAfterRequest: LocationPermissionState.whileInUse,
+      );
+      final manager = LocationManager.forTesting(
+        adapter,
+        _MemorySecureStore(),
+        () => now,
+      );
+      addTearDown(manager.dispose);
+
+      final result = await manager.ensureLocationPermission();
+
+      expect(result, LocationPermissionState.whileInUse);
+      expect(result.isGranted, isTrue);
+      expect(adapter.requestPermissionCalls, 1);
+    });
+
+    test('does not read a position while asking for permission', () async {
+      final adapter = _FakeLocationAdapter(
+        currentPosition: _coordinate(now, latitude: 10, longitude: 20),
+      );
+      final manager = LocationManager.forTesting(
+        adapter,
+        _MemorySecureStore(),
+        () => now,
+      );
+      addTearDown(manager.dispose);
+
+      await manager.ensureLocationPermission();
+
+      // Permission is a standalone concern; reads stay with the send path.
+      expect(adapter.currentPositionCalls, 0);
+      expect(adapter.lastKnownPositionCalls, 0);
+    });
+
+    test('reports unableToDetermine when the platform throws', () async {
+      final adapter = _ThrowingPermissionAdapter();
+      final manager = LocationManager.forTesting(
+        adapter,
+        _MemorySecureStore(),
+        () => now,
+      );
+      addTearDown(manager.dispose);
+
+      final result = await manager.ensureLocationPermission();
+
+      expect(result, LocationPermissionState.unableToDetermine);
+      expect(result.requiresSettingsRedirect, isFalse);
+    });
+  });
+
+  test('openLocationSettings delegates to the platform adapter', () async {
+    final adapter = _FakeLocationAdapter();
+    final manager = LocationManager.forTesting(
+      adapter,
+      _MemorySecureStore(),
+      () => now,
+    );
+    addTearDown(manager.dispose);
+
+    await manager.openLocationSettings();
+
+    expect(adapter.openAppSettingsCalls, 1);
+  });
 }
 
 Future<void> _settle() async {
@@ -279,15 +366,21 @@ LocationCoordinate _coordinate(
   timestamp: timestamp,
 );
 
-final class _FakeLocationAdapter implements LocationPlatformAdapter {
+class _FakeLocationAdapter implements LocationPlatformAdapter {
   _FakeLocationAdapter({
     this.permission = LocationPermissionState.whileInUse,
+    LocationPermissionState? permissionAfterRequest,
     this.currentPosition,
     this.lastKnownPosition,
     this.throwCurrentPosition = false,
-  });
+  }) : permissionAfterRequest = permissionAfterRequest ?? permission;
 
+  /// State reported by [checkPermission], before any prompt is shown.
   LocationPermissionState permission;
+
+  /// State reported by [requestPermission], letting a test model the
+  /// "denied, then granted at the prompt" transition the single field cannot.
+  LocationPermissionState permissionAfterRequest;
   final LocationCoordinate? currentPosition;
   final LocationCoordinate? lastKnownPosition;
   final bool throwCurrentPosition;
@@ -299,14 +392,26 @@ final class _FakeLocationAdapter implements LocationPlatformAdapter {
   int lastKnownPositionCalls = 0;
   int positionStreamSubscriptions = 0;
   int cancelledPositionStreams = 0;
+  int checkPermissionCalls = 0;
+  int requestPermissionCalls = 0;
+  int openAppSettingsCalls = 0;
   LocationRequestSettings? currentSettings;
   LocationRequestSettings? positionSettings;
 
   @override
-  Future<LocationPermissionState> checkPermission() async => permission;
+  Future<LocationPermissionState> checkPermission() async {
+    checkPermissionCalls++;
+    return permission;
+  }
 
   @override
-  Future<LocationPermissionState> requestPermission() async => permission;
+  Future<LocationPermissionState> requestPermission() async {
+    requestPermissionCalls++;
+    return permissionAfterRequest;
+  }
+
+  @override
+  Future<void> openAppSettings() async => openAppSettingsCalls++;
 
   @override
   Future<LocationCoordinate?> getCurrentPosition({
@@ -345,6 +450,13 @@ final class _FakeLocationAdapter implements LocationPlatformAdapter {
   }
 
   Future<void> close() async => _positionController.close();
+}
+
+/// Models a platform channel that fails outright when asked for permission.
+final class _ThrowingPermissionAdapter extends _FakeLocationAdapter {
+  @override
+  Future<LocationPermissionState> checkPermission() async =>
+      throw StateError('permission channel unavailable');
 }
 
 final class _MemorySecureStore implements SecureStore {
