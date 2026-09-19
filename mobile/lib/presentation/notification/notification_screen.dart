@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 
 /// Notification-center route showing the user's Ask letters as sealed replies.
+///
+/// Currently disabled: `AskLetterListBloc` was removed, so the body below is
+/// commented out and the route renders nothing. `NotificationAskTurnCard` is
+/// still live and covered by
+/// `test/presentation/notification/widgets/notification_ask_turn_card_test.dart`,
+/// so restoring this screen means rebuilding the list bloc, not the card.
+// TODO(notification): rebuild the list bloc and re-enable the body.
 class NotificationScreen extends StatelessWidget {
   const NotificationScreen({super.key});
 
