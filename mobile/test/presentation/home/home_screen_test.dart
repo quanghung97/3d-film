@@ -16,6 +16,7 @@ import 'package:lifelight/domain/conversation/entities/create_conversation_input
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
@@ -226,4 +227,13 @@ final class _EmptyNotificationRepository implements INotificationRepository {
 
   @override
   Future<int> getUnreadCount() async => _unreadCount;
+
+  @override
+  Future<NotificationPageEntity> getFeed({
+    int page = 1,
+    int limit = INotificationRepository.defaultPageSize,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> markRead(String notificationId) => throw UnimplementedError();
 }

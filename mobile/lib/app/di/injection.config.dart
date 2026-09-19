@@ -74,6 +74,8 @@ import '../../presentation/nav_conversation/conversation_list/bloc/conversation_
     as _i252;
 import '../../presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart'
     as _i988;
+import '../../presentation/notification/bloc/notification_list_bloc.dart'
+    as _i454;
 import '../../presentation/notification/cubit/notification_badge_cubit.dart'
     as _i201;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
@@ -187,6 +189,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i46.IPaymentRepository>(
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
+    );
+    gh.factory<_i454.NotificationListBloc>(
+      () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
     );
     gh.factory<_i988.InterpretationPreferencesBloc>(
       () => _i988.InterpretationPreferencesBloc(

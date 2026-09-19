@@ -15,6 +15,7 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
+import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -356,6 +357,15 @@ final class _UnusedUserRepository implements IUserRepository {
 final class _UnreadNotificationRepository implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
+
+  @override
+  Future<NotificationPageEntity> getFeed({
+    int page = 1,
+    int limit = INotificationRepository.defaultPageSize,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> markRead(String notificationId) => throw UnimplementedError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {

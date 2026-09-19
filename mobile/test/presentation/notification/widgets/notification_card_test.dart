@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/domain/ask/entities/ask_turn_entity.dart';
+import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/notification/keys/notification_key.dart';
-import 'package:lifelight/presentation/notification/widgets/notification_ask_turn_card.dart';
+import 'package:lifelight/presentation/notification/widgets/notification_card.dart';
 
 void main() {
   testWidgets('renders an unread letter with its new-letter treatment', (
@@ -69,6 +69,36 @@ void main() {
     );
   });
 
+  testWidgets('uses a distinct envelope image per read state', (tester) async {
+    // Regression: the previous single asset had the unread dot baked in, so a
+    // read notice still showed a dot and an unread one showed two.
+    _setFigmaViewport(tester);
+    final now = DateTime.now().toUtc();
+
+    await tester.pumpWidget(_harness(_unreadTurn(now)));
+    await tester.pump();
+    final unreadImage = tester.widget<Image>(
+      find.descendant(
+        of: find.byKey(NotificationKey.turnItem('unread-turn')),
+        matching: find.byType(Image),
+      ),
+    );
+
+    await tester.pumpWidget(_harness(_openedTurn(now)));
+    await tester.pump();
+    final openedImage = tester.widget<Image>(
+      find.descendant(
+        of: find.byKey(NotificationKey.turnItem('opened-turn')),
+        matching: find.byType(Image),
+      ),
+    );
+
+    expect(
+      (unreadImage.image as AssetImage).assetName,
+      isNot((openedImage.image as AssetImage).assetName),
+    );
+  });
+
   testWidgets('reports taps so the owner can open the letter', (tester) async {
     _setFigmaViewport(tester);
     var taps = 0;
@@ -84,30 +114,26 @@ void main() {
   });
 }
 
-AskTurnEntity _unreadTurn(DateTime now) => AskTurnEntity(
+NotificationEntity _unreadTurn(DateTime now) => NotificationEntity(
   id: 'unread-turn',
-  sessionId: 'session-1',
-  question: 'Tử vi hôm nay: Sư Tử',
-  answer:
+  type: NotificationType.inspirational,
+  title: 'Tử vi hôm nay: Sư Tử',
+  body:
       'Năng lượng sáng tạo dồi dào sẽ giúp bạn hoàn thành tốt các mục tiêu tài chính mới trong ...',
-  status: AskTurnStatus.answered,
-  mode: AskMode.vedic,
   createdAt: now,
 );
 
-AskTurnEntity _openedTurn(DateTime now) => AskTurnEntity(
+NotificationEntity _openedTurn(DateTime now) => NotificationEntity(
   id: 'opened-turn',
-  sessionId: 'session-1',
-  question: 'Trăng tròn tại cung Cự Giải',
-  answer:
+  type: NotificationType.inspirational,
+  title: 'Trăng tròn tại cung Cự Giải',
+  body:
       'Đêm nay Trăng tròn soi sáng các vấn đề về gia đình. Hãy dành thời gian để chăm sóc ngôi nhà và kết nối cảm xúc.',
-  status: AskTurnStatus.answered,
-  mode: AskMode.vedic,
   createdAt: now.subtract(const Duration(hours: 5)),
-  envelopeOpenedAt: now,
+  readAt: now,
 );
 
-Widget _harness(AskTurnEntity turn, {VoidCallback? onTap}) => ScreenUtilPlusInit(
+Widget _harness(NotificationEntity turn, {VoidCallback? onTap}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.light,
@@ -120,7 +146,7 @@ Widget _harness(AskTurnEntity turn, {VoidCallback? onTap}) => ScreenUtilPlusInit
         // horizontal padding, so the harness reproduces that constraint.
         child: SizedBox(
           width: 350,
-          child: NotificationAskTurnCard(turn: turn, onTap: onTap ?? () {}),
+          child: NotificationCard(notification: turn, onTap: onTap ?? () {}),
         ),
       ),
     ),

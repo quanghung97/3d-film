@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
@@ -37,4 +38,13 @@ final class _NotificationRepository implements INotificationRepository {
     if (_error case final error?) throw error;
     return _count!;
   }
+
+  @override
+  Future<NotificationPageEntity> getFeed({
+    int page = INotificationRepository.defaultPageSize,
+    int limit = INotificationRepository.defaultPageSize,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> markRead(String notificationId) => throw UnimplementedError();
 }

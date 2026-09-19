@@ -16,6 +16,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/conv
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_voice_screen.dart';
+import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
@@ -126,7 +127,12 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: Routes.notifications,
         name: Routes.notifications,
-        builder: (context, state) => const NotificationScreen(),
+        builder: (context, state) => BlocProvider<NotificationListBloc>(
+          create: (_) =>
+              sl<NotificationListBloc>()
+                ..add(const NotificationListEvent.started()),
+          child: const NotificationScreen(),
+        ),
       ),
       GoRoute(
         path: Routes.conversationDetail,
