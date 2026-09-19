@@ -271,6 +271,90 @@ describe('NotificationService', () => {
 
       expect(result.data[0].data).toEqual({ deepLink: '/practice' });
     });
+
+    it('forwards args.turnId as the deep-link id, without the rest of args', async () => {
+      const rows = [
+        {
+          id: 'n1',
+          userId: 'u1',
+          type: NotificationType.PRACTICE_REMINDER,
+          title: 'title',
+          body: 'body',
+          data: {
+            titleKey: 'tx',
+            bodyKey: 'bx',
+            args: { turnId: 'turn-1', preview: 'some preview text' },
+          },
+          readAt: null,
+          sentAt: null,
+          createdAt: new Date(),
+        },
+      ] as Notification[];
+      findAndCount.mockResolvedValue([rows, 1]);
+
+      const result = await service.listFeed('u1', { page: 1, limit: 20 });
+
+      expect(result.data[0].data).toEqual({ turnId: 'turn-1' });
+    });
+
+    it('an explicit data.turnId takes precedence over args.turnId', async () => {
+      const rows = [
+        {
+          id: 'n1',
+          userId: 'u1',
+          type: NotificationType.PRACTICE_REMINDER,
+          title: 'title',
+          body: 'body',
+          data: {
+            titleKey: 'tx',
+            bodyKey: 'bx',
+            args: { turnId: 'turn-from-args' },
+            turnId: 'turn-from-data',
+          },
+          readAt: null,
+          sentAt: null,
+          createdAt: new Date(),
+        },
+      ] as Notification[];
+      findAndCount.mockResolvedValue([rows, 1]);
+
+      const result = await service.listFeed('u1', { page: 1, limit: 20 });
+
+      expect(result.data[0].data).toEqual({ turnId: 'turn-from-data' });
+    });
+
+    it('does not forward a non-string or empty-string args.turnId', async () => {
+      const rows = [
+        {
+          id: 'n1',
+          userId: 'u1',
+          type: NotificationType.PRACTICE_REMINDER,
+          title: 'title',
+          body: 'body',
+          data: { titleKey: 'tx', bodyKey: 'bx', args: { turnId: 123 } },
+          readAt: null,
+          sentAt: null,
+          createdAt: new Date(),
+        },
+        {
+          id: 'n2',
+          userId: 'u1',
+          type: NotificationType.PRACTICE_REMINDER,
+          title: 'title',
+          body: 'body',
+          data: { titleKey: 'tx', bodyKey: 'bx', args: { turnId: '' } },
+          readAt: null,
+          sentAt: null,
+          createdAt: new Date(),
+        },
+      ] as Notification[];
+      findAndCount.mockResolvedValue([rows, 2]);
+
+      const result = await service.listFeed('u1', { page: 1, limit: 20 });
+
+      expect(result.data[0].data).toBeUndefined();
+      expect(result.data[1].data).toBeUndefined();
+    });
   });
 
   describe('getUnreadCount', () => {

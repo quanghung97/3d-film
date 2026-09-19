@@ -6,6 +6,7 @@ export class NotificationDto {
   type!: NotificationType;
   title!: string;
   body!: string;
+  /** Client-facing extras plus the deep-link `turnId` when the notification has one. */
   data?: Record<string, unknown>;
   /** snake_case wire names for API contract */
   read_at!: Date | null;
