@@ -113,6 +113,9 @@ final class _StubSocialAuthService implements ISocialAuthService {
 
   @override
   Future<SocialSignInResult> signIn(String provider) async => result;
+
+  @override
+  Future<void> signOut() async {}
 }
 
 final class _RecordingAuthRepository implements IAuthRepository {

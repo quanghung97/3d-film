@@ -40,8 +40,31 @@ class SocialSignInResult {
   final String? fullName;
 }
 
+/// Thrown when the user dismisses the provider's sign-in sheet.
+///
+/// Distinct from a failure: nothing went wrong and the UI must stay silent.
+/// Every provider signals this differently — Google raises
+/// `GoogleSignInExceptionCode.canceled`, Apple
+/// `AuthorizationErrorCode.canceled`, Facebook `LoginStatus.cancelled` — so
+/// the service normalizes them into this single type rather than leaving each
+/// caller to re-derive it.
+class SocialSignInCancelledException implements Exception {
+  const SocialSignInCancelledException();
+
+  @override
+  String toString() => 'SocialSignInCancelledException';
+}
+
 /// Runs native sign-in and returns its tokens for backend verification.
 abstract interface class ISocialAuthService {
   /// Runs the native sign-in for [provider].
   Future<SocialSignInResult> signIn(String provider);
+
+  /// Clears the native provider sessions held by the SDKs.
+  ///
+  /// Clearing the app's own tokens does not sign the user out of Google or
+  /// Facebook: their SDKs cache the account and silently reuse it, so the
+  /// next sign-in would return the same identity and the user could never
+  /// switch accounts. Apple keeps no client-side session to clear.
+  Future<void> signOut();
 }

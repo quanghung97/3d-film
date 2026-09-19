@@ -26,15 +26,53 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 class StoreSocialAuthService implements ISocialAuthService {
   @override
   Future<SocialSignInResult> signIn(String provider) async {
-    switch (provider) {
-      case SocialAuthProvider.google:
-        return _googleSignIn();
-      case SocialAuthProvider.apple:
-        return _appleSignIn();
-      case SocialAuthProvider.facebook:
-        return _facebookSignIn();
-      default:
-        throw ArgumentError.value(provider, 'provider', 'Unsupported provider');
+    // Each SDK reports a dismissed sheet in its own vocabulary. Normalizing
+    // them here is what lets callers tell "the user changed their mind" apart
+    // from "sign-in is broken" — the two need opposite UI treatment.
+    try {
+      switch (provider) {
+        case SocialAuthProvider.google:
+          return await _googleSignIn();
+        case SocialAuthProvider.apple:
+          return await _appleSignIn();
+        case SocialAuthProvider.facebook:
+          return await _facebookSignIn();
+        default:
+          throw ArgumentError.value(
+            provider,
+            'provider',
+            'Unsupported provider',
+          );
+      }
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw const SocialSignInCancelledException();
+      }
+      rethrow;
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) {
+        throw const SocialSignInCancelledException();
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> signOut() async {
+    // Best effort and independent: one SDK failing must not leave the other
+    // still signed in, and neither may block the local session teardown that
+    // the caller performs regardless.
+    await Future.wait([
+      _ignoreFailure(GoogleSignIn.instance.signOut()),
+      _ignoreFailure(FacebookAuth.instance.logOut()),
+    ]);
+  }
+
+  Future<void> _ignoreFailure(Future<void> operation) async {
+    try {
+      await operation;
+    } catch (_) {
+      // Signing out locally must proceed even when a provider SDK refuses.
     }
   }
 
@@ -119,6 +157,11 @@ class StoreSocialAuthService implements ISocialAuthService {
           : LoginTracking.limited,
     );
     final token = result.accessToken;
+    // Facebook reports a dismissed sheet as a status rather than an exception,
+    // so it normalizes here instead of in signIn's catch clauses.
+    if (result.status == LoginStatus.cancelled) {
+      throw const SocialSignInCancelledException();
+    }
     if (result.status != LoginStatus.success || token == null) {
       throw StateError('Facebook login failed: ${result.status.name}');
     }

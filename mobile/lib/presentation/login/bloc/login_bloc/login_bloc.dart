@@ -52,13 +52,22 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(
         state.copyWith(status: AppBlocStatus.success, session: resolvedSession),
       );
+    } on SocialSignInCancelledException {
+      // The user dismissed the provider sheet: nothing failed, so return to
+      // idle without an error for the screen to announce.
+      emit(state.copyWith(status: AppBlocStatus.initial, error: null));
     } on ApiException catch (e) {
       emit(state.copyWith(status: AppBlocStatus.failure, error: e));
     } catch (e) {
+      // A native SDK fault (missing id token, misconfigured client) reaches
+      // here. It is a genuine failure and must stay visible — classifying it
+      // as a client error would hide it behind the cancellation path.
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
-          error: ApiException.error(e),
+          error: ApiException.error(e).copyWith(
+            kind: ApiExceptionKind.unknown,
+          ),
         ),
       );
     }
