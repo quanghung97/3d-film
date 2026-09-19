@@ -173,17 +173,29 @@ export class QuotaService implements QuotaReader {
     const em = transaction ?? this.em;
     if (!em) return null;
     const sql = 'select quota_subject_id from users where id = ?';
-    // Annotated explicitly: the two branches' return types union to `error`
-    // without it, which trips no-unsafe-return on the line below.
-    const rows: { quota_subject_id: string | null }[] = transaction
-      ? await transaction
-          .getConnection()
-          .execute<
-            { quota_subject_id: string | null }[]
-          >(sql, [userId], 'all', transaction.getTransactionContext())
-      : await em
-          .getConnection()
-          .execute<{ quota_subject_id: string | null }[]>(sql, [userId]);
+
+    // The two EntityManager flavours declare `execute` with incompatible
+    // overload sets, so the union has no callable signature — tsc rejects it
+    // even though either branch alone is fine. Narrow to one shape here; the
+    // explicit row type keeps the result from widening to `any`.
+    type Row = { quota_subject_id: string | null };
+    const connection = em.getConnection() as {
+      execute(
+        query: string,
+        params?: unknown[],
+        method?: 'all' | 'get' | 'run',
+        ctx?: unknown,
+      ): Promise<Row[]>;
+    };
+
+    const rows: Row[] = transaction
+      ? await connection.execute(
+          sql,
+          [userId],
+          'all',
+          transaction.getTransactionContext(),
+        )
+      : await connection.execute(sql, [userId]);
     return rows[0]?.quota_subject_id ?? null;
   }
 
