@@ -39,5 +39,16 @@ end
 post_install do |installer|
   installer.pods_project.targets.each do |target|
     flutter_additional_ios_build_settings(target)
+
+    # This app only ever requests while-in-use location. Without this flag
+    # geolocator_apple still compiles `requestAlwaysAuthorization` into the
+    # binary, and App Store Connect rejects the upload with ITMS-90683 asking
+    # for an NSLocationAlwaysAndWhenInUseUsageDescription we would never use.
+    if target.name == 'geolocator_apple'
+      target.build_configurations.each do |config|
+        config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] ||= ['$(inherited)']
+        config.build_settings['GCC_PREPROCESSOR_DEFINITIONS'] << 'BYPASS_PERMISSION_LOCATION_ALWAYS=1'
+      end
+    end
   end
 end
