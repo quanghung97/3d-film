@@ -3,6 +3,7 @@ import { MikroOrmModule } from '@mikro-orm/nestjs';
 
 import { OutboxModule, OutboxService } from '@common/outbox';
 import { userSchema } from '@/modules/users/entities/user.entity';
+import { userOAuthIdentitySchema } from '@/modules/users/entities/user-oauth-identity.entity';
 import { deviceTokenSchema } from '@/modules/notifications/entities/device-token.entity';
 import { accountDeletionRequestSchema } from './entities/account-deletion-request.entity';
 import { providerRevocationJobSchema } from './entities/provider-revocation-job.entity';
@@ -13,6 +14,7 @@ import { quotaSubjectSchema } from '@common/quota/entities';
 import { AccountDeletionService } from './services/account-deletion.service';
 import { PurgeExecutorService } from './services/purge-executor.service';
 import { ResidueCheckerService } from './services/residue-checker.service';
+import { RevocationEnqueueService } from './services/revocation-enqueue.service';
 import {
   LineageDetacherAdapter,
   QuotaIdentityResolverAdapter,
@@ -43,6 +45,7 @@ import {
       providerRevocationJobSchema,
       userSchema,
       deviceTokenSchema,
+      userOAuthIdentitySchema,
       subscriptionLineageSchema,
       quotaSubjectSchema,
     ]),
@@ -57,6 +60,7 @@ import {
     AccountDeletionService,
     PurgeExecutorService,
     ResidueCheckerService,
+    RevocationEnqueueService,
     // Collaborator ports. Bound here rather than imported directly by the
     // service so auth/quota/payment can participate without import cycles.
     { provide: OUTBOX, useExisting: OutboxService },
@@ -66,6 +70,7 @@ import {
   ],
   exports: [
     AccountDeletionService,
+    RevocationEnqueueService,
     PurgeExecutorService,
     ResidueCheckerService,
   ],

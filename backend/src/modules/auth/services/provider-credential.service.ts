@@ -7,6 +7,7 @@ import type { SocialProvider } from '../interfaces';
 import {
   APPLE_CLIENT_SECRET_TTL_SECONDS,
   APPLE_ISSUER,
+  APPLE_REVOKE_URL,
   APPLE_TOKEN_URL,
 } from '../constants';
 
@@ -77,6 +78,69 @@ export class ProviderCredentialService {
         }`,
       );
       return null;
+    }
+  }
+
+  /**
+   * Revoke a previously captured Apple grant. This is the obligation the whole
+   * capture path exists to serve (App Store Review Guideline 5.1.1(v)).
+   *
+   * @returns `true` when Apple accepted the revocation. `false` means "not
+   *          revoked, try again later" — the caller decides whether to retry
+   *          or abandon. Never throws: a purge must not be blocked by a
+   *          provider being unreachable.
+   *
+   * Apple returns 200 with an empty body on success. It also returns 400
+   * `invalid_grant` for a token that is already dead — which IS the desired end
+   * state, so that case counts as success rather than an endless retry.
+   */
+  async revokeApple(refreshToken: string): Promise<boolean> {
+    const { clientId, teamId, keyId, signInPrivateKey } = this.config.apple;
+    if (!clientId || !teamId || !keyId || !signInPrivateKey) {
+      this.logger.warn(
+        'apple revocation skipped: sign-in revocation config incomplete',
+      );
+      return false;
+    }
+
+    try {
+      const clientSecret = this.buildAppleClientSecret(
+        clientId,
+        teamId,
+        keyId,
+        signInPrivateKey,
+      );
+      const res = await fetch(APPLE_REVOKE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          token: refreshToken,
+          token_type_hint: 'refresh_token',
+        }).toString(),
+      });
+
+      if (res.ok) return true;
+
+      if (res.status === 400) {
+        // Already revoked or expired. The grant is gone either way, which is
+        // exactly what we wanted — retrying would never succeed.
+        this.logger.warn(
+          'apple revocation returned 400; treating the grant as already revoked',
+        );
+        return true;
+      }
+
+      this.logger.warn(`apple revocation rejected with status ${res.status}`);
+      return false;
+    } catch (err) {
+      this.logger.warn(
+        `apple revocation failed: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      );
+      return false;
     }
   }
 

@@ -50,7 +50,38 @@ abstract final class AppErrorCodeConstants {
   /// Generic authorization denial that is unrelated to onboarding state.
   ///
   /// Typical HTTP status: 403.
-  static const String accessDenied = 'AUTH-009';
+  ///
+  /// NOTE: this moved from AUTH-009 to AUTH-014 when permanent account
+  /// deletion repurposed AUTH-009 for "session revoked". A generic permission
+  /// error must not tell a signed-in user their session ended and bounce them
+  /// to the login screen.
+  static const String accessDenied = 'AUTH-014';
+
+  /// The session was revoked, or the account is being permanently deleted.
+  ///
+  /// Typical HTTP status: 401. Terminal: clear the local session and route to
+  /// sign-in. Never offer a retry — the credential is dead, not transient.
+  static const String sessionRevoked = 'AUTH-009';
+
+  /// A refresh token was replayed after rotation, so its whole family was
+  /// revoked as an attack signal.
+  ///
+  /// Typical HTTP status: 401. Terminal, same handling as [sessionRevoked].
+  static const String refreshTokenReuse = 'AUTH-010';
+
+  /// Sign-in used an identity whose account is still being deleted.
+  ///
+  /// Typical HTTP status: 409. NOT a fixable sign-in failure — the user must
+  /// wait for the purge to finish, after which the identity can create a
+  /// brand-new account.
+  static const String accountDeletionInProgress = 'AUTH-011';
+
+  /// The quota identity being linked already belongs to another active
+  /// account.
+  ///
+  /// Typical HTTP status: 409. Surfaces as a link failure; the current session
+  /// is unaffected.
+  static const String quotaIdentityConflict = 'AUTH-012';
 
   /// Journal is temporarily locked after too many incorrect PIN attempts.
   ///

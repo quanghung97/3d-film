@@ -291,6 +291,18 @@ class ApiException implements Exception {
 
       AppErrorCodeConstants.accessDenied => l10n.apiErrorForbidden,
 
+      // AUTH-009/010 both mean the credential is dead, not that the user did
+      // something wrong — say "sign in again", never "no permission".
+      AppErrorCodeConstants.sessionRevoked ||
+      AppErrorCodeConstants.refreshTokenReuse =>
+        l10n.apiErrorAuthSessionRevoked,
+
+      AppErrorCodeConstants.accountDeletionInProgress =>
+        l10n.apiErrorAuthDeletionInProgress,
+
+      AppErrorCodeConstants.quotaIdentityConflict =>
+        l10n.apiErrorAuthQuotaIdentityConflict,
+
       AppErrorCodeConstants.journalTemporarilyLocked =>
         l10n.apiErrorAuthJournalLocked,
 
@@ -461,6 +473,19 @@ class ApiException implements Exception {
       // is access restriction rather than an expired authentication session.
       AppErrorCodeConstants.accessRestricted ||
       AppErrorCodeConstants.accessDenied => ApiExceptionKind.forbidden,
+
+      // Unauthorized, NOT forbidden: isUnauthorized is what drives session
+      // teardown and the bounce to sign-in. Mapping these to `forbidden` would
+      // leave a revoked session sitting on screen looking authenticated.
+      AppErrorCodeConstants.sessionRevoked ||
+      AppErrorCodeConstants.refreshTokenReuse =>
+        ApiExceptionKind.unauthorized,
+
+      // Conflicts, deliberately not unauthorized: the caller's own credential
+      // is fine, the server state disagrees. Clearing their session would be
+      // wrong.
+      AppErrorCodeConstants.accountDeletionInProgress ||
+      AppErrorCodeConstants.quotaIdentityConflict => ApiExceptionKind.conflict,
 
       AppErrorCodeConstants.journalTemporarilyLocked => ApiExceptionKind.locked,
 

@@ -50,10 +50,11 @@ class _UserApi implements UserApi {
   }
 
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount(String idempotencyKey) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{};
+    final _headers = <String, dynamic>{r'Idempotency-Key': idempotencyKey};
+    _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<void>(
       Options(method: 'DELETE', headers: _headers, extra: _extra)

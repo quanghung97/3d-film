@@ -188,9 +188,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i46.IPaymentRepository>(
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
     );
-    gh.lazySingleton<_i553.IUserRepository>(
-      () => _i677.UserRepositoryImpl(gh<_i802.UserApi>()),
-    );
     gh.factory<_i988.InterpretationPreferencesBloc>(
       () => _i988.InterpretationPreferencesBloc(
         gh<_i242.IInterpretationPreferencesRepository>(),
@@ -198,6 +195,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i704.IAskRepository>(
       () => _i439.AskRepositoryImpl(gh<_i571.AskApi>()),
+    );
+    gh.lazySingleton<_i553.IUserRepository>(
+      () => _i677.UserRepositoryImpl(
+        gh<_i802.UserApi>(),
+        gh<_i571.SecureStore>(),
+      ),
     );
     gh.factory<_i809.ConversationStreamDataSource>(
       () => _i809.ConversationStreamDataSource(

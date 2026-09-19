@@ -667,6 +667,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thao tác này đang tạm thời bị khóa. Vui lòng thử lại sau.';
 
   @override
+  String get apiErrorAuthSessionRevoked =>
+      'Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.';
+
+  @override
+  String get apiErrorAuthDeletionInProgress =>
+      'Tài khoản này đang được xóa. Vui lòng thử lại sau.';
+
+  @override
+  String get apiErrorAuthQuotaIdentityConflict =>
+      'Phương thức đăng nhập này đã được liên kết với tài khoản khác.';
+
+  @override
   String get apiErrorAuthInvalidSession =>
       'Phiên hiện tại không còn hợp lệ. Vui lòng thử lại.';
 

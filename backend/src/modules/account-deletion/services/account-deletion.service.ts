@@ -7,6 +7,7 @@ import { DeviceToken } from '@/modules/notifications/entities/device-token.entit
 import { User } from '@/modules/users/entities/user.entity';
 import { UserActionStatus } from '@/modules/users/enums';
 import { AccountDeletionRequest } from '../entities/account-deletion-request.entity';
+import { RevocationEnqueueService } from './revocation-enqueue.service';
 import { AccountDeletionState, DeletionRequestState } from '../enums';
 import {
   ACCOUNT_PURGE_JOB_TYPE,
@@ -53,6 +54,7 @@ export class AccountDeletionService {
     @Inject(QUOTA_IDENTITY) private readonly quota: QuotaIdentityResolver,
     @Inject(OUTBOX) private readonly outbox: OutboxWriter,
     @Inject(LINEAGE_DETACHER) private readonly lineage: LineageDetacher,
+    private readonly revocation: RevocationEnqueueService,
     @InjectPinoLogger(AccountDeletionService.name)
     private readonly logger: PinoLogger,
   ) {}
@@ -155,7 +157,13 @@ export class AccountDeletionService {
       // Stored so a retry replays byte-identically rather than reconstructing.
       request.responseBody = body;
 
-      // 9. Enqueue INSIDE the transaction so "account marked" and "purge owed"
+      // 9. Copy the Apple credential into a standalone revocation job BEFORE
+      //    the purge deletes the identity row that holds it. After that point
+      //    there is nothing left to present to Apple, so revocation would be
+      //    impossible rather than merely delayed.
+      await this.revocation.enqueueForUser(tx, userId, request.id, now);
+
+      // 10. Enqueue INSIDE the transaction so "account marked" and "purge owed"
       //    commit atomically. The payload carries the request id ONLY — putting
       //    the userId in a durable queue row would re-introduce the very
       //    identifier this operation exists to erase, and a failure would copy

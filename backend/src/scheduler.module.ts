@@ -20,6 +20,8 @@ import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.
 import { outboxMessageSchema } from './common/outbox/entities/outbox-message.entity';
 import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
 import { OutboxCleanupTask } from './common/outbox/schedules/outbox-cleanup.task';
+import { ProviderRevocationTask } from '@/modules/account-deletion/schedules/provider-revocation.task';
+import { ProviderCredentialService } from '@/modules/auth/services/provider-credential.service';
 import { QuotaCleanupTask } from './common/quota/schedules/quota-cleanup.task';
 import { QuotaSubjectRetentionTask } from './common/quota/schedules/quota-subject-retention.task';
 import { planSchema } from './modules/payment/entities/plan.entity';
@@ -114,6 +116,11 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
     SynastrySubscriptionSyncTask,
     AccountAnonymizeTask,
     QuotaCleanupTask,
+    // Calls Apple to revoke grants collected during account deletion.
+    ProviderRevocationTask,
+    // ProviderRevocationTask's collaborator: the scheduler process does not
+    // import AuthModule, so the service is provided directly here.
+    ProviderCredentialService,
     QuotaSubjectRetentionTask,
     ConversationGenerationService,
     ConversationGenerationDispatchTask,

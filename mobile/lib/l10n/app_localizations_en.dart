@@ -658,6 +658,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'This action is temporarily locked. Please try again later.';
 
   @override
+  String get apiErrorAuthSessionRevoked =>
+      'Your session has ended. Please sign in again.';
+
+  @override
+  String get apiErrorAuthDeletionInProgress =>
+      'This account is being deleted. Please try again later.';
+
+  @override
+  String get apiErrorAuthQuotaIdentityConflict =>
+      'This sign-in method is already linked to another account.';
+
+  @override
   String get apiErrorAuthInvalidSession =>
       'This session is no longer valid. Please try again.';
 

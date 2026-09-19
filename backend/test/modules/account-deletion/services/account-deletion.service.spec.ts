@@ -11,6 +11,7 @@ import {
 import { AccountDeletionRequest } from '@/modules/account-deletion/entities/account-deletion-request.entity';
 import { UserActionStatus } from '@/modules/users/enums';
 import { User } from '@/modules/users/entities/user.entity';
+import { RevocationEnqueueService } from '@/modules/account-deletion/services/revocation-enqueue.service';
 import { mockPinoLoggers } from '../../../config/logger-stub';
 
 /**
@@ -87,6 +88,10 @@ describe('AccountDeletionService.requestDeletion', () => {
         { provide: 'QUOTA_IDENTITY', useValue: quotaIdentity },
         { provide: 'OUTBOX', useValue: outbox },
         { provide: 'LINEAGE_DETACHER', useValue: lineage },
+        {
+          provide: RevocationEnqueueService,
+          useValue: { enqueueForUser: jest.fn(() => Promise.resolve(0)) },
+        },
         ...mockPinoLoggers('AccountDeletionService'),
       ],
     }).compile();

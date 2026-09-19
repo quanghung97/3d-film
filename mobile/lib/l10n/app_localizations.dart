@@ -1280,6 +1280,24 @@ abstract class AppLocalizations {
   /// **'This action is temporarily locked. Please try again later.'**
   String get apiErrorLocked;
 
+  /// AUTH-009 / AUTH-010 — session revoked, or the account is being deleted. Terminal: route to sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Please sign in again.'**
+  String get apiErrorAuthSessionRevoked;
+
+  /// AUTH-011 — sign-in identity belongs to an account whose purge has not finished.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is being deleted. Please try again later.'**
+  String get apiErrorAuthDeletionInProgress;
+
+  /// AUTH-012 — quota identity already owned by another active account.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in method is already linked to another account.'**
+  String get apiErrorAuthQuotaIdentityConflict;
+
   /// No description provided for @apiErrorAuthInvalidSession.
   ///
   /// In en, this message translates to:
