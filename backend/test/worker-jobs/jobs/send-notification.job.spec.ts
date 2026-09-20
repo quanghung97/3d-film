@@ -84,6 +84,47 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     ]);
   });
 
+  it('attaches the data payload so a tapped push can be routed', async () => {
+    findByUser.mockResolvedValue([{ token: 'tok-1' }]);
+    sendEach.mockResolvedValue({
+      successCount: 1,
+      failureCount: 0,
+      responses: [{ success: true }],
+    });
+
+    await job.handle({
+      ...command,
+      data: { type: 'aha-moment-ready', notificationId: 'notif-1' },
+    });
+
+    expect(sendEach).toHaveBeenCalledWith([
+      {
+        token: 'tok-1',
+        notification: { title: 'Localized', body: 'Localized' },
+        data: { type: 'aha-moment-ready', notificationId: 'notif-1' },
+      },
+    ]);
+  });
+
+  it('omits data entirely when the command carries an empty bag', async () => {
+    // An empty `data: {}` on the wire must not become `data: {}` on the message.
+    findByUser.mockResolvedValue([{ token: 'tok-1' }]);
+    sendEach.mockResolvedValue({
+      successCount: 1,
+      failureCount: 0,
+      responses: [{ success: true }],
+    });
+
+    await job.handle({ ...command, data: {} });
+
+    expect(sendEach).toHaveBeenCalledWith([
+      {
+        token: 'tok-1',
+        notification: { title: 'Localized', body: 'Localized' },
+      },
+    ]);
+  });
+
   it('prunes dead tokens based on FCM responses', async () => {
     findByUser.mockResolvedValue([{ token: 'alive' }, { token: 'dead' }]);
     sendEach.mockResolvedValue({

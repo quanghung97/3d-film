@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 
 import { SecurityModule } from '@common/security/security.module';
+import { I18nModule } from '@/i18n/i18n.module';
 // Outbox disabled (laravel/lumina priority-lane model): the producer dispatches
 // to SQS directly after commit. Kept on disk for reversibility — re-enable by
 // uncommenting this import + the OutboxModule entry below.
@@ -26,6 +27,11 @@ import { NotificationsController } from './controllers/notifications.controller'
       reminderSendSchema,
     ]),
     SecurityModule,
+    // NotificationService.listFeed localizes the stored i18n keys at read time.
+    // Imported here rather than relied on transitively: NotificationsModule is
+    // also instantiated by AppScheduleModule, which imports no I18nModule of
+    // its own, so the service would fail to resolve I18nService there.
+    I18nModule,
     // OutboxModule,
   ],
   providers: [DeviceTokenService, NotificationService],

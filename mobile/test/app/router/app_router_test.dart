@@ -32,17 +32,21 @@ import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:lifelight/presentation/current_subscription/keys/current_subscription_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 
 import '../../support/conversation_location_test_doubles.dart';
+import '../../support/fake_rectification_repository.dart';
 import '../../support/conversation_repository_test_stubs.dart';
+import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
   setUp(() {
@@ -127,6 +131,54 @@ void main() {
       expect(router.routeInformationProvider.value.uri.path, Routes.home);
     },
   );
+
+  testWidgets('a Pro user navigating to the paywall gets Current Subscription', (
+    tester,
+  ) async {
+    await sl.reset();
+    sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+    _registerNotificationBadgeCubit();
+    addTearDown(sl.reset);
+
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_proUser));
+    await tester.pumpAndSettle();
+
+    router.push(Routes.paywall);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(CurrentSubscriptionKey.screen), findsOneWidget);
+    expect(find.byKey(PaywallKey.startTrialButton), findsNothing);
+  });
+
+  testWidgets('a free user navigating to the paywall still gets the paywall', (
+    tester,
+  ) async {
+    await sl.reset();
+    sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+    _registerNotificationBadgeCubit();
+    addTearDown(sl.reset);
+
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+
+    router.push(Routes.paywall);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(PaywallKey.startTrialButton), findsOneWidget);
+    expect(find.byKey(CurrentSubscriptionKey.screen), findsNothing);
+  });
 
   testWidgets(
     'allows onboarding-required users to reach onboarding and paywall only',
@@ -351,6 +403,12 @@ void _registerNotificationBadgeCubit() {
   sl.registerFactory<NotificationBadgeCubit>(
     () => NotificationBadgeCubit(_UnreadNotificationRepository()),
   );
+  // Home's rectification CTA resolves its own cubit, so every route test
+  // that lands on Home needs one bound — the card is built as soon as the
+  // Home tab mounts, before any tap.
+  sl.registerFactory<RectificationEntryCubit>(
+    () => RectificationEntryCubit(FakeRectificationRepository()),
+  );
 }
 
 void _registerConversationListBloc() {
@@ -483,6 +541,14 @@ const _user = UserEntity(
   language: 'en',
 );
 
+const _proUser = UserEntity(
+  id: 'pro-user-id',
+  isNewUser: false,
+  hasCompletedOnboarding: true,
+  language: 'en',
+  plan: PaymentPlan.pro,
+);
+
 const _onboardingUser = UserEntity(
   id: 'onboarding-user-id',
   isNewUser: true,
@@ -543,7 +609,7 @@ final class _UnusedUserRepository implements IUserRepository {
   Future<void> deleteAccount() => throw UnimplementedError();
 }
 
-final class _UnreadNotificationRepository implements INotificationRepository {
+final class _UnreadNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 

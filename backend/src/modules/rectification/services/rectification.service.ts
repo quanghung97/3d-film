@@ -1,6 +1,8 @@
 import {
+  Inject,
   Injectable,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
@@ -14,6 +16,11 @@ import type {
 import { AppException } from '@common/exceptions';
 import { Language } from '@common/enums';
 import { QuotaService } from '@common/quota';
+import {
+  ENTITLEMENT_READER,
+  type EntitlementReader,
+  type EntitlementTier,
+} from '@common/security/entitlement-reader';
 import { advisoryLockKeys } from '@common/sqs/helpers';
 import type { PartnerGender } from '@/modules/vedic/interfaces';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
@@ -44,6 +51,7 @@ import { RectificationSessionDto } from '../dto';
 import type {
   ApplyRectificationDto,
   ApplyRectificationResponseDto,
+  RecommendedRectificationDto,
   RectifyTurnDto,
   SwapRectificationDto,
   SwapRectificationResponseDto,
@@ -87,6 +95,25 @@ function dateInTz(now: Date, tz: string): string {
     month: '2-digit',
     day: '2-digit',
   }).format(now); // en-CA → "YYYY-MM-DD"
+}
+
+/**
+ * `YYYY-MM-DD` of the first day of the month after `now` in IANA `tz` — the
+ * moment a monthly quota bucket refills (permission-matrix row 122: reset at
+ * 00:00 on the 1st, local).
+ *
+ * Derived from [dateInTz]'s output rather than from QuotaService's private
+ * `secondsUntilEndOfMonth`, for the same reason `dateInTz` itself is
+ * duplicated here: reaching into that shared class would be an unrequested
+ * change to it. A date is also stabler than a countdown — it cannot go stale
+ * while the client holds it.
+ */
+function firstOfNextMonthInTz(now: Date, tz: string): string {
+  const [year, month] = dateInTz(now, tz).split('-').map(Number);
+  const rollsOver = month === 12;
+  const nextYear = rollsOver ? year + 1 : year;
+  const nextMonth = rollsOver ? 1 : month + 1;
+  return `${nextYear}-${nextMonth.toString().padStart(2, '0')}-01`;
 }
 
 const SUPPORTED_LANGUAGES = Object.values(Language) as string[];
@@ -154,6 +181,12 @@ export class RectificationService {
     private readonly identity: CustomerChartResolverService,
     private readonly quota: QuotaService,
     private readonly lifeMap: LifeMapService,
+    // Optional so unit specs and non-API processes stay bootable without the
+    // payment module bound — same reasoning as home.service.ts. Only
+    // `getRecommended` reads it, and it fails safe to 'free'.
+    @Optional()
+    @Inject(ENTITLEMENT_READER)
+    private readonly entitlement: EntitlementReader | null,
   ) {}
 
   /** Dispatches to `startTurn`/`continueTurn` by presence of `dto.sessionId`. */
@@ -547,6 +580,85 @@ export class RectificationService {
       return proposed;
     }
     return null;
+  }
+
+  /**
+   * `GET /rectification/recommended` — resolves, in one round-trip, where a
+   * "rectify my birth time" tap should land, so the client never walks a
+   * user several screens into the flow only for `startTurn` to refuse them.
+   *
+   * Reports facts, not a destination: entitlement, quota headroom, whether
+   * the always-free first session is still unused, and whether an applied
+   * session is still inside its free-swap window. The client orders those
+   * into a decision (window before quota — swapping is free for every tier,
+   * per permission-matrix row 8b).
+   *
+   * Never reserves quota; `startTurn`'s `checkAndReserve` stays the single
+   * authority on whether a session may actually begin.
+   */
+  async getRecommended(userId: string): Promise<RecommendedRectificationDto> {
+    const user = await this.em.findOne(User, { id: userId });
+    if (!user) {
+      throw new UnauthorizedException('No valid JWT token provided');
+    }
+
+    const now = new Date();
+    const todayInTz = dateInTz(now, user.timezone);
+
+    // `remaining` resolves the tier internally to pick the limit, so the
+    // entitlement read below is only for reporting it back to the client.
+    const { remaining, limit } = await this.quota.remaining(
+      { userId },
+      'rectification-monthly',
+      now,
+      user.timezone,
+    );
+
+    const [tier, sessionCount, applied] = await Promise.all([
+      this.resolveTier(userId),
+      // Same count `startTurn` uses for `isFirst`, so "may I still use my
+      // free session" is answered identically on both endpoints.
+      this.em.count(RectificationSession, { userId }),
+      this.em.findOne(
+        RectificationSession,
+        { userId, status: RectificationStatus.APPLIED },
+        // `firstAppliedAt` (set at apply time), not `createdAt`, which
+        // orders by when the Q&A started — those differ.
+        { orderBy: { firstAppliedAt: 'DESC', id: 'ASC' } },
+      ),
+    ]);
+
+    const freeSwapUntil = applied?.freeSwapUntil ?? null;
+
+    return {
+      tier,
+      quotaRemaining: remaining,
+      quotaLimit: limit,
+      hasAnySession: sessionCount > 0,
+      // A limit of 0 never refills, so there is no date to wait for.
+      proResetIn: limit === 0 ? null : firstOfNextMonthInTz(now, user.timezone),
+      appliedSessionId: applied?.id ?? null,
+      freeSwapUntil,
+      // The exact comparison `swap()` enforces (a lexicographic date-string
+      // compare), so the client is never told a window is open that the
+      // swap call would then reject.
+      isWithinFreeSwapWindow: !!freeSwapUntil && todayInTz <= freeSwapUntil,
+      proposedTimes: (applied?.proposedTimes ?? []).map((p) => ({
+        ...p,
+        // Same back-fill `RectificationSessionDto.fromEntity` applies —
+        // rows persisted before the score existed would emit `undefined`.
+        confidenceScore:
+          p.confidenceScore ?? CONFIDENCE_SCORE_BY_TIER[p.confidenceTier],
+      })),
+    };
+  }
+
+  /**
+   * Resolve the tier through the entitlement reader; fails safe to 'free'
+   * when the reader is unbound or throws (mirrors home.service.ts).
+   */
+  private async resolveTier(userId: string): Promise<EntitlementTier> {
+    return (await this.entitlement?.getTier(userId)) ?? 'free';
   }
 
   /**

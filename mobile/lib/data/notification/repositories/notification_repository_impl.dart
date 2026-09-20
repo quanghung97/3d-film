@@ -2,8 +2,11 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/notification/apis/notification_api.dart';
+import 'package:lifelight/data/notification/models/requests/register_device_token_request.dart';
+import 'package:lifelight/data/notification/models/requests/unregister_device_token_request.dart';
 import 'package:lifelight/data/notification/models/responses/notification_response.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/domain/notification/entities/device_platform.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 
 @LazySingleton(as: INotificationRepository)
@@ -44,6 +47,31 @@ class NotificationRepositoryImpl implements INotificationRepository {
   Future<void> markRead(String notificationId) async {
     try {
       await _api.markRead(notificationId);
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> registerDeviceToken({
+    required String token,
+    required DevicePlatform platform,
+  }) async {
+    try {
+      await _api.registerDeviceToken(
+        RegisterDeviceTokenRequest(token: token, platform: platform),
+      );
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> unregisterDeviceToken(String token) async {
+    try {
+      await _api.unregisterDeviceToken(
+        UnregisterDeviceTokenRequest(token: token),
+      );
     } catch (error, stackTrace) {
       throw ApiException.error(error, stackTrace);
     }

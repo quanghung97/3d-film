@@ -73,7 +73,11 @@ final class RectificationStreamDataSource {
       final status = response.statusCode ?? 0;
       if (status < 200 || status >= 300) {
         final envelope = await _decodeErrorEnvelope(body.stream);
-        throw ApiException.fromResponse(envelope);
+        // `fromResponse` models the enveloped `success: false` path, which
+        // carries no transport status — but `QUOTA-001` is returned both as
+        // 429 (tier blocked outright) and 402 (allowance exhausted), and only
+        // the status separates them, so it is carried over explicitly.
+        throw ApiException.fromResponse(envelope).copyWith(errorCode: status);
       }
 
       final sessionId = response.headers.value(_sessionHeader);

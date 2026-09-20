@@ -3,6 +3,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import '../../../support/notification_repository_test_stubs.dart';
 
 void main() {
   test('shows the badge only when unread notifications exist', () async {
@@ -24,7 +25,7 @@ void main() {
   });
 }
 
-final class _NotificationRepository implements INotificationRepository {
+final class _NotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
   _NotificationRepository(this._count) : _error = null;
   _NotificationRepository.error()
     : _count = null,

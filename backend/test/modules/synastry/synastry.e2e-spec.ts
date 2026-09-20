@@ -23,6 +23,7 @@ import { SynastryProfile } from '../../../src/modules/synastry/entities/synastry
 import { SynastryTurn } from '../../../src/modules/synastry/entities/synastry-turn.entity';
 import { SynastryProfileGender } from '../../../src/modules/synastry/enums';
 import { SYNASTRY_REPLY_FAILED_TYPE } from '../../../src/modules/synastry/constants';
+import { seedAuthSession } from '../../support/auth-session.helper';
 
 const STAMP = Date.now();
 
@@ -95,7 +96,7 @@ describe('Synastry (e2e, F11)', () => {
         gender: SynastryProfileGender.FEMALE,
       })
       .expect(201);
-    return res.body.id as string;
+    return res.body.data.id as string;
   }
 
   beforeAll(async () => {
@@ -223,19 +224,20 @@ describe('Synastry (e2e, F11)', () => {
     const lockedId = await createUser(orm.em.fork(), 'locked');
     const refundId = await createUser(orm.em.fork(), 'refund');
 
-    const tokenService = app.get(TokenService);
-    const make = (id: string, suffix: string) =>
-      tokenService.generateToken({
-        sub: id,
-        email: `e2e-syn-${suffix}-${STAMP}@example.com`,
-        type: 'employee',
-        is_premium: false,
-        trial_ends_at: null,
-      });
-    tokens.free = make(freeId, 'free');
-    tokens.pro = make(proId, 'pro');
-    tokens.locked = make(lockedId, 'locked');
-    tokens.refund = make(refundId, 'refund');
+    // Each caller needs its own live auth_sessions row: enforcement matches
+    // the token's `sid` against one, so a shared or absent session 401s.
+    const make = async (id: string, suffix: string) =>
+      (
+        await seedAuthSession(app, orm.em.fork(), {
+          userId: id,
+          email: `e2e-syn-${suffix}-${STAMP}@example.com`,
+          label: 'e2e-syn',
+        })
+      ).token;
+    tokens.free = await make(freeId, 'free');
+    tokens.pro = await make(proId, 'pro');
+    tokens.locked = await make(lockedId, 'locked');
+    tokens.refund = await make(refundId, 'refund');
 
     profileIds.free = await createProfileFor(freeId, tokens.free);
     profileIds.pro = await createProfileFor(proId, tokens.pro);
@@ -287,8 +289,8 @@ describe('Synastry (e2e, F11)', () => {
       .get('/api/v1/synastry/profiles')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
-    expect(list.body).toHaveLength(1);
-    expect(list.body[0].id).toBe(profileIds.free);
+    expect(list.body.data).toHaveLength(1);
+    expect(list.body.data[0].id).toBe(profileIds.free);
 
     // Second profile exceeds the free cap → 402 QUOTA-001.
     const over = await request(app.getHttpServer())
@@ -304,7 +306,7 @@ describe('Synastry (e2e, F11)', () => {
         gender: SynastryProfileGender.OTHER,
       })
       .expect(402);
-    expect(over.body.code).toBe('QUOTA-001');
+    expect(over.body.error.code).toBe('QUOTA-001');
   });
 
   it('POST /api/v1/synastry → 202, spends a turn, dispatches synastry-reply, and seals (free teaser)', async () => {
@@ -315,22 +317,22 @@ describe('Synastry (e2e, F11)', () => {
       .get('/api/v1/synastry/wallet')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
-    const turnsBefore = walletBefore.body.turnsRemaining;
+    const turnsBefore = walletBefore.body.data.turnsRemaining;
 
     const res = await request(app.getHttpServer())
       .post('/api/v1/synastry')
       .set('Authorization', `Bearer ${tokens.free}`)
       .send({ profileId: profileIds.free })
       .expect(202);
-    const turnId = res.body.id;
+    const turnId = res.body.data.id;
 
     // Structured compatibility result (ashtaKoota) captured and returned.
-    expect(res.body.result).toBeDefined();
-    expect(res.body.result.ashtaKoota.scores).toHaveLength(8);
-    expect(res.body.result.ashtaKoota.maxTotal).toBe(36);
+    expect(res.body.data.result).toBeDefined();
+    expect(res.body.data.result.ashtaKoota.scores).toHaveLength(8);
+    expect(res.body.data.result.ashtaKoota.maxTotal).toBe(36);
     // Best-effort dasha timeline returned alongside.
-    expect(Array.isArray(res.body.dashaTimeline.points)).toBe(true);
-    expect(res.body.dashaTimeline.points.length).toBeGreaterThan(0);
+    expect(Array.isArray(res.body.data.dashaTimeline.points)).toBe(true);
+    expect(res.body.data.dashaTimeline.points.length).toBeGreaterThan(0);
 
     // Dispatched the reply job with the turn id.
     expect(capturedDispatch.type).toBe('synastry-reply');
@@ -341,7 +343,7 @@ describe('Synastry (e2e, F11)', () => {
       .get('/api/v1/synastry/wallet')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
-    expect(walletAfter.body.turnsRemaining).toBe(turnsBefore - 1);
+    expect(walletAfter.body.data.turnsRemaining).toBe(turnsBefore - 1);
 
     // List shows the turn answered_sealed with the result text hidden.
     const list = await request(app.getHttpServer())
@@ -357,8 +359,8 @@ describe('Synastry (e2e, F11)', () => {
       .post(`/api/v1/synastry/${turnId}/open`)
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
-    expect(open.body.status).toBe('answered_sealed');
-    expect(open.body.resultText).toBeTruthy();
+    expect(open.body.data.status).toBe('answered_sealed');
+    expect(open.body.data.resultText).toBeTruthy();
   });
 
   it('POST /api/v1/synastry with insufficient turns → 402 QUOTA-001', async () => {
@@ -368,7 +370,7 @@ describe('Synastry (e2e, F11)', () => {
       .set('Authorization', `Bearer ${tokens.free}`)
       .send({ profileId: profileIds.free })
       .expect(402);
-    expect(res.body.code).toBe('QUOTA-001');
+    expect(res.body.error.code).toBe('QUOTA-001');
   });
 
   it('POST /api/v1/synastry (pro) seals and opens the full text', async () => {
@@ -377,14 +379,14 @@ describe('Synastry (e2e, F11)', () => {
       .set('Authorization', `Bearer ${tokens.pro}`)
       .send({ profileId: profileIds.pro })
       .expect(202);
-    const turnId = res.body.id;
+    const turnId = res.body.data.id;
 
     const open = await request(app.getHttpServer())
       .post(`/api/v1/synastry/${turnId}/open`)
       .set('Authorization', `Bearer ${tokens.pro}`)
       .expect(200);
-    expect(open.body.status).toBe('answered_opened');
-    expect(open.body.resultText).toBe('narr');
+    expect(open.body.data.status).toBe('answered_opened');
+    expect(open.body.data.resultText).toBe('narr');
   });
 
   it('POST /api/v1/synastry with a locked wallet → 401 AUTH-003', async () => {
@@ -393,7 +395,7 @@ describe('Synastry (e2e, F11)', () => {
       .set('Authorization', `Bearer ${tokens.locked}`)
       .send({ profileId: profileIds.locked })
       .expect(401);
-    expect(res.body.code).toBe('AUTH-003');
+    expect(res.body.error.code).toBe('AUTH-003');
   });
 
   it('worker refund path: engine error → turn failed, wallet refunded, outbox enqueued', async () => {
@@ -405,14 +407,14 @@ describe('Synastry (e2e, F11)', () => {
       .get('/api/v1/synastry/wallet')
       .set('Authorization', `Bearer ${tokens.refund}`)
       .expect(200);
-    const turnsBefore = walletBefore.body.turnsRemaining;
+    const turnsBefore = walletBefore.body.data.turnsRemaining;
 
     const res = await request(app.getHttpServer())
       .post('/api/v1/synastry')
       .set('Authorization', `Bearer ${tokens.refund}`)
       .send({ profileId: profileIds.refund })
       .expect(202);
-    const turnId = res.body.id;
+    const turnId = res.body.data.id;
 
     // Turn is failed (engine error branch).
     const list = await request(app.getHttpServer())
@@ -427,7 +429,7 @@ describe('Synastry (e2e, F11)', () => {
       .get('/api/v1/synastry/wallet')
       .set('Authorization', `Bearer ${tokens.refund}`)
       .expect(200);
-    expect(walletAfter.body.turnsRemaining).toBe(turnsBefore);
+    expect(walletAfter.body.data.turnsRemaining).toBe(turnsBefore);
 
     // Outbox enqueued the synastry-reply-failed message.
     expect(outboxStub.enqueue).toHaveBeenCalledWith(

@@ -8,6 +8,8 @@ import {
   Post,
   Query,
   UseGuards,
+  HttpCode,
+  HttpStatus,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -43,6 +45,7 @@ export class JournalController {
   constructor(private readonly journalService: JournalService) {}
 
   @Post('pin')
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Set a journal PIN for the first time (hashed)' })
   @ApiResponse({ status: 200, description: 'PIN set' })
   @ApiResponse({
@@ -58,6 +61,7 @@ export class JournalController {
   }
 
   @Post('unlock')
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Unlock the journal session with the PIN' })
   @ApiResponse({ status: 200, description: 'Unlocked' })
   @ApiResponse({
@@ -76,6 +80,7 @@ export class JournalController {
   }
 
   @Post('pin/reset')
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Forgot-PIN reset: re-auth permits overwriting the PIN',
   })

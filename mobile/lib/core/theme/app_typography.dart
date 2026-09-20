@@ -107,6 +107,26 @@ final class AppBodyTypography {
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+  /// 32px at the same 128% intrinsic metric, regular weight — used for the
+  /// subscription card's price (Figma `601:10138`, Lora 400/32, line height
+  /// 40.96). Distinct from `title.large`, which is bold at 40/32.
+  TextStyle get text0Intrinsic => _text.bodyLarge!.copyWith(
+    fontSize: 32.sp,
+    height: 40.96 / 32,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 24px at the same 128% intrinsic metric as [text3Intrinsic] one size up —
+  /// used for the subscription card's plan name (Figma `601:10132`, Lora
+  /// 400/24, line height 30.72).
+  TextStyle get text1Intrinsic => _text.bodyLarge!.copyWith(
+    fontSize: 24.sp,
+    height: 30.72 / 24,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
   TextStyle get text2 => _text.bodyLarge!.copyWith(
     fontSize: 20.sp,
     height: 1,

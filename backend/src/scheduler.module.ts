@@ -14,6 +14,8 @@ import { subscriptionSchema } from '@/modules/payment/entities/subscription.enti
 import { reminderSendSchema } from '@/modules/notifications/entities/reminder-send.entity';
 
 import { ReminderTask } from './modules/notifications/schedules/reminder.task';
+import { EngagementPushTask } from './modules/notifications/schedules/engagement-push.task';
+import { TransitNewsService } from './modules/home/services/transit-news.service';
 import { SqsDlqWorkerTask } from './common/sqs/schedules/sqs-dlq-worker.task';
 import { StoreReconciliationTask } from './modules/payment/schedules/store-reconciliation.task';
 import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.task';
@@ -48,6 +50,7 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
  * Booted by `schedule.ts`. Centralises the periodic sweeps that previously lived
  * as uninstantiated classes under each feature module's `schedules/` folder:
  *   - ReminderTask             — per-minute notification reminder sweep
+ *   - EngagementPushTask       — weekly engagement pushes (Pro upsell, tip, career digest)
  *   - SqsDlqWorkerTask         — 30s dead-letter queue auto-retry
  *   - StoreReconciliationTask  — 6h Store-refetch lifecycle reconciliation
  *   - WebhookCleanupTask       — daily webhook/throttle/quota cleanup
@@ -108,6 +111,13 @@ import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-
   ],
   providers: [
     ReminderTask,
+    EngagementPushTask,
+    // EngagementPushTask's collaborator for the career/finance audience check.
+    // HomeModule does not export it and the scheduler has no use for the rest
+    // of HomeModule, so provide it directly (same shape as
+    // ProviderCredentialService below). Its own deps — EntityManager and
+    // VedicRestClient — are already available via MikroOrmModule + VedicModule.
+    TransitNewsService,
     SqsDlqWorkerTask,
     StoreReconciliationTask,
     WebhookCleanupTask,

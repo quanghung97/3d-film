@@ -68,7 +68,7 @@ void main() {
 }
 
 final class _RecordingAdapter implements HttpClientAdapter {
-  _RecordingAdapter({required this.responseBody, this.statusCode = 200});
+  _RecordingAdapter({required this.responseBody}) : statusCode = 200;
 
   final Map<String, dynamic> responseBody;
   final int statusCode;

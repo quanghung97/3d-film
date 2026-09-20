@@ -3,6 +3,7 @@ import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { NotFoundException } from '@nestjs/common';
+import { I18nService } from 'nestjs-i18n';
 
 import { NotificationService } from '@/modules/notifications/services/notification.service';
 import { JobDispatcher } from '@common/sqs/services';
@@ -24,6 +25,10 @@ describe('NotificationService', () => {
   let flush: jest.Mock;
   let transactional: jest.Mock;
   let dispatch: jest.Mock;
+  // listFeed localizes the stored i18n keys at read time. The default echoes
+  // the key back — nestjs-i18n's missing-translation behavior — so tests that
+  // don't care about text exercise the fallback path.
+  let translate: jest.Mock;
 
   beforeEach(async () => {
     findOne = jest.fn();
@@ -33,6 +38,7 @@ describe('NotificationService', () => {
     persist = jest.fn();
     flush = jest.fn().mockResolvedValue(undefined);
     dispatch = jest.fn().mockResolvedValue(undefined);
+    translate = jest.fn((key: string) => key);
 
     // Run the transactional callback with a tx that exposes create/persist/flush.
     const tx = { create, persist, flush };
@@ -62,6 +68,10 @@ describe('NotificationService', () => {
         {
           provide: JobDispatcher,
           useValue: { dispatch },
+        },
+        {
+          provide: I18nService,
+          useValue: { translate },
         },
       ],
     }).compile();
@@ -163,6 +173,66 @@ describe('NotificationService', () => {
 
       await expect(service.sendToUser(payload)).rejects.toThrow('DB error');
       expect(dispatch).not.toHaveBeenCalled();
+    });
+
+    it('dispatches a push data bag the client can route on', async () => {
+      create.mockReturnValue({ id: 'notif-1' });
+
+      await service.sendToUser({
+        userId: 'user-1',
+        type: NotificationType.AHA_MOMENT_READY,
+        titleKey: 'notifications.aha-moment-ready.title',
+        bodyKey: 'notifications.aha-moment-ready.body',
+      });
+
+      expect(dispatch).toHaveBeenCalledWith(
+        'notification',
+        expect.objectContaining({
+          data: {
+            type: NotificationType.AHA_MOMENT_READY,
+            notificationId: 'notif-1',
+          },
+        }),
+        { lane: 'normal' },
+      );
+    });
+
+    it('forwards a deep-link turnId from args into the push data', async () => {
+      create.mockReturnValue({ id: 'notif-2' });
+
+      await service.sendToUser({
+        userId: 'user-1',
+        type: NotificationType.SYNASTRY_ANSWERED,
+        titleKey: 'notifications.synastry-answered.title',
+        bodyKey: 'notifications.synastry-answered.body',
+        args: { turnId: 'turn-9' },
+      });
+
+      expect(dispatch).toHaveBeenCalledWith(
+        'notification',
+        expect.objectContaining({
+          data: expect.objectContaining({ turnId: 'turn-9' }),
+        }),
+        { lane: 'normal' },
+      );
+    });
+
+    it('keeps non-identifier caller data out of the durable push payload', async () => {
+      // The command lands verbatim in worker_failed_jobs.payload (unencrypted)
+      // on terminal failure, so only recognized identifiers may travel.
+      create.mockReturnValue({ id: 'notif-3' });
+
+      await service.sendToUser({
+        userId: 'user-1',
+        type: NotificationType.INSPIRATIONAL,
+        titleKey: 'notifications.inspirational.title',
+        bodyKey: 'notifications.inspirational.body',
+        data: { secretNarrative: 'AI-generated content' },
+      });
+
+      const { data } = dispatch.mock.calls[0][1];
+      expect(data).not.toHaveProperty('secretNarrative');
+      expect(Object.keys(data).sort()).toEqual(['notificationId', 'type']);
     });
 
     it('caller data cannot clobber the i18n snapshot keys', async () => {
@@ -354,6 +424,114 @@ describe('NotificationService', () => {
 
       expect(result.data[0].data).toBeUndefined();
       expect(result.data[1].data).toBeUndefined();
+    });
+
+    describe('read-time localization', () => {
+      const keyedRow = (overrides = {}) =>
+        [
+          {
+            id: 'n1',
+            userId: 'u1',
+            type: NotificationType.INSPIRATIONAL,
+            // Rows written by sendBatchToUsers persist the KEY, not the text —
+            // this is exactly the shape that used to leak to the client.
+            title: 'notifications.inspirational.title',
+            body: 'notifications.inspirational.body',
+            data: {
+              titleKey: 'notifications.inspirational.title',
+              bodyKey: 'notifications.inspirational.body',
+              args: {},
+            },
+            readAt: null,
+            sentAt: null,
+            createdAt: new Date(),
+            ...overrides,
+          },
+        ] as Notification[];
+
+      it('renders the stored i18n keys as localized text', async () => {
+        findAndCount.mockResolvedValue([keyedRow(), 1]);
+        translate.mockImplementation((key: string) =>
+          key.endsWith('.title') ? 'Cảm hứng mỗi ngày' : 'Hãy suy ngẫm.',
+        );
+
+        const result = await service.listFeed(
+          'u1',
+          { page: 1, limit: 20 },
+          'vi',
+        );
+
+        expect(result.data[0].title).toBe('Cảm hứng mỗi ngày');
+        expect(result.data[0].body).toBe('Hãy suy ngẫm.');
+      });
+
+      it("translates into the READER's language, not the sender's", async () => {
+        findAndCount.mockResolvedValue([keyedRow(), 1]);
+
+        await service.listFeed('u1', { page: 1, limit: 20 }, 'vi');
+
+        expect(translate).toHaveBeenCalledWith(
+          'notifications.inspirational.title',
+          expect.objectContaining({ lang: 'vi' }),
+        );
+      });
+
+      it('passes the stored args through for interpolation', async () => {
+        findAndCount.mockResolvedValue([
+          keyedRow({
+            data: {
+              titleKey: 'notifications.ask-failed.title',
+              bodyKey: 'notifications.ask-failed.body',
+              args: { preview: 'my question' },
+            },
+          }),
+          1,
+        ]);
+
+        await service.listFeed('u1', { page: 1, limit: 20 }, 'en');
+
+        expect(translate).toHaveBeenCalledWith(
+          'notifications.ask-failed.body',
+          expect.objectContaining({ args: { preview: 'my question' } }),
+        );
+      });
+
+      it('falls back to the stored text when the row carries no keys', async () => {
+        // Legacy rows, and every row the e2e suite seeds, have no `data` at all.
+        findAndCount.mockResolvedValue([
+          keyedRow({ title: 'Real title', body: 'Real body', data: null }),
+          1,
+        ]);
+
+        const result = await service.listFeed(
+          'u1',
+          { page: 1, limit: 20 },
+          'en',
+        );
+
+        expect(result.data[0].title).toBe('Real title');
+        expect(result.data[0].body).toBe('Real body');
+        expect(translate).not.toHaveBeenCalled();
+      });
+
+      it('falls back rather than shipping the key when a translation is missing', async () => {
+        // nestjs-i18n signals a missing key by echoing it back; returning that
+        // verbatim is the original bug.
+        findAndCount.mockResolvedValue([
+          keyedRow({ title: 'stored fallback', body: 'stored body' }),
+          1,
+        ]);
+        translate.mockImplementation((key: string) => key);
+
+        const result = await service.listFeed(
+          'u1',
+          { page: 1, limit: 20 },
+          'en',
+        );
+
+        expect(result.data[0].title).toBe('stored fallback');
+        expect(result.data[0].body).toBe('stored body');
+      });
     });
   });
 

@@ -31,6 +31,7 @@ import {
 import {
   ApplyRectificationDto,
   ApplyRectificationResponseDto,
+  RecommendedRectificationDto,
   RectificationIdParamDto,
   RectificationSessionDto,
   RectifyTurnDto,
@@ -122,6 +123,23 @@ export class RectificationController {
     @CurrentUserId() userId: string,
   ): Promise<RectificationSessionDto[]> {
     return this.rectificationService.listSessions(userId);
+  }
+
+  @Get('recommended')
+  @ApiOperation({
+    summary:
+      'Resolve where a rectification entry point should lead (entitlement, quota, free-swap window)',
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      'RecommendedRectificationDto — reports entitlement/quota/free-swap facts; reserves nothing',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  getRecommended(
+    @CurrentUserId() userId: string,
+  ): Promise<RecommendedRectificationDto> {
+    return this.rectificationService.getRecommended(userId);
   }
 
   @Post(':id/apply')

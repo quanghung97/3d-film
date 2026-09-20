@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
 import 'package:lifelight/domain/rectification/entities/time_window.dart';
@@ -183,6 +184,10 @@ void main() {
 /// `_GatedApplyRectificationRepository`.
 final class _GatedSwapRectificationRepository
     implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _GatedSwapRectificationRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;

@@ -39,6 +39,7 @@ import 'package:lifelight/presentation/rectification/keys/rectification_key.dart
 
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_rectification_repository.dart';
+import '../test/support/notification_repository_test_stubs.dart';
 
 /// End-to-end Flow E journey: intro → screening → Q&A → apply → swap, driven
 /// through the real `buildAppRouter`/DI graph against the same
@@ -386,7 +387,7 @@ final class _EmptyConversationListCache implements IConversationCache {
   }) async {}
 }
 
-final class _EmptyNotificationRepository implements INotificationRepository {
+final class _EmptyNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 

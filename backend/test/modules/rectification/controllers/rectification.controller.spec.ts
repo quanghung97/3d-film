@@ -34,6 +34,7 @@ describe('RectificationController', () => {
     startOrContinueTurn: jest.fn(),
     apply: jest.fn(),
     swap: jest.fn(),
+    getRecommended: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -168,6 +169,28 @@ describe('RectificationController', () => {
         's1',
         dto,
       );
+      expect(result).toBe(expected);
+    });
+  });
+
+  describe('GET rectification/recommended', () => {
+    it('delegates to RectificationService.getRecommended with the caller id', async () => {
+      const expected = {
+        tier: 'pro',
+        quotaRemaining: 0,
+        quotaLimit: 1,
+        hasAnySession: true,
+        proResetIn: '2026-10-01',
+        appliedSessionId: 's1',
+        freeSwapUntil: '2026-09-22',
+        isWithinFreeSwapWindow: true,
+        proposedTimes: [],
+      };
+      rectificationService.getRecommended.mockResolvedValue(expected);
+
+      const result = await controller.getRecommended(USER_ID);
+
+      expect(rectificationService.getRecommended).toHaveBeenCalledWith(USER_ID);
       expect(result).toBe(expected);
     });
   });

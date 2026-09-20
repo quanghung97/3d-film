@@ -21,7 +21,10 @@ import {
 } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
-import { CurrentUserId } from '@common/decorators/current-user.decorator';
+import {
+  CurrentUser,
+  CurrentUserId,
+} from '@common/decorators/current-user.decorator';
 import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
 import { DeviceTokenService } from '../services/device-token.service';
 import { NotificationService } from '../services/notification.service';
@@ -76,10 +79,12 @@ export class NotificationsController {
   @ApiResponse({ status: 200, description: 'Paginated notification feed' })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   listFeed(
-    @CurrentUserId() userId: string,
+    @CurrentUser() user: { userId: string; language?: string },
     @Query() query: PaginationQueryDto,
   ): Promise<PaginatedResponseDto<NotificationDto>> {
-    return this.notificationService.listFeed(userId, query);
+    // The feed is localized at read time, so the caller's language travels with
+    // the query rather than being frozen into the row at send time.
+    return this.notificationService.listFeed(user.userId, query, user.language);
   }
 
   @Get('badge')

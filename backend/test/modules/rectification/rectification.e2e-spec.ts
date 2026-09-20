@@ -227,61 +227,64 @@ describe('Rectification (e2e)', () => {
     const resultFrame = frames.find((f) => f.kind === 'result');
     assertWireGolden('sessionStartedFrame', sessionStartedFrame);
     assertWireGolden('textDeltaFrame', textDeltaFrame);
-    assertWireGolden(
-      'resultFrame',
-      normalizeIds(resultFrame, proposedTimeId),
-    );
+    assertWireGolden('resultFrame', normalizeIds(resultFrame, proposedTimeId));
   });
 
-  it('POST /api/v1/rectification/sessions: an engine failure mid-stream '
-    + 'emits the synthetic error frame (error-frame-shape)', async () => {
-    // A dedicated second user/session: the apply/swap tests below locate
-    // "the" session via `em.findOne(RectificationSession, { userId })`, so
-    // this error-path run must not add a second session under the same
-    // `userId` and make that lookup ambiguous.
-    const em = orm.em.fork();
-    const errorUserId = await createUser(em, 'error-path');
-    await createBirthData(em, errorUserId);
-    const errorAuthSession = em.create(
-      AuthSession,
-      {
-        userId: errorUserId,
-        familyId: randomUUID(),
-        refreshTokenHash: Buffer.from(`e2e-rect-error-path-${STAMP}`),
-        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
-      },
-      { partial: true },
-    );
-    em.persist(errorAuthSession);
-    await em.flush();
-    const tokenService = app.get(TokenService);
-    const errorToken = tokenService.generateToken({
-      sub: errorUserId,
-      email: `e2e-rect-error-path-${STAMP}@example.com`,
-      type: 'employee',
-      is_premium: false,
-      trial_ends_at: null,
-      sid: errorAuthSession.id,
-    });
+  it(
+    'POST /api/v1/rectification/sessions: an engine failure mid-stream ' +
+      'emits the synthetic error frame (error-frame-shape)',
+    async () => {
+      // A dedicated second user/session: the apply/swap tests below locate
+      // "the" session via `em.findOne(RectificationSession, { userId })`, so
+      // this error-path run must not add a second session under the same
+      // `userId` and make that lookup ambiguous.
+      const em = orm.em.fork();
+      const errorUserId = await createUser(em, 'error-path');
+      await createBirthData(em, errorUserId);
+      const errorAuthSession = em.create(
+        AuthSession,
+        {
+          userId: errorUserId,
+          familyId: randomUUID(),
+          refreshTokenHash: Buffer.from(`e2e-rect-error-path-${STAMP}`),
+          expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        },
+        { partial: true },
+      );
+      em.persist(errorAuthSession);
+      await em.flush();
+      const tokenService = app.get(TokenService);
+      const errorToken = tokenService.generateToken({
+        sub: errorUserId,
+        email: `e2e-rect-error-path-${STAMP}@example.com`,
+        type: 'employee',
+        is_premium: false,
+        trial_ends_at: null,
+        sid: errorAuthSession.id,
+      });
 
-    async function* throwingGen() {
-      yield { kind: 'session_started', event: { sessionId: 'engine-e2e-err' } };
-      throw new Error('boom');
-    }
-    grpcMock.rectifyBirthTime.mockReturnValue(throwingGen());
+      async function* throwingGen() {
+        yield {
+          kind: 'session_started',
+          event: { sessionId: 'engine-e2e-err' },
+        };
+        throw new Error('boom');
+      }
+      grpcMock.rectifyBirthTime.mockReturnValue(throwingGen());
 
-    const res = await request(app.getHttpServer())
-      .post('/api/v1/rectification/sessions')
-      .set('Authorization', `Bearer ${errorToken}`)
-      .send({ knownTime: '21:30' })
-      .expect(200);
+      const res = await request(app.getHttpServer())
+        .post('/api/v1/rectification/sessions')
+        .set('Authorization', `Bearer ${errorToken}`)
+        .send({ knownTime: '21:30' })
+        .expect(200);
 
-    expect(res.text).toContain('"kind":"error"');
+      expect(res.text).toContain('"kind":"error"');
 
-    const frames = parseSseFrames(res.text);
-    const errorFrame = frames.find((f) => f.kind === 'error');
-    assertWireGolden('errorFrame', errorFrame);
-  });
+      const frames = parseSseFrames(res.text);
+      const errorFrame = frames.find((f) => f.kind === 'error');
+      assertWireGolden('errorFrame', errorFrame);
+    },
+  );
 
   it('POST /api/v1/rectification/:id/apply: unlocks the life map (apply-unlocks-life-map)', async () => {
     const em = orm.em.fork();
@@ -375,5 +378,37 @@ describe('Rectification (e2e)', () => {
     const assistantEvent = session.events.find((e) => e.author === 'assistant');
     expect(assistantEvent).toBeDefined();
     expect(assistantEvent.eventText).toBe('What time were you born?');
+  });
+
+  it('GET /api/v1/rectification/recommended: reports entitlement, quota and free-swap state without reserving', async () => {
+    const em = orm.em.fork();
+    const session = await em.findOne(RectificationSession, { userId });
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/rectification/recommended')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(res.body.data).toMatchObject({
+      tier: 'free',
+      hasAnySession: true,
+      appliedSessionId: session.id,
+      // The swap-outside-window test above pushed freeSwapUntil into the
+      // past, so this endpoint must now report the window shut — the same
+      // verdict the swap call itself reached.
+      freeSwapUntil: '2000-01-01',
+      isWithinFreeSwapWindow: false,
+    });
+    // A free tier has a hard limit of 0, which never refills on its own.
+    expect(res.body.data.quotaLimit).toBe(0);
+    expect(res.body.data.proResetIn).toBeNull();
+    expect(Array.isArray(res.body.data.proposedTimes)).toBe(true);
+    expect(res.body.data.proposedTimes[0].confidenceScore).toBe(65);
+  });
+
+  it('GET /api/v1/rectification/recommended: requires a valid JWT', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/rectification/recommended')
+      .expect(401);
   });
 });

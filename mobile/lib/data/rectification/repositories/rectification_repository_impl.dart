@@ -6,7 +6,9 @@ import 'package:lifelight/data/rectification/apis/rectification_api.dart';
 import 'package:lifelight/data/rectification/datasources/rectification_stream_data_source.dart';
 import 'package:lifelight/data/rectification/models/requests/rectify_turn_request.dart';
 import 'package:lifelight/data/rectification/models/requests/select_proposed_time_request.dart';
+import 'package:lifelight/data/rectification/models/responses/recommended_rectification_response.dart';
 import 'package:lifelight/data/rectification/models/responses/rectification_session_response.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
 import 'package:lifelight/domain/rectification/entities/time_window.dart';
@@ -79,6 +81,15 @@ class RectificationRepositoryImpl implements IRectificationRepository {
         SelectProposedTimeRequest(selectedTimeId: proposedTimeId),
       )).requireData();
       return await _headSession();
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<RectificationRecommendation> loadRecommendation() async {
+    try {
+      return (await _api.getRecommended()).requireData().toEntity();
     } catch (error, stackTrace) {
       throw ApiException.error(error, stackTrace);
     }

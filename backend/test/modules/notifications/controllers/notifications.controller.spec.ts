@@ -57,16 +57,29 @@ describe('NotificationsController', () => {
       const expected = { data: [], meta: { total: 0 } };
       notificationService.listFeed.mockResolvedValue(expected);
 
-      const result = await controller.listFeed('user-1', {
-        page: 1,
-        limit: 20,
-      });
+      const result = await controller.listFeed(
+        { userId: 'user-1', language: 'vi' },
+        { page: 1, limit: 20 },
+      );
 
-      expect(notificationService.listFeed).toHaveBeenCalledWith('user-1', {
-        page: 1,
-        limit: 20,
-      });
+      expect(notificationService.listFeed).toHaveBeenCalledWith(
+        'user-1',
+        { page: 1, limit: 20 },
+        'vi',
+      );
       expect(result).toBe(expected);
+    });
+
+    it('passes no language when the token carries none, leaving the fallback to i18n', async () => {
+      notificationService.listFeed.mockResolvedValue({ data: [], meta: {} });
+
+      await controller.listFeed({ userId: 'user-1' }, { page: 1, limit: 20 });
+
+      expect(notificationService.listFeed).toHaveBeenCalledWith(
+        'user-1',
+        { page: 1, limit: 20 },
+        undefined,
+      );
     });
   });
 

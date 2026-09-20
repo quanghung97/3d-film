@@ -48,5 +48,8 @@ const _$NotificationTypeEnumMap = {
   NotificationType.ahaMomentReady: 'aha-moment-ready',
   NotificationType.synastryAnswered: 'synastry-answered',
   NotificationType.synastryFailed: 'synastry-failed',
+  NotificationType.proUpsell: 'pro-upsell',
+  NotificationType.vedicTip: 'vedic-tip',
+  NotificationType.careerUpdate: 'career-update',
   NotificationType.unknown: 'unknown',
 };

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
 import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
 import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
@@ -15,6 +16,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
@@ -467,6 +469,216 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
   });
 
+  testWidgets('arriving from screening shows the dotted pending bubble while '
+      'the opening turn streams, and drops it once text arrives', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    final bloc = RectificationQaBloc(
+      _GatedStartRepository(FakeRectificationRepository(), gate.future),
+    );
+
+    await tester.pumpWidget(_harness(bloc: bloc));
+    bloc.add(
+      const RectificationQaEvent.sessionRequested(
+        RectificationQaStartArgs(
+          summary: 'Only know approximate time · Morning',
+          estimatedWindow: TimeWindow(start: '06:00', end: '11:00'),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      find.byKey(RectificationKey.qaPendingBubble),
+      findsOneWidget,
+      reason:
+          'the SSE round-trip must read as the Priest composing a reply, '
+          'not as a frozen screen',
+    );
+    // The label shares a `Text.rich` with the animated dots' `WidgetSpan`,
+    // so it is not a plain `Text` and `find.text` cannot see it.
+    expect(
+      tester
+          .widget<Text>(find.byKey(AppStreamingMarkdownKey.waitingLabel))
+          .textSpan!
+          .toPlainText(includePlaceholders: false),
+      l10nEn.rectificationQaWaitingLabel,
+    );
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(RectificationKey.qaPendingBubble),
+      findsNothing,
+      reason: 'the real assistant bubble replaces the placeholder',
+    );
+
+    bloc.close();
+  });
+
+  testWidgets('the pending bubble also covers an answer turn, and never '
+      'renders alongside the first-turn spinner', (tester) async {
+    final repository = FakeRectificationRepository();
+    final sessionId = await startFakeSession(repository);
+    final gate = Completer<void>();
+    final bloc = RectificationQaBloc(
+      _GatedAnswerRepository(repository, gate.future),
+    );
+    await tester.pumpWidget(_harness(bloc: bloc));
+    bloc.add(RectificationQaEvent.started(sessionId));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(RectificationKey.qaPendingBubble), findsNothing);
+
+    await tester.enterText(
+      find.byKey(RectificationKey.qaComposerField),
+      'Mùa hè',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(RectificationKey.qaComposerSendButton));
+    await tester.pump();
+
+    expect(find.byKey(RectificationKey.qaPendingBubble), findsOneWidget);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(RectificationKey.qaPendingBubble), findsNothing);
+
+    bloc.close();
+  });
+
+  testWidgets('a QUOTA-001/402 rejection surfaces the monthly-allowance '
+      'toast and locks the composer', (tester) async {
+    final bloc = RectificationQaBloc(
+      _RejectingStartRepository(
+        ApiException.customError(
+          errorCode: 402,
+          code: 'QUOTA-001',
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(_harness(bloc: bloc));
+    bloc.add(
+      const RectificationQaEvent.sessionRequested(
+        RectificationQaStartArgs(
+          summary: 'Only know approximate time · Morning',
+          estimatedWindow: TimeWindow(start: '06:00', end: '11:00'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppToast), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+      l10nEn.rectificationQaQuotaExhausted,
+      reason:
+          'QUOTA-001 at 402 means the allowance is spent, not that the '
+          'caller needs to subscribe — a Free tier is refused with 429',
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(RectificationKey.qaComposerField))
+          .enabled,
+      isFalse,
+      reason: 'no further turn on this session can succeed',
+    );
+    await tester.enterText(
+      find.byKey(RectificationKey.qaComposerField),
+      'Mùa hè',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<InkWell>(find.byKey(RectificationKey.qaComposerSendButton))
+          .onTap,
+      isNull,
+    );
+
+    // Let the toast's auto-dismiss timer fire before the test tears down.
+    await tester.pump(const Duration(seconds: 3));
+    bloc.close();
+  });
+
+  testWidgets('a QUOTA-001 rejection at 429 prompts an upgrade and locks the '
+      'composer — the tier allows no rectification at all', (tester) async {
+    final bloc = RectificationQaBloc(
+      _RejectingStartRepository(
+        ApiException.customError(errorCode: 429, code: 'QUOTA-001'),
+      ),
+    );
+    await tester.pumpWidget(_harness(bloc: bloc));
+    bloc.add(
+      const RectificationQaEvent.sessionRequested(
+        RectificationQaStartArgs(
+          summary: 'Only know approximate time · Morning',
+          estimatedWindow: TimeWindow(start: '06:00', end: '11:00'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+      l10nEn.rectificationQaUpgradeRequired,
+      reason:
+          'QUOTA-001 at 429 means the tier is blocked outright (limit 0), '
+          'so only a subscription unblocks it — unlike 402, where the '
+          'caller already subscribes and merely spent the month',
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(RectificationKey.qaComposerField))
+          .enabled,
+      isFalse,
+      reason: 'no further turn on this session can succeed either',
+    );
+
+    await tester.pump(const Duration(seconds: 3));
+    bloc.close();
+  });
+
+  testWidgets('a non-quota failure keeps the generic message and leaves the '
+      'composer usable, so the user can retry', (tester) async {
+    final repository = FakeRectificationRepository();
+    final sessionId = await startFakeSession(repository);
+    final bloc = RectificationQaBloc(
+      _RejectingAnswerRepository(
+        repository,
+        ApiException.customError(errorCode: 500, code: 'SRV-001'),
+      ),
+    );
+    await tester.pumpWidget(_harness(bloc: bloc));
+    bloc.add(RectificationQaEvent.started(sessionId));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(RectificationKey.qaComposerField),
+      'Mùa hè',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(RectificationKey.qaComposerSendButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(AppToastKey.message)).data,
+      l10nEn.apiErrorServer,
+    );
+    expect(
+      tester
+          .widget<TextField>(find.byKey(RectificationKey.qaComposerField))
+          .enabled,
+      isTrue,
+    );
+
+    await tester.pump(const Duration(seconds: 3));
+    bloc.close();
+  });
+
   testWidgets('the message list scrolls toward the latest message as the '
       'conversation grows', (tester) async {
     final repository = FakeRectificationRepository();
@@ -586,6 +798,10 @@ Widget _routerHarness({required RectificationQaBloc bloc}) =>
 /// Delays [IRectificationRepository.loadCurrentSession] until [gate]
 /// completes, so the widget test can observe the loading-first-turn state.
 final class _GatedRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _GatedRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;
@@ -596,6 +812,7 @@ final class _GatedRepository implements IRectificationRepository {
     await _gate;
     return _delegate.loadCurrentSession();
   }
+
 
   @override
   Stream<RectificationTurnEvent> startSession({
@@ -630,6 +847,10 @@ final class _GatedRepository implements IRectificationRepository {
 /// [RectificationConstants.maxQuestions] without depending on
 /// [FakeRectificationRepository]'s fixed 3-follow-up script.
 final class _AlwaysRepliesRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      throw UnimplementedError();
+
   int _replySequence = 0;
 
   @override
@@ -655,7 +876,8 @@ final class _AlwaysRepliesRepository implements IRectificationRepository {
   Stream<RectificationTurnEvent> sendAnswer({
     required String sessionId,
     required String message,
-  }) async* {
+  }
+) async* {
     yield RectificationMessageTurnEvent(
       RectificationMessage(
         id: 'reply-${_replySequence++}',
@@ -691,6 +913,10 @@ final class _AlwaysRepliesRepository implements IRectificationRepository {
 /// [FakeRectificationRepository] turn produces this marker today.
 final class _TwoRunMessageRepository implements IRectificationRepository {
   @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      throw UnimplementedError();
+
+  @override
   Future<RectificationSession?> loadCurrentSession() async =>
       RectificationSession(
         id: 'session-1',
@@ -713,7 +939,8 @@ final class _TwoRunMessageRepository implements IRectificationRepository {
   Stream<RectificationTurnEvent> sendAnswer({
     required String sessionId,
     required String message,
-  }) => throw UnimplementedError();
+  }
+) => throw UnimplementedError();
 
   @override
   Stream<RectificationTurnEvent> startSession({
@@ -739,6 +966,10 @@ final class _TwoRunMessageRepository implements IRectificationRepository {
 /// swallowing it.
 final class _FailingApplyRectificationRepository
     implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _FailingApplyRectificationRepository(this._delegate);
 
   final IRectificationRepository _delegate;
@@ -752,6 +983,11 @@ final class _FailingApplyRectificationRepository
   @override
   Future<RectificationSession?> loadCurrentSession() =>
       _delegate.loadCurrentSession();
+
+
+
+
+
 
   @override
   Stream<RectificationTurnEvent> sendAnswer({
@@ -781,6 +1017,10 @@ final class _FailingApplyRectificationRepository
 /// `_GatedApplyRectificationRepository`.
 final class _CountingApplyRectificationRepository
     implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _CountingApplyRectificationRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;
@@ -828,7 +1068,147 @@ final class _CountingApplyRectificationRepository
 
 /// Holds `startSession` open so the test can observe the state between the
 /// local recap bubble and the engine's first frame.
+/// Holds an answer turn open until [_gate] completes, so a widget test can
+/// observe the pending assistant bubble mid-stream.
+final class _GatedAnswerRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
+  _GatedAnswerRepository(this._delegate, this._gate);
+
+  final IRectificationRepository _delegate;
+  final Future<void> _gate;
+
+  @override
+  Stream<RectificationTurnEvent> sendAnswer({
+    required String sessionId,
+    required String message,
+  }) async* {
+    await _gate;
+    yield* _delegate.sendAnswer(sessionId: sessionId, message: message);
+  }
+
+  @override
+  Stream<RectificationTurnEvent> startSession({
+    String? knownTime,
+    TimeWindow? estimatedWindow,
+  }) => _delegate.startSession(
+    knownTime: knownTime,
+    estimatedWindow: estimatedWindow,
+  );
+
+  @override
+  Future<RectificationSession?> loadCurrentSession() =>
+      _delegate.loadCurrentSession();
+
+  @override
+  Future<RectificationSession> apply({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => _delegate.apply(sessionId: sessionId, proposedTimeId: proposedTimeId);
+
+  @override
+  Future<RectificationSession> swap({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => _delegate.swap(sessionId: sessionId, proposedTimeId: proposedTimeId);
+}
+
+/// Rejects the first turn with [_error], the shape a quota refusal takes —
+/// the backend answers `POST /rectification/sessions` with a JSON envelope
+/// before any SSE byte.
+final class _RejectingStartRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      throw UnimplementedError();
+
+  _RejectingStartRepository(this._error);
+
+  final ApiException _error;
+
+  @override
+  Stream<RectificationTurnEvent> startSession({
+    String? knownTime,
+    TimeWindow? estimatedWindow,
+  }) async* {
+    throw _error;
+  }
+
+  @override
+  Future<RectificationSession?> loadCurrentSession() async => null;
+
+  @override
+  Stream<RectificationTurnEvent> sendAnswer({
+    required String sessionId,
+    required String message,
+  }
+) => throw UnimplementedError();
+
+  @override
+  Future<RectificationSession> apply({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<RectificationSession> swap({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => throw UnimplementedError();
+}
+
+/// Rejects an answer turn with [_error] while hydrating normally, so a test
+/// can assert per-turn failure handling without a session-start failure.
+final class _RejectingAnswerRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
+  _RejectingAnswerRepository(this._delegate, this._error);
+
+  final IRectificationRepository _delegate;
+  final ApiException _error;
+
+  @override
+  Stream<RectificationTurnEvent> sendAnswer({
+    required String sessionId,
+    required String message,
+  }) async* {
+    throw _error;
+  }
+
+  @override
+  Future<RectificationSession?> loadCurrentSession() =>
+      _delegate.loadCurrentSession();
+
+  @override
+  Stream<RectificationTurnEvent> startSession({
+    String? knownTime,
+    TimeWindow? estimatedWindow,
+  }) => _delegate.startSession(
+    knownTime: knownTime,
+    estimatedWindow: estimatedWindow,
+  );
+
+  @override
+  Future<RectificationSession> apply({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => _delegate.apply(sessionId: sessionId, proposedTimeId: proposedTimeId);
+
+  @override
+  Future<RectificationSession> swap({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => _delegate.swap(sessionId: sessionId, proposedTimeId: proposedTimeId);
+}
+
 final class _GatedStartRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _GatedStartRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;
