@@ -20,4 +20,31 @@ abstract final class HomeKey {
   /// One page body, addressed by its stable destination name.
   static ValueKey<String> tabBody(String name) =>
       ValueKey<String>('home.tabBody.$name');
+
+  /// The scrolling body of the Home tab.
+  static const homeContent = ValueKey<String>('home.homeContent');
+
+  /// The ribbon heading above the transit list.
+  static const transitOverviewBanner = ValueKey<String>(
+    'home.transitOverviewBanner',
+  );
+
+  /// One transit card, addressed by its stable transit id.
+  static ValueKey<String> transitCard(String id) =>
+      ValueKey<String>('home.transitCard.$id');
+
+  /// A transit card's headline, e.g. "Moon in Rohini".
+  static ValueKey<String> transitCardTitle(String id) =>
+      ValueKey<String>('home.transitCardTitle.$id');
+
+  /// A transit card's interpretation line.
+  static ValueKey<String> transitCardSubtitle(String id) =>
+      ValueKey<String>('home.transitCardSubtitle.$id');
+
+  /// A transit card's trailing window, e.g. "Active next 14h".
+  static ValueKey<String> transitCardTiming(String id) =>
+      ValueKey<String>('home.transitCardTiming.$id');
+
+  /// The call-to-action that opens the birth-time rectification flow.
+  static const rectificationCta = ValueKey<String>('home.rectificationCta');
 }

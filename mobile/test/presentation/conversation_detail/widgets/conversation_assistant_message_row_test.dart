@@ -188,11 +188,14 @@ void main() {
       await tester.pump();
 
       final l10n = await AppLocalizations.delegate.load(const Locale('en'));
+      final label = find.byKey(AppStreamingMarkdownKey.waitingLabel);
+      expect(label, findsOneWidget);
+      // The label and its trailing dots share one Text.rich so the dots wrap
+      // with the copy, which puts the words in `textSpan`, not in `data`.
       expect(
-        find.text(l10n.conversationDetailChartGuidanceLabel),
-        findsOneWidget,
+        tester.widget<Text>(label).textSpan!.toPlainText(),
+        contains(l10n.conversationDetailChartGuidanceLabel),
       );
-      expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsOneWidget);
     });
 
     testWidgets('drops the chart-guidance label once answer text streams in', (
