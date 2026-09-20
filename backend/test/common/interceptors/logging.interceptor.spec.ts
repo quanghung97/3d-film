@@ -1,6 +1,6 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
-import { CallHandler, ExecutionContext } from '@nestjs/common';
+import { CallHandler, ExecutionContext, HttpException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { of, throwError, lastValueFrom } from 'rxjs';
 
@@ -83,7 +83,34 @@ describe('LoggingInterceptor', () => {
 
     expect(logger.error).toHaveBeenCalledTimes(1);
     expect(logger.error.mock.calls[0][0]).toMatchObject({
-      error: 'boom',
+      requestBody: {},
+      error: { name: 'Error', message: 'boom' },
+    });
+  });
+
+  it('logs the real status and response body of an HttpException, not the stale res.statusCode', async () => {
+    const logger = buildLogger();
+    const interceptor = new LoggingInterceptor(
+      logger as never,
+      configService('development'),
+    );
+    const error = new HttpException({ code: 'AUTH-001', args: {} }, 401);
+
+    await expect(
+      lastValueFrom(
+        interceptor.intercept(buildContext(), failingHandler(error)),
+      ),
+    ).rejects.toThrow(HttpException);
+
+    expect(logger.error.mock.calls[0][0]).toMatchObject({
+      // buildContext() fixes res.statusCode at 200 — the logged status must
+      // come from the exception itself, not that stale default.
+      statusCode: 401,
+      error: {
+        name: 'HttpException',
+        status: 401,
+        response: { code: 'AUTH-001', args: {} },
+      },
     });
   });
 

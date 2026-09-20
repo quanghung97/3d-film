@@ -1,4 +1,5 @@
 import {
+  HttpException,
   Injectable,
   NestInterceptor,
   ExecutionContext,
@@ -137,19 +138,50 @@ export class LoggingInterceptor implements NestInterceptor {
         },
         error: (error: unknown) => {
           const durationMs = this.elapsedMs(startedAt);
+          // res.statusCode is still whatever it was before the exception
+          // filter runs (often the default 200) — an HttpException already
+          // knows its real status, so prefer that over the stale response.
+          const statusCode =
+            error instanceof HttpException ? error.getStatus() : res.statusCode;
           this.logger.error(
             {
               method: req.method,
               url,
-              statusCode: res.statusCode,
+              statusCode,
               durationMs,
-              error: error instanceof Error ? error.message : String(error),
+              requestBody: req.body,
+              error: this.describeError(error),
             },
-            `<-- ${req.method} ${url} failed after ${durationMs}ms`,
+            `<-- ${req.method} ${url} ${statusCode} failed after ${durationMs}ms`,
           );
         },
       }),
     );
+  }
+
+  /**
+   * `error.message` on an `HttpException` built from a non-string response
+   * body (e.g. `AppException`'s `{code, args}`) falls back to a useless
+   * humanized class name ("App Exception") — the real detail is in
+   * `getResponse()`. Extract both, plus the stack, for anything else.
+   */
+  private describeError(error: unknown): Record<string, unknown> {
+    if (error instanceof HttpException) {
+      return {
+        name: error.constructor.name,
+        status: error.getStatus(),
+        response: error.getResponse(),
+        stack: error.stack,
+      };
+    }
+    if (error instanceof Error) {
+      return {
+        name: error.constructor.name,
+        message: error.message,
+        stack: error.stack,
+      };
+    }
+    return { value: String(error) };
   }
 
   private elapsedMs(startedAt: bigint): number {
