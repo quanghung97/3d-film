@@ -4,12 +4,15 @@ import {
   ExecutionContext,
   CallHandler,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
-import type { Request } from 'express';
-import { map, Observable } from 'rxjs';
+import type { Request, Response } from 'express';
+import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
+import { map, Observable, tap } from 'rxjs';
 
 import { SKIP_API_ENVELOPE_KEY } from '@common/decorators';
 import type { ApiResponse, PaginatedResponseDto } from '@common/dto';
+import { getEnvVar } from '@common/helpers';
 
 /** Wraps normal first-party JSON controller responses in the shared API envelope. */
 @Injectable()
@@ -68,10 +71,88 @@ export class TransformInterceptor implements NestInterceptor {
   }
 }
 
-/** Placeholder for request/response logging wiring. */
+/**
+ * Full request/response logger — development only. Registered ahead of
+ * `TransformInterceptor` (see app.module.ts) so it observes the final
+ * client-facing envelope, not the controller's raw return value. Bindings
+ * pass through the same key-name redaction as every other `logger.*()` call
+ * (see `config/logger.config.ts` `hooks.logMethod`), so secrets/tokens stay
+ * scrubbed even though this is dev-only.
+ */
 @Injectable()
 export class LoggingInterceptor implements NestInterceptor {
-  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    return next.handle();
+  private readonly isDev: boolean;
+
+  constructor(
+    @InjectPinoLogger(LoggingInterceptor.name)
+    private readonly logger: PinoLogger,
+    configService: ConfigService,
+  ) {
+    const nodeEnv = getEnvVar<string>(configService, 'NODE_ENV', 'development');
+    this.isDev = nodeEnv === 'development';
+  }
+
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
+    if (!this.isDev || context.getType() !== 'http') {
+      return next.handle();
+    }
+
+    const req = context.switchToHttp().getRequest<Request>();
+    // Stripe et al. post raw, potentially large binary payloads here — the
+    // shared body-part is a Buffer, not JSON worth pretty-printing.
+    if (req.path.startsWith('/payments/webhooks/')) {
+      return next.handle();
+    }
+
+    const res = context.switchToHttp().getResponse<Response>();
+    const url = req.originalUrl ?? req.url;
+    const startedAt = process.hrtime.bigint();
+
+    this.logger.info(
+      {
+        method: req.method,
+        url,
+        headers: req.headers,
+        query: req.query,
+        params: req.params,
+        body: req.body,
+      },
+      `--> ${req.method} ${url}`,
+    );
+
+    return next.handle().pipe(
+      tap({
+        next: (data) => {
+          const durationMs = this.elapsedMs(startedAt);
+          this.logger.info(
+            {
+              method: req.method,
+              url,
+              statusCode: res.statusCode,
+              durationMs,
+              body: data,
+            },
+            `<-- ${req.method} ${url} ${res.statusCode} ${durationMs}ms`,
+          );
+        },
+        error: (error: unknown) => {
+          const durationMs = this.elapsedMs(startedAt);
+          this.logger.error(
+            {
+              method: req.method,
+              url,
+              statusCode: res.statusCode,
+              durationMs,
+              error: error instanceof Error ? error.message : String(error),
+            },
+            `<-- ${req.method} ${url} failed after ${durationMs}ms`,
+          );
+        },
+      }),
+    );
+  }
+
+  private elapsedMs(startedAt: bigint): number {
+    return Math.round(Number(process.hrtime.bigint() - startedAt) / 1e6);
   }
 }

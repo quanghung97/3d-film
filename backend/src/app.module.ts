@@ -4,7 +4,10 @@ import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { AllExceptionsFilter } from './common/filters';
-import { TransformInterceptor } from './common/interceptors';
+import {
+  LoggingInterceptor,
+  TransformInterceptor,
+} from './common/interceptors';
 import { loggerConfigFactory } from './config/logger.config';
 import { GlobalConfigModule } from './config/global-config.module';
 import { JwtConfigModule } from './config/jwt-config.module';
@@ -86,6 +89,9 @@ import mikroOrmConfig from './config/mikro-orm.config';
   controllers: [],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    // Registered before TransformInterceptor so it logs the final
+    // client-facing envelope (see LoggingInterceptor's doc comment).
+    { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
   ],
 })
