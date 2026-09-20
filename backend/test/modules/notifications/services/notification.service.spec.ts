@@ -175,6 +175,66 @@ describe('NotificationService', () => {
       expect(dispatch).not.toHaveBeenCalled();
     });
 
+    it('dispatches a push data bag the client can route on', async () => {
+      create.mockReturnValue({ id: 'notif-1' });
+
+      await service.sendToUser({
+        userId: 'user-1',
+        type: NotificationType.AHA_MOMENT_READY,
+        titleKey: 'notifications.aha-moment-ready.title',
+        bodyKey: 'notifications.aha-moment-ready.body',
+      });
+
+      expect(dispatch).toHaveBeenCalledWith(
+        'notification',
+        expect.objectContaining({
+          data: {
+            type: NotificationType.AHA_MOMENT_READY,
+            notificationId: 'notif-1',
+          },
+        }),
+        { lane: 'normal' },
+      );
+    });
+
+    it('forwards a deep-link turnId from args into the push data', async () => {
+      create.mockReturnValue({ id: 'notif-2' });
+
+      await service.sendToUser({
+        userId: 'user-1',
+        type: NotificationType.SYNASTRY_ANSWERED,
+        titleKey: 'notifications.synastry-answered.title',
+        bodyKey: 'notifications.synastry-answered.body',
+        args: { turnId: 'turn-9' },
+      });
+
+      expect(dispatch).toHaveBeenCalledWith(
+        'notification',
+        expect.objectContaining({
+          data: expect.objectContaining({ turnId: 'turn-9' }),
+        }),
+        { lane: 'normal' },
+      );
+    });
+
+    it('keeps non-identifier caller data out of the durable push payload', async () => {
+      // The command lands verbatim in worker_failed_jobs.payload (unencrypted)
+      // on terminal failure, so only recognized identifiers may travel.
+      create.mockReturnValue({ id: 'notif-3' });
+
+      await service.sendToUser({
+        userId: 'user-1',
+        type: NotificationType.INSPIRATIONAL,
+        titleKey: 'notifications.inspirational.title',
+        bodyKey: 'notifications.inspirational.body',
+        data: { secretNarrative: 'AI-generated content' },
+      });
+
+      const { data } = dispatch.mock.calls[0][1];
+      expect(data).not.toHaveProperty('secretNarrative');
+      expect(Object.keys(data).sort()).toEqual(['notificationId', 'type']);
+    });
+
     it('caller data cannot clobber the i18n snapshot keys', async () => {
       const fakeNotification = { id: 'notif-1' };
       create.mockReturnValue(fakeNotification);
