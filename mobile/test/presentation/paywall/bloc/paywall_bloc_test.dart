@@ -74,7 +74,7 @@ void main() {
   );
 
   test(
-    'keeps the paywall open and leaves the native transaction incomplete when verification fails',
+    'finishes the native transaction even when verification fails, so a retry never sees a pending transaction',
     () async {
       final iap = _FakeIapService();
       final payment = _ConfigurablePaymentRepository(
@@ -89,17 +89,47 @@ void main() {
       final failure = bloc.stream.firstWhere(
         (state) => state.purchaseStatus == AppBlocStatus.failure,
       );
-      iap.emitPurchase(
-        const IapPurchase(
-          status: IapPurchaseStatus.purchased,
-          provider: StorePaymentProvider.google,
-          productId: StoreProductId.monthly,
-          receiptData: 'opaque-proof',
-        ),
+      const purchase = IapPurchase(
+        status: IapPurchaseStatus.purchased,
+        provider: StorePaymentProvider.google,
+        productId: StoreProductId.monthly,
+        receiptData: 'opaque-proof',
       );
+      iap.emitPurchase(purchase);
 
       expect((await failure).error?.code, 'PAY-001');
-      expect(iap.completedPurchases, isEmpty);
+      expect(iap.completedPurchases, [purchase]);
+    },
+  );
+
+  test(
+    'finishes the native transaction when the backend explicitly rejects entitlement',
+    () async {
+      final iap = _FakeIapService();
+      final payment = _ConfigurablePaymentRepository(
+        snapshot: const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+        ),
+      );
+      final bloc = PaywallBloc(iap, payment);
+      addTearDown(bloc.close);
+      addTearDown(iap.dispose);
+
+      bloc.add(const PaywallEvent.productsRequested());
+      await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+      final failure = bloc.stream.firstWhere(
+        (state) => state.purchaseStatus == AppBlocStatus.failure,
+      );
+      const purchase = IapPurchase(
+        status: IapPurchaseStatus.purchased,
+        provider: StorePaymentProvider.google,
+        productId: StoreProductId.monthly,
+        receiptData: 'opaque-proof',
+      );
+      iap.emitPurchase(purchase);
+
+      expect((await failure).error?.code, PaywallErrorCode.notEntitled);
+      expect(iap.completedPurchases, [purchase]);
     },
   );
 

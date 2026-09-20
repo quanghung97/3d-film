@@ -152,6 +152,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         if (provider == null ||
             productId == null ||
             event.purchase.receiptData.trim().isEmpty) {
+          await _finishTransaction(event.purchase);
           emit(
             state.copyWith(
               purchaseStatus: AppBlocStatus.failure,
@@ -178,6 +179,10 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
                   productRef: productId,
                   receiptData: event.purchase.receiptData,
                 );
+          // The backend has given a definitive verdict either way — finish the
+          // Store transaction now. Leaving it unfinished keeps it queued
+          // natively and blocks a fresh purchase of the same product.
+          await _finishTransaction(event.purchase);
           if (!snapshot.isPro) {
             emit(
               state.copyWith(
@@ -190,8 +195,6 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
             );
             return;
           }
-          await _iap.completePurchase(event.purchase);
-          _completedPurchases.add(event.purchase);
           emit(
             state.copyWith(
               purchaseStatus: AppBlocStatus.success,
@@ -200,6 +203,7 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
             ),
           );
         } catch (error, stackTrace) {
+          await _finishTransaction(event.purchase);
           emit(
             state.copyWith(
               purchaseStatus: AppBlocStatus.failure,
@@ -224,6 +228,18 @@ class PaywallBloc extends Bloc<PaywallEvent, PaywallState> {
         );
       case IapPurchaseStatus.pending:
         emit(state.copyWith(purchaseStatus: AppBlocStatus.loading));
+    }
+  }
+
+  /// Finishes [purchase] natively. Only marks it completed on success so a
+  /// failed finish call is retried the next time the Store redelivers it,
+  /// instead of leaving it stuck unfinished forever.
+  Future<void> _finishTransaction(IapPurchase purchase) async {
+    try {
+      await _iap.completePurchase(purchase);
+      _completedPurchases.add(purchase);
+    } catch (error, stackTrace) {
+      appTalker.error('Failed to finish Store transaction', error, stackTrace);
     }
   }
 
