@@ -60,9 +60,6 @@ describe('appConfigFactory', () => {
     const config = appConfigFactory(makeConfig({}));
 
     expect(config.apple.privateKeyBase64).toBeUndefined();
-    expect(config.apple.appStoreIssuerId).toBeUndefined();
-    expect(config.apple.appStoreKeyId).toBeUndefined();
-    expect(config.apple.appStorePrivateKey).toBeUndefined();
     expect(config.apple.appAppleId).toBeUndefined();
     expect(config.google.serviceAccountJsonBase64).toBeUndefined();
     expect(config.stripe.secretKey).toBeUndefined();
@@ -71,22 +68,15 @@ describe('appConfigFactory', () => {
     expect(config.aws.secretKey).toBeUndefined();
   });
 
-  it('keeps Apple App Store Server API credentials separate from Apple OAuth', () => {
+  it('reads the numeric App Store Connect app identifier used for IAP verification', () => {
     const config = appConfigFactory(
       makeConfig({
         APPLE_PRIVATE_KEY_BASE64: 'oauth-key',
-        APPLE_APP_STORE_ISSUER_ID: 'issuer-id',
-        APPLE_APP_STORE_KEY_ID: 'key-id',
-        APPLE_APP_STORE_PRIVATE_KEY_BASE64:
-          Buffer.from('server-api-key').toString('base64'),
         APPLE_APP_STORE_APPLE_ID: 123456789,
       }),
     );
 
     expect(config.apple.privateKeyBase64).toBe('oauth-key');
-    expect(config.apple.appStoreIssuerId).toBe('issuer-id');
-    expect(config.apple.appStoreKeyId).toBe('key-id');
-    expect(config.apple.appStorePrivateKey).toBe('server-api-key');
     expect(config.apple.appAppleId).toBe(123456789);
   });
 

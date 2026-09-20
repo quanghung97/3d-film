@@ -81,9 +81,6 @@ export interface AppConfig {
     teamId: string | undefined;
     keyId: string | undefined;
     signInPrivateKey: string | undefined;
-    appStoreIssuerId: string | undefined;
-    appStoreKeyId: string | undefined;
-    appStorePrivateKey: string | undefined;
     appAppleId: number | undefined;
     bundleId: string;
     allowSandboxInProd: boolean;
@@ -270,31 +267,11 @@ export const appConfigFactory = (
       ),
       // APPLE_PRIVATE_KEY_BASE64 was previously loaded but never read by any
       // service. Decode it once here so the Sign in with Apple flows consume a
-      // PEM, matching how appStorePrivateKey is handled below.
+      // PEM.
       signInPrivateKey: (() => {
         const encoded = getEnvVar<string | undefined>(
           configService,
           'APPLE_PRIVATE_KEY_BASE64',
-          undefined,
-        );
-        return encoded
-          ? Buffer.from(encoded, 'base64').toString('utf-8')
-          : undefined;
-      })(),
-      appStoreIssuerId: getEnvVar<string | undefined>(
-        configService,
-        'APPLE_APP_STORE_ISSUER_ID',
-        undefined,
-      ),
-      appStoreKeyId: getEnvVar<string | undefined>(
-        configService,
-        'APPLE_APP_STORE_KEY_ID',
-        undefined,
-      ),
-      appStorePrivateKey: (() => {
-        const encoded = getEnvVar<string | undefined>(
-          configService,
-          'APPLE_APP_STORE_PRIVATE_KEY_BASE64',
           undefined,
         );
         return encoded

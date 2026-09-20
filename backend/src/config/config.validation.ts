@@ -264,16 +264,6 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   APPLE_KEY_ID?: string;
-  /** App Store Server API issuer, key, and signing key; checked lazily by IAP. */
-  @IsString()
-  @IsOptional()
-  APPLE_APP_STORE_ISSUER_ID?: string;
-  @IsString()
-  @IsOptional()
-  APPLE_APP_STORE_KEY_ID?: string;
-  @IsString()
-  @IsOptional()
-  APPLE_APP_STORE_PRIVATE_KEY_BASE64?: string;
   /** Numeric App Store Connect app identifier required for production JWS checks. */
   @IsNumber()
   @IsOptional()
@@ -407,47 +397,19 @@ const decodeBase64 = (value: string, key: string) => {
 };
 
 const validateStoreConfiguration = (config: EnvironmentVariables) => {
-  const appleKeys = [
-    'APPLE_APP_STORE_ISSUER_ID',
-    'APPLE_APP_STORE_KEY_ID',
-    'APPLE_APP_STORE_PRIVATE_KEY_BASE64',
-    'APPLE_BUNDLE_ID',
-  ] as const;
-  // Bundle/package names may be present for OAuth/mobile configuration even when
-  // Store payments are intentionally disabled. Server Store credentials opt in.
-  const appleConfigured = [
-    config.APPLE_APP_STORE_ISSUER_ID,
-    config.APPLE_APP_STORE_KEY_ID,
-    config.APPLE_APP_STORE_PRIVATE_KEY_BASE64,
-    config.APPLE_APP_STORE_APPLE_ID,
-  ].some(configured);
-
-  if (appleConfigured) {
-    for (const key of appleKeys) {
-      if (!configured(config[key])) {
-        throw new Error(
-          `Config validation error: ${key} is required when Apple Store is configured`,
-        );
-      }
-    }
-    const privateKey = decodeBase64(
-      config.APPLE_APP_STORE_PRIVATE_KEY_BASE64!,
-      'APPLE_APP_STORE_PRIVATE_KEY_BASE64',
+  // Apple IAP verification decodes the client-submitted transaction JWS
+  // locally (no App Store Server API call), so it only needs the bundle ID.
+  // `SignedDataVerifier` itself requires a numeric app ID once running in
+  // production — enforce that here rather than failing on the first purchase.
+  if (
+    configured(config.APPLE_BUNDLE_ID) &&
+    config.PAYMENT_ENVIRONMENT === PaymentEnvironment.PRODUCTION &&
+    (!Number.isInteger(config.APPLE_APP_STORE_APPLE_ID) ||
+      config.APPLE_APP_STORE_APPLE_ID! <= 0)
+  ) {
+    throw new Error(
+      'Config validation error: APPLE_APP_STORE_APPLE_ID must be a positive integer in production',
     );
-    if (!/-----BEGIN (?:EC )?PRIVATE KEY-----/.test(privateKey)) {
-      throw new Error(
-        'Config validation error: APPLE_APP_STORE_PRIVATE_KEY_BASE64 must decode to a private key PEM',
-      );
-    }
-    if (
-      config.PAYMENT_ENVIRONMENT === PaymentEnvironment.PRODUCTION &&
-      (!Number.isInteger(config.APPLE_APP_STORE_APPLE_ID) ||
-        config.APPLE_APP_STORE_APPLE_ID! <= 0)
-    ) {
-      throw new Error(
-        'Config validation error: APPLE_APP_STORE_APPLE_ID must be a positive integer in production',
-      );
-    }
   }
 
   const googleKeys = [

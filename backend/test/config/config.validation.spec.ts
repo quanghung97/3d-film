@@ -69,8 +69,8 @@ describe('config.validation - FIREBASE_CREDENTIALS_BASE64 (optional)', () => {
   });
 });
 
-describe('config.validation - Apple App Store Server API credentials', () => {
-  it('keeps Store credentials absent at boot while bundle/package configuration remains valid', () => {
+describe('config.validation - Apple Store configuration', () => {
+  it('keeps Apple Store config absent at boot while bundle/package configuration remains valid', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
@@ -80,13 +80,40 @@ describe('config.validation - Apple App Store Server API credentials', () => {
     ).not.toThrow();
   });
 
-  it('rejects a partial Apple Store configuration', () => {
+  it('accepts just APPLE_BUNDLE_ID in sandbox, without an app ID', () => {
     expect(() =>
       validate({
         ...fullValidFixture,
-        APPLE_APP_STORE_ISSUER_ID: 'issuer-id',
+        APPLE_BUNDLE_ID: 'com.example.lifelight',
       }),
-    ).toThrow(/APPLE_APP_STORE_KEY_ID/);
+    ).not.toThrow();
+  });
+
+  it('requires APPLE_APP_STORE_APPLE_ID in production once APPLE_BUNDLE_ID is set', () => {
+    expect(() =>
+      validate({
+        ...fullValidFixture,
+        APPLE_BUNDLE_ID: 'com.example.lifelight',
+        PAYMENT_ENVIRONMENT: 'production',
+      }),
+    ).toThrow(/APPLE_APP_STORE_APPLE_ID/);
+    expect(() =>
+      validate({
+        ...fullValidFixture,
+        APPLE_BUNDLE_ID: 'com.example.lifelight',
+        PAYMENT_ENVIRONMENT: 'production',
+        APPLE_APP_STORE_APPLE_ID: '123456789',
+      }),
+    ).not.toThrow();
+  });
+
+  it('does not require an app ID in production when APPLE_BUNDLE_ID is unset', () => {
+    expect(() =>
+      validate({
+        ...fullValidFixture,
+        PAYMENT_ENVIRONMENT: 'production',
+      }),
+    ).not.toThrow();
   });
 
   it('rejects malformed configured Google service-account credentials without exposing them', () => {
@@ -108,36 +135,6 @@ describe('config.validation - Apple App Store Server API credentials', () => {
         GOOGLE_RTDN_OIDC_AUDIENCE: 'https://example.com/webhooks/google',
       }),
     ).not.toThrow(secret);
-  });
-
-  it('accepts complete Apple Store credentials and requires an app ID in production', () => {
-    const appleStoreConfig = {
-      APPLE_APP_STORE_ISSUER_ID: 'issuer-id',
-      APPLE_APP_STORE_KEY_ID: 'key-id',
-      APPLE_APP_STORE_PRIVATE_KEY_BASE64: Buffer.from(
-        '-----BEGIN PRIVATE KEY-----\nkey\n-----END PRIVATE KEY-----',
-      ).toString('base64'),
-      APPLE_BUNDLE_ID: 'com.example.lifelight',
-    };
-
-    expect(() =>
-      validate({ ...fullValidFixture, ...appleStoreConfig }),
-    ).not.toThrow();
-    expect(() =>
-      validate({
-        ...fullValidFixture,
-        ...appleStoreConfig,
-        PAYMENT_ENVIRONMENT: 'production',
-      }),
-    ).toThrow(/APPLE_APP_STORE_APPLE_ID/);
-    expect(() =>
-      validate({
-        ...fullValidFixture,
-        ...appleStoreConfig,
-        PAYMENT_ENVIRONMENT: 'production',
-        APPLE_APP_STORE_APPLE_ID: '123456789',
-      }),
-    ).not.toThrow();
   });
 
   it('accepts complete Google Store credentials', () => {

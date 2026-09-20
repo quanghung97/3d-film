@@ -53,18 +53,20 @@ describe('PaymentWebhookController', () => {
     ).toBe(true);
   });
 
-  it('handles Apple at its static route with verified parsing and a fresh Store refetch', async () => {
+  it('handles Apple at its static route using the snapshot built from the webhook payload itself', async () => {
+    const snapshot = { provider: 'apple', storeSnapshotHash: 'a'.repeat(64) };
     const event = {
       provider: 'apple',
       eventId: 'apple-notification-1',
       eventType: 'renewed',
       providerSubscriptionId: 'orig-tx-1',
       occurredAt: new Date(),
+      verifiedSnapshot: snapshot,
     };
-    const snapshot = { provider: 'apple', storeSnapshotHash: 'a'.repeat(64) };
     const adapter = {
       parseWebhook: jest.fn().mockResolvedValue(event),
-      refetchStoreSubscription: jest.fn().mockResolvedValue(snapshot),
+      // Apple no longer implements refetchStoreSubscription — the controller
+      // must prefer event.verifiedSnapshot instead.
     };
     registry.resolveStore.mockReturnValue(adapter);
     storeClaim.processStoreWebhook.mockResolvedValue({ status: 'ok' });
@@ -87,7 +89,24 @@ describe('PaymentWebhookController', () => {
     );
     const refetch = storeClaim.processStoreWebhook.mock.calls[0][2];
     await expect(refetch()).resolves.toBe(snapshot);
-    expect(adapter.refetchStoreSubscription).toHaveBeenCalledWith('orig-tx-1');
+  });
+
+  it('fails closed for Apple when the webhook payload had no verifiedSnapshot and the adapter has no refetch', async () => {
+    const event = {
+      provider: 'apple',
+      eventId: 'apple-notification-no-snapshot',
+      eventType: 'renewed',
+      providerSubscriptionId: 'orig-tx-1',
+      occurredAt: new Date(),
+    };
+    registry.resolveStore.mockReturnValue({
+      parseWebhook: jest.fn().mockResolvedValue(event),
+    });
+
+    await expect(
+      controller.handleAppleWebhook(mockReq({}), {}),
+    ).rejects.toMatchObject({ code: 'PAY-001', status: 503 });
+    expect(storeClaim.processStoreWebhook).not.toHaveBeenCalled();
   });
 
   it('handles Google at its static route with verified parsing and a fresh Store refetch', async () => {
@@ -103,7 +122,9 @@ describe('PaymentWebhookController', () => {
       refetchStoreSubscription: jest.fn().mockResolvedValue(null),
     };
     registry.resolveStore.mockReturnValue(adapter);
-    storeClaim.processStoreWebhook.mockResolvedValue({ status: 'ignored_noop' });
+    storeClaim.processStoreWebhook.mockResolvedValue({
+      status: 'ignored_noop',
+    });
 
     await expect(
       controller.handleGoogleWebhook(mockReq({}), {
