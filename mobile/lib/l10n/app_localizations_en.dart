@@ -26,6 +26,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeGreetingFallback => 'Hello!';
 
   @override
+  String get homeTransitOverviewTitle => 'Transit overview';
+
+  @override
+  String get homeTransitMoonTitle => 'Moon in Rohini';
+
+  @override
+  String get homeTransitMoonSubtitle => 'Emotional abundance & harmony';
+
+  @override
+  String get homeTransitMoonTiming => 'Active next 14h';
+
+  @override
+  String get homeRectificationCtaTitle => 'Rectification';
+
+  @override
+  String get homeRectificationCtaSubtitle => 'Update your birth time';
+
+  @override
   String get notificationScreenTitle => 'Sealed Reply';
 
   @override
@@ -1198,8 +1216,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rectificationSwapCountdownLabel => 'Time remaining to edit';
 
   @override
-  String rectificationSwapCountdownValue(int days, int hours) {
-    return '${days}d ${hours}h';
+  String rectificationSwapCountdownValue(int days) {
+    return '${days}d';
   }
 
   @override

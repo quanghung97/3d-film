@@ -12,6 +12,18 @@
   "@homeGreeting": {"description": "Personal greeting at the top of the Home screen", "placeholders": {"name": {"type": "String"}}},
   "homeGreetingFallback": "Hello!",
   "@homeGreetingFallback": {"description": "Home greeting used before a profile name is available"},
+  "homeTransitOverviewTitle": "Transit overview",
+  "@homeTransitOverviewTitle": {"description": "Ribbon heading above the Home transit list"},
+  "homeTransitMoonTitle": "Moon in Rohini",
+  "@homeTransitMoonTitle": {"description": "Headline of the sample transit card on Home"},
+  "homeTransitMoonSubtitle": "Emotional abundance & harmony",
+  "@homeTransitMoonSubtitle": {"description": "Interpretation line of the sample transit card on Home"},
+  "homeTransitMoonTiming": "Active next 14h",
+  "@homeTransitMoonTiming": {"description": "Remaining window shown at the end of a Home transit card"},
+  "homeRectificationCtaTitle": "Rectification",
+  "@homeRectificationCtaTitle": {"description": "Title of the Home card that opens the birth-time rectification flow"},
+  "homeRectificationCtaSubtitle": "Update your birth time",
+  "@homeRectificationCtaSubtitle": {"description": "Subtitle of the Home rectification call-to-action"},
   "notificationScreenTitle": "Sealed Reply",
   "@notificationScreenTitle": {"description": "Notification-center screen title and bell accessibility label"},
   "notificationScreenEmpty": "No sealed replies yet",
@@ -613,12 +625,11 @@
 
   "rectificationSwapCountdownLabel": "Time remaining to edit",
   "@rectificationSwapCountdownLabel": {"description": "E8 swap list promo-box label (Figma copy: \"Thời gian chỉnh sửa còn lại\")"},
-  "rectificationSwapCountdownValue": "{days}d {hours}h",
+  "rectificationSwapCountdownValue": "{days}d",
   "@rectificationSwapCountdownValue": {
-    "description": "E8 swap list countdown value, hour-granular per the Figma design (G-05)",
+    "description": "E8 swap list countdown value, day-only per SRS S-02-01 (G-05 Option B)",
     "placeholders": {
-      "days": {"type": "int"},
-      "hours": {"type": "int"}
+      "days": {"type": "int"}
     }
   },
   "rectificationSwapExplanation": "You're still within the 2-day free-swap window. Please pick another option below if you'd like to adjust further:",

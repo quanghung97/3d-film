@@ -1,4 +1,3 @@
-import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response.dart';
@@ -27,7 +26,10 @@ import 'package:meta/meta.dart';
 /// [RectificationStatus.proposed]. Further calls past the terminal turn are
 /// only reachable while exercising the [RectificationConstants.maxQuestions]
 /// cap and return a generic acknowledgement.
-@LazySingleton(as: IRectificationRepository)
+///
+/// Test-only support double (`test/support/`), not part of the app's DI
+/// graph: [RectificationRepositoryImpl] is the sole production binding for
+/// [IRectificationRepository].
 class FakeRectificationRepository implements IRectificationRepository {
   FakeRectificationRepository();
 

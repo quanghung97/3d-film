@@ -3,14 +3,16 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/rectification/repositories/fake_rectification_repository.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
 import 'package:lifelight/domain/rectification/entities/time_window.dart';
 import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
 import 'package:lifelight/domain/rectification/rectification_constants.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
+
+import '../../../support/fake_rectification_repository.dart';
 
 void main() {
   group('RectificationQaState derived getters', () {
@@ -227,6 +229,28 @@ void main() {
       expect(bloc.state.error, isNotNull);
     });
 
+    test('streaming partials for the same message id upsert in place instead '
+        'of stacking, so a real streaming backend only ever shows one '
+        'assistant message per turn', () async {
+      final streamingRepository = _StreamingRectificationRepository();
+      final bloc = RectificationQaBloc(streamingRepository);
+      addTearDown(bloc.close);
+      bloc.add(const RectificationQaEvent.started('session-stream'));
+      await pumpEventQueue();
+      final openingCount = bloc.state.messages.length;
+
+      bloc.add(const RectificationQaEvent.answerSubmitted('Mùa hè'));
+      await pumpEventQueue();
+
+      // opening turn + user answer + exactly one assistant reply, even
+      // though the repository streamed 3 partial deltas plus 1 final.
+      expect(bloc.state.messages.length, openingCount + 2);
+      final assistantReply = bloc.state.messages.last;
+      expect(assistantReply.id, 'streaming-reply');
+      expect(assistantReply.content, 'Chào bạn, tôi hiểu rồi.');
+      expect(assistantReply.isStreaming, isFalse);
+    });
+
     test('a second rapid applyRequested does not apply twice while the first '
         'is still in flight', () async {
       final sessionId = await startFakeSession();
@@ -278,6 +302,85 @@ void main() {
       expect(gatedRepository.applyCallCount, 1);
     });
   });
+}
+
+/// Simulates a real streaming backend that yields several partial deltas
+/// then one final message sharing the same id, unlike the fake's
+/// one-event-per-turn script.
+final class _StreamingRectificationRepository
+    implements IRectificationRepository {
+  @override
+  Stream<RectificationTurnEvent> startSession({
+    String? knownTime,
+    TimeWindow? estimatedWindow,
+  }) async* {
+    yield const RectificationSessionStartedTurnEvent('session-stream');
+    yield RectificationMessageTurnEvent(
+      RectificationMessage(
+        id: 'opening',
+        content: 'Chào bạn',
+        author: RectificationMessageAuthor.assistant,
+        createdAt: DateTime(2026),
+      ),
+    );
+  }
+
+  @override
+  Future<RectificationSession> apply({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<RectificationSession?> loadCurrentSession() async => RectificationSession(
+    id: 'session-stream',
+    status: RectificationStatus.collecting,
+    isFirst: true,
+    timeRangeLimit: const TimeWindow(start: '10:00', end: '14:00'),
+    questionCount: 0,
+    proposedTimes: const [],
+    messages: [
+      RectificationMessage(
+        id: 'opening',
+        content: 'Chào bạn',
+        author: RectificationMessageAuthor.assistant,
+        createdAt: DateTime(2026),
+      ),
+    ],
+  );
+
+  @override
+  Stream<RectificationTurnEvent> sendAnswer({
+    required String sessionId,
+    required String message,
+  }) async* {
+    const partials = ['Chào', 'Chào bạn,', 'Chào bạn, tôi'];
+    for (final partial in partials) {
+      yield RectificationMessageTurnEvent(
+        RectificationMessage(
+          id: 'streaming-reply',
+          content: partial,
+          author: RectificationMessageAuthor.assistant,
+          createdAt: DateTime(2026),
+          isStreaming: true,
+        ),
+      );
+    }
+    yield RectificationMessageTurnEvent(
+      RectificationMessage(
+        id: 'streaming-reply',
+        content: 'Chào bạn, tôi hiểu rồi.',
+        author: RectificationMessageAuthor.assistant,
+        createdAt: DateTime(2026),
+      ),
+    );
+  }
+
+  @override
+  Future<RectificationSession> swap({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => throw UnimplementedError();
 }
 
 final class _FailingRectificationRepository

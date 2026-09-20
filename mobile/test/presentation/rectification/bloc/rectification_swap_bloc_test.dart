@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/data/rectification/repositories/fake_rectification_repository.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
 import 'package:lifelight/domain/rectification/entities/time_window.dart';
 import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
+
+import '../../../support/fake_rectification_repository.dart';
 
 void main() {
   group('RectificationSwapBloc', () {

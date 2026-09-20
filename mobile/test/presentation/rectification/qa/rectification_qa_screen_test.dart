@@ -13,7 +13,6 @@ import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/rectification/repositories/fake_rectification_repository.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
@@ -27,6 +26,8 @@ import 'package:lifelight/l10n/app_localizations_en.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/presentation/rectification/qa/rectification_qa_screen.dart';
+
+import '../../../support/fake_rectification_repository.dart';
 
 void main() {
   setUp(() {

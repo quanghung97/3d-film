@@ -128,6 +128,42 @@ abstract class AppLocalizations {
   /// **'Hello!'**
   String get homeGreetingFallback;
 
+  /// Ribbon heading above the Home transit list
+  ///
+  /// In en, this message translates to:
+  /// **'Transit overview'**
+  String get homeTransitOverviewTitle;
+
+  /// Headline of the sample transit card on Home
+  ///
+  /// In en, this message translates to:
+  /// **'Moon in Rohini'**
+  String get homeTransitMoonTitle;
+
+  /// Interpretation line of the sample transit card on Home
+  ///
+  /// In en, this message translates to:
+  /// **'Emotional abundance & harmony'**
+  String get homeTransitMoonSubtitle;
+
+  /// Remaining window shown at the end of a Home transit card
+  ///
+  /// In en, this message translates to:
+  /// **'Active next 14h'**
+  String get homeTransitMoonTiming;
+
+  /// Title of the Home card that opens the birth-time rectification flow
+  ///
+  /// In en, this message translates to:
+  /// **'Rectification'**
+  String get homeRectificationCtaTitle;
+
+  /// Subtitle of the Home rectification call-to-action
+  ///
+  /// In en, this message translates to:
+  /// **'Update your birth time'**
+  String get homeRectificationCtaSubtitle;
+
   /// Notification-center screen title and bell accessibility label
   ///
   /// In en, this message translates to:
@@ -2217,11 +2253,11 @@ abstract class AppLocalizations {
   /// **'Time remaining to edit'**
   String get rectificationSwapCountdownLabel;
 
-  /// E8 swap list countdown value, hour-granular per the Figma design (G-05)
+  /// E8 swap list countdown value, day-only per SRS S-02-01 (G-05 Option B)
   ///
   /// In en, this message translates to:
-  /// **'{days}d {hours}h'**
-  String rectificationSwapCountdownValue(int days, int hours);
+  /// **'{days}d'**
+  String rectificationSwapCountdownValue(int days);
 
   /// E8 swap list explanatory paragraph
   ///

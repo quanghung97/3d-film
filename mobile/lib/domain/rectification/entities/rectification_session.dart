@@ -78,4 +78,19 @@ extension RectificationFreeSwapCountdownX on RectificationSession {
     if (remaining.isNegative) return (days: 0, hours: 0);
     return (days: remaining.inHours ~/ 24, hours: remaining.inHours % 24);
   }
+
+  /// Day-only free-swap countdown ("còn N ngày"), matching SRS `S-02-01`'s
+  /// own prose — the shipped display form (Option B), superseding the
+  /// hour-granular [freeSwapRemaining] for the swap-list widget. Rounds
+  /// **up**: on the final day, `remaining` is under 24h, and truncating
+  /// would misleadingly show "0 ngày" while the swap is still free. `null`
+  /// when no window has started yet; clamped to zero once the window has
+  /// passed, never negative.
+  int? freeSwapDaysRemaining(DateTime now) {
+    final until = freeSwapUntil;
+    if (until == null) return null;
+    final remaining = until.difference(now);
+    if (remaining.isNegative) return 0;
+    return (remaining.inHours / 24).ceil();
+  }
 }

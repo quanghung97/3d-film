@@ -51,8 +51,11 @@ import '../../data/onboarding/repositories/onboarding_repository_impl.dart'
     as _i733;
 import '../../data/payment/apis/payment_api.dart' as _i538;
 import '../../data/payment/repositories/payment_repository_impl.dart' as _i583;
-import '../../data/rectification/repositories/fake_rectification_repository.dart'
-    as _i260;
+import '../../data/rectification/apis/rectification_api.dart' as _i1002;
+import '../../data/rectification/datasources/rectification_stream_data_source.dart'
+    as _i437;
+import '../../data/rectification/repositories/rectification_repository_impl.dart'
+    as _i363;
 import '../../data/user/apis/user_api.dart' as _i802;
 import '../../data/user/repositories/interpretation_preferences_repository_impl.dart'
     as _i156;
@@ -141,9 +144,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i396.IClientMessageIdGenerator>(
       () => const _i396.UuidClientMessageIdGenerator(),
     );
-    gh.lazySingleton<_i605.IRectificationRepository>(
-      () => _i260.FakeRectificationRepository(),
-    );
     gh.lazySingleton<_i313.AppLanguageBloc>(
       () => _i313.AppLanguageBloc(gh<_i571.SecureStore>()),
     );
@@ -153,17 +153,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i741.AppLanguageManager>(),
       ),
       instanceName: 'dio.main',
-    );
-    gh.factory<_i621.RectificationQaBloc>(
-      () => _i621.RectificationQaBloc(gh<_i605.IRectificationRepository>()),
-    );
-    gh.factory<_i108.RectificationScreeningBloc>(
-      () => _i108.RectificationScreeningBloc(
-        gh<_i605.IRectificationRepository>(),
-      ),
-    );
-    gh.factory<_i1021.RectificationSwapBloc>(
-      () => _i1021.RectificationSwapBloc(gh<_i605.IRectificationRepository>()),
     );
     gh.factory<_i571.AskApi>(
       () => _i571.AskApi(gh<_i361.Dio>(instanceName: 'dio.main')),
@@ -185,6 +174,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i538.PaymentApi>(
       () => _i538.PaymentApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
+    gh.factory<_i1002.RectificationApi>(
+      () => _i1002.RectificationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
     gh.factory<_i802.UserApi>(
       () => _i802.UserApi(gh<_i361.Dio>(instanceName: 'dio.main')),
@@ -235,6 +227,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i361.Dio>(instanceName: 'dio.main'),
       ),
     );
+    gh.factory<_i437.RectificationStreamDataSource>(
+      () => _i437.RectificationStreamDataSource(
+        gh<_i361.Dio>(instanceName: 'dio.main'),
+      ),
+    );
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(gh<_i435.OnboardingApi>()),
     );
@@ -263,6 +260,13 @@ extension GetItInjectableX on _i174.GetIt {
         socialAuthService: gh<_i791.ISocialAuthService>(),
       ),
     );
+    gh.lazySingleton<_i605.IRectificationRepository>(
+      () => _i363.RectificationRepositoryImpl(
+        gh<_i1002.RectificationApi>(),
+        gh<_i437.RectificationStreamDataSource>(),
+        gh<_i541.LocalAuthSessionStore>(),
+      ),
+    );
     gh.factory<_i912.PaywallBloc>(
       () => _i912.PaywallBloc(
         gh<_i525.IIapService>(),
@@ -281,6 +285,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i367.IAuthRepository>(),
         gh<_i541.LocalAuthSessionStore>(),
       ),
+    );
+    gh.factory<_i621.RectificationQaBloc>(
+      () => _i621.RectificationQaBloc(gh<_i605.IRectificationRepository>()),
+    );
+    gh.factory<_i108.RectificationScreeningBloc>(
+      () => _i108.RectificationScreeningBloc(
+        gh<_i605.IRectificationRepository>(),
+      ),
+    );
+    gh.factory<_i1021.RectificationSwapBloc>(
+      () => _i1021.RectificationSwapBloc(gh<_i605.IRectificationRepository>()),
     );
     gh.factoryParam<_i699.ConversationDetailBloc, String, dynamic>(
       (_ownerUserId, _) => _i699.ConversationDetailBloc(

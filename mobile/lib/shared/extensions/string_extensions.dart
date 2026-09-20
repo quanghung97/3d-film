@@ -18,4 +18,21 @@ extension StringX on String {
   /// not a full RFC 5322 validator.
   bool get isValidEmail =>
       RegExp(r'^[\w.+-]+@[\w-]+\.[a-zA-Z]{2,}$').hasMatch(this);
+
+  /// Parses a `YYYY-MM-DD` wire date (e.g. a rectification session's
+  /// `freeSwapUntil`) into the last instant of that day, device-local.
+  /// Throws [FormatException] for a malformed date.
+  DateTime toEndOfLocalDayFromYMD() {
+    final parts = split('-');
+    if (parts.length != 3) {
+      throw FormatException('Invalid YYYY-MM-DD date: $this');
+    }
+    final year = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    final day = int.tryParse(parts[2]);
+    if (year == null || month == null || day == null) {
+      throw FormatException('Invalid YYYY-MM-DD date: $this');
+    }
+    return DateTime(year, month, day, 23, 59, 59, 999);
+  }
 }

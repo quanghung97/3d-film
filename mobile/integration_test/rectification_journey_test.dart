@@ -12,7 +12,6 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/data/rectification/repositories/fake_rectification_repository.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
@@ -39,6 +38,7 @@ import 'package:lifelight/presentation/rectification/bloc/rectification_swap_blo
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 
 import '../test/support/conversation_repository_test_stubs.dart';
+import '../test/support/fake_rectification_repository.dart';
 
 /// End-to-end Flow E journey: intro → screening → Q&A → apply → swap, driven
 /// through the real `buildAppRouter`/DI graph against the same
