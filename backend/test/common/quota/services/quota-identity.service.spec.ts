@@ -64,7 +64,10 @@ function makeTx() {
       if (!key.startsWith(prefix)) continue;
       const newKey = `quota:${survivorId}:${key.slice(prefix.length)}`;
       const existing = counters.get(newKey);
-      counters.set(newKey, existing === undefined ? value : Math.max(existing, value));
+      counters.set(
+        newKey,
+        existing === undefined ? value : Math.max(existing, value),
+      );
     }
   };
   const executeCounterDelete = (loserId: string) => {
@@ -83,27 +86,29 @@ function makeTx() {
   };
 
   const tx = {
-    findOne: jest.fn(async (Entity: unknown, where: Record<string, unknown>) => {
-      if (Entity === QuotaIdentityAlias) {
-        if (where.aliasHash) {
-          const hash = where.aliasHash as Buffer;
-          return (
-            [...aliases.values()].find((a) => a.aliasHash.equals(hash)) ??
-            null
-          );
+    findOne: jest.fn(
+      async (Entity: unknown, where: Record<string, unknown>) => {
+        if (Entity === QuotaIdentityAlias) {
+          if (where.aliasHash) {
+            const hash = where.aliasHash as Buffer;
+            return (
+              [...aliases.values()].find((a) => a.aliasHash.equals(hash)) ??
+              null
+            );
+          }
+          if (where.id) return aliases.get(where.id as string) ?? null;
         }
-        if (where.id) return aliases.get(where.id as string) ?? null;
-      }
-      if (Entity === QuotaSubject) {
-        return subjects.get(where.id as string) ?? null;
-      }
-      if (Entity === QuotaSubjectMerge) {
-        if (where.losingSubjectId) {
-          return merges.get(where.losingSubjectId as string) ?? null;
+        if (Entity === QuotaSubject) {
+          return subjects.get(where.id as string) ?? null;
         }
-      }
-      return null;
-    }),
+        if (Entity === QuotaSubjectMerge) {
+          if (where.losingSubjectId) {
+            return merges.get(where.losingSubjectId as string) ?? null;
+          }
+        }
+        return null;
+      },
+    ),
     create: jest.fn((Entity: unknown, data: Record<string, unknown>) => {
       if (Entity === QuotaSubject) {
         const row = { id: `subj-${nextId++}`, purgeAfter: null, ...data };
@@ -142,10 +147,12 @@ function makeTx() {
       }
       return Promise.resolve();
     }),
-    nativeDelete: jest.fn(async (Entity: unknown, where: Record<string, unknown>) => {
-      if (Entity === QuotaSubject) subjects.delete(where.id as string);
-      return 1;
-    }),
+    nativeDelete: jest.fn(
+      async (Entity: unknown, where: Record<string, unknown>) => {
+        if (Entity === QuotaSubject) subjects.delete(where.id as string);
+        return 1;
+      },
+    ),
     getTransactionContext: jest.fn(() => ({})),
     getConnection: jest.fn(() => ({
       execute: jest.fn(async (sql: string, params: unknown[]) => {
@@ -269,9 +276,7 @@ describe('QuotaIdentityService', () => {
         reassignedAt: null,
       });
       subjects.set('subj-owned', { id: 'subj-owned', purgeAfter: null });
-      setUsers([
-        { id: 'owner-1', quotaSubjectId: 'subj-owned', active: true },
-      ]);
+      setUsers([{ id: 'owner-1', quotaSubjectId: 'subj-owned', active: true }]);
 
       const account = { id: 'new-user', quotaSubjectId: null };
 
@@ -325,9 +330,16 @@ describe('QuotaIdentityService', () => {
       expect(aliases.get('alias-mine').reassignedAt).toBeNull();
     });
 
-    it('case C — merges the unowned subject into the account\'s existing subject', async () => {
-      const { tx, subjects, aliases, merges, counters, executedQueries, setUsers } =
-        makeTx();
+    it("case C — merges the unowned subject into the account's existing subject", async () => {
+      const {
+        tx,
+        subjects,
+        aliases,
+        merges,
+        counters,
+        executedQueries,
+        setUsers,
+      } = makeTx();
       const hash = aliasHashFor('google', 'g-1');
       aliases.set('alias-orphan', {
         id: 'alias-orphan',
@@ -457,12 +469,12 @@ describe('QuotaIdentityService', () => {
       const account = { id: 'me', quotaSubjectId: 'subj-mine' };
       await service.linkAccount(tx, account, 'google', 'g-1');
 
-      expect(
-        counters.get('quota:subj-mine:conversation-daily:20260601'),
-      ).toBe(5);
-      expect(
-        counters.get('quota:subj-mine:rectification-monthly:202606'),
-      ).toBe(1);
+      expect(counters.get('quota:subj-mine:conversation-daily:20260601')).toBe(
+        5,
+      );
+      expect(counters.get('quota:subj-mine:rectification-monthly:202606')).toBe(
+        1,
+      );
     });
 
     it('merge cannot increase remaining quota for any task type or window', async () => {
@@ -484,10 +496,7 @@ describe('QuotaIdentityService', () => {
       counters.set('quota:subj-mine:story:20260601', mineUsed);
       setUsers([{ id: 'me', quotaSubjectId: 'subj-mine', active: true }]);
 
-      const remainingBefore = Math.min(
-        limit - orphanUsed,
-        limit - mineUsed,
-      );
+      const remainingBefore = Math.min(limit - orphanUsed, limit - mineUsed);
 
       const account = { id: 'me', quotaSubjectId: 'subj-mine' };
       await service.linkAccount(tx, account, 'google', 'g-1');

@@ -60,7 +60,10 @@ describe('Onboarding (e2e)', () => {
   let noBirthTimeToken: string;
   const seededUserIds: string[] = [];
 
-  async function submitCheckpoint(authToken: string, body: Record<string, unknown>) {
+  async function submitCheckpoint(
+    authToken: string,
+    body: Record<string, unknown>,
+  ) {
     return request(app.getHttpServer())
       .patch('/api/v1/onboarding')
       .set('Authorization', 'Bearer ' + authToken)

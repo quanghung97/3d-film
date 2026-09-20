@@ -65,8 +65,7 @@ describe('UserSchema (Wave-2 additive column)', () => {
     });
 
     const compoundUnique = (interestSchema.meta.uniques ?? []).find(
-      (candidate) =>
-        candidate.name === 'interests_user_id_interest_key_unique',
+      (candidate) => candidate.name === 'interests_user_id_interest_key_unique',
     );
     expect(compoundUnique).toBeUndefined();
 

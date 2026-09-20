@@ -68,8 +68,6 @@ const adapterClasses = [AppleAdapter, GoogleAdapter];
       inject: [AppleAdapter, GoogleAdapter],
     },
   ],
-  exports: [...services,
-    PaymentGatewayRegistry,
-    PaymentEntitlementModule,],
+  exports: [...services, PaymentGatewayRegistry, PaymentEntitlementModule],
 })
-export class PaymentModule { }
+export class PaymentModule {}

@@ -61,22 +61,25 @@ export class StoreClaimService {
     const { subscription, affectedOwnerIds } =
       await this.retryUniqueClaimConflict(() =>
         this.em.transactional(async (tx) => {
-          const existingLockingGoogleTokenAliases = lockingGoogleTokenAliases.length
-            ? await tx.find(SubscriptionGoogleTokenAlias, {
-                purchaseTokenHash: {
-                  $in: lockingGoogleTokenAliases.map(
-                    (alias) => alias.purchaseTokenHash,
-                  ),
-                },
-              })
-            : [];
-          const aliasLineageIds = existingLockingGoogleTokenAliases.map((alias) => {
-            const aliasLineageId = this.aliasLineageId(alias.lineageId);
-            if (!aliasLineageId) {
-              throw new AppException('PAY-001', 400);
-            }
-            return aliasLineageId;
-          });
+          const existingLockingGoogleTokenAliases =
+            lockingGoogleTokenAliases.length
+              ? await tx.find(SubscriptionGoogleTokenAlias, {
+                  purchaseTokenHash: {
+                    $in: lockingGoogleTokenAliases.map(
+                      (alias) => alias.purchaseTokenHash,
+                    ),
+                  },
+                })
+              : [];
+          const aliasLineageIds = existingLockingGoogleTokenAliases.map(
+            (alias) => {
+              const aliasLineageId = this.aliasLineageId(alias.lineageId);
+              if (!aliasLineageId) {
+                throw new AppException('PAY-001', 400);
+              }
+              return aliasLineageId;
+            },
+          );
           const lockedAliasLineages: SubscriptionLineage[] = [];
           for (const aliasLineageId of [...new Set(aliasLineageIds)].sort()) {
             const lockedAliasLineage = await tx.findOne(
@@ -441,11 +444,7 @@ export class StoreClaimService {
             throw new AppException('PAY-001', 503);
           }
           this.assertWebhookSnapshot(provider, snapshot);
-          await this.assertWebhookSnapshotMatchesLineage(
-            tx,
-            lineage,
-            snapshot,
-          );
+          await this.assertWebhookSnapshotMatchesLineage(tx, lineage, snapshot);
           outcome = this.applyVerifiedStoreSnapshot(
             tx,
             lineage,
@@ -473,7 +472,9 @@ export class StoreClaimService {
           webhookOutcome,
           lineage,
           snapshot ?? undefined,
-          outcome === 'applied' ? this.ownerId(lineage.currentOwnerUserId) : undefined,
+          outcome === 'applied'
+            ? this.ownerId(lineage.currentOwnerUserId)
+            : undefined,
         );
       });
 
@@ -569,7 +570,9 @@ export class StoreClaimService {
     const aliases = this.googleTokenAliases(snapshot);
     const existingAliases = aliases.length
       ? await tx.find(SubscriptionGoogleTokenAlias, {
-          purchaseTokenHash: { $in: aliases.map((alias) => alias.purchaseTokenHash) },
+          purchaseTokenHash: {
+            $in: aliases.map((alias) => alias.purchaseTokenHash),
+          },
         })
       : [];
     const lineageIds = [
@@ -601,7 +604,9 @@ export class StoreClaimService {
     if (aliases.length === 0) return;
 
     const existingAliases = await tx.find(SubscriptionGoogleTokenAlias, {
-      purchaseTokenHash: { $in: aliases.map((alias) => alias.purchaseTokenHash) },
+      purchaseTokenHash: {
+        $in: aliases.map((alias) => alias.purchaseTokenHash),
+      },
     });
     const aliasesByHash = new Map(
       existingAliases.map((alias) => [alias.purchaseTokenHash, alias]),
@@ -646,7 +651,10 @@ export class StoreClaimService {
   ): 'applied' | 'stale' | 'noop' | 'conflict' {
     const comparison = this.compareVerifiedStoreSnapshot(projection, snapshot);
     if (comparison !== 'applied') {
-      if (comparison === 'noop' && this.advanceAppleSnapshotMarker(projection, snapshot)) {
+      if (
+        comparison === 'noop' &&
+        this.advanceAppleSnapshotMarker(projection, snapshot)
+      ) {
         tx.persist(projection);
       }
       return comparison;
@@ -751,7 +759,10 @@ export class StoreClaimService {
     lineage?: SubscriptionLineage,
     snapshot?: VerifiedStoreSubscription,
     ownerId?: string,
-  ): Promise<{ outcome: NonNullable<WebhookEvent['outcome']>; ownerId?: string }> {
+  ): Promise<{
+    outcome: NonNullable<WebhookEvent['outcome']>;
+    ownerId?: string;
+  }> {
     Object.assign(webhookEvent, {
       lineageId: lineage?.id,
       storeEventAt: event.occurredAt,

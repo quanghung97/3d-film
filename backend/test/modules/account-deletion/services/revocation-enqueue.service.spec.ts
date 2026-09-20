@@ -141,8 +141,8 @@ describe('RevocationEnqueueService.enqueueForUser', () => {
     };
     const service = await buildService();
 
-    await expect(
-      service.enqueueForUser(tx, USER_ID, REQUEST_ID),
-    ).resolves.toBe(0);
+    await expect(service.enqueueForUser(tx, USER_ID, REQUEST_ID)).resolves.toBe(
+      0,
+    );
   });
 });

@@ -62,17 +62,13 @@ export class BirthPlaceSearchService {
 
     return payload.features
       .map((feature) => this.toResult(feature))
-      .filter(
-        (result): result is BirthPlaceSearchResultDto => result !== null,
-      );
+      .filter((result): result is BirthPlaceSearchResultDto => result !== null);
   }
 
   private toResult(feature: unknown): BirthPlaceSearchResultDto | null {
     if (!isRecord(feature)) return null;
 
-    const properties = isRecord(feature.properties)
-      ? feature.properties
-      : null;
+    const properties = isRecord(feature.properties) ? feature.properties : null;
     const geometry = isRecord(feature.geometry) ? feature.geometry : null;
     const coordinates = Array.isArray(geometry?.coordinates)
       ? geometry.coordinates
@@ -81,10 +77,14 @@ export class BirthPlaceSearchService {
     const longitude = asNumber(coordinates?.[0]);
     const latitude = asNumber(coordinates?.[1]);
     const placeValue = asString(properties?.osm_value);
-    const name = firstString(
-      properties,
-      ['name', 'city', 'town', 'village', 'municipality', 'hamlet'],
-    );
+    const name = firstString(properties, [
+      'name',
+      'city',
+      'town',
+      'village',
+      'municipality',
+      'hamlet',
+    ]);
 
     if (
       placeId === null ||
@@ -110,10 +110,14 @@ export class BirthPlaceSearchService {
       asString(properties?.country),
     ]).join(', ');
     const city =
-      firstString(
-        properties,
-        ['city', 'town', 'village', 'municipality', 'hamlet', 'name'],
-      ) ?? undefined;
+      firstString(properties, [
+        'city',
+        'town',
+        'village',
+        'municipality',
+        'hamlet',
+        'name',
+      ]) ?? undefined;
 
     return {
       placeId,
@@ -131,9 +135,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function asString(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() !== ''
-    ? value.trim()
-    : null;
+  return typeof value === 'string' && value.trim() !== '' ? value.trim() : null;
 }
 
 function asNumber(value: unknown): number | null {

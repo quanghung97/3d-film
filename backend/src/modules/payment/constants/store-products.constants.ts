@@ -16,5 +16,8 @@ export const STORE_PRODUCT_BILLING_PERIOD: Record<
 };
 
 export function isStoreProductId(value: unknown): value is StoreProductId {
-  return typeof value === 'string' && STORE_PRODUCT_IDS.includes(value as StoreProductId);
+  return (
+    typeof value === 'string' &&
+    STORE_PRODUCT_IDS.includes(value as StoreProductId)
+  );
 }

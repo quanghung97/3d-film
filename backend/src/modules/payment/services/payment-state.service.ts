@@ -25,7 +25,7 @@ export class PaymentStateService {
       Subscription,
       {
         lineageId: { currentOwnerUserId: userId },
-      } as any,
+      },
       {
         orderBy: { storeSnapshotAt: 'DESC' },
       },
@@ -34,13 +34,16 @@ export class PaymentStateService {
     const canonical = subscriptions.filter((subscription) =>
       Boolean(subscription.lineageId),
     );
-    const latest = canonical.reduce<Subscription | null>((current, candidate) => {
-      if (!current) return candidate;
-      return (candidate.storeSnapshotAt?.getTime() ?? 0) >
-        (current.storeSnapshotAt?.getTime() ?? 0)
-        ? candidate
-        : current;
-    }, null);
+    const latest = canonical.reduce<Subscription | null>(
+      (current, candidate) => {
+        if (!current) return candidate;
+        return (candidate.storeSnapshotAt?.getTime() ?? 0) >
+          (current.storeSnapshotAt?.getTime() ?? 0)
+          ? candidate
+          : current;
+      },
+      null,
+    );
 
     // Read after the entitlement rows above: the quota limit depends on the
     // caller's tier, which the entitlement reader resolves from that same state.
@@ -51,7 +54,9 @@ export class PaymentStateService {
 
     return {
       entitlement: {
-        plan: canonical.some((subscription) => subscription.isEntitling === true)
+        plan: canonical.some(
+          (subscription) => subscription.isEntitling === true,
+        )
           ? 'pro'
           : 'free',
       },
@@ -65,8 +70,10 @@ export class PaymentStateService {
   ): PaymentSubscriptionSnapshotDto {
     return {
       provider: subscription.provider as unknown as StorePaymentProvider,
-      currentProductId: subscription.currentProductId as PaymentSubscriptionSnapshotDto['currentProductId'],
-      billingPeriod: subscription.billingPeriod as PaymentSubscriptionSnapshotDto['billingPeriod'],
+      currentProductId:
+        subscription.currentProductId as PaymentSubscriptionSnapshotDto['currentProductId'],
+      billingPeriod:
+        subscription.billingPeriod as PaymentSubscriptionSnapshotDto['billingPeriod'],
       status: subscription.status,
       currentPeriodStart: subscription.currentPeriodStart.toISOString(),
       currentPeriodEnd: subscription.currentPeriodEnd!.toISOString(),
@@ -74,7 +81,8 @@ export class PaymentStateService {
       pendingProductId:
         (subscription.pendingProductId as PaymentSubscriptionSnapshotDto['pendingProductId']) ??
         null,
-      pendingEffectiveAt: subscription.pendingEffectiveAt?.toISOString() ?? null,
+      pendingEffectiveAt:
+        subscription.pendingEffectiveAt?.toISOString() ?? null,
     };
   }
 }

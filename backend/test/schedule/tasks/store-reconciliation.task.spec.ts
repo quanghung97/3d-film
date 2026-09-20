@@ -17,9 +17,8 @@ function reconciliationMarkerDueClause(where: any): any {
 
 function reconciliationMarkerDueBefore(where: any): Date | undefined {
   const markerClause = reconciliationMarkerDueClause(where);
-  return markerClause?.$or?.find(
-    (branch) => branch.lastStoreReconciledAt?.$lt,
-  )?.lastStoreReconciledAt.$lt;
+  return markerClause?.$or?.find((branch) => branch.lastStoreReconciledAt?.$lt)
+    ?.lastStoreReconciledAt.$lt;
 }
 
 function reconciliationSignalClause(where: any): any {
@@ -108,10 +107,14 @@ describe('StoreReconciliationTask', () => {
     };
     em.fork.mockReturnValue(em);
     const appleAdapter = {
-      refetchStoreSubscription: jest.fn().mockResolvedValue({ provider: 'apple' }),
+      refetchStoreSubscription: jest
+        .fn()
+        .mockResolvedValue({ provider: 'apple' }),
     };
     const googleAdapter = {
-      refetchStoreSubscription: jest.fn().mockResolvedValue({ provider: 'google' }),
+      refetchStoreSubscription: jest
+        .fn()
+        .mockResolvedValue({ provider: 'google' }),
     };
     const registry = {
       resolveStore: jest.fn((provider) =>
@@ -119,7 +122,9 @@ describe('StoreReconciliationTask', () => {
       ),
     };
     const storeClaim = {
-      processStoreWebhook: jest.fn().mockResolvedValue({ status: 'ignored_noop' }),
+      processStoreWebhook: jest
+        .fn()
+        .mockResolvedValue({ status: 'ignored_noop' }),
     };
     const logger = { info: jest.fn(), warn: jest.fn() };
     const task = new StoreReconciliationTask(logger, em, registry, storeClaim);
@@ -168,7 +173,9 @@ describe('StoreReconciliationTask', () => {
     const googleRefetch = storeClaim.processStoreWebhook.mock.calls[1][2];
     await expect(appleRefetch()).resolves.toEqual({ provider: 'apple' });
     await expect(googleRefetch()).resolves.toEqual({ provider: 'google' });
-    expect(appleAdapter.refetchStoreSubscription).toHaveBeenCalledWith('orig-tx-1');
+    expect(appleAdapter.refetchStoreSubscription).toHaveBeenCalledWith(
+      'orig-tx-1',
+    );
     expect(googleAdapter.refetchStoreSubscription).toHaveBeenCalledWith(
       'verified-current-google-token',
     );
@@ -251,11 +258,15 @@ describe('StoreReconciliationTask', () => {
     };
     em.fork.mockReturnValue(em);
     const adapter = {
-      refetchStoreSubscription: jest.fn().mockResolvedValue({ provider: 'apple' }),
+      refetchStoreSubscription: jest
+        .fn()
+        .mockResolvedValue({ provider: 'apple' }),
     };
     const registry = { resolveStore: jest.fn(() => adapter) };
     const storeClaim = {
-      processStoreWebhook: jest.fn().mockResolvedValue({ status: 'ignored_noop' }),
+      processStoreWebhook: jest
+        .fn()
+        .mockResolvedValue({ status: 'ignored_noop' }),
     };
     const task = new StoreReconciliationTask(
       { info: jest.fn(), warn: jest.fn() },
@@ -317,7 +328,8 @@ describe('StoreReconciliationTask', () => {
       expect(em.nativeUpdate).toHaveBeenCalledTimes(101);
       expect(em.transactional).toHaveBeenCalledTimes(101);
       expect(
-        candidates.filter((candidate) => candidate.lastStoreReconciledAt).length,
+        candidates.filter((candidate) => candidate.lastStoreReconciledAt)
+          .length,
       ).toBe(101);
 
       jest.setSystemTime(new Date('2026-09-13T07:23:45.000Z'));
@@ -340,10 +352,10 @@ describe('StoreReconciliationTask', () => {
               $lt: new Date('2026-09-13T01:23:45.000Z'),
             },
           },
-            { storeSnapshotAt: null },
-            { provider: 'google' },
-            {
-              pendingEffectiveAt: {
+          { storeSnapshotAt: null },
+          { provider: 'google' },
+          {
+            pendingEffectiveAt: {
               $lte: new Date('2026-09-13T07:23:45.000Z'),
             },
           },
@@ -410,7 +422,9 @@ describe('StoreReconciliationTask', () => {
     const task = new StoreReconciliationTask(
       logger,
       em,
-      { resolveStore: jest.fn(() => ({ refetchStoreSubscription: jest.fn() })) },
+      {
+        resolveStore: jest.fn(() => ({ refetchStoreSubscription: jest.fn() })),
+      },
       storeClaim,
     );
 
@@ -484,9 +498,7 @@ describe('StoreReconciliationTask', () => {
       nativeUpdate: jest.fn(async (_entity, where, values) => {
         const candidate = candidates.find((item) => item.id === where.id);
         if (candidate.id === 'overlapped') {
-          candidate.lastStoreReconciledAt = new Date(
-            now.getTime() + 60_000,
-          );
+          candidate.lastStoreReconciledAt = new Date(now.getTime() + 60_000);
         }
         const isStillOlder =
           candidate.lastStoreReconciledAt === null ||
@@ -595,10 +607,14 @@ describe('StoreReconciliationTask', () => {
     em.fork.mockReturnValue(em);
     const logger = { info: jest.fn(), warn: jest.fn() };
     const storeClaim = {
-      processStoreWebhook: jest.fn().mockResolvedValue({ status: 'ignored_noop' }),
+      processStoreWebhook: jest
+        .fn()
+        .mockResolvedValue({ status: 'ignored_noop' }),
     };
     const appleAdapter = {
-      refetchStoreSubscription: jest.fn().mockResolvedValue({ provider: 'apple' }),
+      refetchStoreSubscription: jest
+        .fn()
+        .mockResolvedValue({ provider: 'apple' }),
     };
     const task = new StoreReconciliationTask(
       logger,
@@ -630,7 +646,9 @@ describe('StoreReconciliationTask', () => {
       expect.objectContaining({ id: 'later-apple-subscription' }),
       { lastStoreReconciledAt: expect.any(Date) },
     );
-    expect(logger.warn).toHaveBeenCalledWith('Store reconciliation candidate failed');
+    expect(logger.warn).toHaveBeenCalledWith(
+      'Store reconciliation candidate failed',
+    );
     const loggedMessages = logger.warn.mock.calls.flat().join(' ');
     expect(loggedMessages).not.toContain(encryptedToken);
     expect(loggedMessages).not.toContain('bad-google-lineage');
@@ -642,10 +660,13 @@ describe('StoreReconciliationTask', () => {
       lineageId: 'google-lineage',
       purchaseToken: `historical-token-${index + 1}`,
     }));
-    const execute = jest.fn().mockResolvedValue([
-      { id: 'latest-alias', ...longAliasChain.at(-1) },
-    ]);
-    const candidate = { id: 'google-subscription', lineageId: 'google-lineage' };
+    const execute = jest
+      .fn()
+      .mockResolvedValue([{ id: 'latest-alias', ...longAliasChain.at(-1) }]);
+    const candidate = {
+      id: 'google-subscription',
+      lineageId: 'google-lineage',
+    };
     const em = {
       fork: jest.fn(),
       getConnection: jest.fn(() => ({ execute })),
@@ -673,7 +694,9 @@ describe('StoreReconciliationTask', () => {
     const adapter = { refetchStoreSubscription: jest.fn() };
     const registry = { resolveStore: jest.fn(() => adapter) };
     const storeClaim = {
-      processStoreWebhook: jest.fn().mockResolvedValue({ status: 'ignored_noop' }),
+      processStoreWebhook: jest
+        .fn()
+        .mockResolvedValue({ status: 'ignored_noop' }),
     };
     const task = new StoreReconciliationTask(
       { info: jest.fn(), warn: jest.fn() },

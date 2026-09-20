@@ -129,10 +129,16 @@ describe('Store subscription EntitySchema metadata', () => {
     ]);
     expect(properties.storeSnapshotHash.columnType).toBe('varchar(64)');
     expect(
-      getCheckExpression(subscriptionSchema, 'subscriptions_store_snapshot_check'),
+      getCheckExpression(
+        subscriptionSchema,
+        'subscriptions_store_snapshot_check',
+      ),
     ).toContain(`"provider" = 'apple' and "store_snapshot_at" is not null`);
     expect(
-      getCheckExpression(subscriptionSchema, 'subscriptions_store_snapshot_check'),
+      getCheckExpression(
+        subscriptionSchema,
+        'subscriptions_store_snapshot_check',
+      ),
     ).toContain(`"provider" = 'google' and "store_snapshot_at" is null`);
     expect(properties.lastStoreReconciledAt.fieldName).toBe(
       'last_store_reconciled_at',
@@ -256,7 +262,8 @@ describe('Store subscription EntitySchema metadata', () => {
       'subscription_transaction_events',
     );
     expect(
-      subscriptionTransactionEventSchema.meta.properties.storeSnapshotAt.nullable,
+      subscriptionTransactionEventSchema.meta.properties.storeSnapshotAt
+        .nullable,
     ).toBe(true);
     expect(
       subscriptionTransactionEventSchema.meta.properties.normalizedState.type,

@@ -154,31 +154,31 @@ describe('UsersService.getMe', () => {
 
     await expect(service.getMe(USER_ID)).resolves.toEqual({
       user_id: USER_ID,
-        is_new_user: false,
-        has_completed_onboarding: true,
-        language: 'vi',
-        email: 'linh@example.com',
-        name: 'Nguyen Van A',
-        name_source: 'onboarding',
-        avatar_url: null,
-        access_mode: 'journal',
-        gender: 'male',
-        sexual_orientation: 'heterosexuality',
-        birth_date: '1990-01-01',
-        birth_city: 'Hanoi',
-        birth_timezone: 'Asia/Ho_Chi_Minh',
-        birth_latitude: 21.0285,
-        birth_longitude: 105.8542,
-        birth_time_knowledge: 'known',
-        birth_hour: 8,
-        birth_minute: 30,
-        interests: ['career'],
-        reading_voice: 'beginner_friendly',
-        reading_length: 'brief',
-        consent_accepted: true,
-        profile_submitted_at: '2026-09-11T03:00:00.000Z',
-        last_submitted_checkpoint: 'readingLength',
-        next_required_checkpoint: null,
+      is_new_user: false,
+      has_completed_onboarding: true,
+      language: 'vi',
+      email: 'linh@example.com',
+      name: 'Nguyen Van A',
+      name_source: 'onboarding',
+      avatar_url: null,
+      access_mode: 'journal',
+      gender: 'male',
+      sexual_orientation: 'heterosexuality',
+      birth_date: '1990-01-01',
+      birth_city: 'Hanoi',
+      birth_timezone: 'Asia/Ho_Chi_Minh',
+      birth_latitude: 21.0285,
+      birth_longitude: 105.8542,
+      birth_time_knowledge: 'known',
+      birth_hour: 8,
+      birth_minute: 30,
+      interests: ['career'],
+      reading_voice: 'beginner_friendly',
+      reading_length: 'brief',
+      consent_accepted: true,
+      profile_submitted_at: '2026-09-11T03:00:00.000Z',
+      last_submitted_checkpoint: 'readingLength',
+      next_required_checkpoint: null,
       is_pro: true,
     });
 
@@ -551,11 +551,11 @@ describe('UsersService.getMe', () => {
       });
       const service = await buildService(em);
 
-      await expect(service.getCanonicalSnapshot(USER_ID)).resolves.toMatchObject(
-        {
-          next_required_checkpoint: expected,
-        },
-      );
+      await expect(
+        service.getCanonicalSnapshot(USER_ID),
+      ).resolves.toMatchObject({
+        next_required_checkpoint: expected,
+      });
     },
   );
 
@@ -604,7 +604,9 @@ describe('UsersService.getMe', () => {
 
     expect(result).toEqual(snapshot);
     expect(snapshot.interests).toEqual(['career']);
-    expect(em.find.mock.calls.filter(([entity]) => entity === Interest)).toHaveLength(0);
+    expect(
+      em.find.mock.calls.filter(([entity]) => entity === Interest),
+    ).toHaveLength(0);
   });
 
   it('requires both mandatory consent rows for consent_accepted', async () => {
@@ -658,7 +660,9 @@ describe('UsersService.getMe', () => {
           );
         }
 
-        return findOptions?.limit ? consents.slice(0, findOptions.limit) : consents;
+        return findOptions?.limit
+          ? consents.slice(0, findOptions.limit)
+          : consents;
       },
     });
     const service = await buildService(em);

@@ -165,9 +165,9 @@ describe('GoogleAdapter', () => {
         }),
       );
 
-      await expect(a.refetchStoreSubscription(purchaseToken)).rejects.toMatchObject(
-        { code: 'PAY-001', status: 503 },
-      );
+      await expect(
+        a.refetchStoreSubscription(purchaseToken),
+      ).rejects.toMatchObject({ code: 'PAY-001', status: 503 });
 
       expect(logger.warn).toHaveBeenCalled();
       expect(logger.warn.mock.calls.flat().join(' ')).not.toContain(

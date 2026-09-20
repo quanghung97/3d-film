@@ -4,5 +4,4 @@ import { SetMetadata } from '@nestjs/common';
 export const SKIP_API_ENVELOPE_KEY = 'skip-api-envelope';
 
 /** Preserves a protocol-owned response body such as SSE or a provider webhook. */
-export const SkipApiEnvelope = () =>
-  SetMetadata(SKIP_API_ENVELOPE_KEY, true);
+export const SkipApiEnvelope = () => SetMetadata(SKIP_API_ENVELOPE_KEY, true);

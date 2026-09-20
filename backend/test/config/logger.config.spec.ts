@@ -60,7 +60,7 @@ describe('loggerConfigFactory', () => {
       });
     });
 
-    it('leaves an Error instance untouched for pino\'s own err serializer', () => {
+    it("leaves an Error instance untouched for pino's own err serializer", () => {
       const err = new Error('boom');
       expect(sanitizeLogValue(err)).toBe(err);
     });

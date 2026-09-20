@@ -59,8 +59,10 @@ function buildHarness({
     findOne: jest.fn(async (entity, where) => {
       if (entity === SubscriptionLineage) {
         if (typeof where?.id === 'string') {
-          return lineagesById[where.id] ??
-            (createdLineage?.id === where.id ? createdLineage : lineage);
+          return (
+            lineagesById[where.id] ??
+            (createdLineage?.id === where.id ? createdLineage : lineage)
+          );
         }
         return lineage;
       }
@@ -743,7 +745,9 @@ describe('StoreClaimService', () => {
 
     await service.claim('owner-1', { ...claimDto(), provider: 'google' });
 
-    expect(adapter.refetchStoreSubscription).toHaveBeenCalledWith('opaque-proof');
+    expect(adapter.refetchStoreSubscription).toHaveBeenCalledWith(
+      'opaque-proof',
+    );
     expect(projection.autoRenewing).toBe(false);
     expect(projection.status).toBe('grace_period');
     expect(projection.storeSnapshotAt).toBeNull();
@@ -810,7 +814,9 @@ describe('StoreClaimService', () => {
 
     await service.claim('new-owner', { ...claimDto(), provider: 'google' });
 
-    expect(adapter.refetchStoreSubscription).toHaveBeenCalledWith('opaque-proof');
+    expect(adapter.refetchStoreSubscription).toHaveBeenCalledWith(
+      'opaque-proof',
+    );
     expect(lineage.currentOwnerUserId).toBe('former-owner');
     expect(
       harness.persisted.filter(
@@ -1394,7 +1400,9 @@ describe('StoreClaimService', () => {
       const condition = where.purchaseTokenHash;
       const hashes =
         typeof condition === 'string' ? [condition] : condition.$in;
-      return aliases.filter((alias) => hashes.includes(alias.purchaseTokenHash));
+      return aliases.filter((alias) =>
+        hashes.includes(alias.purchaseTokenHash),
+      );
     });
     harness.tx.findOne.mockImplementation(async (entity, where) => {
       if (entity === SubscriptionLineage) {

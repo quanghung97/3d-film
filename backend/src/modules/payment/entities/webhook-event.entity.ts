@@ -16,11 +16,7 @@ export class WebhookEvent {
   storeEventAt?: Date;
   storeSnapshotAt?: Date;
   storeSnapshotHash?: string;
-  outcome?:
-    | 'applied'
-    | 'ignored_stale'
-    | 'ignored_no_lineage'
-    | 'ignored_noop';
+  outcome?: 'applied' | 'ignored_stale' | 'ignored_no_lineage' | 'ignored_noop';
   processedAt?: Date;
 }
 

@@ -68,13 +68,11 @@ export class OnboardingController {
   @Patch('onboarding')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      'Persist one F02 onboarding checkpoint',
+    summary: 'Persist one F02 onboarding checkpoint',
   })
   @ApiResponse({
     status: 200,
-    description:
-      'profile through readingLength: canonical standard envelope',
+    description: 'profile through readingLength: canonical standard envelope',
   })
   @ApiResponse({
     status: 200,

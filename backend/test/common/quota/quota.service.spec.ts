@@ -417,9 +417,7 @@ describe('QuotaService', () => {
         getTier: jest.fn().mockResolvedValue('pro'),
         invalidate: jest.fn(),
       };
-      const execute = jest.fn(async () => [
-        { quota_subject_id: subjectId },
-      ]);
+      const execute = jest.fn(async () => [{ quota_subject_id: subjectId }]);
       const em = { getConnection: () => ({ execute }) };
       const config = {
         quota: {
@@ -433,9 +431,14 @@ describe('QuotaService', () => {
       };
     };
 
-    it('regression — split_part(key, \':\', 4) still isolates the bucket for the new format (segment 4, no embedded colon)', () => {
+    it("regression — split_part(key, ':', 4) still isolates the bucket for the new format (segment 4, no embedded colon)", () => {
       const { service } = makeSubjectService(SUBJECT_ID);
-      const key = service.periodKey(SUBJECT_ID, 'story', new Date('2026-06-16T00:00:00Z'), 'UTC');
+      const key = service.periodKey(
+        SUBJECT_ID,
+        'story',
+        new Date('2026-06-16T00:00:00Z'),
+        'UTC',
+      );
 
       // split_part(key, ':', 4) ≡ key.split(':')[3] (1-indexed vs 0-indexed).
       const bucket = key.split(':')[3];
@@ -506,7 +509,12 @@ describe('QuotaService', () => {
       const now = new Date('2026-06-16T00:00:00Z');
       store.counters.set(`quota:${SUBJECT_ID}:story:20260616`, 1);
 
-      const result = await service.remaining({ userId: 'u1' }, 'story', now, 'UTC');
+      const result = await service.remaining(
+        { userId: 'u1' },
+        'story',
+        now,
+        'UTC',
+      );
 
       expect(result).toEqual({ remaining: 0, limit: 1 });
     });
@@ -517,7 +525,12 @@ describe('QuotaService', () => {
       // Usage recorded before the migration, under the legacy key only.
       store.counters.set('quota:u1:story:20260616', 1);
 
-      const result = await service.remaining({ userId: 'u1' }, 'story', now, 'UTC');
+      const result = await service.remaining(
+        { userId: 'u1' },
+        'story',
+        now,
+        'UTC',
+      );
 
       expect(result).toEqual({ remaining: 0, limit: 1 });
     });
