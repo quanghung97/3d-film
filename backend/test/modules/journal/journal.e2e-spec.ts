@@ -11,6 +11,7 @@ import { TokenService } from '../../../src/common/security/services/token.servic
 import { User } from '../../../src/modules/users/entities/user.entity';
 import { JournalEntry } from '../../../src/modules/journal/entities/journal-entry.entity';
 import { CalendarDay } from '../../../src/modules/journal/entities/calendar-day.entity';
+import { seedAuthSession } from '../../support/auth-session.helper';
 
 const STAMP = Date.now();
 const PIN = '123456';
@@ -53,14 +54,11 @@ describe('Journal (e2e)', () => {
     const em = orm.em.fork();
     userId = await seedUser(em, 'main');
 
-    const tokenService = app.get(TokenService);
-    token = tokenService.generateToken({
-      sub: userId,
+    (token = (await seedAuthSession(app, em, {
+      userId: userId,
       email: `e2e-journal-main-${STAMP}@example.com`,
-      type: 'employee',
-      is_premium: false,
-      trial_ends_at: null,
-    });
+      label: 'e2e-journal',
+    })).token);
   });
 
   afterAll(async () => {
@@ -160,7 +158,7 @@ describe('Journal (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
     expect(res.body).toHaveProperty('journalAiOptin');
-    expect(typeof res.body.journalAiOptin).toBe('boolean');
+    expect(typeof res.body.data.journalAiOptin).toBe('boolean');
   });
 
   it('DELETE /api/v1/journal/entries/:id hard-deletes -> 200', async () => {
@@ -171,7 +169,7 @@ describe('Journal (e2e)', () => {
       .expect(201);
 
     await request(app.getHttpServer())
-      .delete(`/api/v1/journal/entries/${created.body.id}`)
+      .delete(`/api/v1/journal/entries/${created.body.data.id}`)
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
   });

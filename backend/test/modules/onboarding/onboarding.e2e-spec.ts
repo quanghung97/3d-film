@@ -15,6 +15,7 @@ import { Interest } from '../../../src/modules/onboarding/entities/interest.enti
 import { Consent } from '../../../src/modules/onboarding/entities/consent.entity';
 import { BirthData } from '../../../src/modules/identity/entities/birth-data.entity';
 import { CustomerChartResolverService } from '../../../src/modules/identity/services/customer-chart-resolver.service';
+import { seedAuthSession } from '../../support/auth-session.helper';
 
 const STAMP = Date.now();
 
@@ -140,21 +141,22 @@ describe('Onboarding (e2e)', () => {
     secondUserId = await createUser(em, 'second');
     noBirthTimeUserId = await createUser(em, 'no-birth-time');
 
-    const tokenService = app.get(TokenService);
-    const mint = (sub: string, email: string) =>
-      tokenService.generateToken({
-        sub,
-        email,
-        type: 'employee',
-        is_premium: false,
-        trial_ends_at: null,
-      });
-    token = mint(userId, `e2e-onboarding-main-${STAMP}@example.com`);
-    secondToken = mint(
+    // Each caller needs its own live auth_sessions row: enforcement
+    // matches the token's `sid` against one, so an absent session 401s.
+    const mint = async (sub: string, email: string) =>
+      (
+        await seedAuthSession(app, orm.em.fork(), {
+          userId: sub,
+          email: email,
+          label: 'e2e-onboarding',
+        })
+      ).token;
+    token = await mint(userId, `e2e-onboarding-main-${STAMP}@example.com`);
+    secondToken = await mint(
       secondUserId,
       `e2e-onboarding-second-${STAMP}@example.com`,
     );
-    noBirthTimeToken = mint(
+    noBirthTimeToken = await mint(
       noBirthTimeUserId,
       `e2e-onboarding-no-birth-time-${STAMP}@example.com`,
     );

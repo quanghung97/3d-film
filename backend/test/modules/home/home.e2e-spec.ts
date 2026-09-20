@@ -20,6 +20,7 @@ import {
   type EntitlementReader,
 } from '../../../src/common/security/entitlement-reader';
 import { Interpretation } from '../../../src/modules/life-map/entities/interpretation.entity';
+import { seedAuthSession } from '../../support/auth-session.helper';
 
 const STAMP = Date.now();
 
@@ -133,14 +134,11 @@ describe('Home (e2e, F10)', () => {
     const userId = await createUser(em, 'main');
     await createOnboarding(em, userId, 'career');
 
-    const tokenService = app.get(TokenService);
-    token = tokenService.generateToken({
-      sub: userId,
+    ({ token } = await seedAuthSession(app, em, {
+      userId,
       email: `e2e-home-main-${STAMP}@example.com`,
-      type: 'employee',
-      is_premium: false,
-      trial_ends_at: null,
-    });
+      label: 'e2e-home',
+    }));
   });
 
   afterAll(async () => {
@@ -162,9 +160,9 @@ describe('Home (e2e, F10)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    expect(res.body.hero).toBe('summary');
-    expect(res.body.content).toBeTruthy();
-    expect(res.body.content.content).toContain('home summary');
+    expect(res.body.data.hero).toBe('summary');
+    expect(res.body.data.content).toBeTruthy();
+    expect(res.body.data.content.content).toContain('home summary');
   });
 
   it('GET /api/v1/home second visit -> hero transit-news (not re-flipped)', async () => {
@@ -178,9 +176,9 @@ describe('Home (e2e, F10)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    expect(res.body.hero).toBe('transit-news');
-    expect(res.body.news).toBeTruthy();
-    expect(res.body.news.events).toHaveLength(1);
+    expect(res.body.data.hero).toBe('transit-news');
+    expect(res.body.data.news).toBeTruthy();
+    expect(res.body.data.news.events).toHaveLength(1);
   });
 
   it('GET /api/v1/transit-news/latest (empty panchanga) -> 200, empty:true (not 5xx)', async () => {
@@ -192,8 +190,8 @@ describe('Home (e2e, F10)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    expect(res.body.empty).toBe(true);
-    expect(res.body.events).toHaveLength(0);
+    expect(res.body.data.empty).toBe(true);
+    expect(res.body.data.events).toHaveLength(0);
   });
 
   it('GET /api/v1/transit-news/latest (mocked panchanga) -> 200, events returned', async () => {
@@ -209,9 +207,9 @@ describe('Home (e2e, F10)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    expect(res.body.empty).toBe(false);
-    expect(res.body.events).toHaveLength(1);
-    expect(res.body.aspects).toHaveLength(1);
+    expect(res.body.data.empty).toBe(false);
+    expect(res.body.data.events).toHaveLength(1);
+    expect(res.body.data.aspects).toHaveLength(1);
   });
 
   it('GET /api/v1/home/tabs (free) locks all but summary + selected_interest', async () => {
@@ -221,7 +219,7 @@ describe('Home (e2e, F10)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    const byKey = Object.fromEntries(res.body.map((t) => [t.key, t.locked]));
+    const byKey = Object.fromEntries(res.body.data.map((t) => [t.key, t.locked]));
     expect(byKey.summary).toBe(false);
     expect(byKey.career).toBe(false);
     expect(byKey.finance).toBe(true);
@@ -235,7 +233,7 @@ describe('Home (e2e, F10)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    res.body.forEach((t) => expect(t.locked).toBe(false));
+    res.body.data.forEach((t) => expect(t.locked).toBe(false));
   });
 
   it('GET /api/v1/transit-news/events -> 200, event-only shape, aspects NOT queried', async () => {
@@ -251,10 +249,10 @@ describe('Home (e2e, F10)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    expect(res.body.events).toHaveLength(1);
-    expect(res.body.aspects).toBeUndefined();
-    expect(typeof res.body.asOf).toBe('string');
-    expect(res.body.empty).toBe(false);
+    expect(res.body.data.events).toHaveLength(1);
+    expect(res.body.data.aspects).toBeUndefined();
+    expect(typeof res.body.data.asOf).toBe('string');
+    expect(res.body.data.empty).toBe(false);
     expect(restMock.getPanchangaEvents).toHaveBeenCalledTimes(1);
     expect(restMock.getPanchangaAspects).not.toHaveBeenCalled();
   });
@@ -296,10 +294,10 @@ describe('Home (e2e, F10)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    expect(res.body.aspects).toHaveLength(1);
-    expect(res.body.events).toBeUndefined();
-    expect(typeof res.body.asOf).toBe('string');
-    expect(res.body.empty).toBe(false);
+    expect(res.body.data.aspects).toHaveLength(1);
+    expect(res.body.data.events).toBeUndefined();
+    expect(typeof res.body.data.asOf).toBe('string');
+    expect(res.body.data.empty).toBe(false);
     expect(restMock.getPanchangaAspects).toHaveBeenCalledTimes(1);
     expect(restMock.getPanchangaEvents).not.toHaveBeenCalled();
   });
