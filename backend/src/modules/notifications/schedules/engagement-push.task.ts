@@ -196,7 +196,11 @@ export class EngagementPushTask {
 
           const insertedKeys = new Set(
             inserted.map(
-              (r: Record<string, unknown>) =>
+              (r: {
+                user_id: string;
+                notification_type: string;
+                scheduled_local_date: string;
+              }) =>
                 `${r.user_id}|${r.notification_type}|${r.scheduled_local_date}`,
             ),
           );
