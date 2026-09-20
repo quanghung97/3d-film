@@ -14,7 +14,15 @@ import 'package:lifelight/presentation/notification/notification_screen.dart';
 void main() {
   testWidgets('lists the loaded notifications as cards', (tester) async {
     _setFigmaViewport(tester);
-    await tester.pumpWidget(_harness(_Repository(pages: [_page(['a', 'b'])])));
+    await tester.pumpWidget(
+      _harness(
+        _Repository(
+          pages: [
+            _page(['a', 'b']),
+          ],
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byKey(NotificationKey.turnItem('a')), findsOneWidget);
@@ -42,7 +50,15 @@ void main() {
     tester,
   ) async {
     _setFigmaViewport(tester);
-    await tester.pumpWidget(_harness(_Repository(pages: [_page(['a'])])));
+    await tester.pumpWidget(
+      _harness(
+        _Repository(
+          pages: [
+            _page(['a']),
+          ],
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(NotificationKey.turnItem('a')));
@@ -57,7 +73,11 @@ void main() {
 
   testWidgets('marks an unread notification read once opened', (tester) async {
     _setFigmaViewport(tester);
-    final repository = _Repository(pages: [_page(['a'], unread: true)]);
+    final repository = _Repository(
+      pages: [
+        _page(['a'], unread: true),
+      ],
+    );
     await tester.pumpWidget(_harness(repository));
     await tester.pumpAndSettle();
 
@@ -112,7 +132,7 @@ final class _Repository implements INotificationRepository {
 Widget _harness(INotificationRepository repository) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,

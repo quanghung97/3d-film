@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/input/app_input_type.dart';
 import 'package:lifelight/common/widgets/input/widgets/app_input_counter.dart';
@@ -25,6 +26,7 @@ class AppInput extends StatefulWidget {
     this.enabled = true,
     this.maxLength,
     this.fieldKey,
+    this.counterKey,
     super.key,
   });
 
@@ -41,6 +43,11 @@ class AppInput extends StatefulWidget {
   /// Character budget shown by the counter. Only rendered for
   /// [AppInputType.textarea], matching Figma.
   final int? maxLength;
+
+  /// Optional key for the rendered counter text when a feature mounts more
+  /// than one textarea at once (each [AppInputCounter] otherwise shares one
+  /// static key).
+  final Key? counterKey;
 
   @override
   State<AppInput> createState() => _AppInputState();
@@ -98,6 +105,9 @@ class _AppInputState extends State<AppInput> {
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
       maxLines: widget.type.isMultiline ? 5 : 1,
       minLines: widget.type.isMultiline ? 5 : 1,
+      inputFormatters: widget.maxLength == null
+          ? null
+          : [LengthLimitingTextInputFormatter(widget.maxLength)],
       style: textStyle,
       decoration: InputDecoration(
         hintText: widget.placeholder,
@@ -140,7 +150,11 @@ class _AppInputState extends State<AppInput> {
       children: [
         field,
         SizedBox(height: AppSpacing.xs),
-        AppInputCounter(controller: _controller, maxLength: widget.maxLength!),
+        AppInputCounter(
+          controller: _controller,
+          maxLength: widget.maxLength!,
+          textKey: widget.counterKey,
+        ),
       ],
     );
   }

@@ -165,43 +165,45 @@ class PaywallScreen extends StatelessWidget {
   }) {
     return SizedBox(
       width: double.infinity,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: products.isEmpty
-            ? List.generate(
-                2,
-                (index) => Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(right: index != 1 ? 16.w : 0),
-                    child: const PlanCardSkeleton(),
+      child: IntrinsicHeight(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: products.isEmpty
+              ? List.generate(
+                  2,
+                  (index) => Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: index != 1 ? 16.w : 0),
+                      child: const PlanCardSkeleton(),
+                    ),
                   ),
-                ),
-              )
-            : products
-                  .map((product) {
-                    final plan = product.productId;
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(
-                          right: plan != products.last.productId ? 16.w : 0,
+                )
+              : products
+                    .map((product) {
+                      final plan = product.productId;
+                      return Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            right: plan != products.last.productId ? 16.w : 0,
+                          ),
+                          child: PlanCard(
+                            key: PaywallKey.planCard(plan.wireValue),
+                            fullWidth: true,
+                            onTap: () {
+                              context.read<PaywallBloc>().add(
+                                PaywallEvent.planSelected(plan),
+                              );
+                            },
+                            planType: plan,
+                            isActive: plan == selectedPlanType,
+                            priceDisplay: product.priceDisplay,
+                            priceKey: PaywallKey.planPrice(plan.wireValue),
+                          ),
                         ),
-                        child: PlanCard(
-                          key: PaywallKey.planCard(plan.wireValue),
-                          fullWidth: true,
-                          onTap: () {
-                            context.read<PaywallBloc>().add(
-                              PaywallEvent.planSelected(plan),
-                            );
-                          },
-                          planType: plan,
-                          isActive: plan == selectedPlanType,
-                          priceDisplay: product.priceDisplay,
-                          priceKey: PaywallKey.planPrice(plan.wireValue),
-                        ),
-                      ),
-                    );
-                  })
-                  .toList(growable: false),
+                      );
+                    })
+                    .toList(growable: false),
+        ),
       ),
     );
   }

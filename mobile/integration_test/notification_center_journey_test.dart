@@ -43,7 +43,7 @@ void main() {
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp.router(
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.dark,
+          theme: AppTheme.vedic,
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -111,7 +111,7 @@ void main() {
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp.router(
           debugShowCheckedModeBanner: false,
-          theme: AppTheme.dark,
+          theme: AppTheme.vedic,
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -143,9 +143,11 @@ void main() {
     final conversation = find.byKey(_conversationKey);
     expect(conversation, findsOneWidget);
     expect(
-      tester.widget<Text>(
-        find.descendant(of: conversation, matching: find.byType(Text)),
-      ).data,
+      tester
+          .widget<Text>(
+            find.descendant(of: conversation, matching: find.byType(Text)),
+          )
+          .data,
       'turn-42',
     );
   });

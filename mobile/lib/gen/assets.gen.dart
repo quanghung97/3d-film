@@ -44,6 +44,10 @@ class $AssetsIconsGen {
   /// File path: assets/icons/icon_apple.svg
   SvgGenImage get iconApple => const SvgGenImage('assets/icons/icon_apple.svg');
 
+  /// File path: assets/icons/icon_arrow_up_right.svg
+  SvgGenImage get iconArrowUpRight =>
+      const SvgGenImage('assets/icons/icon_arrow_up_right.svg');
+
   /// File path: assets/icons/icon_calendar.svg
   SvgGenImage get iconCalendar =>
       const SvgGenImage('assets/icons/icon_calendar.svg');
@@ -53,6 +57,10 @@ class $AssetsIconsGen {
 
   /// File path: assets/icons/icon_clock.svg
   SvgGenImage get iconClock => const SvgGenImage('assets/icons/icon_clock.svg');
+
+  /// File path: assets/icons/icon_edit_note.svg
+  SvgGenImage get iconEditNote =>
+      const SvgGenImage('assets/icons/icon_edit_note.svg');
 
   /// File path: assets/icons/icon_google.svg
   SvgGenImage get iconGoogle =>
@@ -94,12 +102,24 @@ class $AssetsIconsGen {
   SvgGenImage get iconNavSynastry =>
       const SvgGenImage('assets/icons/icon_nav_synastry.svg');
 
+  /// File path: assets/icons/icon_rectification_promo.svg
+  SvgGenImage get iconRectificationPromo =>
+      const SvgGenImage('assets/icons/icon_rectification_promo.svg');
+
+  /// File path: assets/icons/icon_rectify_again.svg
+  SvgGenImage get iconRectifyAgain =>
+      const SvgGenImage('assets/icons/icon_rectify_again.svg');
+
   /// File path: assets/icons/icon_search.svg
   SvgGenImage get iconSearch =>
       const SvgGenImage('assets/icons/icon_search.svg');
 
   /// File path: assets/icons/icon_send.svg
   SvgGenImage get iconSend => const SvgGenImage('assets/icons/icon_send.svg');
+
+  /// File path: assets/icons/icon_swap_countdown.svg
+  SvgGenImage get iconSwapCountdown =>
+      const SvgGenImage('assets/icons/icon_swap_countdown.svg');
 
   /// File path: assets/icons/icon_toast_alert_triangle.svg
   SvgGenImage get iconToastAlertTriangle =>
@@ -117,6 +137,10 @@ class $AssetsIconsGen {
   SvgGenImage get iconToastX =>
       const SvgGenImage('assets/icons/icon_toast_x.svg');
 
+  /// File path: assets/icons/icon_zodiac_aquarius.svg
+  SvgGenImage get iconZodiacAquarius =>
+      const SvgGenImage('assets/icons/icon_zodiac_aquarius.svg');
+
   /// List of all assets
   List<dynamic> get values => [
     hexTechClose,
@@ -126,9 +150,11 @@ class $AssetsIconsGen {
     iconAppFacebook,
     iconAppLogo,
     iconApple,
+    iconArrowUpRight,
     iconCalendar,
     iconCheck,
     iconClock,
+    iconEditNote,
     iconGoogle,
     iconLetter,
     iconLineLeft,
@@ -139,12 +165,16 @@ class $AssetsIconsGen {
     iconNavJournal,
     iconNavProfile,
     iconNavSynastry,
+    iconRectificationPromo,
+    iconRectifyAgain,
     iconSearch,
     iconSend,
+    iconSwapCountdown,
     iconToastAlertTriangle,
     iconToastCheck,
     iconToastInfo,
     iconToastX,
+    iconZodiacAquarius,
   ];
 }
 
@@ -223,9 +253,22 @@ class $AssetsImagesGen {
   AssetGenImage get imagePaywallHero =>
       const AssetGenImage('assets/images/image_paywall_hero.webp');
 
+  /// File path: assets/images/image_rectification_intro_vedic.webp
+  AssetGenImage get imageRectificationIntroVedic =>
+      const AssetGenImage('assets/images/image_rectification_intro_vedic.webp');
+
+  /// File path: assets/images/image_rectification_intro_western.webp
+  AssetGenImage get imageRectificationIntroWestern => const AssetGenImage(
+    'assets/images/image_rectification_intro_western.webp',
+  );
+
   /// File path: assets/images/image_splash_welcome.webp
   AssetGenImage get imageSplashWelcome =>
       const AssetGenImage('assets/images/image_splash_welcome.webp');
+
+  /// File path: assets/images/image_vedic_background.webp
+  AssetGenImage get imageVedicBackground =>
+      const AssetGenImage('assets/images/image_vedic_background.webp');
 
   /// File path: assets/images/image_welcome_background.webp
   AssetGenImage get imageWelcomeBackground =>
@@ -291,7 +334,10 @@ class $AssetsImagesGen {
     imageOnboardingLetters,
     imageOnboardingPriest,
     imagePaywallHero,
+    imageRectificationIntroVedic,
+    imageRectificationIntroWestern,
     imageSplashWelcome,
+    imageVedicBackground,
     imageWelcomeBackground,
     imageWelcomeHero,
     imgGlowSpot2,

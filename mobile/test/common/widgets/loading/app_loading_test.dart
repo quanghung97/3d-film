@@ -14,7 +14,7 @@ void main() {
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp(
-          theme: AppTheme.light,
+          theme: AppTheme.western,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
@@ -37,7 +37,7 @@ void main() {
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp(
-          theme: AppTheme.light,
+          theme: AppTheme.western,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
@@ -59,7 +59,7 @@ void main() {
                 )
                 .painter!
             as AppCircularProgressPainter;
-    final colors = AppTheme.light.extension<AppColors>()!;
+    final colors = AppTheme.western.extension<AppColors>()!;
     final expected = Color.lerp(
       colors.action.link,
       colors.text.base.white,

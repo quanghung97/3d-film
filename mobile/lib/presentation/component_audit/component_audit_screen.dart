@@ -10,6 +10,9 @@ import 'package:lifelight/common/widgets/app_chip.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/input/app_input.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
+import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
+import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:lifelight/common/widgets/progress/app_segmented_progress.dart';
 import 'package:lifelight/common/widgets/app_search_icon.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
@@ -427,6 +430,62 @@ final List<_AuditEntry> _auditEntries = [
       _AuditState(
         label: 'Normal',
         build: (context) => const SizedBox(height: 110, child: AppDialogBg()),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appSegmentedProgress',
+    name: 'AppSegmentedProgress',
+    summary: 'Gradient step segments; active vs inactive opacity',
+    states: [
+      _AuditState(
+        label: 'Step 1 of 3',
+        build: (context) => const AppSegmentedProgress(total: 3, current: 1),
+      ),
+      _AuditState(
+        label: 'Step 2 of 3',
+        build: (context) => const AppSegmentedProgress(total: 3, current: 2),
+      ),
+      _AuditState(
+        label: 'Step 3 of 3 (all active)',
+        build: (context) => const AppSegmentedProgress(total: 3, current: 3),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appMessageBubble',
+    name: 'AppMessageBubble',
+    summary: 'Assistant and user alignment, with and without a timestamp',
+    states: [
+      _AuditState(
+        label: 'Assistant, with timestamp',
+        build: (context) => const AppMessageBubble(
+          alignment: AppMessageBubbleAlignment.assistant,
+          timestamp: '14:23',
+          child: Text('Chào bạn! Chúng ta sẽ cùng xác định cung Mọc.'),
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant, no timestamp',
+        build: (context) => const AppMessageBubble(
+          alignment: AppMessageBubbleAlignment.assistant,
+          child: Text('Chào bạn! Chúng ta sẽ cùng xác định cung Mọc.'),
+        ),
+      ),
+      _AuditState(
+        label: 'User, with timestamp',
+        build: (context) => const AppMessageBubble(
+          alignment: AppMessageBubbleAlignment.user,
+          timestamp: '14:24',
+          child: Text('Nhóm D'),
+        ),
+      ),
+      _AuditState(
+        label: 'User, no timestamp',
+        build: (context) => const AppMessageBubble(
+          alignment: AppMessageBubbleAlignment.user,
+          child: Text('Nhóm D'),
+        ),
       ),
     ],
   ),

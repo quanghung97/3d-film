@@ -99,9 +99,13 @@ class _LifelightAppState extends State<LifelightApp> {
                   onGenerateTitle: (context) =>
                       AppLocalizations.of(context)!.appTitle,
                   debugShowCheckedModeBanner: false,
-                  theme: AppTheme.light,
-                  darkTheme: AppTheme.dark,
-                  themeMode: ThemeMode.light,
+                  // AppTheme.western/.vedic currently resolve to identical
+                  // colors/typography (only mode-specific asset selection
+                  // differs, via AppThemeAssets), and themeMode was already
+                  // pinned to light — so darkTheme was unreachable dead
+                  // config. A single explicit theme is simplest and
+                  // behaviorally identical to before.
+                  theme: AppTheme.western,
                   locale: Locale(selectedLanguage),
                   routerConfig: _router,
                   localizationsDelegates:

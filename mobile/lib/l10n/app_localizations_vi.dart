@@ -1081,4 +1081,152 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get locationPermissionSettingsDismiss => 'Để sau';
+
+  @override
+  String get rectificationScreenTitle => 'Dò lại giờ sinh';
+
+  @override
+  String get rectificationIntroParagraph1 =>
+      'Giờ sinh chính xác là chìa khóa tối thượng để giải mã lá số tử vi và bản đồ cuộc đời (Life map).';
+
+  @override
+  String get rectificationIntroParagraph2 =>
+      'AI của chúng tôi sử dụng phương pháp Rectification cổ xưa bằng cách đối chiếu các mốc sự kiện lớn trong quá khứ để tìm ra chính xác thời khắc bạn chào đời.';
+
+  @override
+  String get rectificationIntroPromoFirstFree =>
+      'Lần hiệu chỉnh đầu tiên hoàn toàn miễn phí.';
+
+  @override
+  String get rectificationIntroStartButton => 'Bắt đầu';
+
+  @override
+  String get rectificationScreeningStepLabel => 'BƯỚC 1/2: SÀNG LỌC';
+
+  @override
+  String get rectificationScreeningTitle => 'Bạn có biết giờ sinh?';
+
+  @override
+  String get rectificationScreeningSubtitle =>
+      'Thông tin này giúp AI xác định hướng phân tích phù hợp.';
+
+  @override
+  String get rectificationScreeningOptionKnownExactly => 'Biết chính xác';
+
+  @override
+  String get rectificationScreeningOptionApproximateWindow =>
+      'Chỉ biết khoảng giờ';
+
+  @override
+  String get rectificationScreeningOptionUnknown => 'Không biết';
+
+  @override
+  String get rectificationScreeningNoteAdd => 'Thêm ghi chú';
+
+  @override
+  String get rectificationScreeningNoteHide => 'Ẩn ghi chú';
+
+  @override
+  String get rectificationScreeningNotePlaceholder =>
+      'Vd: Mẹ kể là sinh lúc chuẩn bị ăn cơm trưa, tầm khoảng 11h đến 1h chiều.';
+
+  @override
+  String get rectificationScreeningTimeEstimateTitle =>
+      'Bạn sinh vào buổi nào?';
+
+  @override
+  String get rectificationPeriodDawn => 'Bình minh';
+
+  @override
+  String get rectificationPeriodMorning => 'Sáng';
+
+  @override
+  String get rectificationPeriodNoon => 'Trưa';
+
+  @override
+  String get rectificationPeriodAfternoon => 'Chiều';
+
+  @override
+  String get rectificationPeriodEvening => 'Tối';
+
+  @override
+  String get rectificationPeriodLateNight => 'Đêm khuya';
+
+  @override
+  String get rectificationScreeningContinueButton => 'Tiếp tục';
+
+  @override
+  String rectificationQaStepLabel(int answered, int max) {
+    return 'BƯỚC 2/2: THÔNG TIN · $answered/$max';
+  }
+
+  @override
+  String get rectificationQaPriestName => 'The Priest';
+
+  @override
+  String get rectificationQaPriestSubtitle =>
+      'Đang phân tích bản đồ sao của bạn';
+
+  @override
+  String get rectificationQaComposerPlaceholder => 'Nhập câu trả lời...';
+
+  @override
+  String get rectificationQaResultLabel => 'Kết quả sơ bộ';
+
+  @override
+  String rectificationQaResultAscendantLabel(String ascSign) {
+    return 'Cung Mọc / Lagna: $ascSign';
+  }
+
+  @override
+  String get rectificationQaResultApplyButton => 'Áp dụng';
+
+  @override
+  String get rectificationQaResultSkipButton => 'Bỏ qua';
+
+  @override
+  String get rectificationApplySheetTimeLabel => 'Mốc thời gian chọn';
+
+  @override
+  String get rectificationApplySheetWarning =>
+      'Bạn có thể đổi phương án đã chọn trong vòng 2 ngày. Sau 2 ngày, lá số sẽ được cố định và cần rectify lại từ đầu để tinh chỉnh mới.';
+
+  @override
+  String get rectificationApplySheetWarningHighlight => '2 ngày';
+
+  @override
+  String get rectificationApplySheetConfirmButton => 'Xác nhận áp dụng';
+
+  @override
+  String get rectificationApplySheetBackButton => 'Quay lại';
+
+  @override
+  String get rectificationApplyToastSuccess =>
+      '🎉 Life map đã mở khóa! Bạn còn 2 ngày để đổi phương án miễn phí.';
+
+  @override
+  String get rectificationSwapCountdownLabel => 'Thời gian chỉnh sửa còn lại';
+
+  @override
+  String rectificationSwapCountdownValue(int days, int hours) {
+    return '$days ngày $hours giờ';
+  }
+
+  @override
+  String get rectificationSwapExplanation =>
+      'Bạn vẫn đang trong khoảng 2 ngày đổi phương án miễn phí. Vui lòng chọn một phương án khác bên dưới nếu muốn hiệu chỉnh lại:';
+
+  @override
+  String rectificationSwapConfidenceLabel(int score) {
+    return '$score% Tin cậy';
+  }
+
+  @override
+  String get rectificationSwapApplyNewOptionButton => 'Áp dụng phương án mới';
+
+  @override
+  String get rectificationSwapRectifyAgainPrompt => 'Hoặc muốn bắt đầu lại?';
+
+  @override
+  String get rectificationSwapRectifyAgainLink => 'Rectify lại';
 }

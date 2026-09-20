@@ -22,6 +22,10 @@ void main() {
     );
   });
 
+  test('formats a time as HH:MM (no seconds)', () {
+    expect(const TimeOfDay(hour: 9, minute: 7).toHHMM(), '09:07');
+  });
+
   test('formats a timestamp in the requested localized device time', () {
     expect(
       DateTime(

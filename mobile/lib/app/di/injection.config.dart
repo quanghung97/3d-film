@@ -51,6 +51,8 @@ import '../../data/onboarding/repositories/onboarding_repository_impl.dart'
     as _i733;
 import '../../data/payment/apis/payment_api.dart' as _i538;
 import '../../data/payment/repositories/payment_repository_impl.dart' as _i583;
+import '../../data/rectification/repositories/fake_rectification_repository.dart'
+    as _i260;
 import '../../data/user/apis/user_api.dart' as _i802;
 import '../../data/user/repositories/interpretation_preferences_repository_impl.dart'
     as _i156;
@@ -64,6 +66,7 @@ import '../../domain/notification/i_notification_repository.dart' as _i886;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
+import '../../domain/rectification/i_rectification_repository.dart' as _i605;
 import '../../domain/user/i_interpretation_preferences_repository.dart'
     as _i242;
 import '../../domain/user/i_user_repository.dart' as _i553;
@@ -84,6 +87,12 @@ import '../../presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart'
     as _i402;
 import '../../presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart'
     as _i912;
+import '../../presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart'
+    as _i621;
+import '../../presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart'
+    as _i108;
+import '../../presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart'
+    as _i1021;
 import 'conversation_cache_module.dart' as _i659;
 import 'network_module.dart' as _i567;
 import 'vendor_module.dart' as _i320;
@@ -132,6 +141,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i396.IClientMessageIdGenerator>(
       () => const _i396.UuidClientMessageIdGenerator(),
     );
+    gh.lazySingleton<_i605.IRectificationRepository>(
+      () => _i260.FakeRectificationRepository(),
+    );
     gh.lazySingleton<_i313.AppLanguageBloc>(
       () => _i313.AppLanguageBloc(gh<_i571.SecureStore>()),
     );
@@ -141,6 +153,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i741.AppLanguageManager>(),
       ),
       instanceName: 'dio.main',
+    );
+    gh.factory<_i621.RectificationQaBloc>(
+      () => _i621.RectificationQaBloc(gh<_i605.IRectificationRepository>()),
+    );
+    gh.factory<_i108.RectificationScreeningBloc>(
+      () => _i108.RectificationScreeningBloc(
+        gh<_i605.IRectificationRepository>(),
+      ),
+    );
+    gh.factory<_i1021.RectificationSwapBloc>(
+      () => _i1021.RectificationSwapBloc(gh<_i605.IRectificationRepository>()),
     );
     gh.factory<_i571.AskApi>(
       () => _i571.AskApi(gh<_i361.Dio>(instanceName: 'dio.main')),

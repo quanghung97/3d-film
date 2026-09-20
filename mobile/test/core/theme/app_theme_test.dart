@@ -28,8 +28,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(AppTheme.light.textTheme.titleLarge, isNotNull);
-    expect(AppTheme.dark.textTheme.headlineSmall, isNotNull);
+    expect(AppTheme.western.textTheme.titleLarge, isNotNull);
+    expect(AppTheme.vedic.textTheme.headlineSmall, isNotNull);
     final textTheme = Theme.of(
       tester.element(find.text('Page title')),
     ).textTheme;
@@ -168,8 +168,8 @@ Widget _harness(Widget child, {ThemeMode mode = ThemeMode.system}) =>
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
       builder: (context, _) => MaterialApp(
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
+        theme: AppTheme.western,
+        darkTheme: AppTheme.vedic,
         themeMode: mode,
         home: child,
       ),

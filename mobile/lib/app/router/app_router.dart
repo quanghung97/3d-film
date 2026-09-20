@@ -25,6 +25,13 @@ import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/addre
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/presentation/pin_setup/pin_setup_screen.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
+import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
+import 'package:lifelight/presentation/rectification/qa/rectification_qa_screen.dart';
+import 'package:lifelight/presentation/rectification/screening/rectification_screening_screen.dart';
+import 'package:lifelight/presentation/rectification/swap/rectification_swap_screen.dart';
 import 'package:lifelight/presentation/splash/splash_screen.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/paywall_screen.dart';
@@ -65,6 +72,10 @@ const Set<String> _authenticatedReachable = {
   Routes.pinSetup,
   Routes.settingReadingVoice,
   Routes.settingReadingDepth,
+  Routes.rectification,
+  Routes.rectificationScreening,
+  Routes.rectificationQa,
+  Routes.rectificationSwap,
 };
 
 /// Paths an authenticated user still completing onboarding may access.
@@ -156,10 +167,9 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                   acceptedSeed: acceptedSeed,
                 );
           return BlocProvider<ConversationDetailBloc>(
-            create: (_) =>
-                sl<ConversationDetailBloc>(
-                  param1: authBloc.state.user?.id ?? '',
-                )..add(startEvent),
+            create: (_) => sl<ConversationDetailBloc>(
+              param1: authBloc.state.user?.id ?? '',
+            )..add(startEvent),
             child: const ConversationDetailScreen(),
           );
         },
@@ -222,6 +232,55 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         name: Routes.settingReadingDepth,
         builder: (context, state) => const SettingReadingDepthScreen(),
       ),
+      GoRoute(
+        path: Routes.rectification,
+        name: Routes.rectification,
+        builder: (context, state) => const RectificationIntroScreen(),
+      ),
+      GoRoute(
+        path: Routes.rectificationScreening,
+        name: Routes.rectificationScreening,
+        builder: (context, state) => BlocProvider<RectificationScreeningBloc>(
+          create: (_) => sl<RectificationScreeningBloc>(),
+          child: const RectificationScreeningScreen(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.rectificationQa,
+        name: Routes.rectificationQa,
+        builder: (context, state) {
+          final sessionId = state.pathParameters['sessionId'];
+          if (sessionId == null || sessionId.trim().isEmpty) {
+            return _PlaceholderScreen(
+              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+            );
+          }
+          return BlocProvider<RectificationQaBloc>(
+            create: (_) =>
+                sl<RectificationQaBloc>()
+                  ..add(RectificationQaEvent.started(sessionId)),
+            child: const RectificationQaScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.rectificationSwap,
+        name: Routes.rectificationSwap,
+        builder: (context, state) {
+          final sessionId = state.pathParameters['sessionId'];
+          if (sessionId == null || sessionId.trim().isEmpty) {
+            return _PlaceholderScreen(
+              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+            );
+          }
+          return BlocProvider<RectificationSwapBloc>(
+            create: (_) =>
+                sl<RectificationSwapBloc>()
+                  ..add(RectificationSwapEvent.started(sessionId)),
+            child: const RectificationSwapScreen(),
+          );
+        },
+      ),
     ],
     errorBuilder: (context, state) => _PlaceholderScreen(
       AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
@@ -266,7 +325,9 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
 
 bool _isAuthenticatedReachable(String location) =>
     _authenticatedReachable.contains(location) ||
-    Routes.isConversationDetailPath(location);
+    Routes.isConversationDetailPath(location) ||
+    Routes.isRectificationQaPath(location) ||
+    Routes.isRectificationSwapPath(location);
 
 /// Temporary route target shown until a real screen task fills its builder.
 class _PlaceholderScreen extends StatelessWidget {

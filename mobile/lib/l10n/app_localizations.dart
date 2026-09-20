@@ -1994,6 +1994,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not now'**
   String get locationPermissionSettingsDismiss;
+
+  /// Top-bar title on every Flow E screen (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Birth Time Rectification'**
+  String get rectificationScreenTitle;
+
+  /// E1 intro screen, first paragraph
+  ///
+  /// In en, this message translates to:
+  /// **'An accurate birth time is the ultimate key to unlocking your natal chart and Life map.'**
+  String get rectificationIntroParagraph1;
+
+  /// E1 intro screen, second paragraph
+  ///
+  /// In en, this message translates to:
+  /// **'Our AI uses the ancient Rectification method, cross-referencing major life events to pinpoint the exact moment you were born.'**
+  String get rectificationIntroParagraph2;
+
+  /// E1 intro screen promo box (REQ-RECT-01, first-session-free)
+  ///
+  /// In en, this message translates to:
+  /// **'Your first rectification is completely free.'**
+  String get rectificationIntroPromoFirstFree;
+
+  /// E1 intro screen primary CTA (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get rectificationIntroStartButton;
+
+  /// E2/E3 screening screen eyebrow (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'STEP 1/2: SCREENING'**
+  String get rectificationScreeningStepLabel;
+
+  /// E2/E3 screening screen heading (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Do you know your birth time?'**
+  String get rectificationScreeningTitle;
+
+  /// E2/E3 screening screen sub-heading
+  ///
+  /// In en, this message translates to:
+  /// **'This information helps AI determine the right analysis direction.'**
+  String get rectificationScreeningSubtitle;
+
+  /// Screening radio option 1 (expands the inline time picker; SRS 0.1 "Biết chính xác", corrected from a Figma copy defect recorded as G-06 in the audit)
+  ///
+  /// In en, this message translates to:
+  /// **'I know exactly'**
+  String get rectificationScreeningOptionKnownExactly;
+
+  /// Screening radio option 2 (SRS 0.1 "Chỉ biết khoảng giờ"; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Only know approximate time'**
+  String get rectificationScreeningOptionApproximateWindow;
+
+  /// Screening radio option 3 (SRS 0.1 "Không biết"; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t know'**
+  String get rectificationScreeningOptionUnknown;
+
+  /// Expandable free-text note trigger, collapsed state (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get rectificationScreeningNoteAdd;
+
+  /// Expandable free-text note trigger, expanded state (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Hide note'**
+  String get rectificationScreeningNoteHide;
+
+  /// Placeholder text for the screening note textarea (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.'**
+  String get rectificationScreeningNotePlaceholder;
+
+  /// Birth-period chip section heading
+  ///
+  /// In en, this message translates to:
+  /// **'What time of day were you born?'**
+  String get rectificationScreeningTimeEstimateTitle;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn'**
+  String get rectificationPeriodDawn;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get rectificationPeriodMorning;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Noon'**
+  String get rectificationPeriodNoon;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get rectificationPeriodAfternoon;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get rectificationPeriodEvening;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Late night'**
+  String get rectificationPeriodLateNight;
+
+  /// E2/E3 screening screen primary CTA (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get rectificationScreeningContinueButton;
+
+  /// Q&A screen eyebrow; the "answered/max" counter is an SRS-driven addition with no Figma source (G-02/G-03, REQ-RECT-05)
+  ///
+  /// In en, this message translates to:
+  /// **'STEP 2/2: INFORMATION · {answered}/{max}'**
+  String rectificationQaStepLabel(int answered, int max);
+
+  /// Q&A assistant persona name (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'The Priest'**
+  String get rectificationQaPriestName;
+
+  /// Q&A assistant persona subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing your star chart'**
+  String get rectificationQaPriestSubtitle;
+
+  /// Q&A composer text-field placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your answer...'**
+  String get rectificationQaComposerPlaceholder;
+
+  /// Terminal result card label (Figma copy: "Kết quả sơ bộ")
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary result'**
+  String get rectificationQaResultLabel;
+
+  /// Terminal result card ascendant line (Figma copy: "Cung Mọc / Lagna: {ascSign}") — no ARB key existed for this dynamic line; added by Task 4
+  ///
+  /// In en, this message translates to:
+  /// **'Ascendant / Lagna: {ascSign}'**
+  String rectificationQaResultAscendantLabel(String ascSign);
+
+  /// Terminal result card primary action (REQ-RECT-02)
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get rectificationQaResultApplyButton;
+
+  /// Terminal result card secondary action (REQ-RECT-03)
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get rectificationQaResultSkipButton;
+
+  /// E7 apply confirm sheet header label (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Birth Time'**
+  String get rectificationApplySheetTimeLabel;
+
+  /// E7 apply confirm sheet warning plate (REQ-RECT-02, free-swap window)
+  ///
+  /// In en, this message translates to:
+  /// **'You can change your selected time within 2 days. After that, your chart will be locked and you\'ll need to start a new rectification to refine it.'**
+  String get rectificationApplySheetWarning;
+
+  /// E7 apply confirm sheet warning plate's styled run (Figma HAS_RICH_RUNS, gradient fill) — first occurrence of this phrase inside rectificationApplySheetWarning
+  ///
+  /// In en, this message translates to:
+  /// **'2 days'**
+  String get rectificationApplySheetWarningHighlight;
+
+  /// E7 apply confirm sheet primary action (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm & Apply'**
+  String get rectificationApplySheetConfirmButton;
+
+  /// E7 apply confirm sheet secondary action (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Go Back'**
+  String get rectificationApplySheetBackButton;
+
+  /// N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 Life map unlocked! You have 2 days left to change your option for free.'**
+  String get rectificationApplyToastSuccess;
+
+  /// E8 swap list promo-box label (Figma copy: "Thời gian chỉnh sửa còn lại")
+  ///
+  /// In en, this message translates to:
+  /// **'Time remaining to edit'**
+  String get rectificationSwapCountdownLabel;
+
+  /// E8 swap list countdown value, hour-granular per the Figma design (G-05)
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d {hours}h'**
+  String rectificationSwapCountdownValue(int days, int hours);
+
+  /// E8 swap list explanatory paragraph
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re still within the 2-day free-swap window. Please pick another option below if you\'d like to adjust further:'**
+  String get rectificationSwapExplanation;
+
+  /// E8 swap list per-option confidence label (D-3, confidenceScore)
+  ///
+  /// In en, this message translates to:
+  /// **'{score}% Confidence'**
+  String rectificationSwapConfidenceLabel(int score);
+
+  /// E8 swap list primary CTA (Figma copy: "Áp dụng phương án mới")
+  ///
+  /// In en, this message translates to:
+  /// **'Apply new option'**
+  String get rectificationSwapApplyNewOptionButton;
+
+  /// E8 swap list static prompt before the Rectify-again link (Figma copy: "Hoặc muốn bắt đầu lại?") — missing from the original ARB pass, added here (see handoff report)
+  ///
+  /// In en, this message translates to:
+  /// **'Or want to start over?'**
+  String get rectificationSwapRectifyAgainPrompt;
+
+  /// E8 swap list link CTA to start a new session (Figma copy: "Rectify lại")
+  ///
+  /// In en, this message translates to:
+  /// **'Rectify again'**
+  String get rectificationSwapRectifyAgainLink;
 }
 
 class _AppLocalizationsDelegate

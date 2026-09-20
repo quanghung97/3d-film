@@ -16,7 +16,7 @@ void main() {
 
     await tester.pumpWidget(
       Theme(
-        data: AppTheme.dark,
+        data: AppTheme.vedic,
         child: Builder(
           builder: (context) {
             scaffoldColor = context.appColors.bg.scaffold;
@@ -34,7 +34,7 @@ void main() {
 
     await tester.pumpWidget(
       Theme(
-        data: AppTheme.dark,
+        data: AppTheme.vedic,
         child: Builder(
           builder: (context) {
             textColors = context.appColors.text;
@@ -55,7 +55,7 @@ void main() {
 
     await tester.pumpWidget(
       Theme(
-        data: AppTheme.dark,
+        data: AppTheme.vedic,
         child: Builder(
           builder: (context) {
             colors = context.appColors;

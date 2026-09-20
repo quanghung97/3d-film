@@ -121,6 +121,38 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'keeps both plan cards the same height when one price text is much longer',
+    (tester) async {
+      final iap = _FakeIapService(
+        annualPriceDisplay: r'$1,999,999.00 billed once per year total',
+      );
+      final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+      addTearDown(paywallBloc.close);
+      addTearDown(iap.dispose);
+      await _pumpPaywall(tester, paywallBloc);
+
+      final monthlyHeight = tester
+          .renderObject<RenderBox>(
+            find.byKey(PaywallKey.planCard(StoreProductId.monthly.wireValue)),
+          )
+          .size
+          .height;
+      final annualHeight = tester
+          .renderObject<RenderBox>(
+            find.byKey(PaywallKey.planCard(StoreProductId.annual.wireValue)),
+          )
+          .size
+          .height;
+
+      expect(
+        monthlyHeight,
+        annualHeight,
+        reason: 'plan cards must share height even when one price wraps',
+      );
+    },
+  );
 }
 
 const _product = IapProduct(
@@ -138,7 +170,7 @@ Future<Future<PaywallResult?>> _pumpPaywall(
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
       builder: (context, _) => MaterialApp.router(
-        theme: AppTheme.light,
+        theme: AppTheme.western,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -192,6 +224,9 @@ class _PaywallLauncherState extends State<_PaywallLauncher> {
 }
 
 final class _FakeIapService implements IIapService {
+  _FakeIapService({this.annualPriceDisplay = r'$99.99'});
+
+  final String annualPriceDisplay;
   final _purchaseController = StreamController<IapPurchase>.broadcast();
 
   @override
@@ -208,12 +243,12 @@ final class _FakeIapService implements IIapService {
   Future<void> dispose() => _purchaseController.close();
 
   @override
-  Future<List<IapProduct>> queryProducts() async => const [
+  Future<List<IapProduct>> queryProducts() async => [
     _product,
     IapProduct(
       productId: StoreProductId.annual,
       title: 'Yearly',
-      priceDisplay: r'$99.99',
+      priceDisplay: annualPriceDisplay,
     ),
   ];
 

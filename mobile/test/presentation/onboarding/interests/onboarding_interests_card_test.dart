@@ -21,7 +21,7 @@ void main() {
   });
 
   testWidgets('uses semantic app colors for card content', (tester) async {
-    final baseColors = AppTheme.light.extension<AppColors>()!;
+    final baseColors = AppTheme.western.extension<AppColors>()!;
     const descriptionColor = Color(0xFF123456);
     const promptColor = Color(0xFF234567);
     const dividerColor = Color(0xFF345678);
@@ -37,7 +37,7 @@ void main() {
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp(
-          theme: AppTheme.light.copyWith(extensions: [appColors]),
+          theme: AppTheme.western.copyWith(extensions: [appColors]),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
@@ -76,7 +76,7 @@ void main() {
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp(
-          theme: AppTheme.light,
+          theme: AppTheme.western,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(

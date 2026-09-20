@@ -366,7 +366,7 @@ Widget _harness({
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -389,7 +389,7 @@ Widget _routerHarness({required AuthBloc authBloc, required GoRouter router}) =>
       builder: (context, _) => BlocProvider<AuthBloc>.value(
         value: authBloc,
         child: MaterialApp.router(
-          theme: AppTheme.light,
+          theme: AppTheme.western,
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,

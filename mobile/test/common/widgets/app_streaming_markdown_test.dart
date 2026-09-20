@@ -193,7 +193,7 @@ void main() {
 Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     home: Scaffold(body: child),
   ),
 );

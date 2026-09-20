@@ -119,7 +119,7 @@ Widget _routerHarness(AuthBloc authBloc, GoRouter router) => ScreenUtilPlusInit(
   builder: (context, _) => BlocProvider<AuthBloc>.value(
     value: authBloc,
     child: MaterialApp.router(
-      theme: AppTheme.light,
+      theme: AppTheme.western,
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

@@ -3,8 +3,8 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
 
 /// Shared page scaffold: gradient background, optional back button, and a
 /// consistent safe-area padded body. Every screen composes this instead of a
@@ -93,6 +93,8 @@ class AppScaffold extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.titleTextStyle,
+    this.backgroundKey,
+    this.trailing,
     super.key,
   });
 
@@ -101,6 +103,13 @@ class AppScaffold extends StatelessWidget {
   final String? subtitle;
   final TextStyle? titleTextStyle;
 
+  /// Optional key forwarded to the background image for feature-level tests.
+  final Key? backgroundKey;
+
+  /// Optional trailing widget forwarded to [AppBarWrapper] (e.g.
+  /// rectification's step-progress indicator).
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -108,7 +117,10 @@ class AppScaffold extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Assets.images.imageOnboardingBackground.image(fit: BoxFit.cover),
+          context.appThemeAssets.backgroundImage.image(
+            key: backgroundKey,
+            fit: BoxFit.cover,
+          ),
           SafeArea(
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -118,9 +130,12 @@ class AppScaffold extends StatelessWidget {
                   AppBarWrapper(
                     title: title,
                     description: subtitle,
-                    titleStyle: context.textTheme.body.text1.medium.copyWith(
-                      color: context.appColors.text.base.white,
-                    ),
+                    trailing: trailing,
+                    titleStyle:
+                        titleTextStyle ??
+                        context.textTheme.body.text1.medium.copyWith(
+                          color: context.appColors.text.base.white,
+                        ),
                   ),
                   // Main page content
                   Expanded(child: body),

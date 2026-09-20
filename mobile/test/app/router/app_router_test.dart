@@ -141,6 +141,10 @@ void main() {
         Routes.onboarding,
       );
       expect(
+        await _redirectFor(router, context, Routes.rectification),
+        Routes.onboarding,
+      );
+      expect(
         await _redirectFor(router, context, Routes.ahaMoment),
         Routes.onboarding,
       );
@@ -182,10 +186,7 @@ void main() {
     authBloc.setState(const AuthState.authenticated(_user));
 
     expect(await _redirectFor(router, context, _conversationListPath), isNull);
-    expect(
-      await _redirectFor(router, context, _conversationDraftPath),
-      isNull,
-    );
+    expect(await _redirectFor(router, context, _conversationDraftPath), isNull);
     expect(
       await _redirectFor(router, context, '/conversations/conversation-1'),
       isNull,
@@ -207,6 +208,34 @@ void main() {
       Routes.home,
     );
   });
+
+  testWidgets(
+    'reaches concrete rectification Q&A/swap session locations without '
+    'bouncing to Home',
+    (tester) async {
+      final authBloc = _TestAuthBloc();
+      final router = buildAppRouter(authBloc);
+      final context = await _buildContext(tester);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
+
+      authBloc.setState(const AuthState.authenticated(_user));
+
+      expect(await _redirectFor(router, context, _rectificationQaPath), isNull);
+      expect(
+        await _redirectFor(router, context, _rectificationSwapPath),
+        isNull,
+      );
+      expect(
+        await _redirectFor(router, context, '$_rectificationQaPath/extra'),
+        Routes.home,
+      );
+      expect(
+        await _redirectFor(router, context, '$_rectificationSwapPath/extra'),
+        Routes.home,
+      );
+    },
+  );
 }
 
 const _legacyAskReadReplyLocation = '/ask-read-reply/turn-1';
@@ -214,6 +243,8 @@ const _conversationListPath = '/conversations';
 const _conversationDraftPath = '/conversations/new';
 const _legacyAskLetterListPath = '/ask-letters';
 const _legacyAskPriestPath = '/ask-the-priest';
+const _rectificationQaPath = '/rectification/qa/session-1';
+const _rectificationSwapPath = '/rectification/swap/session-1';
 
 Widget _routerHarness(GoRouter router, AuthBloc authBloc) =>
     BlocProvider<AuthBloc>.value(
@@ -221,7 +252,7 @@ Widget _routerHarness(GoRouter router, AuthBloc authBloc) =>
       child: ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp.router(
-          theme: AppTheme.light,
+          theme: AppTheme.western,
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -273,13 +304,10 @@ const _redirectCases = <_RedirectCase>[
   _RedirectCase(AuthState.initial(), Routes.home, Routes.splash),
   _RedirectCase(AuthState.loading(), Routes.login, Routes.splash),
   _RedirectCase(AuthState.authenticated(_user), Routes.home, null),
-  _RedirectCase(
-    AuthState.authenticated(_user),
-    Routes.conversationDraft,
-    null,
-  ),
+  _RedirectCase(AuthState.authenticated(_user), Routes.conversationDraft, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.paywall, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.componentAudit, null),
+  _RedirectCase(AuthState.authenticated(_user), Routes.rectification, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.onboarding, Routes.home),
   _RedirectCase(AuthState.unauthenticated(), Routes.onboarding, Routes.login),
   _RedirectCase(AuthState.unauthenticated(), Routes.login, null),

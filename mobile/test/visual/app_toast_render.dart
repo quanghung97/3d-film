@@ -62,7 +62,7 @@ void main() {
         ScreenUtilPlusInit(
           designSize: const Size(390, 844),
           builder: (context, _) => MaterialApp(
-            theme: AppTheme.dark,
+            theme: AppTheme.vedic,
             locale: const Locale('vi'),
             localizationsDelegates: AppLocalizations.localizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,

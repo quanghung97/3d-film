@@ -147,6 +147,24 @@ final class AppBodyTypography {
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+
+  /// 10px/127.43% caption used for message bubble timestamps
+  /// (Figma `303:1437` / `303:1441`).
+  TextStyle get text6 => _text.bodySmall!.copyWith(
+    fontSize: 10.sp,
+    height: 1.2743,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 14px/127.43% caption, the same intrinsic-% metric as [text6] one size
+  /// up — used through `.normal` for the rectification step label (Figma
+  /// `297:1274`, Manjari 400/14).
+  TextStyle get text4Caption => _text.bodyMedium!.copyWith(
+    height: 1.2743,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
   TextStyle get secondary => compact.copyWith(color: _secondary);
 }
 

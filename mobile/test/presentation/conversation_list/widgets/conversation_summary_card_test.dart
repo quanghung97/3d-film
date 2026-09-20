@@ -116,7 +116,7 @@ Widget _card(String preview) => ConversationSummaryCard(
 Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.dark,
+    theme: AppTheme.vedic,
     home: Scaffold(body: child),
   ),
 );

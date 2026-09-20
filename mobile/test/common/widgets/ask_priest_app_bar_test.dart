@@ -47,7 +47,7 @@ void main() {
 Widget _harness(AuthBloc bloc) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.dark,
+    theme: AppTheme.vedic,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,

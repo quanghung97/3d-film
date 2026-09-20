@@ -1072,4 +1072,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationPermissionSettingsDismiss => 'Not now';
+
+  @override
+  String get rectificationScreenTitle => 'Birth Time Rectification';
+
+  @override
+  String get rectificationIntroParagraph1 =>
+      'An accurate birth time is the ultimate key to unlocking your natal chart and Life map.';
+
+  @override
+  String get rectificationIntroParagraph2 =>
+      'Our AI uses the ancient Rectification method, cross-referencing major life events to pinpoint the exact moment you were born.';
+
+  @override
+  String get rectificationIntroPromoFirstFree =>
+      'Your first rectification is completely free.';
+
+  @override
+  String get rectificationIntroStartButton => 'Start';
+
+  @override
+  String get rectificationScreeningStepLabel => 'STEP 1/2: SCREENING';
+
+  @override
+  String get rectificationScreeningTitle => 'Do you know your birth time?';
+
+  @override
+  String get rectificationScreeningSubtitle =>
+      'This information helps AI determine the right analysis direction.';
+
+  @override
+  String get rectificationScreeningOptionKnownExactly => 'I know exactly';
+
+  @override
+  String get rectificationScreeningOptionApproximateWindow =>
+      'Only know approximate time';
+
+  @override
+  String get rectificationScreeningOptionUnknown => 'Don\'t know';
+
+  @override
+  String get rectificationScreeningNoteAdd => 'Add note';
+
+  @override
+  String get rectificationScreeningNoteHide => 'Hide note';
+
+  @override
+  String get rectificationScreeningNotePlaceholder =>
+      'E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.';
+
+  @override
+  String get rectificationScreeningTimeEstimateTitle =>
+      'What time of day were you born?';
+
+  @override
+  String get rectificationPeriodDawn => 'Dawn';
+
+  @override
+  String get rectificationPeriodMorning => 'Morning';
+
+  @override
+  String get rectificationPeriodNoon => 'Noon';
+
+  @override
+  String get rectificationPeriodAfternoon => 'Afternoon';
+
+  @override
+  String get rectificationPeriodEvening => 'Evening';
+
+  @override
+  String get rectificationPeriodLateNight => 'Late night';
+
+  @override
+  String get rectificationScreeningContinueButton => 'Continue';
+
+  @override
+  String rectificationQaStepLabel(int answered, int max) {
+    return 'STEP 2/2: INFORMATION · $answered/$max';
+  }
+
+  @override
+  String get rectificationQaPriestName => 'The Priest';
+
+  @override
+  String get rectificationQaPriestSubtitle => 'Analyzing your star chart';
+
+  @override
+  String get rectificationQaComposerPlaceholder => 'Enter your answer...';
+
+  @override
+  String get rectificationQaResultLabel => 'Preliminary result';
+
+  @override
+  String rectificationQaResultAscendantLabel(String ascSign) {
+    return 'Ascendant / Lagna: $ascSign';
+  }
+
+  @override
+  String get rectificationQaResultApplyButton => 'Apply';
+
+  @override
+  String get rectificationQaResultSkipButton => 'Skip';
+
+  @override
+  String get rectificationApplySheetTimeLabel => 'Selected Birth Time';
+
+  @override
+  String get rectificationApplySheetWarning =>
+      'You can change your selected time within 2 days. After that, your chart will be locked and you\'ll need to start a new rectification to refine it.';
+
+  @override
+  String get rectificationApplySheetWarningHighlight => '2 days';
+
+  @override
+  String get rectificationApplySheetConfirmButton => 'Confirm & Apply';
+
+  @override
+  String get rectificationApplySheetBackButton => 'Go Back';
+
+  @override
+  String get rectificationApplyToastSuccess =>
+      '🎉 Life map unlocked! You have 2 days left to change your option for free.';
+
+  @override
+  String get rectificationSwapCountdownLabel => 'Time remaining to edit';
+
+  @override
+  String rectificationSwapCountdownValue(int days, int hours) {
+    return '${days}d ${hours}h';
+  }
+
+  @override
+  String get rectificationSwapExplanation =>
+      'You\'re still within the 2-day free-swap window. Please pick another option below if you\'d like to adjust further:';
+
+  @override
+  String rectificationSwapConfidenceLabel(int score) {
+    return '$score% Confidence';
+  }
+
+  @override
+  String get rectificationSwapApplyNewOptionButton => 'Apply new option';
+
+  @override
+  String get rectificationSwapRectifyAgainPrompt => 'Or want to start over?';
+
+  @override
+  String get rectificationSwapRectifyAgainLink => 'Rectify again';
 }

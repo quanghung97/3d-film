@@ -10,11 +10,16 @@ class AppInputCounter extends StatelessWidget {
   const AppInputCounter({
     required this.controller,
     required this.maxLength,
+    this.textKey,
     super.key,
   });
 
   final TextEditingController controller;
   final int maxLength;
+
+  /// Optional key for the rendered [Text], overriding the shared
+  /// [AppInputKey.counter] when a screen mounts more than one textarea.
+  final Key? textKey;
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +30,7 @@ class AppInputCounter extends StatelessWidget {
       valueListenable: controller,
       builder: (context, value, _) => Text(
         l10n.inputCharacterCount(value.text.characters.length, maxLength),
-        key: AppInputKey.counter,
+        key: textKey ?? AppInputKey.counter,
         textAlign: TextAlign.right,
         style: typography.label.small.copyWith(
           fontFamily: AppTokenFontFamilies.normal,

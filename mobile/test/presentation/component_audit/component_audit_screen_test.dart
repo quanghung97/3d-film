@@ -23,6 +23,8 @@ const _expectedEntries = <String>[
   'appBtnBg',
   'appCardBg',
   'appDialogBg',
+  'appSegmentedProgress',
+  'appMessageBubble',
   'appToast',
 ];
 
@@ -132,7 +134,7 @@ void main() {
     );
     expect(preview, findsOneWidget);
     final decoration = tester.widget<DecoratedBox>(preview).decoration;
-    final colors = AppTheme.light.extension<AppColors>()!;
+    final colors = AppTheme.western.extension<AppColors>()!;
     expect((decoration as BoxDecoration).color, colors.surface.frame);
     expect(tester.takeException(), isNull);
   });
@@ -141,7 +143,7 @@ void main() {
 Widget _harness() => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: const ComponentAuditScreen(),

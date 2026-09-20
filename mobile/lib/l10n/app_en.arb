@@ -521,5 +521,119 @@
   "locationPermissionSettingsTitle": "Turn on location access",
   "locationPermissionSettingsDescription": "Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.",
   "locationPermissionSettingsOpenAction": "Open Settings",
-  "locationPermissionSettingsDismiss": "Not now"
+  "locationPermissionSettingsDismiss": "Not now",
+
+  "rectificationScreenTitle": "Birth Time Rectification",
+  "@rectificationScreenTitle": {"description": "Top-bar title on every Flow E screen (Figma copy)"},
+
+  "rectificationIntroParagraph1": "An accurate birth time is the ultimate key to unlocking your natal chart and Life map.",
+  "@rectificationIntroParagraph1": {"description": "E1 intro screen, first paragraph"},
+  "rectificationIntroParagraph2": "Our AI uses the ancient Rectification method, cross-referencing major life events to pinpoint the exact moment you were born.",
+  "@rectificationIntroParagraph2": {"description": "E1 intro screen, second paragraph"},
+  "rectificationIntroPromoFirstFree": "Your first rectification is completely free.",
+  "@rectificationIntroPromoFirstFree": {"description": "E1 intro screen promo box (REQ-RECT-01, first-session-free)"},
+  "rectificationIntroStartButton": "Start",
+  "@rectificationIntroStartButton": {"description": "E1 intro screen primary CTA (Figma copy)"},
+
+  "rectificationScreeningStepLabel": "STEP 1/2: SCREENING",
+  "@rectificationScreeningStepLabel": {"description": "E2/E3 screening screen eyebrow (Figma copy)"},
+  "rectificationScreeningTitle": "Do you know your birth time?",
+  "@rectificationScreeningTitle": {"description": "E2/E3 screening screen heading (Figma copy)"},
+  "rectificationScreeningSubtitle": "This information helps AI determine the right analysis direction.",
+  "@rectificationScreeningSubtitle": {"description": "E2/E3 screening screen sub-heading"},
+  "rectificationScreeningOptionKnownExactly": "I know exactly",
+  "@rectificationScreeningOptionKnownExactly": {"description": "Screening radio option 1 (expands the inline time picker; SRS 0.1 \"Biết chính xác\", corrected from a Figma copy defect recorded as G-06 in the audit)"},
+  "rectificationScreeningOptionApproximateWindow": "Only know approximate time",
+  "@rectificationScreeningOptionApproximateWindow": {"description": "Screening radio option 2 (SRS 0.1 \"Chỉ biết khoảng giờ\"; Figma copy)"},
+  "rectificationScreeningOptionUnknown": "Don't know",
+  "@rectificationScreeningOptionUnknown": {"description": "Screening radio option 3 (SRS 0.1 \"Không biết\"; Figma copy)"},
+  "rectificationScreeningNoteAdd": "Add note",
+  "@rectificationScreeningNoteAdd": {"description": "Expandable free-text note trigger, collapsed state (Figma copy)"},
+  "rectificationScreeningNoteHide": "Hide note",
+  "@rectificationScreeningNoteHide": {"description": "Expandable free-text note trigger, expanded state (Figma copy)"},
+  "rectificationScreeningNotePlaceholder": "E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.",
+  "@rectificationScreeningNotePlaceholder": {"description": "Placeholder text for the screening note textarea (Figma copy)"},
+  "rectificationScreeningTimeEstimateTitle": "What time of day were you born?",
+  "@rectificationScreeningTimeEstimateTitle": {"description": "Birth-period chip section heading"},
+  "rectificationPeriodDawn": "Dawn",
+  "@rectificationPeriodDawn": {"description": "Birth-period chip (SRS 0.2; Figma copy)"},
+  "rectificationPeriodMorning": "Morning",
+  "@rectificationPeriodMorning": {"description": "Birth-period chip (SRS 0.2; Figma copy)"},
+  "rectificationPeriodNoon": "Noon",
+  "@rectificationPeriodNoon": {"description": "Birth-period chip (SRS 0.2; Figma copy)"},
+  "rectificationPeriodAfternoon": "Afternoon",
+  "@rectificationPeriodAfternoon": {"description": "Birth-period chip (SRS 0.2; Figma copy)"},
+  "rectificationPeriodEvening": "Evening",
+  "@rectificationPeriodEvening": {"description": "Birth-period chip (SRS 0.2; Figma copy)"},
+  "rectificationPeriodLateNight": "Late night",
+  "@rectificationPeriodLateNight": {"description": "Birth-period chip (SRS 0.2; Figma copy)"},
+  "rectificationScreeningContinueButton": "Continue",
+  "@rectificationScreeningContinueButton": {"description": "E2/E3 screening screen primary CTA (Figma copy)"},
+
+  "rectificationQaStepLabel": "STEP 2/2: INFORMATION · {answered}/{max}",
+  "@rectificationQaStepLabel": {
+    "description": "Q&A screen eyebrow; the \"answered/max\" counter is an SRS-driven addition with no Figma source (G-02/G-03, REQ-RECT-05)",
+    "placeholders": {
+      "answered": {"type": "int"},
+      "max": {"type": "int"}
+    }
+  },
+  "rectificationQaPriestName": "The Priest",
+  "@rectificationQaPriestName": {"description": "Q&A assistant persona name (Figma copy)"},
+  "rectificationQaPriestSubtitle": "Analyzing your star chart",
+  "@rectificationQaPriestSubtitle": {"description": "Q&A assistant persona subtitle"},
+  "rectificationQaComposerPlaceholder": "Enter your answer...",
+  "@rectificationQaComposerPlaceholder": {"description": "Q&A composer text-field placeholder"},
+  "rectificationQaResultLabel": "Preliminary result",
+  "@rectificationQaResultLabel": {"description": "Terminal result card label (Figma copy: \"Kết quả sơ bộ\")"},
+  "rectificationQaResultAscendantLabel": "Ascendant / Lagna: {ascSign}",
+  "@rectificationQaResultAscendantLabel": {
+    "description": "Terminal result card ascendant line (Figma copy: \"Cung Mọc / Lagna: {ascSign}\") — no ARB key existed for this dynamic line; added by Task 4",
+    "placeholders": {
+      "ascSign": {"type": "String"}
+    }
+  },
+  "rectificationQaResultApplyButton": "Apply",
+  "@rectificationQaResultApplyButton": {"description": "Terminal result card primary action (REQ-RECT-02)"},
+  "rectificationQaResultSkipButton": "Skip",
+  "@rectificationQaResultSkipButton": {"description": "Terminal result card secondary action (REQ-RECT-03)"},
+
+  "rectificationApplySheetTimeLabel": "Selected Birth Time",
+  "@rectificationApplySheetTimeLabel": {"description": "E7 apply confirm sheet header label (Figma copy)"},
+  "rectificationApplySheetWarning": "You can change your selected time within 2 days. After that, your chart will be locked and you'll need to start a new rectification to refine it.",
+  "@rectificationApplySheetWarning": {"description": "E7 apply confirm sheet warning plate (REQ-RECT-02, free-swap window)"},
+  "rectificationApplySheetWarningHighlight": "2 days",
+  "@rectificationApplySheetWarningHighlight": {"description": "E7 apply confirm sheet warning plate's styled run (Figma HAS_RICH_RUNS, gradient fill) — first occurrence of this phrase inside rectificationApplySheetWarning"},
+  "rectificationApplySheetConfirmButton": "Confirm & Apply",
+  "@rectificationApplySheetConfirmButton": {"description": "E7 apply confirm sheet primary action (Figma copy)"},
+  "rectificationApplySheetBackButton": "Go Back",
+  "@rectificationApplySheetBackButton": {"description": "E7 apply confirm sheet secondary action (Figma copy)"},
+  "rectificationApplyToastSuccess": "🎉 Life map unlocked! You have 2 days left to change your option for free.",
+  "@rectificationApplyToastSuccess": {"description": "N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)"},
+
+  "rectificationSwapCountdownLabel": "Time remaining to edit",
+  "@rectificationSwapCountdownLabel": {"description": "E8 swap list promo-box label (Figma copy: \"Thời gian chỉnh sửa còn lại\")"},
+  "rectificationSwapCountdownValue": "{days}d {hours}h",
+  "@rectificationSwapCountdownValue": {
+    "description": "E8 swap list countdown value, hour-granular per the Figma design (G-05)",
+    "placeholders": {
+      "days": {"type": "int"},
+      "hours": {"type": "int"}
+    }
+  },
+  "rectificationSwapExplanation": "You're still within the 2-day free-swap window. Please pick another option below if you'd like to adjust further:",
+  "@rectificationSwapExplanation": {"description": "E8 swap list explanatory paragraph"},
+  "rectificationSwapConfidenceLabel": "{score}% Confidence",
+  "@rectificationSwapConfidenceLabel": {
+    "description": "E8 swap list per-option confidence label (D-3, confidenceScore)",
+    "placeholders": {
+      "score": {"type": "int"}
+    }
+  },
+  "rectificationSwapApplyNewOptionButton": "Apply new option",
+  "@rectificationSwapApplyNewOptionButton": {"description": "E8 swap list primary CTA (Figma copy: \"Áp dụng phương án mới\")"},
+  "rectificationSwapRectifyAgainPrompt": "Or want to start over?",
+  "@rectificationSwapRectifyAgainPrompt": {"description": "E8 swap list static prompt before the Rectify-again link (Figma copy: \"Hoặc muốn bắt đầu lại?\") — missing from the original ARB pass, added here (see handoff report)"},
+  "rectificationSwapRectifyAgainLink": "Rectify again",
+  "@rectificationSwapRectifyAgainLink": {"description": "E8 swap list link CTA to start a new session (Figma copy: \"Rectify lại\")"}
 }

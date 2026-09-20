@@ -98,7 +98,7 @@ Widget _harness({
       ),
     );
     return MaterialApp(
-      theme: AppTheme.light,
+      theme: AppTheme.western,
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,

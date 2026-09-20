@@ -48,4 +48,13 @@ extension TimeOfDayX on TimeOfDay {
     final m = minute.toTwoDigits;
     return '$h$pattern$m${pattern}00';
   }
+
+  /// Wire format `HH:mm`, e.g. `TimeOfDay(hour: 9, minute: 7)` → `"09:07"`.
+  /// Used by rectification's `knownTime`/`estimatedWindow` bounds, which are
+  /// second-less per `TimeWindow`.
+  String toHHMM({String pattern = ':'}) {
+    final h = hour.toTwoDigits;
+    final m = minute.toTwoDigits;
+    return '$h$pattern$m';
+  }
 }

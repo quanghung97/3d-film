@@ -123,7 +123,7 @@ Widget _harness(LoginBloc loginBloc) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     navigatorKey: rootNavigatorKey,
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: BlocProvider.value(value: loginBloc, child: const LoginScreen()),

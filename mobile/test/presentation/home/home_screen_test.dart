@@ -138,7 +138,7 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
     // The profile tab reads strings through the global `l10n` getter, which
     // resolves off the root navigator's context.
     navigatorKey: rootNavigatorKey,
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -155,10 +155,9 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
         child: BlocProvider<AppLanguageBloc>(
           create: (_) => testAppLanguageBloc(),
           child: BlocProvider<NotificationBadgeCubit>(
-            create: (_) =>
-                NotificationBadgeCubit(
-                  _EmptyNotificationRepository(unreadCount),
-                )..load(),
+            create: (_) => NotificationBadgeCubit(
+              _EmptyNotificationRepository(unreadCount),
+            )..load(),
             child: child,
           ),
         ),

@@ -147,7 +147,10 @@ void main() {
 
     await tester.pumpWidget(_harness(bloc));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(OnboardingKey.addressSearchField), 'Nope');
+    await tester.enterText(
+      find.byKey(OnboardingKey.addressSearchField),
+      'Nope',
+    );
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump();
     repository.complete('Nope');
@@ -157,8 +160,9 @@ void main() {
     expect(emptyMessage, findsOneWidget);
     expect(
       tester.widget<Text>(emptyMessage).data,
-      AppLocalizations.of(tester.element(emptyMessage))!
-          .onboardingAddressSearchEmpty,
+      AppLocalizations.of(
+        tester.element(emptyMessage),
+      )!.onboardingAddressSearchEmpty,
     );
     expect(tester.takeException(), isNull);
   });
@@ -204,7 +208,7 @@ Widget _harness(
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(

@@ -1040,31 +1040,24 @@ void main() {
     await tester.tap(find.byKey(OnboardingKey.readingLengthOption('brief')));
     await tester.pump();
 
-    expect(
-      onboardingBloc.state.readingLength,
-      ReadingDepthEnum.brief,
-    );
+    expect(onboardingBloc.state.readingLength, ReadingDepthEnum.brief);
   });
 
-  for (final paidOption in [
-    ReadingDepthEnum.balanced,
-    ReadingDepthEnum.deep,
-  ]) {
-    testWidgets(
-      'opens the paywall when a free user taps ${paidOption.name}',
-      (tester) async {
-        final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
-        addTearDown(onboardingBloc.close);
-        await _openReadingLength(tester, onboardingBloc: onboardingBloc);
+  for (final paidOption in [ReadingDepthEnum.balanced, ReadingDepthEnum.deep]) {
+    testWidgets('opens the paywall when a free user taps ${paidOption.name}', (
+      tester,
+    ) async {
+      final onboardingBloc = _newOnboardingBloc(_FakeOnboardingRepository());
+      addTearDown(onboardingBloc.close);
+      await _openReadingLength(tester, onboardingBloc: onboardingBloc);
 
-        await tester.tap(
-          find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
-        );
-        await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(OnboardingKey.readingLengthOption(paidOption.name)),
+      );
+      await tester.pumpAndSettle();
 
-        expect(find.byKey(PaywallKey.planTitle('test')), findsOneWidget);
-      },
-    );
+      expect(find.byKey(PaywallKey.planTitle('test')), findsOneWidget);
+    });
 
     testWidgets(
       'keeps brief and stays locked when the ${paidOption.name} paywall is cancelled',
@@ -1080,10 +1073,7 @@ void main() {
         await tester.tap(find.byKey(PaywallKey.planTitle('test')));
         await tester.pumpAndSettle();
 
-        expect(
-          onboardingBloc.state.readingLength,
-          ReadingDepthEnum.brief,
-        );
+        expect(onboardingBloc.state.readingLength, ReadingDepthEnum.brief);
         expect(onboardingBloc.state.isPro, isFalse);
         _expectPaidReadingLengthsLocked();
       },
@@ -1504,10 +1494,7 @@ void main() {
 }
 
 void _expectPaidReadingLengthsLocked() {
-  for (final length in [
-    ReadingDepthEnum.balanced,
-    ReadingDepthEnum.deep,
-  ]) {
+  for (final length in [ReadingDepthEnum.balanced, ReadingDepthEnum.deep]) {
     expect(
       find.byKey(OnboardingKey.readingLengthLock(length.name)),
       findsOneWidget,
@@ -1516,10 +1503,7 @@ void _expectPaidReadingLengthsLocked() {
 }
 
 void _expectPaidReadingLengthsUnlocked() {
-  for (final length in [
-    ReadingDepthEnum.balanced,
-    ReadingDepthEnum.deep,
-  ]) {
+  for (final length in [ReadingDepthEnum.balanced, ReadingDepthEnum.deep]) {
     expect(
       find.byKey(OnboardingKey.readingLengthLock(length.name)),
       findsNothing,
@@ -1608,7 +1592,7 @@ Widget _harness({
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp.router(
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -1671,9 +1655,7 @@ class _TestPaywallScreen extends StatelessWidget {
             ? const PaywallResult.verified(
                 PaywallTrigger.onboarding,
                 PaymentStateSnapshotEntity(
-                  entitlement: PaymentEntitlementEntity(
-                    plan: PaymentPlan.pro,
-                  ),
+                  entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
                 ),
               )
             : const PaywallResult.cancelled(PaywallTrigger.onboarding),

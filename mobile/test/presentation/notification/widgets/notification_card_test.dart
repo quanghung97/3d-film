@@ -133,25 +133,29 @@ NotificationEntity _openedTurn(DateTime now) => NotificationEntity(
   readAt: now,
 );
 
-Widget _harness(NotificationEntity turn, {VoidCallback? onTap}) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: AppTheme.light,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(
-      body: Center(
-        // The card fills its parent's width; the list gives it 350 via
-        // horizontal padding, so the harness reproduces that constraint.
-        child: SizedBox(
-          width: 350,
-          child: NotificationCard(notification: turn, onTap: onTap ?? () {}),
+Widget _harness(NotificationEntity turn, {VoidCallback? onTap}) =>
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp(
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Center(
+            // The card fills its parent's width; the list gives it 350 via
+            // horizontal padding, so the harness reproduces that constraint.
+            child: SizedBox(
+              width: 350,
+              child: NotificationCard(
+                notification: turn,
+                onTap: onTap ?? () {},
+              ),
+            ),
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );
 
 void _setFigmaViewport(WidgetTester tester) {
   tester.view

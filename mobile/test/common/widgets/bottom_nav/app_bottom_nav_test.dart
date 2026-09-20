@@ -74,14 +74,21 @@ void main() {
 
   testWidgets('localizes destination labels', (tester) async {
     await tester.pumpWidget(
-      _harness(const AppBottomNav(selectedIndex: 0), locale: const Locale('vi')),
+      _harness(
+        const AppBottomNav(selectedIndex: 0),
+        locale: const Locale('vi'),
+      ),
     );
     await tester.pumpAndSettle();
 
     expect(
-      tester.widget<Text>(
-        find.byKey(AppBottomNavKey.label(AppBottomNavDestination.home.name)),
-      ).data,
+      tester
+          .widget<Text>(
+            find.byKey(
+              AppBottomNavKey.label(AppBottomNavDestination.home.name),
+            ),
+          )
+          .data,
       'Trang chủ',
     );
     expect(tester.takeException(), isNull);
@@ -90,12 +97,12 @@ void main() {
 
 Widget _harness(Widget child, {Locale locale = const Locale('en')}) =>
     ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp(
-    theme: AppTheme.light,
-    locale: locale,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: Scaffold(bottomNavigationBar: child),
-  ),
-);
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp(
+        theme: AppTheme.western,
+        locale: locale,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(bottomNavigationBar: child),
+      ),
+    );

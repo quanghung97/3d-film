@@ -42,7 +42,9 @@ void main() {
     await tester.pumpWidget(_harness(_notification()));
     await tester.pump();
 
-    final sheetHeight = tester.getSize(find.byKey(NotificationKey.detailSheet)).height;
+    final sheetHeight = tester
+        .getSize(find.byKey(NotificationKey.detailSheet))
+        .height;
 
     expect(sheetHeight, moreOrLessEquals(844 * 0.9, epsilon: 1));
   });
@@ -72,9 +74,7 @@ void main() {
   ) async {
     _setFigmaViewport(tester);
     var closed = 0;
-    await tester.pumpWidget(
-      _harness(_notification(), onClose: () => closed++),
-    );
+    await tester.pumpWidget(_harness(_notification(), onClose: () => closed++));
     await tester.pump();
 
     await tester.tap(find.byKey(NotificationKey.detailCloseButton));
@@ -98,7 +98,8 @@ NotificationEntity _notification({String? body}) => NotificationEntity(
   id: 'notification-1',
   type: NotificationType.inspirational,
   title: 'Tử vi hôm nay: Sư Tử',
-  body: body ?? 'Hôm nay, vũ trụ mở ra một cánh cổng năng lượng vô cùng dồi dào.',
+  body:
+      body ?? 'Hôm nay, vũ trụ mở ra một cánh cổng năng lượng vô cùng dồi dào.',
   createdAt: DateTime.utc(2026, 9, 19, 9, 41),
 );
 
@@ -106,7 +107,7 @@ Widget _harness(NotificationEntity notification, {VoidCallback? onClose}) =>
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
       builder: (context, _) => MaterialApp(
-        theme: AppTheme.light,
+        theme: AppTheme.western,
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

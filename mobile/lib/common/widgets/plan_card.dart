@@ -37,6 +37,7 @@ class PlanCard extends StatelessWidget {
         children: [
           Container(
             width: fullWidth ? double.infinity : null,
+            height: fullWidth ? double.infinity : null,
             padding: EdgeInsets.all(18.r),
             decoration: BoxDecoration(
               color: context.appColors.bg.unactive.withValues(alpha: 0.06),
