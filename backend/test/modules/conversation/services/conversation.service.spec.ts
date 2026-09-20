@@ -295,10 +295,10 @@ describe('ConversationService realtime conversations', () => {
     em.getConnection().execute.mockResolvedValue([
       {
         conversationId: conversation.id,
-        content: 'Complete reply',
-        role: MessageRole.ASSISTANT,
-        status: MessageStatus.COMPLETED,
-        completedAt: new Date('2026-09-15T00:00:00.000Z'),
+        userContent: 'First question',
+        assistantContent: 'Complete reply',
+        assistantStatus: MessageStatus.COMPLETED,
+        assistantCompletedAt: new Date('2026-09-15T00:00:00.000Z'),
       },
     ]);
 
@@ -308,14 +308,73 @@ describe('ConversationService realtime conversations', () => {
       expect.objectContaining({
         id: conversation.id,
         latestMessagePreview: 'Complete reply',
+        latestGenerationStatus: MessageStatus.COMPLETED,
         hasUnreadReply: true,
       }),
     ]);
     expect(em.getConnection().execute).toHaveBeenCalledTimes(1);
-    // The preview must skip a failed assistant, whose content is empty, so the
-    // list and the detail transcript never tell contradictory stories.
-    expect(em.getConnection().execute.mock.calls[0][0]).toContain(
-      "not (role = 'assistant' and status = 'failed')",
+  });
+
+  it('previews the question while its reply is still being generated', async () => {
+    const conversation = {
+      id: 'conversation-1',
+      title: 'First question',
+      lastReadAt: null,
+      lastMessageAt: new Date('2026-09-15T00:00:00.000Z'),
+      createdAt: new Date('2026-09-15T00:00:00.000Z'),
+    };
+    em.findByCursor.mockResolvedValue({
+      items: [conversation],
+      totalCount: undefined,
+      startCursor: 'start',
+      endCursor: 'end',
+      hasNextPage: false,
+      hasPrevPage: false,
+    });
+    // An in-flight generation has no assistant content yet, so the row must
+    // fall back to the question rather than showing an empty preview.
+    em.getConnection().execute.mockResolvedValue([
+      {
+        conversationId: conversation.id,
+        userContent: 'What should I focus on today?',
+        assistantContent: '',
+        assistantStatus: MessageStatus.GENERATING,
+        assistantCompletedAt: null,
+      },
+    ]);
+
+    const result = await service.listConversations(USER.id, { limit: 20 });
+
+    expect(result.data).toEqual([
+      expect.objectContaining({
+        id: conversation.id,
+        latestMessagePreview: 'What should I focus on today?',
+        latestGenerationStatus: MessageStatus.GENERATING,
+        hasUnreadReply: false,
+      }),
+    ]);
+  });
+
+  it('orders the list by latest activity rather than creation time', async () => {
+    em.findByCursor.mockResolvedValue({
+      items: [],
+      totalCount: undefined,
+      startCursor: null,
+      endCursor: null,
+      hasNextPage: false,
+      hasPrevPage: false,
+    });
+    em.getConnection().execute.mockResolvedValue([]);
+
+    await service.listConversations(USER.id, { limit: 20 });
+
+    // The filter and the covering index are both on lastMessageAt, so a
+    // conversation that just received a reply has to surface at the top.
+    expect(em.findByCursor).toHaveBeenCalledWith(
+      Conversation,
+      expect.objectContaining({
+        orderBy: { lastMessageAt: 'DESC', id: 'DESC' },
+      }),
     );
   });
 

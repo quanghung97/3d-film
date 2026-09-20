@@ -336,8 +336,12 @@ export class ConversationService {
       },
       query,
       {
+        // Ordering matches the filter and the covering index
+        // (userId, lastMessageAt DESC, id DESC), so a conversation that just
+        // received a reply surfaces at the top instead of staying wherever it
+        // was created.
         orderBy: {
-          createdAt: 'DESC',
+          lastMessageAt: 'DESC',
           id: 'DESC',
         },
       },
