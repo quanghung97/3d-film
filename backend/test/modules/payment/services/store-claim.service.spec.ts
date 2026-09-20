@@ -215,6 +215,46 @@ describe('StoreClaimService', () => {
     });
   });
 
+  it('finds the existing projection by the composite lineage_id+provider key, not a bare scalar', async () => {
+    // Subscription.lineageId is a composite m:1 relation (joinColumns:
+    // ['lineage_id', 'provider']) — passing a bare string as the filter value
+    // makes MikroORM try to build an anonymous composite-type comparison,
+    // which Postgres rejects ("input of anonymous composite types is not
+    // implemented"). A restore against an existing lineage must always hit
+    // this path.
+    const module = await loadStoreClaimService();
+    expect(module).not.toBeNull();
+    if (!module) return;
+
+    const snapshot = verifiedSnapshot();
+    const lineage = {
+      id: 'lineage-1',
+      provider: snapshot.provider,
+      providerLineageKey: snapshot.providerLineageKey,
+      currentOwnerUserId: 'owner-1',
+    };
+    const projection = {
+      id: 'subscription-1',
+      isEntitling: true,
+      storeSnapshotHash: 'a'.repeat(64),
+      storeSnapshotAt: snapshot.storeSnapshotAt,
+    };
+    const harness = buildHarness({ snapshot, lineage, projection });
+    const service = new module.StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+    );
+
+    await service.claim('owner-1', claimDto());
+
+    expect(harness.tx.findOne).toHaveBeenCalledWith(Subscription, {
+      lineageId: { id: lineage.id, provider: lineage.provider },
+    });
+  });
+
   it('invokes the Store verifier with its adapter receiver', async () => {
     const module = await loadStoreClaimService();
     expect(module).not.toBeNull();
@@ -1188,6 +1228,58 @@ describe('StoreClaimService', () => {
     expect(harness.tx.create).toHaveBeenCalledWith(
       WebhookEvent,
       expect.objectContaining({ eventId: 'apple-notification-1' }),
+    );
+  });
+
+  it('locks the existing projection by the composite lineage_id+provider key during a webhook claim', async () => {
+    // Same composite-relation requirement as the mobile-triggered claim path
+    // (see the equivalent test above) — the webhook path has its own
+    // findOne(Subscription, { lineageId: ... }) call site.
+    const module = await loadStoreClaimService();
+    expect(module).not.toBeNull();
+    if (!module) return;
+
+    const snapshot = verifiedSnapshot({
+      storeSnapshotAt: new Date('2026-09-13T00:00:00.000Z'),
+      storeSnapshotHash: 'b'.repeat(64),
+    });
+    const lineage = {
+      id: 'lineage-1',
+      provider: 'apple',
+      providerLineageKey: snapshot.providerLineageKey,
+      currentOwnerUserId: 'owner-1',
+    };
+    const projection = {
+      id: 'subscription-1',
+      isEntitling: true,
+      storeSnapshotAt: null,
+      storeSnapshotHash: 'a'.repeat(64),
+    };
+    const harness = buildHarness({ snapshot, lineage, projection });
+    const service = new module.StoreClaimService(
+      harness.em,
+      harness.registry,
+      harness.planService,
+      harness.paymentState,
+      harness.entitlement,
+    );
+
+    await service.processStoreWebhook(
+      'apple',
+      {
+        provider: 'apple',
+        eventId: 'apple-notification-composite-key',
+        eventType: 'renewed',
+        providerSubscriptionId: snapshot.providerLineageKey,
+        occurredAt: new Date('2026-09-13T00:00:00.000Z'),
+      },
+      async () => snapshot,
+    );
+
+    expect(harness.tx.findOne).toHaveBeenCalledWith(
+      Subscription,
+      { lineageId: { id: lineage.id, provider: lineage.provider } },
+      { lockMode: LockMode.PESSIMISTIC_WRITE },
     );
   });
 
