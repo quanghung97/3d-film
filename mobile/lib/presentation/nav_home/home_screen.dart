@@ -40,14 +40,11 @@ class HomeScreen extends StatelessWidget {
                       SizedBox(height: AppSpacing.xl),
                       //* Transit Overview Section: ribbon heading and
                       //* today's transit rows.
-                      const HomeTransitOverview(
-                        transitIds: sampleTransitIds,
-                      ),
+                      const HomeTransitOverview(transitIds: sampleTransitIds),
                       //* Rectification CTA Section: the Home entry point
                       //* into Flow E.
-                      SizedBox(height: AppSpacing.sm),
+                      32.verticalSpace,
                       const HomeRectificationCta(),
-                      SizedBox(height: AppSpacing.xl),
                     ],
                   ),
                 ),

@@ -33,7 +33,10 @@ export class UpdateOnboardingDto {
   checkpoint!: OnboardingCheckpoint;
 
   @ApiPropertyOptional()
-  @ValidateIf((dto: UpdateOnboardingDto) => dto.checkpoint === OnboardingCheckpoint.PROFILE)
+  @ValidateIf(
+    (dto: UpdateOnboardingDto) =>
+      dto.checkpoint === OnboardingCheckpoint.PROFILE,
+  )
   @IsString()
   @IsNotEmpty()
   name?: string;

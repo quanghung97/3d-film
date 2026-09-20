@@ -44,6 +44,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeRectificationCtaSubtitle => 'Update your birth time';
 
   @override
+  String get homeRectificationQuotaBlockedTitle =>
+      'No rectifications left this month';
+
+  @override
+  String homeRectificationQuotaBlockedDescription(String date) {
+    return 'You\'ve used your rectification for this month. You can refine your birth time again from $date.';
+  }
+
+  @override
+  String get homeRectificationQuotaBlockedDismiss => 'Got it';
+
+  @override
   String get notificationScreenTitle => 'Sealed Reply';
 
   @override
@@ -1120,7 +1132,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'This information helps AI determine the right analysis direction.';
 
   @override
-  String get rectificationScreeningOptionKnownExactly => 'I know exactly';
+  String get rectificationScreeningOptionKnownExactly =>
+      'Only know approximate time';
 
   @override
   String get rectificationScreeningOptionApproximateWindow =>
@@ -1170,6 +1183,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String rectificationQaScreeningSummaryKnownTime(
+    String caseLabel,
+    String time,
+  ) {
+    return '$caseLabel · $time';
+  }
+
+  @override
+  String rectificationQaScreeningSummaryPeriod(
+    String caseLabel,
+    String periodLabel,
+  ) {
+    return '$caseLabel · $periodLabel';
+  }
+
+  @override
   String get rectificationQaPriestName => 'The Priest';
 
   @override
@@ -1177,6 +1206,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rectificationQaComposerPlaceholder => 'Enter your answer...';
+
+  @override
+  String get rectificationQaWaitingLabel => 'The Priest is reading your chart';
+
+  @override
+  String get rectificationQaQuotaExhausted =>
+      'You\'ve used your rectification for this month. Please come back next month to refine your birth time again.';
+
+  @override
+  String get rectificationQaUpgradeRequired =>
+      'You\'ve already used the free rectification for this account. Upgrade to Pro to refine your birth time again.';
 
   @override
   String get rectificationQaResultLabel => 'Preliminary result';
@@ -1237,4 +1277,76 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rectificationSwapRectifyAgainLink => 'Rectify again';
+
+  @override
+  String get currentSubscriptionTitle => 'Your Subscription';
+
+  @override
+  String get currentSubscriptionSubtitle =>
+      'Select the archetype that guides your cosmic interpretation';
+
+  @override
+  String get currentSubscriptionPlanMonthly => 'Pro Monthly';
+
+  @override
+  String get currentSubscriptionPlanYearly => 'Pro Yearly';
+
+  @override
+  String get currentSubscriptionStatusActive => 'ACTIVE';
+
+  @override
+  String get currentSubscriptionStatusGracePeriod => 'GRACE PERIOD';
+
+  @override
+  String get currentSubscriptionStatusBillingRetry => 'BILLING RETRY';
+
+  @override
+  String get currentSubscriptionStatusExpired => 'EXPIRED';
+
+  @override
+  String currentSubscriptionNextRenewal(String date) {
+    return 'Next renewal: $date';
+  }
+
+  @override
+  String currentSubscriptionExpiresOn(String date) {
+    return 'Expires on: $date';
+  }
+
+  @override
+  String get currentSubscriptionPerMonth => '/ month';
+
+  @override
+  String get currentSubscriptionPerYear => '/ year';
+
+  @override
+  String get currentSubscriptionThanks =>
+      'Your celestial guide is fully unlocked. Thank you for supporting your astronomical journey.';
+
+  @override
+  String get currentSubscriptionIncludedFeatures => 'INCLUDED PRO FEATURES';
+
+  @override
+  String get currentSubscriptionPurchased =>
+      'You\'re Pro. Every premium feature is unlocked.';
+
+  @override
+  String get vedicProUnlimitedAudioReadings =>
+      'Unlimited Jyotishi audio readings';
+
+  @override
+  String get vedicProDeepBirthChartInsights =>
+      'Deep cosmic birth chart insights';
+
+  @override
+  String get vedicProPriorityAstrologerSupport =>
+      'Priority Astrologer support & guidance';
+
+  @override
+  String get vedicProAdFreeEnvironment =>
+      'Complete ad-free serenity environment';
+
+  @override
+  String get vedicProEncryptedJournalBackup =>
+      'Encrypted offline journal backup & sync';
 }

@@ -3,7 +3,6 @@ import { jest } from '@jest/globals';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { MikroORM } from '@mikro-orm/postgresql';
-import Redis from 'ioredis';
 import request from 'supertest';
 import { App } from 'supertest/types';
 
@@ -24,14 +23,6 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
   const verifierMock = { verify: jest.fn() };
 
   beforeAll(async () => {
-    // Reset the per-IP throttle window so the functional cases are deterministic
-    // across reruns (the throttler shares counters in Redis; the QUOTA-001
-    // mapping itself is covered in a focused unit test).
-    const redis = new Redis({ host: 'localhost', port: 6379 });
-    const keys = await redis.keys('throttle:*');
-    if (keys.length) await redis.del(...keys);
-    await redis.quit();
-
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
@@ -52,10 +43,12 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
   });
 
   beforeEach(async () => {
-    const redis = new Redis({ host: 'localhost', port: 6379 });
-    const keys = await redis.keys('throttle:*');
-    if (keys.length) await redis.del(...keys);
-    await redis.quit();
+    // Reset the per-IP throttle window so the functional cases stay
+    // deterministic across reruns. Counters moved from Redis to the app's
+    // own PostgreSQL `throttle_hits` table (PgThrottlerStorage), so the old
+    // ioredis cleanup here not only cleared the wrong store, it stopped the
+    // whole suite from loading once ioredis left package.json.
+    await orm.em.getConnection().execute('DELETE FROM throttle_hits');
   });
 
   afterAll(async () => {
@@ -98,7 +91,7 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
       .send({ provider: 'google', id_token: 'fake-token', language: 'vi' })
       .expect(200);
 
-    expect(res.body).toMatchObject({
+    expect(res.body.data).toMatchObject({
       token_type: 'Bearer',
       expires_in: 3600,
       user: {
@@ -108,17 +101,17 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
         language: 'vi',
       },
     });
-    expect(typeof res.body.access_token).toBe('string');
-    expect(res.body.access_token.length).toBeGreaterThan(0);
-    expect(typeof res.body.user.user_id).toBe('string');
+    expect(typeof res.body.data.access_token).toBe('string');
+    expect(res.body.data.access_token.length).toBeGreaterThan(0);
+    expect(typeof res.body.data.user.user_id).toBe('string');
 
     // The signed token lifetime must match the advertised expires_in (3600s):
     // decode the JWT and assert exp - iat equals the advertised value.
-    const [, payloadB64] = String(res.body.access_token).split('.');
+    const [, payloadB64] = String(res.body.data.access_token).split('.');
     const payload = JSON.parse(
       Buffer.from(payloadB64, 'base64').toString('utf8'),
     ) as { iat: number; exp: number };
-    expect(payload.exp - payload.iat).toBe(res.body.expires_in);
+    expect(payload.exp - payload.iat).toBe(res.body.data.expires_in);
     expect(payload.exp - payload.iat).toBe(3600);
   });
 
@@ -131,11 +124,11 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
       .send({ provider: 'facebook', id_token: 'fake-token', language: 'en' })
       .expect(200);
 
-    expect(first.body.user.is_new_user).toBe(true);
-    expect(first.body.user.language).toBe('en');
-    const userId = first.body.user.user_id as string;
+    expect(first.body.data.user.is_new_user).toBe(true);
+    expect(first.body.data.user.language).toBe('en');
+    const userId = first.body.data.user.user_id as string;
 
-    const [, payloadB64] = String(first.body.access_token).split('.');
+    const [, payloadB64] = String(first.body.data.access_token).split('.');
     const payload = JSON.parse(
       Buffer.from(payloadB64, 'base64').toString('utf8'),
     ) as { email: string | null };
@@ -149,8 +142,8 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
       .send({ provider: 'facebook', id_token: 'fake-token', language: 'en' })
       .expect(200);
 
-    expect(second.body.user.user_id).toBe(userId);
-    expect(second.body.user.is_new_user).toBe(false);
+    expect(second.body.data.user.user_id).toBe(userId);
+    expect(second.body.data.user.is_new_user).toBe(false);
 
     verifierMock.verify.mockResolvedValueOnce({
       providerUserId: 'fixed-fb-no-email-2',
@@ -160,8 +153,8 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
       .send({ provider: 'facebook', id_token: 'fake-token', language: 'en' })
       .expect(200);
 
-    expect(other.body.user.user_id).not.toBe(userId);
-    expect(other.body.user.is_new_user).toBe(true);
+    expect(other.body.data.user.user_id).not.toBe(userId);
+    expect(other.body.data.user.is_new_user).toBe(true);
   });
 
   it('invalid provider token → 401 { code: "AUTH-005" }', async () => {
@@ -174,7 +167,7 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
       .send({ provider: 'google', id_token: 'bad-token', language: 'vi' })
       .expect(401);
 
-    expect(res.body).toMatchObject({ code: 'AUTH-005' });
+    expect(res.body.error).toMatchObject({ code: 'AUTH-005' });
   });
 
   it('invalid request body (bad provider) → 400', async () => {
@@ -196,7 +189,7 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/api/v1/auth/logout')
-      .set('Authorization', `Bearer ${login.body.access_token}`)
+      .set('Authorization', `Bearer ${login.body.data.access_token}`)
       .expect(200)
       .expect({ success: true, message: 'OK', data: null });
   });
@@ -217,8 +210,8 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
         .post('/api/v1/auth/social')
         .send({ provider: 'google', id_token: 'fake-token', language: 'vi' })
         .expect(200);
-      const userId = first.body.user.user_id as string;
-      expect(first.body.user.is_new_user).toBe(true);
+      const userId = first.body.data.user.user_id as string;
+      expect(first.body.data.user.is_new_user).toBe(true);
 
       // 2. Soft-delete the user directly in the DB (set deletedAt = now).
       const em = orm.em.fork();
@@ -236,8 +229,8 @@ describe('Auth — POST /api/v1/auth/social (e2e)', () => {
         .send({ provider: 'google', id_token: 'fake-token', language: 'vi' })
         .expect(200);
 
-      expect(second.body.user.user_id).toBe(userId);
-      expect(second.body.user.is_new_user).toBe(false);
+      expect(second.body.data.user.user_id).toBe(userId);
+      expect(second.body.data.user.is_new_user).toBe(false);
 
       // 4. Exactly ONE user row for that email (no duplicate), and it is
       // undeleted (deletedAt cleared).

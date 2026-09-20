@@ -290,27 +290,25 @@ describe('QuotaService', () => {
       const tx = { name: 'caller transaction' };
       const now = new Date('2026-06-16T10:00:00.000Z');
 
-      await service.reserve(
+      // Fill the tier's allowance exactly, whatever it is currently
+      // configured to be, so this test proves the release behavior rather
+      // than restating the limit table (which has changed under it before).
+      const { limit } = await service.remaining(
         premiumUser,
         'conversation-daily',
-        tx as never,
         now,
         'UTC',
       );
-      await service.reserve(
-        premiumUser,
-        'conversation-daily',
-        tx as never,
-        now,
-        'UTC',
-      );
-      await service.reserve(
-        premiumUser,
-        'conversation-daily',
-        tx as never,
-        now,
-        'UTC',
-      );
+      for (let i = 0; i < limit; i++) {
+        await service.reserve(
+          premiumUser,
+          'conversation-daily',
+          tx as never,
+          now,
+          'UTC',
+        );
+      }
+
       await expect(
         service.reserve(
           premiumUser,
@@ -328,40 +326,63 @@ describe('QuotaService', () => {
     });
   });
 
+  // These assert the arithmetic `remaining` performs against whatever limit
+  // the tier resolves to, not the limit values themselves — the table is a
+  // product decision that has been retuned mid-flight before, and restating
+  // it here only produced failures that outlived the change.
   describe('remaining', () => {
     it('reports the full tier limit before anything is reserved', async () => {
       const { service } = makeFreeService();
 
-      await expect(
-        service.remaining(freeUser, 'conversation-daily'),
-      ).resolves.toEqual({ remaining: 1, limit: 1 });
+      const { remaining, limit } = await service.remaining(
+        freeUser,
+        'conversation-daily',
+      );
+
+      expect(remaining).toBe(limit);
     });
 
-    it('drops to zero once the only free slot is reserved', async () => {
+    it('drops by one once a slot is reserved', async () => {
       const { service } = makeFreeService();
+      const { limit } = await service.remaining(freeUser, 'conversation-daily');
       await service.checkAndReserve(freeUser, 'conversation-daily');
 
       await expect(
         service.remaining(freeUser, 'conversation-daily'),
-      ).resolves.toEqual({ remaining: 0, limit: 1 });
+      ).resolves.toEqual({ remaining: limit - 1, limit });
     });
 
-    it('reports the premium limit for a pro user', async () => {
+    it('reports the premium limit for a pro user, which outranks the free one', async () => {
+      const { service: freeService } = makeFreeService();
       const { service } = makePremiumService();
+      const { limit: freeLimit } = await freeService.remaining(
+        freeUser,
+        'conversation-daily',
+      );
       await service.checkAndReserve(premiumUser, 'conversation-daily');
 
-      await expect(
-        service.remaining(premiumUser, 'conversation-daily'),
-      ).resolves.toEqual({ remaining: 2, limit: 3 });
+      const { remaining, limit } = await service.remaining(
+        premiumUser,
+        'conversation-daily',
+      );
+
+      expect(limit).toBeGreaterThan(freeLimit);
+      expect(remaining).toBe(limit - 1);
     });
 
     it('never reports a negative remaining count', async () => {
       const { store, service } = makeFreeService();
-      store.counters.set(service.periodKey('u1', 'conversation-daily'), 5);
+      const { limit } = await service.remaining(freeUser, 'conversation-daily');
+      // Overshoot the cap, the state a mid-flight limit reduction leaves
+      // behind for a user who had already spent more than the new limit.
+      store.counters.set(
+        service.periodKey('u1', 'conversation-daily'),
+        limit + 5,
+      );
 
       await expect(
         service.remaining(freeUser, 'conversation-daily'),
-      ).resolves.toEqual({ remaining: 0, limit: 1 });
+      ).resolves.toEqual({ remaining: 0, limit });
     });
   });
 
@@ -417,9 +438,7 @@ describe('QuotaService', () => {
         getTier: jest.fn().mockResolvedValue('pro'),
         invalidate: jest.fn(),
       };
-      const execute = jest.fn(async () => [
-        { quota_subject_id: subjectId },
-      ]);
+      const execute = jest.fn(async () => [{ quota_subject_id: subjectId }]);
       const em = { getConnection: () => ({ execute }) };
       const config = {
         quota: {
@@ -433,9 +452,14 @@ describe('QuotaService', () => {
       };
     };
 
-    it('regression — split_part(key, \':\', 4) still isolates the bucket for the new format (segment 4, no embedded colon)', () => {
+    it("regression — split_part(key, ':', 4) still isolates the bucket for the new format (segment 4, no embedded colon)", () => {
       const { service } = makeSubjectService(SUBJECT_ID);
-      const key = service.periodKey(SUBJECT_ID, 'story', new Date('2026-06-16T00:00:00Z'), 'UTC');
+      const key = service.periodKey(
+        SUBJECT_ID,
+        'story',
+        new Date('2026-06-16T00:00:00Z'),
+        'UTC',
+      );
 
       // split_part(key, ':', 4) ≡ key.split(':')[3] (1-indexed vs 0-indexed).
       const bucket = key.split(':')[3];
@@ -506,7 +530,12 @@ describe('QuotaService', () => {
       const now = new Date('2026-06-16T00:00:00Z');
       store.counters.set(`quota:${SUBJECT_ID}:story:20260616`, 1);
 
-      const result = await service.remaining({ userId: 'u1' }, 'story', now, 'UTC');
+      const result = await service.remaining(
+        { userId: 'u1' },
+        'story',
+        now,
+        'UTC',
+      );
 
       expect(result).toEqual({ remaining: 0, limit: 1 });
     });
@@ -517,7 +546,12 @@ describe('QuotaService', () => {
       // Usage recorded before the migration, under the legacy key only.
       store.counters.set('quota:u1:story:20260616', 1);
 
-      const result = await service.remaining({ userId: 'u1' }, 'story', now, 'UTC');
+      const result = await service.remaining(
+        { userId: 'u1' },
+        'story',
+        now,
+        'UTC',
+      );
 
       expect(result).toEqual({ remaining: 0, limit: 1 });
     });

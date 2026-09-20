@@ -16,17 +16,13 @@ export class CanonicalEntitlementService {
   constructor(private readonly em: EntityManager) {}
 
   async getTier(userId: string): Promise<EntitlementTier> {
-    const subscriptions = await this.em.find(
-      Subscription,
-      {
-        lineageId: { currentOwnerUserId: userId },
-      } as any,
-    );
+    const subscriptions = await this.em.find(Subscription, {
+      lineageId: { currentOwnerUserId: userId },
+    });
 
     const isPremium = subscriptions.some(
       (subscription) =>
-        Boolean(subscription.lineageId) &&
-        subscription.isEntitling === true,
+        Boolean(subscription.lineageId) && subscription.isEntitling === true,
     );
 
     return isPremium ? 'pro' : 'free';

@@ -10,6 +10,7 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
 import 'package:lifelight/domain/rectification/entities/time_window.dart';
@@ -268,6 +269,10 @@ Widget _routerHarness({
 /// widget-level counterpart to `rectification_swap_bloc_test.dart`'s gated
 /// repository.
 final class _GatedSwapRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _GatedSwapRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;

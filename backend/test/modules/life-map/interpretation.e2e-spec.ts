@@ -20,6 +20,7 @@ import {
 } from '../../../src/common/security/entitlement-reader';
 import { Interpretation } from '../../../src/modules/life-map/entities/interpretation.entity';
 import { AhaMoment } from '../../../src/modules/life-map/entities/aha-moment.entity';
+import { seedAuthSession } from '../../support/auth-session.helper';
 
 const STAMP = Date.now();
 
@@ -121,21 +122,22 @@ describe('Life Map — interpretations (e2e, F05)', () => {
     const freeUserId = await createUser(em, 'free', 'life_map');
     await createOnboarding(em, freeUserId, 'career');
 
-    const tokenService = app.get(TokenService);
-    const make = (id: string, email: string) =>
-      tokenService.generateToken({
-        sub: id,
-        email,
-        type: 'employee',
-        is_premium: false,
-        trial_ends_at: null,
-      });
-    tokens.main = make(lifeMapUserId, `e2e-lifemap-main-${STAMP}@example.com`);
-    tokens.journal = make(
+    // Each caller needs its own live auth_sessions row: enforcement
+    // matches the token's `sid` against one, so an absent session 401s.
+    const make = async (id: string, email: string) =>
+      (
+        await seedAuthSession(app, orm.em.fork(), {
+          userId: id,
+          email: email,
+          label: 'e2e-lifemap',
+        })
+      ).token;
+    tokens.main = await make(lifeMapUserId, `e2e-lifemap-main-${STAMP}@example.com`);
+    tokens.journal = await make(
       journalUserId,
       `e2e-lifemap-journal-${STAMP}@example.com`,
     );
-    tokens.free = make(freeUserId, `e2e-lifemap-free-${STAMP}@example.com`);
+    tokens.free = await make(freeUserId, `e2e-lifemap-free-${STAMP}@example.com`);
   });
 
   afterAll(async () => {
@@ -158,8 +160,8 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(200);
 
-    expect(res.body.domain).toBe('health');
-    expect(res.body.content).toContain('health reading');
+    expect(res.body.data.domain).toBe('health');
+    expect(res.body.data.content).toContain('health reading');
 
     // Second call with the same (user,domain,scope,date,style,length) hits the
     // cache — same content, no regeneration.
@@ -167,7 +169,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .get('/api/v1/interpretations?domain=health&scope=week&date=2026-08-22')
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(200);
-    expect(cached.body.content).toBe(res.body.content);
+    expect(cached.body.data.content).toBe(res.body.data.content);
   });
 
   it('GET /api/v1/interpretations (journal-mode user) -> 401 AUTH-003', async () => {
@@ -176,7 +178,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .get('/api/v1/interpretations?domain=summary')
       .set('Authorization', `Bearer ${tokens.journal}`)
       .expect(401);
-    expect(res.body.code).toBe('AUTH-003');
+    expect(res.body.error.code).toBe('AUTH-003');
   });
 
   it('GET /api/v1/interpretations (free gate) allows summary + selected_interest only', async () => {
@@ -187,7 +189,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .get('/api/v1/interpretations?domain=finance')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(401);
-    expect(blocked.body.code).toBe('AUTH-003');
+    expect(blocked.body.error.code).toBe('AUTH-003');
 
     // summary is always allowed for free.
     grpcMock.deepDive.mockReturnValue(
@@ -206,7 +208,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .get('/api/v1/interpretations?domain=career')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
-    expect(allowed.body.content).toContain('career reading');
+    expect(allowed.body.data.content).toContain('career reading');
   });
 
   it('GET /api/v1/interpretations (engine failure) -> 503 AI-001, no row written', async () => {
@@ -219,7 +221,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .get('/api/v1/interpretations?domain=spiritual')
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(503);
-    expect(res.body.code).toBe('AI-001');
+    expect(res.body.error.code).toBe('AI-001');
 
     const em = orm.em.fork();
     const rows = await em.find(Interpretation, {

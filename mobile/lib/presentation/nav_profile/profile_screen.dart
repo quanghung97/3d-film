@@ -12,6 +12,7 @@ import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/app_current_version.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/bottom_sheet/language_bottom_sheet.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/legals_section.dart';
@@ -72,7 +73,7 @@ class ProfileScreen extends StatelessWidget {
         ),
       ],
       child: Padding(
-        padding: EdgeInsets.all(16.r).copyWith(bottom: 24.h),
+        padding: EdgeInsets.all(16.r).copyWith(bottom: 0),
         child: Column(
           children: [
             //* User profile
@@ -129,6 +130,10 @@ class ProfileScreen extends StatelessWidget {
                         _onDeleteAccountPressed(context);
                       },
                     ),
+                    16.verticalSpace,
+                    const AppCurrentVersion(),
+
+                    24.verticalSpace,
                   ],
                 ),
               ),

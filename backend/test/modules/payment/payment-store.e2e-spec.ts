@@ -789,7 +789,8 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
       if (taskThreeWasReverted) {
         await runMigration('db:migration:up', ['--to', taskThreeMigrationName]);
       }
-      if (providerAwareOrderingWasReverted) await runMigration('db:migration:up');
+      if (providerAwareOrderingWasReverted)
+        await runMigration('db:migration:up');
     }
   }, 30_000);
 
@@ -886,7 +887,10 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
         try {
           await deleteTrackedRows();
         } finally {
-          await runMigration('db:migration:up', ['--to', taskThreeMigrationName]);
+          await runMigration('db:migration:up', [
+            '--to',
+            taskThreeMigrationName,
+          ]);
           taskThreeWasReverted = false;
           await runMigration('db:migration:up');
           providerAwareOrderingWasReverted = false;
@@ -894,7 +898,10 @@ describeStoreDatabase('Store subscription schema (e2e)', () => {
         }
       } else {
         if (taskThreeWasReverted) {
-          await runMigration('db:migration:up', ['--to', taskThreeMigrationName]);
+          await runMigration('db:migration:up', [
+            '--to',
+            taskThreeMigrationName,
+          ]);
           taskThreeWasReverted = false;
         }
         if (providerAwareOrderingWasReverted) {

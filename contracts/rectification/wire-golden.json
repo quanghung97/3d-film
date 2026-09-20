@@ -1,0 +1,40 @@
+{
+  "sessionStartedFrame": {
+    "kind": "session_started",
+    "event": {
+      "sessionId": "engine-e2e-1"
+    }
+  },
+  "textDeltaFrame": {
+    "kind": "text_delta",
+    "event": {
+      "content": "What time were you born?"
+    }
+  },
+  "resultFrame": {
+    "kind": "result",
+    "event": {
+      "finalTime": "21:15:00",
+      "ascSign": "Leo",
+      "confidenceTier": "High",
+      "remainingCandidateCount": 1,
+      "rationale": "r",
+      "truncated": false,
+      "confidenceScore": 65
+    },
+    "proposedTimeId": "<id>"
+  },
+  "errorFrame": {
+    "kind": "error",
+    "event": {
+      "code": "INTERNAL",
+      "message": "SRV-001"
+    }
+  },
+  "applyRequestBody": {
+    "selectedTimeId": "<id>"
+  },
+  "swapRequestBody": {
+    "selectedTimeId": "<id>"
+  }
+}

@@ -1,0 +1,75 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
+
+part 'rectification_entry_state.dart';
+part 'rectification_entry_cubit.freezed.dart';
+
+/// Resolves where a rectification entry point (Home's CTA) should lead,
+/// before the user leaves the screen they are on.
+///
+/// Without this, a caller with no allowance left walks the whole
+/// intro → screening → Q&A flow only to be refused mid-stream, as far from
+/// the cause as the flow allows. One call up front turns that into an
+/// immediate, accurate answer.
+///
+/// `@injectable` (factory), resolved at the call site via
+/// `sl<RectificationEntryCubit>()`, mirroring the other rectification blocs.
+@injectable
+class RectificationEntryCubit extends Cubit<RectificationEntryState> {
+  RectificationEntryCubit(this._repository)
+    : super(const RectificationEntryState());
+
+  final IRectificationRepository _repository;
+
+  /// Synchronous rapid-double-tap guard. A guard read from `state` would
+  /// race the second tap against the first one's in-flight emit; a plain
+  /// field set before the first `await` cannot.
+  bool _isResolving = false;
+
+  /// Resolves the destination for one tap.
+  ///
+  /// Each tap re-reads: entitlement, allowance and the swap window all
+  /// change server-side between taps, and a cached verdict would route the
+  /// user somewhere the backend no longer agrees with.
+  Future<void> entryRequested() async {
+    if (_isResolving) return;
+    _isResolving = true;
+    emit(state.copyWith(status: AppBlocStatus.loading, error: null));
+
+    try {
+      final recommendation = await _repository.loadRecommendation();
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: AppBlocStatus.success,
+          recommendation: recommendation,
+        ),
+      );
+    } on ApiException catch (error) {
+      if (isClosed) return;
+      emit(state.copyWith(status: AppBlocStatus.failure, error: error));
+    } catch (error, stackTrace) {
+      if (isClosed) return;
+      emit(
+        state.copyWith(
+          status: AppBlocStatus.failure,
+          error: ApiException.error(error, stackTrace),
+        ),
+      );
+    } finally {
+      _isResolving = false;
+    }
+  }
+
+  /// Clears the resolved destination once it has been acted on, so the next
+  /// tap emits a fresh `success` the listener can react to rather than
+  /// re-reading a stale one.
+  void destinationHandled() {
+    emit(const RectificationEntryState());
+  }
+}

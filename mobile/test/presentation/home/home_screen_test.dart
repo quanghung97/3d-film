@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
@@ -18,6 +19,7 @@ import 'package:lifelight/domain/conversation/entities/create_conversation_input
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -27,11 +29,28 @@ import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 
 import '../../support/test_auth_bloc.dart';
 import '../../support/conversation_repository_test_stubs.dart';
+import '../../support/fake_rectification_repository.dart';
+import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
+  /// The rectification CTA resolves its destination through a cubit it pulls
+  /// from the container, so every Home test needs one registered. Each test
+  /// that cares about routing overrides [rectificationRepository] first.
+  late FakeRectificationRepository rectificationRepository;
+
+  setUp(() {
+    rectificationRepository = FakeRectificationRepository();
+    sl.registerFactory<RectificationEntryCubit>(
+      () => RectificationEntryCubit(rectificationRepository),
+    );
+  });
+
+  tearDown(sl.reset);
+
   testWidgets('renders the background, five tabs, and the home page', (
     tester,
   ) async {
@@ -75,34 +94,93 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('opens the rectification flow from the CTA', (tester) async {
-    _setViewport(tester);
-    final router = GoRouter(
-      initialLocation: '/home',
-      routes: [
-        GoRoute(
-          path: '/home',
-          builder: (context, state) => const Scaffold(body: HomeScreen()),
-        ),
-        GoRoute(
-          path: Routes.rectification,
-          builder: (context, state) =>
-              const Scaffold(key: _rectificationIntroKey),
-        ),
-      ],
-    );
-    addTearDown(router.dispose);
-
-    await tester.pumpWidget(_routedHarness(router));
-    await tester.pumpAndSettle();
-
+  /// Taps the CTA and settles, after scrolling it into view.
+  Future<void> tapRectificationCta(WidgetTester tester) async {
     final cta = find.byKey(HomeKey.rectificationCta);
     await tester.ensureVisible(cta);
     await tester.tap(cta);
     await tester.pumpAndSettle();
+  }
+
+  testWidgets('opens the rectification intro when an allowance remains', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final router = _rectificationRouter();
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpAndSettle();
+    await tapRectificationCta(tester);
 
     expect(find.byKey(_rectificationIntroKey), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens the swap screen while the free-swap window is open, '
+      'rather than spending an allowance on a change that is free', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    // Drive the fake to an applied session, which opens its swap window.
+    final sessionId = await rectificationRepository.applyFirstProposal();
+    final router = _rectificationRouter();
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpAndSettle();
+    await tapRectificationCta(tester);
+
+    expect(find.byKey(_rectificationSwapKey), findsOneWidget);
+    expect(
+      router.state.uri.toString(),
+      Routes.rectificationSwapPath(sessionId),
+      reason: 'the swap screen is addressed by the applied session id',
+    );
+  });
+
+  testWidgets('opens the paywall for a spent free tier, since only '
+      'subscribing unblocks it', (tester) async {
+    _setViewport(tester);
+    rectificationRepository.plan = PaymentPlan.free;
+    // Burn the always-free first session so quota starts to apply.
+    await rectificationRepository.startSession(knownTime: '14:00').toList();
+    final router = _rectificationRouter();
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpAndSettle();
+    await tapRectificationCta(tester);
+
+    expect(find.byKey(_paywallKey), findsOneWidget);
+  });
+
+  testWidgets('keeps a spent subscriber on Home and names the refill date, '
+      'since the paywall has nothing to sell them', (tester) async {
+    _setViewport(tester);
+    rectificationRepository.quotaRemaining = 0;
+    await rectificationRepository.startSession(knownTime: '14:00').toList();
+    final router = _rectificationRouter();
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpAndSettle();
+    await tapRectificationCta(tester);
+
+    expect(find.byKey(HomeKey.rectificationQuotaDialog), findsOneWidget);
+    expect(find.byKey(_rectificationIntroKey), findsNothing);
+    expect(find.byKey(_paywallKey), findsNothing);
+    expect(
+      tester
+          .widget<Text>(find.byKey(HomeKey.rectificationQuotaDialogMessage))
+          .data,
+      contains('October 1, 2026'),
+      reason: 'the dialog must say when the allowance comes back',
+    );
+
+    await tester.tap(find.byKey(HomeKey.rectificationQuotaDialogDismiss));
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.rectificationQuotaDialog), findsNothing);
   });
 
   testWidgets('renders the unread marker after a positive badge count', (
@@ -214,9 +292,34 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
   ),
 );
 
-/// Stands in for the rectification intro screen so the CTA's destination can
-/// be asserted without composing that whole flow's blocs.
+/// Stand-ins for the CTA's four destinations, so each can be asserted
+/// without composing that flow's blocs.
 const _rectificationIntroKey = ValueKey<String>('test.rectificationIntro');
+const _rectificationSwapKey = ValueKey<String>('test.rectificationSwap');
+const _paywallKey = ValueKey<String>('test.paywall');
+
+/// Home plus every destination the rectification CTA can reach.
+GoRouter _rectificationRouter() => GoRouter(
+  initialLocation: '/home',
+  routes: [
+    GoRoute(
+      path: '/home',
+      builder: (context, state) => const Scaffold(body: HomeScreen()),
+    ),
+    GoRoute(
+      path: Routes.rectification,
+      builder: (context, state) => const Scaffold(key: _rectificationIntroKey),
+    ),
+    GoRoute(
+      path: Routes.rectificationSwap,
+      builder: (context, state) => const Scaffold(key: _rectificationSwapKey),
+    ),
+    GoRoute(
+      path: Routes.paywall,
+      builder: (context, state) => const Scaffold(key: _paywallKey),
+    ),
+  ],
+);
 
 /// Routed variant of [_harness] for the tabs that navigate away from Home.
 Widget _routedHarness(GoRouter router) => ScreenUtilPlusInit(
@@ -291,7 +394,7 @@ final class _EmptyConversationListCache implements IConversationCache {
   }) async {}
 }
 
-final class _EmptyNotificationRepository implements INotificationRepository {
+final class _EmptyNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
   _EmptyNotificationRepository(this._unreadCount);
 
   final int _unreadCount;

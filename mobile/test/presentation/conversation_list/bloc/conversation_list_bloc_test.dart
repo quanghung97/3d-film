@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -103,6 +105,47 @@ void main() {
       expect(bloc.state.conversations, [_cachedConversation]);
     },
   );
+
+  test(
+    'shows a cached accepted seed before a refreshed page completes',
+    () async {
+      final repository = _DelayedConversationRepository();
+      final cache = _ConversationListCache()
+        ..cachedEntries = [
+          ConversationCacheEntry(
+            conversationId: _acceptedSeed.conversationId,
+            updatedAt: DateTime.utc(2026, 9, 15, 9),
+            acceptedSeed: _acceptedSeed,
+          ),
+        ];
+      final bloc = ConversationListBloc(repository, cache, 'user-1');
+      addTearDown(bloc.close);
+
+      bloc.add(const ConversationListEvent.refreshed());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(cache.readOwners, ['user-1']);
+      expect(bloc.state.conversations, hasLength(1));
+      expect(bloc.state.conversations.single.id, _acceptedSeed.conversationId);
+      expect(
+        bloc.state.conversations.single.latestMessagePreview,
+        _acceptedSeed.userMessage,
+      );
+
+      repository.complete(
+        const ConversationPage(
+          conversations: [],
+          endCursor: null,
+          hasNextPage: false,
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.conversations.map((item) => item.id), [
+        _acceptedSeed.conversationId,
+      ]);
+    },
+  );
 }
 
 final _conversation = ConversationSummary(
@@ -133,6 +176,16 @@ final _cachedConversation = ConversationSummary(
   hasUnreadReply: false,
   lastMessageAt: DateTime.utc(2026, 9, 12, 9, 30),
   createdAt: DateTime.utc(2026, 9, 12, 9),
+);
+
+const _acceptedSeed = ConversationAcceptedSeed(
+  conversationId: 'conversation-pending',
+  userMessageId: 'message-user-1',
+  assistantMessageId: 'message-assistant-1',
+  clientMessageId: 'client-message-1',
+  userMessage: 'Please guide me today.',
+  generationStatus: ConversationGenerationStatus.queued,
+  latestEventSequence: 1,
 );
 
 final class _ConversationListCache implements IConversationCache {
@@ -200,6 +253,22 @@ final class _ConversationRepository
       hasNextPage: true,
     );
   }
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
+}
+
+final class _DelayedConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
+  final _completer = Completer<ConversationPage>();
+
+  @override
+  Future<ConversationPage> getConversations({String? after, int limit = 20}) =>
+      _completer.future;
+
+  void complete(ConversationPage page) => _completer.complete(page);
 
   @override
   Future<SendMessageResult> createConversation(CreateConversationInput input) =>

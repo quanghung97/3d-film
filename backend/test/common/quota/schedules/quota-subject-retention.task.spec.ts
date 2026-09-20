@@ -51,7 +51,7 @@ describe('QuotaSubjectRetentionTask', () => {
     expect(ledgerSql).toContain('expires_at < now()');
   });
 
-  it('an ACTIVE account\'s subject survives a full sweep cycle — the dual guard excludes owned subjects even past purge_after', async () => {
+  it("an ACTIVE account's subject survives a full sweep cycle — the dual guard excludes owned subjects even past purge_after", async () => {
     // Simulate the real guard: the DELETE targets only rows failing the
     // NOT EXISTS (active owner) check. An actively-owned subject's row is
     // never selected, so the DELETE affects 0 rows for it.
@@ -64,7 +64,7 @@ describe('QuotaSubjectRetentionTask', () => {
     expect(logger.info).not.toHaveBeenCalled();
   });
 
-  it('a deleted account\'s (unowned, expired) subject is swept — logs the count', async () => {
+  it("a deleted account's (unowned, expired) subject is swept — logs the count", async () => {
     execute.mockResolvedValueOnce({ affectedRows: 2 }); // subjects sweep
     execute.mockResolvedValueOnce({ affectedRows: 1 }); // ledger sweep
 

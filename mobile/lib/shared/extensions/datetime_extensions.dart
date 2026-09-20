@@ -26,6 +26,11 @@ extension DateTimeX on DateTime {
   /// This time-of-day as 24h `HH:mm`, e.g. `DateTime(..., 9, 7)` → `"09:07"`.
   String get toHHMM => '${hour.toTwoDigits}:${minute.toTwoDigits}';
 
+  /// Localized long date, e.g. `"July 14, 2027"` in `en`. Used where a date
+  /// is read as prose rather than scanned, such as a subscription renewal.
+  String toLongDate(Locale locale) =>
+      DateFormat.yMMMMd(locale.toString()).format(this);
+
   /// Localized device-local time for message metadata.
   String toLocalizedTime({required Locale locale}) =>
       DateFormat.jm(locale.toString()).format(toLocal());

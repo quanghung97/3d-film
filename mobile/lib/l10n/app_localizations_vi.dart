@@ -44,6 +44,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeRectificationCtaSubtitle => 'Cập nhật giờ sinh';
 
   @override
+  String get homeRectificationQuotaBlockedTitle =>
+      'Đã hết lượt dò giờ sinh tháng này';
+
+  @override
+  String homeRectificationQuotaBlockedDescription(String date) {
+    return 'Bạn đã dùng hết lượt dò lại giờ sinh trong tháng này. Bạn có thể dò lại từ ngày $date.';
+  }
+
+  @override
+  String get homeRectificationQuotaBlockedDismiss => 'Đã hiểu';
+
+  @override
   String get notificationScreenTitle => 'Phản hồi niêm phong';
 
   @override
@@ -83,7 +95,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notificationDetailBannerLabel => 'Notice detail';
+  String get notificationDetailBannerLabel => 'Chi tiết thông báo';
 
   @override
   String get notificationDetailClose => 'Đóng';
@@ -1129,7 +1141,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thông tin này giúp AI xác định hướng phân tích phù hợp.';
 
   @override
-  String get rectificationScreeningOptionKnownExactly => 'Biết chính xác';
+  String get rectificationScreeningOptionKnownExactly =>
+      'Chỉ biết xấp xỉ thời gian';
 
   @override
   String get rectificationScreeningOptionApproximateWindow =>
@@ -1179,6 +1192,22 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String rectificationQaScreeningSummaryKnownTime(
+    String caseLabel,
+    String time,
+  ) {
+    return '$caseLabel · $time';
+  }
+
+  @override
+  String rectificationQaScreeningSummaryPeriod(
+    String caseLabel,
+    String periodLabel,
+  ) {
+    return '$caseLabel · $periodLabel';
+  }
+
+  @override
   String get rectificationQaPriestName => 'The Priest';
 
   @override
@@ -1187,6 +1216,17 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get rectificationQaComposerPlaceholder => 'Nhập câu trả lời...';
+
+  @override
+  String get rectificationQaWaitingLabel => 'The Priest đang xem lá số của bạn';
+
+  @override
+  String get rectificationQaQuotaExhausted =>
+      'Bạn đã dùng hết lượt xác định lại giờ sinh trong tháng này. Vui lòng quay lại vào tháng sau.';
+
+  @override
+  String get rectificationQaUpgradeRequired =>
+      'Bạn đã dùng lượt xác định giờ sinh miễn phí của tài khoản này. Nâng cấp lên Pro để tiếp tục hiệu chỉnh giờ sinh.';
 
   @override
   String get rectificationQaResultLabel => 'Kết quả sơ bộ';
@@ -1247,4 +1287,76 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get rectificationSwapRectifyAgainLink => 'Rectify lại';
+
+  @override
+  String get currentSubscriptionTitle => 'Gói của bạn';
+
+  @override
+  String get currentSubscriptionSubtitle =>
+      'Chọn nguyên mẫu dẫn dắt cách luận giải vũ trụ của bạn';
+
+  @override
+  String get currentSubscriptionPlanMonthly => 'Pro hàng tháng';
+
+  @override
+  String get currentSubscriptionPlanYearly => 'Pro hàng năm';
+
+  @override
+  String get currentSubscriptionStatusActive => 'ĐANG DÙNG';
+
+  @override
+  String get currentSubscriptionStatusGracePeriod => 'GIA HẠN TẠM';
+
+  @override
+  String get currentSubscriptionStatusBillingRetry => 'ĐANG THỬ LẠI';
+
+  @override
+  String get currentSubscriptionStatusExpired => 'HẾT HẠN';
+
+  @override
+  String currentSubscriptionNextRenewal(String date) {
+    return 'Gia hạn tiếp theo: $date';
+  }
+
+  @override
+  String currentSubscriptionExpiresOn(String date) {
+    return 'Hết hạn vào: $date';
+  }
+
+  @override
+  String get currentSubscriptionPerMonth => '/ tháng';
+
+  @override
+  String get currentSubscriptionPerYear => '/ năm';
+
+  @override
+  String get currentSubscriptionThanks =>
+      'Người dẫn đường vũ trụ của bạn đã mở khoá hoàn toàn. Cảm ơn bạn đã đồng hành cùng hành trình chiêm tinh.';
+
+  @override
+  String get currentSubscriptionIncludedFeatures => 'TÍNH NĂNG PRO ĐÃ MỞ';
+
+  @override
+  String get currentSubscriptionPurchased =>
+      'Bạn đã là Pro. Mọi tính năng cao cấp đã được mở khoá.';
+
+  @override
+  String get vedicProUnlimitedAudioReadings =>
+      'Nghe luận giải Jyotishi không giới hạn';
+
+  @override
+  String get vedicProDeepBirthChartInsights =>
+      'Luận giải chuyên sâu lá số ngày sinh';
+
+  @override
+  String get vedicProPriorityAstrologerSupport =>
+      'Ưu tiên hỗ trợ và dẫn dắt từ Astrologer';
+
+  @override
+  String get vedicProAdFreeEnvironment =>
+      'Không gian tĩnh lặng, hoàn toàn không quảng cáo';
+
+  @override
+  String get vedicProEncryptedJournalBackup =>
+      'Sao lưu và đồng bộ nhật ký offline có mã hoá';
 }

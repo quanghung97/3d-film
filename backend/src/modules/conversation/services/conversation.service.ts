@@ -82,7 +82,7 @@ export class ConversationService {
     private readonly em: EntityManager,
     private readonly quota: QuotaService,
     private readonly jobs: JobDispatcher,
-  ) { }
+  ) {}
 
   async createConversation(
     userId: string,
@@ -336,26 +336,27 @@ export class ConversationService {
       },
       query,
       {
+        // Ordering matches the filter and the covering index
+        // (userId, lastMessageAt DESC, id DESC), so a conversation that just
+        // received a reply surfaces at the top instead of staying wherever it
+        // was created.
         orderBy: {
-          createdAt: 'DESC',
+          lastMessageAt: 'DESC',
           id: 'DESC',
         },
       },
     );
-    const latest = await this.latestMessages(
-      page.data.map((row) => row.id),
-    );
+    const latest = await this.latestMessages(page.data.map((row) => row.id));
 
     return new PaginatedResponseDto(
       page.data.map((conversation) => {
         const message = latest.get(conversation.id);
 
-        const status =
-          message?.assistantStatus ?? MessageStatus.QUEUED;
+        const status = message?.assistantStatus ?? MessageStatus.QUEUED;
 
         const preview =
           message?.assistantStatus === MessageStatus.COMPLETED &&
-            message.assistantContent
+          message.assistantContent
             ? message.assistantContent
             : message?.userContent || conversation.title;
 
@@ -617,7 +618,8 @@ export class ConversationService {
       // The queued assistant row is the durable dispatch record. The scheduler
       // retries it; returning 202 is correct even while SQS is unavailable.
       this.logger.warn(
-        `Conversation generation dispatch deferred for ${assistantMessageId}: ${error instanceof Error ? error.message : String(error)
+        `Conversation generation dispatch deferred for ${assistantMessageId}: ${
+          error instanceof Error ? error.message : String(error)
         }`,
       );
     }
@@ -655,10 +657,8 @@ export class ConversationService {
 
     const placeholders = conversationIds.map(() => '?').join(', ');
 
-    const rows = await this.em
-      .getConnection()
-      .execute<LatestMessageRow[]>(
-        `
+    const rows = await this.em.getConnection().execute<LatestMessageRow[]>(
+      `
       select distinct on (u.conversation_id)
         u.conversation_id as "conversationId",
         u.content as "userContent",
@@ -675,11 +675,9 @@ export class ConversationService {
         u.conversation_id,
         u.ordinal desc
       `,
-        conversationIds,
-      );
-
-    return new Map(
-      rows.map((row) => [row.conversationId, row]),
+      conversationIds,
     );
+
+    return new Map(rows.map((row) => [row.conversationId, row]));
   }
 }

@@ -16,6 +16,7 @@ import {
   NotificationStatus,
 } from '../../../src/modules/notifications/enums';
 import { NotificationType } from '../../../src/common/enums';
+import { seedAuthSession } from '../../support/auth-session.helper';
 
 const STAMP = Date.now();
 const TEST_EMAIL = `e2e-notifications-${STAMP}@example.com`;
@@ -141,14 +142,11 @@ describe('Notifications (e2e)', () => {
     notifPendingId = notifPending.id;
     notifOtherUserId = notifOtherUser.id;
 
-    const tokenService = app.get(TokenService);
-    token = tokenService.generateToken({
-      sub: userId,
+    (token = (await seedAuthSession(app, em, {
+      userId: userId,
       email: TEST_EMAIL,
-      type: 'user',
-      is_premium: false,
-      trial_ends_at: null,
-    });
+      label: 'e2e-notif',
+    })).token);
   });
 
   afterAll(async () => {

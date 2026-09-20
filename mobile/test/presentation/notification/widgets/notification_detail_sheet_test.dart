@@ -26,15 +26,38 @@ void main() {
   });
 
   testWidgets('shows the localized ribbon banner label', (tester) async {
+    final handle = tester.ensureSemantics();
     _setFigmaViewport(tester);
     await tester.pumpWidget(_harness(_notification()));
     await tester.pump();
 
-    final label = find.byKey(NotificationKey.detailBannerLabel);
-    final l10n = AppLocalizations.of(tester.element(label))!;
+    final banner = find.byKey(NotificationKey.detailBanner);
+    final l10n = AppLocalizations.of(tester.element(banner))!;
 
-    expect(tester.widget<Text>(label).data, l10n.notificationDetailBannerLabel);
-    expect(find.byKey(NotificationKey.detailBanner), findsOneWidget);
+    expect(find.byKey(NotificationKey.detailBannerLabel), findsOneWidget);
+    expect(
+      tester.getSemantics(banner).label,
+      l10n.notificationDetailBannerLabel,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('translates the ribbon banner label in Vietnamese', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    _setFigmaViewport(tester);
+    await tester.pumpWidget(
+      _harness(_notification(), locale: const Locale('vi')),
+    );
+    await tester.pump();
+
+    final banner = find.byKey(NotificationKey.detailBanner);
+    final l10n = AppLocalizations.of(tester.element(banner))!;
+
+    expect(l10n.notificationDetailBannerLabel, isNot('Notice detail'));
+    expect(tester.getSemantics(banner).label, 'Chi tiết thông báo');
+    handle.dispose();
   });
 
   testWidgets('occupies 0.9 of the available height', (tester) async {
@@ -103,22 +126,25 @@ NotificationEntity _notification({String? body}) => NotificationEntity(
   createdAt: DateTime.utc(2026, 9, 19, 9, 41),
 );
 
-Widget _harness(NotificationEntity notification, {VoidCallback? onClose}) =>
-    ScreenUtilPlusInit(
-      designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp(
-        theme: AppTheme.western,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: NotificationDetailSheet(
-            notification: notification,
-            onClose: onClose ?? () {},
-          ),
-        ),
+Widget _harness(
+  NotificationEntity notification, {
+  VoidCallback? onClose,
+  Locale locale = const Locale('en'),
+}) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.western,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(
+      body: NotificationDetailSheet(
+        notification: notification,
+        onClose: onClose ?? () {},
       ),
-    );
+    ),
+  ),
+);
 
 void _setFigmaViewport(WidgetTester tester) {
   tester.view

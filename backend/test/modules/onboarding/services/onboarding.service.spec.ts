@@ -263,7 +263,9 @@ describe('OnboardingService.update', () => {
       gender: 'female',
       sexualOrientation: 'queer',
     });
-    expect(created.find((entry) => entry.entity === UserOnboarding)?.data).toMatchObject({
+    expect(
+      created.find((entry) => entry.entity === UserOnboarding)?.data,
+    ).toMatchObject({
       userId: USER_ID,
       lastSubmittedCheckpoint: 'profile',
     });
@@ -425,7 +427,9 @@ describe('OnboardingService.update', () => {
       name: 'A later client snapshot must not overwrite this profile name',
     });
 
-    expect(created.find((entry) => entry.entity === BirthData)?.data).toMatchObject({
+    expect(
+      created.find((entry) => entry.entity === BirthData)?.data,
+    ).toMatchObject({
       ownerUserId: USER_ID,
       birthDate: '1990-01-01',
     });
@@ -688,8 +692,12 @@ describe('OnboardingService.update', () => {
       reading_voice: 'warm_friend',
     });
 
-    expect(txEm.nativeDelete).toHaveBeenCalledWith(Interest, { userId: USER_ID });
-    expect(created.find((entry) => entry.entity === Interest)?.data).toMatchObject({
+    expect(txEm.nativeDelete).toHaveBeenCalledWith(Interest, {
+      userId: USER_ID,
+    });
+    expect(
+      created.find((entry) => entry.entity === Interest)?.data,
+    ).toMatchObject({
       userId: USER_ID,
       interestKey: 'love',
     });
@@ -804,9 +812,7 @@ describe('OnboardingService.update', () => {
       interests: [{ userId: USER_ID, interestKey: 'career' }],
     });
     const users = {
-      getCanonicalSnapshot: jest.fn(() =>
-        Promise.resolve(consentSnapshot()),
-      ),
+      getCanonicalSnapshot: jest.fn(() => Promise.resolve(consentSnapshot())),
     };
     const session = {
       access_token: 'new-access-token',
@@ -937,7 +943,9 @@ describe('OnboardingService.update', () => {
     expect(
       results.filter((result) => result.status === 'fulfilled'),
     ).toHaveLength(1);
-    expect(results.find((result) => result.status === 'rejected')).toMatchObject({
+    expect(
+      results.find((result) => result.status === 'rejected'),
+    ).toMatchObject({
       status: 'rejected',
       reason: { code: 'AUTH-003', status: 403 },
     });

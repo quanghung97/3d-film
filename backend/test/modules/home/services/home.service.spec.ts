@@ -172,5 +172,4 @@ describe('HomeService.getTabs', () => {
     expect(tabs).toHaveLength(6);
     expect(tabs.filter((t: any) => t.locked)).toHaveLength(0);
   });
-
 });

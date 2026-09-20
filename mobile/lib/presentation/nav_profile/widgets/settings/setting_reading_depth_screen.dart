@@ -51,15 +51,18 @@ class _SettingReadingDepthView extends StatelessWidget {
     ReadingDepthEnum depth, {
     required bool isPro,
   }) async {
-    if (!isPro) {
-      final result = await context.push(Routes.paywall);
+    if (isPro) {
+      _onChanged(context, depth);
+      return;
+    }
 
-      if (result is PaywallResult &&
-          result.verified &&
-          result.snapshot != null &&
-          context.mounted) {
-        _onChanged(context, depth);
-      }
+    final result = await context.push(Routes.paywall);
+
+    if (result is PaywallResult &&
+        result.verified &&
+        result.snapshot != null &&
+        context.mounted) {
+      _onChanged(context, depth);
     }
   }
 

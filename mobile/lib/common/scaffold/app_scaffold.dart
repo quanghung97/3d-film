@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
@@ -5,6 +7,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 
 /// Shared page scaffold: gradient background, optional back button, and a
 /// consistent safe-area padded body. Every screen composes this instead of a
@@ -95,6 +98,9 @@ class AppScaffold extends StatelessWidget {
     this.titleTextStyle,
     this.backgroundKey,
     this.trailing,
+    this.paddingAll,
+    this.paddingAppBar,
+    this.showGlowSpot = false,
     super.key,
   });
 
@@ -102,6 +108,8 @@ class AppScaffold extends StatelessWidget {
   final String title;
   final String? subtitle;
   final TextStyle? titleTextStyle;
+  final EdgeInsets? paddingAll;
+  final EdgeInsets? paddingAppBar;
 
   /// Optional key forwarded to the background image for feature-level tests.
   final Key? backgroundKey;
@@ -109,6 +117,8 @@ class AppScaffold extends StatelessWidget {
   /// Optional trailing widget forwarded to [AppBarWrapper] (e.g.
   /// rectification's step-progress indicator).
   final Widget? trailing;
+
+  final bool showGlowSpot;
 
   @override
   Widget build(BuildContext context) {
@@ -121,21 +131,34 @@ class AppScaffold extends StatelessWidget {
             key: backgroundKey,
             fit: BoxFit.cover,
           ),
+          if (showGlowSpot)
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
+                child: Assets.images.imgGlowSpot2.svg(),
+              ),
+            ),
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              padding: paddingAll ?? EdgeInsets.symmetric(horizontal: 20.w),
               child: Column(
                 children: [
                   // Appbar
-                  AppBarWrapper(
-                    title: title,
-                    description: subtitle,
-                    trailing: trailing,
-                    titleStyle:
-                        titleTextStyle ??
-                        context.textTheme.body.text1.medium.copyWith(
-                          color: context.appColors.text.base.white,
-                        ),
+                  Padding(
+                    padding: paddingAppBar ?? EdgeInsets.zero,
+                    child: AppBarWrapper(
+                      title: title,
+                      description: subtitle,
+                      trailing: trailing,
+                      titleStyle:
+                          titleTextStyle ??
+                          context.textTheme.body.text1.medium.copyWith(
+                            color: context.appColors.text.base.white,
+                          ),
+                    ),
                   ),
                   // Main page content
                   Expanded(child: body),

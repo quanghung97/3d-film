@@ -5,6 +5,7 @@ import 'package:lifelight/domain/notification/entities/notification_entity.dart'
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
+import '../../../support/notification_repository_test_stubs.dart';
 
 void main() {
   test('loads the first page of the feed', () async {
@@ -113,7 +114,7 @@ NotificationPageEntity _page(
   hasNextPage: hasNextPage,
 );
 
-final class _Repository implements INotificationRepository {
+final class _Repository with NoopDeviceTokenRegistration implements INotificationRepository {
   _Repository({required this.pages, this.markReadFails = false})
     : _error = null;
   _Repository.error()

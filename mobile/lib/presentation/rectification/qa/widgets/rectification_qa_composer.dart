@@ -68,6 +68,7 @@ class RectificationQaComposer extends StatelessWidget {
             children: [
               Expanded(
                 child: Container(
+                  key: RectificationKey.qaComposerFieldWrapper,
                   constraints: BoxConstraints(minHeight: 44.r),
                   padding: EdgeInsets.fromLTRB(12.r, 0, 16.r, 0),
                   decoration: BoxDecoration(
@@ -89,7 +90,16 @@ class RectificationQaComposer extends StatelessWidget {
                     ),
                     decoration: InputDecoration(
                       isCollapsed: true,
+                      // `isCollapsed` zeroes the decorator's own vertical
+                      // padding and the wrapper has none either, so without
+                      // this the one-line field sat at the top of the 44-high
+                      // box. 12 = (44 - 18pt line - 2px border) / 2.
+                      contentPadding: EdgeInsets.symmetric(vertical: 12.r),
                       border: InputBorder.none,
+                      // The placeholder is long enough to wrap onto a second
+                      // line at this width, which inflated the collapsed field
+                      // past 44 and pushed the input line off centre.
+                      hintMaxLines: 1,
                       hintText: l10n.rectificationQaComposerPlaceholder,
                       hintStyle: body.text4Medium.copyWith(
                         color: colors.text.placeholder,

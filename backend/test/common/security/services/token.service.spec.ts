@@ -52,12 +52,24 @@ describe('TokenService', () => {
       const result = service.generateRefreshToken({ sub: 'u1' });
       expect(result).toBe('signed-token');
       expect(jwtService.sign).toHaveBeenCalledWith(
-        { sub: 'u1' },
+        { sub: 'u1', jti: expect.any(String) },
         expect.objectContaining({
           secret: 'refresh-secret',
           expiresIn: expect.any(Number),
         }),
       );
+    });
+
+    it('gives each token a distinct jti, so two sign-ins in the same second '
+      + 'cannot collide on auth_sessions.refresh_token_hash (UNIQUE)', () => {
+      service.generateRefreshToken({ sub: 'u1' });
+      service.generateRefreshToken({ sub: 'u1' });
+
+      const [[firstPayload], [secondPayload]] = jwtService.sign.mock.calls;
+      // Without jti the payload is just { sub } and JWT stamps iat/exp in
+      // whole seconds, so both calls would sign byte-identical tokens — and
+      // the second session insert would die on the unique hash with a 500.
+      expect(firstPayload.jti).not.toBe(secondPayload.jti);
     });
   });
 

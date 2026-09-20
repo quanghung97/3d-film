@@ -9,6 +9,7 @@ import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.serv
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
 import { QuotaService } from '@common/quota';
+import { ENTITLEMENT_READER } from '@common/security/entitlement-reader';
 import { AppException } from '@common/exceptions';
 import { User } from '@/modules/users/entities/user.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
@@ -58,6 +59,8 @@ describe('RectificationService', () => {
   let updateBirthTime: jest.Mock;
   let checkAndReserve: jest.Mock;
   let rollback: jest.Mock;
+  let remaining: jest.Mock;
+  let getTier: jest.Mock;
   let transactional: jest.Mock;
 
   beforeEach(async () => {
@@ -71,6 +74,10 @@ describe('RectificationService', () => {
     updateBirthTime = jest.fn();
     checkAndReserve = jest.fn().mockResolvedValue(undefined);
     rollback = jest.fn().mockResolvedValue(undefined);
+    // Only getRecommended reads these two; a pro-with-headroom default keeps
+    // every other test in the suite untouched by their presence.
+    remaining = jest.fn().mockResolvedValue({ remaining: 1, limit: 1 });
+    getTier = jest.fn().mockResolvedValue('pro');
     // HIGH-07: startTurn()'s first-session check + insert now run inside
     // em.transactional with a pg_advisory_xact_lock. The tx object reuses the
     // SAME count/create/persist/flush mocks the rest of the suite already
@@ -110,11 +117,15 @@ describe('RectificationService', () => {
           provide: CustomerChartResolverService,
           useValue: { updateBirthTime },
         },
-        { provide: QuotaService, useValue: { checkAndReserve, rollback } },
+        {
+          provide: QuotaService,
+          useValue: { checkAndReserve, rollback, remaining },
+        },
         {
           provide: LifeMapService,
           useValue: { generateAhaMoment: jest.fn(() => Promise.resolve(null)) },
         },
+        { provide: ENTITLEMENT_READER, useValue: { getTier } },
       ],
     }).compile();
 
@@ -220,6 +231,121 @@ describe('RectificationService', () => {
         expect.objectContaining({ mode: 'western' }),
       );
     });
+
+    it('resolves the generation language from Accept-Language over a stale user.language', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'en' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { knownTime: '21:30' },
+        'vi',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
+
+    it('honors an explicit dto.language over the Accept-Language header', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'en' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { knownTime: '21:30', language: 'en' },
+        'vi',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'en' }),
+      );
+    });
+
+    it('ignores an unsupported dto.language (only @IsString(), not @IsEnum)', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'en' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { knownTime: '21:30', language: 'klingon' },
+        'vi',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
+
+    it('ignores an unsupported user.language rather than forwarding it', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'klingon' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'en' }),
+      );
+    });
+
+    it('falls back to user.language when neither dto.language nor a header is present', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'vi' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
+
+    it('ignores an unsupported Accept-Language and falls through to user.language', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'vi' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { knownTime: '21:30' },
+        'fr',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
+
+    it('normalizes a full Accept-Language header to its primary subtag', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'en' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { knownTime: '21:30' },
+        'vi-VN,vi;q=0.9,en;q=0.8',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
   });
 
   describe('startOrContinueTurn — continueTurn (sessionId present)', () => {
@@ -304,6 +430,56 @@ describe('RectificationService', () => {
 
       expect(rectifyBirthTime).toHaveBeenCalledWith(
         expect.objectContaining({ mode: 'vedic' }),
+      );
+    });
+
+    it('resolves the generation language from Accept-Language on a follow-up turn', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.COLLECTING,
+        questionCount: 0,
+        engineSessionId: 'engine-abc',
+        proposedTimes: [],
+      };
+      mockFindOne({
+        sessionResult: session,
+        userResult: makeUser({ language: 'en' }),
+      });
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { sessionId: 's1', message: 'answer' },
+        'vi',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
+
+    it('falls back to en when the user row is missing, without crashing', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.COLLECTING,
+        questionCount: 0,
+        engineSessionId: 'engine-abc',
+        proposedTimes: [],
+      };
+      mockFindOne({ sessionResult: session, userResult: null });
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        sessionId: 's1',
+        message: 'answer',
+      });
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'en' }),
       );
     });
 
@@ -887,6 +1063,163 @@ describe('RectificationService', () => {
       expect(result[0].proposedTimes[0].confidenceScore).toBe(42);
       expect(result[0].events[0].author).toBe('assistant');
       expect(result[0].events[1].author).toBe('user');
+    });
+  });
+
+  describe('getRecommended', () => {
+    // Applied-session lookup and the plain user lookup both go through
+    // findOne; the entity discriminates them.
+    function mockRecommended({ user = makeUser(), applied = null } = {}) {
+      findOne.mockImplementation(async (entity) => {
+        if (entity === User) return user;
+        if (entity === RectificationSession) return applied;
+        return null;
+      });
+    }
+
+    function appliedSession(overrides = {}) {
+      return {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.APPLIED,
+        freeSwapUntil: '2099-01-01',
+        proposedTimes: [
+          { id: 'p1', finalTime: '22:00:00', confidenceTier: 'Moderate' },
+        ],
+        ...overrides,
+      };
+    }
+
+    it('reports an open free-swap window with the applied session and its proposals', async () => {
+      mockRecommended({ applied: appliedSession() });
+      count.mockResolvedValue(1);
+
+      const result = await service.getRecommended('u1');
+
+      expect(result.isWithinFreeSwapWindow).toBe(true);
+      expect(result.appliedSessionId).toBe('s1');
+      expect(result.freeSwapUntil).toBe('2099-01-01');
+      // Back-filled from the tier, exactly as listSessions does.
+      expect(result.proposedTimes[0].confidenceScore).toBe(42);
+    });
+
+    it('reports the window closed once freeSwapUntil is in the past, while still naming the session', async () => {
+      mockRecommended({
+        applied: appliedSession({ freeSwapUntil: '2000-01-01' }),
+      });
+      count.mockResolvedValue(1);
+
+      const result = await service.getRecommended('u1');
+
+      expect(result.isWithinFreeSwapWindow).toBe(false);
+      expect(result.appliedSessionId).toBe('s1');
+    });
+
+    it('reports hasAnySession false when the caller has never started one, so the always-free first session is still available', async () => {
+      mockRecommended();
+      count.mockResolvedValue(0);
+
+      const result = await service.getRecommended('u1');
+
+      expect(result.hasAnySession).toBe(false);
+      expect(result.appliedSessionId).toBeNull();
+      expect(result.freeSwapUntil).toBeNull();
+      expect(result.isWithinFreeSwapWindow).toBe(false);
+      expect(result.proposedTimes).toEqual([]);
+    });
+
+    it('reports a free tier as having no allowance and no reset date — waiting never grants a slot, only subscribing does', async () => {
+      mockRecommended();
+      count.mockResolvedValue(1);
+      getTier.mockResolvedValue('free');
+      remaining.mockResolvedValue({ remaining: 0, limit: 0 });
+
+      const result = await service.getRecommended('u1');
+
+      expect(result.tier).toBe('free');
+      expect(result.quotaRemaining).toBe(0);
+      expect(result.quotaLimit).toBe(0);
+      expect(result.proResetIn).toBeNull();
+    });
+
+    it('gives an exhausted paid tier the date its allowance refills', async () => {
+      mockRecommended();
+      count.mockResolvedValue(1);
+      getTier.mockResolvedValue('pro');
+      remaining.mockResolvedValue({ remaining: 0, limit: 1 });
+
+      const result = await service.getRecommended('u1');
+
+      expect(result.tier).toBe('pro');
+      expect(result.quotaRemaining).toBe(0);
+      expect(result.quotaLimit).toBe(1);
+      // The 1st of the month after "now" in the user's timezone.
+      expect(result.proResetIn).toMatch(/^\d{4}-\d{2}-01$/);
+    });
+
+    it('reads quota against the user timezone and never reserves a slot', async () => {
+      mockRecommended();
+      count.mockResolvedValue(1);
+
+      await service.getRecommended('u1');
+
+      expect(remaining).toHaveBeenCalledWith(
+        { userId: 'u1' },
+        'rectification-monthly',
+        expect.any(Date),
+        'Asia/Ho_Chi_Minh',
+      );
+      expect(checkAndReserve).not.toHaveBeenCalled();
+    });
+
+    it('falls back to the free tier when the entitlement reader is unbound', async () => {
+      const moduleRef = await Test.createTestingModule({
+        providers: [
+          RectificationService,
+          {
+            provide: EntityManager,
+            useValue: {
+              findOne,
+              find,
+              count,
+              create,
+              persist,
+              flush,
+              transactional,
+            },
+          },
+          { provide: VedicGrpcClient, useValue: { rectifyBirthTime } },
+          {
+            provide: CustomerChartResolverService,
+            useValue: { updateBirthTime },
+          },
+          {
+            provide: QuotaService,
+            useValue: { checkAndReserve, rollback, remaining },
+          },
+          {
+            provide: LifeMapService,
+            useValue: {
+              generateAhaMoment: jest.fn(() => Promise.resolve(null)),
+            },
+          },
+        ],
+      }).compile();
+      const unbound = moduleRef.get(RectificationService);
+      mockRecommended();
+      count.mockResolvedValue(1);
+
+      const result = await unbound.getRecommended('u1');
+
+      expect(result.tier).toBe('free');
+    });
+
+    it('rejects an unknown caller', async () => {
+      mockRecommended({ user: null });
+
+      await expect(service.getRecommended('u1')).rejects.toThrow(
+        'No valid JWT token provided',
+      );
     });
   });
 });

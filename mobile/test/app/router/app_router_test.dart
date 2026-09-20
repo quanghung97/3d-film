@@ -8,11 +8,22 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/iap/i_iap_service.dart';
+import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
@@ -21,11 +32,21 @@ import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:lifelight/presentation/current_subscription/keys/current_subscription_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+
+import '../../support/conversation_location_test_doubles.dart';
+import '../../support/fake_rectification_repository.dart';
+import '../../support/conversation_repository_test_stubs.dart';
+import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
   setUp(() {
@@ -110,6 +131,54 @@ void main() {
       expect(router.routeInformationProvider.value.uri.path, Routes.home);
     },
   );
+
+  testWidgets('a Pro user navigating to the paywall gets Current Subscription', (
+    tester,
+  ) async {
+    await sl.reset();
+    sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+    _registerNotificationBadgeCubit();
+    addTearDown(sl.reset);
+
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_proUser));
+    await tester.pumpAndSettle();
+
+    router.push(Routes.paywall);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(CurrentSubscriptionKey.screen), findsOneWidget);
+    expect(find.byKey(PaywallKey.startTrialButton), findsNothing);
+  });
+
+  testWidgets('a free user navigating to the paywall still gets the paywall', (
+    tester,
+  ) async {
+    await sl.reset();
+    sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+    _registerNotificationBadgeCubit();
+    addTearDown(sl.reset);
+
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+
+    router.push(Routes.paywall);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(PaywallKey.startTrialButton), findsOneWidget);
+    expect(find.byKey(CurrentSubscriptionKey.screen), findsNothing);
+  });
 
   testWidgets(
     'allows onboarding-required users to reach onboarding and paywall only',
@@ -209,6 +278,36 @@ void main() {
     );
   });
 
+  testWidgets('exposes the conversation list BLoC to the detail route', (
+    tester,
+  ) async {
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    _registerConversationDetailBloc();
+    addTearDown(() => sl.unregister<NotificationBadgeCubit>());
+    addTearDown(() => sl.unregister<ConversationListBloc>());
+    addTearDown(() => sl.unregister<ConversationDetailBloc>());
+
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+
+    router.push(Routes.conversationDetailPath('conversation-1'));
+    await tester.pumpAndSettle();
+
+    // The detail route must resolve the list BLoC from its own ancestry, so a
+    // completed generation can refresh the list while the user is still here.
+    final detailContext = tester.element(
+      find.byKey(ConversationDetailKey.screen),
+    );
+    expect(detailContext.read<ConversationListBloc>(), isNotNull);
+  });
+
   testWidgets(
     'reaches concrete rectification Q&A/swap session locations without '
     'bouncing to Home',
@@ -222,6 +321,12 @@ void main() {
       authBloc.setState(const AuthState.authenticated(_user));
 
       expect(await _redirectFor(router, context, _rectificationQaPath), isNull);
+      // The forward route from screening, which carries its args via
+      // `extra` and so has no `:sessionId` segment.
+      expect(
+        await _redirectFor(router, context, Routes.rectificationQaStart),
+        isNull,
+      );
       expect(
         await _redirectFor(router, context, _rectificationSwapPath),
         isNull,
@@ -298,6 +403,120 @@ void _registerNotificationBadgeCubit() {
   sl.registerFactory<NotificationBadgeCubit>(
     () => NotificationBadgeCubit(_UnreadNotificationRepository()),
   );
+  // Home's rectification CTA resolves its own cubit, so every route test
+  // that lands on Home needs one bound — the card is built as soon as the
+  // Home tab mounts, before any tap.
+  sl.registerFactory<RectificationEntryCubit>(
+    () => RectificationEntryCubit(FakeRectificationRepository()),
+  );
+}
+
+void _registerConversationListBloc() {
+  sl.registerFactoryParam<ConversationListBloc, String, void>(
+    (ownerUserId, _) => ConversationListBloc(
+      _EmptyConversationRepository(),
+      _EmptyConversationCache(),
+      ownerUserId,
+    ),
+  );
+}
+
+void _registerConversationDetailBloc() {
+  sl.registerFactoryParam<ConversationDetailBloc, String, void>(
+    (ownerUserId, _) => ConversationDetailBloc(
+      _EmptyConversationRepository(),
+      _EmptyConversationCache(),
+      FakeLocationManager(),
+      testLanguageManager(),
+      _Ids(),
+      ownerUserId,
+    ),
+  );
+}
+
+final class _EmptyConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
+  @override
+  Future<ConversationPage> getConversations({
+    String? after,
+    int limit = 20,
+  }) async => const ConversationPage(
+    conversations: [],
+    endCursor: null,
+    hasNextPage: false,
+  );
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ConversationDetail> getConversation(
+    String conversationId, {
+    String? after,
+    int limit = 20,
+  }) async => ConversationDetail(
+    id: conversationId,
+    title: 'Morning guidance',
+    settings: const ConversationSettings(
+      mode: 'western',
+      personaId: 'digital-soulmate',
+      language: 'en',
+    ),
+    messages: const ConversationMessagePage(
+      messages: [],
+      startCursor: null,
+      endCursor: null,
+      hasNextPage: false,
+      hasPreviousPage: false,
+    ),
+    lastMessageAt: DateTime.utc(2026, 9, 16),
+    createdAt: DateTime.utc(2026, 9, 16),
+  );
+
+  @override
+  Future<void> markConversationRead(String conversationId) async {}
+}
+
+final class _Ids implements IClientMessageIdGenerator {
+  @override
+  String generate() => '550e8400-e29b-41d4-a716-446655440000';
+}
+
+final class _EmptyConversationCache implements IConversationCache {
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {}
+
+  @override
+  Future<ConversationCacheEntry?> readConversation({
+    required String ownerUserId,
+    required String conversationId,
+  }) async => null;
+
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async => const [];
+
+  @override
+  Future<void> upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
+  }) async {}
+
+  @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
+  }) async {}
+
+  @override
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
+  }) async {}
 }
 
 const _redirectCases = <_RedirectCase>[
@@ -320,6 +539,14 @@ const _user = UserEntity(
   isNewUser: false,
   hasCompletedOnboarding: true,
   language: 'en',
+);
+
+const _proUser = UserEntity(
+  id: 'pro-user-id',
+  isNewUser: false,
+  hasCompletedOnboarding: true,
+  language: 'en',
+  plan: PaymentPlan.pro,
 );
 
 const _onboardingUser = UserEntity(
@@ -382,7 +609,7 @@ final class _UnusedUserRepository implements IUserRepository {
   Future<void> deleteAccount() => throw UnimplementedError();
 }
 
-final class _UnreadNotificationRepository implements INotificationRepository {
+final class _UnreadNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 
@@ -397,9 +624,13 @@ final class _UnreadNotificationRepository implements INotificationRepository {
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {
+  // Reaching an entitlement-gated route refreshes the snapshot, so this one
+  // operation has to answer rather than fail the test.
   @override
-  Future<PaymentStateSnapshotEntity> getEntitlement() =>
-      throw UnimplementedError();
+  Future<PaymentStateSnapshotEntity> getEntitlement() async =>
+      const PaymentStateSnapshotEntity(
+        entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+      );
 
   @override
   Future<PaymentStateSnapshotEntity> restore({

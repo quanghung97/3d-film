@@ -67,11 +67,13 @@ export class QuotaSubjectRetentionTask {
   }
 
   private async sweepExpiredLedgerRows(em: EntityManager): Promise<number> {
-    const result = await em.getConnection().execute<QueryResult>(
-      `delete from quota_subject_merges where expires_at < now()`,
-      [],
-      'run',
-    );
+    const result = await em
+      .getConnection()
+      .execute<QueryResult>(
+        `delete from quota_subject_merges where expires_at < now()`,
+        [],
+        'run',
+      );
     return result.affectedRows ?? 0;
   }
 }

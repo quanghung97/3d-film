@@ -122,10 +122,7 @@ describe('PlanService', () => {
       ]);
 
       await expect(
-        service.mapProductToPlan(
-          'google',
-          'com.geniport.lifelight.monthly',
-        ),
+        service.mapProductToPlan('google', 'com.geniport.lifelight.monthly'),
       ).rejects.toMatchObject({ code: 'PAY-005' });
     });
 
@@ -133,17 +130,20 @@ describe('PlanService', () => {
       ['apple', 'com.geniport.lifelight.weekly'],
       ['google', 'lifetime_unlock'],
       ['apple', 'mock_product'],
-    ])('rejects a retired product even when a legacy catalog row contains %s/%s', async (provider, productRef) => {
-      find.mockResolvedValue([
-        {
-          ...plansFixture[0],
-          productRefs: { [provider]: [productRef] },
-        },
-      ]);
+    ])(
+      'rejects a retired product even when a legacy catalog row contains %s/%s',
+      async (provider, productRef) => {
+        find.mockResolvedValue([
+          {
+            ...plansFixture[0],
+            productRefs: { [provider]: [productRef] },
+          },
+        ]);
 
-      await expect(
-        service.mapProductToPlan(provider, productRef),
-      ).rejects.toMatchObject({ code: 'PAY-001' });
-    });
+        await expect(
+          service.mapProductToPlan(provider, productRef),
+        ).rejects.toMatchObject({ code: 'PAY-001' });
+      },
+    );
   });
 });

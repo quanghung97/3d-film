@@ -12,16 +12,35 @@ class NotificationRouteMapper {
   const NotificationRouteMapper._();
 
   /// The `data` key carrying the originating turn id, when the server sends
-  /// one. Producers currently pass it as `args`, which the backend strips
-  /// before serialising, so this is absent in practice today.
+  /// one. Present both in the feed's `data` and in an FCM push payload.
   static const turnIdKey = 'turnId';
+
+  /// The FCM `data` key naming the notification's type.
+  static const typeKey = 'type';
 
   /// Returns the route location for [notification], or `null` when its type
   /// has no reachable destination.
-  static String? locationFor(NotificationEntity notification) {
-    switch (notification.type) {
+  static String? locationFor(NotificationEntity notification) =>
+      _locationFor(notification.type, notification.data);
+
+  /// Returns the route location for a tapped FCM push, from its `data` bag.
+  ///
+  /// The push payload is a loose `Map<String, dynamic>` rather than a typed
+  /// response, so the type is decoded from its wire string. A payload naming a
+  /// type this build does not know resolves to `null` and navigates nowhere —
+  /// an older client must not crash on a newer server's notification.
+  static String? locationForPushData(Map<String, dynamic> data) {
+    final type = NotificationType.fromWireValue(data[typeKey] as String?);
+    return _locationFor(type, data);
+  }
+
+  static String? _locationFor(
+    NotificationType type,
+    Map<String, dynamic>? data,
+  ) {
+    switch (type) {
       case NotificationType.askAnswered:
-        final turnId = notification.data?[turnIdKey];
+        final turnId = data?[turnIdKey];
         if (turnId is! String || turnId.isEmpty) return null;
         return Routes.conversationDetail.replaceFirst(
           ':conversationId',
@@ -31,12 +50,18 @@ class NotificationRouteMapper {
         return Routes.conversationList;
       case NotificationType.ahaMomentReady:
         return Routes.ahaMoment;
-      // No journal (S-05-01) or synastry (S-10-01/02) route exists yet, and an
-      // inspirational tip has no destination by design.
+      case NotificationType.proUpsell:
+        return Routes.paywall;
+      // No journal (S-05-01) or synastry (S-10-01/02) route exists yet; an
+      // inspirational tip has no destination by design; and the weekly tip /
+      // career digest have no dedicated screen, so the sheet is the whole
+      // interaction for them.
       case NotificationType.practiceReminder:
       case NotificationType.synastryAnswered:
       case NotificationType.synastryFailed:
       case NotificationType.inspirational:
+      case NotificationType.vedicTip:
+      case NotificationType.careerUpdate:
       case NotificationType.unknown:
         return null;
     }

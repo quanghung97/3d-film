@@ -7,8 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/app_card_select_option.dart';
 import 'package:lifelight/common/widgets/app_chip.dart';
-import 'package:lifelight/common/widgets/keys/app_time_picker_key.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/rectification/entities/birth_period.dart';
 import 'package:lifelight/domain/rectification/entities/birth_time_knowledge_case.dart';
@@ -16,9 +14,8 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
 import 'package:lifelight/presentation/rectification/screening/rectification_screening_screen.dart';
-
-import '../../../support/fake_rectification_repository.dart';
 
 void main() {
   setUp(() {
@@ -44,7 +41,7 @@ void main() {
     expect(find.byKey(RectificationKey.screeningSubtitle), findsOneWidget);
 
     const expectedCaseLabels = {
-      BirthTimeKnowledgeCase.knownTime: 'I know exactly',
+      BirthTimeKnowledgeCase.knownTime: 'Only know approximate time',
       BirthTimeKnowledgeCase.estimatedWindow: 'Only know approximate time',
       BirthTimeKnowledgeCase.unknown: "Don't know",
     };
@@ -236,12 +233,12 @@ void main() {
     );
   });
 
-  testWidgets('Continue enables once case 1 has a picked time, starts the '
-      'session, and pushes the Q&A route', (tester) async {
+  testWidgets('Continue pushes Screen E3 immediately, carrying the case 1 '
+      'selection as its recap', (tester) async {
     // BlocProvider owns and closes this bloc when the widget tree tears
     // down; closing it manually here (before/after the test body) deadlocks
-    // while its BlocConsumer is still mounted and subscribed.
-    final bloc = RectificationScreeningBloc(FakeRectificationRepository());
+    // while its BlocBuilder is still mounted and subscribed.
+    final bloc = RectificationScreeningBloc();
     await tester.pumpWidget(_routerHarness(bloc: bloc));
     await tester.pumpAndSettle();
 
@@ -254,37 +251,26 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    var continueButton = tester.widget<InkWell>(
-      find.byKey(RectificationKey.screeningContinueButton),
-    );
-    expect(continueButton.onTap, isNull);
-
-    await tester.drag(
-      find.byKey(AppTimePickerKey.hourWheel),
-      const Offset(0, -36),
-    );
-    await tester.pumpAndSettle();
-
-    continueButton = tester.widget<InkWell>(
+    final continueButton = tester.widget<InkWell>(
       find.byKey(RectificationKey.screeningContinueButton),
     );
     expect(continueButton.onTap, isNotNull);
 
     await tester.tap(find.byKey(RectificationKey.screeningContinueButton));
+    // Pumps only the route transition, never a network round-trip: with the
+    // session start moved to Screen E3, nothing here awaits the repository.
     await tester.pumpAndSettle();
 
-    expect(bloc.state.status, AppBlocStatus.success);
-    expect(bloc.state.sessionId, isNotNull);
     expect(
-      find.text('qa:${bloc.state.sessionId}'),
+      find.text('qa-start:Only know approximate time · 16:00'),
       findsOneWidget,
-      reason: 'success must push Screen E3 with the started session id',
+      reason: 'Continue must push Screen E3 without starting a session first',
     );
   });
 
-  testWidgets('Continue enables once case 2 has a picked period, starts the '
-      'session, and pushes the Q&A route', (tester) async {
-    final bloc = RectificationScreeningBloc(FakeRectificationRepository());
+  testWidgets('Continue pushes Screen E3 immediately once case 2 has a '
+      'picked period, carrying the chip in its recap', (tester) async {
+    final bloc = RectificationScreeningBloc();
     await tester.pumpWidget(_routerHarness(bloc: bloc));
     await tester.pumpAndSettle();
 
@@ -312,9 +298,10 @@ void main() {
     await tester.tap(find.byKey(RectificationKey.screeningContinueButton));
     await tester.pumpAndSettle();
 
-    expect(bloc.state.status, AppBlocStatus.success);
-    expect(bloc.state.sessionId, isNotNull);
-    expect(find.text('qa:${bloc.state.sessionId}'), findsOneWidget);
+    expect(
+      find.text('qa-start:Only know approximate time · Morning'),
+      findsOneWidget,
+    );
   });
 }
 
@@ -326,8 +313,7 @@ Widget _harness({RectificationScreeningBloc? bloc}) => ScreenUtilPlusInit(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: BlocProvider<RectificationScreeningBloc>(
-      create: (_) =>
-          bloc ?? RectificationScreeningBloc(FakeRectificationRepository()),
+      create: (_) => bloc ?? RectificationScreeningBloc(),
       child: const RectificationScreeningScreen(),
     ),
   ),
@@ -336,30 +322,32 @@ Widget _harness({RectificationScreeningBloc? bloc}) => ScreenUtilPlusInit(
 /// A minimal `GoRouter` proving the Continue-success real navigation to
 /// Screen E3, without depending on the full app router's DI/auth wiring —
 /// mirrors `rectification_intro_screen_test.dart`'s `_routerHarness`.
-Widget _routerHarness({required RectificationScreeningBloc bloc}) =>
-    ScreenUtilPlusInit(
-      designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp.router(
-        theme: AppTheme.western,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: GoRouter(
-          initialLocation: Routes.rectificationScreening,
-          routes: [
-            GoRoute(
-              path: Routes.rectificationScreening,
-              builder: (context, state) => BlocProvider.value(
-                value: bloc,
-                child: const RectificationScreeningScreen(),
-              ),
-            ),
-            GoRoute(
-              path: Routes.rectificationQa,
-              builder: (context, state) =>
-                  Text('qa:${state.pathParameters['sessionId']}'),
-            ),
-          ],
+Widget _routerHarness({
+  required RectificationScreeningBloc bloc,
+}) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp.router(
+    theme: AppTheme.western,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: GoRouter(
+      initialLocation: Routes.rectificationScreening,
+      routes: [
+        GoRoute(
+          path: Routes.rectificationScreening,
+          builder: (context, state) => BlocProvider.value(
+            value: bloc,
+            child: const RectificationScreeningScreen(),
+          ),
         ),
-      ),
-    );
+        GoRoute(
+          path: Routes.rectificationQaStart,
+          builder: (context, state) => Text(
+            'qa-start:${(state.extra! as RectificationQaStartArgs).summary}',
+          ),
+        ),
+      ],
+    ),
+  ),
+);

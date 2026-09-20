@@ -112,9 +112,18 @@ abstract final class RectificationKey {
   static const qaComposerField = ValueKey<String>(
     'rectification.qaComposerField',
   );
+  static const qaComposerFieldWrapper = ValueKey<String>(
+    'rectification.qaComposerFieldWrapper',
+  );
   static const qaComposerSendButton = ValueKey<String>(
     'rectification.qaComposerSendButton',
   );
+  /// The placeholder assistant bubble shown while a turn is streaming but
+  /// has yielded no text yet — the dotted "reading your chart" state.
+  static const qaPendingBubble = ValueKey<String>(
+    'rectification.qaPendingBubble',
+  );
+
   static const qaResultCard = ValueKey<String>('rectification.qaResultCard');
   static const qaResultCardApplyButton = ValueKey<String>(
     'rectification.qaResultCardApplyButton',

@@ -10,8 +10,10 @@ part 'rectify_turn_request.g.dart';
 /// 400, so this uses `includeIfNull: false` to omit absent fields rather
 /// than sending them as null. `mode` and `language` are intentionally never
 /// modelled: `mode` is defaulted server-side from the user's
-/// `conversationMode`, and `language` already rides the
-/// `AcceptLanguageInterceptor`.
+/// `conversationMode`, and the backend resolves `language` from the
+/// `Accept-Language` header that `AcceptLanguageInterceptor` already sets on
+/// every main-Dio request (it takes precedence over the stored
+/// `user.language`, which has no write endpoint and therefore goes stale).
 @JsonSerializable(includeIfNull: false)
 class RectifyTurnRequest {
   const RectifyTurnRequest({

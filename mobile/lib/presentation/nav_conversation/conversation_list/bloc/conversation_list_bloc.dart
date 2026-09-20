@@ -5,6 +5,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
@@ -38,22 +40,18 @@ class ConversationListBloc
     if (state.status.isLoading && state.conversations.isEmpty) return;
 
     final requestVersion = ++_requestVersion;
-    if (event is ConversationListStarted &&
-        state.conversations.isEmpty &&
-        _ownerUserId.isNotEmpty) {
+    if (_ownerUserId.isNotEmpty) {
       final cachedEntries = await _cache.readRecent(ownerUserId: _ownerUserId);
       if (emit.isDone || requestVersion != _requestVersion) return;
-      final cachedConversations = cachedEntries
-          .map((entry) => entry.summary)
-          .whereType<ConversationSummary>()
-          .toList(growable: false);
+      final cachedConversations = _cachedConversations(cachedEntries);
       if (cachedConversations.isNotEmpty) {
         emit(
           state.copyWith(
             status: AppBlocStatus.success,
-            conversations: cachedConversations,
-            endCursor: null,
-            hasNextPage: false,
+            conversations: _mergeConversations(
+              state.conversations,
+              cachedConversations,
+            ),
             error: null,
           ),
         );
@@ -73,7 +71,10 @@ class ConversationListBloc
       emit(
         state.copyWith(
           status: AppBlocStatus.success,
-          conversations: page.conversations,
+          conversations: _mergeConversations(
+            page.conversations,
+            state.conversations,
+          ),
           endCursor: page.endCursor,
           hasNextPage: page.hasNextPage,
           isLoadingMore: false,
@@ -98,6 +99,51 @@ class ConversationListBloc
         ),
       );
     }
+  }
+
+  List<ConversationSummary> _cachedConversations(
+    List<ConversationCacheEntry> entries,
+  ) => entries
+      .map(_summaryFromCacheEntry)
+      .whereType<ConversationSummary>()
+      .toList(growable: false);
+
+  ConversationSummary? _summaryFromCacheEntry(ConversationCacheEntry entry) {
+    final summary = entry.summary;
+    if (summary != null) return summary;
+
+    final seed = entry.acceptedSeed;
+    if (seed == null) return null;
+
+    return _provisionalSummary(seed, entry.updatedAt);
+  }
+
+  ConversationSummary _provisionalSummary(
+    ConversationAcceptedSeed seed,
+    DateTime updatedAt,
+  ) => ConversationSummary(
+    id: seed.conversationId,
+    title: seed.userMessage,
+    latestMessagePreview: seed.userMessage,
+    latestGenerationStatus: seed.generationStatus,
+    hasUnreadReply: false,
+    lastMessageAt: updatedAt,
+    createdAt: updatedAt,
+  );
+
+  List<ConversationSummary> _mergeConversations(
+    List<ConversationSummary> preferred,
+    List<ConversationSummary> fallback,
+  ) {
+    final byId = <String, ConversationSummary>{
+      for (final conversation in fallback) conversation.id: conversation,
+      for (final conversation in preferred) conversation.id: conversation,
+    };
+    final conversations = byId.values.toList()
+      ..sort(
+        (left, right) => right.lastMessageAt.compareTo(left.lastMessageAt),
+      );
+    return conversations;
   }
 
   Future<void> _onLoadMoreRequested(

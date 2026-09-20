@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/ask_priest_app_bar.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
@@ -67,7 +68,7 @@ class ConversationDetailBody extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: const AskPriestAppBar(),
+                child: AskPriestAppBar(onBack: () => context.pop()),
               ),
               Expanded(
                 child: _ConversationDetailContent(

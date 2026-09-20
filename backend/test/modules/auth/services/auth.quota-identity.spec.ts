@@ -146,9 +146,7 @@ describe('AuthService — quota identity wiring (Task 3/3c)', () => {
         'g-123',
         expect.any(Date),
       );
-      const createdUserCall = txEm.create.mock.calls.find(
-        (c) => c[0] === User,
-      );
+      const createdUserCall = txEm.create.mock.calls.find((c) => c[0] === User);
       // The same object txEm.create returned for User is mutated in place —
       // assert via the identity row's userId that a User was created and
       // that linkAccount ran against it (checked above); here we assert the

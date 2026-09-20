@@ -30,6 +30,7 @@ class AppStreamingMarkdown extends StatelessWidget {
     this.tickInterval = const Duration(milliseconds: 33),
     this.showStreamingIndicator = true,
     this.waitingLabel,
+    this.indicatorColor,
     this.tapToSkip = true,
     this.onCompleted,
     this.selectable = false,
@@ -80,6 +81,11 @@ class AppStreamingMarkdown extends StatelessWidget {
   /// answer instead.
   final String? waitingLabel;
 
+  /// Colour of the animated dots and [waitingLabel], for a surface the
+  /// default white-on-dark pair cannot be read against (e.g. the light
+  /// rectification assistant bubble). Defaults to that white pair.
+  final Color? indicatorColor;
+
   /// Whether tapping reveals the rest of the answer immediately.
   final bool tapToSkip;
 
@@ -116,13 +122,15 @@ class AppStreamingMarkdown extends StatelessWidget {
 
   /// The dots alone, or paired with [waitingLabel] before any text arrives.
   Widget _streamingIndicator(BuildContext context) {
-    final dots = _AnimatedDots(color: context.appColors.text.base.white);
+    final dots = _AnimatedDots(
+      color: indicatorColor ?? context.appColors.text.base.white,
+    );
     final label = waitingLabel;
     if (label == null || (text != null && text!.isNotEmpty)) {
       return dots;
     }
     final labelStyle = context.textTheme.body.text4Intrinsic.copyWith(
-      color: context.appColors.text.base.whiteSecondary,
+      color: indicatorColor ?? context.appColors.text.base.whiteSecondary,
     );
     return Text.rich(
       key: AppStreamingMarkdownKey.waitingLabel,

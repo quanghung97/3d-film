@@ -19,10 +19,7 @@ import { CurrentUserId } from '@common/decorators';
 import { AppException } from '@common/exceptions';
 
 import { VerifyPurchaseDto } from '../dto/verify-purchase.dto';
-import {
-  PaymentStateSnapshotDto,
-  StoreClaimResultDto,
-} from '../dto';
+import { PaymentStateSnapshotDto, StoreClaimResultDto } from '../dto';
 import type { StoreClaimDto } from '../dto';
 import { isStoreProductId, PAYMENT_CONSTANTS } from '../constants';
 import { StorePaymentProvider } from '../enums';
@@ -125,8 +122,7 @@ export class PaymentController {
 
   @Get('subscription')
   @ApiOperation({ summary: 'Get current user subscription' })
-  async getSubscription(
-  ): Promise<null> {
+  async getSubscription(): Promise<null> {
     return null;
   }
 

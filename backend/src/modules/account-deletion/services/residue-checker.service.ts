@@ -49,7 +49,7 @@ export class ResidueCheckerService {
       (entry) =>
         entry.disposition === DataDisposition.DELETE ||
         entry.disposition === DataDisposition.RE_KEY,
-    );
+    ).filter((entry) => entry.locatedBy.kind !== LocatedByKind.SELF);
 
   constructor(
     private readonly em: EntityManager,

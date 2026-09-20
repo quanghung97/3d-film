@@ -39,6 +39,7 @@ import 'package:lifelight/presentation/rectification/keys/rectification_key.dart
 
 import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_rectification_repository.dart';
+import '../test/support/notification_repository_test_stubs.dart';
 
 /// End-to-end Flow E journey: intro → screening → Q&A → apply → swap, driven
 /// through the real `buildAppRouter`/DI graph against the same
@@ -56,7 +57,7 @@ void main() {
     repository = FakeRectificationRepository();
     await sl.reset();
     sl.registerFactory<RectificationScreeningBloc>(
-      () => RectificationScreeningBloc(repository),
+      RectificationScreeningBloc.new,
     );
     sl.registerFactory<RectificationQaBloc>(
       () => RectificationQaBloc(repository),
@@ -140,6 +141,17 @@ void main() {
 
       // --- E3 Q&A: answer turns until the terminal result card ----------
       expect(find.byKey(RectificationKey.qaScreen), findsOneWidget);
+      // The session now starts here, not on E2, so the user's own screening
+      // recap is already on screen alongside The Priest's opening turn.
+      expect(
+        find.byKey(
+          RectificationKey.qaMessageBubble(
+            RectificationQaBloc.localScreeningSummaryId,
+          ),
+        ),
+        findsOneWidget,
+        reason: 'E3 opens with the user\'s recap, not an empty spinner',
+      );
       // `RectificationScreeningScreen` reaches this screen via
       // `context.push`, which does not update `routeInformationProvider`
       // the way `.go` does on this platform/go_router version, so the
@@ -375,7 +387,7 @@ final class _EmptyConversationListCache implements IConversationCache {
   }) async {}
 }
 
-final class _EmptyNotificationRepository implements INotificationRepository {
+final class _EmptyNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 

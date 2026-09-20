@@ -15,6 +15,7 @@ import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.
 import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
+import '../test/support/notification_repository_test_stubs.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -156,7 +157,7 @@ void main() {
 const _askListKey = ValueKey<String>('journey.askList');
 const _conversationKey = ValueKey<String>('journey.conversation');
 
-final class _NotificationRepository implements INotificationRepository {
+final class _NotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
   final markedRead = <String>[];
 
   @override

@@ -8,11 +8,7 @@ import { CanonicalEntitlementService } from './services/canonical-entitlement.se
 import { EntitlementService } from './services/entitlement.service';
 
 @Module({
-  imports: [
-    MikroOrmModule.forFeature([
-      subscriptionSchema,
-    ]),
-  ],
+  imports: [MikroOrmModule.forFeature([subscriptionSchema])],
   providers: [
     CanonicalEntitlementService,
     EntitlementService,

@@ -171,7 +171,11 @@ export class OnboardingService {
 
       let birthData = await tx.findOne(BirthData, { ownerUserId: userId });
       if (!birthData) {
-        birthData = tx.create(BirthData, { ownerUserId: userId }, { partial: true });
+        birthData = tx.create(
+          BirthData,
+          { ownerUserId: userId },
+          { partial: true },
+        );
         tx.persist(birthData);
       }
       birthData.birthDate = dto.birth_date;
@@ -194,7 +198,11 @@ export class OnboardingService {
       if (user.onboardingCompleted) {
         throw new AppException('AUTH-003', 403);
       }
-      if (!onboarding?.profileSubmittedAt || !dto.birth_city?.trim() || !dto.timezone) {
+      if (
+        !onboarding?.profileSubmittedAt ||
+        !dto.birth_city?.trim() ||
+        !dto.timezone
+      ) {
         throw new AppException('VAL-001', 400);
       }
       if ((dto.birth_latitude == null) !== (dto.birth_longitude == null)) {
@@ -203,7 +211,11 @@ export class OnboardingService {
 
       let birthData = await tx.findOne(BirthData, { ownerUserId: userId });
       if (!birthData) {
-        birthData = tx.create(BirthData, { ownerUserId: userId }, { partial: true });
+        birthData = tx.create(
+          BirthData,
+          { ownerUserId: userId },
+          { partial: true },
+        );
         tx.persist(birthData);
       }
       birthData.birthCity = dto.birth_city.trim();
@@ -364,7 +376,10 @@ export class OnboardingService {
       OnboardingCheckpoint.READING_LENGTH,
       OnboardingCheckpoint.CONSENT,
     ];
-    if (order.indexOf(checkpoint) > order.indexOf(nextRequired as OnboardingCheckpoint)) {
+    if (
+      order.indexOf(checkpoint) >
+      order.indexOf(nextRequired as OnboardingCheckpoint)
+    ) {
       throw new AppException('VAL-001', 400);
     }
   }

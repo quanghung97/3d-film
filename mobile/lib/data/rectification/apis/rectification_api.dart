@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/dio_scope.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/rectification/models/requests/select_proposed_time_request.dart';
+import 'package:lifelight/data/rectification/models/responses/recommended_rectification_response.dart';
 import 'package:lifelight/data/rectification/models/responses/rectification_mutation_response.dart';
 import 'package:lifelight/data/rectification/models/responses/rectification_session_response.dart';
 import 'package:retrofit/retrofit.dart';
@@ -21,6 +22,11 @@ abstract class RectificationApi {
   /// Lists the caller's rectification sessions, newest-first.
   @GET('/rectification/sessions')
   Future<ApiResponse<List<RectificationSessionResponse>>> getSessions();
+
+  /// Reports the entitlement, quota and free-swap facts a rectification
+  /// entry point needs to decide where to lead. Reserves nothing.
+  @GET('/rectification/recommended')
+  Future<ApiResponse<RecommendedRectificationResponse>> getRecommended();
 
   /// Applies [proposedTimeId], unlocking the life map.
   @POST('/rectification/{sessionId}/apply')

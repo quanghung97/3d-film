@@ -189,12 +189,9 @@ export class QuotaIdentityService {
   ): Promise<string | null> {
     const [row] = await tx
       .getConnection()
-      .execute<{ id: string }[]>(
-        `select id from users where quota_subject_id = ? and deletion_state = 'active'`,
-        [subjectId],
-        'all',
-        tx.getTransactionContext(),
-      );
+      .execute<
+        { id: string }[]
+      >(`select id from users where quota_subject_id = ? and deletion_state = 'active'`, [subjectId], 'all', tx.getTransactionContext());
     return row?.id ?? null;
   }
 
@@ -265,21 +262,25 @@ export class QuotaIdentityService {
       'run',
       tx.getTransactionContext(),
     );
-    await tx.getConnection().execute(
-      `delete from quota_counters where key like 'quota:' || ? || ':%'`,
-      [loser.id],
-      'run',
-      tx.getTransactionContext(),
-    );
+    await tx
+      .getConnection()
+      .execute(
+        `delete from quota_counters where key like 'quota:' || ? || ':%'`,
+        [loser.id],
+        'run',
+        tx.getTransactionContext(),
+      );
 
     // 2. Aliases — repoint ALL of the loser's aliases to the survivor. An
     // orphan commonly has several (one per previously linked provider).
-    await tx.getConnection().execute(
-      `update quota_identity_aliases set quota_subject_id = ?, reassigned_at = now() where quota_subject_id = ?`,
-      [survivor.id, loser.id],
-      'run',
-      tx.getTransactionContext(),
-    );
+    await tx
+      .getConnection()
+      .execute(
+        `update quota_identity_aliases set quota_subject_id = ?, reassigned_at = now() where quota_subject_id = ?`,
+        [survivor.id, loser.id],
+        'run',
+        tx.getTransactionContext(),
+      );
 
     // 3. Ownership — `survivor` already IS the account's existing subject;
     // the caller assigns `account.quotaSubjectId = survivor.id` (a no-op

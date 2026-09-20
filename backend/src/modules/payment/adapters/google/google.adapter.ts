@@ -227,7 +227,10 @@ export class GoogleAdapter implements PaymentGatewayAdapter {
     }
 
     const eventType = this.mapNotificationType(notif.notificationType);
-    if (typeof notif.purchaseToken !== 'string' || !notif.purchaseToken.trim()) {
+    if (
+      typeof notif.purchaseToken !== 'string' ||
+      !notif.purchaseToken.trim()
+    ) {
       throw new AppException('PAY-001', 400);
     }
     return {

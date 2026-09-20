@@ -1,7 +1,9 @@
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_confidence_tier.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
@@ -197,6 +199,70 @@ class FakeRectificationRepository implements IRectificationRepository {
     final id = _mostRecentSessionId;
     if (id == null) return null;
     return _sessions[id]?.toEntity();
+  }
+
+  /// The caller's plan, as the backend's entitlement reader would report it.
+  /// Settable so a test can exercise the free-tier branches.
+  @visibleForTesting
+  PaymentPlan plan = PaymentPlan.pro;
+
+  /// Monthly re-rectification slots left. Settable so a test can exercise
+  /// the exhausted-allowance branches.
+  @visibleForTesting
+  int quotaRemaining = 1;
+
+  /// Drives a whole session to `applied` — start, answer through the
+  /// scripted follow-ups to a terminal result, apply the first proposal —
+  /// and returns its id.
+  ///
+  /// Shortcut for the several tests that only need the *state after* a
+  /// rectification (an applied session inside its free-swap window), not the
+  /// Q&A that produced it.
+  @visibleForTesting
+  Future<String> applyFirstProposal() async {
+    String? sessionId;
+    await for (final event in startSession(knownTime: '14:00')) {
+      if (event is RectificationSessionStartedTurnEvent) {
+        sessionId = event.sessionId;
+      }
+    }
+    final id = sessionId!;
+
+    var proposals = const <ProposedTime>[];
+    while (proposals.isEmpty) {
+      await for (final event in sendAnswer(sessionId: id, message: 'answer')) {
+        if (event is RectificationProposedTimesTurnEvent) {
+          proposals = event.proposedTimes;
+        }
+      }
+    }
+
+    await apply(sessionId: id, proposedTimeId: proposals.first.id);
+    return id;
+  }
+
+  @override
+  Future<RectificationRecommendation> loadRecommendation() async {
+    final applied = _sessions.values
+        .where((session) => session.status == RectificationStatus.applied)
+        .lastOrNull;
+    // The same comparison the backend makes, against this fake's own clock
+    // so a test can move the window without touching the system date.
+    final isWithinWindow =
+        applied?.freeSwapUntil != null &&
+        !clock().isAfter(applied!.freeSwapUntil!);
+    final limit = plan == PaymentPlan.free ? 0 : 1;
+
+    return RectificationRecommendation(
+      plan: plan,
+      quotaRemaining: plan == PaymentPlan.free ? 0 : quotaRemaining,
+      quotaLimit: limit,
+      hasAnySession: _sessions.isNotEmpty,
+      isWithinFreeSwapWindow: isWithinWindow,
+      proResetIn: limit == 0 ? null : DateTime(2026, 10),
+      appliedSessionId: applied?.id,
+      proposedTimes: applied?.toEntity().proposedTimes ?? const [],
+    );
   }
 
   _FakeSession _requireSession(String sessionId) {

@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Logger,
@@ -30,6 +31,7 @@ import {
 import {
   ApplyRectificationDto,
   ApplyRectificationResponseDto,
+  RecommendedRectificationDto,
   RectificationIdParamDto,
   RectificationSessionDto,
   RectifyTurnDto,
@@ -80,9 +82,16 @@ export class RectificationController {
     @CurrentUserId() userId: string,
     @Body() dto: RectifyTurnDto,
     @Res() response: Response,
+    // The engine's reply language, not a catalog lookup — see
+    // `resolveLanguage` in the service for why nestjs-i18n cannot supply it.
+    @Headers('accept-language') acceptLanguage?: string,
   ): Promise<void> {
     const { session, stream } =
-      await this.rectificationService.startOrContinueTurn(userId, dto);
+      await this.rectificationService.startOrContinueTurn(
+        userId,
+        dto,
+        acceptLanguage,
+      );
 
     response.setHeader('X-Rectification-Session-Id', session.id);
     response.writeHead(200, SSE_HEADERS);
@@ -114,6 +123,23 @@ export class RectificationController {
     @CurrentUserId() userId: string,
   ): Promise<RectificationSessionDto[]> {
     return this.rectificationService.listSessions(userId);
+  }
+
+  @Get('recommended')
+  @ApiOperation({
+    summary:
+      'Resolve where a rectification entry point should lead (entitlement, quota, free-swap window)',
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      'RecommendedRectificationDto — reports entitlement/quota/free-swap facts; reserves nothing',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  getRecommended(
+    @CurrentUserId() userId: string,
+  ): Promise<RecommendedRectificationDto> {
+    return this.rectificationService.getRecommended(userId);
   }
 
   @Post(':id/apply')

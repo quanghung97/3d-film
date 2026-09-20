@@ -55,11 +55,12 @@ extension RectificationQaEventPatterns on RectificationQaEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RectificationQaStarted value)?  started,TResult Function( RectificationQaAnswerSubmitted value)?  answerSubmitted,TResult Function( RectificationQaApplyRequested value)?  applyRequested,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RectificationQaStarted value)?  started,TResult Function( RectificationQaSessionRequested value)?  sessionRequested,TResult Function( RectificationQaAnswerSubmitted value)?  answerSubmitted,TResult Function( RectificationQaApplyRequested value)?  applyRequested,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case RectificationQaStarted() when started != null:
-return started(_that);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
+return started(_that);case RectificationQaSessionRequested() when sessionRequested != null:
+return sessionRequested(_that);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
 return answerSubmitted(_that);case RectificationQaApplyRequested() when applyRequested != null:
 return applyRequested(_that);case _:
   return orElse();
@@ -79,11 +80,12 @@ return applyRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RectificationQaStarted value)  started,required TResult Function( RectificationQaAnswerSubmitted value)  answerSubmitted,required TResult Function( RectificationQaApplyRequested value)  applyRequested,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RectificationQaStarted value)  started,required TResult Function( RectificationQaSessionRequested value)  sessionRequested,required TResult Function( RectificationQaAnswerSubmitted value)  answerSubmitted,required TResult Function( RectificationQaApplyRequested value)  applyRequested,}){
 final _that = this;
 switch (_that) {
 case RectificationQaStarted():
-return started(_that);case RectificationQaAnswerSubmitted():
+return started(_that);case RectificationQaSessionRequested():
+return sessionRequested(_that);case RectificationQaAnswerSubmitted():
 return answerSubmitted(_that);case RectificationQaApplyRequested():
 return applyRequested(_that);}
 }
@@ -99,11 +101,12 @@ return applyRequested(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RectificationQaStarted value)?  started,TResult? Function( RectificationQaAnswerSubmitted value)?  answerSubmitted,TResult? Function( RectificationQaApplyRequested value)?  applyRequested,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RectificationQaStarted value)?  started,TResult? Function( RectificationQaSessionRequested value)?  sessionRequested,TResult? Function( RectificationQaAnswerSubmitted value)?  answerSubmitted,TResult? Function( RectificationQaApplyRequested value)?  applyRequested,}){
 final _that = this;
 switch (_that) {
 case RectificationQaStarted() when started != null:
-return started(_that);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
+return started(_that);case RectificationQaSessionRequested() when sessionRequested != null:
+return sessionRequested(_that);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
 return answerSubmitted(_that);case RectificationQaApplyRequested() when applyRequested != null:
 return applyRequested(_that);case _:
   return null;
@@ -122,10 +125,11 @@ return applyRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String sessionId)?  started,TResult Function( String message)?  answerSubmitted,TResult Function( String proposedTimeId)?  applyRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String sessionId)?  started,TResult Function( RectificationQaStartArgs args)?  sessionRequested,TResult Function( String message)?  answerSubmitted,TResult Function( String proposedTimeId)?  applyRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RectificationQaStarted() when started != null:
-return started(_that.sessionId);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
+return started(_that.sessionId);case RectificationQaSessionRequested() when sessionRequested != null:
+return sessionRequested(_that.args);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
 return answerSubmitted(_that.message);case RectificationQaApplyRequested() when applyRequested != null:
 return applyRequested(_that.proposedTimeId);case _:
   return orElse();
@@ -145,10 +149,11 @@ return applyRequested(_that.proposedTimeId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String sessionId)  started,required TResult Function( String message)  answerSubmitted,required TResult Function( String proposedTimeId)  applyRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String sessionId)  started,required TResult Function( RectificationQaStartArgs args)  sessionRequested,required TResult Function( String message)  answerSubmitted,required TResult Function( String proposedTimeId)  applyRequested,}) {final _that = this;
 switch (_that) {
 case RectificationQaStarted():
-return started(_that.sessionId);case RectificationQaAnswerSubmitted():
+return started(_that.sessionId);case RectificationQaSessionRequested():
+return sessionRequested(_that.args);case RectificationQaAnswerSubmitted():
 return answerSubmitted(_that.message);case RectificationQaApplyRequested():
 return applyRequested(_that.proposedTimeId);}
 }
@@ -164,10 +169,11 @@ return applyRequested(_that.proposedTimeId);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String sessionId)?  started,TResult? Function( String message)?  answerSubmitted,TResult? Function( String proposedTimeId)?  applyRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String sessionId)?  started,TResult? Function( RectificationQaStartArgs args)?  sessionRequested,TResult? Function( String message)?  answerSubmitted,TResult? Function( String proposedTimeId)?  applyRequested,}) {final _that = this;
 switch (_that) {
 case RectificationQaStarted() when started != null:
-return started(_that.sessionId);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
+return started(_that.sessionId);case RectificationQaSessionRequested() when sessionRequested != null:
+return sessionRequested(_that.args);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
 return answerSubmitted(_that.message);case RectificationQaApplyRequested() when applyRequested != null:
 return applyRequested(_that.proposedTimeId);case _:
   return null;
@@ -237,6 +243,72 @@ class _$RectificationQaStartedCopyWithImpl<$Res>
   return _then(RectificationQaStarted(
 null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RectificationQaSessionRequested implements RectificationQaEvent {
+  const RectificationQaSessionRequested(this.args);
+  
+
+ final  RectificationQaStartArgs args;
+
+/// Create a copy of RectificationQaEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RectificationQaSessionRequestedCopyWith<RectificationQaSessionRequested> get copyWith => _$RectificationQaSessionRequestedCopyWithImpl<RectificationQaSessionRequested>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaSessionRequested&&(identical(other.args, args) || other.args == args));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,args);
+
+@override
+String toString() {
+  return 'RectificationQaEvent.sessionRequested(args: $args)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RectificationQaSessionRequestedCopyWith<$Res> implements $RectificationQaEventCopyWith<$Res> {
+  factory $RectificationQaSessionRequestedCopyWith(RectificationQaSessionRequested value, $Res Function(RectificationQaSessionRequested) _then) = _$RectificationQaSessionRequestedCopyWithImpl;
+@useResult
+$Res call({
+ RectificationQaStartArgs args
+});
+
+
+
+
+}
+/// @nodoc
+class _$RectificationQaSessionRequestedCopyWithImpl<$Res>
+    implements $RectificationQaSessionRequestedCopyWith<$Res> {
+  _$RectificationQaSessionRequestedCopyWithImpl(this._self, this._then);
+
+  final RectificationQaSessionRequested _self;
+  final $Res Function(RectificationQaSessionRequested) _then;
+
+/// Create a copy of RectificationQaEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? args = null,}) {
+  return _then(RectificationQaSessionRequested(
+null == args ? _self.args : args // ignore: cast_nullable_to_non_nullable
+as RectificationQaStartArgs,
   ));
 }
 
@@ -378,7 +450,9 @@ as String,
 /// @nodoc
 mixin _$RectificationQaState {
 
-/// Set by [RectificationScreeningBloc.state.sessionId] at route mount.
+/// Empty until a session exists: adopted from the
+/// `RectificationSessionStartedTurnEvent` on the `sessionRequested`
+/// path, or supplied up front by `started` on a deep link.
  String get sessionId;/// First-load phase: loading the session's opening turn.
  AppBlocStatus get status;/// One answer-turn round-trip phase, independent of [status] so a
 /// send failure never re-triggers the first-load loading UI.
@@ -589,7 +663,9 @@ class _RectificationQaState implements RectificationQaState {
   const _RectificationQaState({required this.sessionId, this.status = AppBlocStatus.initial, this.sendStatus = AppBlocStatus.initial, final  List<RectificationMessage> messages = const <RectificationMessage>[], final  List<ProposedTime> proposedTimes = const <ProposedTime>[], this.answeredCount = 0, this.applyStatus = AppBlocStatus.initial, this.error}): _messages = messages,_proposedTimes = proposedTimes;
   
 
-/// Set by [RectificationScreeningBloc.state.sessionId] at route mount.
+/// Empty until a session exists: adopted from the
+/// `RectificationSessionStartedTurnEvent` on the `sessionRequested`
+/// path, or supplied up front by `started` on a deep link.
 @override final  String sessionId;
 /// First-load phase: loading the session's opening turn.
 @override@JsonKey() final  AppBlocStatus status;

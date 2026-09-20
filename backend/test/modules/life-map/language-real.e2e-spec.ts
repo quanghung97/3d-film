@@ -31,6 +31,7 @@ import { Interpretation } from '../../../src/modules/life-map/entities/interpret
 import { Conversation } from '../../../src/modules/conversation/entities/conversation.entity';
 import { VedicRestClient } from '../../../src/modules/vedic/services/vedic-rest-client.service';
 import { VedicGrpcClient } from '../../../src/modules/vedic/services/vedic-grpc-client.service';
+import { seedAuthSession } from '../../support/auth-session.helper';
 
 const STAMP = Date.now();
 
@@ -134,14 +135,11 @@ describe('Language feature — REAL core-vedic smoke', () => {
     );
     await em.flush();
 
-    const tokenService = app.get(TokenService);
-    token = tokenService.generateToken({
-      sub: userId,
+    (token = (await seedAuthSession(app, em, {
+      userId: userId,
       email: `real-lang-${STAMP}@example.com`,
-      type: 'employee',
-      is_premium: false,
-      trial_ends_at: null,
-    });
+      label: 'e2e-lang',
+    })).token);
   }, 120_000);
 
   afterAll(async () => {

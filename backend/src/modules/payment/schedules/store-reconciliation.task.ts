@@ -4,7 +4,11 @@ import { Cron } from '@nestjs/schedule';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
-import { PaymentProvider, StorePaymentProvider, SubscriptionStatus } from '../enums';
+import {
+  PaymentProvider,
+  StorePaymentProvider,
+  SubscriptionStatus,
+} from '../enums';
 import { PaymentGatewayRegistry } from '../adapters/payment-gateway.registry';
 import { Subscription } from '../entities/subscription.entity';
 import { SubscriptionLineage } from '../entities/subscription-lineage.entity';
@@ -33,9 +37,7 @@ export class StoreReconciliationTask {
   async handleReconciliation(): Promise<void> {
     const em = this.em.fork();
     const now = new Date();
-    const staleBefore = new Date(
-      now.getTime() - RECONCILIATION_INTERVAL_MS,
-    );
+    const staleBefore = new Date(now.getTime() - RECONCILIATION_INTERVAL_MS);
     const currentBucketStart = new Date(
       Math.floor(now.getTime() / RECONCILIATION_INTERVAL_MS) *
         RECONCILIATION_INTERVAL_MS,
@@ -99,17 +101,21 @@ export class StoreReconciliationTask {
       { id: { $in: lineageIds } },
       { fields: ['id', 'provider', 'providerLineageKey'] },
     );
-    const lineagesById = new Map(lineages.map((lineage) => [lineage.id, lineage]));
+    const lineagesById = new Map(
+      lineages.map((lineage) => [lineage.id, lineage]),
+    );
     const googleLineageIds = lineages
       .filter((lineage) => lineage.provider === StorePaymentProvider.GOOGLE)
       .map((lineage) => lineage.id);
     // REASON: MikroORM cannot express one latest alias per lineage; DISTINCT ON
     // bounds token decryption to one selected alias per lineage.
     const googleAliases = googleLineageIds.length
-      ? await em.getConnection().execute<
-          Array<{ id: string; lineageId: string; purchaseToken: string }>
-        >(
-          `SELECT DISTINCT ON ("lineage_id")
+      ? await em
+          .getConnection()
+          .execute<
+            Array<{ id: string; lineageId: string; purchaseToken: string }>
+          >(
+            `SELECT DISTINCT ON ("lineage_id")
              "id",
              "lineage_id" AS "lineageId",
              "purchase_token" AS "purchaseToken"
@@ -117,9 +123,9 @@ export class StoreReconciliationTask {
            WHERE "lineage_id" IN (?)
              AND "last_seen_as_current_at" IS NOT NULL
            ORDER BY "lineage_id", "last_seen_as_current_at" DESC, "id" DESC`,
-          googleLineageIds,
-          'all',
-        )
+            googleLineageIds,
+            'all',
+          )
       : [];
     const currentGoogleAliasByLineage = new Map(
       googleAliases.map((alias) => [alias.lineageId, alias]),
@@ -194,24 +200,28 @@ export class StoreReconciliationTask {
   }
 
   private lineageId(
-    lineage: Subscription['lineageId'] | SubscriptionGoogleTokenAlias['lineageId'],
+    lineage:
+      | Subscription['lineageId']
+      | SubscriptionGoogleTokenAlias['lineageId'],
   ): string | undefined {
     return typeof lineage === 'string' ? lineage : lineage?.id;
   }
 
   private storeProvider(provider: string): StorePaymentProvider | undefined {
-    if (provider === StorePaymentProvider.APPLE) return StorePaymentProvider.APPLE;
-    if (provider === StorePaymentProvider.GOOGLE) return StorePaymentProvider.GOOGLE;
+    if (provider === StorePaymentProvider.APPLE)
+      return StorePaymentProvider.APPLE;
+    if (provider === StorePaymentProvider.GOOGLE)
+      return StorePaymentProvider.GOOGLE;
     return undefined;
   }
 
   private isEligibleOutcome(
-    status: Awaited<ReturnType<StoreClaimService['processStoreWebhook']>>['status'],
+    status: Awaited<
+      ReturnType<StoreClaimService['processStoreWebhook']>
+    >['status'],
   ): boolean {
     return (
-      status === 'ok' ||
-      status === 'ignored_stale' ||
-      status === 'ignored_noop'
+      status === 'ok' || status === 'ignored_stale' || status === 'ignored_noop'
     );
   }
 }

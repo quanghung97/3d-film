@@ -18,6 +18,11 @@ import { RectificationSession } from '../../../src/modules/rectification/entitie
 import { RectificationEvent } from '../../../src/modules/rectification/entities/rectification-event.entity';
 import { LifeEvent } from '../../../src/modules/rectification/entities/life-event.entity';
 import { AuthSession } from '../../../src/modules/auth/entities/auth-session.entity';
+import {
+  assertWireGolden,
+  normalizeIds,
+  parseSseFrames,
+} from './wire-golden.util';
 
 const STAMP = Date.now();
 
@@ -207,7 +212,79 @@ describe('Rectification (e2e)', () => {
     expect(events).toHaveLength(1);
     expect(events[0].author).toBe('assistant');
     expect(events[0].eventText).toBe('What time were you born?');
+
+    // Wire-contract golden (see wire-golden.util.ts): these are the REAL
+    // serialized SSE frames the controller just wrote, not hand-typed
+    // fixtures. `sessionId`/the proposal id are the only per-run-random
+    // values, normalized to a stable placeholder; every key/nesting/other
+    // value is exactly what the backend emitted.
+    const proposedTimeId = session.proposedTimes[0].id;
+    const frames = parseSseFrames(res.text);
+    const sessionStartedFrame = frames.find(
+      (f) => f.kind === 'session_started',
+    );
+    const textDeltaFrame = frames.find((f) => f.kind === 'text_delta');
+    const resultFrame = frames.find((f) => f.kind === 'result');
+    assertWireGolden('sessionStartedFrame', sessionStartedFrame);
+    assertWireGolden('textDeltaFrame', textDeltaFrame);
+    assertWireGolden('resultFrame', normalizeIds(resultFrame, proposedTimeId));
   });
+
+  it(
+    'POST /api/v1/rectification/sessions: an engine failure mid-stream ' +
+      'emits the synthetic error frame (error-frame-shape)',
+    async () => {
+      // A dedicated second user/session: the apply/swap tests below locate
+      // "the" session via `em.findOne(RectificationSession, { userId })`, so
+      // this error-path run must not add a second session under the same
+      // `userId` and make that lookup ambiguous.
+      const em = orm.em.fork();
+      const errorUserId = await createUser(em, 'error-path');
+      await createBirthData(em, errorUserId);
+      const errorAuthSession = em.create(
+        AuthSession,
+        {
+          userId: errorUserId,
+          familyId: randomUUID(),
+          refreshTokenHash: Buffer.from(`e2e-rect-error-path-${STAMP}`),
+          expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+        },
+        { partial: true },
+      );
+      em.persist(errorAuthSession);
+      await em.flush();
+      const tokenService = app.get(TokenService);
+      const errorToken = tokenService.generateToken({
+        sub: errorUserId,
+        email: `e2e-rect-error-path-${STAMP}@example.com`,
+        type: 'employee',
+        is_premium: false,
+        trial_ends_at: null,
+        sid: errorAuthSession.id,
+      });
+
+      async function* throwingGen() {
+        yield {
+          kind: 'session_started',
+          event: { sessionId: 'engine-e2e-err' },
+        };
+        throw new Error('boom');
+      }
+      grpcMock.rectifyBirthTime.mockReturnValue(throwingGen());
+
+      const res = await request(app.getHttpServer())
+        .post('/api/v1/rectification/sessions')
+        .set('Authorization', `Bearer ${errorToken}`)
+        .send({ knownTime: '21:30' })
+        .expect(200);
+
+      expect(res.text).toContain('"kind":"error"');
+
+      const frames = parseSseFrames(res.text);
+      const errorFrame = frames.find((f) => f.kind === 'error');
+      assertWireGolden('errorFrame', errorFrame);
+    },
+  );
 
   it('POST /api/v1/rectification/:id/apply: unlocks the life map (apply-unlocks-life-map)', async () => {
     const em = orm.em.fork();
@@ -234,6 +311,14 @@ describe('Rectification (e2e)', () => {
     const em2 = orm.em.fork();
     const user = await em2.findOne(User, { id: userId });
     expect(user?.accessMode).toBe('life_map');
+
+    // Wire-contract golden: the literal body this test just sent and that
+    // the real ValidationPipe accepted (200, not a 400 from
+    // forbidNonWhitelisted) — not a name copied from the DTO source.
+    assertWireGolden(
+      'applyRequestBody',
+      normalizeIds({ selectedTimeId: proposedTimeId }, proposedTimeId),
+    );
   });
 
   it('POST /api/v1/rectification/:id/swap: swaps within the free-swap window (swap-within-window)', async () => {
@@ -252,6 +337,11 @@ describe('Rectification (e2e)', () => {
       status: 'applied',
       appliedTime: '21:15:00',
     });
+
+    assertWireGolden(
+      'swapRequestBody',
+      normalizeIds({ selectedTimeId: proposedTimeId }, proposedTimeId),
+    );
   });
 
   it('POST /api/v1/rectification/:id/swap: rejects outside the free-swap window (swap-outside-window)', async () => {
@@ -288,5 +378,37 @@ describe('Rectification (e2e)', () => {
     const assistantEvent = session.events.find((e) => e.author === 'assistant');
     expect(assistantEvent).toBeDefined();
     expect(assistantEvent.eventText).toBe('What time were you born?');
+  });
+
+  it('GET /api/v1/rectification/recommended: reports entitlement, quota and free-swap state without reserving', async () => {
+    const em = orm.em.fork();
+    const session = await em.findOne(RectificationSession, { userId });
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/rectification/recommended')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(res.body.data).toMatchObject({
+      tier: 'free',
+      hasAnySession: true,
+      appliedSessionId: session.id,
+      // The swap-outside-window test above pushed freeSwapUntil into the
+      // past, so this endpoint must now report the window shut — the same
+      // verdict the swap call itself reached.
+      freeSwapUntil: '2000-01-01',
+      isWithinFreeSwapWindow: false,
+    });
+    // A free tier has a hard limit of 0, which never refills on its own.
+    expect(res.body.data.quotaLimit).toBe(0);
+    expect(res.body.data.proResetIn).toBeNull();
+    expect(Array.isArray(res.body.data.proposedTimes)).toBe(true);
+    expect(res.body.data.proposedTimes[0].confidenceScore).toBe(65);
+  });
+
+  it('GET /api/v1/rectification/recommended: requires a valid JWT', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/rectification/recommended')
+      .expect(401);
   });
 });

@@ -8,6 +8,7 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
@@ -99,6 +100,52 @@ void main() {
       expect(authBloc.state.user?.readingLength, ReadingDepthEnum.brief);
     },
   );
+
+  testWidgets('a Pro user can persist a paid reading depth directly', (
+    tester,
+  ) async {
+    final repository = _FakeInterpretationPreferencesRepository();
+    sl.registerFactory<InterpretationPreferencesBloc>(
+      () => InterpretationPreferencesBloc(repository),
+    );
+
+    const user = UserEntity(
+      id: 'user-1',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'en',
+      readingLength: ReadingDepthEnum.brief,
+      plan: PaymentPlan.pro,
+    );
+    final authBloc = TestAuthBloc(user: user);
+    addTearDown(authBloc.close);
+
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          navigatorKey: rootNavigatorKey,
+          theme: AppTheme.western,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: BlocProvider<AuthBloc>.value(
+            value: authBloc,
+            child: const SettingReadingDepthScreen(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(SettingReadingDepthKey.readingDepthOption('deep')),
+    );
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 4));
+
+    expect(repository.updateReadingDepthCallCount, 1);
+    expect(repository.lastReadingDepth, ReadingDepthEnum.deep);
+  });
 }
 
 final class _FakeInterpretationPreferencesRepository

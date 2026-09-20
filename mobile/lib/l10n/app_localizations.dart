@@ -164,6 +164,24 @@ abstract class AppLocalizations {
   /// **'Update your birth time'**
   String get homeRectificationCtaSubtitle;
 
+  /// Heading of the dialog shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent
+  ///
+  /// In en, this message translates to:
+  /// **'No rectifications left this month'**
+  String get homeRectificationQuotaBlockedTitle;
+
+  /// Body of the quota-blocked dialog. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a date to wait for
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used your rectification for this month. You can refine your birth time again from {date}.'**
+  String homeRectificationQuotaBlockedDescription(String date);
+
+  /// Dismiss action on the quota-blocked dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get homeRectificationQuotaBlockedDismiss;
+
   /// Notification-center screen title and bell accessibility label
   ///
   /// In en, this message translates to:
@@ -2079,10 +2097,10 @@ abstract class AppLocalizations {
   /// **'This information helps AI determine the right analysis direction.'**
   String get rectificationScreeningSubtitle;
 
-  /// Screening radio option 1 (expands the inline time picker; SRS 0.1 "Biết chính xác", corrected from a Figma copy defect recorded as G-06 in the audit)
+  /// Screening radio option 1 (expands the inline time picker). Copy deliberately diverges from SRS 0.1 "Biết chính xác" by product decision 2026-09-20; the key name is retained since the mapped case is still BirthTimeKnowledgeCase.knownTime
   ///
   /// In en, this message translates to:
-  /// **'I know exactly'**
+  /// **'Only know approximate time'**
   String get rectificationScreeningOptionKnownExactly;
 
   /// Screening radio option 2 (SRS 0.1 "Chỉ biết khoảng giờ"; Figma copy)
@@ -2169,6 +2187,24 @@ abstract class AppLocalizations {
   /// **'STEP 2/2: INFORMATION · {answered}/{max}'**
   String rectificationQaStepLabel(int answered, int max);
 
+  /// First user bubble on the Q&A screen, recapping a case-1 screening selection with the picked local HH:MM. No Figma source — the summary exists so the user sees their own message before the engine's first turn arrives
+  ///
+  /// In en, this message translates to:
+  /// **'{caseLabel} · {time}'**
+  String rectificationQaScreeningSummaryKnownTime(
+    String caseLabel,
+    String time,
+  );
+
+  /// First user bubble on the Q&A screen, recapping a case-2/3 screening selection with the chosen birth-period chip
+  ///
+  /// In en, this message translates to:
+  /// **'{caseLabel} · {periodLabel}'**
+  String rectificationQaScreeningSummaryPeriod(
+    String caseLabel,
+    String periodLabel,
+  );
+
   /// Q&A assistant persona name (Figma copy)
   ///
   /// In en, this message translates to:
@@ -2186,6 +2222,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter your answer...'**
   String get rectificationQaComposerPlaceholder;
+
+  /// Status label beside the animated dots in the pending assistant bubble, shown while a rectification turn is streaming but has produced no text yet
+  ///
+  /// In en, this message translates to:
+  /// **'The Priest is reading your chart'**
+  String get rectificationQaWaitingLabel;
+
+  /// QUOTA-001/402 on POST /rectification/sessions — a subscribed user has spent their monthly re-rectification allowance. Deliberately not an upgrade prompt: a user without a subscription is blocked with 429 instead, and the first session of every account is always free
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used your rectification for this month. Please come back next month to refine your birth time again.'**
+  String get rectificationQaQuotaExhausted;
+
+  /// QUOTA-001/429 on POST /rectification/sessions — the caller's tier allows no re-rectification at all (limit 0), so only a subscription unblocks it. Reached only on a 2nd+ session: every account's first one is free regardless of tier
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve already used the free rectification for this account. Upgrade to Pro to refine your birth time again.'**
+  String get rectificationQaUpgradeRequired;
 
   /// Terminal result card label (Figma copy: "Kết quả sơ bộ")
   ///
@@ -2288,6 +2342,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Rectify again'**
   String get rectificationSwapRectifyAgainLink;
+
+  /// Current Subscription screen app-bar title (Figma 601:9972)
+  ///
+  /// In en, this message translates to:
+  /// **'Your Subscription'**
+  String get currentSubscriptionTitle;
+
+  /// Current Subscription screen app-bar description (Figma 601:9973)
+  ///
+  /// In en, this message translates to:
+  /// **'Select the archetype that guides your cosmic interpretation'**
+  String get currentSubscriptionSubtitle;
+
+  /// Plan name on the subscription card for the monthly product
+  ///
+  /// In en, this message translates to:
+  /// **'Pro Monthly'**
+  String get currentSubscriptionPlanMonthly;
+
+  /// Plan name on the subscription card for the annual product (Figma 601:10132)
+  ///
+  /// In en, this message translates to:
+  /// **'Pro Yearly'**
+  String get currentSubscriptionPlanYearly;
+
+  /// Badge on the subscription card while the Store subscription is live (Figma 601:10135)
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE'**
+  String get currentSubscriptionStatusActive;
+
+  /// Badge shown when the Store reports a grace period after a failed renewal
+  ///
+  /// In en, this message translates to:
+  /// **'GRACE PERIOD'**
+  String get currentSubscriptionStatusGracePeriod;
+
+  /// Badge shown when the Store is retrying a failed payment
+  ///
+  /// In en, this message translates to:
+  /// **'BILLING RETRY'**
+  String get currentSubscriptionStatusBillingRetry;
+
+  /// Badge shown when the Store subscription has lapsed
+  ///
+  /// In en, this message translates to:
+  /// **'EXPIRED'**
+  String get currentSubscriptionStatusExpired;
+
+  /// Renewal line under the plan name (Figma 601:10133); date is the current period end formatted in the active locale
+  ///
+  /// In en, this message translates to:
+  /// **'Next renewal: {date}'**
+  String currentSubscriptionNextRenewal(String date);
+
+  /// Replaces the renewal line when the Store reports auto-renew is off
+  ///
+  /// In en, this message translates to:
+  /// **'Expires on: {date}'**
+  String currentSubscriptionExpiresOn(String date);
+
+  /// Billing-period suffix beside the price for the monthly product
+  ///
+  /// In en, this message translates to:
+  /// **'/ month'**
+  String get currentSubscriptionPerMonth;
+
+  /// Billing-period suffix beside the price for the annual product (Figma 601:10139)
+  ///
+  /// In en, this message translates to:
+  /// **'/ year'**
+  String get currentSubscriptionPerYear;
+
+  /// Closing note inside the subscription card (Figma 601:10140)
+  ///
+  /// In en, this message translates to:
+  /// **'Your celestial guide is fully unlocked. Thank you for supporting your astronomical journey.'**
+  String get currentSubscriptionThanks;
+
+  /// Section heading above the Pro feature list (Figma 601:10144)
+  ///
+  /// In en, this message translates to:
+  /// **'INCLUDED PRO FEATURES'**
+  String get currentSubscriptionIncludedFeatures;
+
+  /// Success toast after the backend verifies a Store purchase on the paywall
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re Pro. Every premium feature is unlocked.'**
+  String get currentSubscriptionPurchased;
+
+  /// Vedic-mode Pro feature line (Figma 669:8699)
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited Jyotishi audio readings'**
+  String get vedicProUnlimitedAudioReadings;
+
+  /// Vedic-mode Pro feature line (Figma 669:8702)
+  ///
+  /// In en, this message translates to:
+  /// **'Deep cosmic birth chart insights'**
+  String get vedicProDeepBirthChartInsights;
+
+  /// Vedic-mode Pro feature line (Figma 669:8705)
+  ///
+  /// In en, this message translates to:
+  /// **'Priority Astrologer support & guidance'**
+  String get vedicProPriorityAstrologerSupport;
+
+  /// Vedic-mode Pro feature line (Figma 669:8708)
+  ///
+  /// In en, this message translates to:
+  /// **'Complete ad-free serenity environment'**
+  String get vedicProAdFreeEnvironment;
+
+  /// Vedic-mode Pro feature line (Figma 669:8711)
+  ///
+  /// In en, this message translates to:
+  /// **'Encrypted offline journal backup & sync'**
+  String get vedicProEncryptedJournalBackup;
 }
 
 class _AppLocalizationsDelegate

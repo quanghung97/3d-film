@@ -7,6 +7,7 @@ import { ResidueCheckerService } from '@/modules/account-deletion/services/resid
 import {
   DATA_DISPOSITION_REGISTRY,
   DataDisposition,
+  LocatedByKind,
 } from '@/modules/account-deletion/registry/data-disposition.registry';
 import { mockPinoLoggers } from '../../../config/logger-stub';
 
@@ -99,11 +100,23 @@ describe('ResidueCheckerService.verify', () => {
       (e) =>
         e.disposition === DataDisposition.DELETE ||
         e.disposition === DataDisposition.RE_KEY,
-    ).map((e) => e.table);
+    )
+      .filter((e) => e.locatedBy.kind !== LocatedByKind.SELF)
+      .map((e) => e.table);
 
     for (const table of expected) {
       expect(queried).toContain(table);
     }
+  });
+
+  it('does not count the users row before the final delete step', async () => {
+    const { em, queried } = buildEm({ users: 1 });
+    const service = await buildService(em);
+
+    const result = await service.verify(USER_ID);
+
+    expect(result.clean).toBe(true);
+    expect(queried).not.toContain('users');
   });
 
   it('never queries a RETAIN table — those are approved to survive', async () => {

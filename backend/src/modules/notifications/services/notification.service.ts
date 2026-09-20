@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { I18nService } from 'nestjs-i18n';
 
 /**
  * How many notifications to dispatch concurrently per batch. Mirrors
@@ -26,6 +27,7 @@ export class NotificationService {
   constructor(
     private readonly em: EntityManager,
     private readonly jobDispatcher: JobDispatcher,
+    private readonly i18n: I18nService,
   ) {}
 
   /**
@@ -110,6 +112,7 @@ export class NotificationService {
             titleKey: p.titleKey,
             bodyKey: p.bodyKey,
             args: p.args ?? {},
+            data: this.toPushData(n.id, p),
           };
           return this.jobDispatcher.dispatch('notification', command, {
             lane: 'normal',
@@ -128,9 +131,20 @@ export class NotificationService {
     return this.sendBatchToUsers([payload]);
   }
 
+  /**
+   * One page of the in-app feed, localized into [lang] at READ time.
+   *
+   * Rows persist the i18n KEYS (see {@link sendBatchToUsers}), not resolved
+   * text, so the feed follows the reader's current language instead of the one
+   * they had when the notification was sent. [lang] comes from the
+   * authenticated user (`req.user.language`); `I18nContext.current()` is
+   * deliberately not used — it resolves to `undefined` under the ESM test
+   * runner, which would silently pin every spec to the fallback language.
+   */
   async listFeed(
     userId: string,
     query: PaginationQueryDto,
+    lang?: string,
   ): Promise<PaginatedResponseDto<NotificationDto>> {
     const [rows, total] = await this.em.findAndCount(
       Notification,
@@ -143,7 +157,7 @@ export class NotificationService {
     );
 
     return new PaginatedResponseDto<NotificationDto>(
-      rows.map((n) => this.toNotificationDto(n)),
+      rows.map((n) => this.toNotificationDto(n, lang)),
       new PaginationMeta(query.page, query.limit, total),
     );
   }
@@ -166,21 +180,29 @@ export class NotificationService {
     await this.em.flush();
   }
 
-  private toNotificationDto(entity: Notification): NotificationDto {
+  private toNotificationDto(
+    entity: Notification,
+    lang?: string,
+  ): NotificationDto {
     const dto = new NotificationDto();
     dto.id = entity.id;
     dto.type = entity.type;
-    dto.title = entity.title;
-    dto.body = entity.body;
-    // Strip the internal i18n snapshot (titleKey/bodyKey) — the localized
-    // title/body are already on the row. `args` is the i18n interpolation bag
-    // (may carry preview text etc.) and is not forwarded as-is, but its
-    // `turnId` is the deep-link identifier the client needs to route with, so
-    // it's merged into the client-facing extras (an explicit caller-set
-    // `data.turnId` wins). Omit `data` entirely when nothing remains.
+
+    // Strip the internal i18n snapshot (titleKey/bodyKey/args) from the
+    // client-facing extras. `args` is the interpolation bag (may carry preview
+    // text etc.) and is not forwarded as-is, but its `turnId` is the deep-link
+    // identifier the client needs to route with, so it's merged into the
+    // extras (an explicit caller-set `data.turnId` wins). Omit `data` entirely
+    // when nothing remains.
     const { titleKey, bodyKey, args, ...extras } = entity.data ?? {};
-    void titleKey;
-    void bodyKey;
+    const i18nArgs =
+      args && typeof args === 'object' ? (args as Record<string, unknown>) : {};
+
+    // Localize from the stored keys; the persisted title/body (which hold the
+    // raw keys for rows written by sendBatchToUsers) are the fallback.
+    dto.title = this.localize(titleKey, entity.title, lang, i18nArgs);
+    dto.body = this.localize(bodyKey, entity.body, lang, i18nArgs);
+
     const argsTurnId =
       args && typeof args === 'object' && 'turnId' in args
         ? (args as { turnId?: unknown }).turnId
@@ -194,5 +216,59 @@ export class NotificationService {
     dto.sent_at = entity.sentAt ?? null;
     dto.created_at = entity.createdAt;
     return dto;
+  }
+
+  /**
+   * The FCM `data` block for one outgoing push — what the client routes on
+   * when the user taps the notification. Without it a tapped push has no way
+   * to know where to go.
+   *
+   * IDENTIFIERS ONLY. This is durable (SQS) and is copied verbatim into the
+   * unencrypted `worker_failed_jobs.payload` on terminal failure, so it must
+   * never carry AI/user-generated content — the same rule the `args` doc on
+   * {@link SendNotificationCommand} spells out. Only string values survive
+   * FCM, and only recognized keys are forwarded: an arbitrary caller `data`
+   * bag could otherwise smuggle content into the queue.
+   */
+  private toPushData(
+    notificationId: string,
+    payload: NotifyUserPayload,
+  ): Record<string, string> {
+    const data: Record<string, string> = {
+      type: payload.type,
+      notificationId,
+    };
+
+    // The deep-link id, wherever the producer put it. Mirrors the precedence
+    // toNotificationDto applies for the in-app feed: explicit `data` wins.
+    const turnId = payload.data?.turnId ?? payload.args?.turnId;
+    if (typeof turnId === 'string' && turnId.length > 0) {
+      data.turnId = turnId;
+    }
+
+    return data;
+  }
+
+  /**
+   * Resolves one i18n key into [lang], falling back to [stored] text.
+   *
+   * Two distinct fallback cases, both real:
+   * - No key on the row (legacy rows, and the rows the e2e suite seeds) —
+   *   `stored` is already human text.
+   * - The key resolves to itself, which is how nestjs-i18n reports a missing
+   *   translation. Returning that would ship `notifications.x.title` to the
+   *   user, which is the bug this method exists to fix.
+   */
+  private localize(
+    key: unknown,
+    stored: string,
+    lang: string | undefined,
+    args: Record<string, unknown>,
+  ): string {
+    if (typeof key !== 'string' || key.length === 0) return stored;
+
+    const translated = this.i18n.translate<string, string>(key, { lang, args });
+    if (typeof translated !== 'string' || translated === key) return stored;
+    return translated;
   }
 }

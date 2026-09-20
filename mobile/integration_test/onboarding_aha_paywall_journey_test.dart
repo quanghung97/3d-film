@@ -16,14 +16,19 @@ import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
+import 'package:lifelight/presentation/current_subscription/keys/current_subscription_key.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
+import '../test/support/notification_repository_test_stubs.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -31,6 +36,7 @@ void main() {
   setUp(() async {
     await sl.reset();
     sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+    _registerNotificationBadgeCubit();
   });
 
   tearDown(sl.reset);
@@ -96,6 +102,44 @@ void main() {
     expect(find.byKey(AhaMomentKey.screen), findsNothing);
   });
 
+  testWidgets(
+    'a Pro user opening the paywall sees their current subscription instead',
+    (tester) async {
+      await sl.reset();
+      sl.registerFactory<PaywallBloc>(_ProPaywallBloc.new);
+      _registerNotificationBadgeCubit();
+
+      final authBloc = _TestAuthBloc();
+      final router = buildAppRouter(authBloc);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(_routerHarness(authBloc, router));
+      authBloc.setState(const AuthState.authenticated(_proUser));
+      await tester.pumpAndSettle();
+
+      router.push(Routes.paywall);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(CurrentSubscriptionKey.screen), findsOneWidget);
+      expect(find.byKey(PaywallKey.startTrialButton), findsNothing);
+      expect(
+        tester.widget<Text>(find.byKey(CurrentSubscriptionKey.planName)).data,
+        'Pro Yearly',
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(CurrentSubscriptionKey.statusBadge))
+            .data,
+        'ACTIVE',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(CurrentSubscriptionKey.price)).data,
+        r'$0.00',
+      );
+    },
+  );
+
   testWidgets('a completed authenticated startup goes to Home without Aha', (
     tester,
   ) async {
@@ -128,11 +172,41 @@ Widget _routerHarness(AuthBloc authBloc, GoRouter router) => ScreenUtilPlusInit(
   ),
 );
 
+/// Home's header reads this cubit from the container the moment the router
+/// builds the Home shell, so every journey here needs it registered.
+void _registerNotificationBadgeCubit() {
+  sl.registerFactory<NotificationBadgeCubit>(
+    () => NotificationBadgeCubit(_UnreadNotificationRepository()),
+  );
+}
+
+final class _UnreadNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
+  @override
+  Future<int> getUnreadCount() async => 0;
+
+  @override
+  Future<NotificationPageEntity> getFeed({
+    int page = 1,
+    int limit = INotificationRepository.defaultPageSize,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> markRead(String notificationId) => throw UnimplementedError();
+}
+
 const _user = UserEntity(
   id: 'journey-user',
   isNewUser: false,
   hasCompletedOnboarding: true,
   language: 'en',
+);
+
+const _proUser = UserEntity(
+  id: 'journey-pro-user',
+  isNewUser: false,
+  hasCompletedOnboarding: true,
+  language: 'en',
+  plan: PaymentPlan.pro,
 );
 
 final class _TestAuthBloc extends AuthBloc {
@@ -149,6 +223,42 @@ final class _TestAuthBloc extends AuthBloc {
 
 final class _TestPaywallBloc extends PaywallBloc {
   _TestPaywallBloc() : super(_TestIapService(), _UnusedPaymentRepository());
+}
+
+final class _ProPaywallBloc extends PaywallBloc {
+  _ProPaywallBloc() : super(_TestIapService(), _ProPaymentRepository());
+}
+
+final class _ProPaymentRepository implements IPaymentRepository {
+  static const _snapshot = PaymentStateSnapshotEntity(
+    entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+    subscription: PaymentSubscriptionSnapshotEntity(
+      provider: StorePaymentProvider.apple,
+      currentProductId: StoreProductId.annual,
+      billingPeriod: StoreBillingPeriod.yearly,
+      status: StoreSubscriptionStatus.active,
+      currentPeriodStart: '2026-07-14T00:00:00Z',
+      currentPeriodEnd: '2027-07-14T00:00:00Z',
+      autoRenewing: true,
+    ),
+  );
+
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() async => _snapshot;
+
+  @override
+  Future<PaymentStateSnapshotEntity> restore({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) async => _snapshot;
+
+  @override
+  Future<PaymentStateSnapshotEntity> verify({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) async => _snapshot;
 }
 
 final class _TestIapService implements IIapService {

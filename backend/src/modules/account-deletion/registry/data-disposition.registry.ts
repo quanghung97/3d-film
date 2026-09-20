@@ -347,7 +347,7 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
     disposition: DataDisposition.RE_KEY,
     locatedBy: {
       kind: LocatedByKind.DIRECT_COLUMN,
-      detail: 'user_id (varchar(255), not uuid)',
+      detail: 'user_id',
     },
     phase: PurgePhase.PAYMENT_REKEY,
     notes:
@@ -425,7 +425,7 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
     disposition: DataDisposition.PSEUDONYMIZE,
     locatedBy: {
       kind: LocatedByKind.DIRECT_COLUMN,
-      detail: 'user_id (set to NULL)',
+      detail: 'user_id',
     },
     phase: PurgePhase.TOMBSTONE_AND_SELF_CLEANUP,
     notes:

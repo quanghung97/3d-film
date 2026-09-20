@@ -22,21 +22,22 @@ describe('PaymentController', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    controller = new (PaymentController as any)(
-      storeClaim,
-      paymentState,
-    );
+    controller = new (PaymentController as any)(storeClaim, paymentState);
   });
 
   describe('strict Store claim DTO', () => {
     it('documents the strict Store request shape', () => {
-      const properties = ['provider', 'productRef', 'receiptData', 'orderId'].map(
-        (property) =>
-          Reflect.getMetadata(
-            DECORATORS.API_MODEL_PROPERTIES,
-            StoreClaimDto.prototype,
-            property,
-          ),
+      const properties = [
+        'provider',
+        'productRef',
+        'receiptData',
+        'orderId',
+      ].map((property) =>
+        Reflect.getMetadata(
+          DECORATORS.API_MODEL_PROPERTIES,
+          StoreClaimDto.prototype,
+          property,
+        ),
       );
 
       expect(properties).toEqual(
@@ -103,20 +104,23 @@ describe('PaymentController', () => {
       ['apple', 'com.geniport.lifelight.weekly'],
       ['apple', 'mock_product'],
       ['unknown', 'com.geniport.lifelight.monthly'],
-    ])('rejects non-Store provider or unapproved SKU %s/%s', async (provider, productRef) => {
-      const dto = Object.assign(new VerifyPurchaseDto(), {
-        provider,
-        productRef,
-        receiptData: 'opaque-proof',
-      });
+    ])(
+      'rejects non-Store provider or unapproved SKU %s/%s',
+      async (provider, productRef) => {
+        const dto = Object.assign(new VerifyPurchaseDto(), {
+          provider,
+          productRef,
+          receiptData: 'opaque-proof',
+        });
 
-      const errors = await validate(dto, {
-        whitelist: true,
-        forbidNonWhitelisted: true,
-      });
+        const errors = await validate(dto, {
+          whitelist: true,
+          forbidNonWhitelisted: true,
+        });
 
-      expect(errors).not.toHaveLength(0);
-    });
+        expect(errors).not.toHaveLength(0);
+      },
+    );
 
     it('rejects an unknown claim-body field at the strict DTO boundary', async () => {
       const dto = Object.assign(new VerifyPurchaseDto(), {
@@ -295,7 +299,6 @@ describe('PaymentController', () => {
         }),
       ).rejects.toMatchObject({ code: 'PAY-001', status: 400 });
     });
-
   });
 
   describe('GET /payments/subscription', () => {
