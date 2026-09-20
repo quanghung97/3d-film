@@ -26,5 +26,13 @@
   "aha-moment-ready": {
     "title": "Your First Insight Is Ready",
     "body": "A reading written just for you is waiting. Open it now."
+  },
+  "pro-upsell": {
+    "title": "Unlock the Full Reading",
+    "body": "Go deeper into your chart with Pro. See what's included."
+  },
+  "career-update": {
+    "title": "Your Career & Finance Outlook",
+    "body": "There's a new movement worth reading in your career and finance chart."
   }
 }
