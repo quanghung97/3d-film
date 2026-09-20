@@ -1,7 +1,11 @@
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
@@ -56,7 +60,84 @@ void main() {
     expect(repository.registered, isEmpty);
     expect(repository.unregistered, isEmpty);
   });
+
+  group('routing a tapped push', () {
+    testWidgets('navigates to the destination named in the data payload', (
+      tester,
+    ) async {
+      final router = _router();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_app(router));
+      await tester.pumpAndSettle();
+
+      _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+      ).routeFromMessage(
+        const RemoteMessage(data: {'type': 'aha-moment-ready'}),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(_ahaKey), findsOneWidget);
+    });
+
+    testWidgets('stays put for a push whose type has no destination', (
+      tester,
+    ) async {
+      final router = _router();
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_app(router));
+      await tester.pumpAndSettle();
+
+      _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+      ).routeFromMessage(const RemoteMessage(data: {'type': 'vedic-tip'}));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(_homeKey), findsOneWidget);
+      expect(find.byKey(_ahaKey), findsNothing);
+    });
+
+    testWidgets('drops the link instead of crashing when no navigator exists', (
+      tester,
+    ) async {
+      // A terminated-app launch resolves getInitialMessage before the
+      // navigator mounts; that must not take the app down.
+      _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+      ).routeFromMessage(
+        const RemoteMessage(data: {'type': 'aha-moment-ready'}),
+      );
+
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+  });
 }
+
+const _homeKey = ValueKey<String>('test.home');
+const _ahaKey = ValueKey<String>('test.aha');
+
+GoRouter _router() => GoRouter(
+  navigatorKey: rootNavigatorKey,
+  initialLocation: Routes.home,
+  routes: [
+    GoRoute(
+      path: Routes.home,
+      builder: (context, state) =>
+          const Scaffold(key: _homeKey, body: SizedBox.shrink()),
+    ),
+    GoRoute(
+      path: Routes.ahaMoment,
+      builder: (context, state) =>
+          const Scaffold(key: _ahaKey, body: SizedBox.shrink()),
+    ),
+  ],
+);
+
+Widget _app(GoRouter router) => MaterialApp.router(routerConfig: router);
 
 /// The real service with a pinned platform: under `flutter test` the host is
 /// macOS, where DevicePlatform.current() is null and registration no-ops.

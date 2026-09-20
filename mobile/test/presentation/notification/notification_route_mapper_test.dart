@@ -58,6 +58,78 @@ void main() {
       );
     }
   });
+
+  group('locationForPushData', () {
+    test('routes a tapped aha push to the aha screen', () {
+      expect(
+        NotificationRouteMapper.locationForPushData(const {
+          NotificationRouteMapper.typeKey: 'aha-moment-ready',
+          'notificationId': 'n-1',
+        }),
+        Routes.ahaMoment,
+      );
+    });
+
+    test('routes a tapped ask push to its conversation via turnId', () {
+      expect(
+        NotificationRouteMapper.locationForPushData(const {
+          NotificationRouteMapper.typeKey: 'ask-answered',
+          NotificationRouteMapper.turnIdKey: 'turn-7',
+        }),
+        '/conversations/turn-7',
+      );
+    });
+
+    test('routes a tapped Pro upsell push to the paywall', () {
+      expect(
+        NotificationRouteMapper.locationForPushData(const {
+          NotificationRouteMapper.typeKey: 'pro-upsell',
+        }),
+        Routes.paywall,
+      );
+    });
+
+    test('navigates nowhere for a type this build does not know', () {
+      // An older client must not crash on a newer server's notification.
+      expect(
+        NotificationRouteMapper.locationForPushData(const {
+          NotificationRouteMapper.typeKey: 'some-future-type',
+        }),
+        isNull,
+      );
+    });
+
+    test('navigates nowhere when the payload carries no type at all', () {
+      expect(
+        NotificationRouteMapper.locationForPushData(const {}),
+        isNull,
+      );
+    });
+  });
+
+  group('engagement types have no destination screen yet', () {
+    test('a weekly tip and a career digest do not navigate', () {
+      for (final type in [
+        NotificationType.vedicTip,
+        NotificationType.careerUpdate,
+      ]) {
+        expect(
+          NotificationRouteMapper.locationFor(_notification(type)),
+          isNull,
+          reason: '$type has no destination screen',
+        );
+      }
+    });
+
+    test('a Pro upsell in the feed opens the paywall', () {
+      expect(
+        NotificationRouteMapper.locationFor(
+          _notification(NotificationType.proUpsell),
+        ),
+        Routes.paywall,
+      );
+    });
+  });
 }
 
 NotificationEntity _notification(

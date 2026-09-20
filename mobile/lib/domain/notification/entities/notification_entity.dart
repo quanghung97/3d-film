@@ -21,7 +21,40 @@ enum NotificationType {
   synastryAnswered,
   @JsonValue('synastry-failed')
   synastryFailed,
-  unknown,
+  @JsonValue('pro-upsell')
+  proUpsell,
+  @JsonValue('vedic-tip')
+  vedicTip,
+  @JsonValue('career-update')
+  careerUpdate,
+  unknown;
+
+  /// Decodes a wire `type` value, falling back to [unknown] for anything the
+  /// client does not recognise.
+  ///
+  /// The generated `fromJson` covers the feed; this is its counterpart for an
+  /// FCM `data` payload, which arrives as a loose string map rather than a
+  /// typed response.
+  static NotificationType fromWireValue(String? value) => values.firstWhere(
+    (type) => type.wireValue == value,
+    orElse: () => NotificationType.unknown,
+  );
+
+  /// The value the backend sends for this type, or `null` for [unknown],
+  /// which exists only client-side.
+  String? get wireValue => switch (this) {
+    NotificationType.inspirational => 'inspirational',
+    NotificationType.practiceReminder => 'practice_reminder',
+    NotificationType.askAnswered => 'ask-answered',
+    NotificationType.askFailed => 'ask-failed',
+    NotificationType.ahaMomentReady => 'aha-moment-ready',
+    NotificationType.synastryAnswered => 'synastry-answered',
+    NotificationType.synastryFailed => 'synastry-failed',
+    NotificationType.proUpsell => 'pro-upsell',
+    NotificationType.vedicTip => 'vedic-tip',
+    NotificationType.careerUpdate => 'career-update',
+    NotificationType.unknown => null,
+  };
 }
 
 @freezed

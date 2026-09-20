@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/domain/notification/entities/device_platform.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/presentation/notification/notification_route_mapper.dart';
 
 /// Receives FCM push notifications, owns this device's token registration, and
 /// requests notification permission.
@@ -28,6 +31,7 @@ class PushNotificationService {
 
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _onMessageSub;
+  StreamSubscription<RemoteMessage>? _onMessageOpenedSub;
 
   /// Whether a session is currently signed in.
   ///
@@ -51,6 +55,16 @@ class PushNotificationService {
         onError: (Object e, StackTrace st) =>
             appTalker.error('FCM onMessage stream error', e, st),
       );
+      // Tapped while the app was backgrounded.
+      _onMessageOpenedSub = FirebaseMessaging.onMessageOpenedApp.listen(
+        _routeFromMessage,
+        onError: (Object e, StackTrace st) =>
+            appTalker.error('FCM onMessageOpenedApp stream error', e, st),
+      );
+      // Tapped while the app was terminated: the launch message is delivered
+      // once, here, instead of through the stream above.
+      final initialMessage = await _messaging.getInitialMessage();
+      if (initialMessage != null) _routeFromMessage(initialMessage);
     } on Exception catch (e, st) {
       appTalker.error('Failed to init push notifications', e, st);
     }
@@ -60,6 +74,7 @@ class PushNotificationService {
   Future<void> dispose() async {
     await _tokenRefreshSub?.cancel();
     await _onMessageSub?.cancel();
+    await _onMessageOpenedSub?.cancel();
   }
 
   /// Registers this device's current token against the signed-in user.
@@ -135,6 +150,36 @@ class PushNotificationService {
     } on Exception catch (e, st) {
       appTalker.error('Failed to request FCM permission', e, st);
     }
+  }
+
+  /// Navigates to the destination a tapped push names in its `data` payload.
+  ///
+  /// Deferred to after the current frame because a terminated-app launch
+  /// resolves `getInitialMessage` before the navigator has mounted, when
+  /// `rootNavigatorKey.currentContext` is still null. A push whose type has no
+  /// destination (or that this build does not recognise) is a no-op: the
+  /// notification itself was the whole message.
+  @visibleForTesting
+  void routeFromMessage(RemoteMessage message) => _routeFromMessage(message);
+
+  void _routeFromMessage(RemoteMessage message) {
+    final location = NotificationRouteMapper.locationForPushData(message.data);
+    if (location == null) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = rootNavigatorKey.currentContext;
+      if (context == null) {
+        appTalker.error(
+          'Dropped a push deep link to $location: no navigator mounted',
+        );
+        return;
+      }
+      GoRouter.of(context).push(location);
+    });
+    // A post-frame callback only runs once a frame is actually produced, and
+    // a tap arriving on an idle app schedules none — without this the
+    // navigation would wait for the next unrelated repaint.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void _showForegroundToast(RemoteMessage message) {
