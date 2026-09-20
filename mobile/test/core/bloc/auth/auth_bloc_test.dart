@@ -172,6 +172,37 @@ void main() {
   );
 
   test(
+    'userUpdated replaces the authenticated user without touching payment '
+    'or logout/delete status',
+    () async {
+      final bloc = _bloc();
+      const user = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+        readingLength: ReadingDepthEnum.balanced,
+      );
+      const updatedUser = UserEntity(
+        id: 'user-1',
+        isNewUser: false,
+        hasCompletedOnboarding: true,
+        language: 'vi',
+        readingLength: ReadingDepthEnum.brief,
+      );
+
+      bloc.add(const AuthEvent.loginSucceeded(user));
+      await Future<void>.delayed(Duration.zero);
+      bloc.add(const AuthEvent.userUpdated(updatedUser));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state, const AuthState.authenticated(updatedUser));
+      expect(bloc.state.user?.readingLength, ReadingDepthEnum.brief);
+      await bloc.close();
+    },
+  );
+
+  test(
     'applies a verified paywall snapshot without making another payment request',
     () async {
       final store = _TrackingLocalAuthSessionStore();
