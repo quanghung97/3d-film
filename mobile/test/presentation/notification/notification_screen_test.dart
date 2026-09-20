@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
 import 'package:lifelight/presentation/notification/keys/notification_key.dart';
@@ -89,15 +91,104 @@ void main() {
 
     expect(repository.markedRead, ['a']);
   });
+
+  group('deep link after the detail sheet closes', () {
+    testWidgets('follows the link when the close button is used', (
+      tester,
+    ) async {
+      _setFigmaViewport(tester);
+      final router = _routerHarness(
+        _Repository(
+          pages: [
+            _page(['a'], type: NotificationType.ahaMomentReady),
+          ],
+        ),
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_routedApp(router));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(NotificationKey.turnItem('a')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(NotificationKey.detailCloseButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(_ahaKey), findsOneWidget);
+    });
+
+    testWidgets('does NOT navigate when the sheet is dismissed by tapping outside', (
+      tester,
+    ) async {
+      // Dismissing a notice is not the same as acting on it: a barrier tap
+      // used to push the aha screen, stranding the user on a screen they
+      // never asked for.
+      _setFigmaViewport(tester);
+      final router = _routerHarness(
+        _Repository(
+          pages: [
+            _page(['a'], type: NotificationType.ahaMomentReady),
+          ],
+        ),
+      );
+      addTearDown(router.dispose);
+      await tester.pumpWidget(_routedApp(router));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(NotificationKey.turnItem('a')));
+      await tester.pumpAndSettle();
+      // Tap the modal barrier: the top-left corner is outside the sheet.
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(NotificationKey.detailSheet), findsNothing);
+      expect(find.byKey(_ahaKey), findsNothing);
+    });
+  });
 }
 
-NotificationPageEntity _page(List<String> ids, {bool unread = false}) =>
-    NotificationPageEntity(
+const _ahaKey = ValueKey<String>('test.ahaMoment');
+
+GoRouter _routerHarness(INotificationRepository repository) => GoRouter(
+  initialLocation: Routes.notifications,
+  routes: [
+    GoRoute(
+      path: Routes.notifications,
+      builder: (context, state) => BlocProvider<NotificationListBloc>(
+        create: (_) =>
+            NotificationListBloc(repository)
+              ..add(const NotificationListEvent.started()),
+        child: const NotificationScreen(),
+      ),
+    ),
+    GoRoute(
+      path: Routes.ahaMoment,
+      builder: (context, state) =>
+          const Scaffold(key: _ahaKey, body: SizedBox.shrink()),
+    ),
+  ],
+);
+
+Widget _routedApp(GoRouter router) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp.router(
+    theme: AppTheme.western,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: router,
+  ),
+);
+
+NotificationPageEntity _page(
+  List<String> ids, {
+  bool unread = false,
+  NotificationType type = NotificationType.inspirational,
+}) => NotificationPageEntity(
       notifications: [
         for (final id in ids)
           NotificationEntity(
             id: id,
-            type: NotificationType.inspirational,
+            type: type,
             title: 'Title $id',
             body: 'Body $id',
             createdAt: DateTime.now().toUtc().subtract(

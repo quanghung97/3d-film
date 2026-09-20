@@ -94,7 +94,12 @@ class NotificationScreen extends StatelessWidget {
   }
 
   /// Opens one notice: marks it read, shows its detail sheet, and then follows
-  /// the notification's deep link when its type has a destination.
+  /// the notification's deep link — but only when the user closed the sheet
+  /// deliberately.
+  ///
+  /// Dismissing by tapping the barrier or dragging down means "I'm done
+  /// reading", not "take me there", so those paths resolve the sheet with no
+  /// result and navigate nowhere. Only the close button pops `true`.
   Future<void> _open(BuildContext context, String notificationId) async {
     final bloc = context.read<NotificationListBloc>();
     final notification = bloc.state.notifications
@@ -104,14 +109,15 @@ class NotificationScreen extends StatelessWidget {
 
     bloc.add(NotificationListEvent.readRequested(notificationId));
 
-    await AppBottomSheet.show<void>(
+    final closedDeliberately = await AppBottomSheet.show<bool>(
       context: context,
       builder: (sheetContext) => NotificationDetailSheet(
         notification: notification,
-        onClose: () => Navigator.of(sheetContext).pop(),
+        onClose: () => Navigator.of(sheetContext).pop(true),
       ),
     );
 
+    if (closedDeliberately != true) return;
     if (!context.mounted) return;
     NotificationRouteMapper.follow(context, notification);
   }
