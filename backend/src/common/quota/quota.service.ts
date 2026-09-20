@@ -79,6 +79,10 @@ const QUOTA_LIMITS: Record<QuotaTaskType, TierLimits> = {
   affirmation_regen: { free: 0, premium: 2 },
   story: { free: 0, premium: 1 },
   'rectification-monthly': { free: 0, premium: 1 },
+  // TODO(quota): restore { free: 1, premium: 3 } before release. These are
+  // temporarily raised so manual testing is not blocked by the daily cap;
+  // permission-matrix row 12 (Free 1/day, Pro 3/day, Lifetime 10/day) is the
+  // real contract, and this line is the only thing contradicting it.
   'conversation-daily': { free: 200, premium: 500 },
 };
 
@@ -387,6 +391,12 @@ export class QuotaService implements QuotaReader {
     taskType: QuotaTaskType,
   ): Promise<number> {
     const limits = QUOTA_LIMITS[taskType];
+
+    // An unbound reader means we cannot prove the caller is entitled, so the
+    // free allowance is the only safe answer — never the premium one. Tests
+    // and non-API processes construct this service without a reader; the
+    // guard was lost when this method moved from `isPremium` to `getTier`.
+    if (!this.entitlement) return limits.free;
 
     const tier: EntitlementTier = await this.entitlement.getTier(user.userId);
 
