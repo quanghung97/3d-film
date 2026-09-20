@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 #
-# Build a release iOS archive + IPA with a caller-supplied BASE_URL.
+# Build a release iOS archive + IPA for a fixed deployment environment.
 #
 # BASE_URL is compiled in via --dart-define and read by
 # lib/core/config/app_config.dart. It is baked into the binary, so a build
@@ -9,12 +9,12 @@
 #
 # Usage:
 #
-#    https://api.example.com/api/v1
+#    local | dev | prod
 #
 # Options:
 #
-#   --build-number <n>   Override the build number (CFBundleVersion).
-#                        App Store Connect rejects a duplicate build number.
+#   --build-number <n>   Override the automatic build number and sync it to
+#                        pubspec.yaml (CFBundleVersion).
 #
 #   --no-open            Do not open the archive in Xcode Organizer.
 #
@@ -22,7 +22,7 @@
 #
 # Disable terminal colors:
 #
-#   NO_COLOR=1 bash scripts/archive_ios.sh https://api.example.com/api/v1
+#   NO_COLOR=1 bash scripts/archive_ios.sh dev
 #
 
 set -Eeuo pipefail
@@ -39,6 +39,7 @@ source "$SCRIPT_DIR/lib.sh"
 # Arguments
 # ---------------------------------------------------------------------------
 
+ENVIRONMENT=''
 BASE_URL=''
 BUILD_NUMBER=''
 OPEN_XCODE=1
@@ -46,17 +47,19 @@ OPEN_XCODE=1
 print_help() {
   cat <<'EOF'
 Usage:
-  bash scripts/archive_ios.sh <BASE_URL> [options]
+  bash scripts/archive_ios.sh <ENVIRONMENT> [options]
 
 Arguments:
-  BASE_URL
-      API base URL compiled into the build via --dart-define,
-      for example https://api.example.com/api/v1
+  ENVIRONMENT
+      Deployment environment. Supported values: local, dev, prod.
+      The corresponding API base URL is compiled into the build via
+      --dart-define=BASE_URL.
 
 Options:
   --build-number <n>
-      Override the build number (CFBundleVersion). App Store Connect
-      rejects a build number that was already uploaded.
+      Override the automatic build number and sync it to pubspec.yaml.
+      Without this option, the build number is incremented by 1 from the
+      current pubspec.yaml version.
 
   --no-open
       Do not open the archive in Xcode Organizer when the build finishes.
@@ -66,11 +69,11 @@ Options:
 
 Examples:
 
-  bash scripts/archive_ios.sh https://api.example.com/api/v1
+  bash scripts/archive_ios.sh local
 
-  bash scripts/archive_ios.sh https://api.example.com/api/v1 --build-number 7
+  bash scripts/archive_ios.sh dev --build-number 7
 
-  NO_COLOR=1 bash scripts/archive_ios.sh https://api.example.com/api/v1 --no-open
+  NO_COLOR=1 bash scripts/archive_ios.sh prod --no-open
 EOF
 }
 
@@ -100,10 +103,10 @@ while [[ $# -gt 0 ]]; do
       ;;
 
     *)
-      [[ -z "$BASE_URL" ]] ||
-        die "BASE_URL was already set to '$BASE_URL'; unexpected argument: $1"
+      [[ -z "$ENVIRONMENT" ]] ||
+        die "ENVIRONMENT was already set to '$ENVIRONMENT'; unexpected argument: $1"
 
-      BASE_URL=$1
+      ENVIRONMENT=$1
       shift
       ;;
   esac
@@ -113,12 +116,27 @@ done
 # Validation
 # ---------------------------------------------------------------------------
 
-if [[ -z "$BASE_URL" ]]; then
-  error "BASE_URL is required."
+if [[ -z "$ENVIRONMENT" ]]; then
+  error "ENVIRONMENT is required."
   printf '\n'
   print_help
   exit 1
 fi
+
+case "$ENVIRONMENT" in
+  local)
+    BASE_URL='https://negotiate-destitute-suffice.ngrok-free.dev/api/v1'
+    ;;
+  dev)
+    BASE_URL='https://api-lifelight-dev.geniport.com/api/v1'
+    ;;
+  prod)
+    BASE_URL='https://api-otia-dev.geniport.com/api/v1'
+    ;;
+  *)
+    die "ENVIRONMENT must be one of: local, dev, prod (got '$ENVIRONMENT')."
+    ;;
+esac
 
 reject_line_breaks BASE_URL
 
@@ -136,6 +154,19 @@ esac
 if [[ -n "$BUILD_NUMBER" ]]; then
   [[ "$BUILD_NUMBER" =~ ^[0-9]+$ ]] ||
     die "--build-number must be a positive integer (got '$BUILD_NUMBER')."
+fi
+
+PUBSPEC_PATH="$ROOT_DIR/pubspec.yaml"
+PUBSPEC_BUILD_NUMBER="$(
+  sed -nE \
+    's/^version:[[:space:]]*[0-9]+\.[0-9]+\.[0-9]+\+([0-9]+)[[:space:]]*$/\1/p' \
+    "$PUBSPEC_PATH"
+)"
+[[ "$PUBSPEC_BUILD_NUMBER" =~ ^[0-9]+$ ]] ||
+  die "Could not read the build number from $PUBSPEC_PATH. Expected version: x.y.z+n."
+
+if [[ -z "$BUILD_NUMBER" ]]; then
+  BUILD_NUMBER=$((10#$PUBSPEC_BUILD_NUMBER + 1))
 fi
 
 [[ "$(uname -s)" == "Darwin" ]] ||
@@ -158,17 +189,14 @@ banner_archive() {
 banner_archive
 
 info "BASE_URL: $BASE_URL"
+info "Build number: $BUILD_NUMBER"
 
 BUILD_ARGS=(
   build ipa
   --release
   "--dart-define=BASE_URL=$BASE_URL"
+  --build-number "$BUILD_NUMBER"
 )
-
-if [[ -n "$BUILD_NUMBER" ]]; then
-  info "Build number: $BUILD_NUMBER"
-  BUILD_ARGS+=(--build-number "$BUILD_NUMBER")
-fi
 
 step "Building release archive"
 
@@ -183,6 +211,20 @@ IPA_DIR="$ROOT_DIR/build/ios/ipa"
 
 [[ -d "$ARCHIVE_PATH" ]] ||
   die "Build reported success but $ARCHIVE_PATH does not exist."
+
+sed_inplace -E \
+  "s|^version: ([0-9]+\.[0-9]+\.[0-9]+)\+[0-9]+([[:space:]]*)$|version: \1+$BUILD_NUMBER\2|" \
+  "$PUBSPEC_PATH"
+
+UPDATED_BUILD_NUMBER="$(
+  sed -nE \
+    's/^version:[[:space:]]*[0-9]+\.[0-9]+\.[0-9]+\+([0-9]+)[[:space:]]*$/\1/p' \
+    "$PUBSPEC_PATH"
+)"
+[[ "$UPDATED_BUILD_NUMBER" == "$BUILD_NUMBER" ]] ||
+  die "Could not update the build number in $PUBSPEC_PATH."
+
+success "Updated pubspec.yaml build number to $BUILD_NUMBER"
 
 success "Archive: $ARCHIVE_PATH"
 
