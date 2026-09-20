@@ -2079,10 +2079,10 @@ abstract class AppLocalizations {
   /// **'This information helps AI determine the right analysis direction.'**
   String get rectificationScreeningSubtitle;
 
-  /// Screening radio option 1 (expands the inline time picker; SRS 0.1 "Biết chính xác", corrected from a Figma copy defect recorded as G-06 in the audit)
+  /// Screening radio option 1 (expands the inline time picker). Copy deliberately diverges from SRS 0.1 "Biết chính xác" by product decision 2026-09-20; the key name is retained since the mapped case is still BirthTimeKnowledgeCase.knownTime
   ///
   /// In en, this message translates to:
-  /// **'I know exactly'**
+  /// **'Only know approximate time'**
   String get rectificationScreeningOptionKnownExactly;
 
   /// Screening radio option 2 (SRS 0.1 "Chỉ biết khoảng giờ"; Figma copy)
@@ -2168,6 +2168,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'STEP 2/2: INFORMATION · {answered}/{max}'**
   String rectificationQaStepLabel(int answered, int max);
+
+  /// First user bubble on the Q&A screen, recapping a case-1 screening selection with the picked local HH:MM. No Figma source — the summary exists so the user sees their own message before the engine's first turn arrives
+  ///
+  /// In en, this message translates to:
+  /// **'{caseLabel} · {time}'**
+  String rectificationQaScreeningSummaryKnownTime(
+    String caseLabel,
+    String time,
+  );
+
+  /// First user bubble on the Q&A screen, recapping a case-2/3 screening selection with the chosen birth-period chip
+  ///
+  /// In en, this message translates to:
+  /// **'{caseLabel} · {periodLabel}'**
+  String rectificationQaScreeningSummaryPeriod(
+    String caseLabel,
+    String periodLabel,
+  );
 
   /// Q&A assistant persona name (Figma copy)
   ///

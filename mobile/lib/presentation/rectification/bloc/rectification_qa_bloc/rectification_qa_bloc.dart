@@ -8,14 +8,16 @@ import 'package:lifelight/domain/rectification/entities/rectification_message.da
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
 import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
 import 'package:lifelight/domain/rectification/rectification_constants.dart';
+import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
 
 part 'rectification_qa_event.dart';
 part 'rectification_qa_state.dart';
 part 'rectification_qa_bloc.freezed.dart';
 
-/// Owns Screen E3's Q&A-with-The-Priest conversation: hydrating the session
-/// started by `RectificationScreeningBloc`, sending answer turns, and
-/// tracking the SRS `REQ-RECT-05` question-count bound.
+/// Owns Screen E3's Q&A-with-The-Priest conversation end to end: starting
+/// the session from the screening selection (`sessionRequested`) or
+/// hydrating an existing one on a deep link (`started`), sending answer
+/// turns, and tracking the SRS `REQ-RECT-05` question-count bound.
 ///
 /// `@injectable` (factory), resolved at the route boundary via
 /// `sl<RectificationQaBloc>()`, mirroring `RectificationScreeningBloc`.
@@ -25,9 +27,25 @@ class RectificationQaBloc
   RectificationQaBloc(this._repository)
     : super(const RectificationQaState(sessionId: '')) {
     on<RectificationQaStarted>(_onStarted);
+    on<RectificationQaSessionRequested>(_onSessionRequested);
     on<RectificationQaAnswerSubmitted>(_onAnswerSubmitted);
     on<RectificationQaApplyRequested>(_onApplyRequested);
   }
+
+  /// Id of the screening-recap bubble rendered before the session starts.
+  ///
+  /// These three ids are authored locally, never returned by the backend
+  /// (it folds the notes into the first turn instead), so they cannot
+  /// collide with a streamed message id. Named because widget and journey
+  /// tests address the bubbles through
+  /// `RectificationKey.qaMessageBubble(...)`.
+  static const localScreeningSummaryId = 'local-screening-summary';
+
+  /// Id of the `section-date` note bubble, when the user filled one in.
+  static const localScreeningCaseNoteId = 'local-screening-case-note';
+
+  /// Id of the `section-time-estimate` note bubble, when filled in.
+  static const localScreeningPeriodNoteId = 'local-screening-period-note';
 
   final IRectificationRepository _repository;
 
@@ -43,6 +61,10 @@ class RectificationQaBloc
   /// start a second event handler until the first suspends at its own
   /// `await`, by which point this field is already set.
   bool _isSendingAnswer = false;
+
+  /// Synchronous rapid-double-start guard for [_onSessionRequested], same
+  /// reasoning as [_isSendingAnswer].
+  bool _isStartingSession = false;
 
   /// Synchronous rapid-double-confirm guard for [_onApplyRequested], same
   /// reasoning as [_isSendingAnswer].
@@ -97,6 +119,102 @@ class RectificationQaBloc
         ),
       );
     }
+  }
+
+  /// Starts the session this screen was navigated to with, after rendering
+  /// the user's screening recap so the conversation opens with their own
+  /// message rather than an empty spinner.
+  ///
+  /// The recap bubbles are deliberately NOT counted in [answeredCount]:
+  /// screening inputs are not Q&A answers, so SRS `REQ-RECT-05`'s counter
+  /// must still read `0/maxQuestions` when the first question arrives.
+  Future<void> _onSessionRequested(
+    RectificationQaSessionRequested event,
+    Emitter<RectificationQaState> emit,
+  ) async {
+    if (_isStartingSession) return;
+    _isStartingSession = true;
+
+    final args = event.args;
+    // Emitted before the first `await` below, so the user's own bubbles are
+    // on screen for the whole round-trip.
+    emit(
+      state.copyWith(
+        messages: [..._localScreeningMessages(args)],
+        status: AppBlocStatus.loading,
+        error: null,
+      ),
+    );
+
+    try {
+      await for (final turnEvent in _repository.startSession(
+        knownTime: args.knownTime,
+        estimatedWindow: args.estimatedWindow,
+      )) {
+        if (emit.isDone) return;
+        switch (turnEvent) {
+          case RectificationSessionStartedTurnEvent(:final sessionId):
+            // Yielded from the response header before any message frame, so
+            // the id is always adopted before a send can need it.
+            emit(
+              state.copyWith(
+                sessionId: sessionId,
+                status: AppBlocStatus.success,
+              ),
+            );
+          case RectificationMessageTurnEvent(:final message):
+            emit(
+              state.copyWith(
+                messages: _upsertMessage(state.messages, message),
+                status: AppBlocStatus.success,
+              ),
+            );
+          case RectificationProposedTimesTurnEvent(:final proposedTimes):
+            emit(
+              state.copyWith(
+                proposedTimes: proposedTimes,
+                status: AppBlocStatus.success,
+              ),
+            );
+        }
+      }
+    } on ApiException catch (error) {
+      if (emit.isDone) return;
+      emit(state.copyWith(status: AppBlocStatus.failure, error: error));
+    } catch (error, stackTrace) {
+      if (emit.isDone) return;
+      emit(
+        state.copyWith(
+          status: AppBlocStatus.failure,
+          error: ApiException.error(error, stackTrace),
+        ),
+      );
+    } finally {
+      _isStartingSession = false;
+    }
+  }
+
+  /// The screening recap, plus whichever free-text notes the user actually
+  /// filled in, as locally-authored user messages.
+  List<RectificationMessage> _localScreeningMessages(
+    RectificationQaStartArgs args,
+  ) {
+    final createdAt = DateTime.now();
+    RectificationMessage message(String id, String content) =>
+        RectificationMessage(
+          id: id,
+          content: content,
+          author: RectificationMessageAuthor.user,
+          createdAt: createdAt,
+        );
+
+    return [
+      message(localScreeningSummaryId, args.summary),
+      if (args.caseNote.trim().isNotEmpty)
+        message(localScreeningCaseNoteId, args.caseNote.trim()),
+      if (args.periodNote.trim().isNotEmpty)
+        message(localScreeningPeriodNoteId, args.periodNote.trim()),
+    ];
   }
 
   Future<void> _onAnswerSubmitted(

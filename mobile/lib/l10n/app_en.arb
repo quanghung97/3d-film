@@ -553,8 +553,8 @@
   "@rectificationScreeningTitle": {"description": "E2/E3 screening screen heading (Figma copy)"},
   "rectificationScreeningSubtitle": "This information helps AI determine the right analysis direction.",
   "@rectificationScreeningSubtitle": {"description": "E2/E3 screening screen sub-heading"},
-  "rectificationScreeningOptionKnownExactly": "I know exactly",
-  "@rectificationScreeningOptionKnownExactly": {"description": "Screening radio option 1 (expands the inline time picker; SRS 0.1 \"Biết chính xác\", corrected from a Figma copy defect recorded as G-06 in the audit)"},
+  "rectificationScreeningOptionKnownExactly": "Only know approximate time",
+  "@rectificationScreeningOptionKnownExactly": {"description": "Screening radio option 1 (expands the inline time picker). Copy deliberately diverges from SRS 0.1 \"Biết chính xác\" by product decision 2026-09-20; the key name is retained since the mapped case is still BirthTimeKnowledgeCase.knownTime"},
   "rectificationScreeningOptionApproximateWindow": "Only know approximate time",
   "@rectificationScreeningOptionApproximateWindow": {"description": "Screening radio option 2 (SRS 0.1 \"Chỉ biết khoảng giờ\"; Figma copy)"},
   "rectificationScreeningOptionUnknown": "Don't know",
@@ -588,6 +588,22 @@
     "placeholders": {
       "answered": {"type": "int"},
       "max": {"type": "int"}
+    }
+  },
+  "rectificationQaScreeningSummaryKnownTime": "{caseLabel} · {time}",
+  "@rectificationQaScreeningSummaryKnownTime": {
+    "description": "First user bubble on the Q&A screen, recapping a case-1 screening selection with the picked local HH:MM. No Figma source — the summary exists so the user sees their own message before the engine's first turn arrives",
+    "placeholders": {
+      "caseLabel": {"type": "String"},
+      "time": {"type": "String"}
+    }
+  },
+  "rectificationQaScreeningSummaryPeriod": "{caseLabel} · {periodLabel}",
+  "@rectificationQaScreeningSummaryPeriod": {
+    "description": "First user bubble on the Q&A screen, recapping a case-2/3 screening selection with the chosen birth-period chip",
+    "placeholders": {
+      "caseLabel": {"type": "String"},
+      "periodLabel": {"type": "String"}
     }
   },
   "rectificationQaPriestName": "The Priest",

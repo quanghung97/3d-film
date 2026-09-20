@@ -17,12 +17,6 @@ abstract class RectificationScreeningState with _$RectificationScreeningState {
     @Default('') String caseNote,
     @Default(false) bool periodNoteExpanded,
     @Default('') String periodNote,
-    @Default(AppBlocStatus.initial) AppBlocStatus status,
-
-    /// Set once [IRectificationRepository.startSession] yields its
-    /// `session_started` event; carried for the Q&A screen (Task 4).
-    String? sessionId,
-    ApiException? error,
   }) = _RectificationScreeningState;
 }
 
@@ -33,8 +27,6 @@ extension RectificationScreeningStateX on RectificationScreeningState {
   /// SRS `V-03`: the period-chip section hides only for case 1; it stays
   /// visible by default (nothing resolved yet) and for cases 2/3.
   bool get showsPeriodChips => selectedCase != BirthTimeKnowledgeCase.knownTime;
-
-  bool get isSubmitting => status == AppBlocStatus.loading;
 
   /// SRS `V-01`/`V-05`: Continue stays disabled until the active case has a
   /// resolved time range — no case, no submit.

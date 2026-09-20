@@ -432,7 +432,7 @@
   "rectificationScreeningStepLabel": "BƯỚC 1/2: SÀNG LỌC",
   "rectificationScreeningTitle": "Bạn có biết giờ sinh?",
   "rectificationScreeningSubtitle": "Thông tin này giúp AI xác định hướng phân tích phù hợp.",
-  "rectificationScreeningOptionKnownExactly": "Biết chính xác",
+  "rectificationScreeningOptionKnownExactly": "Chỉ biết xấp xỉ thời gian",
   "rectificationScreeningOptionApproximateWindow": "Chỉ biết khoảng giờ",
   "rectificationScreeningOptionUnknown": "Không biết",
   "rectificationScreeningNoteAdd": "Thêm ghi chú",
@@ -448,6 +448,8 @@
   "rectificationScreeningContinueButton": "Tiếp tục",
 
   "rectificationQaStepLabel": "BƯỚC 2/2: THÔNG TIN · {answered}/{max}",
+  "rectificationQaScreeningSummaryKnownTime": "{caseLabel} · {time}",
+  "rectificationQaScreeningSummaryPeriod": "{caseLabel} · {periodLabel}",
   "rectificationQaPriestName": "The Priest",
   "rectificationQaPriestSubtitle": "Đang phân tích bản đồ sao của bạn",
   "rectificationQaComposerPlaceholder": "Nhập câu trả lời...",

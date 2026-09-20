@@ -112,6 +112,9 @@ abstract final class RectificationKey {
   static const qaComposerField = ValueKey<String>(
     'rectification.qaComposerField',
   );
+  static const qaComposerFieldWrapper = ValueKey<String>(
+    'rectification.qaComposerFieldWrapper',
+  );
   static const qaComposerSendButton = ValueKey<String>(
     'rectification.qaComposerSendButton',
   );

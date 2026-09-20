@@ -60,9 +60,16 @@ abstract final class Routes {
   /// screening question), reached from the intro screen's Start button.
   static const String rectificationScreening = '/rectification/screening';
 
-  /// Screen E3 of the rectification flow (Q&A with The Priest), reached
-  /// from the screening screen's Continue button once it has started a
-  /// session.
+  /// Screen E3 reached forward from the screening screen, before any
+  /// session exists: Continue navigates here immediately and passes the
+  /// screening selection as a `RectificationQaStartArgs` `extra`, so the
+  /// user sees their own summary bubble while `startSession` is still
+  /// streaming. Distinct from [rectificationQa], which hydrates an
+  /// already-started session by id.
+  static const String rectificationQaStart = '/rectification/qa';
+
+  /// Screen E3 of the rectification flow (Q&A with The Priest), for a
+  /// session that already exists — a deep link or a return visit.
   static const String rectificationQa = '/rectification/qa/:sessionId';
 
   /// Builds a concrete Screen E3 location for a started session id.

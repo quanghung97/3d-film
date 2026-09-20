@@ -1,16 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/rectification/entities/birth_period.dart';
 import 'package:lifelight/domain/rectification/entities/birth_time_knowledge_case.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
-import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
-import 'package:lifelight/domain/rectification/entities/time_window.dart';
-import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
-
-import '../../../support/fake_rectification_repository.dart';
 
 void main() {
   group('RectificationScreeningState derived getters', () {
@@ -56,12 +48,10 @@ void main() {
   });
 
   group('RectificationScreeningBloc', () {
-    late FakeRectificationRepository repository;
     late RectificationScreeningBloc bloc;
 
     setUp(() {
-      repository = FakeRectificationRepository();
-      bloc = RectificationScreeningBloc(repository);
+      bloc = RectificationScreeningBloc();
     });
 
     tearDown(() => bloc.close());
@@ -133,187 +123,5 @@ void main() {
       expect(bloc.state.caseNote, 'mom said noon');
       expect(bloc.state.periodNote, 'felt sunny');
     });
-
-    test('continueRequested is a no-op while nothing is resolved', () async {
-      bloc.add(const RectificationScreeningEvent.continueRequested());
-      await pumpEventQueue();
-
-      expect(bloc.state.status, AppBlocStatus.initial);
-    });
-
-    test('continueRequested with a knownTime case starts the session and '
-        'captures the session id', () async {
-      bloc
-        ..add(
-          const RectificationScreeningEvent.caseSelected(
-            BirthTimeKnowledgeCase.knownTime,
-          ),
-        )
-        ..add(
-          const RectificationScreeningEvent.timeChanged(
-            TimeOfDay(hour: 9, minute: 30),
-          ),
-        );
-      await pumpEventQueue();
-
-      bloc.add(const RectificationScreeningEvent.continueRequested());
-      await pumpEventQueue();
-
-      expect(bloc.state.status, AppBlocStatus.success);
-      expect(bloc.state.sessionId, isNotNull);
-    });
-
-    test(
-      'continueRequested with an estimatedWindow case starts the session',
-      () async {
-        bloc
-          ..add(
-            const RectificationScreeningEvent.caseSelected(
-              BirthTimeKnowledgeCase.estimatedWindow,
-            ),
-          )
-          ..add(
-            const RectificationScreeningEvent.periodSelected(
-              BirthPeriod.evening,
-            ),
-          );
-        await pumpEventQueue();
-
-        bloc.add(const RectificationScreeningEvent.continueRequested());
-        await pumpEventQueue();
-
-        expect(bloc.state.status, AppBlocStatus.success);
-        expect(bloc.state.sessionId, isNotNull);
-      },
-    );
-
-    test('continueRequested surfaces a repository failure', () async {
-      final failingBloc = RectificationScreeningBloc(
-        _FailingRectificationRepository(),
-      );
-      addTearDown(failingBloc.close);
-
-      failingBloc
-        ..add(
-          const RectificationScreeningEvent.caseSelected(
-            BirthTimeKnowledgeCase.knownTime,
-          ),
-        )
-        ..add(
-          const RectificationScreeningEvent.timeChanged(
-            TimeOfDay(hour: 9, minute: 30),
-          ),
-        );
-      await pumpEventQueue();
-
-      failingBloc.add(const RectificationScreeningEvent.continueRequested());
-      await pumpEventQueue();
-
-      expect(failingBloc.state.status, AppBlocStatus.failure);
-      expect(failingBloc.state.error, isNotNull);
-    });
-
-    test('a second rapid continueRequested does not start a second session '
-        'while the first is still submitting', () async {
-      final countingRepository = _CountingRectificationRepository(repository);
-      final countingBloc = RectificationScreeningBloc(countingRepository);
-      addTearDown(countingBloc.close);
-
-      countingBloc
-        ..add(
-          const RectificationScreeningEvent.caseSelected(
-            BirthTimeKnowledgeCase.estimatedWindow,
-          ),
-        )
-        ..add(
-          const RectificationScreeningEvent.periodSelected(BirthPeriod.morning),
-        );
-      await pumpEventQueue();
-
-      countingBloc
-        ..add(const RectificationScreeningEvent.continueRequested())
-        ..add(const RectificationScreeningEvent.continueRequested());
-      await pumpEventQueue();
-
-      expect(countingRepository.startSessionCallCount, 1);
-      expect(countingBloc.state.status, AppBlocStatus.success);
-    });
   });
-}
-
-final class _FailingRectificationRepository
-    implements IRectificationRepository {
-  @override
-  Stream<RectificationTurnEvent> startSession({
-    String? knownTime,
-    TimeWindow? estimatedWindow,
-  }) {
-    throw ApiException.customError(errorMessage: 'boom');
-  }
-
-  @override
-  Future<RectificationSession> apply({
-    required String sessionId,
-    required String proposedTimeId,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<RectificationSession?> loadCurrentSession() =>
-      throw UnimplementedError();
-
-  @override
-  Stream<RectificationTurnEvent> sendAnswer({
-    required String sessionId,
-    required String message,
-  }) => throw UnimplementedError();
-
-  @override
-  Future<RectificationSession> swap({
-    required String sessionId,
-    required String proposedTimeId,
-  }) => throw UnimplementedError();
-}
-
-/// Wraps a real [IRectificationRepository] to count [startSession] calls,
-/// proving the bloc's `isSubmitting` guard blocks a duplicate rapid submit.
-final class _CountingRectificationRepository
-    implements IRectificationRepository {
-  _CountingRectificationRepository(this._delegate);
-
-  final IRectificationRepository _delegate;
-  int startSessionCallCount = 0;
-
-  @override
-  Stream<RectificationTurnEvent> startSession({
-    String? knownTime,
-    TimeWindow? estimatedWindow,
-  }) {
-    startSessionCallCount++;
-    return _delegate.startSession(
-      knownTime: knownTime,
-      estimatedWindow: estimatedWindow,
-    );
-  }
-
-  @override
-  Future<RectificationSession> apply({
-    required String sessionId,
-    required String proposedTimeId,
-  }) => _delegate.apply(sessionId: sessionId, proposedTimeId: proposedTimeId);
-
-  @override
-  Future<RectificationSession?> loadCurrentSession() =>
-      _delegate.loadCurrentSession();
-
-  @override
-  Stream<RectificationTurnEvent> sendAnswer({
-    required String sessionId,
-    required String message,
-  }) => _delegate.sendAnswer(sessionId: sessionId, message: message);
-
-  @override
-  Future<RectificationSession> swap({
-    required String sessionId,
-    required String proposedTimeId,
-  }) => _delegate.swap(sessionId: sessionId, proposedTimeId: proposedTimeId);
 }

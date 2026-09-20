@@ -269,6 +269,12 @@ void main() {
       authBloc.setState(const AuthState.authenticated(_user));
 
       expect(await _redirectFor(router, context, _rectificationQaPath), isNull);
+      // The forward route from screening, which carries its args via
+      // `extra` and so has no `:sessionId` segment.
+      expect(
+        await _redirectFor(router, context, Routes.rectificationQaStart),
+        isNull,
+      );
       expect(
         await _redirectFor(router, context, _rectificationSwapPath),
         isNull,

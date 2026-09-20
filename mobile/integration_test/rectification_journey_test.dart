@@ -56,7 +56,7 @@ void main() {
     repository = FakeRectificationRepository();
     await sl.reset();
     sl.registerFactory<RectificationScreeningBloc>(
-      () => RectificationScreeningBloc(repository),
+      RectificationScreeningBloc.new,
     );
     sl.registerFactory<RectificationQaBloc>(
       () => RectificationQaBloc(repository),
@@ -140,6 +140,17 @@ void main() {
 
       // --- E3 Q&A: answer turns until the terminal result card ----------
       expect(find.byKey(RectificationKey.qaScreen), findsOneWidget);
+      // The session now starts here, not on E2, so the user's own screening
+      // recap is already on screen alongside The Priest's opening turn.
+      expect(
+        find.byKey(
+          RectificationKey.qaMessageBubble(
+            RectificationQaBloc.localScreeningSummaryId,
+          ),
+        ),
+        findsOneWidget,
+        reason: 'E3 opens with the user\'s recap, not an empty spinner',
+      );
       // `RectificationScreeningScreen` reaches this screen via
       // `context.push`, which does not update `routeInformationProvider`
       // the way `.go` does on this platform/go_router version, so the

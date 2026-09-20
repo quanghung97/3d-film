@@ -112,6 +112,9 @@ extension GetItInjectableX on _i174.GetIt {
     final vendorModule = _$VendorModule();
     final socialAuthModule = _$SocialAuthModule();
     final iapModule = _$IapModule();
+    gh.factory<_i108.RectificationScreeningBloc>(
+      () => _i108.RectificationScreeningBloc(),
+    );
     await gh.lazySingletonAsync<_i214.Isar>(
       () => conversationCacheModule.conversationIsar(),
       preResolve: true,
@@ -288,11 +291,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i621.RectificationQaBloc>(
       () => _i621.RectificationQaBloc(gh<_i605.IRectificationRepository>()),
-    );
-    gh.factory<_i108.RectificationScreeningBloc>(
-      () => _i108.RectificationScreeningBloc(
-        gh<_i605.IRectificationRepository>(),
-      ),
     );
     gh.factory<_i1021.RectificationSwapBloc>(
       () => _i1021.RectificationSwapBloc(gh<_i605.IRectificationRepository>()),

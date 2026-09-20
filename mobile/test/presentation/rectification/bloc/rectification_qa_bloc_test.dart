@@ -11,6 +11,7 @@ import 'package:lifelight/domain/rectification/entities/time_window.dart';
 import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
 import 'package:lifelight/domain/rectification/rectification_constants.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
+import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
 
 import '../../../support/fake_rectification_repository.dart';
 
@@ -302,6 +303,162 @@ void main() {
       expect(gatedRepository.applyCallCount, 1);
     });
   });
+
+  group('RectificationQaBloc sessionRequested (forward from screening)', () {
+    const args = RectificationQaStartArgs(
+      summary: 'Chỉ biết khoảng giờ · Buổi sáng',
+      estimatedWindow: TimeWindow(start: '06:00', end: '11:00'),
+    );
+
+    test('renders the screening recap before the repository yields '
+        'anything', () async {
+      final gate = Completer<void>();
+      final bloc = RectificationQaBloc(
+        _GatedStartRectificationRepository(
+          _StreamingRectificationRepository(),
+          gate.future,
+        ),
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const RectificationQaEvent.sessionRequested(args));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state.messages.single.content, args.summary);
+      expect(
+        bloc.state.messages.single.author,
+        RectificationMessageAuthor.user,
+      );
+      expect(
+        bloc.state.sessionId,
+        isEmpty,
+        reason: 'the bubble must not wait on the session id',
+      );
+
+      gate.complete();
+      await pumpEventQueue();
+    });
+
+    test('appends only the notes the user actually filled in', () async {
+      final bloc = RectificationQaBloc(_StreamingRectificationRepository());
+      addTearDown(bloc.close);
+
+      bloc.add(
+        const RectificationQaEvent.sessionRequested(
+          RectificationQaStartArgs(
+            summary: 'Biết chính xác · 16:00',
+            knownTime: '16:00',
+            caseNote: '  mom said noon  ',
+            periodNote: '   ',
+          ),
+        ),
+      );
+      await pumpEventQueue();
+
+      final userMessages = bloc.state.messages
+          .where((m) => m.author == RectificationMessageAuthor.user)
+          .map((m) => m.content)
+          .toList();
+      expect(userMessages, ['Biết chính xác · 16:00', 'mom said noon']);
+    });
+
+    test('adopts the session id and folds the opening assistant turn into '
+        'the same history', () async {
+      final bloc = RectificationQaBloc(_StreamingRectificationRepository());
+      addTearDown(bloc.close);
+
+      bloc.add(const RectificationQaEvent.sessionRequested(args));
+      await pumpEventQueue();
+
+      expect(bloc.state.sessionId, 'session-stream');
+      expect(bloc.state.status, AppBlocStatus.success);
+      expect(bloc.state.messages.map((m) => m.content), [
+        args.summary,
+        'Chào bạn',
+      ]);
+    });
+
+    test('does not count the screening recap as an answered question '
+        '(REQ-RECT-05)', () async {
+      final bloc = RectificationQaBloc(_StreamingRectificationRepository());
+      addTearDown(bloc.close);
+
+      bloc.add(const RectificationQaEvent.sessionRequested(args));
+      await pumpEventQueue();
+
+      expect(bloc.state.answeredCount, 0);
+    });
+
+    test('surfaces a start failure as the first-load failure phase', () async {
+      final bloc = RectificationQaBloc(_FailingRectificationRepository());
+      addTearDown(bloc.close);
+
+      bloc.add(const RectificationQaEvent.sessionRequested(args));
+      await pumpEventQueue();
+
+      expect(bloc.state.status, AppBlocStatus.failure);
+      expect(bloc.state.error, isNotNull);
+    });
+
+    test('rapid double sessionRequested starts exactly one session', () async {
+      final counting = _CountingRectificationRepository(
+        _StreamingRectificationRepository(),
+      );
+      final bloc = RectificationQaBloc(counting);
+      addTearDown(bloc.close);
+
+      bloc
+        ..add(const RectificationQaEvent.sessionRequested(args))
+        ..add(const RectificationQaEvent.sessionRequested(args));
+      await pumpEventQueue();
+
+      expect(counting.startSessionCallCount, 1);
+    });
+  });
+}
+
+/// Delays [IRectificationRepository.startSession]'s first event until
+/// [_gate] completes, so a test can observe the pre-network state.
+final class _GatedStartRectificationRepository
+    implements IRectificationRepository {
+  _GatedStartRectificationRepository(this._delegate, this._gate);
+
+  final IRectificationRepository _delegate;
+  final Future<void> _gate;
+
+  @override
+  Stream<RectificationTurnEvent> startSession({
+    String? knownTime,
+    TimeWindow? estimatedWindow,
+  }) async* {
+    await _gate;
+    yield* _delegate.startSession(
+      knownTime: knownTime,
+      estimatedWindow: estimatedWindow,
+    );
+  }
+
+  @override
+  Future<RectificationSession> apply({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => _delegate.apply(sessionId: sessionId, proposedTimeId: proposedTimeId);
+
+  @override
+  Future<RectificationSession?> loadCurrentSession() =>
+      _delegate.loadCurrentSession();
+
+  @override
+  Stream<RectificationTurnEvent> sendAnswer({
+    required String sessionId,
+    required String message,
+  }) => _delegate.sendAnswer(sessionId: sessionId, message: message);
+
+  @override
+  Future<RectificationSession> swap({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => _delegate.swap(sessionId: sessionId, proposedTimeId: proposedTimeId);
 }
 
 /// Simulates a real streaming backend that yields several partial deltas
@@ -332,22 +489,23 @@ final class _StreamingRectificationRepository
   }) => throw UnimplementedError();
 
   @override
-  Future<RectificationSession?> loadCurrentSession() async => RectificationSession(
-    id: 'session-stream',
-    status: RectificationStatus.collecting,
-    isFirst: true,
-    timeRangeLimit: const TimeWindow(start: '10:00', end: '14:00'),
-    questionCount: 0,
-    proposedTimes: const [],
-    messages: [
-      RectificationMessage(
-        id: 'opening',
-        content: 'Chào bạn',
-        author: RectificationMessageAuthor.assistant,
-        createdAt: DateTime(2026),
-      ),
-    ],
-  );
+  Future<RectificationSession?> loadCurrentSession() async =>
+      RectificationSession(
+        id: 'session-stream',
+        status: RectificationStatus.collecting,
+        isFirst: true,
+        timeRangeLimit: const TimeWindow(start: '10:00', end: '14:00'),
+        questionCount: 0,
+        proposedTimes: const [],
+        messages: [
+          RectificationMessage(
+            id: 'opening',
+            content: 'Chào bạn',
+            author: RectificationMessageAuthor.assistant,
+            createdAt: DateTime(2026),
+          ),
+        ],
+      );
 
   @override
   Stream<RectificationTurnEvent> sendAnswer({
@@ -415,23 +573,28 @@ final class _FailingRectificationRepository
   }) => throw UnimplementedError();
 }
 
-/// Wraps a real [IRectificationRepository] to count [sendAnswer] calls,
-/// proving the bloc's `isSending` guard blocks a duplicate rapid submit.
+/// Wraps a real [IRectificationRepository] to count [sendAnswer] and
+/// [startSession] calls, proving the bloc's synchronous in-flight guards
+/// block a duplicate rapid submit/start.
 final class _CountingRectificationRepository
     implements IRectificationRepository {
   _CountingRectificationRepository(this._delegate);
 
   final IRectificationRepository _delegate;
   int sendAnswerCallCount = 0;
+  int startSessionCallCount = 0;
 
   @override
   Stream<RectificationTurnEvent> startSession({
     String? knownTime,
     TimeWindow? estimatedWindow,
-  }) => _delegate.startSession(
-    knownTime: knownTime,
-    estimatedWindow: estimatedWindow,
-  );
+  }) {
+    startSessionCallCount++;
+    return _delegate.startSession(
+      knownTime: knownTime,
+      estimatedWindow: estimatedWindow,
+    );
+  }
 
   @override
   Future<RectificationSession> apply({

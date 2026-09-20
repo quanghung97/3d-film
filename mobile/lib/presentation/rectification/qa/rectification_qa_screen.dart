@@ -64,7 +64,12 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
       listener: (context, state) => _scrollToLatest(),
       builder: (context, state) {
         final bloc = context.read<RectificationQaBloc>();
-        final composerVisible = !state.isLoadingFirstTurn && !state.hasResult;
+        // Arriving from screening, the user's own recap is already in
+        // `messages` while the opening turn streams — showing the spinner
+        // instead would hide the very message they just sent.
+        final showsFirstTurnLoading =
+            state.isLoadingFirstTurn && state.messages.isEmpty;
+        final composerVisible = !showsFirstTurnLoading && !state.hasResult;
         final composerEnabled = !state.isComposerLocked && !state.hasResult;
 
         return AppScaffold(
@@ -98,7 +103,7 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
                   //* history, and (once converged) the result card, all
                   //* scrolling together (Figma `304:1479 Frame 29`).
                   Expanded(
-                    child: state.isLoadingFirstTurn
+                    child: showsFirstTurnLoading
                         ? const Center(child: AppCircularProgress())
                         : ListView(
                             key: RectificationKey.qaMessageList,

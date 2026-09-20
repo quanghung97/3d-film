@@ -1120,7 +1120,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'This information helps AI determine the right analysis direction.';
 
   @override
-  String get rectificationScreeningOptionKnownExactly => 'I know exactly';
+  String get rectificationScreeningOptionKnownExactly =>
+      'Only know approximate time';
 
   @override
   String get rectificationScreeningOptionApproximateWindow =>
@@ -1167,6 +1168,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String rectificationQaStepLabel(int answered, int max) {
     return 'STEP 2/2: INFORMATION · $answered/$max';
+  }
+
+  @override
+  String rectificationQaScreeningSummaryKnownTime(
+    String caseLabel,
+    String time,
+  ) {
+    return '$caseLabel · $time';
+  }
+
+  @override
+  String rectificationQaScreeningSummaryPeriod(
+    String caseLabel,
+    String periodLabel,
+  ) {
+    return '$caseLabel · $periodLabel';
   }
 
   @override

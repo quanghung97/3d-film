@@ -30,8 +30,4 @@ sealed class RectificationScreeningEvent with _$RectificationScreeningEvent {
 
   const factory RectificationScreeningEvent.periodNoteChanged(String note) =
       RectificationScreeningPeriodNoteChanged;
-
-  /// Submits the resolved case, starting the rectification session.
-  const factory RectificationScreeningEvent.continueRequested() =
-      RectificationScreeningContinueRequested;
 }

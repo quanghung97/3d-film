@@ -30,6 +30,7 @@ import 'package:lifelight/presentation/rectification/bloc/rectification_screenin
 import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
 import 'package:lifelight/presentation/rectification/qa/rectification_qa_screen.dart';
+import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
 import 'package:lifelight/presentation/rectification/screening/rectification_screening_screen.dart';
 import 'package:lifelight/presentation/rectification/swap/rectification_swap_screen.dart';
 import 'package:lifelight/presentation/splash/splash_screen.dart';
@@ -74,6 +75,7 @@ const Set<String> _authenticatedReachable = {
   Routes.settingReadingDepth,
   Routes.rectification,
   Routes.rectificationScreening,
+  Routes.rectificationQaStart,
   Routes.rectificationQa,
   Routes.rectificationSwap,
 };
@@ -269,6 +271,24 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           create: (_) => sl<RectificationScreeningBloc>(),
           child: const RectificationScreeningScreen(),
         ),
+      ),
+      GoRoute(
+        path: Routes.rectificationQaStart,
+        name: Routes.rectificationQaStart,
+        builder: (context, state) {
+          final args = state.extra;
+          if (args is! RectificationQaStartArgs) {
+            return _PlaceholderScreen(
+              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+            );
+          }
+          return BlocProvider<RectificationQaBloc>(
+            create: (_) =>
+                sl<RectificationQaBloc>()
+                  ..add(RectificationQaEvent.sessionRequested(args)),
+            child: const RectificationQaScreen(),
+          );
+        },
       ),
       GoRoute(
         path: Routes.rectificationQa,

@@ -220,6 +220,121 @@ describe('RectificationService', () => {
         expect.objectContaining({ mode: 'western' }),
       );
     });
+
+    it('resolves the generation language from Accept-Language over a stale user.language', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'en' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { knownTime: '21:30' },
+        'vi',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
+
+    it('honors an explicit dto.language over the Accept-Language header', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'en' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { knownTime: '21:30', language: 'en' },
+        'vi',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'en' }),
+      );
+    });
+
+    it('ignores an unsupported dto.language (only @IsString(), not @IsEnum)', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'en' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { knownTime: '21:30', language: 'klingon' },
+        'vi',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
+
+    it('ignores an unsupported user.language rather than forwarding it', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'klingon' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'en' }),
+      );
+    });
+
+    it('falls back to user.language when neither dto.language nor a header is present', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'vi' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
+
+    it('ignores an unsupported Accept-Language and falls through to user.language', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'vi' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { knownTime: '21:30' },
+        'fr',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
+
+    it('normalizes a full Accept-Language header to its primary subtag', async () => {
+      mockFindOne({ userResult: makeUser({ language: 'en' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { knownTime: '21:30' },
+        'vi-VN,vi;q=0.9,en;q=0.8',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
   });
 
   describe('startOrContinueTurn — continueTurn (sessionId present)', () => {
@@ -304,6 +419,56 @@ describe('RectificationService', () => {
 
       expect(rectifyBirthTime).toHaveBeenCalledWith(
         expect.objectContaining({ mode: 'vedic' }),
+      );
+    });
+
+    it('resolves the generation language from Accept-Language on a follow-up turn', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.COLLECTING,
+        questionCount: 0,
+        engineSessionId: 'engine-abc',
+        proposedTimes: [],
+      };
+      mockFindOne({
+        sessionResult: session,
+        userResult: makeUser({ language: 'en' }),
+      });
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn(
+        'u1',
+        { sessionId: 's1', message: 'answer' },
+        'vi',
+      );
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'vi' }),
+      );
+    });
+
+    it('falls back to en when the user row is missing, without crashing', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.COLLECTING,
+        questionCount: 0,
+        engineSessionId: 'engine-abc',
+        proposedTimes: [],
+      };
+      mockFindOne({ sessionResult: session, userResult: null });
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        sessionId: 's1',
+        message: 'answer',
+      });
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'en' }),
       );
     });
 

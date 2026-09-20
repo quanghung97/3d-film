@@ -3,7 +3,9 @@ part of 'rectification_qa_bloc.dart';
 @freezed
 abstract class RectificationQaState with _$RectificationQaState {
   const factory RectificationQaState({
-    /// Set by [RectificationScreeningBloc.state.sessionId] at route mount.
+    /// Empty until a session exists: adopted from the
+    /// `RectificationSessionStartedTurnEvent` on the `sessionRequested`
+    /// path, or supplied up front by `started` on a deep link.
     required String sessionId,
 
     /// First-load phase: loading the session's opening turn.

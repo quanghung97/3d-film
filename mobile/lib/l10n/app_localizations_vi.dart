@@ -1129,7 +1129,8 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thông tin này giúp AI xác định hướng phân tích phù hợp.';
 
   @override
-  String get rectificationScreeningOptionKnownExactly => 'Biết chính xác';
+  String get rectificationScreeningOptionKnownExactly =>
+      'Chỉ biết xấp xỉ thời gian';
 
   @override
   String get rectificationScreeningOptionApproximateWindow =>
@@ -1176,6 +1177,22 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String rectificationQaStepLabel(int answered, int max) {
     return 'BƯỚC 2/2: THÔNG TIN · $answered/$max';
+  }
+
+  @override
+  String rectificationQaScreeningSummaryKnownTime(
+    String caseLabel,
+    String time,
+  ) {
+    return '$caseLabel · $time';
+  }
+
+  @override
+  String rectificationQaScreeningSummaryPeriod(
+    String caseLabel,
+    String periodLabel,
+  ) {
+    return '$caseLabel · $periodLabel';
   }
 
   @override

@@ -12,6 +12,7 @@ import type {
 } from 'public-vedic-sdk';
 
 import { AppException } from '@common/exceptions';
+import { Language } from '@common/enums';
 import { QuotaService } from '@common/quota';
 import { advisoryLockKeys } from '@common/sqs/helpers';
 import type { PartnerGender } from '@/modules/vedic/interfaces';
@@ -88,6 +89,52 @@ function dateInTz(now: Date, tz: string): string {
   }).format(now); // en-CA → "YYYY-MM-DD"
 }
 
+const SUPPORTED_LANGUAGES = Object.values(Language) as string[];
+
+/**
+ * Narrows any language-ish string to a supported [Language].
+ *
+ * Accepts a bare code (`vi`) or a full `Accept-Language` header
+ * (`vi-VN,vi;q=0.9,en;q=0.8`) by taking the first tag's primary subtag.
+ * Anything unsupported yields `undefined` so the caller falls through to
+ * the next source rather than forwarding a language the engine cannot use.
+ */
+function toSupportedLanguage(value?: string): Language | undefined {
+  const tag = value?.split(',')[0]?.split(';')[0]?.split('-')[0]?.toLowerCase();
+  return tag && SUPPORTED_LANGUAGES.includes(tag)
+    ? (tag as Language)
+    : undefined;
+}
+
+/**
+ * The language core-vedic should generate its reply in:
+ * explicit body field → live `Accept-Language` → the user's stored
+ * preference → `en`. Every source goes through [toSupportedLanguage], so an
+ * unsupported value anywhere falls through instead of reaching the engine
+ * (`RectifyTurnDto.language` is only `@IsString()`, so the body field is
+ * NOT pre-validated to the enum).
+ *
+ * The header deliberately outranks `user.language`, which is why this does
+ * not go through `nestjs-i18n`: that pipeline resolves catalog keys
+ * (`errors.*`, `notifications.*`) and its resolver order puts
+ * `req.user.language` first — exactly backwards here. `users` exposes no
+ * language-write endpoint, so the stored value goes stale the moment the
+ * user switches languages in-app, while the header always carries the live
+ * choice.
+ */
+function resolveLanguage(
+  dtoLanguage: string | undefined,
+  acceptLanguage: string | undefined,
+  userLanguage: string | undefined,
+): Language {
+  return (
+    toSupportedLanguage(dtoLanguage) ??
+    toSupportedLanguage(acceptLanguage) ??
+    toSupportedLanguage(userLanguage) ??
+    Language.EN
+  );
+}
+
 function addDaysToDateString(dateStr: string, days: number): string {
   const [y, m, d] = dateStr.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
@@ -113,10 +160,11 @@ export class RectificationService {
   async startOrContinueTurn(
     userId: string,
     dto: RectifyTurnDto,
+    acceptLanguage?: string,
   ): Promise<StartTurnResult> {
     return dto.sessionId
-      ? this.continueTurn(userId, dto)
-      : this.startTurn(userId, dto);
+      ? this.continueTurn(userId, dto, acceptLanguage)
+      : this.startTurn(userId, dto, acceptLanguage);
   }
 
   /**
@@ -129,6 +177,7 @@ export class RectificationService {
   private async startTurn(
     userId: string,
     dto: RectifyTurnDto,
+    acceptLanguage?: string,
   ): Promise<StartTurnResult> {
     const user = await this.em.findOne(User, { id: userId });
     if (!user) {
@@ -236,7 +285,7 @@ export class RectificationService {
       longitude: birthData.longitude,
       mode: (dto.mode ??
         user.conversationMode) as RectifyBirthTimeRequest['mode'],
-      language: dto.language,
+      language: resolveLanguage(dto.language, acceptLanguage, user.language),
       knownTime: dto.knownTime,
       estimatedWindow: dto.estimatedWindow,
       customerId: birthData.customerId,
@@ -257,6 +306,7 @@ export class RectificationService {
   private async continueTurn(
     userId: string,
     dto: RectifyTurnDto,
+    acceptLanguage?: string,
   ): Promise<StartTurnResult> {
     const session = await this.em.findOne(RectificationSession, {
       id: dto.sessionId,
@@ -314,7 +364,7 @@ export class RectificationService {
       mode: (dto.mode ??
         user?.conversationMode ??
         ConversationMode.WESTERN) as RectifyBirthTimeRequest['mode'],
-      language: dto.language,
+      language: resolveLanguage(dto.language, acceptLanguage, user?.language),
     };
 
     return {

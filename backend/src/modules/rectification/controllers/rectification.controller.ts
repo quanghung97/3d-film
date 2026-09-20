@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Logger,
@@ -80,9 +81,16 @@ export class RectificationController {
     @CurrentUserId() userId: string,
     @Body() dto: RectifyTurnDto,
     @Res() response: Response,
+    // The engine's reply language, not a catalog lookup — see
+    // `resolveLanguage` in the service for why nestjs-i18n cannot supply it.
+    @Headers('accept-language') acceptLanguage?: string,
   ): Promise<void> {
     const { session, stream } =
-      await this.rectificationService.startOrContinueTurn(userId, dto);
+      await this.rectificationService.startOrContinueTurn(
+        userId,
+        dto,
+        acceptLanguage,
+      );
 
     response.setHeader('X-Rectification-Session-Id', session.id);
     response.writeHead(200, SSE_HEADERS);

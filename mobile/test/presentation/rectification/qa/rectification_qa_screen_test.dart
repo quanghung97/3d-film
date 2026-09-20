@@ -26,6 +26,7 @@ import 'package:lifelight/l10n/app_localizations_en.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/presentation/rectification/qa/rectification_qa_screen.dart';
+import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_args.dart';
 
 import '../../../support/fake_rectification_repository.dart';
 
@@ -78,6 +79,40 @@ void main() {
     expect(find.byKey(RectificationKey.qaPriestName), findsOneWidget);
     expect(find.byKey(RectificationKey.qaPriestSubtitle), findsOneWidget);
 
+    bloc.close();
+  });
+
+  testWidgets('arriving from screening shows the user recap straight away '
+      'instead of the first-turn spinner', (tester) async {
+    final gate = Completer<void>();
+    final bloc = RectificationQaBloc(
+      _GatedStartRepository(FakeRectificationRepository(), gate.future),
+    );
+
+    await tester.pumpWidget(_harness(bloc: bloc));
+    bloc.add(
+      const RectificationQaEvent.sessionRequested(
+        RectificationQaStartArgs(
+          summary: 'Only know approximate time · Morning',
+          estimatedWindow: TimeWindow(start: '06:00', end: '11:00'),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(
+      find.byKey(
+        RectificationKey.qaMessageBubble(
+          RectificationQaBloc.localScreeningSummaryId,
+        ),
+      ),
+      findsOneWidget,
+      reason: "the user's own message must not be hidden behind the spinner",
+    );
+    expect(find.byKey(RectificationKey.qaMessageList), findsOneWidget);
+
+    gate.complete();
+    await tester.pumpAndSettle();
     bloc.close();
   });
 
@@ -783,6 +818,49 @@ final class _CountingApplyRectificationRepository
     knownTime: knownTime,
     estimatedWindow: estimatedWindow,
   );
+
+  @override
+  Future<RectificationSession> swap({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => _delegate.swap(sessionId: sessionId, proposedTimeId: proposedTimeId);
+}
+
+/// Holds `startSession` open so the test can observe the state between the
+/// local recap bubble and the engine's first frame.
+final class _GatedStartRepository implements IRectificationRepository {
+  _GatedStartRepository(this._delegate, this._gate);
+
+  final IRectificationRepository _delegate;
+  final Future<void> _gate;
+
+  @override
+  Stream<RectificationTurnEvent> startSession({
+    String? knownTime,
+    TimeWindow? estimatedWindow,
+  }) async* {
+    await _gate;
+    yield* _delegate.startSession(
+      knownTime: knownTime,
+      estimatedWindow: estimatedWindow,
+    );
+  }
+
+  @override
+  Future<RectificationSession> apply({
+    required String sessionId,
+    required String proposedTimeId,
+  }) => _delegate.apply(sessionId: sessionId, proposedTimeId: proposedTimeId);
+
+  @override
+  Future<RectificationSession?> loadCurrentSession() =>
+      _delegate.loadCurrentSession();
+
+  @override
+  Stream<RectificationTurnEvent> sendAnswer({
+    required String sessionId,
+    required String message,
+  }) => _delegate.sendAnswer(sessionId: sessionId, message: message);
 
   @override
   Future<RectificationSession> swap({

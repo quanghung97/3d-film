@@ -66,11 +66,15 @@ describe('RectificationController', () => {
         USER_ID,
         { knownTime: '21:30' },
         response,
+        'vi',
       );
 
+      // The Accept-Language header is forwarded so the engine replies in the
+      // app's live language rather than the stored `user.language`.
       expect(rectificationService.startOrContinueTurn).toHaveBeenCalledWith(
         USER_ID,
         { knownTime: '21:30' },
+        'vi',
       );
       expect(response.setHeader).toHaveBeenCalledWith(
         'X-Rectification-Session-Id',
