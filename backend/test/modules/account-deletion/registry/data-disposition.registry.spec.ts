@@ -1,7 +1,11 @@
 // @ts-nocheck
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join } from 'path';
-import { DATA_DISPOSITION_BY_TABLE } from '@/modules/account-deletion/registry';
+import {
+  DATA_DISPOSITION_BY_TABLE,
+  DATA_DISPOSITION_REGISTRY,
+  LocatedByKind,
+} from '@/modules/account-deletion/registry';
 
 /**
  * Enumerates every `tableName:` declared under `src/**\/*.entity.ts` and fails
@@ -65,5 +69,15 @@ describe('DATA_DISPOSITION_REGISTRY completeness', () => {
     for (const table of requiredTables) {
       expect(DATA_DISPOSITION_BY_TABLE.has(table)).toBe(true);
     }
+  });
+
+  it('keeps direct-column targets as SQL column identifiers', () => {
+    const invalidTargets = DATA_DISPOSITION_REGISTRY.filter(
+      (entry) =>
+        entry.locatedBy.kind === LocatedByKind.DIRECT_COLUMN &&
+        !/^[a-z_]+$/.test(entry.locatedBy.detail),
+    ).map((entry) => `${entry.table}.${entry.locatedBy.detail}`);
+
+    expect(invalidTargets).toEqual([]);
   });
 });
