@@ -1,5 +1,6 @@
 import 'dart:async';
 import '../../support/conversation_location_test_doubles.dart';
+import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/test_auth_bloc.dart';
 
 import 'package:flutter/material.dart';
@@ -32,6 +33,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_message_list.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 
 void main() {
   testWidgets('renders distinct user and assistant chat bubbles', (
@@ -157,6 +159,55 @@ void main() {
       find.byKey(ConversationDetailKey.incompleteFooter('assistant-1')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('refreshes the list once when a generation reaches a terminal '
+      'state', (tester) async {
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(
+        messages: [
+          _message(
+            'assistant-1',
+            status: ConversationMessageStatus.generating,
+            isComplete: false,
+            content: 'Partial answer',
+            latestSequence: 1,
+          ),
+        ],
+      ),
+    );
+    final bloc = _bloc(repository);
+    final listRepository = _ListRepository();
+    final listBloc = ConversationListBloc(listRepository, _Cache(), 'user-1');
+    addTearDown(() async {
+      await bloc.close();
+      await repository.closeStream();
+    });
+    addTearDown(listBloc.close);
+
+    await tester.pumpWidget(_harness(bloc, listBloc: listBloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+    expect(listRepository.requestCount, 0);
+
+    repository.streamController.add(
+      ConversationDoneStreamEvent(
+        assistantMessageId: 'assistant-1',
+        sequence: 2,
+        completedAt: DateTime.utc(2026, 9, 16, 1),
+      ),
+    );
+    await _settle(tester);
+
+    // The list must pick up the finished reply while the user is still here.
+    expect(listRepository.requestCount, 1);
+
+    // Later rebuilds of the settled screen must not spend another request.
+    await tester.pump();
+    await _settle(tester);
+
+    expect(listRepository.requestCount, 1);
   });
 
   testWidgets('offers a retry for an unanswered user message', (tester) async {
@@ -495,7 +546,10 @@ ConversationDetailBloc _bloc(
   'user-1',
 );
 
-Widget _harness(ConversationDetailBloc bloc) => ScreenUtilPlusInit(
+Widget _harness(
+  ConversationDetailBloc bloc, {
+  ConversationListBloc? listBloc,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     navigatorKey: rootNavigatorKey,
@@ -510,11 +564,45 @@ Widget _harness(ConversationDetailBloc bloc) => ScreenUtilPlusInit(
         BlocProvider<AuthBloc>(
           create: (_) => TestAuthBloc.withQuota(remaining: 1, limit: 1),
         ),
+        // Production provides this from the shell route enclosing both
+        // the list and the detail, so the harness always supplies one.
+        // A caller-owned bloc is passed by value: `create` would make the
+        // provider close it too, and the second close never settles.
+        if (listBloc != null)
+          BlocProvider<ConversationListBloc>.value(value: listBloc)
+        else
+          BlocProvider<ConversationListBloc>(
+            create: (_) =>
+                ConversationListBloc(_ListRepository(), _Cache(), 'user-1'),
+          ),
       ],
       child: const ConversationDetailScreen(),
     ),
   ),
 );
+
+final class _ListRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
+  int requestCount = 0;
+
+  @override
+  Future<ConversationPage> getConversations({
+    String? after,
+    int limit = 20,
+  }) async {
+    requestCount++;
+    return const ConversationPage(
+      conversations: [],
+      endCursor: null,
+      hasNextPage: false,
+    );
+  }
+
+  @override
+  Future<SendMessageResult> createConversation(CreateConversationInput input) =>
+      throw UnimplementedError();
+}
 
 void _setViewport(WidgetTester tester) {
   tester.view

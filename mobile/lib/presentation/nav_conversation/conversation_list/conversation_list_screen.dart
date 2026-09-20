@@ -55,8 +55,11 @@ class _ConversationListActions {
   final BuildContext _context;
 
   Future<void> compose() async {
-    await _context.push<bool>(Routes.conversationDraft);
-    if (_context.mounted) _refresh();
+    final bloc = _context.read<ConversationListBloc>();
+    await _context.push<void>(Routes.conversationDraft);
+    if (!bloc.isClosed) {
+      bloc.add(const ConversationListEvent.refreshed());
+    }
   }
 
   void loadMore() {
@@ -66,14 +69,11 @@ class _ConversationListActions {
   }
 
   Future<void> openConversation(String conversationId) async {
+    final bloc = _context.read<ConversationListBloc>();
     await _context.push<void>(Routes.conversationDetailPath(conversationId));
-    if (_context.mounted) _refresh();
-  }
-
-  void _refresh() {
-    _context.read<ConversationListBloc>().add(
-      const ConversationListEvent.refreshed(),
-    );
+    if (!bloc.isClosed) {
+      bloc.add(const ConversationListEvent.refreshed());
+    }
   }
 
   Future<void> refresh() async {

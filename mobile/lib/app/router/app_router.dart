@@ -122,18 +122,72 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           ),
         ),
       ),
-      GoRoute(
-        path: Routes.home,
-        name: Routes.home,
-        builder: (context, state) => _homeRoute(user: authBloc.state.user),
-      ),
-      GoRoute(
-        path: Routes.conversationList,
-        name: Routes.conversationList,
-        builder: (context, state) => _homeRoute(
-          initialIndex: AppBottomNavDestination.ask.index,
-          user: authBloc.state.user,
+      // Home, the Conversation list, and the detail route share one
+      // `ConversationListBloc`, so the detail can refresh the list as soon as a
+      // generation completes instead of only when the user navigates back.
+      // The shell adds no chrome: the detail keeps its own full-screen
+      // Scaffold, and the bottom nav stays inside `HomePageView`.
+      ShellRoute(
+        builder: (context, state, child) => MultiBlocProvider(
+          key: ValueKey<String>(authBloc.state.user?.id ?? ''),
+          providers: [
+            BlocProvider<ConversationListBloc>(
+              create: (_) => sl<ConversationListBloc>(
+                param1: authBloc.state.user?.id ?? '',
+              )..add(const ConversationListEvent.started()),
+            ),
+            BlocProvider<NotificationBadgeCubit>(
+              create: (_) => sl<NotificationBadgeCubit>()..load(),
+            ),
+          ],
+          child: child,
         ),
+        routes: <RouteBase>[
+          GoRoute(
+            path: Routes.home,
+            name: Routes.home,
+            builder: (context, state) => _homeRoute(user: authBloc.state.user),
+          ),
+          GoRoute(
+            path: Routes.conversationList,
+            name: Routes.conversationList,
+            builder: (context, state) => _homeRoute(
+              initialIndex: AppBottomNavDestination.ask.index,
+              user: authBloc.state.user,
+            ),
+          ),
+          GoRoute(
+            path: Routes.conversationDetail,
+            name: Routes.conversationDetail,
+            builder: (context, state) {
+              final conversationId = state.pathParameters['conversationId'];
+              if (conversationId == null || conversationId.trim().isEmpty) {
+                return _PlaceholderScreen(
+                  AppLocalizations.of(
+                    context,
+                  )!.routeNotFound(state.uri.toString()),
+                );
+              }
+              final acceptedSeed = state.extra is ConversationAcceptedSeed
+                  ? state.extra! as ConversationAcceptedSeed
+                  : null;
+              // The draft id has no server-side Conversation to load: the
+              // screen opens empty and creates one on its first send.
+              final startEvent = conversationId == Routes.draftConversationId
+                  ? const ConversationDetailEvent.draftStarted()
+                  : ConversationDetailEvent.started(
+                      conversationId,
+                      acceptedSeed: acceptedSeed,
+                    );
+              return BlocProvider<ConversationDetailBloc>(
+                create: (_) => sl<ConversationDetailBloc>(
+                  param1: authBloc.state.user?.id ?? '',
+                )..add(startEvent),
+                child: const ConversationDetailScreen(),
+              );
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: Routes.notifications,
@@ -144,35 +198,6 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 ..add(const NotificationListEvent.started()),
           child: const NotificationScreen(),
         ),
-      ),
-      GoRoute(
-        path: Routes.conversationDetail,
-        name: Routes.conversationDetail,
-        builder: (context, state) {
-          final conversationId = state.pathParameters['conversationId'];
-          if (conversationId == null || conversationId.trim().isEmpty) {
-            return _PlaceholderScreen(
-              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
-            );
-          }
-          final acceptedSeed = state.extra is ConversationAcceptedSeed
-              ? state.extra! as ConversationAcceptedSeed
-              : null;
-          // The draft id has no server-side Conversation to load: the screen
-          // opens empty and creates one on its first send.
-          final startEvent = conversationId == Routes.draftConversationId
-              ? const ConversationDetailEvent.draftStarted()
-              : ConversationDetailEvent.started(
-                  conversationId,
-                  acceptedSeed: acceptedSeed,
-                );
-          return BlocProvider<ConversationDetailBloc>(
-            create: (_) => sl<ConversationDetailBloc>(
-              param1: authBloc.state.user?.id ?? '',
-            )..add(startEvent),
-            child: const ConversationDetailScreen(),
-          );
-        },
       ),
       GoRoute(
         path: Routes.paywall,
@@ -288,20 +313,11 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
   );
 }
 
+/// Builds the home shell. `ConversationListBloc` and `NotificationBadgeCubit`
+/// are provided by the enclosing [ShellRoute], which also covers the detail
+/// route.
 Widget _homeRoute({int initialIndex = 0, UserEntity? user}) =>
-    MultiBlocProvider(
-      providers: [
-        BlocProvider<ConversationListBloc>(
-          create: (_) =>
-              sl<ConversationListBloc>(param1: user?.id ?? '')
-                ..add(const ConversationListEvent.started()),
-        ),
-        BlocProvider<NotificationBadgeCubit>(
-          create: (_) => sl<NotificationBadgeCubit>()..load(),
-        ),
-      ],
-      child: HomePageView(initialIndex: initialIndex, user: user),
-    );
+    HomePageView(initialIndex: initialIndex, user: user);
 
 /// Pure redirect decision, extracted so it is unit-testable without a widget.
 String? _resolveRedirect(AuthBloc authBloc, String location) {

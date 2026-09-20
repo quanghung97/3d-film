@@ -9,10 +9,12 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_transcript.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 
 /// Route-level composition for a populated realtime Conversation.
 class ConversationDetailScreen extends StatefulWidget {
@@ -28,6 +30,10 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     with WidgetsBindingObserver {
   final _messageController = TextEditingController();
   ApiException? _lastToastedError;
+
+  /// Assistant message whose completion already refreshed the list. SSE can
+  /// redeliver a terminal frame, and that must not spend another request.
+  String? _listRefreshedForAssistantId;
   final _scrollController = ScrollController();
 
   @override
@@ -105,6 +111,19 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
     bloc.add(const ConversationDetailEvent.locationSettingsPromptDismissed());
   }
 
+  /// Newest assistant message that just settled, used to de-duplicate the
+  /// list refresh across redelivered frames and rebuilds.
+  String? _terminalAssistantId(ConversationDetailState state) {
+    final messages = state.conversation?.messages.messages;
+    if (messages == null) return null;
+    for (final message in messages.reversed) {
+      if (message.role == ConversationMessageRole.assistant) {
+        return message.id;
+      }
+    }
+    return null;
+  }
+
   void _scrollToBottom() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scrollController.hasClients) {
@@ -149,6 +168,25 @@ class _ConversationDetailScreenState extends State<ConversationDetailScreen>
               !previous.showLocationSettingsPrompt &&
               current.showLocationSettingsPrompt,
           listener: (context, _) => _showLocationSettingsDialog(context, l10n),
+        ),
+        BlocListener<ConversationDetailBloc, ConversationDetailState>(
+          // A finished generation changes the list's preview and status, so
+          // the row must not stay stale until the user navigates back.
+          // Failure counts too: otherwise the list keeps showing "generating"
+          // for a reply that will never arrive.
+          listenWhen: (previous, current) =>
+              previous.hasActiveGeneration && !current.hasActiveGeneration,
+          listener: (context, state) {
+            final assistantId = _terminalAssistantId(state);
+            if (assistantId == null ||
+                assistantId == _listRefreshedForAssistantId) {
+              return;
+            }
+            _listRefreshedForAssistantId = assistantId;
+            context.read<ConversationListBloc>().add(
+              const ConversationListEvent.refreshed(),
+            );
+          },
         ),
       ],
       child: BlocBuilder<ConversationDetailBloc, ConversationDetailState>(

@@ -113,6 +113,70 @@ void main() {
     expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
   });
 
+  testWidgets('shows a conversation created in the composer after going back', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final cache = _ConversationListCache();
+    final bloc = ConversationListBloc(
+      _EmptyConversationRepository(),
+      cache,
+      'user-1',
+    )..add(const ConversationListEvent.started());
+    addTearDown(bloc.close);
+    final router = GoRouter(
+      initialLocation: '/conversations',
+      routes: [
+        GoRoute(
+          path: '/conversations',
+          builder: (context, state) => BlocProvider.value(
+            value: bloc,
+            child: const Scaffold(body: ConversationListScreen()),
+          ),
+        ),
+        GoRoute(
+          path: '/conversations/new',
+          builder: (context, state) => Scaffold(
+            key: ConversationDetailKey.screen,
+            body: TextButton(
+              // Stands in for the composer's first send, which persists the
+              // accepted seed before the user navigates back.
+              onPressed: () {
+                cache.cachedEntries = [
+                  ConversationCacheEntry(
+                    conversationId: 'conversation-new',
+                    updatedAt: DateTime.utc(2026, 9, 16, 10),
+                    acceptedSeed: _acceptedSeed,
+                  ),
+                ];
+                context.pop();
+              },
+              child: const Text('send'),
+            ),
+          ),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_harness(router));
+    await tester.pump();
+    await tester.pump();
+
+    final action = find.byKey(ConversationListKey.startAskingButton);
+    await tester.ensureVisible(action);
+    await tester.tap(action);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('send'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(ConversationListKey.openedItem('conversation-new')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('opens a selected Conversation detail route', (tester) async {
     _setFigmaViewport(tester);
     final bloc = ConversationListBloc(
@@ -250,7 +314,19 @@ final class _LoadedConversationRepository
       throw UnimplementedError();
 }
 
+const _acceptedSeed = ConversationAcceptedSeed(
+  conversationId: 'conversation-new',
+  userMessageId: 'message-user-1',
+  assistantMessageId: 'message-assistant-1',
+  clientMessageId: 'client-message-1',
+  userMessage: 'Please guide me today.',
+  generationStatus: ConversationGenerationStatus.queued,
+  latestEventSequence: 1,
+);
+
 final class _ConversationListCache implements IConversationCache {
+  List<ConversationCacheEntry> cachedEntries = const [];
+
   @override
   Future<void> clearOwner({required String ownerUserId}) async {}
 
@@ -263,7 +339,7 @@ final class _ConversationListCache implements IConversationCache {
   @override
   Future<List<ConversationCacheEntry>> readRecent({
     required String ownerUserId,
-  }) async => const [];
+  }) async => cachedEntries;
 
   @override
   Future<void> upsert({
