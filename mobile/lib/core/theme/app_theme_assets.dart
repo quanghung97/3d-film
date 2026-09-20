@@ -9,6 +9,7 @@ import 'package:lifelight/gen/assets.gen.dart';
 @immutable
 final class AppThemeAssets extends ThemeExtension<AppThemeAssets> {
   const AppThemeAssets({
+    required this.mode,
     required this.backgroundImage,
     required this.rectificationIntroIllustration,
   });
@@ -17,19 +18,26 @@ final class AppThemeAssets extends ThemeExtension<AppThemeAssets> {
   ///
   /// Both modes share every colour and typography token — the Figma columns
   /// bind an identical variable set and differ only in this full-bleed
-  /// artwork — so the mode switch resolves assets and nothing else.
+  /// artwork — so the mode switch resolves assets and, where the two columns
+  /// genuinely name different things, [mode] itself.
   factory AppThemeAssets.forMode(AppAstrologyMode mode) => switch (mode) {
     AppAstrologyMode.western => AppThemeAssets(
+      mode: mode,
       backgroundImage: Assets.images.imageOnboardingBackground,
       rectificationIntroIllustration:
           Assets.images.imageRectificationIntroWestern,
     ),
     AppAstrologyMode.vedic => AppThemeAssets(
+      mode: mode,
       backgroundImage: Assets.images.imageVedicBackground,
       rectificationIntroIllustration:
           Assets.images.imageRectificationIntroVedic,
     ),
   };
+
+  /// The active mode, for the rare screen whose *copy* (not just artwork)
+  /// differs between the two Figma columns.
+  final AppAstrologyMode mode;
 
   /// Full-bleed background used by `AppScaffold` and `HomeScaffold`.
   final AssetGenImage backgroundImage;
@@ -40,9 +48,11 @@ final class AppThemeAssets extends ThemeExtension<AppThemeAssets> {
 
   @override
   AppThemeAssets copyWith({
+    AppAstrologyMode? mode,
     AssetGenImage? backgroundImage,
     AssetGenImage? rectificationIntroIllustration,
   }) => AppThemeAssets(
+    mode: mode ?? this.mode,
     backgroundImage: backgroundImage ?? this.backgroundImage,
     rectificationIntroIllustration:
         rectificationIntroIllustration ?? this.rectificationIntroIllustration,

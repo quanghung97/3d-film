@@ -4,6 +4,9 @@ import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -16,6 +19,7 @@ import 'package:lifelight/presentation/rectification/qa/widgets/rectification_ap
 import 'package:lifelight/presentation/rectification/qa/widgets/rectification_priest_header.dart';
 import 'package:lifelight/presentation/rectification/qa/widgets/rectification_qa_composer.dart';
 import 'package:lifelight/presentation/rectification/qa/widgets/rectification_qa_message_row.dart';
+import 'package:lifelight/presentation/rectification/qa/widgets/rectification_qa_pending_bubble.dart';
 import 'package:lifelight/presentation/rectification/qa/widgets/rectification_qa_step_indicator.dart';
 import 'package:lifelight/presentation/rectification/qa/widgets/rectification_result_card.dart';
 
@@ -60,8 +64,12 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
     return BlocConsumer<RectificationQaBloc, RectificationQaState>(
       listenWhen: (previous, current) =>
           previous.messages.length != current.messages.length ||
-          previous.hasResult != current.hasResult,
-      listener: (context, state) => _scrollToLatest(),
+          previous.hasResult != current.hasResult ||
+          previous.error != current.error,
+      listener: (context, state) {
+        _scrollToLatest();
+        _showErrorToast(context, state, l10n);
+      },
       builder: (context, state) {
         final bloc = context.read<RectificationQaBloc>();
         // Arriving from screening, the user's own recap is already in
@@ -70,7 +78,18 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
         final showsFirstTurnLoading =
             state.isLoadingFirstTurn && state.messages.isEmpty;
         final composerVisible = !showsFirstTurnLoading && !state.hasResult;
-        final composerEnabled = !state.isComposerLocked && !state.hasResult;
+        // A quota refusal cannot be retried on this session, so the composer
+        // locks the same way it does at REQ-RECT-05's max.
+        final composerEnabled =
+            !state.isComposerLocked &&
+            !state.hasResult &&
+            !state.isQuotaRefused;
+        // Only once the turn has produced no assistant text yet — the real
+        // streaming bubble takes over from the first `text_delta`.
+        final showsPendingBubble =
+            !showsFirstTurnLoading &&
+            !state.hasResult &&
+            state.isAwaitingAssistantTurn;
 
         return AppScaffold(
           key: RectificationKey.qaScreen,
@@ -111,6 +130,10 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
                             children: [
                               for (final message in state.messages) ...[
                                 RectificationQaMessageRow(message: message),
+                                SizedBox(height: AppSpacing.lg),
+                              ],
+                              if (showsPendingBubble) ...[
+                                const RectificationQaPendingBubble(),
                                 SizedBox(height: AppSpacing.lg),
                               ],
                               if (state.hasResult &&
@@ -156,6 +179,30 @@ class _RectificationQaScreenState extends State<RectificationQaScreen> {
         );
       },
     );
+  }
+
+  /// Surfaces a turn failure as a toast.
+  ///
+  /// The backend returns one `QUOTA-001` for two opposite situations, told
+  /// apart only by status, so each gets its own copy: at 402 the caller
+  /// subscribes and has spent this month's allowance (wait, don't buy), at
+  /// 429 their tier allows none at all (buy, waiting won't help). Every
+  /// account's first session is free, so neither can be the first one. The
+  /// apply round-trip is excluded because the apply sheet owns its toast.
+  void _showErrorToast(
+    BuildContext context,
+    RectificationQaState state,
+    AppLocalizations l10n,
+  ) {
+    final error = state.error;
+    if (error == null || state.applyStatus == AppBlocStatus.failure) return;
+
+    final message = switch (state) {
+      _ when state.isQuotaExhausted => l10n.rectificationQaQuotaExhausted,
+      _ when state.isUpgradeRequired => l10n.rectificationQaUpgradeRequired,
+      _ => error.displayError(l10n),
+    };
+    AppToast.show(message: message, type: AppToastType.error);
   }
 
   /// Opens Screen E7's apply confirm sheet (Task 5), sharing [bloc] with the

@@ -34,6 +34,7 @@ import 'package:lifelight/presentation/rectification/qa/rectification_qa_start_a
 import 'package:lifelight/presentation/rectification/screening/rectification_screening_screen.dart';
 import 'package:lifelight/presentation/rectification/swap/rectification_swap_screen.dart';
 import 'package:lifelight/presentation/splash/splash_screen.dart';
+import 'package:lifelight/presentation/current_subscription/current_subscription_screen.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/paywall_screen.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -208,10 +209,16 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           final trigger = state.extra is PaywallTrigger
               ? state.extra! as PaywallTrigger
               : PaywallTrigger.ordinary;
+          // Every route into the paywall lands here, so gating on the
+          // entitlement once covers all of them: a Pro user is shown what
+          // they already have instead of an offer to buy it again.
+          final isPro = authBloc.state.user?.isPro ?? false;
           return BlocProvider<PaywallBloc>(
             create: (_) =>
                 sl<PaywallBloc>()..add(const PaywallEvent.productsRequested()),
-            child: PaywallScreen(trigger: trigger),
+            child: isPro
+                ? const CurrentSubscriptionScreen()
+                : PaywallScreen(trigger: trigger),
           );
         },
       ),

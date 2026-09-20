@@ -117,6 +117,10 @@ class $AssetsIconsGen {
   /// File path: assets/icons/icon_send.svg
   SvgGenImage get iconSend => const SvgGenImage('assets/icons/icon_send.svg');
 
+  /// File path: assets/icons/icon_subscription_key.webp
+  AssetGenImage get iconSubscriptionKey =>
+      const AssetGenImage('assets/icons/icon_subscription_key.webp');
+
   /// File path: assets/icons/icon_swap_countdown.svg
   SvgGenImage get iconSwapCountdown =>
       const SvgGenImage('assets/icons/icon_swap_countdown.svg');
@@ -169,6 +173,7 @@ class $AssetsIconsGen {
     iconRectifyAgain,
     iconSearch,
     iconSend,
+    iconSubscriptionKey,
     iconSwapCountdown,
     iconToastAlertTriangle,
     iconToastCheck,
@@ -266,6 +271,14 @@ class $AssetsImagesGen {
   AssetGenImage get imageSplashWelcome =>
       const AssetGenImage('assets/images/image_splash_welcome.webp');
 
+  /// File path: assets/images/image_subscription_card_bg.svg
+  SvgGenImage get imageSubscriptionCardBg =>
+      const SvgGenImage('assets/images/image_subscription_card_bg.svg');
+
+  /// File path: assets/images/image_subscription_ornament.webp
+  AssetGenImage get imageSubscriptionOrnament =>
+      const AssetGenImage('assets/images/image_subscription_ornament.webp');
+
   /// File path: assets/images/image_transit_overview_banner.webp
   AssetGenImage get imageTransitOverviewBanner =>
       const AssetGenImage('assets/images/image_transit_overview_banner.webp');
@@ -345,6 +358,8 @@ class $AssetsImagesGen {
     imageRectificationIntroVedic,
     imageRectificationIntroWestern,
     imageSplashWelcome,
+    imageSubscriptionCardBg,
+    imageSubscriptionOrnament,
     imageTransitOverviewBanner,
     imageVedicBackground,
     imageWelcomeBackground,

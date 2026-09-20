@@ -58,6 +58,33 @@ void main() {
       (await purchaseResult.timeout(const Duration(seconds: 1)))?.verified,
       isTrue,
     );
+    // Let the success toast's auto-dismiss timer run out.
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('shows a keyed success toast when a purchase is verified', (
+    tester,
+  ) async {
+    final iap = _FakeIapService();
+    final paywallBloc = PaywallBloc(iap, _ProPaymentRepository());
+    addTearDown(paywallBloc.close);
+    addTearDown(iap.dispose);
+    await _pumpPaywall(tester, paywallBloc);
+
+    await tester.tap(find.byKey(PaywallKey.startTrialButton));
+    await tester.pump();
+    iap.emitPurchase(
+      const IapPurchase(
+        status: IapPurchaseStatus.purchased,
+        provider: StorePaymentProvider.google,
+        productId: StoreProductId.monthly,
+        receiptData: 'opaque-proof',
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.byKey(PaywallKey.successToast), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
   });
 
   testWidgets('shows a keyed error toast when a purchase fails', (

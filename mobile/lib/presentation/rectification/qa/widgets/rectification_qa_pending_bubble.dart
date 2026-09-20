@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
+import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
+import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
+
+/// The placeholder assistant bubble shown while a rectification turn is
+/// streaming but has yielded no text yet.
+///
+/// Mirrors the conversation-detail waiting state: an empty
+/// [AppStreamingMarkdown] whose `waitingLabel` renders the animated dots
+/// beside status copy, so an in-flight SSE round-trip reads as The Priest
+/// composing a reply rather than as a frozen screen. It disappears the
+/// moment the first `text_delta` lands and the real keyed bubble takes over.
+class RectificationQaPendingBubble extends StatelessWidget {
+  const RectificationQaPendingBubble({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return AppMessageBubble(
+      key: RectificationKey.qaPendingBubble,
+      alignment: AppMessageBubbleAlignment.assistant,
+      child: AppStreamingMarkdown(
+        text: '',
+        isStreaming: true,
+        waitingLabel: l10n.rectificationQaWaitingLabel,
+        // The assistant bubble is a light fill, so the indicator's default
+        // white-on-dark pair would be invisible inside it.
+        indicatorColor: context.appColors.text.darkBlue.primary,
+      ),
+    );
+  }
+}

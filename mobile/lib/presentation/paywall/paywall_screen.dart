@@ -45,6 +45,13 @@ class PaywallScreen extends StatelessWidget {
         context.read<AuthBloc?>()?.add(
           AuthEvent.entitlementSnapshotApplied(snapshot),
         );
+        // Shown before the pop: the toast lives in the root overlay, so it
+        // outlives this route and confirms the purchase on whatever screen
+        // the user lands back on.
+        AppToast.show(
+          message: l10n.currentSubscriptionPurchased,
+          messageKey: PaywallKey.successToast,
+        );
         context.pop(PaywallResult.verified(trigger, snapshot));
       }
     } else if (state.purchaseStatus == AppBlocStatus.failure) {

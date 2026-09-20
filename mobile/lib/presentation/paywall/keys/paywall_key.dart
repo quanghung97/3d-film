@@ -9,6 +9,7 @@ abstract final class PaywallKey {
     'paywall.continueWithFreeButton',
   );
   static const failureToast = ValueKey<String>('paywall.failureToast');
+  static const successToast = ValueKey<String>('paywall.successToast');
   static const scrollView = ValueKey<String>('paywall.scrollView');
   static const featureChipsScroll = ValueKey<String>(
     'paywall.featureChipsScroll',

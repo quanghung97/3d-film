@@ -26,8 +26,9 @@ const shouldSanitize = (key: string): boolean =>
 /**
  * Recursively redacts sensitive fields by key name. `Error` instances pass
  * through unchanged so pino's own `err` serializer still gets the real
- * stack trace. A `Buffer` is summarized instead of dumped raw (multipart/file
- * bodies). A `WeakSet` guards against circular references.
+ * stack trace, and so do `Date`s (see below). A `Buffer` is summarized instead
+ * of dumped raw (multipart/file bodies). A `WeakSet` guards against circular
+ * references.
  */
 export const sanitizeLogValue = (
   value: unknown,
@@ -35,6 +36,10 @@ export const sanitizeLogValue = (
 ): unknown => {
   if (value === null || typeof value !== 'object') return value;
   if (value instanceof Error) return value;
+  // A Date has no own enumerable keys, so the Object.entries rebuild below
+  // would flatten it to `{}` — making every logged timestamp look like a
+  // serialization bug in the response itself. Pass it through intact.
+  if (value instanceof Date) return value;
   if (Buffer.isBuffer(value)) {
     return { body_omitted: true, body_size_bytes: value.length };
   }
@@ -130,13 +135,10 @@ export const loggerConfigFactory = (
         logMethod(inputArgs: Parameters<LogFn>, method: LogFn) {
           const [first, ...rest] = inputArgs;
           if (first && typeof first === 'object') {
-            return method.apply(
-              this,
-              [
-                sanitizeLogBindings(first as Record<string, unknown>),
-                ...rest,
-              ] as Parameters<LogFn>,
-            );
+            return method.apply(this, [
+              sanitizeLogBindings(first as Record<string, unknown>),
+              ...rest,
+            ] as Parameters<LogFn>);
           }
           return method.apply(this, inputArgs);
         },
@@ -159,7 +161,9 @@ export const loggerConfigFactory = (
             ip:
               req.headers?.['x-forwarded-for'] ??
               req.raw?.socket?.remoteAddress,
-            ...(includeReqBody ? { body: sanitizeLogValue(req.raw?.body) } : {}),
+            ...(includeReqBody
+              ? { body: sanitizeLogValue(req.raw?.body) }
+              : {}),
           };
         },
         res: (res) => ({

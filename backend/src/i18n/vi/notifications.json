@@ -22,5 +22,9 @@
   "synastry-failed": {
     "title": "Không thể tạo bài xem bói Cung hoàng đạo",
     "body": "Lần này chúng tôi chưa tạo được bài xem bói cặp đôi cho \"{{preview}}\". Lượt synastry của bạn đã được hoàn lại vào hồ bơi."
+  },
+  "aha-moment-ready": {
+    "title": "Góc nhìn đầu tiên đã sẵn sàng",
+    "body": "Luận giải riêng cho bạn đã sẵn sàng. Khám phá ngay."
   }
 }

@@ -450,7 +450,9 @@ as String,
 /// @nodoc
 mixin _$RectificationQaState {
 
-/// Set by [RectificationScreeningBloc.state.sessionId] at route mount.
+/// Empty until a session exists: adopted from the
+/// `RectificationSessionStartedTurnEvent` on the `sessionRequested`
+/// path, or supplied up front by `started` on a deep link.
  String get sessionId;/// First-load phase: loading the session's opening turn.
  AppBlocStatus get status;/// One answer-turn round-trip phase, independent of [status] so a
 /// send failure never re-triggers the first-load loading UI.
@@ -661,7 +663,9 @@ class _RectificationQaState implements RectificationQaState {
   const _RectificationQaState({required this.sessionId, this.status = AppBlocStatus.initial, this.sendStatus = AppBlocStatus.initial, final  List<RectificationMessage> messages = const <RectificationMessage>[], final  List<ProposedTime> proposedTimes = const <ProposedTime>[], this.answeredCount = 0, this.applyStatus = AppBlocStatus.initial, this.error}): _messages = messages,_proposedTimes = proposedTimes;
   
 
-/// Set by [RectificationScreeningBloc.state.sessionId] at route mount.
+/// Empty until a session exists: adopted from the
+/// `RectificationSessionStartedTurnEvent` on the `sessionRequested`
+/// path, or supplied up front by `started` on a deep link.
 @override final  String sessionId;
 /// First-load phase: loading the session's opening turn.
 @override@JsonKey() final  AppBlocStatus status;

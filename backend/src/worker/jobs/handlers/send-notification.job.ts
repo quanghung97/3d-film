@@ -50,6 +50,17 @@ export type SendNotificationCommand = {
    * (encrypted at rest) and merges it into `args` before localizing.
    */
   args: Record<string, unknown>;
+  /**
+   * FCM `data` payload — what the CLIENT receives alongside the notification
+   * and routes on when the user taps it. Carries `type` and `notificationId`
+   * plus any deep-link identifier (e.g. `turnId`).
+   *
+   * Values are strings because FCM rejects anything else in `data`. The same
+   * IDENTIFIERS-ONLY rule as `args` applies, and for the same reason: this
+   * travels through SQS and lands verbatim in `worker_failed_jobs.payload` on
+   * terminal failure. Never put AI/user-generated content here.
+   */
+  data?: Record<string, string>;
 };
 
 /**
@@ -95,7 +106,7 @@ export class SendNotificationJob implements SqsJobHandler {
 
   async handle(payload: SendNotificationCommand): Promise<void> {
     const { firebase, deviceTokenService, i18n, em, logger } = this;
-    const { userId, lang, titleKey, bodyKey } = payload;
+    const { userId, lang, titleKey, bodyKey, data } = payload;
     let { args } = payload;
 
     // Synastry notifications carry only `turnId` (an identifier) in the
@@ -131,9 +142,13 @@ export class SendNotificationJob implements SqsJobHandler {
     }
 
     // 3. Send multicast and prune dead tokens (index-aligned: responses[i] ↔ tokens[i]).
+    //    `data` rides along so a tap can be routed client-side; omitted entirely
+    //    when empty rather than sent as `{}`.
+    const hasData = data !== undefined && Object.keys(data).length > 0;
     const messages = tokens.map((token) => ({
       token,
       notification: { title, body },
+      ...(hasData ? { data } : {}),
     }));
     const res = await firebase.messaging().sendEach(messages);
 

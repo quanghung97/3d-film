@@ -358,8 +358,8 @@ export class LifeMapService {
     await this.notifications.sendToUser({
       userId,
       type: NotificationType.AHA_MOMENT_READY,
-      titleKey: 'notification.aha.title',
-      bodyKey: 'notification.aha.body',
+      titleKey: `notifications.${NotificationType.AHA_MOMENT_READY}.title`,
+      bodyKey: `notifications.${NotificationType.AHA_MOMENT_READY}.body`,
     });
 
     return aha;

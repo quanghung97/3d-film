@@ -380,6 +380,39 @@ void main() {
       expect(error?.code, 'QUOTA-001');
     });
 
+    test('a 402 QUOTA-001 failure preserves the HTTP status in errorCode — '
+        'the same code is 429 for a blocked Free tier and 402 only once a '
+        'paid tier has exhausted its monthly allowance, so the UI can only '
+        'tell the two apart through the status', () async {
+      final adapter = _StreamAdapter(
+        bytes: Stream.value(
+          Uint8List.fromList(
+            utf8.encode(
+              jsonEncode({
+                'success': false,
+                'message': 'Monthly quota exceeded',
+                'error': {'code': 'QUOTA-001'},
+              }),
+            ),
+          ),
+        ),
+        statusCode: 402,
+        contentType: 'application/json',
+      );
+      final source = RectificationStreamDataSource(_dio(adapter));
+
+      ApiException? error;
+      try {
+        await source
+            .streamTurn(const RectifyTurnRequest(knownTime: '14:00'))
+            .toList();
+      } on ApiException catch (e) {
+        error = e;
+      }
+      expect(error?.code, 'QUOTA-001');
+      expect(error?.errorCode, 402);
+    });
+
     test('cancelling the consumer cancels the underlying byte stream', () async {
       final controller = StreamController<Uint8List>();
       var cancelled = false;
