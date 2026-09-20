@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/rectification/entities/birth_period.dart';
 import 'package:lifelight/domain/rectification/entities/birth_time_knowledge_case.dart';
@@ -54,7 +55,7 @@ class RectificationScreeningBloc
       state.copyWith(
         selectedCase: event.knowledgeCase,
         pickedTime: event.knowledgeCase == BirthTimeKnowledgeCase.knownTime
-            ? state.pickedTime
+            ? state.pickedTime ?? AppConstants.onboardingDefaultBirthTime
             : null,
         selectedPeriod: event.knowledgeCase == BirthTimeKnowledgeCase.knownTime
             ? null

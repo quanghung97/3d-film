@@ -318,6 +318,10 @@ class $AssetsImagesGen {
   AssetGenImage get pinSetupBackground =>
       const AssetGenImage('assets/images/pin_setup_background.webp');
 
+  /// Directory path: assets/images/rectification
+  $AssetsImagesRectificationGen get rectification =>
+      const $AssetsImagesRectificationGen();
+
   /// List of all assets
   List<dynamic> get values => [
     askLetterCompose,
@@ -354,6 +358,18 @@ class $AssetsImagesGen {
     ornamentalDialogBackground,
     pinSetupBackground,
   ];
+}
+
+class $AssetsImagesRectificationGen {
+  const $AssetsImagesRectificationGen();
+
+  /// File path: assets/images/rectification/rectification_decoration_gate.png
+  AssetGenImage get rectificationDecorationGate => const AssetGenImage(
+    'assets/images/rectification/rectification_decoration_gate.png',
+  );
+
+  /// List of all assets
+  List<AssetGenImage> get values => [rectificationDecorationGate];
 }
 
 abstract final class Assets {

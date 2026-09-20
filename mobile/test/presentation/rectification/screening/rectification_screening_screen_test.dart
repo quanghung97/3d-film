@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/app_card_select_option.dart';
 import 'package:lifelight/common/widgets/app_chip.dart';
-import 'package:lifelight/common/widgets/keys/app_time_picker_key.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/rectification/entities/birth_period.dart';
@@ -236,8 +235,8 @@ void main() {
     );
   });
 
-  testWidgets('Continue enables once case 1 has a picked time, starts the '
-      'session, and pushes the Q&A route', (tester) async {
+  testWidgets('Continue enables from case 1 initial time, starts the session, '
+      'and pushes the Q&A route', (tester) async {
     // BlocProvider owns and closes this bloc when the widget tree tears
     // down; closing it manually here (before/after the test body) deadlocks
     // while its BlocConsumer is still mounted and subscribed.
@@ -254,18 +253,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    var continueButton = tester.widget<InkWell>(
-      find.byKey(RectificationKey.screeningContinueButton),
-    );
-    expect(continueButton.onTap, isNull);
-
-    await tester.drag(
-      find.byKey(AppTimePickerKey.hourWheel),
-      const Offset(0, -36),
-    );
-    await tester.pumpAndSettle();
-
-    continueButton = tester.widget<InkWell>(
+    final continueButton = tester.widget<InkWell>(
       find.byKey(RectificationKey.screeningContinueButton),
     );
     expect(continueButton.onTap, isNotNull);

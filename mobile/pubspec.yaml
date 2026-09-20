@@ -120,6 +120,7 @@ dependencies:
   url_launcher: ^6.3.2
   geolocator: ^14.0.2
   cached_network_image: ^4.0.0
+  package_info_plus: ^10.2.1
 
 flutter_gen:
   output: lib/gen/
@@ -187,6 +188,7 @@ flutter:
     - .env
     - assets/icons/
     - assets/images/
+    - assets/images/rectification/
 
   # Lora is the design system's primary (serif) face; Manjari is used only for
   # the character counter under multi-line inputs. Both are SIL OFL 1.1 — the
