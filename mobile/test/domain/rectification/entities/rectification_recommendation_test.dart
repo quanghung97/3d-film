@@ -57,7 +57,7 @@ void main() {
         'the same reason', () {
       expect(
         recommendation(
-          tier: PaymentPlan.free,
+          plan: PaymentPlan.free,
           quotaRemaining: 0,
           quotaLimit: 0,
           appliedSessionId: 'session-1',
@@ -72,7 +72,7 @@ void main() {
         'is free', () {
       expect(
         recommendation(
-          tier: PaymentPlan.free,
+          plan: PaymentPlan.free,
           quotaRemaining: 0,
           quotaLimit: 0,
           hasAnySession: false,
@@ -83,7 +83,7 @@ void main() {
 
     test('remaining allowance sends the user to the intro', () {
       expect(
-        recommendation(quotaRemaining: 1).entryTarget,
+        recommendation(quotaRemaining: 2).entryTarget,
         RectificationEntryTarget.intro,
       );
     });
@@ -92,7 +92,7 @@ void main() {
         'unblocks it, waiting never does', () {
       expect(
         recommendation(
-          tier: PaymentPlan.free,
+          plan: PaymentPlan.free,
           quotaRemaining: 0,
           quotaLimit: 0,
         ).entryTarget,
@@ -125,7 +125,7 @@ void main() {
 
   group('RectificationRecommendationX.topProposedTime', () {
     test('is the first proposal, for the swap screen', () {
-      final first = ProposedTime(
+      const first = ProposedTime(
         id: 'p1',
         finalTime: '21:15:00',
         ascSign: 'Leo',

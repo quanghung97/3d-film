@@ -1,34 +1,48 @@
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
+import 'package:lifelight/domain/notification/entities/device_platform.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
 
-/// Receives FCM push notifications and requests notification permission.
+/// Receives FCM push notifications, owns this device's token registration, and
+/// requests notification permission.
 ///
-/// Every step is best-effort: a platform failure is logged via [appTalker]
-/// and swallowed so a notification error never crashes startup. Foreground
-/// pushes surface as an in-app [AppToast] (no local-notification banner —
-/// this base project ships push-only notifications).
+/// Every step is best-effort: a platform or network failure is logged via
+/// [appTalker] and swallowed, so a notification error never crashes startup or
+/// blocks sign-in/sign-out. Foreground pushes surface as an in-app [AppToast]
+/// (no local-notification banner — this project ships push-only notifications).
+///
+/// Token lifecycle is driven from auth, not from here: [registerCurrentToken]
+/// once a session exists and [unregisterCurrentToken] before one is torn down.
+/// Only auth knows when a bearer token is available to authenticate the call.
 @lazySingleton
 class PushNotificationService {
-  PushNotificationService(this._messaging);
+  PushNotificationService(this._messaging, this._notificationRepository);
 
   final FirebaseMessaging _messaging;
+  final INotificationRepository _notificationRepository;
 
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _onMessageSub;
 
-  /// Initializes FCM: requests authorization, logs the current token, and
-  /// subscribes to token refresh + foreground messages. Safe to call at
-  /// bootstrap; never throws.
+  /// Whether a session is currently signed in.
+  ///
+  /// `onTokenRefresh` fires on FCM's schedule, including while signed out —
+  /// when registering could only earn a 401. Gating on this keeps the refresh
+  /// listener from issuing doomed requests.
+  bool _hasSession = false;
+
+  /// Initializes FCM: requests authorization and subscribes to token refresh +
+  /// foreground messages. Safe to call at bootstrap; never throws.
   Future<void> init() async {
     try {
       await _requestPermission();
-      await _logCurrentToken();
       _tokenRefreshSub = _messaging.onTokenRefresh.listen(
-        _logToken,
+        _onTokenRefreshed,
         onError: (Object e, StackTrace st) =>
             appTalker.error('FCM onTokenRefresh error', e, st),
       );
@@ -48,27 +62,79 @@ class PushNotificationService {
     await _onMessageSub?.cancel();
   }
 
+  /// Registers this device's current token against the signed-in user.
+  ///
+  /// Call once a session exists. Best-effort: a failure costs the user push
+  /// notifications, not their sign-in.
+  Future<void> registerCurrentToken() async {
+    _hasSession = true;
+    await _register(await _currentToken());
+  }
+
+  /// Unregisters this device's token so a signed-out device stops receiving
+  /// this user's notifications.
+  ///
+  /// Must run BEFORE the local session is cleared — the request needs the
+  /// bearer token to authenticate.
+  Future<void> unregisterCurrentToken() async {
+    _hasSession = false;
+    final token = await _currentToken();
+    if (token == null) return;
+    try {
+      await _notificationRepository.unregisterDeviceToken(token);
+    } on Exception catch (e, st) {
+      // The session is going away regardless. A row left behind is pruned
+      // server-side once FCM reports the token dead on a later send.
+      appTalker.error('Failed to unregister FCM device token', e, st);
+    }
+  }
+
+  void _onTokenRefreshed(String token) {
+    // FCM rotated the token: the previous one is dead, so the new one must be
+    // registered or this device silently stops receiving pushes.
+    if (!_hasSession) return;
+    unawaited(_register(token));
+  }
+
+  Future<String?> _currentToken() async {
+    try {
+      return await _messaging.getToken();
+    } on Exception catch (e, st) {
+      appTalker.error('Failed to get FCM token', e, st);
+      return null;
+    }
+  }
+
+  /// The platform this device registers as.
+  ///
+  /// An overridable seam rather than a direct [DevicePlatform.current] call:
+  /// under `flutter test` the host is macOS, so the real resolver returns
+  /// `null` and registration would silently no-op in every test.
+  @visibleForTesting
+  DevicePlatform? resolvePlatform() => DevicePlatform.current();
+
+  Future<void> _register(String? token) async {
+    if (token == null) return;
+    // Only iOS and Android ship push; any other host has nothing to register.
+    final platform = resolvePlatform();
+    if (platform == null) return;
+
+    try {
+      await _notificationRepository.registerDeviceToken(
+        token: token,
+        platform: platform,
+      );
+    } on Exception catch (e, st) {
+      appTalker.error('Failed to register FCM device token', e, st);
+    }
+  }
+
   Future<void> _requestPermission() async {
     try {
       await _messaging.requestPermission();
     } on Exception catch (e, st) {
       appTalker.error('Failed to request FCM permission', e, st);
     }
-  }
-
-  Future<void> _logCurrentToken() async {
-    try {
-      final token = await _messaging.getToken();
-      if (token != null) _logToken(token);
-    } on Exception catch (e) {
-      appTalker.error('Failed to get FCM token', e);
-    }
-  }
-
-  void _logToken(String token) {
-    // TODO(replace-api): POST this token to a real device-token endpoint
-    // once one exists — for now it is only logged.
-    appTalker.info('FCM device token: $token');
   }
 
   void _showForegroundToast(RemoteMessage message) {

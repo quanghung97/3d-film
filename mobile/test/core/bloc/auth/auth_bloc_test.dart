@@ -9,6 +9,7 @@ import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/network/token_interceptor.dart';
+import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
@@ -22,6 +23,9 @@ import 'package:lifelight/domain/conversation/entities/conversation_summary.dart
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
+import 'package:lifelight/domain/notification/entities/device_platform.dart';
+import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 
 void main() {
@@ -433,6 +437,121 @@ void main() {
       ),
     );
     await bloc.close();
+  });
+
+  group('push device token lifecycle', () {
+    const user = UserEntity(
+      id: 'user-1',
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'vi',
+    );
+    const session = AuthSessionEntity(
+      accessToken: 'access',
+      refreshToken: 'refresh',
+      user: user,
+      isNewUser: false,
+      hasCompletedOnboarding: true,
+      language: 'vi',
+      entitlement: EntitlementEntity(
+        plan: PaymentPlan.free,
+        preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
+        preferredInterpretationLength: ReadingDepthEnum.brief,
+        ahaConsumed: false,
+      ),
+    );
+
+    test('registers the device once a session is adopted', () async {
+      final push = _RecordingPushNotificationService();
+      final bloc = _bloc(pushNotificationService: push);
+
+      bloc.add(const AuthEvent.sessionAdopted(session));
+      await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+
+      expect(push.registerCalls, 1);
+      await bloc.close();
+    });
+
+    test('does not re-register on an entitlement refresh', () async {
+      // _emitUserState re-emits `authenticated` on every refresh; registering
+      // there unguarded would re-POST the token on each one.
+      final push = _RecordingPushNotificationService();
+      final bloc = _bloc(pushNotificationService: push);
+
+      bloc.add(const AuthEvent.sessionAdopted(session));
+      await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+      bloc.add(const AuthEvent.entitlementRefreshRequested());
+      await Future<void>.delayed(Duration.zero);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(push.registerCalls, 1);
+      await bloc.close();
+    });
+
+    test('unregisters the device BEFORE the session is cleared', () async {
+      // The DELETE authenticates with the very tokens logout drops, so an
+      // unregister after the clear could only earn a 401.
+      final secureStore = _MutableSecureStore({
+        TokenInterceptor.accessTokenKey: 'access',
+        TokenInterceptor.refreshTokenKey: 'refresh',
+      });
+      final push = _RecordingPushNotificationService(
+        onUnregister: () => secureStore.values.isNotEmpty,
+      );
+      final bloc = AuthBloc(
+        _LogoutAuthRepository(),
+        LocalAuthSessionStore(secureStore),
+        _UnusedUserRepository(),
+        _PaymentRepository(),
+        pushNotificationService: push,
+      );
+
+      bloc.add(const AuthEvent.loggedOut());
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+      expect(push.unregisterCalls, 1);
+      expect(
+        push.sessionWasLiveOnUnregister,
+        isTrue,
+        reason: 'unregister ran after the tokens were already cleared',
+      );
+      await bloc.close();
+    });
+
+    test('logout still completes when unregistering fails', () async {
+      // A push/backend fault must never strand the user signed in.
+      final secureStore = _MutableSecureStore({
+        TokenInterceptor.accessTokenKey: 'access',
+      });
+      final bloc = AuthBloc(
+        _LogoutAuthRepository(),
+        LocalAuthSessionStore(secureStore),
+        _UnusedUserRepository(),
+        _PaymentRepository(),
+        pushNotificationService: _FailingPushNotificationService(),
+      );
+
+      bloc.add(const AuthEvent.loggedOut());
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+      expect(secureStore.values, isEmpty);
+      await bloc.close();
+    });
+
+    test('re-registers after a sign-out then sign-in', () async {
+      final push = _RecordingPushNotificationService();
+      final bloc = _bloc(pushNotificationService: push);
+
+      bloc.add(const AuthEvent.sessionAdopted(session));
+      await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+      bloc.add(const AuthEvent.loggedOut());
+      await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+      bloc.add(const AuthEvent.sessionAdopted(session));
+      await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+
+      expect(push.registerCalls, 2);
+      await bloc.close();
+    });
   });
 
   test('logged out clears the native provider session', () async {
@@ -981,13 +1100,58 @@ AuthBloc _bloc({
   IPaymentRepository? paymentRepository,
   IUserRepository? userRepository,
   IConversationCache? conversationCache,
+  PushNotificationService? pushNotificationService,
 }) => AuthBloc(
   _UnusedAuthRepository(),
   store ?? LocalAuthSessionStore(_InMemorySecureStore()),
   userRepository ?? _UnusedUserRepository(),
   paymentRepository ?? _PaymentRepository(),
   conversationCache: conversationCache,
+  pushNotificationService: pushNotificationService,
 );
+
+/// Counts the token calls AuthBloc makes, and (via [onUnregister]) lets a test
+/// observe whether the session was still live at unregister time.
+final class _RecordingPushNotificationService
+    implements PushNotificationService {
+  _RecordingPushNotificationService({this.onUnregister});
+
+  final bool Function()? onUnregister;
+
+  int registerCalls = 0;
+  int unregisterCalls = 0;
+  bool? sessionWasLiveOnUnregister;
+
+  @override
+  Future<void> registerCurrentToken() async {
+    registerCalls++;
+  }
+
+  @override
+  Future<void> unregisterCurrentToken() async {
+    unregisterCalls++;
+    sessionWasLiveOnUnregister = onUnregister?.call();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
+
+final class _FailingPushNotificationService
+    implements PushNotificationService {
+  @override
+  Future<void> registerCurrentToken() =>
+      Future<void>.error(StateError('push backend down'));
+
+  @override
+  Future<void> unregisterCurrentToken() =>
+      Future<void>.error(StateError('push backend down'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
+}
 
 final class _TrackingConversationCache implements IConversationCache {
   final clearedOwners = <String>[];

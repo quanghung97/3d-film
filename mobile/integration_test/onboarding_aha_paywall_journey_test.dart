@@ -28,6 +28,7 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
+import '../test/support/notification_repository_test_stubs.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -179,7 +180,7 @@ void _registerNotificationBadgeCubit() {
   );
 }
 
-final class _UnreadNotificationRepository implements INotificationRepository {
+final class _UnreadNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 

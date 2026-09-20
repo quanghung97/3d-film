@@ -12,6 +12,7 @@ import 'package:lifelight/data/rectification/apis/rectification_api.dart';
 import 'package:lifelight/data/rectification/datasources/rectification_stream_data_source.dart';
 import 'package:lifelight/data/rectification/models/requests/select_proposed_time_request.dart';
 import 'package:lifelight/data/rectification/models/responses/rectification_mutation_response.dart';
+import 'package:lifelight/data/rectification/models/responses/recommended_rectification_response.dart';
 import 'package:lifelight/data/rectification/models/responses/rectification_session_response.dart';
 import 'package:lifelight/data/rectification/repositories/rectification_repository_impl.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
@@ -90,6 +91,64 @@ void main() {
       final session = await repository.loadCurrentSession();
 
       expect(session, isNull);
+    });
+
+    test('loadRecommendation maps the wire body onto the entity, including '
+        'the YYYY-MM-DD reset date as device-local midnight', () async {
+      final api = _FakeApi()
+        ..recommended = {
+          'tier': 'pro',
+          'quotaRemaining': 0,
+          'quotaLimit': 1,
+          'hasAnySession': true,
+          'isWithinFreeSwapWindow': true,
+          'proResetIn': '2026-10-01',
+          'appliedSessionId': 'rect-session-1',
+          'freeSwapUntil': '2026-09-22',
+          'proposedTimes': <Map<String, dynamic>>[],
+        };
+      final repository = RectificationRepositoryImpl(
+        api,
+        RectificationStreamDataSource(Dio()),
+        LocalAuthSessionStore(_MemorySecureStore()),
+      );
+
+      final recommendation = await repository.loadRecommendation();
+
+      expect(recommendation.plan, PaymentPlan.pro);
+      expect(recommendation.quotaRemaining, 0);
+      expect(recommendation.quotaLimit, 1);
+      expect(recommendation.hasAnySession, isTrue);
+      expect(recommendation.isWithinFreeSwapWindow, isTrue);
+      expect(recommendation.appliedSessionId, 'rect-session-1');
+      expect(recommendation.proResetIn, DateTime(2026, 10));
+    });
+
+    test('loadRecommendation keeps a null reset date null, so a plan that '
+        'never refills is not rendered as a date', () async {
+      final api = _FakeApi()
+        ..recommended = {
+          'tier': 'free',
+          'quotaRemaining': 0,
+          'quotaLimit': 0,
+          'hasAnySession': true,
+          'isWithinFreeSwapWindow': false,
+          'proResetIn': null,
+          'appliedSessionId': null,
+          'freeSwapUntil': null,
+          'proposedTimes': <Map<String, dynamic>>[],
+        };
+      final repository = RectificationRepositoryImpl(
+        api,
+        RectificationStreamDataSource(Dio()),
+        LocalAuthSessionStore(_MemorySecureStore()),
+      );
+
+      final recommendation = await repository.loadRecommendation();
+
+      expect(recommendation.plan, PaymentPlan.free);
+      expect(recommendation.proResetIn, isNull);
+      expect(recommendation.appliedSessionId, isNull);
     });
 
     test('apply surfaces a repository failure through ApiException.error', () async {
@@ -261,6 +320,28 @@ final class _FakeApi implements RectificationApi {
   bool applyShouldFail = false;
   final List<(String, String)> applyCalls = [];
   final List<(String, String)> swapCalls = [];
+
+  /// Raw `GET /rectification/recommended` body, decoded through the real
+  /// response model so parsing and mapping are exercised, not stubbed.
+  Map<String, dynamic> recommended = const {
+    'tier': 'pro',
+    'quotaRemaining': 1,
+    'quotaLimit': 1,
+    'hasAnySession': true,
+    'isWithinFreeSwapWindow': false,
+    'proResetIn': '2026-10-01',
+    'appliedSessionId': null,
+    'freeSwapUntil': null,
+    'proposedTimes': <Map<String, dynamic>>[],
+  };
+
+  @override
+  Future<ApiResponse<RecommendedRectificationResponse>>
+  getRecommended() async => ApiResponse(
+    success: true,
+    message: 'OK',
+    data: RecommendedRectificationResponse.fromJson(recommended),
+  );
 
   @override
   Future<ApiResponse<List<RectificationSessionResponse>>> getSessions() async {

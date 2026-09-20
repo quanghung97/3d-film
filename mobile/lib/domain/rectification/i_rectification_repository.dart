@@ -1,3 +1,4 @@
+import 'entities/rectification_recommendation.dart';
 import 'entities/rectification_session.dart';
 import 'entities/rectification_turn_event.dart';
 import 'entities/time_window.dart';
@@ -41,4 +42,11 @@ abstract interface class IRectificationRepository {
   /// Loads the caller's most recent rectification session, or `null` when
   /// none exists yet (`GET /rectification/sessions`, newest-first).
   Future<RectificationSession?> loadCurrentSession();
+
+  /// Loads the entitlement, quota and free-swap facts that decide where a
+  /// rectification entry point leads (`GET /rectification/recommended`).
+  ///
+  /// Reserves nothing: starting a session remains the only call that spends
+  /// an allowance, and stays the authority on whether one may begin.
+  Future<RectificationRecommendation> loadRecommendation();
 }

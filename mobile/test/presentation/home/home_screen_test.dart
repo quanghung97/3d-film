@@ -30,6 +30,7 @@ import 'package:lifelight/presentation/notification/cubit/notification_badge_cub
 
 import '../../support/test_auth_bloc.dart';
 import '../../support/conversation_repository_test_stubs.dart';
+import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
   testWidgets('renders the background, five tabs, and the home page', (
@@ -291,7 +292,7 @@ final class _EmptyConversationListCache implements IConversationCache {
   }) async {}
 }
 
-final class _EmptyNotificationRepository implements INotificationRepository {
+final class _EmptyNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
   _EmptyNotificationRepository(this._unreadCount);
 
   final int _unreadCount;

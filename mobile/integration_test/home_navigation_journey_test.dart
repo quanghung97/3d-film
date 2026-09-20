@@ -31,6 +31,7 @@ import 'package:lifelight/presentation/notification/cubit/notification_badge_cub
 
 import '../test/support/test_auth_bloc.dart';
 import '../test/support/conversation_repository_test_stubs.dart';
+import '../test/support/notification_repository_test_stubs.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -216,7 +217,7 @@ final class _EmptyConversationListCache implements IConversationCache {
   }) async {}
 }
 
-final class _EmptyNotificationRepository implements INotificationRepository {
+final class _EmptyNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 

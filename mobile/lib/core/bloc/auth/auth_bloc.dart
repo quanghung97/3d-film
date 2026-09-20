@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
@@ -5,6 +7,7 @@ import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -38,6 +41,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     this._paymentRepository, {
     IConversationCache? conversationCache,
     ISocialAuthService? socialAuthService,
+    PushNotificationService? pushNotificationService,
   })
     // Keep the public parameter name for Injectable while keeping the field
     // private to the auth coordinator.
@@ -45,6 +49,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     : _conversationCache = conversationCache,
        // ignore: prefer_initializing_formals
        _socialAuthService = socialAuthService,
+       // ignore: prefer_initializing_formals
+       _pushNotificationService = pushNotificationService,
        super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
     on<AuthSessionAdopted>(_onSessionAdopted);
@@ -66,7 +72,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final IPaymentRepository _paymentRepository;
   final IConversationCache? _conversationCache;
   final ISocialAuthService? _socialAuthService;
+  final PushNotificationService? _pushNotificationService;
   int _entitlementRequestId = 0;
+
+  /// The user whose device token is already registered, so a re-emission of
+  /// `authenticated` does not re-POST it. Cleared on teardown.
+  String? _pushRegisteredForUserId;
 
   Future<void> _onStartupRequested(
     AuthStartupRequested event,
@@ -234,6 +245,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       return;
     }
 
+    // A usable session exists from here on, so the device can be registered
+    // for push. Guarded by user id — this method re-runs on every entitlement
+    // refresh (see _registerPushTokenFor).
+    _registerPushTokenFor(user.id);
+
     emit(
       AuthState.authenticated(
         user,
@@ -399,10 +415,45 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     Emitter<AuthState> emit, {
     required String reason,
   }) async {
+    // BEFORE the session is cleared: the unregister call authenticates with the
+    // very tokens the next line drops, so the order here is load-bearing.
+    await _unregisterPushToken();
+    _pushRegisteredForUserId = null;
     await _localAuthSession.clear();
     await _clearProviderSession();
     await _clearConversationCache(ownerId);
     await _emitUnauthenticated(emit, reason: reason);
+  }
+
+  /// Registers this device for push against [userId], once per signed-in user.
+  ///
+  /// Driven by the user id rather than by state type: `_emitUserState` re-emits
+  /// `authenticated` on every entitlement refresh, and registering there
+  /// unguarded would re-POST the token on each one. Keying on the id still
+  /// covers the cases that matter — cold start (which restores a session
+  /// without a login event), fresh login, and account switch.
+  void _registerPushTokenFor(String userId) {
+    if (_pushRegisteredForUserId == userId) return;
+    _pushRegisteredForUserId = userId;
+    unawaited(_registerPushToken());
+  }
+
+  Future<void> _registerPushToken() async {
+    try {
+      await _pushNotificationService?.registerCurrentToken();
+    } catch (_) {
+      // Best effort: losing push must not affect the user's session state.
+    }
+  }
+
+  /// Stops push delivery to this device for the departing session.
+  Future<void> _unregisterPushToken() async {
+    try {
+      await _pushNotificationService?.unregisterCurrentToken();
+    } catch (_) {
+      // Best effort: a failure must not keep the user signed in locally. The
+      // server prunes the row when FCM reports the token dead.
+    }
   }
 
   /// Drops the native provider session so the next sign-in can choose a

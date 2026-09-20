@@ -1,0 +1,76 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/data/rectification/models/responses/proposed_time_response.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:lifelight/shared/extensions/string_extensions.dart';
+
+part 'recommended_rectification_response.freezed.dart';
+part 'recommended_rectification_response.g.dart';
+
+/// Wire shape of `RecommendedRectificationDto`
+/// (`backend/src/modules/rectification/dto/recommended-rectification.dto.ts`).
+@freezed
+abstract class RecommendedRectificationResponse
+    with _$RecommendedRectificationResponse {
+  const factory RecommendedRectificationResponse({
+    /// Entitlement plan under `tier`, `'free'` or `'pro'` — the only two the
+    /// backend emits.
+    required PaymentPlan tier,
+
+    /// Re-rectification slots left this period, under `quotaRemaining`.
+    /// Always `0` on a plan whose limit is `0`.
+    required int quotaRemaining,
+
+    /// The plan's monthly limit under `quotaLimit`: `0` free, `1` pro.
+    required int quotaLimit,
+
+    /// Whether any session exists for the caller, under `hasAnySession`.
+    /// `false` means the always-free first session is still unused.
+    required bool hasAnySession,
+
+    /// Whether the applied session may still be swapped for free today,
+    /// under `isWithinFreeSwapWindow`. Decided server-side so it cannot
+    /// disagree with what the swap endpoint would allow.
+    required bool isWithinFreeSwapWindow,
+
+    /// First day the monthly allowance refills as a `YYYY-MM-DD` date under
+    /// `proResetIn`, or absent when the plan's limit is `0`. Mapped to
+    /// device-local midnight of that day.
+    String? proResetIn,
+
+    /// Most recently applied session id under `appliedSessionId`, absent
+    /// when nothing has been applied.
+    String? appliedSessionId,
+
+    /// End of the free-swap window as a `YYYY-MM-DD` date under
+    /// `freeSwapUntil`. Not mapped to the entity: the backend already
+    /// reduced it to [isWithinFreeSwapWindow], which is the only question
+    /// the client asks of it.
+    String? freeSwapUntil,
+
+    /// Proposals for `appliedSessionId` under `proposedTimes`; empty when
+    /// no session has been applied.
+    @Default(<ProposedTimeResponse>[])
+    List<ProposedTimeResponse> proposedTimes,
+  }) = _RecommendedRectificationResponse;
+
+  factory RecommendedRectificationResponse.fromJson(
+    Map<String, dynamic> json,
+  ) => _$RecommendedRectificationResponseFromJson(json);
+}
+
+extension RecommendedRectificationResponseMapping
+    on RecommendedRectificationResponse {
+  RectificationRecommendation toEntity() => RectificationRecommendation(
+    plan: tier,
+    quotaRemaining: quotaRemaining,
+    quotaLimit: quotaLimit,
+    hasAnySession: hasAnySession,
+    isWithinFreeSwapWindow: isWithinFreeSwapWindow,
+    proResetIn: proResetIn?.toStartOfLocalDayFromYMD(),
+    appliedSessionId: appliedSessionId,
+    proposedTimes: proposedTimes
+        .map((proposedTime) => proposedTime.toEntity())
+        .toList(growable: false),
+  );
+}

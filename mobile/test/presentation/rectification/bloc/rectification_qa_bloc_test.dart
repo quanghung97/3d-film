@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
@@ -421,6 +422,10 @@ void main() {
 /// [_gate] completes, so a test can observe the pre-network state.
 final class _GatedStartRectificationRepository
     implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _GatedStartRectificationRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;
@@ -466,6 +471,10 @@ final class _GatedStartRectificationRepository
 /// one-event-per-turn script.
 final class _StreamingRectificationRepository
     implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      throw UnimplementedError();
+
   @override
   Stream<RectificationTurnEvent> startSession({
     String? knownTime,
@@ -544,6 +553,10 @@ final class _StreamingRectificationRepository
 final class _FailingRectificationRepository
     implements IRectificationRepository {
   @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      throw UnimplementedError();
+
+  @override
   Stream<RectificationTurnEvent> startSession({
     String? knownTime,
     TimeWindow? estimatedWindow,
@@ -578,6 +591,10 @@ final class _FailingRectificationRepository
 /// block a duplicate rapid submit/start.
 final class _CountingRectificationRepository
     implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _CountingRectificationRepository(this._delegate);
 
   final IRectificationRepository _delegate;
@@ -628,6 +645,10 @@ final class _CountingRectificationRepository
 /// set — mirrors `rectification_qa_screen_test.dart`'s `_GatedRepository`.
 final class _GatedApplyRectificationRepository
     implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _GatedApplyRectificationRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;

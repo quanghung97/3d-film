@@ -132,9 +132,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i741.AppLanguageManager(),
     );
     gh.lazySingleton<_i525.IIapService>(() => iapModule.iapService());
-    gh.lazySingleton<_i393.PushNotificationService>(
-      () => _i393.PushNotificationService(gh<_i892.FirebaseMessaging>()),
-    );
     gh.lazySingleton<_i844.LocationPlatformAdapter>(
       () => _i1065.GeolocatorLocationAdapter(),
     );
@@ -250,8 +247,21 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i541.LocalAuthSessionStore>(),
       ),
     );
+    gh.lazySingleton<_i393.PushNotificationService>(
+      () => _i393.PushNotificationService(
+        gh<_i892.FirebaseMessaging>(),
+        gh<_i886.INotificationRepository>(),
+      ),
+    );
     gh.factory<_i201.NotificationBadgeCubit>(
       () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
+    );
+    gh.lazySingleton<_i605.IRectificationRepository>(
+      () => _i363.RectificationRepositoryImpl(
+        gh<_i1002.RectificationApi>(),
+        gh<_i437.RectificationStreamDataSource>(),
+        gh<_i541.LocalAuthSessionStore>(),
+      ),
     );
     gh.lazySingleton<_i138.AuthBloc>(
       () => _i138.AuthBloc(
@@ -261,13 +271,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i46.IPaymentRepository>(),
         conversationCache: gh<_i355.IConversationCache>(),
         socialAuthService: gh<_i791.ISocialAuthService>(),
-      ),
-    );
-    gh.lazySingleton<_i605.IRectificationRepository>(
-      () => _i363.RectificationRepositoryImpl(
-        gh<_i1002.RectificationApi>(),
-        gh<_i437.RectificationStreamDataSource>(),
-        gh<_i541.LocalAuthSessionStore>(),
+        pushNotificationService: gh<_i393.PushNotificationService>(),
       ),
     );
     gh.factory<_i912.PaywallBloc>(

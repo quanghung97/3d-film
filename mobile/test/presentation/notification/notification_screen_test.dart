@@ -10,6 +10,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
 import 'package:lifelight/presentation/notification/keys/notification_key.dart';
 import 'package:lifelight/presentation/notification/notification_screen.dart';
+import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
   testWidgets('lists the loaded notifications as cards', (tester) async {
@@ -108,7 +109,7 @@ NotificationPageEntity _page(List<String> ids, {bool unread = false}) =>
       hasNextPage: false,
     );
 
-final class _Repository implements INotificationRepository {
+final class _Repository with NoopDeviceTokenRegistration implements INotificationRepository {
   _Repository({required this.pages});
 
   final List<NotificationPageEntity> pages;

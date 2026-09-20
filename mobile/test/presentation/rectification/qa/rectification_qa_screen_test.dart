@@ -16,6 +16,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/rectification/entities/proposed_time.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
+import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
@@ -797,6 +798,10 @@ Widget _routerHarness({required RectificationQaBloc bloc}) =>
 /// Delays [IRectificationRepository.loadCurrentSession] until [gate]
 /// completes, so the widget test can observe the loading-first-turn state.
 final class _GatedRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _GatedRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;
@@ -807,6 +812,7 @@ final class _GatedRepository implements IRectificationRepository {
     await _gate;
     return _delegate.loadCurrentSession();
   }
+
 
   @override
   Stream<RectificationTurnEvent> startSession({
@@ -841,6 +847,10 @@ final class _GatedRepository implements IRectificationRepository {
 /// [RectificationConstants.maxQuestions] without depending on
 /// [FakeRectificationRepository]'s fixed 3-follow-up script.
 final class _AlwaysRepliesRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      throw UnimplementedError();
+
   int _replySequence = 0;
 
   @override
@@ -866,7 +876,8 @@ final class _AlwaysRepliesRepository implements IRectificationRepository {
   Stream<RectificationTurnEvent> sendAnswer({
     required String sessionId,
     required String message,
-  }) async* {
+  }
+) async* {
     yield RectificationMessageTurnEvent(
       RectificationMessage(
         id: 'reply-${_replySequence++}',
@@ -902,6 +913,10 @@ final class _AlwaysRepliesRepository implements IRectificationRepository {
 /// [FakeRectificationRepository] turn produces this marker today.
 final class _TwoRunMessageRepository implements IRectificationRepository {
   @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      throw UnimplementedError();
+
+  @override
   Future<RectificationSession?> loadCurrentSession() async =>
       RectificationSession(
         id: 'session-1',
@@ -924,7 +939,8 @@ final class _TwoRunMessageRepository implements IRectificationRepository {
   Stream<RectificationTurnEvent> sendAnswer({
     required String sessionId,
     required String message,
-  }) => throw UnimplementedError();
+  }
+) => throw UnimplementedError();
 
   @override
   Stream<RectificationTurnEvent> startSession({
@@ -950,6 +966,10 @@ final class _TwoRunMessageRepository implements IRectificationRepository {
 /// swallowing it.
 final class _FailingApplyRectificationRepository
     implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _FailingApplyRectificationRepository(this._delegate);
 
   final IRectificationRepository _delegate;
@@ -963,6 +983,11 @@ final class _FailingApplyRectificationRepository
   @override
   Future<RectificationSession?> loadCurrentSession() =>
       _delegate.loadCurrentSession();
+
+
+
+
+
 
   @override
   Stream<RectificationTurnEvent> sendAnswer({
@@ -992,6 +1017,10 @@ final class _FailingApplyRectificationRepository
 /// `_GatedApplyRectificationRepository`.
 final class _CountingApplyRectificationRepository
     implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _CountingApplyRectificationRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;
@@ -1042,6 +1071,10 @@ final class _CountingApplyRectificationRepository
 /// Holds an answer turn open until [_gate] completes, so a widget test can
 /// observe the pending assistant bubble mid-stream.
 final class _GatedAnswerRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _GatedAnswerRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;
@@ -1086,6 +1119,10 @@ final class _GatedAnswerRepository implements IRectificationRepository {
 /// the backend answers `POST /rectification/sessions` with a JSON envelope
 /// before any SSE byte.
 final class _RejectingStartRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      throw UnimplementedError();
+
   _RejectingStartRepository(this._error);
 
   final ApiException _error;
@@ -1105,7 +1142,8 @@ final class _RejectingStartRepository implements IRectificationRepository {
   Stream<RectificationTurnEvent> sendAnswer({
     required String sessionId,
     required String message,
-  }) => throw UnimplementedError();
+  }
+) => throw UnimplementedError();
 
   @override
   Future<RectificationSession> apply({
@@ -1123,6 +1161,10 @@ final class _RejectingStartRepository implements IRectificationRepository {
 /// Rejects an answer turn with [_error] while hydrating normally, so a test
 /// can assert per-turn failure handling without a session-start failure.
 final class _RejectingAnswerRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _RejectingAnswerRepository(this._delegate, this._error);
 
   final IRectificationRepository _delegate;
@@ -1163,6 +1205,10 @@ final class _RejectingAnswerRepository implements IRectificationRepository {
 }
 
 final class _GatedStartRepository implements IRectificationRepository {
+  @override
+  Future<RectificationRecommendation> loadRecommendation() =>
+      _delegate.loadRecommendation();
+
   _GatedStartRepository(this._delegate, this._gate);
 
   final IRectificationRepository _delegate;

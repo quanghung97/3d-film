@@ -44,6 +44,7 @@ import 'package:lifelight/core/theme/app_theme.dart';
 
 import '../../support/conversation_location_test_doubles.dart';
 import '../../support/conversation_repository_test_stubs.dart';
+import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
   setUp(() {
@@ -600,7 +601,7 @@ final class _UnusedUserRepository implements IUserRepository {
   Future<void> deleteAccount() => throw UnimplementedError();
 }
 
-final class _UnreadNotificationRepository implements INotificationRepository {
+final class _UnreadNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 
