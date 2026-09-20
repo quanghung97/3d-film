@@ -77,8 +77,7 @@ class _SwapBody extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
     final body = context.textTheme.body;
-    final remaining =
-        session.freeSwapRemaining(DateTime.now()) ?? (days: 0, hours: 0);
+    final daysRemaining = session.freeSwapDaysRemaining(DateTime.now()) ?? 0;
 
     return Column(
       children: [
@@ -95,8 +94,8 @@ class _SwapBody extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   //* Countdown Section: the free-swap-window promo box
-                  //* (Figma `321:1833`), G-05 hour-granular.
-                  RectificationSwapCountdown(remaining: remaining),
+                  //* (Figma `321:1833`), G-05 day-only (Option B).
+                  RectificationSwapCountdown(daysRemaining: daysRemaining),
                   SizedBox(height: AppSpacing.xl),
                   //* Explanation Section (Figma `321:1808`).
                   Text(

@@ -10,7 +10,6 @@ import 'package:lifelight/common/widgets/app_chip.dart';
 import 'package:lifelight/common/widgets/keys/app_time_picker_key.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/rectification/repositories/fake_rectification_repository.dart';
 import 'package:lifelight/domain/rectification/entities/birth_period.dart';
 import 'package:lifelight/domain/rectification/entities/birth_time_knowledge_case.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -18,6 +17,8 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/presentation/rectification/screening/rectification_screening_screen.dart';
+
+import '../../../support/fake_rectification_repository.dart';
 
 void main() {
   setUp(() {

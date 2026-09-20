@@ -10,7 +10,6 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/rectification/repositories/fake_rectification_repository.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_session.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';
 import 'package:lifelight/domain/rectification/entities/time_window.dart';
@@ -20,6 +19,8 @@ import 'package:lifelight/l10n/app_localizations_en.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/presentation/rectification/swap/rectification_swap_screen.dart';
+
+import '../../../support/fake_rectification_repository.dart';
 
 void main() {
   setUp(() {
@@ -61,12 +62,12 @@ void main() {
   }
 
   testWidgets('renders one row per proposal, the applied one selected, and the '
-      'hour-granular countdown (G-05)', (tester) async {
+      'day-only countdown (G-05 Option B)', (tester) async {
     final repository = FakeRectificationRepository();
     // Anchor the fake repository's `apply()` to a captured real-time
     // snapshot (rather than `DateTime.now()` re-evaluated per call), so
-    // `freeSwapRemaining` — computed by the screen from a fresh
-    // `DateTime.now()` at build time — lands in the same hour bucket.
+    // `freeSwapDaysRemaining` — computed by the screen from a fresh
+    // `DateTime.now()` at build time — lands in the same day bucket.
     final anchor = DateTime.now();
     repository.clock = () => anchor;
     final sessionId = await startAppliedSession(repository);
@@ -78,15 +79,12 @@ void main() {
     for (final id in ['proposal-1', 'proposal-2', 'proposal-3']) {
       expect(find.byKey(RectificationKey.swapTimeOption(id)), findsOneWidget);
     }
-    final expectedRemaining = bloc.state.session!.freeSwapRemaining(
+    final expectedDays = bloc.state.session!.freeSwapDaysRemaining(
       DateTime.now(),
     )!;
     expect(
       tester.widget<Text>(find.byKey(RectificationKey.swapCountdown)).data,
-      l10nEn.rectificationSwapCountdownValue(
-        expectedRemaining.days,
-        expectedRemaining.hours,
-      ),
+      l10nEn.rectificationSwapCountdownValue(expectedDays),
     );
 
     bloc.close();

@@ -136,7 +136,7 @@ class RectificationQaBloc
           case RectificationMessageTurnEvent(:final message):
             emit(
               state.copyWith(
-                messages: [...state.messages, message],
+                messages: _upsertMessage(state.messages, message),
                 sendStatus: AppBlocStatus.success,
               ),
             );
@@ -166,6 +166,23 @@ class RectificationQaBloc
     } finally {
       _isSendingAnswer = false;
     }
+  }
+
+  /// Replaces the message sharing [message]'s id (a real streaming backend
+  /// re-yields the same id across `text_delta` partials and the final
+  /// frame), else appends. Without this, every partial stacks a new bubble
+  /// for the same turn.
+  List<RectificationMessage> _upsertMessage(
+    List<RectificationMessage> messages,
+    RectificationMessage message,
+  ) {
+    final index = messages.indexWhere((existing) => existing.id == message.id);
+    if (index == -1) return [...messages, message];
+    return [
+      ...messages.sublist(0, index),
+      message,
+      ...messages.sublist(index + 1),
+    ];
   }
 
   Future<void> _onApplyRequested(

@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
@@ -20,7 +23,10 @@ import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
+import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
+import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
 import '../test/support/test_auth_bloc.dart';
@@ -76,7 +82,56 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('reaches the rectification flow from the Home CTA', (
+    tester,
+  ) async {
+    final router = GoRouter(
+      initialLocation: '/home',
+      routes: [
+        GoRoute(
+          path: '/home',
+          builder: (context, state) => const Scaffold(body: HomeScreen()),
+        ),
+        GoRoute(
+          path: Routes.rectification,
+          builder: (context, state) => const RectificationIntroScreen(),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+    final cta = find.byKey(HomeKey.rectificationCta);
+    await tester.ensureVisible(cta);
+    await tester.tap(cta);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(RectificationKey.introScreen), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
+
+Widget _routedHarness(GoRouter router) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp.router(
+    theme: AppTheme.western,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: router,
+    builder: (context, child) => BlocProvider<AuthBloc>(
+      create: (_) => TestAuthBloc(),
+      child: BlocProvider<NotificationBadgeCubit>(
+        create: (_) => NotificationBadgeCubit(_EmptyNotificationRepository()),
+        child: child ?? const SizedBox.shrink(),
+      ),
+    ),
+  ),
+);
 
 Widget _harness() => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
@@ -93,9 +148,15 @@ Widget _harness() => ScreenUtilPlusInit(
       )..add(const ConversationListEvent.started()),
       child: BlocProvider<AuthBloc>(
         create: (_) => TestAuthBloc(),
-        child: BlocProvider<NotificationBadgeCubit>(
-          create: (_) => NotificationBadgeCubit(_EmptyNotificationRepository()),
-          child: const HomePageView(),
+        // The profile tab listens to the language bloc, so every tab the
+        // page view can reach needs it in scope.
+        child: BlocProvider<AppLanguageBloc>(
+          create: (_) => testAppLanguageBloc(),
+          child: BlocProvider<NotificationBadgeCubit>(
+            create: (_) =>
+                NotificationBadgeCubit(_EmptyNotificationRepository()),
+            child: const HomePageView(),
+          ),
         ),
       ),
     ),

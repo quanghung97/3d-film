@@ -259,6 +259,27 @@ void main() {
 
     expect(exception.displayError(AppLocalizationsEn()), 'Sign-in canceled');
   });
+
+  test('isAiUnavailable is true only for AI-001, separating it from other '
+      'server-kind codes such as SRV-001', () {
+    final aiUnavailable = ApiException.error(
+      _dioException(
+        statusCode: 500,
+        data: {'message': 'Model unavailable', 'code': 'AI-001'},
+      ),
+    );
+    final internalError = ApiException.error(
+      _dioException(
+        statusCode: 500,
+        data: {'message': 'Internal error', 'code': 'SRV-001'},
+      ),
+    );
+
+    expect(aiUnavailable.isAiUnavailable, isTrue);
+    expect(aiUnavailable.isServerError, isTrue);
+    expect(internalError.isAiUnavailable, isFalse);
+    expect(internalError.isServerError, isTrue);
+  });
 }
 
 DioException _dioException({

@@ -48,4 +48,57 @@ void main() {
       expect(base.freeSwapRemaining(DateTime(2026)), isNull);
     });
   });
+
+  group('RectificationFreeSwapCountdownX.freeSwapDaysRemaining', () {
+    const base = RectificationSession(
+      id: 'session-1',
+      status: RectificationStatus.applied,
+      isFirst: true,
+      timeRangeLimit: TimeWindow(start: '10:00', end: '14:00'),
+      questionCount: 4,
+      proposedTimes: [],
+      messages: [],
+    );
+
+    test('rounds up a partial day so the final day still reads "1", not "0" '
+        '(the window is still free with under 24h left)', () {
+      final now = DateTime(2026, 1, 1, 9);
+      final session = base.copyWith(
+        freeSwapUntil: now.add(const Duration(hours: 5)),
+      );
+
+      expect(session.freeSwapDaysRemaining(now), 1);
+    });
+
+    test('rounds a whole-plus-partial duration up to the next day', () {
+      final now = DateTime(2026, 1, 1, 9);
+      final session = base.copyWith(
+        freeSwapUntil: now.add(const Duration(days: 1, hours: 14)),
+      );
+
+      expect(session.freeSwapDaysRemaining(now), 2);
+    });
+
+    test('an exact whole-day remainder needs no rounding', () {
+      final now = DateTime(2026, 1, 1, 9);
+      final session = base.copyWith(
+        freeSwapUntil: now.add(const Duration(days: 2)),
+      );
+
+      expect(session.freeSwapDaysRemaining(now), 2);
+    });
+
+    test('clamps an already-expired window to zero', () {
+      final now = DateTime(2026, 1, 3);
+      final session = base.copyWith(
+        freeSwapUntil: now.subtract(const Duration(hours: 5)),
+      );
+
+      expect(session.freeSwapDaysRemaining(now), 0);
+    });
+
+    test('is null when no free-swap window has started yet', () {
+      expect(base.freeSwapDaysRemaining(DateTime(2026)), isNull);
+    });
+  });
 }

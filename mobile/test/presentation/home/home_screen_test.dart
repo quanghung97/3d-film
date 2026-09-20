@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
@@ -22,6 +24,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
+import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 
@@ -54,6 +57,51 @@ void main() {
       tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
       closeTo(AppBottomNavDestination.home.index, 0.01),
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('renders the transit overview and the rectification CTA', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(_harness(const HomePageView()));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+    for (final id in HomeScreen.sampleTransitIds) {
+      expect(find.byKey(HomeKey.transitCard(id)), findsOneWidget);
+    }
+    expect(find.byKey(HomeKey.rectificationCta), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens the rectification flow from the CTA', (tester) async {
+    _setViewport(tester);
+    final router = GoRouter(
+      initialLocation: '/home',
+      routes: [
+        GoRoute(
+          path: '/home',
+          builder: (context, state) => const Scaffold(body: HomeScreen()),
+        ),
+        GoRoute(
+          path: Routes.rectification,
+          builder: (context, state) =>
+              const Scaffold(key: _rectificationIntroKey),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpAndSettle();
+
+    final cta = find.byKey(HomeKey.rectificationCta);
+    await tester.ensureVisible(cta);
+    await tester.tap(cta);
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(_rectificationIntroKey), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -161,6 +209,30 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
             child: child,
           ),
         ),
+      ),
+    ),
+  ),
+);
+
+/// Stands in for the rectification intro screen so the CTA's destination can
+/// be asserted without composing that whole flow's blocs.
+const _rectificationIntroKey = ValueKey<String>('test.rectificationIntro');
+
+/// Routed variant of [_harness] for the tabs that navigate away from Home.
+Widget _routedHarness(GoRouter router) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp.router(
+    theme: AppTheme.western,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: router,
+    builder: (context, child) => BlocProvider<AuthBloc>(
+      create: (_) => TestAuthBloc(),
+      child: BlocProvider<NotificationBadgeCubit>(
+        create: (_) => NotificationBadgeCubit(_EmptyNotificationRepository(0))
+          ..load(),
+        child: child ?? const SizedBox.shrink(),
       ),
     ),
   ),

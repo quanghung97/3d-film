@@ -213,6 +213,12 @@ class ApiException implements Exception {
   bool get isConflict => kind == ApiExceptionKind.conflict;
   bool get isLocked => kind == ApiExceptionKind.locked;
 
+  /// True only for `AI-001`/`aiUnavailable` — the retryable subset of
+  /// [ApiExceptionKind.server], which also holds the non-retryable
+  /// `SRV-001`. Callers that must distinguish the two (e.g. the
+  /// rectification SSE stream) use this instead of switching on [code].
+  bool get isAiUnavailable => code == AppErrorCodeConstants.aiUnavailable;
+
   /// Validation messages for [field] (422 responses), empty when none.
   List<String> errorsFor(String field) => fields[field] ?? const [];
 

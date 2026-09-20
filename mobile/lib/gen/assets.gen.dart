@@ -266,6 +266,10 @@ class $AssetsImagesGen {
   AssetGenImage get imageSplashWelcome =>
       const AssetGenImage('assets/images/image_splash_welcome.webp');
 
+  /// File path: assets/images/image_transit_overview_banner.webp
+  AssetGenImage get imageTransitOverviewBanner =>
+      const AssetGenImage('assets/images/image_transit_overview_banner.webp');
+
   /// File path: assets/images/image_vedic_background.webp
   AssetGenImage get imageVedicBackground =>
       const AssetGenImage('assets/images/image_vedic_background.webp');
@@ -337,6 +341,7 @@ class $AssetsImagesGen {
     imageRectificationIntroVedic,
     imageRectificationIntroWestern,
     imageSplashWelcome,
+    imageTransitOverviewBanner,
     imageVedicBackground,
     imageWelcomeBackground,
     imageWelcomeHero,

@@ -26,6 +26,24 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeGreetingFallback => 'Xin chào!';
 
   @override
+  String get homeTransitOverviewTitle => 'Tổng quan vận trình';
+
+  @override
+  String get homeTransitMoonTitle => 'Mặt Trăng ở Rohini';
+
+  @override
+  String get homeTransitMoonSubtitle => 'Cảm xúc dồi dào & hài hoà';
+
+  @override
+  String get homeTransitMoonTiming => 'Còn hiệu lực 14 giờ';
+
+  @override
+  String get homeRectificationCtaTitle => 'Dò lại giờ sinh';
+
+  @override
+  String get homeRectificationCtaSubtitle => 'Cập nhật giờ sinh';
+
+  @override
   String get notificationScreenTitle => 'Phản hồi niêm phong';
 
   @override
@@ -1208,8 +1226,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rectificationSwapCountdownLabel => 'Thời gian chỉnh sửa còn lại';
 
   @override
-  String rectificationSwapCountdownValue(int days, int hours) {
-    return '$days ngày $hours giờ';
+  String rectificationSwapCountdownValue(int days) {
+    return 'còn $days ngày';
   }
 
   @override

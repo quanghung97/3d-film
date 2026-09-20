@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/rectification/repositories/fake_rectification_repository.dart';
+import 'fake_rectification_repository.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_message.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_status.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_turn_event.dart';

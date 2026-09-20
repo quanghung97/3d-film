@@ -9,14 +9,14 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/rectification/keys/rectification_key.dart';
 
 /// Screen E8's free-swap-window promo box (Figma `321:1833`): a static
-/// label over the `G-05` hour-granular countdown value.
+/// label over the `G-05` day-only countdown value (Option B).
 class RectificationSwapCountdown extends StatelessWidget {
-  const RectificationSwapCountdown({required this.remaining, super.key});
+  const RectificationSwapCountdown({required this.daysRemaining, super.key});
 
-  /// Days/hours remaining, from `RectificationFreeSwapCountdownX
-  /// .freeSwapRemaining` — a dumb display widget, no clock access of its
+  /// Days remaining, from `RectificationFreeSwapCountdownX
+  /// .freeSwapDaysRemaining` — a dumb display widget, no clock access of its
   /// own so it stays deterministically testable.
-  final ({int days, int hours}) remaining;
+  final int daysRemaining;
 
   @override
   Widget build(BuildContext context) {
@@ -45,10 +45,7 @@ class RectificationSwapCountdown extends StatelessWidget {
               ),
             ),
             Text(
-              l10n.rectificationSwapCountdownValue(
-                remaining.days,
-                remaining.hours,
-              ),
+              l10n.rectificationSwapCountdownValue(daysRemaining),
               key: RectificationKey.swapCountdown,
               style: body.text5.copyWith(color: colors.text.yellow.primary),
             ),
