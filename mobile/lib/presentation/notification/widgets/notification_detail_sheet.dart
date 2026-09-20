@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/curved_ribbon_caption.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/notification/entities/notification_entity.dart';
@@ -53,7 +54,11 @@ class NotificationDetailSheet extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   //* Ribbon Banner Section: engraved ribbon carrying the sheet title.
-                  Center(child: _RibbonBanner(label: l10n.notificationDetailBannerLabel)),
+                  Center(
+                    child: _RibbonBanner(
+                      label: l10n.notificationDetailBannerLabel,
+                    ),
+                  ),
                   SizedBox(height: 20.h),
                   Text(
                     notification.title,
@@ -102,12 +107,11 @@ class NotificationDetailSheet extends StatelessWidget {
   }
 }
 
-/// Ribbon graphic with its title laid over the flat centre of the banner.
+/// Ribbon graphic with its title laid along the ribbon's curved writing
+/// panel.
 ///
-/// Figma draws the title as a curved `TEXT_PATH` (`537:13674`). Flutter has no
-/// text-on-path primitive, and rendering the words into the image is not an
-/// option (shipping UI text as an image), so the label is a real localized
-/// `Text` drawn straight across the ribbon's flat centre.
+/// Figma draws the title as a curved `TEXT_PATH` (`537:13674`);
+/// [CurvedRibbonCaption] reproduces that curve for a real localized label.
 class _RibbonBanner extends StatelessWidget {
   const _RibbonBanner({required this.label});
 
@@ -115,33 +119,15 @@ class _RibbonBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
+    return CurvedRibbonCaption(
       key: NotificationKey.detailBanner,
+      labelKey: NotificationKey.detailBannerLabel,
+      caption: label,
+      ribbon: Assets.images.notificationDetailRibbonBanner,
       width: 233.w,
       height: 112.h,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned.fill(
-            child: Assets.images.notificationDetailRibbonBanner.image(
-              fit: BoxFit.contain,
-              excludeFromSemantics: true,
-            ),
-          ),
-          Padding(
-            // Sits the label on the ribbon's flat cream band rather than the
-            // graphic's vertical centre, which falls below it.
-            padding: EdgeInsets.only(bottom: 30.h),
-            child: Text(
-              label,
-              key: NotificationKey.detailBannerLabel,
-              textAlign: TextAlign.center,
-              style: context.textTheme.body.text3Intrinsic.copyWith(
-                color: context.appColors.text.darkBlue.primary,
-              ),
-            ),
-          ),
-        ],
+      style: context.textTheme.body.text3Intrinsic.copyWith(
+        color: context.appColors.text.darkBlue.primary,
       ),
     );
   }

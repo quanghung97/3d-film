@@ -83,7 +83,7 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String get notificationDetailBannerLabel => 'Notice detail';
+  String get notificationDetailBannerLabel => 'Chi tiết thông báo';
 
   @override
   String get notificationDetailClose => 'Đóng';
