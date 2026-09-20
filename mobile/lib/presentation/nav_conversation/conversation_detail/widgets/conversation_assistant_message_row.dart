@@ -176,6 +176,9 @@ class ConversationAssistantMessageRow extends StatelessWidget {
           left: BorderSide(color: colors.border.secondary, width: 2.w),
         ),
       ),
+      // No distinct cell background, so table text stays the body colour.
+      tableHead: body.semibold,
+      tableBody: body,
       a: body.copyWith(color: textColor, decoration: TextDecoration.underline),
       pPadding: EdgeInsets.zero,
       blockSpacing: AppSpacing.sm,

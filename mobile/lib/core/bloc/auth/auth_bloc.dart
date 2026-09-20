@@ -52,6 +52,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthEntitlementSnapshotReceived>(_onEntitlementSnapshotReceived);
     on<AuthEntitlementSnapshotApplied>(_onEntitlementSnapshotApplied);
     on<AuthLoginSucceeded>(_onLoginSucceeded);
+    on<AuthUserUpdated>(_onUserUpdated);
     on<AuthOnboardingSnapshotUpdated>(_onOnboardingSnapshotUpdated);
     on<AuthOnboardingSessionSaved>(_onOnboardingSessionSaved);
     on<AuthLoggedOut>(_onLoggedOut);
@@ -252,6 +253,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       event.user.id,
     );
     _emitUserState(emit, event.user, isColdStartSession: false);
+  }
+
+  void _onUserUpdated(AuthUserUpdated event, Emitter<AuthState> emit) {
+    if (state case final AuthAuthenticated current) {
+      emit(current.copyWith(user: event.user));
+    }
   }
 
   void _onOnboardingSnapshotUpdated(

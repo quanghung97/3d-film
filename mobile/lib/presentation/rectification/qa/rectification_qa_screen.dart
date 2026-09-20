@@ -263,8 +263,13 @@ class _AssistantBubbleContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final parts = message.content.split(_dividerPattern);
+    final styleSheet = _markdownStyle(context);
     if (parts.length < 2) {
-      return AppStreamingMarkdown(text: message.content, revealText: false);
+      return AppStreamingMarkdown(
+        text: message.content,
+        revealText: false,
+        styleSheet: styleSheet,
+      );
     }
 
     final dividerColor = context.appColors.border.strong.withValues(alpha: 0.3);
@@ -285,9 +290,31 @@ class _AssistantBubbleContent extends StatelessWidget {
                 child: const SizedBox(height: 0, width: double.infinity),
               ),
             ),
-          AppStreamingMarkdown(text: parts[i], revealText: false),
+          AppStreamingMarkdown(
+            text: parts[i],
+            revealText: false,
+            styleSheet: styleSheet,
+          ),
         ],
       ],
+    );
+  }
+
+  /// The assistant bubble (`app_message_bubble.dart`) fills white, unlike
+  /// the dark conversation bubble, so its markdown text — including table
+  /// cells, which carry no background of their own — stays the same dark
+  /// blue as the rest of the app's on-white copy instead of the streaming
+  /// default's `onPrimary` colour.
+  MarkdownStyleSheet _markdownStyle(BuildContext context) {
+    final textColor = context.appColors.text.darkBlue.primary;
+    final body = context.textTheme.body.text4.medium.copyWith(
+      color: textColor,
+    );
+    return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
+      p: body,
+      pPadding: EdgeInsets.zero,
+      tableHead: body.semibold,
+      tableBody: body,
     );
   }
 }

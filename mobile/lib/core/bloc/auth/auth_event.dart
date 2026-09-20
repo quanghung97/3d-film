@@ -13,6 +13,10 @@ sealed class AuthEvent with _$AuthEvent {
   /// Adopts a user after login or session restoration, then refreshes payment state.
   const factory AuthEvent.loginSucceeded(UserEntity user) = AuthLoginSucceeded;
 
+  /// Updates the authenticated user's local data (e.g. profile/preferences
+  /// edits) without re-running login or entitlement side effects.
+  const factory AuthEvent.userUpdated(UserEntity user) = AuthUserUpdated;
+
   /// Refetches the payment state for an already authenticated account.
   const factory AuthEvent.entitlementRefreshRequested() =
       AuthEntitlementRefreshRequested;

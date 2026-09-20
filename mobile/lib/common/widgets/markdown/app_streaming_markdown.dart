@@ -121,20 +121,22 @@ class AppStreamingMarkdown extends StatelessWidget {
     if (label == null || (text != null && text!.isNotEmpty)) {
       return dots;
     }
-    return Row(
+    final labelStyle = context.textTheme.body.text4Intrinsic.copyWith(
+      color: context.appColors.text.base.whiteSecondary,
+    );
+    return Text.rich(
       key: AppStreamingMarkdownKey.waitingLabel,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: Text(
-            label,
-            style: context.textTheme.body.text4Intrinsic.copyWith(
-              color: context.appColors.text.base.whiteSecondary,
-            ),
+      TextSpan(
+        style: labelStyle,
+        children: [
+          TextSpan(text: label),
+          WidgetSpan(
+            alignment: PlaceholderAlignment.baseline,
+            baseline: TextBaseline.alphabetic,
+            child: dots,
           ),
-        ),
-        dots,
-      ],
+        ],
+      ),
     );
   }
 
@@ -151,6 +153,8 @@ class AppStreamingMarkdown extends StatelessWidget {
       blockquote: answerStyle.copyWith(fontStyle: FontStyle.italic),
       blockquotePadding: EdgeInsets.only(left: 12.w),
       blockSpacing: 4.h,
+      tableHead: answerStyle.copyWith(fontWeight: FontWeight.w600),
+      tableBody: answerStyle,
     );
   }
 }

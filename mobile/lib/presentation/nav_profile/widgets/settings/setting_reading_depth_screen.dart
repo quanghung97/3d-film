@@ -30,7 +30,7 @@ class SettingReadingDepthScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<InterpretationPreferencesBloc>()
         ..add(
-          InterpretationPreferencesInitial(readingVoice: user.readingVoice),
+          InterpretationPreferencesInitial(readingDepth: user.readingLength),
         ),
       child: const _SettingReadingDepthView(),
     );
@@ -74,6 +74,9 @@ class _SettingReadingDepthView extends StatelessWidget {
       if (state.status.isFailure) {
         AppToast.show(message: state.error.displayErrorWithNull);
       } else if (state.status.isSuccess) {
+        if (state.user case final updatedUser?) {
+          context.read<AuthBloc>().add(AuthEvent.userUpdated(updatedUser));
+        }
         AppToast.show(message: l10n.updateSuccess);
       }
     }
