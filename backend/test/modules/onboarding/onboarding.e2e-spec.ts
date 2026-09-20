@@ -190,7 +190,7 @@ describe('Onboarding (e2e)', () => {
   it('PATCH /api/v1/onboarding completes the known-time checkpoint flow and issues a full session', async () => {
     const res = await completeOnboarding(token, true);
 
-    expect(res.body).toMatchObject({
+    expect(res.body.data).toMatchObject({
       access_token: expect.any(String),
       refresh_token: expect.any(String),
       user: {
@@ -235,7 +235,7 @@ describe('Onboarding (e2e)', () => {
 
     const res = await completeOnboarding(noBirthTimeToken, false);
 
-    expect(res.body).toMatchObject({
+    expect(res.body.data).toMatchObject({
       access_token: expect.any(String),
       refresh_token: expect.any(String),
       user: {
@@ -276,7 +276,7 @@ describe('Onboarding (e2e)', () => {
       })
       .expect(200);
 
-    expect(res.body).toEqual({
+    expect(res.body.data).toEqual({
       preferred_interpretation_style: 'poetic_storyteller',
       // No subscription row for this user -> Free tier -> capped to brief.
       preferred_interpretation_length: 'brief',

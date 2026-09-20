@@ -29,7 +29,7 @@ describe('Users — config (e2e)', () => {
       .get('/api/v1/config/app')
       .expect(200);
 
-    expect(res.body).toEqual({
+    expect(res.body.data).toEqual({
       default_language: 'en',
       min_app_version: '1.0.0',
       feature_flags: {},

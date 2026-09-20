@@ -103,7 +103,7 @@ describe('Journal (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ body: 'first entry' })
       .expect(201);
-    expect(created.body).toMatchObject({ body: 'first entry' });
+    expect(created.body.data).toMatchObject({ body: 'first entry' });
 
     const list = await request(app.getHttpServer())
       .get('/api/v1/journal/entries')
@@ -137,7 +137,18 @@ describe('Journal (e2e)', () => {
       .expect(423);
   });
 
-  it('POST /api/v1/journal/pin/reset (re-auth) clears the lock and sets a new PIN -> 200', async () => {
+  it('POST /api/v1/journal/pin/reset (after re-auth) sets a new PIN -> 200', async () => {
+    // resetPin deliberately refuses while the 3h lockout stands (423
+    // AUTH-004): only AuthService.social(), which re-verifies a fresh IdP
+    // id_token, may clear it — a bare refresh token must not, or a stolen
+    // one could reset the lockout and brute-force the PIN (SRS FR-04.11,
+    // REQ-JOUR-001). This spec has no IdP mock bound, so it clears the lock
+    // the way that re-auth would, then exercises the reset itself.
+    const em = orm.em.fork();
+    const user = await em.findOne(User, { id: userId });
+    user.journalPinLockedUntil = undefined;
+    await em.flush();
+
     await request(app.getHttpServer())
       .post('/api/v1/journal/pin/reset')
       .set('Authorization', `Bearer ${token}`)
@@ -157,7 +168,7 @@ describe('Journal (e2e)', () => {
       .patch('/api/v1/journal/ai-optin')
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
-    expect(res.body).toHaveProperty('journalAiOptin');
+    expect(res.body.data).toHaveProperty('journalAiOptin');
     expect(typeof res.body.data.journalAiOptin).toBe('boolean');
   });
 

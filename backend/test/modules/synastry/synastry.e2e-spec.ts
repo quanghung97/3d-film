@@ -289,8 +289,8 @@ describe('Synastry (e2e, F11)', () => {
       .get('/api/v1/synastry/profiles')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
-    expect(list.body).toHaveLength(1);
-    expect(list.body[0].id).toBe(profileIds.free);
+    expect(list.body.data).toHaveLength(1);
+    expect(list.body.data[0].id).toBe(profileIds.free);
 
     // Second profile exceeds the free cap → 402 QUOTA-001.
     const over = await request(app.getHttpServer())
@@ -306,7 +306,7 @@ describe('Synastry (e2e, F11)', () => {
         gender: SynastryProfileGender.OTHER,
       })
       .expect(402);
-    expect(over.body.data.code).toBe('QUOTA-001');
+    expect(over.body.error.code).toBe('QUOTA-001');
   });
 
   it('POST /api/v1/synastry → 202, spends a turn, dispatches synastry-reply, and seals (free teaser)', async () => {
@@ -370,7 +370,7 @@ describe('Synastry (e2e, F11)', () => {
       .set('Authorization', `Bearer ${tokens.free}`)
       .send({ profileId: profileIds.free })
       .expect(402);
-    expect(res.body.data.code).toBe('QUOTA-001');
+    expect(res.body.error.code).toBe('QUOTA-001');
   });
 
   it('POST /api/v1/synastry (pro) seals and opens the full text', async () => {
@@ -395,7 +395,7 @@ describe('Synastry (e2e, F11)', () => {
       .set('Authorization', `Bearer ${tokens.locked}`)
       .send({ profileId: profileIds.locked })
       .expect(401);
-    expect(res.body.data.code).toBe('AUTH-003');
+    expect(res.body.error.code).toBe('AUTH-003');
   });
 
   it('worker refund path: engine error → turn failed, wallet refunded, outbox enqueued', async () => {

@@ -5,6 +5,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { configureApp } from './../src/app.setup';
+import { setupSwagger } from './../src/config/swagger.config';
 
 describe('App bootstrap (e2e)', () => {
   let app: INestApplication<App>;
@@ -18,6 +19,10 @@ describe('App bootstrap (e2e)', () => {
 
     // Apply the same bootstrap as production (main.ts) via the shared helper.
     configureApp(app);
+    // configureApp only mounts Swagger when NODE_ENV=development, and jest
+    // runs as `test` — so mount it here explicitly. Asserting the docs route
+    // through configureApp would only ever be testing the env check.
+    setupSwagger(app);
 
     await app.init();
   });

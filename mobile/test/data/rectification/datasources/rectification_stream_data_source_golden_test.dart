@@ -25,9 +25,7 @@ void main() {
       'event.content as the message content', () async {
     final frame = golden['textDeltaFrame'] as Map<String, dynamic>;
     final adapter = _StreamAdapter(
-      bytes: Stream.value(
-        Uint8List.fromList(utf8.encode(sseFrame(frame))),
-      ),
+      bytes: Stream.value(Uint8List.fromList(utf8.encode(sseFrame(frame)))),
       headers: {
         'x-rectification-session-id': ['rect-session-1'],
       },
@@ -51,9 +49,7 @@ void main() {
     final frame = golden['resultFrame'] as Map<String, dynamic>;
     final event = frame['event'] as Map<String, dynamic>;
     final adapter = _StreamAdapter(
-      bytes: Stream.value(
-        Uint8List.fromList(utf8.encode(sseFrame(frame))),
-      ),
+      bytes: Stream.value(Uint8List.fromList(utf8.encode(sseFrame(frame)))),
       headers: {
         'x-rectification-session-id': ['rect-session-1'],
       },
@@ -64,8 +60,9 @@ void main() {
         .streamTurn(const RectifyTurnRequest(knownTime: '14:00'))
         .toList();
 
-    final proposedTimesEvent =
-        events.whereType<RectificationProposedTimesTurnEvent>().last;
+    final proposedTimesEvent = events
+        .whereType<RectificationProposedTimesTurnEvent>()
+        .last;
     final proposedTime = proposedTimesEvent.proposedTimes.single;
 
     expect(proposedTime.id, frame['proposedTimeId']);
@@ -82,9 +79,7 @@ void main() {
     final frame = golden['errorFrame'] as Map<String, dynamic>;
     final event = frame['event'] as Map<String, dynamic>;
     final adapter = _StreamAdapter(
-      bytes: Stream.value(
-        Uint8List.fromList(utf8.encode(sseFrame(frame))),
-      ),
+      bytes: Stream.value(Uint8List.fromList(utf8.encode(sseFrame(frame)))),
       headers: {
         'x-rectification-session-id': ['rect-session-1'],
       },
@@ -111,12 +106,9 @@ Dio _dio(_StreamAdapter adapter) =>
       ..httpClientAdapter = adapter;
 
 final class _StreamAdapter implements HttpClientAdapter {
-  _StreamAdapter({
-    required this.bytes,
-    this.statusCode = 200,
-    this.contentType = 'text/event-stream',
-    this.headers = const {},
-  });
+  _StreamAdapter({required this.bytes, this.headers = const {}})
+    : statusCode = 200,
+      contentType = 'text/event-stream';
 
   final Stream<Uint8List> bytes;
   final int statusCode;

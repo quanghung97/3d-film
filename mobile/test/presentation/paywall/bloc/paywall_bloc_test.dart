@@ -364,31 +364,3 @@ final class _ConfigurablePaymentRepository implements IPaymentRepository {
   Future<PaymentStateSnapshotEntity> getEntitlement() async => snapshot!;
 }
 
-final class _FakePaymentRepository implements IPaymentRepository {
-  @override
-  Future<PaymentStateSnapshotEntity> verify({
-    required StorePaymentProvider provider,
-    required StoreProductId productRef,
-    required String receiptData,
-  }) async => const PaymentStateSnapshotEntity(
-    entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
-  );
-
-  @override
-  Future<PaymentStateSnapshotEntity> restore({
-    required StorePaymentProvider provider,
-    required StoreProductId productRef,
-    required String receiptData,
-  }) => verify(
-    provider: provider,
-    productRef: productRef,
-    receiptData: receiptData,
-  );
-
-  @override
-  Future<PaymentStateSnapshotEntity> getEntitlement() => verify(
-    provider: StorePaymentProvider.google,
-    productRef: StoreProductId.monthly,
-    receiptData: 'unused',
-  );
-}

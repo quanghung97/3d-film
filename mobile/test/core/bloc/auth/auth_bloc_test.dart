@@ -23,9 +23,6 @@ import 'package:lifelight/domain/conversation/entities/conversation_summary.dart
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/notification/entities/device_platform.dart';
-import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
-import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 
 void main() {

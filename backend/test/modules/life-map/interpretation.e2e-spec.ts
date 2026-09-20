@@ -178,7 +178,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .get('/api/v1/interpretations?domain=summary')
       .set('Authorization', `Bearer ${tokens.journal}`)
       .expect(401);
-    expect(res.body.data.code).toBe('AUTH-003');
+    expect(res.body.error.code).toBe('AUTH-003');
   });
 
   it('GET /api/v1/interpretations (free gate) allows summary + selected_interest only', async () => {
@@ -189,7 +189,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .get('/api/v1/interpretations?domain=finance')
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(401);
-    expect(blocked.body.data.code).toBe('AUTH-003');
+    expect(blocked.body.error.code).toBe('AUTH-003');
 
     // summary is always allowed for free.
     grpcMock.deepDive.mockReturnValue(
@@ -221,7 +221,7 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .get('/api/v1/interpretations?domain=spiritual')
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(503);
-    expect(res.body.data.code).toBe('AI-001');
+    expect(res.body.error.code).toBe('AI-001');
 
     const em = orm.em.fork();
     const rows = await em.find(Interpretation, {
@@ -248,8 +248,8 @@ describe('Life Map — interpretations (e2e, F05)', () => {
       .set('Authorization', `Bearer ${tokens.main}`)
       .expect(200);
 
-    expect(res.body.data.meta).toHaveProperty('total');
-    expect(res.body.data.meta).toHaveProperty('totalPages');
+    expect(res.body.meta).toHaveProperty('total');
+    expect(res.body.meta).toHaveProperty('totalPages');
     expect(Array.isArray(res.body.data)).toBe(true);
     expect(res.body.data.length).toBeGreaterThanOrEqual(1);
     // The summary DTO must NOT leak the (encrypted) content.

@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { Inject, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import ms from 'ms';
@@ -21,9 +23,16 @@ export class TokenService {
 
   /**
    * Generate a long-lived refresh token.
+   *
+   * `jti` is what makes two tokens for the same user distinct. Without it the
+   * payload is just `{ sub }` and JWT stamps `iat`/`exp` in whole seconds, so
+   * two sign-ins inside the same second produce byte-identical tokens — and
+   * `session.service.ts` stores sha256(token) under a UNIQUE column, so the
+   * second one dies on `auth_sessions_refresh_token_hash_unique` with a 500.
+   * Reachable in production by a double-tapped login or a client retry.
    */
   generateRefreshToken(payload: { sub: string }): string {
-    return this.jwtService.sign(payload, {
+    return this.jwtService.sign({ ...payload, jti: randomUUID() }, {
       secret: this.config.jwt.refreshSecret,
       expiresIn: ms(this.config.jwt.refreshTokenTtl as ms.StringValue) / 1000,
     });
