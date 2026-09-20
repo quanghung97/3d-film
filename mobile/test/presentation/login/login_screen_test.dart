@@ -72,20 +72,68 @@ void main() {
     expect(find.byType(AppToast), findsOneWidget);
     await tester.pump(const Duration(seconds: 3));
   });
+
+  testWidgets('shows no toast when the user cancels the provider sheet', (
+    tester,
+  ) async {
+    final loginBloc = _loginBlocWithRawError(
+      const SocialSignInCancelledException(),
+    );
+    addTearDown(loginBloc.close);
+
+    await tester.pumpWidget(_harness(loginBloc));
+    loginBloc.add(
+      const LoginEvent.socialRequested(
+        provider: SocialAuthProvider.google,
+        language: 'en',
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(AppToast), findsNothing);
+  });
+
+  testWidgets('shows a toast when the provider SDK itself fails', (
+    tester,
+  ) async {
+    // A misconfigured native SDK used to be swallowed as a client error,
+    // leaving the spinner to vanish with no explanation at all.
+    final loginBloc = _loginBlocWithRawError(
+      StateError('Google sign-in returned no id token'),
+    );
+    addTearDown(loginBloc.close);
+
+    await tester.pumpWidget(_harness(loginBloc));
+    loginBloc.add(
+      const LoginEvent.socialRequested(
+        provider: SocialAuthProvider.google,
+        language: 'en',
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byType(AppToast), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
 }
 
 Widget _harness(LoginBloc loginBloc) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     navigatorKey: rootNavigatorKey,
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: BlocProvider.value(value: loginBloc, child: const LoginScreen()),
   ),
 );
 
-LoginBloc _loginBlocWithError(ApiException error) => LoginBloc(
+LoginBloc _loginBlocWithError(ApiException error) =>
+    _loginBlocWithRawError(error);
+
+LoginBloc _loginBlocWithRawError(Object error) => LoginBloc(
   _FailingSocialAuthService(error),
   _UnusedAuthRepository(),
   LocalAuthSessionStore(_InMemorySecureStore()),
@@ -94,10 +142,13 @@ LoginBloc _loginBlocWithError(ApiException error) => LoginBloc(
 final class _FailingSocialAuthService implements ISocialAuthService {
   const _FailingSocialAuthService(this.error);
 
-  final ApiException error;
+  final Object error;
 
   @override
-  Future<String> getIdToken(String provider) => Future.error(error);
+  Future<SocialSignInResult> signIn(String provider) => Future.error(error);
+
+  @override
+  Future<void> signOut() async {}
 }
 
 final class _UnusedAuthRepository implements IAuthRepository {
@@ -110,6 +161,8 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
+    String? fullName,
   }) => throw UnimplementedError();
 }
 

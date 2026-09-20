@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/keys/app_card_bg_key.dart';
 import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
+import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
 /// The decorative notched dialog frame from Figma's `DialogBg` component set.
@@ -31,7 +32,12 @@ class AppDialogBg extends StatelessWidget {
 /// The card has active and deactive variants and stretches to fill whatever
 /// bounded space its parent gives it.
 class AppCardBg extends StatelessWidget {
-  const AppCardBg({required this.isActive, this.frameKey, super.key});
+  const AppCardBg({
+    required this.isActive,
+    this.frameKey,
+    this.shimmer = false,
+    super.key,
+  });
 
   /// Whether to render the active variant; false renders the deactive variant.
   final bool isActive;
@@ -39,13 +45,50 @@ class AppCardBg extends StatelessWidget {
   /// Optional key for the rendered frame when multiple cards are visible.
   final Key? frameKey;
 
+  /// Whether to apply shimmer to the card background.
+  ///
+  /// Requires an [AppShimmer] ancestor.
+  final bool shimmer;
+
   @override
   Widget build(BuildContext context) {
     final asset = isActive
         ? Assets.images.imageCardActive
         : Assets.images.imageCardDeactive;
-    return SizedBox.expand(
+
+    final frame = SizedBox.expand(
       child: asset.svg(key: frameKey ?? AppCardBgKey.frame, fit: BoxFit.fill),
+    );
+
+    if (!shimmer) {
+      return frame;
+    }
+
+    final animation = AppShimmer.of(context);
+
+    return AnimatedBuilder(
+      animation: animation,
+      child: frame,
+      builder: (context, child) {
+        final position = -3.0 + animation.value * 6.0;
+
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) {
+            return LinearGradient(
+              begin: Alignment(position - 1, 0),
+              end: Alignment(position + 1, 0),
+              colors: const [
+                Color(0x005C4A3A),
+                Color(0x33FFF6D8),
+                Color(0x005C4A3A),
+              ],
+              stops: const [0.35, 0.5, 0.65],
+            ).createShader(bounds);
+          },
+          child: child,
+        );
+      },
     );
   }
 }

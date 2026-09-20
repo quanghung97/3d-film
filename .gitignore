@@ -27,3 +27,6 @@
 tmp
 
 .DS_Store
+
+# FVM Version Cache
+.fvm/

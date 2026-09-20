@@ -28,8 +28,7 @@ import { User } from '../../../src/modules/users/entities/user.entity';
 import { UserOnboarding } from '../../../src/modules/onboarding/entities/user-onboarding.entity';
 import { BirthData } from '../../../src/modules/identity/entities/birth-data.entity';
 import { Interpretation } from '../../../src/modules/life-map/entities/interpretation.entity';
-import { AskTurn } from '../../../src/modules/ask/entities/ask-turn.entity';
-import { AskSession } from '../../../src/modules/ask/entities/ask-session.entity';
+import { Conversation } from '../../../src/modules/conversation/entities/conversation.entity';
 import { VedicRestClient } from '../../../src/modules/vedic/services/vedic-rest-client.service';
 import { VedicGrpcClient } from '../../../src/modules/vedic/services/vedic-grpc-client.service';
 
@@ -160,39 +159,44 @@ describe('Language feature — REAL core-vedic smoke', () => {
     console.log('[REAL bad-language] status =', res.status);
   }, 60_000);
 
-  it('POST /ask/turns {language:es} → 201/202, turn persisted with language=es', async () => {
+  it('POST /conversations {language:es} → 202, conversation persists language=es', async () => {
     const res = await request(app.getHttpServer())
-      .post('/api/v1/ask/turns')
+      .post('/api/v1/conversations')
       .set('Authorization', `Bearer ${token}`)
       .send({
-        question: 'What does my chart say about my career this month?',
+        clientMessageId: '33333333-3333-4333-8333-333333333333',
+        message: 'What does my chart say about my career this month?',
         language: 'es',
+        currentLatitude: 21.0285,
+        currentLongitude: 105.8542,
       });
 
-    expect([201, 202]).toContain(res.status);
-    console.log('[REAL ask es] status =', res.status);
+    expect(res.status).toBe(202);
+    console.log('[REAL conversation es] status =', res.status);
 
     const em = orm.em.fork();
-    const session = await em.findOne(AskSession, { userId });
-    const turn = session
-      ? await em.findOne(AskTurn, { sessionId: session.id })
-      : null;
-    expect(turn).toBeTruthy();
-    expect(turn!.language).toBe('es');
+    const conversation = await em.findOne(Conversation, { userId });
+    expect(conversation).toBeTruthy();
+    expect(conversation!.language).toBe('es');
   }, 60_000);
 
-  it('POST /ask/turns {language:xx} → 400 VAL-001', async () => {
+  it('POST /conversations {language:xx} → 400 VAL-001', async () => {
     const res = await request(app.getHttpServer())
-      .post('/api/v1/ask/turns')
+      .post('/api/v1/conversations')
       .set('Authorization', `Bearer ${token}`)
-      .send({ question: 'test', language: 'xx' });
+      .send({
+        clientMessageId: '44444444-4444-4444-8444-444444444444',
+        message: 'test',
+        language: 'xx',
+        currentLatitude: 21.0285,
+        currentLongitude: 105.8542,
+      });
 
     expect(res.status).toBe(400);
-    console.log('[REAL ask bad-language] status =', res.status);
+    console.log('[REAL conversation bad-language] status =', res.status);
   }, 60_000);
 
-  // Direct real-engine proof for the ASK (chat) path: same engine + same
-  // request shape the ask-reply worker uses, with language='es'.
+  // Direct real-engine proof for the Conversation chat path with language='es'.
   it('REAL vedic.chat(language=es) → non-empty Spanish-shaped answer', async () => {
     const em = orm.em.fork();
     const birth = await em.findOne(BirthData, { ownerUserId: userId });
@@ -207,7 +211,7 @@ describe('Language feature — REAL core-vedic smoke', () => {
       currentTimezone: 'Asia/Ho_Chi_Minh',
       currentLatitude: birth!.latitude,
       currentLongitude: birth!.longitude,
-      mode: 'vedic',
+      mode: 'western',
       personaId: 'digital-soulmate',
     })) {
       if (ev.kind === 'text_delta') answer += ev.event.content;

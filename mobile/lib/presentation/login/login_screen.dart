@@ -26,9 +26,8 @@ import 'package:lifelight/presentation/login/widgets/social_login_button.dart';
 /// Offers Google/Facebook/Apple sign-in (Apple gated to iOS), each
 /// dispatching [LoginSocialRequested]. On [AppBlocStatus.success] it forwards
 /// the resolved user to the app-scoped `AuthBloc`; on failure it shows an
-/// error [AppToast]. The social buttons stay disabled until the Terms
-/// checkbox is accepted — screen-local `_accepted` state, not bloc-worthy (a
-/// single transient toggle with no cross-widget consumer).
+/// error [AppToast]. Terms and privacy consent is collected at the onboarding
+/// consent checkpoint, not here.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({this.returnLocation, super.key});
 
@@ -40,14 +39,6 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final ValueNotifier<bool> _acceptedNotifier = ValueNotifier(false);
-
-  @override
-  void dispose() {
-    _acceptedNotifier.dispose();
-    super.dispose();
-  }
-
   void _dispatch(BuildContext context, String provider) {
     context.read<LoginBloc>().add(
       LoginEvent.socialRequested(
@@ -84,7 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return AppScaffold(
+    return OnboardingScaffold(
       safeArenaBottom: false,
       safeArenaTop: false,
       padding: EdgeInsets.all(AppSpacing.xl),
@@ -95,55 +86,50 @@ class _LoginScreenState extends State<LoginScreen> {
         listener: _loginListener,
         builder: (context, state) {
           final isLoading = state.status == AppBlocStatus.loading;
-          return ValueListenableBuilder<bool>(
-            valueListenable: _acceptedNotifier,
-            builder: (context, accepted, child) {
-              return Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Assets.images.imageWelcomeHero.image(
-                    height: 404.h,
-                    fit: BoxFit.contain,
-                  ),
-                  24.verticalSpace,
-                  Text(
-                    l10n.welcomeGivingJourneyTitle,
-                    textAlign: TextAlign.center,
-                    style: AppTypography.of(context).title.display.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w400,
-                      fontFamily: AppTokenFontFamilies.serif,
-                    ),
-                  ),
-                  24.verticalSpace,
-                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                    SocialLoginButton(
-                      label: l10n.loginContinueWithApple,
-                      icon: Assets.icons.iconApple,
-                      onPressed: isLoading
-                          ? null
-                          : () => _dispatch(context, SocialAuthProvider.apple),
-                    ),
-                    16.verticalSpace,
-                  ],
-                  SocialLoginButton(
-                    label: l10n.loginContinueWithGoogle,
-                    icon: Assets.icons.iconGoogle,
-                    onPressed: isLoading
-                        ? null
-                        : () => _dispatch(context, SocialAuthProvider.google),
-                  ),
-                  16.verticalSpace,
-                  SocialLoginButton(
-                    label: l10n.loginContinueWithFacebook,
-                    icon: Assets.icons.iconAppFacebook,
-                    onPressed: isLoading
-                        ? null
-                        : () => _dispatch(context, SocialAuthProvider.facebook),
-                  ),
-                ],
-              );
-            },
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Assets.images.imageWelcomeHero.image(
+                height: 404.h,
+                fit: BoxFit.contain,
+              ),
+              24.verticalSpace,
+              Text(
+                l10n.welcomeGivingJourneyTitle,
+                textAlign: TextAlign.center,
+                style: AppTypography.of(context).title.display.copyWith(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w400,
+                  fontFamily: AppTokenFontFamilies.serif,
+                ),
+              ),
+              24.verticalSpace,
+              if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                SocialLoginButton(
+                  label: l10n.loginContinueWithApple,
+                  icon: Assets.icons.iconApple,
+                  onPressed: isLoading
+                      ? null
+                      : () => _dispatch(context, SocialAuthProvider.apple),
+                ),
+                16.verticalSpace,
+              ],
+              SocialLoginButton(
+                label: l10n.loginContinueWithGoogle,
+                icon: Assets.icons.iconGoogle,
+                onPressed: isLoading
+                    ? null
+                    : () => _dispatch(context, SocialAuthProvider.google),
+              ),
+              16.verticalSpace,
+              SocialLoginButton(
+                label: l10n.loginContinueWithFacebook,
+                icon: Assets.icons.iconAppFacebook,
+                onPressed: isLoading
+                    ? null
+                    : () => _dispatch(context, SocialAuthProvider.facebook),
+              ),
+            ],
           );
         },
       ),

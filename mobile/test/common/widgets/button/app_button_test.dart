@@ -19,6 +19,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+    'applies size-based horizontal padding to buttons except text-only link',
+    (tester) async {
+      for (final variant in AppButtonVariant.values) {
+        for (final size in AppButtonSize.values) {
+          await tester.pumpWidget(
+            _harness(
+              AppButton(
+                label: 'Label',
+                size: size,
+                variant: variant,
+                onPressed: () {},
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+
+          final padding = tester.widget<Padding>(
+            find.byKey(AppButtonKey.contentPadding),
+          );
+          final expectedPadding = switch (size) {
+            AppButtonSize.s => 12.0,
+            AppButtonSize.m => 16.0,
+            AppButtonSize.l => 24.0,
+          };
+          final expectedHorizontalPadding = variant == AppButtonVariant.link
+              ? 0.0
+              : expectedPadding;
+
+          expect(
+            padding.padding,
+            EdgeInsets.symmetric(horizontal: expectedHorizontalPadding.r),
+          );
+        }
+      }
+    },
+  );
+
   for (final variant in AppButtonVariant.values) {
     for (final size in AppButtonSize.values) {
       testWidgets('renders $variant at size $size without exception', (
@@ -108,7 +146,7 @@ void main() {
 Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     home: Scaffold(body: child),
   ),
 );

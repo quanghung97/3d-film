@@ -23,6 +23,31 @@ function makeEm(rowsBySql) {
 }
 
 describe('PgQuotaStore', () => {
+  it('executes through a supplied transaction manager instead of the ambient manager', async () => {
+    const ambient = makeEm({ insert: [{ count: 99 }] });
+    const transactionExecute = jest.fn().mockResolvedValue([{ count: 1 }]);
+    const transactionContext = { id: 'tx-context' };
+    const tx = {
+      getConnection: () => ({ execute: transactionExecute }),
+      getTransactionContext: () => transactionContext,
+    };
+    const store = new PgQuotaStore(ambient.em);
+
+    const result = await store.incr(
+      'quota:u1:conversation-daily:20260616',
+      tx as never,
+    );
+
+    expect(result).toBe(1);
+    expect(ambient.execute).not.toHaveBeenCalled();
+    expect(transactionExecute).toHaveBeenCalledWith(
+      expect.stringContaining('INSERT INTO quota_counters'),
+      ['quota:u1:conversation-daily:20260616'],
+      'all',
+      transactionContext,
+    );
+  });
+
   it('incr upserts the current-day row and returns the count, with no inline cleanup query', async () => {
     const { em, execute } = makeEm({ insert: [{ count: 1 }] });
     const store = new PgQuotaStore(em);

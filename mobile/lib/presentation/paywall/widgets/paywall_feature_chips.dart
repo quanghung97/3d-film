@@ -3,13 +3,19 @@ import 'package:lifelight/common/widgets/feature_chip.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 
 class PaywallFeatureChips extends StatelessWidget {
-  const PaywallFeatureChips({required this.features, super.key});
+  const PaywallFeatureChips({
+    required this.features,
+    this.scrollKey,
+    super.key,
+  });
 
   final List<String> features;
+  final Key? scrollKey;
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      key: scrollKey,
       scrollDirection: Axis.horizontal,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,0 +1,688 @@
+import 'dart:async';
+import '../../support/conversation_location_test_doubles.dart';
+import '../../support/test_auth_bloc.dart';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_message_list.dart';
+
+void main() {
+  testWidgets('renders distinct user and assistant chat bubbles', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final bloc = _bloc(
+      _Repository(
+        _detail(
+          messages: [
+            _message('user-1', role: ConversationMessageRole.user),
+            _message(
+              'assistant-1',
+              content: 'A **complete** answer',
+              createdAt: 2,
+            ),
+          ],
+        ),
+      ),
+    );
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+
+    expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    expect(
+      find.byKey(ConversationDetailKey.messageRow('user-1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ConversationDetailKey.messageRow('assistant-1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ConversationDetailKey.messageBubble('user-1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ConversationDetailKey.messageBubble('assistant-1')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ConversationDetailKey.messageTimestamp('user-1')),
+      findsOneWidget,
+    );
+    expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+  });
+
+  testWidgets('keeps the composer disabled while assistant output streams', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(
+        messages: [
+          _message(
+            'assistant-1',
+            status: ConversationMessageStatus.generating,
+            content: 'Partial',
+          ),
+        ],
+      ),
+    );
+    final bloc = _bloc(repository);
+    addTearDown(() async {
+      await bloc.close();
+      await repository.closeStream();
+    });
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+
+    final field = tester.widget<TextField>(
+      find.byKey(ConversationComposeKey.questionField),
+    );
+    expect(field.enabled, isFalse);
+    expect(
+      find.byKey(ConversationDetailKey.messageContent('assistant-1')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('renders incomplete assistant content with its footer', (
+    tester,
+  ) async {
+    // The server withholds a failed assistant from the detail payload, so this
+    // footer is now reachable only from a live SSE error on an active message.
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(
+        messages: [
+          _message(
+            'assistant-1',
+            status: ConversationMessageStatus.generating,
+            isComplete: false,
+            content: 'Partial answer',
+            latestSequence: 1,
+          ),
+        ],
+      ),
+    );
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+    repository.streamController.add(
+      const ConversationErrorStreamEvent(
+        assistantMessageId: 'assistant-1',
+        sequence: 2,
+        code: 'AI-001',
+        partial: true,
+        refunded: true,
+      ),
+    );
+    await _settle(tester);
+
+    expect(
+      find.byKey(ConversationDetailKey.incompleteFooter('assistant-1')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('offers a retry for an unanswered user message', (tester) async {
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(
+        messages: [
+          _message(
+            'user-1',
+            role: ConversationMessageRole.user,
+            content: 'What should I eat today',
+          ),
+        ],
+      ),
+    );
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+
+    final retry = find.byKey(ConversationDetailKey.generationRetry('user-1'));
+    expect(retry, findsOneWidget);
+
+    await tester.tap(retry);
+    await _settle(tester);
+
+    expect(repository.retriedUserMessageIds, ['user-1']);
+  });
+
+  testWidgets('surfaces a toast when the follow-up send fails', (tester) async {
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(messages: [_message('assistant-1', content: 'An answer')]),
+    );
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.started('conversation-1'));
+    await _settle(tester);
+
+    repository.sendError = ApiException.customError(errorMessage: 'offline');
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.questionField),
+      'Can you explain that further?',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+    await _settle(tester);
+
+    expect(find.byKey(ConversationDetailKey.sendFailureToast), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('renders the compose empty state for a draft conversation', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final bloc = _bloc(_Repository(_detail(messages: [_message('a')])));
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.draftStarted());
+    await _settle(tester);
+
+    expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.description), findsOneWidget);
+    expect(find.byKey(ConversationComposeKey.sendAction), findsOneWidget);
+    // Without a conversation to wait for, the gate must already have resolved.
+    expect(find.byKey(ConversationComposeKey.sendLoading), findsNothing);
+  });
+
+  testWidgets('creates the conversation in place on the first draft send', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = _Repository(
+      _detail(messages: [_message('assistant-1', content: 'An answer')]),
+    );
+    final bloc = _bloc(repository);
+    // The reconciled snapshot has no active generation, so no SSE subscription
+    // opens: closing the unlistened controller here would never complete.
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.draftStarted());
+    await _settle(tester);
+
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.questionField),
+      'What should I focus on next?',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+    await _settle(tester);
+
+    expect(repository.createdInputs, hasLength(1));
+    expect(
+      repository.createdInputs.single.message,
+      'What should I focus on next?',
+    );
+    expect(find.byKey(ConversationComposeKey.content), findsNothing);
+    expect(
+      find.byKey(ConversationDetailKey.messageRow('assistant-1')),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('surfaces a toast when the draft send fails', (tester) async {
+    _setViewport(tester);
+    final repository = _Repository(_detail(messages: [_message('a')]))
+      ..createError = ApiException.customError(errorMessage: 'offline');
+    final bloc = _bloc(repository);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    bloc.add(const ConversationDetailEvent.draftStarted());
+    await _settle(tester);
+
+    await tester.enterText(
+      find.byKey(ConversationComposeKey.questionField),
+      'Show the error',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+    await _settle(tester);
+
+    expect(find.byKey(ConversationDetailKey.sendFailureToast), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+  });
+
+  testWidgets('requests older messages only after a user scroll', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final scrollController = ScrollController();
+    addTearDown(scrollController.dispose);
+    var requestCount = 0;
+
+    await tester.pumpWidget(
+      ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp(
+          theme: AppTheme.vedic,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ConversationMessageList(
+              messages: [
+                for (var index = 0; index < 20; index++)
+                  _message(
+                    'message-$index',
+                    content: 'Message $index with enough text to fill a row.',
+                    createdAt: index,
+                  ),
+              ],
+              scrollController: scrollController,
+              onOlderMessagesRequested: () => requestCount++,
+              isLoadingOlder: false,
+              hasOlderMessages: true,
+              olderPageError: false,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    scrollController.jumpTo(scrollController.position.maxScrollExtent);
+    await tester.pump();
+
+    unawaited(
+      scrollController.animateTo(
+        0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.linear,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(requestCount, 0);
+
+    scrollController.jumpTo(scrollController.position.maxScrollExtent);
+    await tester.pump();
+    await tester.drag(
+      find.byKey(ConversationDetailKey.scrollable),
+      const Offset(0, 2000),
+    );
+    await tester.pump();
+
+    expect(requestCount, greaterThan(0));
+  });
+
+  group('location permission prompt', () {
+    testWidgets('offers settings when access is denied forever', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.deniedForever,
+      );
+      final bloc = _bloc(
+        _Repository(_detail(messages: const [])),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      await _settle(tester);
+
+      expect(
+        find.byKey(ConversationDetailKey.locationSettingsDialog),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('stays hidden once access is granted', (tester) async {
+      _setViewport(tester);
+      final location = FakeLocationManager(testCoordinate());
+      final bloc = _bloc(
+        _Repository(_detail(messages: const [])),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      await _settle(tester);
+
+      expect(
+        find.byKey(ConversationDetailKey.locationSettingsDialog),
+        findsNothing,
+      );
+    });
+
+    testWidgets('opening settings leaves the app and closes the dialog', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.deniedForever,
+      );
+      final bloc = _bloc(
+        _Repository(_detail(messages: const [])),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      await _settle(tester);
+
+      await tester.tap(
+        find.byKey(ConversationDetailKey.locationSettingsConfirm),
+      );
+      await _settle(tester);
+
+      expect(location.openSettingsCalls, 1);
+      expect(
+        find.byKey(ConversationDetailKey.locationSettingsDialog),
+        findsNothing,
+      );
+    });
+
+    testWidgets('dismissing keeps the user in the conversation', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.deniedForever,
+      );
+      final bloc = _bloc(
+        _Repository(_detail(messages: const [])),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      await _settle(tester);
+
+      await tester.tap(
+        find.byKey(ConversationDetailKey.locationSettingsDismiss),
+      );
+      await _settle(tester);
+
+      expect(location.openSettingsCalls, 0);
+      expect(
+        find.byKey(ConversationDetailKey.locationSettingsDialog),
+        findsNothing,
+      );
+      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+    });
+
+    testWidgets('clears the prompt flag once the dialog closes', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final location = FakeLocationManager(
+        null,
+        LocationPermissionState.deniedForever,
+      );
+      final bloc = _bloc(
+        _Repository(_detail(messages: const [])),
+        location: location,
+      );
+      addTearDown(bloc.close);
+
+      await tester.pumpWidget(_harness(bloc));
+      await _settle(tester);
+      expect(bloc.state.showLocationSettingsPrompt, isTrue);
+
+      await tester.tap(
+        find.byKey(ConversationDetailKey.locationSettingsDismiss),
+      );
+      await _settle(tester);
+
+      // Without this the flag stays latched and the dialog never returns.
+      expect(bloc.state.showLocationSettingsPrompt, isFalse);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}
+
+ConversationDetailBloc _bloc(
+  _Repository repository, {
+  FakeLocationManager? location,
+}) => ConversationDetailBloc(
+  repository,
+  _Cache(),
+  location ?? FakeLocationManager(testCoordinate()),
+  testLanguageManager('en'),
+  _Ids(),
+  'user-1',
+);
+
+Widget _harness(ConversationDetailBloc bloc) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp(
+    navigatorKey: rootNavigatorKey,
+    theme: AppTheme.vedic,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: bloc),
+        // The composer gates its send action on a resolved entitlement.
+        BlocProvider<AuthBloc>(
+          create: (_) => TestAuthBloc.withQuota(remaining: 1, limit: 1),
+        ),
+      ],
+      child: const ConversationDetailScreen(),
+    ),
+  ),
+);
+
+void _setViewport(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(390, 844)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var index = 0; index < 8; index++) {
+    await tester.pump();
+  }
+}
+
+ConversationDetail _detail({required List<ConversationMessage> messages}) =>
+    ConversationDetail(
+      id: 'conversation-1',
+      title: 'Morning guidance',
+      settings: const ConversationSettings(
+        mode: 'western',
+        personaId: 'digital-soulmate',
+        language: 'en',
+      ),
+      messages: ConversationMessagePage(
+        messages: messages,
+        startCursor: null,
+        endCursor: null,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      ),
+      lastMessageAt: DateTime.utc(2026, 9, 16, 1),
+      createdAt: DateTime.utc(2026, 9, 16),
+    );
+
+ConversationMessage _message(
+  String id, {
+  ConversationMessageRole role = ConversationMessageRole.assistant,
+  ConversationMessageStatus status = ConversationMessageStatus.completed,
+  String content = 'Answer',
+  int createdAt = 1,
+  bool? isComplete,
+  int latestSequence = 0,
+}) => ConversationMessage(
+  id: id,
+  role: role,
+  content: content,
+  status: status,
+  isComplete: isComplete ?? status == ConversationMessageStatus.completed,
+  createdAt: DateTime.utc(2026, 9, 16, 0, createdAt),
+  latestEventSequence: latestSequence,
+);
+
+final class _Repository implements IConversationRepository {
+  _Repository(this.detail);
+
+  final ConversationDetail detail;
+  final streamController = StreamController<ConversationStreamEvent>();
+
+  /// Thrown by [sendMessage] to exercise follow-up failure surfaces.
+  ApiException? sendError;
+
+  @override
+  Future<ConversationPage> getConversations({String? after, int limit = 20}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<ConversationDetail> getConversation(
+    String conversationId, {
+    String? after,
+    int limit = 20,
+  }) async => detail;
+
+  /// Inputs recorded by the draft's create request.
+  final createdInputs = <CreateConversationInput>[];
+
+  /// Thrown by [createConversation] to exercise draft failure surfaces.
+  ApiException? createError;
+
+  @override
+  Future<SendMessageResult> createConversation(
+    CreateConversationInput input,
+  ) async {
+    createdInputs.add(input);
+    if (createError case final failure?) throw failure;
+    return const SendMessageResult(
+      conversationId: 'conversation-1',
+      userMessageId: 'user-1',
+      assistantMessageId: 'assistant-1',
+      generationStatus: ConversationGenerationStatus.queued,
+      latestEventSequence: 1,
+    );
+  }
+
+  @override
+  Future<SendMessageResult> sendMessage(
+    String conversationId,
+    SendMessageInput input,
+  ) async => throw sendError ?? UnimplementedError();
+
+  @override
+  Stream<ConversationStreamEvent> streamMessage(
+    String assistantMessageId, {
+    required int after,
+  }) => streamController.stream;
+
+  @override
+  Future<void> markConversationRead(String conversationId) async {}
+
+  @override
+  Future<void> reportMessage(String assistantMessageId, String reason) async {}
+
+  @override
+  Future<SendMessageResult> retryGeneration(
+    String conversationId,
+    String userMessageId,
+  ) async {
+    retriedUserMessageIds.add(userMessageId);
+    return SendMessageResult(
+      conversationId: conversationId,
+      userMessageId: userMessageId,
+      assistantMessageId: 'assistant-retry',
+      generationStatus: ConversationGenerationStatus.queued,
+      latestEventSequence: 3,
+    );
+  }
+
+  /// User messages a retry was requested for.
+  final retriedUserMessageIds = <String>[];
+
+  Future<void> closeStream() => streamController.close();
+}
+
+final class _Cache implements IConversationCache {
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {}
+
+  @override
+  Future<ConversationCacheEntry?> readConversation({
+    required String ownerUserId,
+    required String conversationId,
+  }) async => null;
+
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async => const [];
+
+  @override
+  Future<void> upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
+  }) async {}
+
+  @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
+  }) async {}
+
+  @override
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
+  }) async {}
+}
+
+final class _Ids implements IClientMessageIdGenerator {
+  @override
+  String generate() => '550e8400-e29b-41d4-a716-446655440000';
+}

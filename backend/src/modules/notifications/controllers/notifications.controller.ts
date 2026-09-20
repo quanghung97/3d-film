@@ -27,6 +27,7 @@ import { DeviceTokenService } from '../services/device-token.service';
 import { NotificationService } from '../services/notification.service';
 import {
   NotificationDto,
+  NotificationBadgeDto,
   RegisterDeviceTokenDto,
   UnregisterDeviceTokenDto,
 } from '../dto';
@@ -79,6 +80,15 @@ export class NotificationsController {
     @Query() query: PaginationQueryDto,
   ): Promise<PaginatedResponseDto<NotificationDto>> {
     return this.notificationService.listFeed(userId, query);
+  }
+
+  @Get('badge')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get the current unread notification badge count' })
+  @ApiResponse({ status: 200, description: 'Unread notification count' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  badge(@CurrentUserId() userId: string): Promise<NotificationBadgeDto> {
+    return this.notificationService.getUnreadCount(userId);
   }
 
   @Patch(':id/read')

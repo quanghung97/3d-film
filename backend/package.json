@@ -31,7 +31,9 @@
     "test:cov": "node --experimental-vm-modules node_modules/.bin/jest --coverage",
     "test:debug": "node --inspect-brk --experimental-vm-modules -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "test:e2e:store-schema": "STORE_SCHEMA_TEST_DATABASE=true jest --config ./test/jest-e2e.json test/modules/payment/payment-store.e2e-spec.ts"
+    "test:e2e:store-schema": "STORE_SCHEMA_TEST_DATABASE=true jest --config ./test/jest-e2e.json test/modules/payment/payment-store.e2e-spec.ts",
+    "deletion:discovery": "node scripts/deletion-targetability-discovery.mjs",
+    "quota:concurrency": "node scripts/quota-concurrency-check.mjs"
   },
   "dependencies": {
     "@apple/app-store-server-library": "^3.1.0",

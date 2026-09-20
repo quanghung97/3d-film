@@ -80,23 +80,20 @@ class PaywallScreen extends StatelessWidget {
           // final selectedId = state.selectedProductId;
           final selectedPlanType = state.selectedPlanType;
 
-          return Stack(
-            children: [
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: Assets.images.imagePaywallHero.image(
-                  fit: BoxFit.fitWidth,
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: Stack(
+              children: [
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: Assets.images.imagePaywallHero.image(
+                    fit: BoxFit.fitWidth,
+                  ),
                 ),
-              ),
-              //* Close and restore buttons
-              ..._buildActionsButton(context),
 
-              SafeArea(
-                child: SingleChildScrollView(
-                  key: PaywallKey.scrollView,
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                SafeArea(
                   child: Column(
                     children: [
                       240.verticalSpace,
@@ -123,7 +120,7 @@ class PaywallScreen extends StatelessWidget {
                       20.verticalSpace,
                       //* Row chip can scoll horizontally
                       PaywallFeatureChips(
-                        key: PaywallKey.featureChipsScroll,
+                        scrollKey: PaywallKey.featureChipsScroll,
                         features: selectedPlanType.features,
                       ),
                       24.verticalSpace,
@@ -133,6 +130,7 @@ class PaywallScreen extends StatelessWidget {
                         products: state.products,
                       ),
                       16.verticalSpace,
+                      const Spacer(),
                       AppButton(
                         label: l10n.paywallCta,
                         buttonKey: PaywallKey.startTrialButton,
@@ -149,8 +147,11 @@ class PaywallScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-              ),
-            ],
+
+                //* Close and restore buttons
+                ..._buildActionsButton(context),
+              ],
+            ),
           );
         },
       ),
@@ -164,33 +165,45 @@ class PaywallScreen extends StatelessWidget {
   }) {
     return SizedBox(
       width: double.infinity,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: products
-            .map((product) {
-              final plan = product.productId;
-              return Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(
-                    right: plan != products.last.productId ? 16.w : 0,
+      child: IntrinsicHeight(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: products.isEmpty
+              ? List.generate(
+                  2,
+                  (index) => Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: index != 1 ? 16.w : 0),
+                      child: const PlanCardSkeleton(),
+                    ),
                   ),
-                  child: PlanCard(
-                    key: PaywallKey.planCard(plan.wireValue),
-                    fullWidth: true,
-                    onTap: () {
-                      context.read<PaywallBloc>().add(
-                        PaywallEvent.planSelected(plan),
+                )
+              : products
+                    .map((product) {
+                      final plan = product.productId;
+                      return Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            right: plan != products.last.productId ? 16.w : 0,
+                          ),
+                          child: PlanCard(
+                            key: PaywallKey.planCard(plan.wireValue),
+                            fullWidth: true,
+                            onTap: () {
+                              context.read<PaywallBloc>().add(
+                                PaywallEvent.planSelected(plan),
+                              );
+                            },
+                            planType: plan,
+                            isActive: plan == selectedPlanType,
+                            priceDisplay: product.priceDisplay,
+                            priceKey: PaywallKey.planPrice(plan.wireValue),
+                          ),
+                        ),
                       );
-                    },
-                    planType: plan,
-                    isActive: plan == selectedPlanType,
-                    priceDisplay: product.priceDisplay,
-                    priceKey: PaywallKey.planPrice(plan.wireValue),
-                  ),
-                ),
-              );
-            })
-            .toList(growable: false),
+                    })
+                    .toList(growable: false),
+        ),
       ),
     );
   }
@@ -199,7 +212,7 @@ class PaywallScreen extends StatelessWidget {
     return [
       Positioned(
         top: 40.h,
-        left: 16.w,
+        left: 0,
         child: IconButton(
           key: PaywallKey.closeButton,
           onPressed: () =>
@@ -213,7 +226,7 @@ class PaywallScreen extends StatelessWidget {
       ),
       Positioned(
         top: 40.h,
-        right: 16.w,
+        right: 0,
         child: IconButton(
           key: PaywallKey.restoreButton,
           onPressed: () => _requestRestore(context),

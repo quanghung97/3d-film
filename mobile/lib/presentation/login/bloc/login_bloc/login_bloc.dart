@@ -36,12 +36,14 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
   ) async {
     emit(state.copyWith(status: AppBlocStatus.loading, error: null));
     try {
-      final idToken = await _socialAuthService.getIdToken(event.provider);
+      final result = await _socialAuthService.signIn(event.provider);
       final session = await _authRepository.loginWithSocial(
         provider: event.provider,
-        idToken: idToken,
+        idToken: result.idToken,
         language: event.language,
         timezone: event.timezone,
+        authorizationCode: result.authorizationCode,
+        fullName: result.fullName,
       );
       final resolvedSession = session.copyWith(
         user: session.user.copyWith(plan: session.entitlement.plan),
@@ -50,13 +52,22 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(
         state.copyWith(status: AppBlocStatus.success, session: resolvedSession),
       );
+    } on SocialSignInCancelledException {
+      // The user dismissed the provider sheet: nothing failed, so return to
+      // idle without an error for the screen to announce.
+      emit(state.copyWith(status: AppBlocStatus.initial, error: null));
     } on ApiException catch (e) {
       emit(state.copyWith(status: AppBlocStatus.failure, error: e));
     } catch (e) {
+      // A native SDK fault (missing id token, misconfigured client) reaches
+      // here. It is a genuine failure and must stay visible — classifying it
+      // as a client error would hide it behind the cancellation path.
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
-          error: ApiException.error(e),
+          error: ApiException.error(e).copyWith(
+            kind: ApiExceptionKind.unknown,
+          ),
         ),
       );
     }

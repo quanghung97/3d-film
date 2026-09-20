@@ -1,4 +1,6 @@
 import { EntitySchema } from '@mikro-orm/core';
+
+import { AccountDeletionState } from '@/modules/account-deletion/enums';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
 import {
   InterpretationLength,
@@ -7,6 +9,10 @@ import {
   SexualOrientation,
 } from '@/modules/onboarding/enums';
 import { UserNameSource, UserRole } from '../enums';
+import {
+  ConversationMode,
+  ConversationPersonaId,
+} from '@/modules/conversation/enums';
 
 /**
  * USER — account created/loaded via social OAuth (docs/design/database/user.md).
@@ -26,6 +32,9 @@ export class User extends BaseEntity {
   avatarUrl?: string | null;
   timezone!: string;
   role: UserRole = UserRole.USER;
+  conversationMode: ConversationMode = ConversationMode.WESTERN;
+  conversationPersonaId: ConversationPersonaId =
+    ConversationPersonaId.DIGITAL_SOULMATE;
   // ⬇ F02 onboarding columns (Task 3) — all additive/defaulted, safe on existing rows.
   gender?: ProfileGender;
   sexualOrientation?: SexualOrientation;
@@ -58,15 +67,51 @@ export class User extends BaseEntity {
   // ⬇ Wave-2 (F06 home) — additive flag set to true on first GET /home.
   // Additive, default false; safe on existing rows (immutable-additive rule).
   lifeMapHomeVisited: boolean = false;
+  // ⬇ Permanent account deletion (Task 1) — `deletionState`, not `deletedAt`,
+  // is the authoritative permanence signal (database reference, "Altered
+  // tables"). `deletedAt` alone still means "legacy restorable".
+  // Typed as the enum, not a bare string: a comparison against an
+  // AccountDeletionState member is otherwise unchecked and can be silently
+  // always-false. The DB column stays `text` + CHECK (house convention).
+  deletionState: AccountDeletionState = AccountDeletionState.ACTIVE;
+  deletionRequestedAt?: Date;
+  // Backfilled by Task 3's M2 migration; indexed for the retention sweep's
+  // ownership guard and the single-active-owner partial unique index below.
+  quotaSubjectId?: string;
 }
 
 export const userSchema = new EntitySchema<User, BaseEntity>({
   class: User,
   extends: baseEntitySchema,
   tableName: 'users',
+  checks: [
+    {
+      name: 'users_deletion_state_check',
+      expression: `"deletion_state" in ('active', 'deletion_pending', 'purging')`,
+    },
+  ],
   indexes: [
     { properties: ['email'] },
     { properties: ['deletedAt'], name: 'users_deleted_at_index' },
+    { properties: ['quotaSubjectId'], name: 'users_quota_subject_id_index' },
+    // Partial — almost every row is 'active', so the index stays tiny.
+    {
+      name: 'users_deletion_state_index',
+      properties: ['deletionState'],
+      where: `"deletion_state" <> 'active'`,
+    },
+  ],
+  uniques: [
+    // Enforces the single-active-owner invariant (amendment 2): a quota
+    // subject has at most one ACTIVE application-account owner. Rows being
+    // deleted drop out of the index entirely (deletion_state <> 'active'),
+    // so a purged account never blocks a re-registration. See the database
+    // reference, "Single-active-owner invariant".
+    {
+      name: 'users_active_quota_subject_unique',
+      properties: ['quotaSubjectId'],
+      where: `"quota_subject_id" is not null and "deletion_state" = 'active'`,
+    },
   ],
   properties: {
     email: { type: 'string', nullable: true },
@@ -76,6 +121,18 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
     avatarUrl: { type: 'string', fieldName: 'avatar_url', nullable: true },
     timezone: { type: 'string', default: 'UTC' },
     role: { type: 'string', default: UserRole.USER, nullable: false },
+    conversationMode: {
+      type: 'string',
+      fieldName: 'conversation_mode',
+      default: ConversationMode.WESTERN,
+      nullable: false,
+    },
+    conversationPersonaId: {
+      type: 'string',
+      fieldName: 'conversation_persona_id',
+      default: ConversationPersonaId.DIGITAL_SOULMATE,
+      nullable: false,
+    },
     gender: { type: 'text', nullable: true },
     sexualOrientation: {
       type: 'text',
@@ -141,6 +198,21 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
       type: 'boolean',
       fieldName: 'life_map_home_visited',
       default: false,
+    },
+    deletionState: {
+      type: 'text',
+      fieldName: 'deletion_state',
+      default: 'active',
+    },
+    deletionRequestedAt: {
+      type: 'Date',
+      fieldName: 'deletion_requested_at',
+      nullable: true,
+    },
+    quotaSubjectId: {
+      type: 'uuid',
+      fieldName: 'quota_subject_id',
+      nullable: true,
     },
   },
 });

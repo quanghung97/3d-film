@@ -1,0 +1,122 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/widgets/conversation_summary_card.dart';
+
+void main() {
+  group('ConversationSummaryCard preview', () {
+    testWidgets('renders the preview as markdown rather than raw syntax', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(_card('The **moon** is in _Leo_ tonight')),
+      );
+
+      final styles = _previewStyles(tester);
+
+      expect(
+        _previewText(tester),
+        startsWith('The moon is in Leo tonight'),
+        reason: 'markdown markers must not reach the reader',
+      );
+      expect(
+        styles.any((style) => style.fontWeight == FontWeight.bold),
+        isTrue,
+        reason: '**moon** must render bold',
+      );
+      expect(
+        styles.any((style) => style.fontStyle == FontStyle.italic),
+        isTrue,
+        reason: '_Leo_ must render italic',
+      );
+    });
+
+    testWidgets('keeps the preview clamped to one ellipsized line', (
+      tester,
+    ) async {
+      await tester.pumpWidget(_harness(_card('A very long answer. ' * 40)));
+
+      final preview = tester.widget<MarkdownPreview>(
+        find.byKey(ConversationListKey.conversationPreview('c1')),
+      );
+
+      expect(preview.maxLines, 1);
+      expect(preview.overflow, TextOverflow.ellipsis);
+    });
+
+    testWidgets('dims every markdown style, not just the plain text', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(_card('Plain **bold** and `code` and _italic_')),
+      );
+
+      final colored = _previewStyles(
+        tester,
+      ).where((style) => style.color != null).toList();
+
+      expect(colored, isNotEmpty);
+      for (final style in colored) {
+        expect(
+          style.color!.a,
+          closeTo(0.7, 0.001),
+          reason: 'bold/code spans must stay as dimmed as the plain text',
+        );
+      }
+    });
+  });
+}
+
+/// Every style applied inside the rendered preview span tree.
+List<TextStyle> _previewStyles(WidgetTester tester) {
+  final rendered = tester.widget<Text>(
+    find.descendant(
+      of: find.byType(MarkdownPreview),
+      matching: find.byType(Text),
+    ),
+  );
+  return _flatten(
+    rendered.textSpan! as TextSpan,
+  ).whereType<TextStyle>().toList();
+}
+
+String _previewText(WidgetTester tester) {
+  final rendered = tester.widget<Text>(
+    find.descendant(
+      of: find.byType(MarkdownPreview),
+      matching: find.byType(Text),
+    ),
+  );
+  return rendered.textSpan!.toPlainText();
+}
+
+List<TextStyle?> _flatten(TextSpan span) => [
+  span.style,
+  for (final child in span.children ?? const <InlineSpan>[])
+    if (child is TextSpan) ..._flatten(child),
+];
+
+Widget _card(String preview) => ConversationSummaryCard(
+  conversation: ConversationSummary(
+    id: 'c1',
+    title: 'Tonight',
+    latestMessagePreview: preview,
+    latestGenerationStatus: ConversationGenerationStatus.completed,
+    hasUnreadReply: false,
+    lastMessageAt: DateTime.utc(2026, 9, 17),
+    createdAt: DateTime.utc(2026, 9, 17),
+  ),
+  onTap: () {},
+);
+
+Widget _harness(Widget child) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.vedic,
+    home: Scaffold(body: child),
+  ),
+);

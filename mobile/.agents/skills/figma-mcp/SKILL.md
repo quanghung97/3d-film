@@ -82,8 +82,8 @@ conversion also needs the pinned Dart formatter and, for structural tokens,
 ## Mandatory rules
 
 These are non-negotiable because getting them wrong either breaks the workflow
-for the next run or leaks a credential -- everything else in this skill is a
-default you can deviate from with good reason.
+for the next run, leaks a credential, or violates design fidelity. Workflow
+examples outside these rules are defaults that can be adapted with good reason.
 
 1. Send authenticated API requests only to `https://api.figma.com`. Download
    exported assets from URLs returned by that API without forwarding the token.
@@ -127,6 +127,10 @@ default you can deviate from with good reason.
     `references/section-handoff.md`. Link each requested section and each reused
     or new component to its verified Figma source and implementation. A parent
     screen link alone is insufficient.
+
+18. Follow [Figma → Flutter token fidelity](../../rules/figma-flutter-tokens.md)
+    for every text style and color. Preserve exact variants and bindings; never
+    approximate missing mappings with local overrides or guessed opacity.
 
 ## Workflow
 
@@ -365,13 +369,19 @@ rather than guessing from the raw JSON field names.
 
 - Use Flutter primitives for simple shapes, dividers, gradients, shadows,
   and existing icons.
-- Use SVG for simple, compatible vector assets.
-- Use raster images for photos, image fills, blur-heavy artwork, complex
-  masks, and unsupported SVG effects.
+- Format priority for exported icons/images: **SVG first, then WebP, then
+  PNG.** Export SVG when the node is a compatible vector (icons, simple
+  illustrations, unsupported-alpha-free shapes). When the content must be
+  raster (photos, image fills, blur-heavy artwork, complex masks, or SVG
+  effects Flutter can't render), export PNG via `export_figma_assets.py`
+  (the Figma REST API has no WebP render format) and convert that PNG to
+  WebP with `cwebp` (e.g. `-q 100` for lossless-equivalent quality) before
+  adding it to `assets/`. Ship the PNG only when WebP cannot represent the
+  asset correctly or an existing exception applies (exact alpha precision,
+  screenshots/goldens used for pixel diffing, launcher icon/splash assets
+  required by `flutter_launcher_icons`/`flutter_native_splash`, or another
+  concrete platform requirement) -- record which exception applies.
 - Do not export normal UI text as an image.
-- Do not force every PNG to WebP -- preserve PNG where exact alpha,
-  screenshots, goldens, icons, splash assets, or a platform requirement
-  needs it.
 
 ### 12. Write tests, verify RED, then implement
 
@@ -477,6 +487,8 @@ Fix differences in this order (cheap, high-impact fixes first):
 - no unexplained layout displacement;
 - no missing content, clipping, or overflow;
 - typography, colors, opacity, borders, and radii match;
+- exported icons/images follow the SVG -> WebP -> PNG priority, with any PNG
+  choice tied to a documented exception (step 11);
 - `flutter analyze` and relevant tests pass;
 - screenshot capture conditions are documented (device/simulator, OS
   chrome cropped, scale used);
@@ -528,5 +540,6 @@ rather than an unqualified "pixel-perfect."
 | Resizing mismatched screenshots to force a comparison | Normalize per `references/visual-verification.md`; don't let the script silently resize |
 | Claiming "pixel-perfect" without running `compare_screenshots.py` | Always report the measured percentage and tolerance |
 | Skipping `const` constructors | Add `const` wherever valid |
-| Converting every exported PNG to WebP without exception | Keep PNG where alpha/platform requirements need it |
+| Exporting a raster asset as PNG by default | Use the SVG -> WebP -> PNG priority (step 11); PNG only for a documented exception |
+| Exporting a compatible vector node as PNG/WebP | Export SVG first when the node is vector-compatible |
 | Introducing ScreenUtil/new token classes into a repo that doesn't use them | Match existing repo conventions (step 9) |

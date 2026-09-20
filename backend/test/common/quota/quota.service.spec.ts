@@ -222,7 +222,6 @@ describe('QuotaService', () => {
       expect(store.counters.get(key)).toBe(1);
     });
 
-
     it('sets a TTL (end-of-month) on the key when a reservation succeeds', async () => {
       const { service, store } = makePremiumService();
       const now = new Date('2026-06-16T10:00:00.000Z');
@@ -246,6 +245,123 @@ describe('QuotaService', () => {
 
       await service.rollback(premiumUser, 'affirmation_regen', now);
       expect(store.counters.get(key)).toBe(0);
+    });
+  });
+
+  describe('transaction-aware reservation/refund', () => {
+    it('forwards the caller transaction to reserve store operations and returns the quota key', async () => {
+      const { service, store } = makePremiumService();
+      const tx = { name: 'caller transaction' };
+      const now = new Date('2026-06-16T10:00:00.000Z');
+
+      const key = await service.reserve(
+        premiumUser,
+        'conversation-daily',
+        tx as never,
+        now,
+        'UTC',
+      );
+
+      expect(key).toBe('quota:u2:conversation-daily:20260616');
+      expect(store.incr).toHaveBeenCalledWith(key, tx);
+      expect(store.expire).toHaveBeenCalledWith(key, expect.any(Number), tx);
+    });
+
+    it('refunds the exact stored quota key through the caller transaction', async () => {
+      const { service, store } = makePremiumService();
+      const tx = { name: 'caller transaction' };
+      const storedKey = 'quota:u2:conversation-daily:20260615';
+
+      await service.refundByKey(
+        {
+          userId: premiumUser.userId,
+          taskType: 'conversation-daily',
+          quotaKey: storedKey,
+          idempotencyKey: 'assistant-1',
+        },
+        tx as never,
+      );
+
+      expect(store.decr).toHaveBeenCalledWith(storedKey, tx);
+    });
+
+    it('forwards the caller transaction when releasing a rejected reservation', async () => {
+      const { service, store } = makePremiumService();
+      const tx = { name: 'caller transaction' };
+      const now = new Date('2026-06-16T10:00:00.000Z');
+
+      await service.reserve(
+        premiumUser,
+        'conversation-daily',
+        tx as never,
+        now,
+        'UTC',
+      );
+      await service.reserve(
+        premiumUser,
+        'conversation-daily',
+        tx as never,
+        now,
+        'UTC',
+      );
+      await service.reserve(
+        premiumUser,
+        'conversation-daily',
+        tx as never,
+        now,
+        'UTC',
+      );
+      await expect(
+        service.reserve(
+          premiumUser,
+          'conversation-daily',
+          tx as never,
+          now,
+          'UTC',
+        ),
+      ).rejects.toBeInstanceOf(AppException);
+
+      expect(store.decr).toHaveBeenCalledWith(
+        'quota:u2:conversation-daily:20260616',
+        tx,
+      );
+    });
+  });
+
+  describe('remaining', () => {
+    it('reports the full tier limit before anything is reserved', async () => {
+      const { service } = makeFreeService();
+
+      await expect(
+        service.remaining(freeUser, 'conversation-daily'),
+      ).resolves.toEqual({ remaining: 1, limit: 1 });
+    });
+
+    it('drops to zero once the only free slot is reserved', async () => {
+      const { service } = makeFreeService();
+      await service.checkAndReserve(freeUser, 'conversation-daily');
+
+      await expect(
+        service.remaining(freeUser, 'conversation-daily'),
+      ).resolves.toEqual({ remaining: 0, limit: 1 });
+    });
+
+    it('reports the premium limit for a pro user', async () => {
+      const { service } = makePremiumService();
+      await service.checkAndReserve(premiumUser, 'conversation-daily');
+
+      await expect(
+        service.remaining(premiumUser, 'conversation-daily'),
+      ).resolves.toEqual({ remaining: 2, limit: 3 });
+    });
+
+    it('never reports a negative remaining count', async () => {
+      const { store, service } = makeFreeService();
+      store.counters.set(service.periodKey('u1', 'conversation-daily'), 5);
+
+      await expect(
+        service.remaining(freeUser, 'conversation-daily'),
+      ).resolves.toEqual({ remaining: 0, limit: 1 });
     });
   });
 
@@ -284,6 +400,145 @@ describe('QuotaService', () => {
 
       await expect(service.runAtomic(em as never, work)).rejects.toBe(boom);
       expect(committed).toBe(false);
+    });
+  });
+
+  // Task 3 — `quota:{quotaSubjectId}:...` key format (database reference M2).
+  describe('subject-keyed counters (QUOTA_SUBJECT_KEYS_ENABLED)', () => {
+    const SUBJECT_ID = '11111111-1111-1111-1111-111111111111';
+
+    const makeSubjectService = (
+      subjectId: string | null,
+      overrides: { subjectKeysEnabled?: boolean } = {},
+    ) => {
+      const store = makeStore();
+      const entitlement: jest.Mocked<EntitlementReader> = {
+        isPremium: jest.fn().mockResolvedValue(true),
+        getTier: jest.fn().mockResolvedValue('pro'),
+        invalidate: jest.fn(),
+      };
+      const execute = jest.fn(async () => [
+        { quota_subject_id: subjectId },
+      ]);
+      const em = { getConnection: () => ({ execute }) };
+      const config = {
+        quota: {
+          subjectKeysEnabled: overrides.subjectKeysEnabled ?? true,
+        },
+      };
+      return {
+        store,
+        execute,
+        service: new QuotaService(store, entitlement, em, config),
+      };
+    };
+
+    it('regression — split_part(key, \':\', 4) still isolates the bucket for the new format (segment 4, no embedded colon)', () => {
+      const { service } = makeSubjectService(SUBJECT_ID);
+      const key = service.periodKey(SUBJECT_ID, 'story', new Date('2026-06-16T00:00:00Z'), 'UTC');
+
+      // split_part(key, ':', 4) ≡ key.split(':')[3] (1-indexed vs 0-indexed).
+      const bucket = key.split(':')[3];
+      expect(bucket).toBe('20260616');
+      expect(key.split(':')).toHaveLength(4);
+    });
+
+    it('gated off (QUOTA_SUBJECT_KEYS_ENABLED=false) — reserve writes the legacy quota:{userId}:... key unchanged', async () => {
+      const { store, service, execute } = makeSubjectService(SUBJECT_ID, {
+        subjectKeysEnabled: false,
+      });
+
+      const now = new Date('2026-06-16T00:00:00Z');
+      await service.checkAndReserve({ userId: 'u1' }, 'story', now, 'UTC');
+
+      expect(execute).not.toHaveBeenCalled();
+      expect(store.incr).toHaveBeenCalledWith('quota:u1:story:20260616');
+    });
+
+    it('gated on — reserve writes to the subject key, not the legacy user key', async () => {
+      const { store, service } = makeSubjectService(SUBJECT_ID);
+      const now = new Date('2026-06-16T00:00:00Z');
+      // Caller-owned transaction (e.g. conversation.service.ts) — the lookup
+      // must go through IT, not the ambient `em`, to read-your-own-writes.
+      const tx = {
+        getConnection: () => ({
+          execute: jest.fn(async () => [{ quota_subject_id: SUBJECT_ID }]),
+        }),
+        getTransactionContext: () => ({}),
+      };
+
+      const key = await service.reserve(
+        { userId: 'u1' },
+        'story',
+        tx as never,
+        now,
+        'UTC',
+      );
+
+      expect(key).toBe(`quota:${SUBJECT_ID}:story:20260616`);
+      expect(store.incr).toHaveBeenCalledWith(key, tx);
+    });
+
+    it('gated on but the user has no resolved subject yet — falls back to the legacy key', async () => {
+      const { store, service } = makeSubjectService(null);
+      const now = new Date('2026-06-16T00:00:00Z');
+      const tx = {
+        getConnection: () => ({
+          execute: jest.fn(async () => [{ quota_subject_id: null }]),
+        }),
+        getTransactionContext: () => ({}),
+      };
+
+      const key = await service.reserve(
+        { userId: 'u1' },
+        'story',
+        tx as never,
+        now,
+        'UTC',
+      );
+
+      expect(key).toBe('quota:u1:story:20260616');
+      expect(store.incr).toHaveBeenCalledWith(key, tx);
+    });
+
+    it('dual-read — remaining() reads the subject key first', async () => {
+      const { store, service } = makeSubjectService(SUBJECT_ID);
+      const now = new Date('2026-06-16T00:00:00Z');
+      store.counters.set(`quota:${SUBJECT_ID}:story:20260616`, 1);
+
+      const result = await service.remaining({ userId: 'u1' }, 'story', now, 'UTC');
+
+      expect(result).toEqual({ remaining: 0, limit: 1 });
+    });
+
+    it('dual-read — remaining() falls back to the legacy key when the subject key has no usage yet', async () => {
+      const { store, service } = makeSubjectService(SUBJECT_ID);
+      const now = new Date('2026-06-16T00:00:00Z');
+      // Usage recorded before the migration, under the legacy key only.
+      store.counters.set('quota:u1:story:20260616', 1);
+
+      const result = await service.remaining({ userId: 'u1' }, 'story', now, 'UTC');
+
+      expect(result).toEqual({ remaining: 0, limit: 1 });
+    });
+
+    it('refund accepts BOTH the legacy and subject-keyed formats — refund is format-agnostic', async () => {
+      const { store } = makeSubjectService(SUBJECT_ID);
+      const entitlement: jest.Mocked<EntitlementReader> = {
+        isPremium: jest.fn().mockResolvedValue(true),
+        getTier: jest.fn().mockResolvedValue('pro'),
+        invalidate: jest.fn(),
+      };
+      const service = new QuotaService(store, entitlement);
+
+      await service.refund('quota:u1:story:20260616', {} as never);
+      await service.refund(`quota:${SUBJECT_ID}:story:20260616`, {} as never);
+
+      expect(store.decr).toHaveBeenCalledWith('quota:u1:story:20260616', {});
+      expect(store.decr).toHaveBeenCalledWith(
+        `quota:${SUBJECT_ID}:story:20260616`,
+        {},
+      );
     });
   });
 });

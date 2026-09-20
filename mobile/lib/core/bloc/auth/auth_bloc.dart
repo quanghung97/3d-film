@@ -1,16 +1,18 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/auth/i_social_auth_service.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
-import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
-import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
-import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
+
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/shared/extensions/string_extensions.dart';
 
@@ -33,29 +35,44 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     this._authRepository,
     this._localAuthSession,
     this._userRepository,
-    this._paymentRepository,
-  ) : super(const AuthState.initial()) {
+    this._paymentRepository, {
+    IConversationCache? conversationCache,
+    ISocialAuthService? socialAuthService,
+  })
+    // Keep the public parameter name for Injectable while keeping the field
+    // private to the auth coordinator.
+    // ignore: prefer_initializing_formals
+    : _conversationCache = conversationCache,
+       // ignore: prefer_initializing_formals
+       _socialAuthService = socialAuthService,
+       super(const AuthState.initial()) {
     on<AuthStartupRequested>(_onStartupRequested);
     on<AuthSessionAdopted>(_onSessionAdopted);
     on<AuthEntitlementRefreshRequested>(_onEntitlementRefreshRequested);
     on<AuthEntitlementSnapshotReceived>(_onEntitlementSnapshotReceived);
     on<AuthEntitlementSnapshotApplied>(_onEntitlementSnapshotApplied);
     on<AuthLoginSucceeded>(_onLoginSucceeded);
+    on<AuthUserUpdated>(_onUserUpdated);
     on<AuthOnboardingSnapshotUpdated>(_onOnboardingSnapshotUpdated);
     on<AuthOnboardingSessionSaved>(_onOnboardingSessionSaved);
     on<AuthLoggedOut>(_onLoggedOut);
+    on<AuthSessionExpired>(_onSessionExpired);
+    on<AuthDeleteAccount>(_onDeleteAccount);
   }
 
   final IAuthRepository _authRepository;
   final LocalAuthSessionStore _localAuthSession;
   final IUserRepository _userRepository;
   final IPaymentRepository _paymentRepository;
+  final IConversationCache? _conversationCache;
+  final ISocialAuthService? _socialAuthService;
   int _entitlementRequestId = 0;
 
   Future<void> _onStartupRequested(
     AuthStartupRequested event,
     Emitter<AuthState> emit,
   ) async {
+    final previousOwnerId = state.user?.id;
     emit(const AuthState.loading());
 
     UserEntity? user;
@@ -69,18 +86,24 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } on ApiException catch (e) {
       if (e.isUnauthorized) {
-        emit(const AuthState.unauthenticated());
+        await _clearConversationCache(previousOwnerId);
+        emit(_unauthenticatedFor(e));
         return;
       }
       user = session?.cachedUser;
     }
 
     if (user case final currentUser?) {
+      await _clearConversationCacheIfAccountChanged(
+        previousOwnerId,
+        currentUser.id,
+      );
       _emitUserState(emit, currentUser, isColdStartSession: true);
       add(const AuthEvent.entitlementRefreshRequested());
       return;
     }
 
+    await _clearConversationCache(previousOwnerId);
     emit(const AuthState.unauthenticated());
   }
 
@@ -92,6 +115,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final user = event.session.user.copyWith(
       plan: event.session.entitlement.plan,
     );
+    await _clearConversationCacheIfAccountChanged(state.user?.id, user.id);
     ++_entitlementRequestId;
     try {
       await _localAuthSession.updateCachedUser(user);
@@ -110,6 +134,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     final requestId = ++_entitlementRequestId;
     final userId = user.id;
+    _emitUserState(emit, user, isRefreshingEntitlement: true);
     try {
       final snapshot = await _paymentRepository.getEntitlement();
       add(
@@ -125,7 +150,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
       if (error.isUnauthorized) {
         await _localAuthSession.clear();
-        emit(const AuthState.unauthenticated());
+        await _clearConversationCache(userId);
+        emit(_unauthenticatedFor(error));
         return;
       }
       _emitUserState(emit, user, entitlementRefreshError: error);
@@ -181,6 +207,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     PaymentStateSnapshotEntity? paymentState,
     ApiException? entitlementRefreshError,
     bool? isColdStartSession,
+    bool isRefreshingEntitlement = false,
   }) {
     final shouldUseColdStartProfileCheck =
         isColdStartSession ??
@@ -190,13 +217,18 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           _ => false,
         };
 
+    // A refresh keeps the previous snapshot on screen while it runs, so the
+    // quota copy does not blank out between two known-good values.
+    final resolvedPaymentState = paymentState ?? state.paymentState;
+
     if (!user.hasCompletedOnboarding) {
       emit(
         AuthState.onboardingRequired(
           user,
-          paymentState: paymentState,
+          paymentState: resolvedPaymentState,
           entitlementRefreshError: entitlementRefreshError,
           isColdStartSession: shouldUseColdStartProfileCheck,
+          isRefreshingEntitlement: isRefreshingEntitlement,
         ),
       );
       return;
@@ -205,8 +237,9 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(
       AuthState.authenticated(
         user,
-        paymentState: paymentState,
+        paymentState: resolvedPaymentState,
         entitlementRefreshError: entitlementRefreshError,
+        isRefreshingEntitlement: isRefreshingEntitlement,
       ),
     );
   }
@@ -215,7 +248,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLoginSucceeded event,
     Emitter<AuthState> emit,
   ) async {
+    await _clearConversationCacheIfAccountChanged(
+      state.user?.id,
+      event.user.id,
+    );
     _emitUserState(emit, event.user, isColdStartSession: false);
+  }
+
+  void _onUserUpdated(AuthUserUpdated event, Emitter<AuthState> emit) {
+    if (state case final AuthAuthenticated current) {
+      emit(current.copyWith(user: event.user));
+    }
   }
 
   void _onOnboardingSnapshotUpdated(
@@ -225,13 +268,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthState.onboardingRequired(event.user));
   }
 
-  void _onOnboardingSessionSaved(
+  Future<void> _onOnboardingSessionSaved(
     AuthOnboardingSessionSaved event,
     Emitter<AuthState> emit,
-  ) {
+  ) async {
     final user = event.session.user.copyWith(
       plan: event.session.entitlement.plan,
     );
+    await _clearConversationCacheIfAccountChanged(state.user?.id, user.id);
     _emitUserState(emit, user, isColdStartSession: false);
   }
 
@@ -239,70 +283,170 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     AuthLoggedOut event,
     Emitter<AuthState> emit,
   ) async {
+    if (state is AuthAuthenticated) {
+      emit(
+        (state as AuthAuthenticated).copyWith(
+          logoutStatus: AppBlocStatus.loading,
+          logoutError: null,
+        ),
+      );
+    }
+    var ownerId = state.user?.id;
     try {
+      if (ownerId == null) {
+        try {
+          ownerId = (await _localAuthSession.read())?.cachedUser.id;
+        } catch (_) {
+          // A malformed cached profile must not prevent remote logout.
+        }
+      }
       if (await _localAuthSession.hasSession()) {
         await _authRepository.logout();
       }
     } on ApiException {
       // A network/server failure must not keep the user signed in locally.
     } finally {
-      await _localAuthSession.clear();
-      await _emitUnauthenticated(emit);
+      await _clearAllDataAndLogout(ownerId, emit, reason: event.reason);
     }
   }
 
-  Future<void> _emitUnauthenticated(Emitter<AuthState> emit) async {
-    emit(const AuthState.unauthenticated());
+  /// Tears down a session the backend has already rejected.
+  ///
+  /// Unlike [_onLoggedOut] this never calls the logout endpoint: the
+  /// credential is dead, so the call could only earn another 401. The reason
+  /// carries the backend's own code so the user is told their session ended
+  /// rather than that they signed out successfully.
+  Future<void> _onSessionExpired(
+    AuthSessionExpired event,
+    Emitter<AuthState> emit,
+  ) async {
+    var ownerId = state.user?.id;
+    if (ownerId == null) {
+      try {
+        ownerId = (await _localAuthSession.read())?.cachedUser.id;
+      } catch (_) {
+        // A malformed cached profile must not prevent the teardown.
+      }
+    }
+
+    await _clearAllDataAndLogout(
+      ownerId,
+      emit,
+      reason: event.code ?? AppErrorCodeConstants.sessionExpiredReason,
+    );
   }
+
+  Future<void> _onDeleteAccount(
+    AuthDeleteAccount event,
+    Emitter<AuthState> emit,
+  ) async {
+    if (state is AuthAuthenticated) {
+      emit(
+        (state as AuthAuthenticated).copyWith(
+          deleteAccountStatus: AppBlocStatus.loading,
+          deleteAccountError: null,
+        ),
+      );
+    }
+    var ownerId = state.user?.id;
+    try {
+      if (ownerId == null) {
+        try {
+          ownerId = (await _localAuthSession.read())?.cachedUser.id;
+        } catch (_) {
+          // A malformed cached profile must not prevent remote account deletion.
+        }
+      }
+      await _userRepository.deleteAccount();
+
+      await _clearAllDataAndLogout(
+        ownerId,
+        emit,
+        reason: AppErrorCodeConstants.deleteAccountReason,
+      );
+    } on ApiException catch (e) {
+      if (state is AuthAuthenticated) {
+        emit(
+          (state as AuthAuthenticated).copyWith(
+            deleteAccountStatus: AppBlocStatus.failure,
+            deleteAccountError: e,
+          ),
+        );
+      }
+    } catch (_) {
+      // Backstop for a non-ApiException failure (socket drop, timeout, TLS
+      // error, ...). The cause is not a typed ApiException, so deleteAccountError
+      // is deliberately NOT set — the UI falls back to a generic message rather
+      // than a fabricated or stale one. It cannot go stale: the `loading` emit
+      // at the top of this handler already resets it each attempt (Freezed's
+      // generated copyWith uses a sentinel, so an explicit null really clears).
+      //
+      // The status must still resolve out of `loading` so the user is never
+      // stranded on an indeterminate spinner not knowing whether the account
+      // was deleted. Session and local data are preserved, same as above.
+      if (state is AuthAuthenticated) {
+        emit(
+          (state as AuthAuthenticated).copyWith(
+            deleteAccountStatus: AppBlocStatus.failure,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _clearAllDataAndLogout(
+    String? ownerId,
+    Emitter<AuthState> emit, {
+    required String reason,
+  }) async {
+    await _localAuthSession.clear();
+    await _clearProviderSession();
+    await _clearConversationCache(ownerId);
+    await _emitUnauthenticated(emit, reason: reason);
+  }
+
+  /// Drops the native provider session so the next sign-in can choose a
+  /// different account instead of silently reusing the cached one.
+  Future<void> _clearProviderSession() async {
+    try {
+      await _socialAuthService?.signOut();
+    } catch (_) {
+      // Best effort: a provider SDK failure must not keep the user signed in
+      // locally, and the app's own tokens are already cleared above.
+    }
+  }
+
+  Future<void> _clearConversationCacheIfAccountChanged(
+    String? previousOwnerId,
+    String nextOwnerId,
+  ) async {
+    if (previousOwnerId != null && previousOwnerId != nextOwnerId) {
+      await _clearConversationCache(previousOwnerId);
+    }
+  }
+
+  Future<void> _clearConversationCache(String? ownerId) async {
+    if (ownerId == null || ownerId.isEmpty) return;
+    try {
+      await _conversationCache?.clearOwner(ownerUserId: ownerId);
+    } catch (_) {
+      // Cache cleanup is best effort and must not block auth state changes.
+    }
+  }
+
+  Future<void> _emitUnauthenticated(
+    Emitter<AuthState> emit, {
+    required String reason,
+  }) async {
+    emit(AuthState.unauthenticated(reason: reason));
+  }
+
+  /// The unauthenticated state for a 401 raised inside this bloc.
+  ///
+  /// Carries the same reason the token interceptor reports for the same dead
+  /// session, so the two teardown paths produce one equal state — which the
+  /// bloc collapses into a single emission, and therefore a single redirect.
+  AuthState _unauthenticatedFor(ApiException error) => AuthState.unauthenticated(
+    reason: error.code ?? AppErrorCodeConstants.sessionExpiredReason,
+  );
 }
-
-const mockUserStep1 = UserEntity(
-  id: 'user_001',
-  isNewUser: true,
-  hasCompletedOnboarding: false,
-  language: 'en',
-  name: 'John Doe',
-  gender: Gender.male,
-  sexualOrientation: SexualOrientation.heterosexual,
-);
-
-final mockUserStep2 = mockUserStep1.copyWith(birthDate: DateTime(1995, 8, 20));
-
-final mockUserStep3 = mockUserStep2.copyWith(
-  birthCity: mockBirthPlace.city,
-  birthLatitude: mockBirthPlace.latitude,
-  birthLongitude: mockBirthPlace.longitude,
-);
-
-final mockUserStep4 = mockUserStep3.copyWith(
-  birthTimeKnowledge: BirthTimeKnowledge.known,
-  birthHour: 8,
-  birthMinute: 30,
-);
-
-final mockUserStep5 = mockUserStep4.copyWith(
-  interests: const [OnboardingInterest.spiritual],
-);
-
-final mockUserStep6 = mockUserStep5.copyWith(
-  readingVoice: OnboardingReadingVoice.digitalSoulmate,
-);
-
-final mockUserStep7 = mockUserStep6.copyWith(
-  readingLength: OnboardingReadingLengthEnum.brief,
-);
-
-final mockUserStep8 = mockUserStep7.copyWith(
-  isNewUser: false,
-  consentAccepted: true,
-  hasCompletedOnboarding: true,
-);
-
-const mockBirthPlace = BirthPlaceEntity(
-  placeId: 158874958,
-  displayName: 'Hanoi, Vietnam',
-  latitude: 21.028511,
-  longitude: 105.804817,
-  city: 'Hanoi',
-  country: 'Vietnam',
-);

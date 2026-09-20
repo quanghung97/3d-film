@@ -9,7 +9,10 @@ import { AppException } from '@common/exceptions';
 import { PaymentProvider, StorePaymentProvider } from '../enums';
 import { PaymentGatewayRegistry } from '../adapters/payment-gateway.registry';
 import type { RawWebhook } from '../adapters/payment-gateway.adapter';
-import type { NormalizedWebhookEvent } from '../interfaces';
+import type {
+  NormalizedWebhookEvent,
+  VerifiedStoreSubscription,
+} from '../interfaces';
 import { StoreClaimService } from '../services/store-claim.service';
 
 @ApiTags('Payments Webhooks')
@@ -25,10 +28,15 @@ export class PaymentWebhookController {
   @Post('apple')
   @SkipApiEnvelope()
   @HttpCode(200)
-  @ApiOperation({ summary: 'Receive an authenticated Apple Store notification' })
+  @ApiOperation({
+    summary: 'Receive an authenticated Apple Store notification',
+  })
   @ApiResponse({ status: 200, description: 'Webhook processed or ignored' })
   @ApiResponse({ status: 400, description: 'PAY-001 malformed Store payload' })
-  @ApiResponse({ status: 401, description: 'PAY-001 failed Apple authentication' })
+  @ApiResponse({
+    status: 401,
+    description: 'PAY-001 failed Apple authentication',
+  })
   @ApiResponse({ status: 503, description: 'PAY-001 retryable Store failure' })
   handleAppleWebhook(
     @Req() req: Request,
@@ -40,10 +48,15 @@ export class PaymentWebhookController {
   @Post('google')
   @SkipApiEnvelope()
   @HttpCode(200)
-  @ApiOperation({ summary: 'Receive an authenticated Google RTDN notification' })
+  @ApiOperation({
+    summary: 'Receive an authenticated Google RTDN notification',
+  })
   @ApiResponse({ status: 200, description: 'Webhook processed or ignored' })
   @ApiResponse({ status: 400, description: 'PAY-001 malformed Store payload' })
-  @ApiResponse({ status: 401, description: 'PAY-001 failed Google authentication' })
+  @ApiResponse({
+    status: 401,
+    description: 'PAY-001 failed Google authentication',
+  })
   @ApiResponse({ status: 503, description: 'PAY-001 retryable Store failure' })
   handleGoogleWebhook(
     @Req() req: Request,
@@ -73,14 +86,24 @@ export class PaymentWebhookController {
       provider,
       this.rawWebhook(req, headers),
     );
-    if (!adapter.refetchStoreSubscription) {
+
+    // Prefer the snapshot the adapter already built straight from the
+    // provider's own webhook payload (e.g. Apple's signed transaction +
+    // renewal info) over a live refetch, when the adapter offers one.
+    const verifiedSnapshot = event.verifiedSnapshot;
+    const refetch = verifiedSnapshot
+      ? async (): Promise<VerifiedStoreSubscription | null> => verifiedSnapshot
+      : adapter.refetchStoreSubscription
+        ? () => adapter.refetchStoreSubscription!(event.providerSubscriptionId)
+        : null;
+    if (!refetch) {
       throw new AppException('PAY-001', 503);
     }
 
     const result = await this.storeClaimService.processStoreWebhook(
       provider,
       event,
-      () => adapter.refetchStoreSubscription!(event.providerSubscriptionId),
+      refetch,
     );
     return { status: result.status };
   }

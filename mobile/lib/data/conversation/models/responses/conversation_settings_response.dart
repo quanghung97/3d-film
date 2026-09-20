@@ -1,0 +1,44 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+
+part 'conversation_settings_response.freezed.dart';
+part 'conversation_settings_response.g.dart';
+
+/// Immutable first-turn settings returned within Conversation detail.
+@freezed
+abstract class ConversationSettingsResponse
+    with _$ConversationSettingsResponse {
+  /// Creates a strict settings response model.
+  const factory ConversationSettingsResponse({
+    /// Server-owned conversation mode.
+    required String mode,
+
+    /// Server-owned assistant persona identifier.
+    required String personaId,
+
+    /// Language selected for the first turn.
+    required String language,
+
+    /// Optional first-turn latitude.
+    double? currentLatitude,
+
+    /// Optional first-turn longitude.
+    double? currentLongitude,
+  }) = _ConversationSettingsResponse;
+
+  /// Decodes settings and fails on missing required fields.
+  factory ConversationSettingsResponse.fromJson(Map<String, dynamic> json) =>
+      _$ConversationSettingsResponseFromJson(json);
+}
+
+/// Maps transport settings to the domain settings value.
+extension ConversationSettingsResponseMapping on ConversationSettingsResponse {
+  /// Converts this response without exposing DTO details.
+  ConversationSettings toEntity() => ConversationSettings(
+    mode: mode,
+    personaId: personaId,
+    language: language,
+    currentLatitude: currentLatitude,
+    currentLongitude: currentLongitude,
+  );
+}

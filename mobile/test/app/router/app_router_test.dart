@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
@@ -14,11 +15,14 @@ import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
+import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
-import 'package:lifelight/presentation/home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -38,12 +42,15 @@ void main() {
   testWidgets('a Pro onboarding Aha moment returns to Home after two seconds', (
     tester,
   ) async {
+    _registerNotificationBadgeCubit();
+    addTearDown(() => sl.unregister<NotificationBadgeCubit>());
+
     final authBloc = _TestAuthBloc();
     final router = buildAppRouter(authBloc);
     addTearDown(authBloc.close);
     addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routerHarness(router));
+    await tester.pumpWidget(_routerHarness(router, authBloc));
     authBloc.setState(const AuthState.authenticated(_user));
     await tester.pumpAndSettle();
     expect(find.byKey(HomeKey.screen), findsOneWidget);
@@ -70,6 +77,7 @@ void main() {
     (tester) async {
       await sl.reset();
       sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+      _registerNotificationBadgeCubit();
       addTearDown(sl.reset);
 
       final authBloc = _TestAuthBloc();
@@ -77,7 +85,7 @@ void main() {
       addTearDown(authBloc.close);
       addTearDown(router.dispose);
 
-      await tester.pumpWidget(_routerHarness(router));
+      await tester.pumpWidget(_routerHarness(router, authBloc));
       authBloc.setState(const AuthState.authenticated(_user));
       await tester.pumpAndSettle();
 
@@ -133,6 +141,10 @@ void main() {
         Routes.onboarding,
       );
       expect(
+        await _redirectFor(router, context, Routes.rectification),
+        Routes.onboarding,
+      );
+      expect(
         await _redirectFor(router, context, Routes.ahaMoment),
         Routes.onboarding,
       );
@@ -159,22 +171,95 @@ void main() {
 
     authBloc.setState(const AuthState.authenticated(_user));
     expect(
-      await _redirectFor(router, context, Routes.askReadReplyFor('turn-1')),
-      isNull,
+      await _redirectFor(router, context, _legacyAskReadReplyLocation),
+      Routes.home,
     );
   });
+
+  testWidgets('uses canonical conversation route contracts', (tester) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    authBloc.setState(const AuthState.authenticated(_user));
+
+    expect(await _redirectFor(router, context, _conversationListPath), isNull);
+    expect(await _redirectFor(router, context, _conversationDraftPath), isNull);
+    expect(
+      await _redirectFor(router, context, '/conversations/conversation-1'),
+      isNull,
+    );
+    expect(
+      await _redirectFor(
+        router,
+        context,
+        '/conversations/conversation-1/extra',
+      ),
+      Routes.home,
+    );
+    expect(
+      await _redirectFor(router, context, _legacyAskLetterListPath),
+      Routes.home,
+    );
+    expect(
+      await _redirectFor(router, context, _legacyAskPriestPath),
+      Routes.home,
+    );
+  });
+
+  testWidgets(
+    'reaches concrete rectification Q&A/swap session locations without '
+    'bouncing to Home',
+    (tester) async {
+      final authBloc = _TestAuthBloc();
+      final router = buildAppRouter(authBloc);
+      final context = await _buildContext(tester);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
+
+      authBloc.setState(const AuthState.authenticated(_user));
+
+      expect(await _redirectFor(router, context, _rectificationQaPath), isNull);
+      expect(
+        await _redirectFor(router, context, _rectificationSwapPath),
+        isNull,
+      );
+      expect(
+        await _redirectFor(router, context, '$_rectificationQaPath/extra'),
+        Routes.home,
+      );
+      expect(
+        await _redirectFor(router, context, '$_rectificationSwapPath/extra'),
+        Routes.home,
+      );
+    },
+  );
 }
 
-Widget _routerHarness(GoRouter router) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp.router(
-    theme: AppTheme.light,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    routerConfig: router,
-  ),
-);
+const _legacyAskReadReplyLocation = '/ask-read-reply/turn-1';
+const _conversationListPath = '/conversations';
+const _conversationDraftPath = '/conversations/new';
+const _legacyAskLetterListPath = '/ask-letters';
+const _legacyAskPriestPath = '/ask-the-priest';
+const _rectificationQaPath = '/rectification/qa/session-1';
+const _rectificationSwapPath = '/rectification/swap/session-1';
+
+Widget _routerHarness(GoRouter router, AuthBloc authBloc) =>
+    BlocProvider<AuthBloc>.value(
+      value: authBloc,
+      child: ScreenUtilPlusInit(
+        designSize: const Size(390, 844),
+        builder: (context, _) => MaterialApp.router(
+          theme: AppTheme.western,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          routerConfig: router,
+        ),
+      ),
+    );
 
 Future<BuildContext> _buildContext(WidgetTester tester) async {
   late BuildContext buildContext;
@@ -209,13 +294,20 @@ Future<String?> _redirectFor(
   );
 }
 
+void _registerNotificationBadgeCubit() {
+  sl.registerFactory<NotificationBadgeCubit>(
+    () => NotificationBadgeCubit(_UnreadNotificationRepository()),
+  );
+}
+
 const _redirectCases = <_RedirectCase>[
   _RedirectCase(AuthState.initial(), Routes.home, Routes.splash),
   _RedirectCase(AuthState.loading(), Routes.login, Routes.splash),
   _RedirectCase(AuthState.authenticated(_user), Routes.home, null),
-  _RedirectCase(AuthState.authenticated(_user), Routes.askPriest, null),
+  _RedirectCase(AuthState.authenticated(_user), Routes.conversationDraft, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.paywall, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.componentAudit, null),
+  _RedirectCase(AuthState.authenticated(_user), Routes.rectification, null),
   _RedirectCase(AuthState.authenticated(_user), Routes.onboarding, Routes.home),
   _RedirectCase(AuthState.unauthenticated(), Routes.onboarding, Routes.login),
   _RedirectCase(AuthState.unauthenticated(), Routes.login, null),
@@ -278,12 +370,30 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
+    String? fullName,
   }) => throw UnimplementedError();
 }
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
+}
+
+final class _UnreadNotificationRepository implements INotificationRepository {
+  @override
+  Future<int> getUnreadCount() async => 0;
+
+  @override
+  Future<NotificationPageEntity> getFeed({
+    int page = 1,
+    int limit = INotificationRepository.defaultPageSize,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> markRead(String notificationId) => throw UnimplementedError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {

@@ -10,7 +10,12 @@ import 'package:lifelight/common/widgets/app_chip.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/input/app_input.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
+import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
+import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:lifelight/common/widgets/progress/app_segmented_progress.dart';
 import 'package:lifelight/common/widgets/app_search_icon.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -428,7 +433,139 @@ final List<_AuditEntry> _auditEntries = [
       ),
     ],
   ),
+  _AuditEntry(
+    id: 'appSegmentedProgress',
+    name: 'AppSegmentedProgress',
+    summary: 'Gradient step segments; active vs inactive opacity',
+    states: [
+      _AuditState(
+        label: 'Step 1 of 3',
+        build: (context) => const AppSegmentedProgress(total: 3, current: 1),
+      ),
+      _AuditState(
+        label: 'Step 2 of 3',
+        build: (context) => const AppSegmentedProgress(total: 3, current: 2),
+      ),
+      _AuditState(
+        label: 'Step 3 of 3 (all active)',
+        build: (context) => const AppSegmentedProgress(total: 3, current: 3),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appMessageBubble',
+    name: 'AppMessageBubble',
+    summary: 'Assistant and user alignment, with and without a timestamp',
+    states: [
+      _AuditState(
+        label: 'Assistant, with timestamp',
+        build: (context) => const AppMessageBubble(
+          alignment: AppMessageBubbleAlignment.assistant,
+          timestamp: '14:23',
+          child: Text('Chào bạn! Chúng ta sẽ cùng xác định cung Mọc.'),
+        ),
+      ),
+      _AuditState(
+        label: 'Assistant, no timestamp',
+        build: (context) => const AppMessageBubble(
+          alignment: AppMessageBubbleAlignment.assistant,
+          child: Text('Chào bạn! Chúng ta sẽ cùng xác định cung Mọc.'),
+        ),
+      ),
+      _AuditState(
+        label: 'User, with timestamp',
+        build: (context) => const AppMessageBubble(
+          alignment: AppMessageBubbleAlignment.user,
+          timestamp: '14:24',
+          child: Text('Nhóm D'),
+        ),
+      ),
+      _AuditState(
+        label: 'User, no timestamp',
+        build: (context) => const AppMessageBubble(
+          alignment: AppMessageBubbleAlignment.user,
+          child: Text('Nhóm D'),
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appToast',
+    name: 'AppToast',
+    summary: '4 types, with and without a title; drag up to dismiss',
+    states: [
+      for (final type in AppToastType.values)
+        _AuditState(
+          label: 'Type: ${type.name}',
+          note: 'Figma copy for this variant',
+          build: (context) => AppToast(
+            title: _toastTitle(type),
+            message: _toastMessage(type),
+            type: type,
+          ),
+        ),
+      _AuditState(
+        label: 'Message only',
+        note: 'Title omitted — the heading row collapses',
+        build: (context) => const AppToast(message: 'Đã lưu thay đổi của bạn.'),
+      ),
+      _AuditState(
+        label: 'Overlay, drag up to dismiss',
+        note: 'Shows the real overlay toast, which auto-dismisses after 3s',
+        build: (context) => const _ToastOverlayDemo(),
+      ),
+    ],
+  ),
 ];
+
+/// Figma's own sample heading per variant, so the gallery shows the component
+/// with the copy it was designed against.
+String _toastTitle(AppToastType type) => switch (type) {
+  AppToastType.success => 'Vận Trình Khởi Sắc',
+  AppToastType.error => 'Nghịch Hành Cản Trở',
+  AppToastType.warning => 'Góc Chiếu Xung Khắc',
+  AppToastType.info => 'Kỳ Trăng Tròn Tiếp Theo',
+};
+
+String _toastMessage(AppToastType type) => switch (type) {
+  AppToastType.success =>
+    'Cung Mặt Trời của bạn đã chuyển dịch qua góc tốt lành. Năng lượng sáng '
+        'tạo và may mắn đang gia tăng rõ rệt.',
+  AppToastType.error => 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+  AppToastType.warning =>
+    'Sao Hỏa đang tạo góc vuông khó khăn với vị trí sao chủ quản. Nên giữ tâm '
+        'thế bình tĩnh, tránh xung đột không đáng có.',
+  AppToastType.info =>
+    'Trăng Tròn tại cung Song Tử sẽ diễn ra sau 3 ngày nữa. Thời điểm tuyệt '
+        'vời để thiền định và giải phóng năng lượng trì trệ.',
+};
+
+/// The drag-to-dismiss behaviour only exists on the overlay entry, so the
+/// gallery needs a trigger rather than an inline card to exercise it.
+class _ToastOverlayDemo extends StatelessWidget {
+  const _ToastOverlayDemo();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      for (final type in AppToastType.values) ...[
+        AppButton(
+          key: ComponentAuditKey.toastTrigger(type.name),
+          label: 'Show ${type.name}',
+          variant: AppButtonVariant.secondary,
+          size: AppButtonSize.s,
+          onPressed: () => AppToast.show(
+            title: _toastTitle(type),
+            message: _toastMessage(type),
+            type: type,
+          ),
+        ),
+        SizedBox(height: AppSpacing.sm),
+      ],
+    ],
+  );
+}
 
 /// Figma's own sample copy per field type, so the gallery shows each field
 /// with text that reflects what it is actually for.

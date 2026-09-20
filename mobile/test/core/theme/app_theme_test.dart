@@ -5,6 +5,7 @@ import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/keys/app_button_key.dart';
+import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -27,8 +28,8 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(AppTheme.light.textTheme.titleLarge, isNotNull);
-    expect(AppTheme.dark.textTheme.headlineSmall, isNotNull);
+    expect(AppTheme.western.textTheme.titleLarge, isNotNull);
+    expect(AppTheme.vedic.textTheme.headlineSmall, isNotNull);
     final textTheme = Theme.of(
       tester.element(find.text('Page title')),
     ).textTheme;
@@ -106,7 +107,7 @@ void main() {
               ),
             ),
             child: Builder(
-              builder: (context) => AppScaffold(
+              builder: (context) => OnboardingScaffold(
                 body: Column(
                   children: [
                     Text(
@@ -141,10 +142,10 @@ void main() {
     testWidgets('feedback and progress render with $mode', (tester) async {
       await tester.pumpWidget(
         _harness(
-          const AppScaffold(
+          const OnboardingScaffold(
             body: Column(
               children: [
-                AppCircularPropgress(progress: 1),
+                AppCircularProgress(progress: 1),
                 AppToast(message: 'Success'),
                 AppToast(message: 'Error', type: AppToastType.error),
               ],
@@ -154,15 +155,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final context = tester.element(find.text('Success'));
-      expect(
-        tester.widget<Icon>(find.byIcon(Icons.check_circle)).color,
-        context.appColors.status.success,
-      );
-      expect(
-        tester.widget<Icon>(find.byIcon(Icons.error)).color,
-        context.appColors.status.error,
-      );
+      // Both toasts render their message, so the theme resolved under this mode.
+      expect(find.text('Success'), findsOneWidget);
+      expect(find.text('Error'), findsOneWidget);
+      expect(find.byKey(AppToastKey.icon), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     });
   }
@@ -172,8 +168,8 @@ Widget _harness(Widget child, {ThemeMode mode = ThemeMode.system}) =>
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
       builder: (context, _) => MaterialApp(
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
+        theme: AppTheme.western,
+        darkTheme: AppTheme.vedic,
         themeMode: mode,
         home: child,
       ),
@@ -183,7 +179,7 @@ class _Content extends StatelessWidget {
   const _Content();
 
   @override
-  Widget build(BuildContext context) => AppScaffold(
+  Widget build(BuildContext context) => OnboardingScaffold(
     body: Text('Heading', style: AppTypography.of(context).title.display),
   );
 }

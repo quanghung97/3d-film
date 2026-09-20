@@ -1,4 +1,5 @@
 import type { PaymentProvider } from '../enums';
+import type { VerifiedStoreSubscription } from './normalized-subscription.interface';
 
 /**
  * Normalized webhook event from a provider adapter.
@@ -49,4 +50,11 @@ export interface NormalizedWebhookEvent {
    * now) from a graceful `cancel_at_period_end` (premium kept until period end).
    */
   endedAt?: Date;
+  /**
+   * Canonical Store snapshot built directly from the provider's own webhook
+   * payload (e.g. Apple's signed transaction + renewal info), when the adapter
+   * has enough data to build one without calling back to the provider's API.
+   * Preferred by `PaymentWebhookController` over `refetchStoreSubscription`.
+   */
+  verifiedSnapshot?: VerifiedStoreSubscription;
 }

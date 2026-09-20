@@ -32,7 +32,7 @@ void main() {
     addTearDown(authBloc.close);
 
     await tester.pumpWidget(
-      MyApp(
+      LifelightApp(
         authBloc: authBloc,
         appLanguageBloc: languageBloc,
         appLanguageManager: manager,
@@ -81,12 +81,17 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
+    String? fullName,
   }) => throw UnimplementedError();
 }
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() async => throw ApiException.customError();
+
+  @override
+  Future<void> deleteAccount() async => throw ApiException.customError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {

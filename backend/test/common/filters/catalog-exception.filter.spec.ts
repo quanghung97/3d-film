@@ -40,7 +40,12 @@ describe('AllExceptionsFilter', () => {
     );
   });
 
-  it('maps a native ForbiddenException to AUTH-009 without using onboarding code AUTH-003', () => {
+  // AUTH-014, not AUTH-009: AUTH-009 was repurposed for "session revoked /
+  // account being deleted" (401). A generic 403 must not tell a signed-in user
+  // their session ended and send them to the login screen. The original intent
+  // of this test — a generic 403 never borrows a specific auth code — is
+  // unchanged; only the code it maps to moved.
+  it('maps a native ForbiddenException to AUTH-014 without using onboarding code AUTH-003', () => {
     const i18n = { translate: jest.fn().mockReturnValue('Access denied') };
     filter = new AllExceptionsFilter(pinoLoggerStub(), i18n as never);
     const exception = new ForbiddenException();
@@ -51,7 +56,7 @@ describe('AllExceptionsFilter', () => {
       success: false,
       message: 'Access denied',
       data: null,
-      error: { code: 'AUTH-009', fields: {} },
+      error: { code: 'AUTH-014', fields: {} },
     });
   });
 

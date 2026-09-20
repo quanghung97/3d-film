@@ -1,0 +1,91 @@
+import 'package:flutter/foundation.dart';
+
+/// Stable selectors for the Conversation detail presentation components.
+abstract final class ConversationDetailKey {
+  /// Route-level detail screen.
+  static const screen = ValueKey<String>('conversationDetail.screen');
+
+  /// Chronological message viewport.
+  static const scrollable = ValueKey<String>('conversationDetail.scrollable');
+
+  /// Full-page detail load error surface.
+  static const loadError = ValueKey<String>('conversationDetail.loadError');
+
+  /// Retry action for a full-page load error.
+  static const loadErrorRetry = ValueKey<String>(
+    'conversationDetail.loadErrorRetry',
+  );
+
+  /// Non-blocking connection/cache banner.
+  static const connectionBanner = ValueKey<String>(
+    'conversationDetail.connectionBanner',
+  );
+
+  /// Older-page progress or retry surface.
+  static const olderPageIndicator = ValueKey<String>(
+    'conversationDetail.olderPageIndicator',
+  );
+
+  /// Retry action inside the older-page indicator.
+  static const olderPageRetry = ValueKey<String>(
+    'conversationDetail.olderPageRetry',
+  );
+
+  /// Action that restores the newest transcript position.
+  static const jumpToLatest = ValueKey<String>(
+    'conversationDetail.jumpToLatest',
+  );
+
+  /// Temporary accepted user-message preview identity.
+  static const acceptedSeed = ValueKey<String>(
+    'conversationDetail.acceptedSeed',
+  );
+
+  /// Toast message shown when a follow-up send fails.
+  static const sendFailureToast = ValueKey<String>(
+    'conversationDetail.sendFailureToast',
+  );
+
+  /// Stable sender-label identity (e.g. "The Priest").
+  static ValueKey<String> senderLabel(String messageId) =>
+      ValueKey<String>('conversationDetail.senderLabel.$messageId');
+
+  /// Stable message row identity.
+  static ValueKey<String> messageRow(String messageId) =>
+      ValueKey<String>('conversationDetail.messageRow.$messageId');
+
+  /// Stable bubble identity.
+  static ValueKey<String> messageBubble(String messageId) =>
+      ValueKey<String>('conversationDetail.messageBubble.$messageId');
+
+  /// Stable message content identity.
+  static ValueKey<String> messageContent(String messageId) =>
+      ValueKey<String>('conversationDetail.messageContent.$messageId');
+
+  /// Stable message timestamp identity.
+  static ValueKey<String> messageTimestamp(String messageId) =>
+      ValueKey<String>('conversationDetail.messageTimestamp.$messageId');
+
+  /// Stable retry-action identity for an unanswered user message.
+  static ValueKey<String> generationRetry(String userMessageId) =>
+      ValueKey<String>('conversationDetail.generationRetry.$userMessageId');
+
+  /// Stable failed/incomplete footer identity.
+  static ValueKey<String> incompleteFooter(String messageId) =>
+      ValueKey<String>('conversationDetail.incompleteFooter.$messageId');
+
+  /// Dialog shown when location was permanently denied.
+  static const locationSettingsDialog = ValueKey<String>(
+    'conversationDetail.locationSettingsDialog',
+  );
+
+  /// Action opening the app's system settings page.
+  static const locationSettingsConfirm = ValueKey<String>(
+    'conversationDetail.locationSettingsConfirm',
+  );
+
+  /// Action closing the dialog without leaving the app.
+  static const locationSettingsDismiss = ValueKey<String>(
+    'conversationDetail.locationSettingsDismiss',
+  );
+}

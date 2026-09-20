@@ -186,8 +186,12 @@ export class StoreClaimService {
             );
           }
 
+          // Subscription.lineageId is a composite m:1 relation (joinColumns:
+          // ['lineage_id', 'provider']) — a bare scalar here makes MikroORM
+          // build an anonymous composite-type comparison, which Postgres
+          // rejects. Filter by the full referenced key instead.
           const projection = await tx.findOne(Subscription, {
-            lineageId: lineage.id,
+            lineageId: { id: lineage.id, provider: lineage.provider },
           });
           let comparison = projection
             ? this.compareVerifiedStoreSnapshot(projection, claimSnapshot)
@@ -408,7 +412,7 @@ export class StoreClaimService {
 
         const projection = await tx.findOne(
           Subscription,
-          { lineageId: lineage.id },
+          { lineageId: { id: lineage.id, provider: lineage.provider } },
           { lockMode: LockMode.PESSIMISTIC_WRITE },
         );
         if (!projection) {

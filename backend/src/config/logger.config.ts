@@ -114,7 +114,9 @@ export const loggerConfigFactory = (
         : {
             target: 'pino-pretty',
             options: {
-              singleLine: true,
+              // Multi-line: a request/response body squeezed onto one line is
+              // unreadable once it has more than a couple of fields.
+              singleLine: false,
               translateTime: 'HH:MM:ss.l',
               ignore: 'pid,hostname',
             },

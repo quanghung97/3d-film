@@ -1,12 +1,22 @@
 import { Module } from '@nestjs/common';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
 
 import { OutboxModule } from '@common/outbox';
 import { I18nModule } from '@/i18n/i18n.module';
 import { NotificationsModule } from '@/modules/notifications/notifications.module';
+import { userSchema } from '@/modules/users/entities/user.entity';
+import { birthDataSchema } from '@/modules/identity/entities/birth-data.entity';
+import { journalEntrySchema } from '@/modules/journal/entities/journal-entry.entity';
+import { lifeEventSchema } from '@/modules/rectification/entities/life-event.entity';
+import { conversationSchema } from '@/modules/conversation/entities/conversation.entity';
+import { messageSchema } from '@/modules/conversation/entities/message.entity';
+import { streamEventSchema } from '@/modules/conversation/entities/stream-event.entity';
 
 import { SendNotificationJob } from './handlers/send-notification.job';
-import { AskReplyJob } from './handlers/ask-reply.job';
-import { AskReplyFailedJob } from './handlers/ask-reply-failed.job';
+import { ConversationGenerateReplyJob } from './handlers/conversation-generate-reply.job';
+import { AccountPurgeJob } from './handlers/account-purge.job';
+import { AccountDeletionModule } from '@/modules/account-deletion/account-deletion.module';
+import { ConversationGenerationService } from '@/modules/conversation/services/conversation-generation.service';
 import { SynastryReplyJob } from './handlers/synastry-reply.job';
 import { SynastryReplyFailedJob } from './handlers/synastry-reply-failed.job';
 import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module';
@@ -23,7 +33,20 @@ import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module'
  */
 @Module({
   imports: [
-    // OutboxService — AskReplyJob writes a failure outbox row (enqueue)
+    // ConversationGenerationService reads these UUID-only records from the standalone
+    // worker context; registering schemas here keeps worker boot independent of
+    // the HTTP ConversationModule.
+    MikroOrmModule.forFeature([
+      conversationSchema,
+      messageSchema,
+      streamEventSchema,
+      userSchema,
+      birthDataSchema,
+      journalEntrySchema,
+      lifeEventSchema,
+    ]),
+    // Kept for existing notification/synastry handlers; Conversation generation state
+    // and quota refunds are committed directly by ConversationGenerationService.
     OutboxModule,
     // DeviceTokenService — for FCM push delivery
     NotificationsModule,
@@ -31,13 +54,16 @@ import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module'
     I18nModule,
     // SynastryWalletService — refund a pool turn on reply failure
     SynastryWalletModule,
+    // PurgeExecutorService + ResidueCheckerService for the account purge.
+    AccountDeletionModule,
   ],
   providers: [
     SendNotificationJob,
-    AskReplyJob,
-    AskReplyFailedJob,
+    ConversationGenerationService,
+    ConversationGenerateReplyJob,
     SynastryReplyJob,
     SynastryReplyFailedJob,
+    AccountPurgeJob,
   ],
 })
 export class JobModule {}

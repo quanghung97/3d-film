@@ -5,6 +5,8 @@ import { SendNotificationJob } from '@/worker/jobs/handlers/send-notification.jo
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
 import { FirebaseService } from '@common/firebase/firebase.service';
 import { I18nService } from 'nestjs-i18n';
+import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
+import { SYNASTRY_TEASER_MAX } from '@/modules/synastry/constants';
 
 describe('SendNotificationJob (FCM-only, command-bus style)', () => {
   let job: SendNotificationJob;
@@ -16,6 +18,9 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
   let removeDeadTokens: jest.Mock;
 
   let translate: jest.Mock;
+
+  let findOneSynastryTurn: jest.Mock;
+  let logger: any;
 
   // The handler consumes the command directly — no Notification/User DB read.
   const command = {
@@ -33,13 +38,18 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
     findByUser = jest.fn();
     removeDeadTokens = jest.fn();
     translate = jest.fn().mockReturnValue('Localized');
+    findOneSynastryTurn = jest.fn();
+    logger = { warn: jest.fn() };
 
     // DI-managed handler: Nest injects deps; handle() receives the command arg.
-    // No EntityManager — the handler never touches the notification/user rows.
+    // The handler still never reads the Notification/User rows — the EntityManager
+    // here is used ONLY to resolve a synastry preview from `args.turnId` when present.
     job = new SendNotificationJob(
       { messaging: messagingFn } as any as FirebaseService,
       { findByUser, removeDeadTokens } as any as DeviceTokenService,
       { translate } as any as I18nService,
+      { findOne: findOneSynastryTurn } as any,
+      logger,
     );
   });
 
@@ -107,5 +117,63 @@ describe('SendNotificationJob (FCM-only, command-bus style)', () => {
 
     expect(sendEach).not.toHaveBeenCalled();
     expect(removeDeadTokens).not.toHaveBeenCalled();
+  });
+
+  it('resolves the synastry preview from the source at send time — never carried in args', async () => {
+    findByUser.mockResolvedValue([{ token: 'tok-1' }]);
+    sendEach.mockResolvedValue({
+      successCount: 1,
+      failureCount: 0,
+      responses: [{ success: true }],
+    });
+    const resultText =
+      'A long compatibility narrative about you and your partner.';
+    findOneSynastryTurn.mockResolvedValue({ resultText });
+
+    const synastryCommand = {
+      notificationId: 'notif-2',
+      userId: 'user-1',
+      lang: 'en',
+      titleKey: 'notifications.synastry-answered.title',
+      bodyKey: 'notifications.synastry-answered.body',
+      args: { turnId: 'turn-1' },
+    };
+
+    await job.handle(synastryCommand);
+
+    expect(findOneSynastryTurn).toHaveBeenCalledWith(SynastryTurn, {
+      id: 'turn-1',
+    });
+    expect(translate).toHaveBeenCalledWith(
+      'notifications.synastry-answered.body',
+      {
+        lang: 'en',
+        args: {
+          turnId: 'turn-1',
+          preview: resultText.slice(0, SYNASTRY_TEASER_MAX),
+        },
+      },
+    );
+    expect(sendEach).toHaveBeenCalled();
+  });
+
+  it('terminal no-op when the synastry source row is missing — logs, acks, never sends', async () => {
+    findOneSynastryTurn.mockResolvedValue(null);
+
+    const synastryCommand = {
+      notificationId: 'notif-3',
+      userId: 'user-1',
+      lang: 'en',
+      titleKey: 'notifications.synastry-answered.title',
+      bodyKey: 'notifications.synastry-answered.body',
+      args: { turnId: 'turn-ghost' },
+    };
+
+    await expect(job.handle(synastryCommand)).resolves.toBeUndefined();
+
+    expect(translate).not.toHaveBeenCalled();
+    expect(findByUser).not.toHaveBeenCalled();
+    expect(sendEach).not.toHaveBeenCalled();
+    expect(logger.warn).toHaveBeenCalled();
   });
 });

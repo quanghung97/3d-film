@@ -681,3 +681,89 @@ describe('UsersService.getMe', () => {
     );
   });
 });
+
+describe('UsersService.updateInterpretationPreferences', () => {
+  it('updates reading_voice and reading_depth in place', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      language: 'en',
+      onboardingCompleted: true,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => (entity === User ? user : null),
+    });
+    const service = await buildService(em, {
+      isPremium: jest.fn().mockResolvedValue(true),
+    });
+
+    const result = await service.updateInterpretationPreferences(USER_ID, {
+      reading_voice: 'poetic_storyteller',
+      reading_depth: 'deep',
+    });
+
+    expect(user.preferredInterpretationStyle).toBe('poetic_storyteller');
+    expect(user.preferredInterpretationLength).toBe('deep');
+    expect(result.reading_voice).toBe('poetic_storyteller');
+    expect(result.reading_length).toBe('deep');
+    expect(em.flush).toHaveBeenCalled();
+  });
+
+  it('leaves a field untouched when omitted from the request', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      language: 'en',
+      onboardingCompleted: true,
+      preferredInterpretationStyle: 'classic_jyotishi',
+      preferredInterpretationLength: 'balanced',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => (entity === User ? user : null),
+    });
+    const service = await buildService(em, {
+      isPremium: jest.fn().mockResolvedValue(true),
+    });
+
+    await service.updateInterpretationPreferences(USER_ID, {
+      reading_voice: 'warm_friend',
+    });
+
+    expect(user.preferredInterpretationStyle).toBe('warm_friend');
+    expect(user.preferredInterpretationLength).toBe('balanced');
+  });
+
+  it('caps reading_depth to brief for a Free-tier caller', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      language: 'en',
+      onboardingCompleted: true,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => (entity === User ? user : null),
+    });
+    const service = await buildService(em, {
+      isPremium: jest.fn().mockResolvedValue(false),
+    });
+
+    const result = await service.updateInterpretationPreferences(USER_ID, {
+      reading_depth: 'deep',
+    });
+
+    expect(user.preferredInterpretationLength).toBe('brief');
+    expect(result.reading_length).toBe('brief');
+  });
+
+  it('throws UnauthorizedException when the JWT subject has no matching User row', async () => {
+    const { em } = buildEm();
+    const service = await buildService(em);
+
+    await expect(
+      service.updateInterpretationPreferences(USER_ID, {
+        reading_voice: 'warm_friend',
+      }),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+});

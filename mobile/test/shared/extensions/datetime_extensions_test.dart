@@ -21,4 +21,21 @@ void main() {
       '09.07.00',
     );
   });
+
+  test('formats a time as HH:MM (no seconds)', () {
+    expect(const TimeOfDay(hour: 9, minute: 7).toHHMM(), '09:07');
+  });
+
+  test('formats a timestamp in the requested localized device time', () {
+    expect(
+      DateTime(
+        2026,
+        3,
+        5,
+        9,
+        7,
+      ).toLocalizedTime(locale: const Locale('en', 'US')),
+      matches(RegExp(r'9:07\s?(AM|am)')),
+    );
+  });
 }

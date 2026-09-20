@@ -65,9 +65,9 @@ abstract class UserEntity with _$UserEntity {
 
     List<OnboardingInterest>? interests,
 
-    OnboardingReadingVoice? readingVoice,
+    ReadingVoiceEnum? readingVoice,
 
-    OnboardingReadingLengthEnum? readingLength,
+    ReadingDepthEnum? readingLength,
 
     /// Server-resolved entitlement tier.
     @Default(PaymentPlan.free) PaymentPlan plan,
@@ -134,6 +134,8 @@ extension UserEntityDefaults on UserEntity {
 
     return OnboardingCheckpoint.consent;
   }
+
+  bool get isPro => plan == PaymentPlan.pro;
 }
 
 /// Source of the canonical profile name supplied by the backend.

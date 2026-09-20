@@ -11,8 +11,10 @@ import type { EntitlementReader } from '@common/security/entitlement-reader';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { Consent } from '@/modules/onboarding/entities/consent.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
+import { InterpretationLength } from '@/modules/onboarding/enums';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserActionStatus } from '../enums';
+import type { UpdateInterpretationPreferencesDto } from '../dto';
 import type {
   AppConfigResult,
   CanonicalUserSnapshot,
@@ -129,6 +131,53 @@ export class UsersService {
       ),
       is_pro: isPro,
     };
+  }
+
+  /**
+   * Partial update of `reading_voice`/`reading_depth` (nav_profile settings
+   * screen) — PATCH semantics: a field omitted from `dto` is left untouched.
+   * Reuses onboarding's REQ-ONBD-005 Free-tier cap so this route can't be
+   * used to bypass the `reading_depth` paywall enforced on `PATCH
+   * /users/me/preferences`.
+   */
+  async updateInterpretationPreferences(
+    userId: string,
+    dto: UpdateInterpretationPreferencesDto,
+  ): Promise<CanonicalUserSnapshot> {
+    const user = await this.em.findOne(User, { id: userId });
+    if (!user) {
+      throw new UnauthorizedException('No valid JWT token provided');
+    }
+
+    if (dto.reading_voice !== undefined) {
+      user.preferredInterpretationStyle = dto.reading_voice;
+    }
+    if (dto.reading_depth !== undefined) {
+      user.preferredInterpretationLength = await this.capInterpretationLength(
+        userId,
+        dto.reading_depth,
+      );
+    }
+    await this.em.flush();
+
+    return this.getCanonicalSnapshot(userId);
+  }
+
+  /**
+   * REQ-ONBD-005 — Free tier is capped to `brief` regardless of what was
+   * requested; Pro may pick any of the 3 lengths.
+   */
+  private async capInterpretationLength(
+    userId: string,
+    requested: InterpretationLength,
+  ): Promise<InterpretationLength> {
+    if (
+      requested !== InterpretationLength.BRIEF &&
+      !(await this.entitlementReader.isPremium(userId))
+    ) {
+      return InterpretationLength.BRIEF;
+    }
+    return requested;
   }
 
   /**

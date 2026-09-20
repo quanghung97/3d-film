@@ -1,0 +1,565 @@
+import 'package:isar_community/isar.dart';
+import 'package:lifelight/data/conversation/datasources/conversation_list_local_data_source.dart';
+import 'package:lifelight/data/conversation/models/local/conversation_cache_record.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+
+/// Isar-backed owner-scoped Conversation cache.
+///
+/// This source exposes domain values only. Isar records are an implementation
+/// detail and all writes that can evict records share one transaction.
+final class ConversationIsarDataSource implements IConversationCache {
+  /// Creates a cache using an already-open Isar instance.
+  ConversationIsarDataSource(
+    this._isar, {
+    DateTime Function()? clock,
+    this._legacyReader,
+  }) : _clock = clock ?? DateTime.now;
+
+  /// Maximum number of cached conversations per owner.
+  static const maxCachedConversations = 20;
+
+  /// Maximum number of newest messages persisted in one conversation.
+  static const maxCachedMessages = 20;
+
+  final Isar _isar;
+  final DateTime Function() _clock;
+  final ConversationListLocalDataSource? _legacyReader;
+
+  @override
+  Future<ConversationCacheEntry?> readConversation({
+    required String ownerUserId,
+    required String conversationId,
+  }) async {
+    late List<ConversationCacheRecord> records;
+    try {
+      records = await _isar.conversationCacheRecords.where().findAll();
+    } on Object {
+      return null;
+    }
+    final record = records.firstWhereOrNull(
+      (candidate) =>
+          candidate.ownerUserId == ownerUserId &&
+          candidate.conversationId == conversationId,
+    );
+    if (record == null) return null;
+
+    try {
+      return _toEntry(record);
+    } on FormatException {
+      await _deleteRecord(record.id);
+      return null;
+    }
+  }
+
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async {
+    late List<ConversationCacheRecord> allRecords;
+    try {
+      allRecords = await _isar.conversationCacheRecords.where().findAll();
+    } on Object {
+      return const <ConversationCacheEntry>[];
+    }
+    final records = allRecords
+        .where((record) => record.ownerUserId == ownerUserId)
+        .toList(growable: true);
+    final invalidIds = <int>[];
+    final entries = <ConversationCacheEntry>[];
+    for (final record in records) {
+      try {
+        final entry = _toEntry(record);
+        if (entry.summary != null) entries.add(entry);
+      } on FormatException {
+        invalidIds.add(record.id);
+      }
+    }
+    if (invalidIds.isNotEmpty) {
+      try {
+        await _isar.writeTxn(() async {
+          await _isar.conversationCacheRecords.deleteAll(invalidIds);
+        });
+      } on Object {
+        // Cache cleanup is best effort and must never block the transcript.
+      }
+    }
+    entries.sort(_compareEntries);
+    return entries.take(maxCachedConversations).toList(growable: false);
+  }
+
+  @override
+  Future<void> upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
+  }) async {
+    final normalized = _normalizeEntry(entry);
+    try {
+      await _isar.writeTxn(() async {
+        final records = await _isar.conversationCacheRecords.where().findAll();
+        final existing = records.firstWhereOrNull(
+          (record) =>
+              record.ownerUserId == ownerUserId &&
+              record.conversationId == entry.conversationId,
+        );
+        final record = _toRecord(ownerUserId, normalized, existing?.id);
+        await _isar.conversationCacheRecords.put(record);
+
+        final ownerRecords =
+            records
+                .where(
+                  (candidate) =>
+                      candidate.ownerUserId == ownerUserId &&
+                      candidate.id != record.id,
+                )
+                .toList(growable: true)
+              ..add(record);
+        ownerRecords.sort(_compareRecords);
+        final evictedIds = ownerRecords
+            .skip(maxCachedConversations)
+            .map((candidate) => candidate.id)
+            .toList(growable: false);
+        if (evictedIds.isNotEmpty) {
+          await _isar.conversationCacheRecords.deleteAll(evictedIds);
+        }
+      });
+    } on Object {
+      // Cache persistence is an optimization and must not fail chat.
+    }
+  }
+
+  @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
+  }) async {
+    if (summaries.isEmpty) return;
+    try {
+      await _isar.writeTxn(() async {
+        final records = await _isar.conversationCacheRecords.where().findAll();
+        for (final summary in summaries) {
+          final existing = records.firstWhereOrNull(
+            (record) =>
+                record.ownerUserId == ownerUserId &&
+                record.conversationId == summary.id,
+          );
+          final existingEntry = existing == null ? null : _toEntry(existing);
+          final entry = ConversationCacheEntry(
+            conversationId: summary.id,
+            updatedAt: _clock().toUtc(),
+            summary: summary,
+            detail: existingEntry?.detail,
+            messages: existingEntry?.messages ?? const [],
+            olderCursor: existingEntry?.olderCursor,
+            hasOlderMessages: existingEntry?.hasOlderMessages ?? false,
+            acceptedSeed: existingEntry?.acceptedSeed,
+          );
+          await _isar.conversationCacheRecords.put(
+            _toRecord(ownerUserId, entry, existing?.id),
+          );
+        }
+
+        // Reconcile: a fresh authoritative page no longer returning a
+        // conversation means it's gone (deleted/archived/fallen out of the
+        // owner's recent window). Drop cached records with nothing else
+        // worth keeping so they cannot resurface as stale/phantom entries
+        // through readRecent's next cold-start paint.
+        final fetchedIds = summaries.map((summary) => summary.id).toSet();
+        final staleIds = records
+            .where(
+              (record) =>
+                  record.ownerUserId == ownerUserId &&
+                  !record.hasDetail &&
+                  record.acceptedSeed == null &&
+                  !fetchedIds.contains(record.conversationId),
+            )
+            .map((record) => record.id)
+            .toList(growable: false);
+        if (staleIds.isNotEmpty) {
+          await _isar.conversationCacheRecords.deleteAll(staleIds);
+        }
+
+        await _evictOwnerRecords(ownerUserId);
+      });
+    } on Object {
+      // Cache persistence is an optimization and must not fail its caller.
+    }
+  }
+
+  @override
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
+  }) async {
+    try {
+      await _isar.writeTxn(() async {
+        final records = await _isar.conversationCacheRecords.where().findAll();
+        final existing = records.firstWhereOrNull(
+          (record) =>
+              record.ownerUserId == ownerUserId &&
+              record.conversationId == seed.conversationId,
+        );
+        final existingEntry = existing == null ? null : _toEntry(existing);
+        final entry = ConversationCacheEntry(
+          conversationId: seed.conversationId,
+          updatedAt: updatedAt.toUtc(),
+          summary: existingEntry?.summary,
+          detail: existingEntry?.detail,
+          messages: existingEntry?.messages ?? const [],
+          olderCursor: existingEntry?.olderCursor,
+          hasOlderMessages: existingEntry?.hasOlderMessages ?? false,
+          acceptedSeed: seed,
+        );
+        await _isar.conversationCacheRecords.put(
+          _toRecord(ownerUserId, _normalizeEntry(entry), existing?.id),
+        );
+        await _evictOwnerRecords(ownerUserId);
+      });
+    } on Object {
+      // Cache persistence is an optimization and must not fail chat.
+    }
+  }
+
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {
+    try {
+      await _isar.writeTxn(() async {
+        final ids = (await _isar.conversationCacheRecords.where().findAll())
+            .where((record) => record.ownerUserId == ownerUserId)
+            .map((record) => record.id)
+            .toList(growable: false);
+        if (ids.isNotEmpty) {
+          await _isar.conversationCacheRecords.deleteAll(ids);
+        }
+      });
+    } on Object {
+      // Cache cleanup is best effort.
+    }
+  }
+
+  /// Imports the old SecureStore summary payload once, then removes it only
+  /// after the Isar transaction succeeds.
+  Future<void> importLegacySummaries({required String ownerUserId}) async {
+    final reader = _legacyReader;
+    if (reader == null) return;
+    final page = await reader.read(ownerUserId: ownerUserId);
+    if (page == null || page.conversations.isEmpty) return;
+
+    final entries = page.conversations
+        .map(
+          (summary) => ConversationCacheEntry(
+            conversationId: summary.id,
+            summary: summary,
+            updatedAt: _clock().toUtc(),
+          ),
+        )
+        .toList(growable: false);
+    try {
+      await _isar.writeTxn(() async {
+        final existing = await _isar.conversationCacheRecords.where().findAll();
+        for (final entry in entries) {
+          final current = existing.firstWhereOrNull(
+            (record) =>
+                record.ownerUserId == ownerUserId &&
+                record.conversationId == entry.conversationId,
+          );
+          await _isar.conversationCacheRecords.put(
+            _toRecord(ownerUserId, entry, current?.id),
+          );
+        }
+        final ownerRecords =
+            (await _isar.conversationCacheRecords.where().findAll())
+                .where((record) => record.ownerUserId == ownerUserId)
+                .toList(growable: true)
+              ..sort(_compareRecords);
+        final evictedIds = ownerRecords
+            .skip(maxCachedConversations)
+            .map((record) => record.id)
+            .toList(growable: false);
+        if (evictedIds.isNotEmpty) {
+          await _isar.conversationCacheRecords.deleteAll(evictedIds);
+        }
+      });
+    } on Object {
+      return;
+    }
+    await reader.clear();
+  }
+
+  Future<void> _evictOwnerRecords(String ownerUserId) async {
+    final ownerRecords =
+        (await _isar.conversationCacheRecords.where().findAll())
+            .where((record) => record.ownerUserId == ownerUserId)
+            .toList(growable: true)
+          ..sort(_compareRecords);
+    final evictedIds = ownerRecords
+        .skip(maxCachedConversations)
+        .map((record) => record.id)
+        .toList(growable: false);
+    if (evictedIds.isNotEmpty) {
+      await _isar.conversationCacheRecords.deleteAll(evictedIds);
+    }
+  }
+
+  Future<void> _deleteRecord(int id) async {
+    try {
+      await _isar.writeTxn(() async {
+        await _isar.conversationCacheRecords.delete(id);
+      });
+    } on Object {
+      // Corrupt-record cleanup is best effort.
+    }
+  }
+
+  ConversationCacheEntry _toEntry(ConversationCacheRecord record) {
+    final summary = record.hasSummary
+        ? ConversationSummary(
+            id: record.conversationId,
+            title: _required(record.summaryTitle, 'summaryTitle'),
+            latestMessagePreview: _required(
+              record.summaryPreview,
+              'summaryPreview',
+            ),
+            latestGenerationStatus: _generationStatus(
+              record.summaryGenerationStatus,
+            ),
+            hasUnreadReply: record.summaryHasUnreadReply ?? false,
+            lastMessageAt: _required(record.lastMessageAt, 'lastMessageAt'),
+            createdAt: _required(record.createdAt, 'createdAt'),
+          )
+        : null;
+    final detail = record.hasDetail
+        ? ConversationDetail(
+            id: record.conversationId,
+            title: summary?.title ?? _required(record.summaryTitle, 'title'),
+            settings: ConversationSettings(
+              mode: _required(record.detailMode, 'detailMode'),
+              personaId: _required(record.detailPersonaId, 'detailPersonaId'),
+              language: _required(record.detailLanguage, 'detailLanguage'),
+              currentLatitude: record.detailCurrentLatitude,
+              currentLongitude: record.detailCurrentLongitude,
+            ),
+            messages: ConversationMessagePage(
+              messages: record.messages
+                  .map(_messageFromRecord)
+                  .toList(growable: false),
+              startCursor: null,
+              endCursor: record.olderCursor,
+              hasNextPage: record.hasOlderMessages,
+              hasPreviousPage: false,
+            ),
+            lastMessageAt: _required(record.lastMessageAt, 'lastMessageAt'),
+            lastReadAt: record.detailLastReadAt,
+            createdAt: _required(record.createdAt, 'createdAt'),
+          )
+        : null;
+    return ConversationCacheEntry(
+      conversationId: record.conversationId,
+      summary: summary,
+      detail: detail,
+      messages: record.messages.map(_messageFromRecord).toList(growable: false),
+      olderCursor: record.olderCursor,
+      hasOlderMessages: record.hasOlderMessages,
+      acceptedSeed: record.acceptedSeed == null
+          ? null
+          : _seedFromRecord(record.acceptedSeed!),
+      updatedAt: record.updatedAt.toUtc(),
+    );
+  }
+
+  ConversationCacheEntry _normalizeEntry(ConversationCacheEntry entry) {
+    final messages = entry.messages.toList(growable: true)
+      ..sort(_compareMessages);
+    return entry.copyWith(
+      messages: messages.length <= maxCachedMessages
+          ? messages
+          : messages.sublist(messages.length - maxCachedMessages),
+      updatedAt: entry.updatedAt.toUtc(),
+    );
+  }
+
+  ConversationCacheRecord _toRecord(
+    String ownerUserId,
+    ConversationCacheEntry entry,
+    int? existingId,
+  ) {
+    final summary = entry.summary;
+    final detail = entry.detail;
+    final record = ConversationCacheRecord()
+      ..id = existingId ?? Isar.autoIncrement
+      ..ownerUserId = ownerUserId
+      ..conversationId = entry.conversationId
+      ..summaryTitle = summary?.title ?? detail?.title
+      ..summaryPreview = summary?.latestMessagePreview
+      ..summaryGenerationStatus = summary == null
+          ? null
+          : _generationStatusName(summary.latestGenerationStatus)
+      ..summaryHasUnreadReply = summary?.hasUnreadReply
+      ..lastMessageAt = summary?.lastMessageAt ?? detail?.lastMessageAt
+      ..createdAt = summary?.createdAt ?? detail?.createdAt
+      ..hasSummary = summary != null
+      ..hasDetail = detail != null
+      ..detailMode = detail?.settings.mode
+      ..detailPersonaId = detail?.settings.personaId
+      ..detailLanguage = detail?.settings.language
+      ..detailCurrentLatitude = detail?.settings.currentLatitude
+      ..detailCurrentLongitude = detail?.settings.currentLongitude
+      ..detailLastReadAt = detail?.lastReadAt
+      ..olderCursor = entry.olderCursor
+      ..hasOlderMessages = entry.hasOlderMessages
+      ..messages = entry.messages.map(_messageToRecord).toList(growable: false)
+      ..acceptedSeed = entry.acceptedSeed == null
+          ? null
+          : _seedToRecord(entry.acceptedSeed!)
+      ..updatedAt = entry.updatedAt.toUtc();
+    return record;
+  }
+
+  ConversationCacheMessageRecord _messageToRecord(
+    ConversationMessage message,
+  ) => ConversationCacheMessageRecord()
+    ..messageId = message.id
+    ..role = _roleName(message.role)
+    ..content = message.content
+    ..status = _messageStatusName(message.status)
+    ..isComplete = message.isComplete
+    ..failureCode = message.failureCode
+    ..replyToMessageId = message.replyToMessageId
+    ..clientMessageId = message.clientMessageId
+    ..createdAt = message.createdAt.toUtc()
+    ..latestEventSequence = message.latestEventSequence;
+
+  ConversationMessage _messageFromRecord(
+    ConversationCacheMessageRecord message,
+  ) => ConversationMessage(
+    id: message.messageId,
+    role: _role(message.role),
+    content: message.content,
+    status: _messageStatus(message.status),
+    isComplete: message.isComplete,
+    failureCode: message.failureCode,
+    replyToMessageId: message.replyToMessageId,
+    clientMessageId: message.clientMessageId,
+    createdAt: _required(message.createdAt, 'message.createdAt'),
+    latestEventSequence: message.latestEventSequence,
+  );
+
+  ConversationAcceptedSeedRecord _seedToRecord(ConversationAcceptedSeed seed) =>
+      ConversationAcceptedSeedRecord()
+        ..conversationId = seed.conversationId
+        ..userMessageId = seed.userMessageId
+        ..assistantMessageId = seed.assistantMessageId
+        ..clientMessageId = seed.clientMessageId
+        ..userMessage = seed.userMessage
+        ..generationStatus = _generationStatusName(seed.generationStatus)
+        ..latestEventSequence = seed.latestEventSequence;
+
+  ConversationAcceptedSeed _seedFromRecord(
+    ConversationAcceptedSeedRecord seed,
+  ) => ConversationAcceptedSeed(
+    conversationId: seed.conversationId,
+    userMessageId: seed.userMessageId,
+    assistantMessageId: seed.assistantMessageId,
+    clientMessageId: seed.clientMessageId,
+    userMessage: seed.userMessage,
+    generationStatus: _generationStatus(seed.generationStatus),
+    latestEventSequence: seed.latestEventSequence,
+  );
+
+  int _compareEntries(
+    ConversationCacheEntry first,
+    ConversationCacheEntry second,
+  ) {
+    final firstDate = first.summary?.lastMessageAt ?? first.updatedAt;
+    final secondDate = second.summary?.lastMessageAt ?? second.updatedAt;
+    final activity = secondDate.compareTo(firstDate);
+    if (activity != 0) return activity;
+    return second.conversationId.compareTo(first.conversationId);
+  }
+
+  int _compareRecords(
+    ConversationCacheRecord first,
+    ConversationCacheRecord second,
+  ) {
+    final firstDate = first.lastMessageAt ?? first.updatedAt;
+    final secondDate = second.lastMessageAt ?? second.updatedAt;
+    final activity = secondDate.compareTo(firstDate);
+    if (activity != 0) return activity;
+    return second.conversationId.compareTo(first.conversationId);
+  }
+
+  int _compareMessages(ConversationMessage first, ConversationMessage second) {
+    final createdAt = first.createdAt.compareTo(second.createdAt);
+    if (createdAt != 0) return createdAt;
+    // Both rows of one turn are persisted with a single server timestamp, so
+    // createdAt ties on every turn. The question always precedes its reply;
+    // id is only a last resort for a deterministic total order.
+    if (first.role != second.role) {
+      return first.role == ConversationMessageRole.user ? -1 : 1;
+    }
+    return first.id.compareTo(second.id);
+  }
+
+  ConversationGenerationStatus _generationStatus(String? value) =>
+      switch (value) {
+        'queued' => ConversationGenerationStatus.queued,
+        'generating' => ConversationGenerationStatus.generating,
+        'completed' => ConversationGenerationStatus.completed,
+        'failed' => ConversationGenerationStatus.failed,
+        _ => throw const FormatException('Unknown generation status'),
+      };
+
+  ConversationMessageRole _role(String value) => switch (value) {
+    'user' => ConversationMessageRole.user,
+    'assistant' => ConversationMessageRole.assistant,
+    _ => throw const FormatException('Unknown message role'),
+  };
+
+  ConversationMessageStatus _messageStatus(String value) => switch (value) {
+    'queued' => ConversationMessageStatus.queued,
+    'generating' => ConversationMessageStatus.generating,
+    'completed' => ConversationMessageStatus.completed,
+    'failed' => ConversationMessageStatus.failed,
+    _ => throw const FormatException('Unknown message status'),
+  };
+
+  String _generationStatusName(ConversationGenerationStatus value) =>
+      switch (value) {
+        ConversationGenerationStatus.queued => 'queued',
+        ConversationGenerationStatus.generating => 'generating',
+        ConversationGenerationStatus.completed => 'completed',
+        ConversationGenerationStatus.failed => 'failed',
+      };
+
+  String _roleName(ConversationMessageRole value) => switch (value) {
+    ConversationMessageRole.user => 'user',
+    ConversationMessageRole.assistant => 'assistant',
+  };
+
+  String _messageStatusName(ConversationMessageStatus value) => switch (value) {
+    ConversationMessageStatus.queued => 'queued',
+    ConversationMessageStatus.generating => 'generating',
+    ConversationMessageStatus.completed => 'completed',
+    ConversationMessageStatus.failed => 'failed',
+  };
+
+  T _required<T>(T? value, String field) {
+    if (value == null) throw FormatException('Missing $field');
+    return value;
+  }
+}
+
+extension<T> on Iterable<T> {
+  T? firstWhereOrNull(bool Function(T value) test) {
+    for (final value in this) {
+      if (test(value)) return value;
+    }
+    return null;
+  }
+}

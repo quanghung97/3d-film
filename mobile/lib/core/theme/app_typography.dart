@@ -115,13 +115,53 @@ final class AppBodyTypography {
   );
 
   TextStyle get text3 => _text.bodyLarge!.copyWith(height: 1, letterSpacing: 0);
+
+  TextStyle get text3Intrinsic => _text.bodyLarge!.copyWith(
+    height: 20.48 / 16,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
   TextStyle get text4 => _text.bodyMedium!.copyWith(
     height: 1,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+
+  TextStyle get text4Intrinsic => _text.bodyMedium!.copyWith(
+    height: 17.92 / 14,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+  TextStyle get text4Medium => _text.bodyMedium!.copyWith(
+    height: 17.92 / 14,
+    fontWeight: FontWeight.w500,
+    letterSpacing: 0,
+  );
   TextStyle get text5 => _text.bodySmall!.copyWith(
     height: 1,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+  TextStyle get text5Intrinsic => _text.bodySmall!.copyWith(
+    height: 15 / 12,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 10px/127.43% caption used for message bubble timestamps
+  /// (Figma `303:1437` / `303:1441`).
+  TextStyle get text6 => _text.bodySmall!.copyWith(
+    fontSize: 10.sp,
+    height: 1.2743,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 14px/127.43% caption, the same intrinsic-% metric as [text6] one size
+  /// up — used through `.normal` for the rectification step label (Figma
+  /// `297:1274`, Manjari 400/14).
+  TextStyle get text4Caption => _text.bodyMedium!.copyWith(
+    height: 1.2743,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );

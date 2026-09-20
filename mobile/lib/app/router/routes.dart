@@ -13,15 +13,33 @@ abstract final class Routes {
   /// Post-auth landing screen.
   static const String home = '/home';
 
-  static const String askPriest = '/ask-the-priest';
+  static const String conversationList = '/conversations';
 
-  static const String askLetterList = '/ask-letters';
+  /// Id segment that opens the detail route as an unsent draft.
+  static const String draftConversationId = 'new';
 
-  static const String askReadReply = '/ask-read-reply/:turnId';
-  static const String askReadReplyPrefix = '/ask-read-reply/';
+  /// Detail route for a Conversation that does not exist on the server yet.
+  static const String conversationDraft = '/conversations/new';
 
-  static String askReadReplyFor(String turnId) =>
-      '$askReadReplyPrefix${Uri.encodeComponent(turnId)}';
+  /// Existing Conversation detail route with a backend-owned id segment.
+  static const String conversationDetail = '/conversations/:conversationId';
+
+  static const String settingReadingVoice = '/settings-reading-voice';
+  static const String settingReadingDepth = '/settings-reading-depth';
+
+  /// Builds a concrete detail location for a stable Conversation id.
+  static String conversationDetailPath(String conversationId) =>
+      '/conversations/${Uri.encodeComponent(conversationId)}';
+
+  /// Whether [location] is a concrete Conversation detail location.
+  static bool isConversationDetailPath(String location) {
+    const prefix = '/conversations/';
+    if (!location.startsWith(prefix)) return false;
+    final id = location.substring(prefix.length);
+    return id.isNotEmpty && !id.contains('/');
+  }
+
+  static const String notifications = '/notifications';
 
   static const String paywall = '/paywall';
 
@@ -32,4 +50,54 @@ abstract final class Routes {
   /// Developer-only design-system gallery, reached from the welcome screen.
   /// Not part of any user journey.
   static const String componentAudit = '/component-audit';
+
+  /// Flow E — birth time rectification. Reached from the Home CTA
+  /// (`AppLifemapCta`); auth-gated and onboarding-complete-gated like
+  /// `home`. No `GoRoute` yet — the screen ships with the intro-screen task.
+  static const String rectification = '/rectification';
+
+  /// Screen E2 of the rectification flow (SRS `V-01`/`V-03`/`V-05`
+  /// screening question), reached from the intro screen's Start button.
+  static const String rectificationScreening = '/rectification/screening';
+
+  /// Screen E3 of the rectification flow (Q&A with The Priest), reached
+  /// from the screening screen's Continue button once it has started a
+  /// session.
+  static const String rectificationQa = '/rectification/qa/:sessionId';
+
+  /// Builds a concrete Screen E3 location for a started session id.
+  static String rectificationQaPath(String sessionId) =>
+      '/rectification/qa/${Uri.encodeComponent(sessionId)}';
+
+  /// Whether [location] is a concrete Screen E3 Q&A session location, the
+  /// same shape [isConversationDetailPath] resolves for conversations —
+  /// [rectificationQa]'s `:sessionId` template never matches an actual
+  /// navigated location.
+  static bool isRectificationQaPath(String location) {
+    const prefix = '/rectification/qa/';
+    if (!location.startsWith(prefix)) return false;
+    final id = location.substring(prefix.length);
+    return id.isNotEmpty && !id.contains('/');
+  }
+
+  /// Screen E8 of the rectification flow (đổi phương án / swap list),
+  /// reached once a session is [RectificationStatus.applied]. Same
+  /// path-param shape as [rectificationQa]: the screen loads the applied
+  /// session itself rather than receiving it via `extra`, so a cold
+  /// deep-link (e.g. a future Home/Life-map CTA) works without special
+  /// wiring.
+  static const String rectificationSwap = '/rectification/swap/:sessionId';
+
+  /// Builds a concrete Screen E8 location for an applied session id.
+  static String rectificationSwapPath(String sessionId) =>
+      '/rectification/swap/${Uri.encodeComponent(sessionId)}';
+
+  /// Whether [location] is a concrete Screen E8 swap session location — see
+  /// [isRectificationQaPath].
+  static bool isRectificationSwapPath(String location) {
+    const prefix = '/rectification/swap/';
+    if (!location.startsWith(prefix)) return false;
+    final id = location.substring(prefix.length);
+    return id.isNotEmpty && !id.contains('/');
+  }
 }

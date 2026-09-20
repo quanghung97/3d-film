@@ -4,26 +4,38 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/go_router_refresh_stream.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/presentation/component_audit/component_audit_screen.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
-import 'package:lifelight/presentation/home/home_screen.dart';
-import 'package:lifelight/presentation/ask_priest/ask_priest_screen.dart';
-import 'package:lifelight/presentation/ask_priest/bloc/ask_priest_bloc.dart';
-import 'package:lifelight/presentation/ask_letter_list/ask_letter_list_screen.dart';
-import 'package:lifelight/presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart';
-import 'package:lifelight/presentation/ask_read_reply/ask_read_reply_screen.dart';
-import 'package:lifelight/presentation/ask_read_reply/bloc/ask_read_reply_bloc.dart';
+import 'package:lifelight/presentation/home_page_view.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_voice_screen.dart';
+import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/notification/notification_screen.dart';
 import 'package:lifelight/presentation/login/bloc/login_bloc/login_bloc.dart';
 import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/presentation/pin_setup/pin_setup_screen.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
+import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
+import 'package:lifelight/presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart';
+import 'package:lifelight/presentation/rectification/qa/rectification_qa_screen.dart';
+import 'package:lifelight/presentation/rectification/screening/rectification_screening_screen.dart';
+import 'package:lifelight/presentation/rectification/swap/rectification_swap_screen.dart';
 import 'package:lifelight/presentation/splash/splash_screen.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/paywall_screen.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
@@ -51,13 +63,19 @@ const Set<String> _unauthenticatedPaths = {
 
 const Set<String> _authenticatedReachable = {
   Routes.home,
-  Routes.askLetterList,
-  Routes.askReadReply,
-  Routes.askPriest,
+  Routes.conversationList,
+  Routes.notifications,
+  Routes.conversationDetail,
   Routes.paywall,
   Routes.ahaMoment,
   Routes.componentAudit,
   Routes.pinSetup,
+  Routes.settingReadingVoice,
+  Routes.settingReadingDepth,
+  Routes.rectification,
+  Routes.rectificationScreening,
+  Routes.rectificationQa,
+  Routes.rectificationSwap,
 };
 
 /// Paths an authenticated user still completing onboarding may access.
@@ -107,41 +125,52 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
       GoRoute(
         path: Routes.home,
         name: Routes.home,
-        builder: (context, state) =>
-            HomeScreen(onAskPressed: () => context.push(Routes.askLetterList)),
+        builder: (context, state) => _homeRoute(user: authBloc.state.user),
       ),
       GoRoute(
-        path: Routes.askLetterList,
-        name: Routes.askLetterList,
-        builder: (context, state) => BlocProvider<AskLetterListBloc>(
+        path: Routes.conversationList,
+        name: Routes.conversationList,
+        builder: (context, state) => _homeRoute(
+          initialIndex: AppBottomNavDestination.ask.index,
+          user: authBloc.state.user,
+        ),
+      ),
+      GoRoute(
+        path: Routes.notifications,
+        name: Routes.notifications,
+        builder: (context, state) => BlocProvider<NotificationListBloc>(
           create: (_) =>
-              sl<AskLetterListBloc>()..add(const AskLetterListEvent.started()),
-          child: const AskLetterListScreen(),
+              sl<NotificationListBloc>()
+                ..add(const NotificationListEvent.started()),
+          child: const NotificationScreen(),
         ),
       ),
       GoRoute(
-        path: Routes.askPriest,
-        name: Routes.askPriest,
-        builder: (context, state) => BlocProvider<AskPriestBloc>(
-          create: (_) => sl<AskPriestBloc>(),
-          child: const AskThePriestScreen(),
-        ),
-      ),
-      GoRoute(
-        path: Routes.askReadReply,
-        name: Routes.askReadReply,
+        path: Routes.conversationDetail,
+        name: Routes.conversationDetail,
         builder: (context, state) {
-          final turnId = state.pathParameters['turnId'];
-          if (turnId == null || turnId.isEmpty) {
+          final conversationId = state.pathParameters['conversationId'];
+          if (conversationId == null || conversationId.trim().isEmpty) {
             return _PlaceholderScreen(
               AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
             );
           }
-
-          return BlocProvider<AskReadReplyBloc>(
-            create: (_) => sl<AskReadReplyBloc>()
-              ..add(AskReadReplyEvent.started(turnId)),
-            child: const AskReadReplyScreen(),
+          final acceptedSeed = state.extra is ConversationAcceptedSeed
+              ? state.extra! as ConversationAcceptedSeed
+              : null;
+          // The draft id has no server-side Conversation to load: the screen
+          // opens empty and creates one on its first send.
+          final startEvent = conversationId == Routes.draftConversationId
+              ? const ConversationDetailEvent.draftStarted()
+              : ConversationDetailEvent.started(
+                  conversationId,
+                  acceptedSeed: acceptedSeed,
+                );
+          return BlocProvider<ConversationDetailBloc>(
+            create: (_) => sl<ConversationDetailBloc>(
+              param1: authBloc.state.user?.id ?? '',
+            )..add(startEvent),
+            child: const ConversationDetailScreen(),
           );
         },
       ),
@@ -193,12 +222,86 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         name: Routes.componentAudit,
         builder: (context, state) => const ComponentAuditScreen(),
       ),
+      GoRoute(
+        path: Routes.settingReadingVoice,
+        name: Routes.settingReadingVoice,
+        builder: (context, state) => const SettingReadingVoiceScreen(),
+      ),
+      GoRoute(
+        path: Routes.settingReadingDepth,
+        name: Routes.settingReadingDepth,
+        builder: (context, state) => const SettingReadingDepthScreen(),
+      ),
+      GoRoute(
+        path: Routes.rectification,
+        name: Routes.rectification,
+        builder: (context, state) => const RectificationIntroScreen(),
+      ),
+      GoRoute(
+        path: Routes.rectificationScreening,
+        name: Routes.rectificationScreening,
+        builder: (context, state) => BlocProvider<RectificationScreeningBloc>(
+          create: (_) => sl<RectificationScreeningBloc>(),
+          child: const RectificationScreeningScreen(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.rectificationQa,
+        name: Routes.rectificationQa,
+        builder: (context, state) {
+          final sessionId = state.pathParameters['sessionId'];
+          if (sessionId == null || sessionId.trim().isEmpty) {
+            return _PlaceholderScreen(
+              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+            );
+          }
+          return BlocProvider<RectificationQaBloc>(
+            create: (_) =>
+                sl<RectificationQaBloc>()
+                  ..add(RectificationQaEvent.started(sessionId)),
+            child: const RectificationQaScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.rectificationSwap,
+        name: Routes.rectificationSwap,
+        builder: (context, state) {
+          final sessionId = state.pathParameters['sessionId'];
+          if (sessionId == null || sessionId.trim().isEmpty) {
+            return _PlaceholderScreen(
+              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+            );
+          }
+          return BlocProvider<RectificationSwapBloc>(
+            create: (_) =>
+                sl<RectificationSwapBloc>()
+                  ..add(RectificationSwapEvent.started(sessionId)),
+            child: const RectificationSwapScreen(),
+          );
+        },
+      ),
     ],
     errorBuilder: (context, state) => _PlaceholderScreen(
       AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
     ),
   );
 }
+
+Widget _homeRoute({int initialIndex = 0, UserEntity? user}) =>
+    MultiBlocProvider(
+      providers: [
+        BlocProvider<ConversationListBloc>(
+          create: (_) =>
+              sl<ConversationListBloc>(param1: user?.id ?? '')
+                ..add(const ConversationListEvent.started()),
+        ),
+        BlocProvider<NotificationBadgeCubit>(
+          create: (_) => sl<NotificationBadgeCubit>()..load(),
+        ),
+      ],
+      child: HomePageView(initialIndex: initialIndex, user: user),
+    );
 
 /// Pure redirect decision, extracted so it is unit-testable without a widget.
 String? _resolveRedirect(AuthBloc authBloc, String location) {
@@ -222,7 +325,9 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
 
 bool _isAuthenticatedReachable(String location) =>
     _authenticatedReachable.contains(location) ||
-    location.startsWith(Routes.askReadReplyPrefix);
+    Routes.isConversationDetailPath(location) ||
+    Routes.isRectificationQaPath(location) ||
+    Routes.isRectificationSwapPath(location);
 
 /// Temporary route target shown until a real screen task fills its builder.
 class _PlaceholderScreen extends StatelessWidget {

@@ -1,10 +1,11 @@
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
 
 /// Holds the active application language for runtime-only consumers.
 @lazySingleton
 class AppLanguageManager {
   /// The fallback language used before the persisted preference is restored.
-  static const defaultLanguageCode = 'en';
+  static const defaultLanguageCode = 'vi';
 
   String _languageCode = defaultLanguageCode;
 
@@ -14,5 +15,28 @@ class AppLanguageManager {
   /// Updates the in-memory language selected by the app-level Bloc listener.
   void updateLanguage(String languageCode) {
     _languageCode = languageCode;
+  }
+
+  static const supportedLanguages = ['en', 'vi'];
+
+  static String mapLanguageCodeToName(String code) {
+    switch (code) {
+      case 'vi':
+        return l10n.settingsLanguageOptionVietnamese;
+      case 'en':
+        return l10n.settingsLanguageOptionEnglish;
+      default:
+        return l10n.settingsLanguageOptionEnglish;
+    }
+  }
+
+  static String mapLanguageCodeToIcon(String code) {
+    switch (code) {
+      case 'vi':
+        return '🇻🇳';
+      case 'en':
+      default:
+        return '🇺🇸';
+    }
   }
 }

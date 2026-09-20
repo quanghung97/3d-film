@@ -14,6 +14,14 @@ sealed class AuthState with _$AuthState {
     UserEntity user, {
     PaymentStateSnapshotEntity? paymentState,
     ApiException? entitlementRefreshError,
+
+    /// True while a payment-state refresh is in flight for this session.
+    @Default(false) bool isRefreshingEntitlement,
+    @Default(AppBlocStatus.initial) AppBlocStatus logoutStatus,
+    @Default(null) ApiException? logoutError,
+
+    @Default(AppBlocStatus.initial) AppBlocStatus deleteAccountStatus,
+    @Default(null) ApiException? deleteAccountError,
   }) = AuthAuthenticated;
 
   /// Authentication succeeded but the user must complete onboarding first.
@@ -21,12 +29,17 @@ sealed class AuthState with _$AuthState {
     UserEntity user, {
     PaymentStateSnapshotEntity? paymentState,
     ApiException? entitlementRefreshError,
+
+    /// True while a payment-state refresh is in flight for this session.
+    @Default(false) bool isRefreshingEntitlement,
+
     /// True only when this onboarding state came from startup restoration.
     @Default(false) bool isColdStartSession,
   }) = AuthOnboardingRequired;
 
   /// No valid session
-  const factory AuthState.unauthenticated() = AuthUnauthenticated;
+  const factory AuthState.unauthenticated({String? reason}) =
+      AuthUnauthenticated;
 }
 
 extension AuthStateX on AuthState {
@@ -39,15 +52,69 @@ extension AuthStateX on AuthState {
       ? (this as AuthOnboardingRequired).user
       : null;
 
+  AppBlocStatus get logoutStatus => this is AuthAuthenticated
+      ? (this as AuthAuthenticated).logoutStatus
+      : AppBlocStatus.initial;
+
+  ApiException? get logoutError => this is AuthAuthenticated
+      ? (this as AuthAuthenticated).logoutError
+      : null;
+
+  AppBlocStatus get deleteAccountStatus => this is AuthAuthenticated
+      ? (this as AuthAuthenticated).deleteAccountStatus
+      : AppBlocStatus.initial;
+
+  ApiException? get deleteAccountError => this is AuthAuthenticated
+      ? (this as AuthAuthenticated).deleteAccountError
+      : null;
+
   PaymentStateSnapshotEntity? get paymentState => this is AuthAuthenticated
       ? (this as AuthAuthenticated).paymentState
       : this is AuthOnboardingRequired
       ? (this as AuthOnboardingRequired).paymentState
       : null;
 
+  /// True while the payment-state refresh for this session is still in flight.
+  ///
+  /// Ask surfaces keep their send action disabled until this clears, so a user
+  /// cannot submit against a quota that has not been resolved yet.
+  bool get isRefreshingEntitlement => switch (this) {
+    AuthAuthenticated(:final isRefreshingEntitlement) ||
+    AuthOnboardingRequired(
+      :final isRefreshingEntitlement,
+    ) => isRefreshingEntitlement,
+    _ => false,
+  };
+
   ApiException? get entitlementRefreshError => this is AuthAuthenticated
       ? (this as AuthAuthenticated).entitlementRefreshError
       : this is AuthOnboardingRequired
       ? (this as AuthOnboardingRequired).entitlementRefreshError
       : null;
+}
+
+extension AuthAuthenticatedX on AuthAuthenticated {
+  AuthAuthenticated copyWith({
+    UserEntity? user,
+    PaymentStateSnapshotEntity? paymentState,
+    ApiException? entitlementRefreshError,
+    bool? isRefreshingEntitlement,
+    AppBlocStatus? logoutStatus,
+    ApiException? logoutError,
+    AppBlocStatus? deleteAccountStatus,
+    ApiException? deleteAccountError,
+  }) {
+    return AuthAuthenticated(
+      user ?? this.user,
+      paymentState: paymentState ?? this.paymentState,
+      entitlementRefreshError:
+          entitlementRefreshError ?? this.entitlementRefreshError,
+      isRefreshingEntitlement:
+          isRefreshingEntitlement ?? this.isRefreshingEntitlement,
+      logoutStatus: logoutStatus ?? this.logoutStatus,
+      logoutError: logoutError ?? this.logoutError,
+      deleteAccountStatus: deleteAccountStatus ?? this.deleteAccountStatus,
+      deleteAccountError: deleteAccountError ?? this.deleteAccountError,
+    );
+  }
 }

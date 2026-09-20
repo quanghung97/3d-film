@@ -15,11 +15,11 @@ abstract class EntitlementResponse with _$EntitlementResponse {
 
     /// User's preferred interpretation style.
     @JsonKey(name: 'preferred_interpretation_style')
-    required OnboardingReadingVoice preferredInterpretationStyle,
+    required ReadingVoiceEnum preferredInterpretationStyle,
 
     /// User's preferred interpretation length.
     @JsonKey(name: 'preferred_interpretation_length')
-    required OnboardingReadingLengthEnum preferredInterpretationLength,
+    required ReadingDepthEnum preferredInterpretationLength,
 
     /// Whether the one-time Aha moment has already been consumed.
     @JsonKey(name: 'aha_consumed') required bool ahaConsumed,

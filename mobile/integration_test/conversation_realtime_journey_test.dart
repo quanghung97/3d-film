@@ -1,0 +1,699 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/i18n/app_language_manager.dart';
+import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_message_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_stream_event.dart';
+import 'package:lifelight/domain/conversation/entities/conversation_summary.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_input.dart';
+import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
+import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
+import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/location/entities/location_coordinate.dart';
+import 'package:lifelight/domain/location/entities/location_permission_state.dart';
+import 'package:lifelight/domain/location/i_location_manager.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
+
+import '../test/support/conversation_repository_test_stubs.dart';
+import '../test/support/test_auth_bloc.dart';
+
+const _figmaUserMessage =
+    "I'm feeling stagnant in my creative work. Is there a planetary blockage "
+    'currently affecting my drive, and how can I remedy this?';
+const _figmaAssistantMessage =
+    'Cảm ơn bạn! Bạn nhận thấy bản thân phù hợp với nhóm\u00a0Song Tử '
+    '(Gemini)\u00a0— thông minh, linh hoạt, giỏi giao tiếp, đa năng. Đây là một '
+    'tín hiệu ban đầu khá rõ ràng.\nTuy nhiên, để xác nhận chính xác hơn, '
+    'tôi muốn hỏi thêm về\u00a0hướng phát triển và lĩnh vực chủ đạo\u00a0trong cuộc '
+    'đời bạn — điều này phụ thuộc vào vị trí của sao chủ trì Mọc '
+    '(Ascendant ruler), và mỗi cung Mọc cho ra một kết quả rất khác nhau.';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets(
+    'creates, streams, follows up, reconciles, and loads older messages',
+    (tester) async {
+      final repository = _RealtimeConversationRepository();
+      final cache = _ConversationCache();
+      final router = _buildRouter(repository, cache);
+      addTearDown(() async {
+        router.dispose();
+        await repository.dispose();
+      });
+
+      await tester.pumpWidget(_harness(router));
+      await _pumpFrames(tester);
+
+      expect(find.byKey(ConversationListKey.emptyState), findsOneWidget);
+      await tester.tap(find.byKey(ConversationListKey.startAskingButton));
+      await _pumpFrames(tester);
+      // The draft opens the detail route itself: the empty state and the
+      // transcript that replaces it share one screen and one bloc.
+      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+      expect(find.byKey(ConversationComposeKey.content), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(ConversationComposeKey.questionField),
+        _figmaUserMessage,
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+      await _pumpUntilAbsent(tester, ConversationComposeKey.content);
+
+      expect(repository.createdInputs, hasLength(1));
+      expect(find.byKey(ConversationDetailKey.screen), findsOneWidget);
+      expect(repository.streamAfter, [1]);
+
+      repository.emit(
+        const ConversationStatusStreamEvent(
+          sequence: 2,
+          assistantMessageId: 'assistant-message-1',
+          status: ConversationMessageStatus.generating,
+        ),
+      );
+      repository.emit(
+        const ConversationTextDeltaStreamEvent(
+          sequence: 3,
+          assistantMessageId: 'assistant-message-1',
+          content: _figmaAssistantMessage,
+        ),
+      );
+      repository.emit(
+        ConversationDoneStreamEvent(
+          sequence: 4,
+          assistantMessageId: 'assistant-message-1',
+          completedAt: DateTime.utc(2026, 9, 16, 1, 2),
+        ),
+      );
+      await _pumpFrames(tester);
+
+      expect(
+        find.byKey(ConversationDetailKey.messageContent('assistant-message-1')),
+        findsOneWidget,
+      );
+      expect(repository.latestAssistant?.isComplete, isTrue);
+
+      await tester.enterText(
+        find.byKey(ConversationComposeKey.questionField),
+        'Can you explain that further?',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(ConversationComposeKey.sendAction));
+      await _pumpFrames(tester);
+      expect(repository.sentInputs, hasLength(1));
+      expect(repository.streamAfter, [1, 1]);
+
+      repository.emit(
+        const ConversationStatusStreamEvent(
+          sequence: 2,
+          assistantMessageId: 'assistant-message-2',
+          status: ConversationMessageStatus.generating,
+        ),
+      );
+      repository.emit(
+        const ConversationTextDeltaStreamEvent(
+          sequence: 3,
+          assistantMessageId: 'assistant-message-2',
+          content: 'Here is the next detail.',
+        ),
+      );
+      await _pumpFrames(tester);
+
+      final detailContext = tester.element(
+        find.byKey(ConversationDetailKey.screen),
+      );
+      detailContext.read<ConversationDetailBloc>().add(
+        const ConversationDetailEvent.appLifecycleChanged(
+          AppLifecycleState.paused,
+        ),
+      );
+      await _pumpFrames(tester);
+      expect(repository.streamCancelCount, greaterThanOrEqualTo(1));
+
+      repository.completeLatestAssistant();
+      final detailRequestCountBeforeResume = repository.detailRequests.length;
+      detailContext.read<ConversationDetailBloc>().add(
+        const ConversationDetailEvent.appLifecycleChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await _pumpUntil(
+        tester,
+        () => repository.detailRequests.length > detailRequestCountBeforeResume,
+      );
+      await _pumpUntil(
+        tester,
+        () => !detailContext.read<ConversationDetailBloc>().state.isRefreshing,
+      );
+      expect(repository.detailRequests.last, isNull);
+      expect(repository.latestAssistant?.isComplete, isTrue);
+      final detailState = detailContext.read<ConversationDetailBloc>().state;
+      expect(detailState.hasOlderMessages, isTrue);
+      expect(detailState.olderCursor, 'older-1');
+      final olderRequestCountBeforeScroll = repository.detailRequests
+          .where((cursor) => cursor == 'older-1')
+          .length;
+
+      for (
+        var attempt = 0;
+        attempt < 8 &&
+            repository.detailRequests
+                    .where((cursor) => cursor == 'older-1')
+                    .length <=
+                olderRequestCountBeforeScroll;
+        attempt++
+      ) {
+        await tester.drag(
+          find.byKey(ConversationDetailKey.scrollable),
+          const Offset(0, 600),
+        );
+        await _pumpFrames(tester);
+      }
+
+      expect(
+        repository.detailRequests.where((cursor) => cursor == 'older-1').length,
+        greaterThan(olderRequestCountBeforeScroll),
+      );
+      await _pumpUntil(
+        tester,
+        () => detailContext
+            .read<ConversationDetailBloc>()
+            .state
+            .conversation!
+            .messages
+            .messages
+            .any((message) => message.id == 'older-user-1'),
+      );
+      expect(
+        detailContext
+            .read<ConversationDetailBloc>()
+            .state
+            .conversation!
+            .messages
+            .messages,
+        contains(
+          isA<ConversationMessage>().having(
+            (message) => message.id,
+            'id',
+            'older-user-1',
+          ),
+        ),
+      );
+      for (
+        var attempt = 0;
+        attempt < 4 &&
+            find
+                .byKey(ConversationDetailKey.messageRow('older-user-1'))
+                .evaluate()
+                .isEmpty;
+        attempt++
+      ) {
+        await tester.drag(
+          find.byKey(ConversationDetailKey.scrollable),
+          const Offset(0, 600),
+        );
+        await _pumpFrames(tester);
+      }
+      expect(
+        find.byKey(ConversationDetailKey.messageRow('older-user-1')),
+        findsOneWidget,
+      );
+    },
+  );
+}
+
+GoRouter _buildRouter(
+  _RealtimeConversationRepository repository,
+  _ConversationCache cache,
+) => GoRouter(
+  initialLocation: Routes.conversationList,
+  routes: [
+    GoRoute(
+      path: Routes.conversationList,
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            ConversationListBloc(repository, cache, 'user-1')
+              ..add(const ConversationListEvent.started()),
+        child: const Scaffold(body: ConversationListScreen()),
+      ),
+    ),
+    GoRoute(
+      path: Routes.conversationDetail,
+      builder: (context, state) {
+        final seed = state.extra as ConversationAcceptedSeed?;
+        final conversationId = state.pathParameters['conversationId']!;
+        // The draft id opens empty and creates its Conversation on first send.
+        final startEvent = conversationId == Routes.draftConversationId
+            ? const ConversationDetailEvent.draftStarted()
+            : ConversationDetailEvent.started(
+                conversationId,
+                acceptedSeed: seed,
+              );
+        return MultiBlocProvider(
+          providers: [
+            // The composer gates its send action on a resolved entitlement.
+            BlocProvider<AuthBloc>(
+              create: (_) => TestAuthBloc.withQuota(remaining: 5, limit: 5),
+            ),
+            BlocProvider(
+              create: (_) => ConversationDetailBloc(
+                repository,
+                cache,
+                _LocationManager(),
+                AppLanguageManager()..updateLanguage('en'),
+                _ClientMessageIdGenerator(),
+                'user-1',
+              )..add(startEvent),
+            ),
+          ],
+          child: const ConversationDetailScreen(),
+        );
+      },
+    ),
+  ],
+);
+
+Widget _harness(GoRouter router) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp.router(
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.vedic,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: router,
+  ),
+);
+
+Future<void> _pumpFrames(WidgetTester tester) async {
+  for (var index = 0; index < 8; index++) {
+    await tester.pump(const Duration(milliseconds: 20));
+  }
+}
+
+Future<void> _pumpUntilAbsent(
+  WidgetTester tester,
+  Key key, {
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  const frame = Duration(milliseconds: 20);
+  var elapsed = Duration.zero;
+  final finder = find.byKey(key);
+  while (finder.evaluate().isNotEmpty && elapsed < timeout) {
+    await tester.pump(frame);
+    elapsed += frame;
+  }
+}
+
+Future<void> _pumpUntil(
+  WidgetTester tester,
+  bool Function() condition, {
+  Duration timeout = const Duration(seconds: 5),
+}) async {
+  const frame = Duration(milliseconds: 20);
+  var elapsed = Duration.zero;
+  while (!condition() && elapsed < timeout) {
+    await tester.pump(frame);
+    elapsed += frame;
+  }
+}
+
+final class _RealtimeConversationRepository
+    with ConversationRepositoryTestStubs
+    implements IConversationRepository {
+  _RealtimeConversationRepository() : _detail = _initialDetail();
+
+  final createdInputs = <CreateConversationInput>[];
+  final sentInputs = <SendMessageInput>[];
+  final detailRequests = <String?>[];
+  final streamAfter = <int>[];
+  final _streams = <StreamController<ConversationStreamEvent>>[];
+  ConversationDetail _detail;
+  var _conversationCreated = false;
+  int streamCancelCount = 0;
+
+  ConversationMessage? get latestAssistant =>
+      _detail.messages.messages.lastWhere(
+        (message) => message.role == ConversationMessageRole.assistant,
+      );
+
+  @override
+  Future<ConversationPage> getConversations({
+    String? after,
+    int limit = 20,
+  }) async => ConversationPage(
+    conversations: !_conversationCreated
+        ? const []
+        : [
+            ConversationSummary(
+              id: _detail.id,
+              title: _detail.title,
+              latestMessagePreview: latestAssistant?.content ?? _detail.title,
+              latestGenerationStatus: _generationStatus(
+                latestAssistant!.status,
+              ),
+              hasUnreadReply: false,
+              lastMessageAt: _detail.lastMessageAt,
+              createdAt: _detail.createdAt,
+            ),
+          ],
+    endCursor: null,
+    hasNextPage: false,
+  );
+
+  @override
+  Future<ConversationDetail> getConversation(
+    String conversationId, {
+    String? after,
+    int limit = 20,
+  }) async {
+    detailRequests.add(after);
+    if (after == 'older-1') return _olderPage();
+    return _detail;
+  }
+
+  @override
+  Future<SendMessageResult> createConversation(
+    CreateConversationInput input,
+  ) async {
+    createdInputs.add(input);
+    _conversationCreated = true;
+    _detail = _detail.copyWith(
+      messages: _detail.messages.copyWith(
+        messages: [
+          ..._detail.messages.messages,
+          _message(
+            'user-message-1',
+            role: ConversationMessageRole.user,
+            content: input.message,
+            createdAt: 23,
+            clientMessageId: input.clientMessageId,
+          ),
+          _message(
+            'assistant-message-1',
+            status: ConversationMessageStatus.queued,
+            content: '',
+            createdAt: 24,
+            latestSequence: 1,
+          ),
+        ],
+      ),
+    );
+    return const SendMessageResult(
+      conversationId: 'conversation-1',
+      userMessageId: 'user-message-1',
+      assistantMessageId: 'assistant-message-1',
+      generationStatus: ConversationGenerationStatus.queued,
+      latestEventSequence: 1,
+    );
+  }
+
+  @override
+  Future<SendMessageResult> sendMessage(
+    String conversationId,
+    SendMessageInput input,
+  ) async {
+    sentInputs.add(input);
+    _detail = _detail.copyWith(
+      messages: _detail.messages.copyWith(
+        messages: [
+          ..._detail.messages.messages,
+          _message(
+            'user-message-2',
+            role: ConversationMessageRole.user,
+            content: input.message,
+            createdAt: 102,
+            clientMessageId: input.clientMessageId,
+          ),
+          _message(
+            'assistant-message-2',
+            status: ConversationMessageStatus.queued,
+            content: '',
+            createdAt: 103,
+            latestSequence: 1,
+          ),
+        ],
+      ),
+    );
+    return const SendMessageResult(
+      conversationId: 'conversation-1',
+      userMessageId: 'user-message-2',
+      assistantMessageId: 'assistant-message-2',
+      generationStatus: ConversationGenerationStatus.queued,
+      latestEventSequence: 1,
+    );
+  }
+
+  @override
+  Stream<ConversationStreamEvent> streamMessage(
+    String assistantMessageId, {
+    required int after,
+  }) {
+    streamAfter.add(after);
+    final controller = StreamController<ConversationStreamEvent>(
+      onCancel: () {
+        streamCancelCount++;
+      },
+    );
+    _streams.add(controller);
+    return controller.stream;
+  }
+
+  @override
+  Future<void> markConversationRead(String conversationId) async {}
+
+  @override
+  Future<void> reportMessage(String assistantMessageId, String reason) async {}
+
+  void emit(ConversationStreamEvent event) {
+    _applyEvent(event);
+    _streams.last.add(event);
+  }
+
+  void completeLatestAssistant() {
+    final assistant = latestAssistant!;
+    _applyEvent(
+      ConversationDoneStreamEvent(
+        sequence: assistant.latestEventSequence + 1,
+        assistantMessageId: assistant.id,
+        completedAt: DateTime.utc(2026, 9, 16, 1, 3),
+      ),
+    );
+  }
+
+  Future<void> dispose() async {
+    for (final stream in _streams) {
+      await stream.close();
+    }
+  }
+
+  void _applyEvent(ConversationStreamEvent event) {
+    final messages = [..._detail.messages.messages];
+    final index = messages.indexWhere(
+      (message) => message.id == event.assistantMessageId,
+    );
+    if (index < 0) return;
+    final current = messages[index];
+    messages[index] = switch (event) {
+      ConversationStatusStreamEvent(:final status) => current.copyWith(
+        status: status,
+        isComplete: false,
+        latestEventSequence: event.sequence,
+      ),
+      ConversationTextDeltaStreamEvent(:final content) => current.copyWith(
+        content: current.content + content,
+        latestEventSequence: event.sequence,
+      ),
+      ConversationDoneStreamEvent() => current.copyWith(
+        status: ConversationMessageStatus.completed,
+        isComplete: true,
+        latestEventSequence: event.sequence,
+      ),
+      ConversationErrorStreamEvent(:final code) => current.copyWith(
+        status: ConversationMessageStatus.failed,
+        isComplete: false,
+        failureCode: code,
+        latestEventSequence: event.sequence,
+      ),
+    };
+    _detail = _detail.copyWith(
+      messages: _detail.messages.copyWith(messages: messages),
+    );
+  }
+
+  ConversationDetail _olderPage() => _detail.copyWith(
+    messages: ConversationMessagePage(
+      messages: [
+        _message(
+          'older-user-1',
+          role: ConversationMessageRole.user,
+          content: 'An older question from this conversation.',
+          createdAt: 1,
+        ),
+        _message(
+          'older-assistant-1',
+          content: 'An older answer from this conversation.',
+          createdAt: 2,
+        ),
+      ],
+      startCursor: null,
+      endCursor: null,
+      hasNextPage: false,
+      hasPreviousPage: true,
+    ),
+  );
+}
+
+ConversationDetail _initialDetail() => ConversationDetail(
+  id: 'conversation-1',
+  title: 'Morning guidance',
+  settings: const ConversationSettings(
+    mode: 'western',
+    personaId: 'digital-soulmate',
+    language: 'en',
+  ),
+  messages: ConversationMessagePage(
+    messages: [
+      _message(
+        'history-user-1',
+        role: ConversationMessageRole.user,
+        content: _figmaUserMessage,
+        createdAt: 23,
+      ),
+      _message(
+        'history-assistant-1',
+        content: _figmaAssistantMessage,
+        createdAt: 24,
+      ),
+    ],
+    startCursor: null,
+    endCursor: 'older-1',
+    hasNextPage: true,
+    hasPreviousPage: false,
+  ),
+  lastMessageAt: DateTime.utc(2026, 9, 16, 1),
+  createdAt: DateTime.utc(2026, 9, 16),
+);
+
+ConversationMessage _message(
+  String id, {
+  required String content,
+  required int createdAt,
+  ConversationMessageRole role = ConversationMessageRole.assistant,
+  ConversationMessageStatus status = ConversationMessageStatus.completed,
+  String? clientMessageId,
+  int latestSequence = 0,
+}) => ConversationMessage(
+  id: id,
+  role: role,
+  content: content,
+  status: status,
+  isComplete: status == ConversationMessageStatus.completed,
+  clientMessageId: clientMessageId,
+  createdAt: DateTime.utc(2026, 9, 16, 7, createdAt),
+  latestEventSequence: latestSequence,
+);
+
+ConversationGenerationStatus _generationStatus(
+  ConversationMessageStatus status,
+) => switch (status) {
+  ConversationMessageStatus.queued => ConversationGenerationStatus.queued,
+  ConversationMessageStatus.generating =>
+    ConversationGenerationStatus.generating,
+  ConversationMessageStatus.completed => ConversationGenerationStatus.completed,
+  ConversationMessageStatus.failed => ConversationGenerationStatus.failed,
+};
+
+final class _ConversationCache implements IConversationCache {
+  final entries = <String, ConversationCacheEntry>{};
+
+  @override
+  Future<void> clearOwner({required String ownerUserId}) async {
+    entries.clear();
+  }
+
+  @override
+  Future<ConversationCacheEntry?> readConversation({
+    required String ownerUserId,
+    required String conversationId,
+  }) async => entries[conversationId];
+
+  @override
+  Future<List<ConversationCacheEntry>> readRecent({
+    required String ownerUserId,
+  }) async => entries.values.toList();
+
+  @override
+  Future<void> upsert({
+    required String ownerUserId,
+    required ConversationCacheEntry entry,
+  }) async {
+    entries[entry.conversationId] = entry;
+  }
+
+  @override
+  Future<void> upsertSummaries({
+    required String ownerUserId,
+    required List<ConversationSummary> summaries,
+  }) async {}
+
+  @override
+  Future<void> upsertAcceptedSeed({
+    required String ownerUserId,
+    required ConversationAcceptedSeed seed,
+    required DateTime updatedAt,
+  }) async {}
+}
+
+final class _LocationManager implements ILocationManager {
+  @override
+  Future<LocationCoordinate?> getLocationForMessage({
+    String? ownerUserId,
+  }) async => null;
+
+  @override
+  Future<LocationPermissionState> ensureLocationPermission() async =>
+      LocationPermissionState.whileInUse;
+
+  @override
+  Future<void> openLocationSettings() async {}
+
+  @override
+  Stream<LocationCoordinate> get positionUpdates => const Stream.empty();
+
+  @override
+  Future<void> dispose() async {}
+}
+
+final class _ClientMessageIdGenerator implements IClientMessageIdGenerator {
+  var _index = 0;
+
+  @override
+  String generate() {
+    _index++;
+    return '550e8400-e29b-41d4-a716-44665544000$_index';
+  }
+}

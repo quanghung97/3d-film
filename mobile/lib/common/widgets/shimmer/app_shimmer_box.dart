@@ -1,58 +1,52 @@
 import 'package:flutter/material.dart';
 
 /// Animated, data-agnostic placeholder surface for loading layouts.
-class AppShimmerBox extends StatefulWidget {
+import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
+
+class AppShimmerBox extends StatelessWidget {
   const AppShimmerBox({
     required this.width,
     required this.height,
-    this.borderRadius,
+    this.borderRadius = BorderRadius.zero,
     super.key,
   });
 
   final double width;
   final double height;
-  final BorderRadius? borderRadius;
-
-  @override
-  State<AppShimmerBox> createState() => _AppShimmerBoxState();
-}
-
-class _AppShimmerBoxState extends State<AppShimmerBox>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  )..repeat();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  final BorderRadius borderRadius;
 
   @override
   Widget build(BuildContext context) {
+    final animation = AppShimmer.of(context);
+
     return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) => ShaderMask(
-        blendMode: BlendMode.srcATop,
-        shaderCallback: (bounds) => LinearGradient(
-          begin: Alignment(-1.0 - _controller.value * 2, 0),
-          end: Alignment(1.0 - _controller.value * 2, 0),
-          colors: const [
-            Color(0x335C4A3A),
-            Color(0x66FFF6D8),
-            Color(0x335C4A3A),
-          ],
-        ).createShader(bounds),
-        child: child,
-      ),
+      animation: animation,
+      builder: (context, child) {
+        final position = -3.0 + animation.value * 6.0;
+
+        return ShaderMask(
+          blendMode: BlendMode.srcATop,
+          shaderCallback: (bounds) {
+            return LinearGradient(
+              begin: Alignment(position - 1, 0),
+              end: Alignment(position + 1, 0),
+              colors: const [
+                Color(0x185C4A3A),
+                Color(0x33FFF6D8),
+                Color(0x185C4A3A),
+              ],
+              stops: const [0.35, 0.5, 0.65],
+            ).createShader(bounds);
+          },
+          child: child,
+        );
+      },
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: const Color(0xFFE9D6B5),
-          borderRadius: widget.borderRadius,
+          borderRadius: borderRadius,
         ),
-        child: SizedBox(width: widget.width, height: widget.height),
+        child: SizedBox(width: width, height: height),
       ),
     );
   }

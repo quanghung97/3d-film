@@ -1,0 +1,217 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/common/widgets/entitlement_gate.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_detail/widgets/conversation_transcript.dart';
+
+/// Route-level composition for a populated realtime Conversation.
+class ConversationDetailScreen extends StatefulWidget {
+  /// Creates the detail screen.
+  const ConversationDetailScreen({super.key});
+
+  @override
+  State<ConversationDetailScreen> createState() =>
+      _ConversationDetailScreenState();
+}
+
+class _ConversationDetailScreenState extends State<ConversationDetailScreen>
+    with WidgetsBindingObserver {
+  final _messageController = TextEditingController();
+  ApiException? _lastToastedError;
+  final _scrollController = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // Asking after the first frame keeps the OS prompt off the route
+    // transition, where iOS can drop it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<ConversationDetailBloc>().add(
+        const ConversationDetailEvent.locationPermissionRequested(),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _messageController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!mounted) return;
+    context.read<ConversationDetailBloc>().add(
+      ConversationDetailEvent.appLifecycleChanged(state),
+    );
+  }
+
+  /// Points the user at system settings once the OS has stopped prompting.
+  Future<void> _showLocationSettingsDialog(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
+    final bloc = context.read<ConversationDetailBloc>();
+    final colors = context.appColors;
+    final typography = AppTypography.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        key: ConversationDetailKey.locationSettingsDialog,
+        backgroundColor: colors.surface.card,
+        title: Text(
+          l10n.locationPermissionSettingsTitle,
+          style: typography.body.text1.copyWith(color: colors.text.base.white),
+        ),
+        content: Text(
+          l10n.locationPermissionSettingsDescription,
+          style: typography.body.text4.copyWith(color: colors.text.secondary),
+        ),
+        actions: [
+          AppButton(
+            label: l10n.locationPermissionSettingsDismiss,
+            variant: AppButtonVariant.link,
+            buttonKey: ConversationDetailKey.locationSettingsDismiss,
+            onPressed: () => Navigator.of(dialogContext).pop(),
+          ),
+          AppButton(
+            label: l10n.locationPermissionSettingsOpenAction,
+            buttonKey: ConversationDetailKey.locationSettingsConfirm,
+            onPressed: () {
+              bloc.add(const ConversationDetailEvent.locationSettingsOpened());
+              Navigator.of(dialogContext).pop();
+            },
+          ),
+        ],
+      ),
+    );
+    // Clearing on close lets a later denial surface the dialog again. The
+    // route can be popped while the dialog is up, so the bloc may be gone.
+    if (bloc.isClosed) return;
+    bloc.add(const ConversationDetailEvent.locationSettingsPromptDismissed());
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_scrollController.hasClients) {
+        _scrollController.animateTo(
+          _scrollController.position.maxScrollExtent,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOut,
+        );
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ConversationDetailBloc, ConversationDetailState>(
+          listenWhen: (previous, current) =>
+              previous.nonBlockingError != current.nonBlockingError,
+          listener: (context, state) {
+            final error = state.nonBlockingError;
+            if (error == null || error == _lastToastedError) return;
+            _lastToastedError = error;
+            AppToast.show(
+              message: error.displayError(l10n),
+              type: AppToastType.error,
+              messageKey: ConversationDetailKey.sendFailureToast,
+            );
+          },
+        ),
+        BlocListener<ConversationDetailBloc, ConversationDetailState>(
+          // Creating the Conversation consumed one entitlement.
+          listenWhen: (previous, current) =>
+              previous.isDraft && !current.isDraft,
+          listener: (context, state) => context.read<AuthBloc>().add(
+            const AuthEvent.entitlementRefreshRequested(),
+          ),
+        ),
+        BlocListener<ConversationDetailBloc, ConversationDetailState>(
+          listenWhen: (previous, current) =>
+              !previous.showLocationSettingsPrompt &&
+              current.showLocationSettingsPrompt,
+          listener: (context, _) => _showLocationSettingsDialog(context, l10n),
+        ),
+      ],
+      child: BlocBuilder<ConversationDetailBloc, ConversationDetailState>(
+        buildWhen: (previous, current) => previous != current,
+        builder: (context, state) => Scaffold(
+          key: ConversationDetailKey.screen,
+          resizeToAvoidBottomInset: false,
+          body: Stack(
+            children: [
+              ConversationTranscript(
+                scrollController: _scrollController,
+                onOlderMessagesRequested: () =>
+                    context.read<ConversationDetailBloc>().add(
+                      const ConversationDetailEvent.olderMessagesRequested(),
+                    ),
+                onRetry: () {
+                  final conversationId = state.conversationId;
+                  if (conversationId != null) {
+                    context.read<ConversationDetailBloc>().add(
+                      ConversationDetailEvent.started(conversationId),
+                    );
+                  }
+                },
+                onRetryGeneration: (userMessageId) =>
+                    context.read<ConversationDetailBloc>().add(
+                      ConversationDetailEvent.generationRetryRequested(
+                        userMessageId,
+                      ),
+                    ),
+              ),
+              Positioned(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+                left: 0,
+                right: 0,
+                child: EntitlementGate(
+                  // The composer also needs a thread to send into, so both the quota
+                  // and the conversation must have landed. A draft creates its own
+                  // thread on send, so it waits for the quota alone.
+                  alsoWaitFor:
+                      state.isDraft ||
+                      state.conversation != null ||
+                      state.acceptedSeed != null,
+                  builder: (context, isReady) => ConversationComposeInputBar(
+                    controller: _messageController,
+                    placeholder: l10n.conversationComposePlaceholder,
+                    isSending: state.isSubmitting || state.hasActiveGeneration,
+                    isLoading: !isReady,
+                    onSend: () {
+                      context.read<ConversationDetailBloc>().add(
+                        ConversationDetailEvent.messageSubmitted(
+                          _messageController.text,
+                        ),
+                      );
+                      // Jump to latest message after sending.
+                      _scrollToBottom();
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

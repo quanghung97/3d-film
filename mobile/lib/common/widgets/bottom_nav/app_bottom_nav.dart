@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav_destination.dart';
-import 'package:lifelight/common/widgets/bottom_nav/widgets/app_bottom_nav_home_indicator.dart';
 import 'package:lifelight/common/widgets/bottom_nav/widgets/app_bottom_nav_tab.dart';
 import 'package:lifelight/common/widgets/bottom_nav/widgets/app_bottom_nav_top_flourish.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
@@ -54,7 +53,6 @@ class AppBottomNav extends StatelessWidget {
                   ],
                 ),
               ),
-              const AppBottomNavHomeIndicator(),
             ],
           ),
           Positioned(

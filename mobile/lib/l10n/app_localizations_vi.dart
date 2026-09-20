@@ -18,6 +18,77 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeViewPaywall => 'Xem gói Premium';
 
   @override
+  String homeGreeting(String name) {
+    return 'Xin chào, $name!';
+  }
+
+  @override
+  String get homeGreetingFallback => 'Xin chào!';
+
+  @override
+  String get homeTransitOverviewTitle => 'Tổng quan vận trình';
+
+  @override
+  String get homeTransitMoonTitle => 'Mặt Trăng ở Rohini';
+
+  @override
+  String get homeTransitMoonSubtitle => 'Cảm xúc dồi dào & hài hoà';
+
+  @override
+  String get homeTransitMoonTiming => 'Còn hiệu lực 14 giờ';
+
+  @override
+  String get homeRectificationCtaTitle => 'Dò lại giờ sinh';
+
+  @override
+  String get homeRectificationCtaSubtitle => 'Cập nhật giờ sinh';
+
+  @override
+  String get notificationScreenTitle => 'Phản hồi niêm phong';
+
+  @override
+  String get notificationScreenEmpty => 'Chưa có phản hồi niêm phong';
+
+  @override
+  String get notificationNew => 'Mới';
+
+  @override
+  String notificationElapsedMinutes(int count) {
+    return '$count phút';
+  }
+
+  @override
+  String notificationElapsedHours(int count) {
+    return '$count giờ';
+  }
+
+  @override
+  String notificationElapsedDays(int count) {
+    return '$count ngày';
+  }
+
+  @override
+  String notificationElapsedWeeks(int count) {
+    return '$count tuần';
+  }
+
+  @override
+  String notificationElapsedMonths(int count) {
+    return '$count tháng';
+  }
+
+  @override
+  String notificationElapsedYears(int count) {
+    return '$count năm';
+  }
+
+  @override
+  String get notificationDetailBannerLabel => 'Notice detail';
+
+  @override
+  String get notificationDetailClose => 'Đóng';
+
+  @override
   String routeNotFound(String route) {
     return 'Không tìm thấy: $route';
   }
@@ -41,32 +112,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get askPriestTitle => 'Hỏi The Priest';
 
   @override
-  String get askPriestRemainingToday => 'Còn 1 lượt trong hôm nay';
-
-  @override
-  String get askPriestLetterTitle => 'Lá thư thiêng liêng';
-
-  @override
-  String get askPriestQuestionPlaceholder => 'Viết câu hỏi từ trái tim bạn...';
-
-  @override
-  String get askPriestQuestionDescription =>
-      'Tìm kiếm sự dẫn lối về con đường cuộc sống, những trở ngại tâm linh hoặc sự giao hội vũ trụ. The Priest sẽ đọc thời tiết vũ trụ của bạn và gửi một phương thuốc Vệ Đà dành riêng cho bạn.';
-
-  @override
-  String askPriestCharacterCount(int count, int max) {
-    return '$count / $max ký tự';
+  String askPriestRemainingToday(int remaining, int limit) {
+    return 'Còn $remaining/$limit lượt trong hôm nay';
   }
-
-  @override
-  String get askPriestSendLetter => 'Gửi thư';
-
-  @override
-  String get askPriestCancel => 'Hủy';
-
-  @override
-  String get askPriestReplyNote =>
-      'Thư hồi đáp được niêm phong và gửi trong vòng 24 giờ';
 
   @override
   String get cardSelectPro => 'PRO';
@@ -501,7 +549,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Mở khóa các phân tích siêu hình chuyên sâu và tử vi hằng ngày.';
 
   @override
-  String get proAskPriestDaily => 'Hỏi Thầy 3 lần mỗi ngày';
+  String get proAskPriestDaily => 'Hỏi The Priest 3 lần mỗi ngày';
 
   @override
   String get proExplorePersonalProfiles => 'Khám phá 5 hồ sơ cá nhân';
@@ -515,7 +563,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Tinh chỉnh lá số ngày sinh với tính năng hiệu chỉnh miễn phí';
 
   @override
-  String get lifetimeAskPriestDaily => 'Hỏi Thầy 10 lần mỗi ngày';
+  String get lifetimeAskPriestDaily => 'Hỏi The Priest 10 lần mỗi ngày';
 
   @override
   String get lifetimeExploreProfiles => 'Khám phá tối đa 8 hồ sơ';
@@ -643,6 +691,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Thao tác này đang tạm thời bị khóa. Vui lòng thử lại sau.';
 
   @override
+  String get apiErrorAuthSessionRevoked =>
+      'Phiên đăng nhập đã kết thúc. Vui lòng đăng nhập lại.';
+
+  @override
+  String get apiErrorAuthDeletionInProgress =>
+      'Tài khoản này đang được xóa. Vui lòng thử lại sau.';
+
+  @override
+  String get apiErrorAuthQuotaIdentityConflict =>
+      'Phương thức đăng nhập này đã được liên kết với tài khoản khác.';
+
+  @override
   String get apiErrorAuthInvalidSession =>
       'Phiên hiện tại không còn hợp lệ. Vui lòng thử lại.';
 
@@ -665,6 +725,10 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get apiErrorAuthSessionExpired =>
       'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
+
+  @override
+  String get apiErrorAuthAccountUnavailable =>
+      'Tài khoản không còn khả dụng. Vui lòng đăng nhập lại.';
 
   @override
   String get apiErrorAuthProviderAlreadyLinked =>
@@ -809,48 +873,378 @@ class AppLocalizationsVi extends AppLocalizations {
   String get askLetterListComposeSemantics => 'Hỏi Linh mục';
 
   @override
-  String get askPriestProcessingTitle => 'Linh mục đang đọc lá thư của bạn...';
+  String get conversationListEmptyTitle => 'Hộp thư của bạn đang yên ắng.';
 
   @override
-  String get askPriestProcessingDescription =>
-      'Đang chuẩn bị bản luận giải Vệ Đà và niêm phong hồi âm của bạn bằng sáp thiêng.';
+  String get conversationListEmptyDescription =>
+      'Mỗi câu hỏi ý nghĩa đều xứng đáng được suy ngẫm cẩn thận. Hãy gửi câu hỏi đầu tiên và chờ phản hồi từ The Priest.';
 
   @override
-  String get askPriestBackToList => 'Về danh sách thư';
+  String get conversationListStartAsking => 'Bắt đầu hỏi';
 
   @override
-  String get askReadReplyTitle => 'Thư hồi đáp';
+  String get conversationComposeDescription =>
+      'Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ xem biểu đồ của bạn để mang đến góc nhìn và định hướng.';
 
   @override
-  String askReadReplyArrivedMinutes(int count) {
-    return 'Đã đến $count phút trước';
+  String get conversationComposePlaceholder => 'Nhập câu hỏi...';
+
+  @override
+  String get conversationListErrorTitle => 'Không thể tải cuộc trò chuyện.';
+
+  @override
+  String get conversationListErrorDescription =>
+      'Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get conversationListRetry => 'Thử lại';
+
+  @override
+  String get conversationComposeLocationUnavailable =>
+      'Không thể xác định vị trí hiện tại của bạn. Hãy bật quyền vị trí rồi thử lại.';
+
+  @override
+  String get conversationDetailYourLabel => 'Bạn';
+
+  @override
+  String get conversationDetailPriestLabel => 'The Priest';
+
+  @override
+  String get conversationDetailPriestReadingLabel => 'The Priest đang đọc...';
+
+  @override
+  String get conversationDetailChartGuidanceLabel =>
+      'Đang xem biểu đồ của bạn để mang đến góc nhìn và định hướng';
+
+  @override
+  String get conversationDetailIncomplete => 'Phản hồi chưa hoàn tất';
+
+  @override
+  String get conversationDetailGenerationFailed => 'Chưa tạo được câu trả lời.';
+
+  @override
+  String get conversationDetailRetryGeneration => 'Hỏi lại';
+
+  @override
+  String get conversationDetailConnecting => 'Đang kết nối...';
+
+  @override
+  String get conversationDetailReconnecting => 'Đang thử kết nối lại...';
+
+  @override
+  String get conversationDetailOffline =>
+      'Bạn đang xem tin nhắn đã lưu. Hãy kết nối lại để tải phản hồi mới nhất.';
+
+  @override
+  String get conversationDetailStale =>
+      'Đang hiển thị tin nhắn đã lưu trong khi làm mới.';
+
+  @override
+  String get conversationDetailLoadingOlder => 'Đang tải tin nhắn cũ hơn';
+
+  @override
+  String get conversationDetailRetryOlder => 'Thử lại';
+
+  @override
+  String get conversationDetailJumpToLatest => 'Đến tin nhắn mới nhất';
+
+  @override
+  String get conversationDetailLoadErrorTitle =>
+      'Không thể tải cuộc trò chuyện này.';
+
+  @override
+  String get conversationDetailLoadErrorDescription =>
+      'Hãy kiểm tra kết nối và thử lại.';
+
+  @override
+  String get conversationDetailRetry => 'Thử lại';
+
+  @override
+  String conversationDetailMessageSemantics(
+    String sender,
+    String time,
+    String content,
+  ) {
+    return '$sender, $time: $content';
   }
 
   @override
-  String askReadReplyArrivedHours(int count) {
-    return 'Đã đến $count giờ trước';
+  String conversationDetailAcceptedMessageSemantics(
+    String sender,
+    String content,
+  ) {
+    return '$sender: $content';
   }
 
   @override
-  String askReadReplyArrivedDays(int count) {
-    return 'Đã đến $count ngày trước';
+  String get settingsReadingVoiceTitle => 'Giọng đọc';
+
+  @override
+  String get settingsReadingVoicePoeticStoryteller => 'Người kể chuyện thi vị';
+
+  @override
+  String get onboardingReadingVoiceArchetypeDescription =>
+      'Chọn hình mẫu sẽ dẫn dắt cách diễn giải vũ trụ dành cho bạn';
+
+  @override
+  String get settingsReadingDepthTitle => 'Mức độ luận giải';
+
+  @override
+  String get settingsReadingDepthBalanced => 'Cân bằng';
+
+  @override
+  String get onboardingLifeMapDetailLevelDescription =>
+      'Chọn mức độ chi tiết tâm linh cho Bản đồ Cuộc đời của bạn';
+
+  @override
+  String get settingsJournalSecurityPinTitle => 'Mã PIN bảo mật nhật ký';
+
+  @override
+  String get settingsJournalSecurityPinChange => 'Đổi mã PIN';
+
+  @override
+  String get settingsSubscriptionWalletSectionTitle => 'GÓI ĐĂNG KÝ & VÍ';
+
+  @override
+  String get settingsCurrentSubscriptionTitle => 'Gói đăng ký hiện tại';
+
+  @override
+  String get settingsCurrentSubscriptionFreeActive =>
+      'Miễn phí (Đang hoạt động)';
+
+  @override
+  String get settingsCurrentSubscriptionProActive => 'PRO (Đang hoạt động)';
+
+  @override
+  String get settingsRestorePurchasesTitle => 'Khôi phục giao dịch mua';
+
+  @override
+  String get settingsLegalsSectionTitle => 'PHÁP LÝ';
+
+  @override
+  String get settingsTermsAndConditionsTitle => 'Điều khoản & Điều kiện';
+
+  @override
+  String get settingsPrivacyPolicyTitle => 'Chính sách quyền riêng tư';
+
+  @override
+  String get settingsLogoutTitle => 'Đăng xuất';
+
+  @override
+  String get settingsDeleteAccountTitle => 'Xóa tài khoản';
+
+  @override
+  String get settingsLanguageTitle => 'Ngôn ngữ';
+
+  @override
+  String get settingsLanguageOptionEnglish => 'Tiếng Anh';
+
+  @override
+  String get settingsLanguageOptionVietnamese => 'Tiếng Việt';
+
+  @override
+  String get somethingWentWrong => 'Đã có lỗi xảy ra, vui lòng thử lại.';
+
+  @override
+  String get updateSuccess => 'Cập nhật thành công.';
+
+  @override
+  String get logoutConfirmTitle => 'Tạm rời đi?';
+
+  @override
+  String get logoutConfirmDescription =>
+      'Bạn có thể đăng nhập lại bất cứ lúc nào. Nhật ký, các bài luận giải và hành trình của bạn vẫn sẽ được lưu giữ an toàn.';
+
+  @override
+  String get logoutConfirmStay => 'Ở lại';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Xóa tài khoản của bạn?';
+
+  @override
+  String get deleteAccountConfirmDescription =>
+      'Hành động này không thể hoàn tác. Bạn sẽ mất vĩnh viễn quyền truy cập vào:';
+
+  @override
+  String get deleteAccountJournalData => 'Toàn bộ nhật ký và ghi chú cá nhân';
+
+  @override
+  String get deleteAccountAskHistory => 'Toàn bộ lịch sử hỏi đáp chiêm tinh';
+
+  @override
+  String get deleteAccountSubscriptionData => 'Dữ liệu gói đăng ký';
+
+  @override
+  String get deleteAccountPermanently => 'Xóa tài khoản vĩnh viễn';
+
+  @override
+  String get commonCancel => 'Hủy';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Tài khoản của bạn đã được xóa thành công.';
+
+  @override
+  String get logoutSuccess => 'Bạn đã đăng xuất thành công.';
+
+  @override
+  String get locationPermissionSettingsTitle => 'Bật quyền vị trí';
+
+  @override
+  String get locationPermissionSettingsDescription =>
+      'Lifelight chưa được cấp quyền vị trí. Hãy bật trong Cài đặt để nội dung phản ánh đúng nơi bạn đang ở.';
+
+  @override
+  String get locationPermissionSettingsOpenAction => 'Mở Cài đặt';
+
+  @override
+  String get locationPermissionSettingsDismiss => 'Để sau';
+
+  @override
+  String get rectificationScreenTitle => 'Dò lại giờ sinh';
+
+  @override
+  String get rectificationIntroParagraph1 =>
+      'Giờ sinh chính xác là chìa khóa tối thượng để giải mã lá số tử vi và bản đồ cuộc đời (Life map).';
+
+  @override
+  String get rectificationIntroParagraph2 =>
+      'AI của chúng tôi sử dụng phương pháp Rectification cổ xưa bằng cách đối chiếu các mốc sự kiện lớn trong quá khứ để tìm ra chính xác thời khắc bạn chào đời.';
+
+  @override
+  String get rectificationIntroPromoFirstFree =>
+      'Lần hiệu chỉnh đầu tiên hoàn toàn miễn phí.';
+
+  @override
+  String get rectificationIntroStartButton => 'Bắt đầu';
+
+  @override
+  String get rectificationScreeningStepLabel => 'BƯỚC 1/2: SÀNG LỌC';
+
+  @override
+  String get rectificationScreeningTitle => 'Bạn có biết giờ sinh?';
+
+  @override
+  String get rectificationScreeningSubtitle =>
+      'Thông tin này giúp AI xác định hướng phân tích phù hợp.';
+
+  @override
+  String get rectificationScreeningOptionKnownExactly => 'Biết chính xác';
+
+  @override
+  String get rectificationScreeningOptionApproximateWindow =>
+      'Chỉ biết khoảng giờ';
+
+  @override
+  String get rectificationScreeningOptionUnknown => 'Không biết';
+
+  @override
+  String get rectificationScreeningNoteAdd => 'Thêm ghi chú';
+
+  @override
+  String get rectificationScreeningNoteHide => 'Ẩn ghi chú';
+
+  @override
+  String get rectificationScreeningNotePlaceholder =>
+      'Vd: Mẹ kể là sinh lúc chuẩn bị ăn cơm trưa, tầm khoảng 11h đến 1h chiều.';
+
+  @override
+  String get rectificationScreeningTimeEstimateTitle =>
+      'Bạn sinh vào buổi nào?';
+
+  @override
+  String get rectificationPeriodDawn => 'Bình minh';
+
+  @override
+  String get rectificationPeriodMorning => 'Sáng';
+
+  @override
+  String get rectificationPeriodNoon => 'Trưa';
+
+  @override
+  String get rectificationPeriodAfternoon => 'Chiều';
+
+  @override
+  String get rectificationPeriodEvening => 'Tối';
+
+  @override
+  String get rectificationPeriodLateNight => 'Đêm khuya';
+
+  @override
+  String get rectificationScreeningContinueButton => 'Tiếp tục';
+
+  @override
+  String rectificationQaStepLabel(int answered, int max) {
+    return 'BƯỚC 2/2: THÔNG TIN · $answered/$max';
   }
 
   @override
-  String get askReadReplyInquiry => 'Câu hỏi của bạn';
+  String get rectificationQaPriestName => 'The Priest';
 
   @override
-  String get askReadReplyCounsel => 'Lời khuyên Vệ Đà';
+  String get rectificationQaPriestSubtitle =>
+      'Đang phân tích bản đồ sao của bạn';
 
   @override
-  String get askReadReplyPriest => 'The Priest';
+  String get rectificationQaComposerPlaceholder => 'Nhập câu trả lời...';
 
   @override
-  String get askReadReplyReport => 'Báo cáo hồi đáp';
+  String get rectificationQaResultLabel => 'Kết quả sơ bộ';
 
   @override
-  String get askReadReplyShare => 'Chia sẻ';
+  String rectificationQaResultAscendantLabel(String ascSign) {
+    return 'Cung Mọc / Lagna: $ascSign';
+  }
 
   @override
-  String get askPriestEmptyQuestionError => 'Câu hỏi không được để trống';
+  String get rectificationQaResultApplyButton => 'Áp dụng';
+
+  @override
+  String get rectificationQaResultSkipButton => 'Bỏ qua';
+
+  @override
+  String get rectificationApplySheetTimeLabel => 'Mốc thời gian chọn';
+
+  @override
+  String get rectificationApplySheetWarning =>
+      'Bạn có thể đổi phương án đã chọn trong vòng 2 ngày. Sau 2 ngày, lá số sẽ được cố định và cần rectify lại từ đầu để tinh chỉnh mới.';
+
+  @override
+  String get rectificationApplySheetWarningHighlight => '2 ngày';
+
+  @override
+  String get rectificationApplySheetConfirmButton => 'Xác nhận áp dụng';
+
+  @override
+  String get rectificationApplySheetBackButton => 'Quay lại';
+
+  @override
+  String get rectificationApplyToastSuccess =>
+      '🎉 Life map đã mở khóa! Bạn còn 2 ngày để đổi phương án miễn phí.';
+
+  @override
+  String get rectificationSwapCountdownLabel => 'Thời gian chỉnh sửa còn lại';
+
+  @override
+  String rectificationSwapCountdownValue(int days) {
+    return 'còn $days ngày';
+  }
+
+  @override
+  String get rectificationSwapExplanation =>
+      'Bạn vẫn đang trong khoảng 2 ngày đổi phương án miễn phí. Vui lòng chọn một phương án khác bên dưới nếu muốn hiệu chỉnh lại:';
+
+  @override
+  String rectificationSwapConfidenceLabel(int score) {
+    return '$score% Tin cậy';
+  }
+
+  @override
+  String get rectificationSwapApplyNewOptionButton => 'Áp dụng phương án mới';
+
+  @override
+  String get rectificationSwapRectifyAgainPrompt => 'Hoặc muốn bắt đầu lại?';
+
+  @override
+  String get rectificationSwapRectifyAgainLink => 'Rectify lại';
 }

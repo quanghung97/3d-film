@@ -107,8 +107,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
         return 'VAL-001';
       case HttpStatus.UNAUTHORIZED:
         return 'AUTH-001';
+      // AUTH-014, not AUTH-009: AUTH-009 now means "session revoked / account
+      // being deleted" (401) and tells the user to sign in again. Reusing it
+      // for a generic 403 would tell someone who merely lacks permission that
+      // their session ended — wrong, and it would send a signed-in user to the
+      // login screen for an authorization failure.
       case HttpStatus.FORBIDDEN:
-        return 'AUTH-009';
+        return 'AUTH-014';
       case HttpStatus.NOT_FOUND:
         return 'RES-001';
       case HttpStatus.CONFLICT:

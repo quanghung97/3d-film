@@ -12,4 +12,8 @@ abstract final class AppBottomNavKey {
   /// The localized label of a destination tab.
   static ValueKey<String> label(String name) =>
       ValueKey<String>('common.appBottomNav.label.$name');
+
+  /// The selection opacity applied to a destination tab.
+  static ValueKey<String> tabOpacity(String name) =>
+      ValueKey<String>('common.appBottomNav.tabOpacity.$name');
 }

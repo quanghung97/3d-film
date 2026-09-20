@@ -152,6 +152,54 @@ void main() {
     expect(style.letterSpacing, 0);
   });
 
+  testWidgets('provides body text 6 regular (message bubble timestamps)', (
+    tester,
+  ) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text6;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 10.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 1.2743);
+    expect(style.letterSpacing, 0);
+  });
+
+  testWidgets(
+    'provides body text 4 caption (127.43% intrinsic, rectification step '
+    'label)',
+    (tester) async {
+      late TextStyle style;
+
+      await tester.pumpWidget(
+        _harness(
+          Builder(
+            builder: (context) {
+              style = context.textTheme.normal.text4Caption;
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+
+      expect(style.fontFamily, AppTokenFontFamilies.normal);
+      expect(style.fontSize, 14.sp);
+      expect(style.fontWeight, FontWeight.w400);
+      expect(style.height, 1.2743);
+      expect(style.letterSpacing, 0);
+    },
+  );
+
   testWidgets('provides normal-face body text through context.textTheme', (
     tester,
   ) async {
@@ -195,12 +243,54 @@ void main() {
     expect(style.height, 1);
     expect(style.letterSpacing, 0);
   });
+
+  testWidgets('provides intrinsic body text 3 regular', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text3Intrinsic;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 16.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 20.48 / 16);
+    expect(style.letterSpacing, 0);
+  });
+
+  testWidgets('provides intrinsic body text 4 regular', (tester) async {
+    late TextStyle style;
+
+    await tester.pumpWidget(
+      _harness(
+        Builder(
+          builder: (context) {
+            style = context.textTheme.body.text4Intrinsic;
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+
+    expect(style.fontFamily, AppTokenFontFamilies.serif);
+    expect(style.fontSize, 14.sp);
+    expect(style.fontWeight, FontWeight.w400);
+    expect(style.height, 17.92 / 14);
+    expect(style.letterSpacing, 0);
+  });
 }
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     home: Scaffold(body: child),
   ),
 );

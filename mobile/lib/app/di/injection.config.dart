@@ -15,6 +15,7 @@ import 'package:firebase_messaging/firebase_messaging.dart' as _i892;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart' as _i558;
 import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
+import 'package:isar_community/isar.dart' as _i214;
 
 import '../../core/auth/i_social_auth_service.dart' as _i791;
 import '../../core/auth/social_auth_module.dart' as _i90;
@@ -23,6 +24,7 @@ import '../../core/bloc/auth/auth_bloc.dart' as _i138;
 import '../../core/i18n/app_language_manager.dart' as _i741;
 import '../../core/iap/i_iap_service.dart' as _i525;
 import '../../core/iap/iap_module.dart' as _i40;
+import '../../core/identifiers/client_message_id_generator.dart' as _i396;
 import '../../core/notifications/push_notification_service.dart' as _i393;
 import '../../core/storage/secure_store.dart' as _i571;
 import '../../data/ask/apis/ask_api.dart' as _i571;
@@ -30,6 +32,17 @@ import '../../data/ask/repositories/ask_repository_impl.dart' as _i439;
 import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
 import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
+import '../../data/conversation/apis/conversation_api.dart' as _i668;
+import '../../data/conversation/datasources/conversation_stream_data_source.dart'
+    as _i809;
+import '../../data/conversation/repositories/conversation_repository_impl.dart'
+    as _i111;
+import '../../data/location/geolocator_location_adapter.dart' as _i1065;
+import '../../data/location/location_adapter.dart' as _i844;
+import '../../data/location/location_manager.dart' as _i570;
+import '../../data/notification/apis/notification_api.dart' as _i810;
+import '../../data/notification/repositories/notification_repository_impl.dart'
+    as _i110;
 import '../../data/onboarding/apis/birth_place_api.dart' as _i779;
 import '../../data/onboarding/apis/onboarding_api.dart' as _i435;
 import '../../data/onboarding/repositories/birth_place_repository_impl.dart'
@@ -38,40 +51,71 @@ import '../../data/onboarding/repositories/onboarding_repository_impl.dart'
     as _i733;
 import '../../data/payment/apis/payment_api.dart' as _i538;
 import '../../data/payment/repositories/payment_repository_impl.dart' as _i583;
+import '../../data/rectification/apis/rectification_api.dart' as _i1002;
+import '../../data/rectification/datasources/rectification_stream_data_source.dart'
+    as _i437;
+import '../../data/rectification/repositories/rectification_repository_impl.dart'
+    as _i363;
 import '../../data/user/apis/user_api.dart' as _i802;
+import '../../data/user/repositories/interpretation_preferences_repository_impl.dart'
+    as _i156;
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
 import '../../domain/ask/i_ask_repository.dart' as _i704;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
+import '../../domain/conversation/i_conversation_cache.dart' as _i355;
+import '../../domain/conversation/i_conversation_repository.dart' as _i130;
+import '../../domain/location/i_location_manager.dart' as _i442;
+import '../../domain/notification/i_notification_repository.dart' as _i886;
 import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
+import '../../domain/rectification/i_rectification_repository.dart' as _i605;
+import '../../domain/user/i_interpretation_preferences_repository.dart'
+    as _i242;
 import '../../domain/user/i_user_repository.dart' as _i553;
-import '../../presentation/ask_letter_list/bloc/ask_letter_list_bloc.dart'
-    as _i541;
-import '../../presentation/ask_priest/bloc/ask_priest_bloc.dart' as _i992;
-import '../../presentation/ask_read_reply/bloc/ask_read_reply_bloc.dart'
-    as _i543;
 import '../../presentation/login/bloc/login_bloc/login_bloc.dart' as _i507;
+import '../../presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart'
+    as _i699;
+import '../../presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart'
+    as _i252;
+import '../../presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart'
+    as _i988;
+import '../../presentation/notification/bloc/notification_list_bloc.dart'
+    as _i454;
+import '../../presentation/notification/cubit/notification_badge_cubit.dart'
+    as _i201;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
     as _i741;
 import '../../presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart'
     as _i402;
 import '../../presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart'
     as _i912;
+import '../../presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart'
+    as _i621;
+import '../../presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart'
+    as _i108;
+import '../../presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart'
+    as _i1021;
+import 'conversation_cache_module.dart' as _i659;
 import 'network_module.dart' as _i567;
 import 'vendor_module.dart' as _i320;
 
 extension GetItInjectableX on _i174.GetIt {
   // initializes the registration of main-scope dependencies inside of GetIt
-  _i174.GetIt init({
+  Future<_i174.GetIt> init({
     String? environment,
     _i526.EnvironmentFilter? environmentFilter,
-  }) {
+  }) async {
     final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    final conversationCacheModule = _$ConversationCacheModule();
     final networkModule = _$NetworkModule();
     final vendorModule = _$VendorModule();
     final socialAuthModule = _$SocialAuthModule();
     final iapModule = _$IapModule();
+    await gh.lazySingletonAsync<_i214.Isar>(
+      () => conversationCacheModule.conversationIsar(),
+      preResolve: true,
+    );
     gh.lazySingleton<_i558.FlutterSecureStorage>(
       () => networkModule.secureStorage,
     );
@@ -88,11 +132,17 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i393.PushNotificationService>(
       () => _i393.PushNotificationService(gh<_i892.FirebaseMessaging>()),
     );
+    gh.lazySingleton<_i844.LocationPlatformAdapter>(
+      () => _i1065.GeolocatorLocationAdapter(),
+    );
     gh.lazySingleton<_i571.SecureStore>(
       () => _i571.FlutterSecureStore(gh<_i558.FlutterSecureStorage>()),
     );
     gh.lazySingleton<_i541.LocalAuthSessionStore>(
       () => _i541.LocalAuthSessionStore(gh<_i571.SecureStore>()),
+    );
+    gh.lazySingleton<_i396.IClientMessageIdGenerator>(
+      () => const _i396.UuidClientMessageIdGenerator(),
     );
     gh.lazySingleton<_i313.AppLanguageBloc>(
       () => _i313.AppLanguageBloc(gh<_i571.SecureStore>()),
@@ -110,6 +160,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i668.ConversationApi>(
+      () => _i668.ConversationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
+    gh.factory<_i810.NotificationApi>(
+      () => _i810.NotificationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i779.BirthPlaceApi>(
       () => _i779.BirthPlaceApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -119,20 +175,62 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i538.PaymentApi>(
       () => _i538.PaymentApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i1002.RectificationApi>(
+      () => _i1002.RectificationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i802.UserApi>(
       () => _i802.UserApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
+    gh.lazySingleton<_i886.INotificationRepository>(
+      () => _i110.NotificationRepositoryImpl(gh<_i810.NotificationApi>()),
     );
     gh.lazySingleton<_i668.IBirthPlaceRepository>(
       () => _i1003.BirthPlaceRepositoryImpl(gh<_i779.BirthPlaceApi>()),
     );
+    gh.lazySingleton<_i242.IInterpretationPreferencesRepository>(
+      () => _i156.InterpretationPreferencesRepository(gh<_i802.UserApi>()),
+    );
+    gh.lazySingleton<_i355.IConversationCache>(
+      () => conversationCacheModule.conversationCache(
+        gh<_i214.Isar>(),
+        gh<_i571.SecureStore>(),
+      ),
+    );
+    gh.lazySingleton<_i442.ILocationManager>(
+      () => _i570.LocationManager(
+        gh<_i844.LocationPlatformAdapter>(),
+        gh<_i571.SecureStore>(),
+      ),
+    );
     gh.lazySingleton<_i46.IPaymentRepository>(
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
     );
-    gh.lazySingleton<_i553.IUserRepository>(
-      () => _i677.UserRepositoryImpl(gh<_i802.UserApi>()),
+    gh.factory<_i454.NotificationListBloc>(
+      () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
+    );
+    gh.factory<_i988.InterpretationPreferencesBloc>(
+      () => _i988.InterpretationPreferencesBloc(
+        gh<_i242.IInterpretationPreferencesRepository>(),
+      ),
     );
     gh.lazySingleton<_i704.IAskRepository>(
       () => _i439.AskRepositoryImpl(gh<_i571.AskApi>()),
+    );
+    gh.lazySingleton<_i553.IUserRepository>(
+      () => _i677.UserRepositoryImpl(
+        gh<_i802.UserApi>(),
+        gh<_i571.SecureStore>(),
+      ),
+    );
+    gh.factory<_i809.ConversationStreamDataSource>(
+      () => _i809.ConversationStreamDataSource(
+        gh<_i361.Dio>(instanceName: 'dio.main'),
+      ),
+    );
+    gh.factory<_i437.RectificationStreamDataSource>(
+      () => _i437.RectificationStreamDataSource(
+        gh<_i361.Dio>(instanceName: 'dio.main'),
+      ),
     );
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(gh<_i435.OnboardingApi>()),
@@ -149,20 +247,8 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i541.LocalAuthSessionStore>(),
       ),
     );
-    gh.factory<_i541.AskLetterListBloc>(
-      () => _i541.AskLetterListBloc(gh<_i704.IAskRepository>()),
-    );
-    gh.factory<_i992.AskPriestBloc>(
-      () => _i992.AskPriestBloc(gh<_i704.IAskRepository>()),
-    );
-    gh.factory<_i543.AskReadReplyBloc>(
-      () => _i543.AskReadReplyBloc(gh<_i704.IAskRepository>()),
-    );
-    gh.factory<_i912.PaywallBloc>(
-      () => _i912.PaywallBloc(
-        gh<_i525.IIapService>(),
-        gh<_i46.IPaymentRepository>(),
-      ),
+    gh.factory<_i201.NotificationBadgeCubit>(
+      () => _i201.NotificationBadgeCubit(gh<_i886.INotificationRepository>()),
     );
     gh.lazySingleton<_i138.AuthBloc>(
       () => _i138.AuthBloc(
@@ -170,6 +256,27 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i541.LocalAuthSessionStore>(),
         gh<_i553.IUserRepository>(),
         gh<_i46.IPaymentRepository>(),
+        conversationCache: gh<_i355.IConversationCache>(),
+        socialAuthService: gh<_i791.ISocialAuthService>(),
+      ),
+    );
+    gh.lazySingleton<_i605.IRectificationRepository>(
+      () => _i363.RectificationRepositoryImpl(
+        gh<_i1002.RectificationApi>(),
+        gh<_i437.RectificationStreamDataSource>(),
+        gh<_i541.LocalAuthSessionStore>(),
+      ),
+    );
+    gh.factory<_i912.PaywallBloc>(
+      () => _i912.PaywallBloc(
+        gh<_i525.IIapService>(),
+        gh<_i46.IPaymentRepository>(),
+      ),
+    );
+    gh.lazySingleton<_i130.IConversationRepository>(
+      () => _i111.ConversationRepositoryImpl(
+        gh<_i668.ConversationApi>(),
+        gh<_i809.ConversationStreamDataSource>(),
       ),
     );
     gh.factory<_i507.LoginBloc>(
@@ -179,9 +286,39 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i541.LocalAuthSessionStore>(),
       ),
     );
+    gh.factory<_i621.RectificationQaBloc>(
+      () => _i621.RectificationQaBloc(gh<_i605.IRectificationRepository>()),
+    );
+    gh.factory<_i108.RectificationScreeningBloc>(
+      () => _i108.RectificationScreeningBloc(
+        gh<_i605.IRectificationRepository>(),
+      ),
+    );
+    gh.factory<_i1021.RectificationSwapBloc>(
+      () => _i1021.RectificationSwapBloc(gh<_i605.IRectificationRepository>()),
+    );
+    gh.factoryParam<_i699.ConversationDetailBloc, String, dynamic>(
+      (_ownerUserId, _) => _i699.ConversationDetailBloc(
+        gh<_i130.IConversationRepository>(),
+        gh<_i355.IConversationCache>(),
+        gh<_i442.ILocationManager>(),
+        gh<_i741.AppLanguageManager>(),
+        gh<_i396.IClientMessageIdGenerator>(),
+        _ownerUserId,
+      ),
+    );
+    gh.factoryParam<_i252.ConversationListBloc, String, dynamic>(
+      (_ownerUserId, _) => _i252.ConversationListBloc(
+        gh<_i130.IConversationRepository>(),
+        gh<_i355.IConversationCache>(),
+        _ownerUserId,
+      ),
+    );
     return this;
   }
 }
+
+class _$ConversationCacheModule extends _i659.ConversationCacheModule {}
 
 class _$NetworkModule extends _i567.NetworkModule {}
 

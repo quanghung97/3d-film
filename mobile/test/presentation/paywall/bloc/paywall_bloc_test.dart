@@ -10,10 +10,16 @@ import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.da
 
 void main() {
   test(
-    'a native purchase does not unlock the paywall before backend verification',
+    'a stale Store-queued purchase arriving without a buy/restore is finished '
+    'silently and never reaches the backend',
     () async {
       final iap = _FakeIapService();
-      final bloc = PaywallBloc(iap, _FakePaymentRepository());
+      final payment = _ConfigurablePaymentRepository(
+        snapshot: const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.pro),
+        ),
+      );
+      final bloc = PaywallBloc(iap, payment);
       addTearDown(bloc.close);
       addTearDown(iap.dispose);
 
@@ -24,19 +30,27 @@ void main() {
             state.products.isNotEmpty,
       );
 
-      bloc.add(
-        const PaywallEvent.purchaseUpdated(
-          IapPurchase(
-            status: IapPurchaseStatus.purchased,
-            provider: StorePaymentProvider.google,
-            productId: StoreProductId.monthly,
-            receiptData: 'opaque-proof',
-          ),
-        ),
+      const purchase = IapPurchase(
+        status: IapPurchaseStatus.purchased,
+        provider: StorePaymentProvider.google,
+        productId: StoreProductId.monthly,
+        receiptData: 'opaque-proof',
       );
+      iap.emitPurchase(purchase);
       await Future<void>.delayed(Duration.zero);
 
       expect(bloc.state.purchaseStatus, isNot(AppBlocStatus.success));
+      expect(
+        bloc.state.purchaseStatus,
+        isNot(AppBlocStatus.failure),
+        reason: 'nothing the user did should surface an error toast',
+      );
+      expect(
+        payment.verifiedProduct,
+        isNull,
+        reason: 'a stale transaction must never spam the verify endpoint',
+      );
+      expect(iap.completedPurchases, [purchase]);
     },
   );
 
@@ -55,6 +69,10 @@ void main() {
 
       bloc.add(const PaywallEvent.productsRequested());
       await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+      bloc.add(const PaywallEvent.purchaseRequested());
+      await bloc.stream.firstWhere(
+        (state) => state.purchaseStatus == AppBlocStatus.loading,
+      );
       final success = bloc.stream.firstWhere(
         (state) => state.purchaseStatus == AppBlocStatus.success,
       );
@@ -74,7 +92,7 @@ void main() {
   );
 
   test(
-    'keeps the paywall open and leaves the native transaction incomplete when verification fails',
+    'finishes the native transaction even when verification fails, so a retry never sees a pending transaction',
     () async {
       final iap = _FakeIapService();
       final payment = _ConfigurablePaymentRepository(
@@ -86,20 +104,58 @@ void main() {
 
       bloc.add(const PaywallEvent.productsRequested());
       await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+      bloc.add(const PaywallEvent.purchaseRequested());
+      await bloc.stream.firstWhere(
+        (state) => state.purchaseStatus == AppBlocStatus.loading,
+      );
       final failure = bloc.stream.firstWhere(
         (state) => state.purchaseStatus == AppBlocStatus.failure,
       );
-      iap.emitPurchase(
-        const IapPurchase(
-          status: IapPurchaseStatus.purchased,
-          provider: StorePaymentProvider.google,
-          productId: StoreProductId.monthly,
-          receiptData: 'opaque-proof',
-        ),
+      const purchase = IapPurchase(
+        status: IapPurchaseStatus.purchased,
+        provider: StorePaymentProvider.google,
+        productId: StoreProductId.monthly,
+        receiptData: 'opaque-proof',
       );
+      iap.emitPurchase(purchase);
 
       expect((await failure).error?.code, 'PAY-001');
-      expect(iap.completedPurchases, isEmpty);
+      expect(iap.completedPurchases, [purchase]);
+    },
+  );
+
+  test(
+    'finishes the native transaction when the backend explicitly rejects entitlement',
+    () async {
+      final iap = _FakeIapService();
+      final payment = _ConfigurablePaymentRepository(
+        snapshot: const PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: PaymentPlan.free),
+        ),
+      );
+      final bloc = PaywallBloc(iap, payment);
+      addTearDown(bloc.close);
+      addTearDown(iap.dispose);
+
+      bloc.add(const PaywallEvent.productsRequested());
+      await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+      bloc.add(const PaywallEvent.purchaseRequested());
+      await bloc.stream.firstWhere(
+        (state) => state.purchaseStatus == AppBlocStatus.loading,
+      );
+      final failure = bloc.stream.firstWhere(
+        (state) => state.purchaseStatus == AppBlocStatus.failure,
+      );
+      const purchase = IapPurchase(
+        status: IapPurchaseStatus.purchased,
+        provider: StorePaymentProvider.google,
+        productId: StoreProductId.monthly,
+        receiptData: 'opaque-proof',
+      );
+      iap.emitPurchase(purchase);
+
+      expect((await failure).error?.code, PaywallErrorCode.notEntitled);
+      expect(iap.completedPurchases, [purchase]);
     },
   );
 
@@ -162,6 +218,10 @@ void main() {
 
       bloc.add(const PaywallEvent.productsRequested());
       await bloc.stream.firstWhere((state) => state.products.isNotEmpty);
+      bloc.add(const PaywallEvent.purchaseRequested());
+      await bloc.stream.firstWhere(
+        (state) => state.purchaseStatus == AppBlocStatus.loading,
+      );
       final success = bloc.stream.firstWhere(
         (state) => state.purchaseStatus == AppBlocStatus.success,
       );

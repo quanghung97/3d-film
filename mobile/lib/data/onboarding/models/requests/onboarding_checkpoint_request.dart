@@ -65,10 +65,10 @@ final class OnboardingCheckpointRequest {
   final OnboardingInterest? selectedInterest;
 
   /// `reading_voice` is the closed preference value paired with the interest.
-  final OnboardingReadingVoice? readingVoice;
+  final ReadingVoiceEnum? readingVoice;
 
   /// `reading_length` is the closed length value for `readingLength`.
-  final OnboardingReadingLengthEnum? readingLength;
+  final ReadingDepthEnum? readingLength;
 
   /// `tos_accepted` must be true on the final `consent` checkpoint.
   final bool? tosAccepted;
@@ -205,9 +205,9 @@ class _OnboardingCheckpointRequestWire {
   @JsonKey(name: 'selected_interest')
   final OnboardingInterest? selectedInterest;
   @JsonKey(name: 'reading_voice')
-  final OnboardingReadingVoice? readingVoice;
+  final ReadingVoiceEnum? readingVoice;
   @JsonKey(name: 'reading_length')
-  final OnboardingReadingLengthEnum? readingLength;
+  final ReadingDepthEnum? readingLength;
   @JsonKey(name: 'tos_accepted')
   final bool? tosAccepted;
   @JsonKey(name: 'finance_disclaimer_shown')

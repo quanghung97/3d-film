@@ -3,9 +3,7 @@ import { jest } from '@jest/globals';
 
 async function loadPaymentStateService() {
   try {
-    return await import(
-      '@/modules/payment/services/payment-state.service'
-    );
+    return await import('@/modules/payment/services/payment-state.service');
   } catch {
     return null;
   }
@@ -31,6 +29,11 @@ function canonicalSubscription(overrides = {}) {
   };
 }
 
+/** Quota reader stub for the tests that assert Store projection only. */
+function quotaStub(remaining = 1, limit = 1) {
+  return { remaining: jest.fn().mockResolvedValue({ remaining, limit }) };
+}
+
 describe('PaymentStateService', () => {
   it('keeps entitlement pro when another owned lineage is freshly verified as entitling', async () => {
     const module = await loadPaymentStateService();
@@ -54,7 +57,7 @@ describe('PaymentStateService', () => {
         }),
       ]),
     };
-    const service = new module.PaymentStateService(em);
+    const service = new module.PaymentStateService(em, quotaStub());
 
     const result = await service.getSnapshot('user-1');
 
@@ -71,6 +74,7 @@ describe('PaymentStateService', () => {
         pendingProductId: null,
         pendingEffectiveAt: null,
       },
+      conversationQuota: { remaining: 1, limit: 1 },
     });
   });
 
@@ -90,7 +94,7 @@ describe('PaymentStateService', () => {
           }),
         ]),
       };
-      const service = new module.PaymentStateService(em);
+      const service = new module.PaymentStateService(em, quotaStub());
 
       const result = await service.getSnapshot('user-1');
 
@@ -113,7 +117,7 @@ describe('PaymentStateService', () => {
         }),
       ]),
     };
-    const service = new module.PaymentStateService(em);
+    const service = new module.PaymentStateService(em, quotaStub());
 
     const result = await service.getSnapshot('user-1');
 
@@ -135,7 +139,7 @@ describe('PaymentStateService', () => {
         }),
       ]),
     };
-    const service = new module.PaymentStateService(em);
+    const service = new module.PaymentStateService(em, quotaStub());
 
     const result = await service.getSnapshot('user-1');
 
@@ -145,5 +149,25 @@ describe('PaymentStateService', () => {
     expect(result.subscription).not.toHaveProperty('latestTransactionId');
     expect(result.subscription).not.toHaveProperty('storeSnapshotHash');
     expect(result.subscription).not.toHaveProperty('rawReceipt');
+  });
+
+  it('reports the caller conversation quota for the current period', async () => {
+    const module = await loadPaymentStateService();
+    expect(module).not.toBeNull();
+    if (!module) return;
+
+    const em = { find: jest.fn().mockResolvedValue([]) };
+    const quota = {
+      remaining: jest.fn().mockResolvedValue({ remaining: 0, limit: 1 }),
+    };
+    const service = new module.PaymentStateService(em, quota);
+
+    const result = await service.getSnapshot('user-1');
+
+    expect(quota.remaining).toHaveBeenCalledWith(
+      { userId: 'user-1' },
+      'conversation-daily',
+    );
+    expect(result.conversationQuota).toEqual({ remaining: 0, limit: 1 });
   });
 });

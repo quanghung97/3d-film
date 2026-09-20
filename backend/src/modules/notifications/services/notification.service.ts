@@ -18,7 +18,7 @@ import { User } from '@/modules/users/entities/user.entity';
 import { Notification } from '../entities/notification.entity';
 import { NotificationStatus } from '../enums';
 import { NotifyUserPayload } from '../interfaces';
-import { NotificationDto } from '../dto';
+import { NotificationBadgeDto, NotificationDto } from '../dto';
 import { SendNotificationCommand } from '@/worker/jobs/handlers/send-notification.job';
 
 @Injectable()
@@ -148,6 +148,15 @@ export class NotificationService {
     );
   }
 
+  async getUnreadCount(userId: string): Promise<NotificationBadgeDto> {
+    const unreadCount = await this.em.count(Notification, {
+      userId,
+      status: NotificationStatus.SENT,
+      readAt: null,
+    });
+    return { unread_count: unreadCount };
+  }
+
   async markRead(userId: string, id: string): Promise<void> {
     const n = await this.em.findOne(Notification, { id, userId });
     if (!n) {
@@ -163,14 +172,24 @@ export class NotificationService {
     dto.type = entity.type;
     dto.title = entity.title;
     dto.body = entity.body;
-    // Strip the internal i18n snapshot (titleKey/bodyKey/args) — the localized
-    // title/body are already on the row; only caller extras (e.g. deep-link)
-    // are client-facing. Omit `data` entirely when nothing remains.
+    // Strip the internal i18n snapshot (titleKey/bodyKey) — the localized
+    // title/body are already on the row. `args` is the i18n interpolation bag
+    // (may carry preview text etc.) and is not forwarded as-is, but its
+    // `turnId` is the deep-link identifier the client needs to route with, so
+    // it's merged into the client-facing extras (an explicit caller-set
+    // `data.turnId` wins). Omit `data` entirely when nothing remains.
     const { titleKey, bodyKey, args, ...extras } = entity.data ?? {};
     void titleKey;
     void bodyKey;
-    void args;
-    dto.data = Object.keys(extras).length > 0 ? extras : undefined;
+    const argsTurnId =
+      args && typeof args === 'object' && 'turnId' in args
+        ? (args as { turnId?: unknown }).turnId
+        : undefined;
+    const merged =
+      typeof argsTurnId === 'string' && argsTurnId.length > 0
+        ? { turnId: argsTurnId, ...extras }
+        : extras;
+    dto.data = Object.keys(merged).length > 0 ? merged : undefined;
     dto.read_at = entity.readAt ?? null;
     dto.sent_at = entity.sentAt ?? null;
     dto.created_at = entity.createdAt;

@@ -114,8 +114,8 @@ AuthSessionEntity _session({required String userName}) {
     language: 'vi',
     entitlement: const EntitlementEntity(
       plan: PaymentPlan.free,
-      preferredInterpretationStyle: OnboardingReadingVoice.beginnerFriendly,
-      preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
+      preferredInterpretationStyle: ReadingVoiceEnum.beginnerFriendly,
+      preferredInterpretationLength: ReadingDepthEnum.brief,
       ahaConsumed: false,
     ),
   );

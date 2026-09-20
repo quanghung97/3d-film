@@ -1,12 +1,19 @@
+import { randomBytes } from 'crypto';
+
 import {
+  BadRequestException,
+  Body,
   Controller,
   Delete,
+  Headers,
   HttpCode,
   HttpStatus,
+  Patch,
   UseGuards,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
+  ApiHeader,
   ApiOperation,
   ApiResponse,
   ApiTags,
@@ -14,22 +21,110 @@ import {
 
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators/current-user.decorator';
+import {
+  AccountDeletionService,
+  type DeletionAcceptedResponse,
+} from '@/modules/account-deletion/services/account-deletion.service';
 import { UsersService } from '../services/users.service';
-import type { DeleteAccountResult } from '../interfaces';
+import { UpdateInterpretationPreferencesDto } from '../dto';
+import type { CanonicalUserSnapshot } from '../interfaces';
+
+/**
+ * Minimum idempotency-key length. The contract requires >=128 bits of entropy;
+ * base64url-encoding 16 bytes yields 22 chars, so anything shorter cannot carry
+ * it. After the first call every session is revoked, making this key the only
+ * handle the client has on its own deletion — a guessable one would let someone
+ * else resolve another user's request.
+ */
+const MIN_IDEMPOTENCY_KEY_LENGTH = 22;
 
 @ApiTags('Users')
 @ApiBearerAuth()
 @Controller('users')
 @UseGuards(JwtAuthGuard)
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly accountDeletion: AccountDeletionService,
+  ) {}
 
   @Delete('me')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Soft-delete the account (30-day window)' })
+  @ApiOperation({
+    summary: 'Permanently delete the signed-in account',
+    description:
+      'Irreversible. When this returns the account is already unusable: every ' +
+      'session is revoked, the account cannot be restored by signing in again, ' +
+      'and application data (journal, conversations, birth data, synastry) is ' +
+      'permanently erased by an asynchronous purge that verifies completeness ' +
+      'before removing the account record.\n\n' +
+      'Deleting does NOT cancel an active App Store / Google Play subscription ' +
+      '— the store owns that billing relationship and the user must cancel it ' +
+      'there. Quota consumption survives within its current window, so ' +
+      'deleting and re-registering does not reset it; no content is restored.\n\n' +
+      'Send an `Idempotency-Key` header: sessions are revoked by the time a ' +
+      'retry could be sent, so that key is the only way to resolve a lost ' +
+      'response. Generate it with >=128 bits of entropy and persist it before ' +
+      'the first attempt. It is optional only for backward compatibility with ' +
+      'already-shipped clients — omit it and the server mints one, which means ' +
+      'a lost response CANNOT be recovered.',
+  })
+  @ApiHeader({
+    name: 'Idempotency-Key',
+    required: false,
+    description:
+      'Client-generated, cryptographically random, >=128 bits. Reused verbatim ' +
+      'on every retry. Only its hash is stored. Omitted only by legacy clients.',
+  })
   @ApiResponse({ status: 200, description: 'account_deleted' })
+  @ApiResponse({
+    status: 400,
+    description: 'Idempotency-Key supplied but shorter than 22 characters',
+  })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
-  deleteAccount(@CurrentUserId() userId: string): Promise<DeleteAccountResult> {
-    return this.usersService.deleteAccount(userId);
+  deleteAccount(
+    @CurrentUserId() userId: string,
+    @Headers('idempotency-key') idempotencyKey?: string,
+  ): Promise<DeletionAcceptedResponse> {
+    const key = idempotencyKey?.trim();
+
+    // No header: an already-shipped client. Mint a key rather than reject —
+    // rejecting would remove the ability to delete an account from every user
+    // who has not yet updated, and deletion is exactly the operation that must
+    // never become unreachable. Such a caller forfeits the retry-after-
+    // revocation guarantee (it has nothing to resend), but its deletion works
+    // exactly as that app version already expects.
+    if (!key) {
+      return this.accountDeletion.requestDeletion(
+        userId,
+        randomBytes(32).toString('base64url'),
+      );
+    }
+
+    // A SUPPLIED key is honoured on retry, so it must carry real entropy:
+    // after the first call every session is revoked, leaving that key as the
+    // only handle on the deletion. A guessable one would let someone else
+    // resolve another user's request.
+    if (key.length < MIN_IDEMPOTENCY_KEY_LENGTH) {
+      throw new BadRequestException(
+        `Idempotency-Key must be at least ${MIN_IDEMPOTENCY_KEY_LENGTH} characters`,
+      );
+    }
+    return this.accountDeletion.requestDeletion(userId, key);
+  }
+
+  @Patch('me/interpretation-preferences')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Update reading_voice/reading_depth (partial — omitted fields are untouched)',
+  })
+  @ApiResponse({ status: 200, description: 'updated user profile' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  updateInterpretationPreferences(
+    @CurrentUserId() userId: string,
+    @Body() dto: UpdateInterpretationPreferencesDto,
+  ): Promise<CanonicalUserSnapshot> {
+    return this.usersService.updateInterpretationPreferences(userId, dto);
   }
 }

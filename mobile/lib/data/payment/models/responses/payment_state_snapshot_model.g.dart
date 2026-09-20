@@ -17,6 +17,18 @@ _PaymentStateSnapshotModel _$PaymentStateSnapshotModelFromJson(
       : PaymentSubscriptionSnapshotModel.fromJson(
           json['subscription'] as Map<String, dynamic>,
         ),
+  conversationQuota: json['conversationQuota'] == null
+      ? null
+      : ConversationQuotaModel.fromJson(
+          json['conversationQuota'] as Map<String, dynamic>,
+        ),
+);
+
+_ConversationQuotaModel _$ConversationQuotaModelFromJson(
+  Map<String, dynamic> json,
+) => _ConversationQuotaModel(
+  remaining: (json['remaining'] as num).toInt(),
+  limit: (json['limit'] as num).toInt(),
 );
 
 _PaymentEntitlementModel _$PaymentEntitlementModelFromJson(

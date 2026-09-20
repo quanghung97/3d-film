@@ -208,6 +208,56 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('textarea blocks typing past maxLength', (tester) async {
+    await tester.pumpWidget(
+      _harness(const AppInput(type: AppInputType.textarea, maxLength: 5)),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(AppInputKey.field), '123456789');
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(find.byKey(AppInputKey.field)).controller?.text,
+      '12345',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(AppInputKey.counter)).data,
+      '5/5 characters',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('accepts a counterKey override so two textareas can coexist', (
+    tester,
+  ) async {
+    const counterKeyA = ValueKey<String>('input.counterA');
+    const counterKeyB = ValueKey<String>('input.counterB');
+    await tester.pumpWidget(
+      _harness(
+        const Column(
+          children: [
+            AppInput(
+              type: AppInputType.textarea,
+              maxLength: 250,
+              counterKey: counterKeyA,
+            ),
+            AppInput(
+              type: AppInputType.textarea,
+              maxLength: 250,
+              counterKey: counterKeyB,
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(counterKeyA), findsOneWidget);
+    expect(find.byKey(counterKeyB), findsOneWidget);
+    expect(find.byKey(AppInputKey.counter), findsNothing);
+  });
+
   testWidgets('non-textarea types show no counter', (tester) async {
     await tester.pumpWidget(_harness(const AppInput(maxLength: 250)));
     await tester.pumpAndSettle();
@@ -239,7 +289,7 @@ Widget _harness(Widget child, {Locale locale = const Locale('en')}) =>
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
       builder: (context, _) => MaterialApp(
-        theme: AppTheme.light,
+        theme: AppTheme.western,
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,

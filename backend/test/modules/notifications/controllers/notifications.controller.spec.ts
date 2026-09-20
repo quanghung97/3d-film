@@ -10,7 +10,11 @@ import { NotificationService } from '@/modules/notifications/services/notificati
 describe('NotificationsController', () => {
   let controller: NotificationsController;
   const deviceTokenService = { register: jest.fn(), unregister: jest.fn() };
-  const notificationService = { listFeed: jest.fn(), markRead: jest.fn() };
+  const notificationService = {
+    getUnreadCount: jest.fn(),
+    listFeed: jest.fn(),
+    markRead: jest.fn(),
+  };
 
   beforeEach(async () => {
     jest.clearAllMocks();
@@ -63,6 +67,16 @@ describe('NotificationsController', () => {
         limit: 20,
       });
       expect(result).toBe(expected);
+    });
+  });
+
+  describe('GET /notifications/badge', () => {
+    it('returns the current user unread notification count', async () => {
+      const expected = { unread_count: 2 };
+      notificationService.getUnreadCount.mockResolvedValue(expected);
+
+      await expect(controller.badge('user-1')).resolves.toBe(expected);
+      expect(notificationService.getUnreadCount).toHaveBeenCalledWith('user-1');
     });
   });
 

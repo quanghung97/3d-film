@@ -102,4 +102,11 @@ abstract final class AppConstants {
   //* PIN SETUP
   /// Max number of the PIN setup
   static const int pinSetupMaxLength = 6;
+
+  //* PROFILE 
+  // Profile avtar size
+  static const double profileAvatarSize = 48;
+
+  /// Height of the input bar in the conversation detail screen.
+  static const double intputBarHeight = 104;
 }

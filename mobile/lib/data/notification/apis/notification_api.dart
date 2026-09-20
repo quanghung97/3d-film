@@ -1,0 +1,28 @@
+import 'package:dio/dio.dart';
+import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/network/dio_scope.dart';
+import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/data/notification/models/responses/notification_badge_response.dart';
+import 'package:lifelight/data/notification/models/responses/notification_response.dart';
+import 'package:retrofit/retrofit.dart';
+
+part 'notification_api.g.dart';
+
+@RestApi()
+@injectable
+abstract class NotificationApi {
+  @factoryMethod
+  factory NotificationApi(@Named(DioScope.main) Dio dio) = _NotificationApi;
+
+  @GET('/notifications/badge')
+  Future<ApiResponse<NotificationBadgeResponse>> getBadge();
+
+  @GET('/notifications')
+  Future<ApiResponse<List<NotificationResponse>>> getNotifications({
+    @Query('page') required int page,
+    @Query('limit') required int limit,
+  });
+
+  @PATCH('/notifications/{id}/read')
+  Future<void> markRead(@Path('id') String id);
+}

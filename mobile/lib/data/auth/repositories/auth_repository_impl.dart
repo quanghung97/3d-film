@@ -18,6 +18,8 @@ class AuthRepositoryImpl implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
+    String? fullName,
   }) async {
     try {
       final response = await _api.login(
@@ -26,6 +28,8 @@ class AuthRepositoryImpl implements IAuthRepository {
           idToken: idToken,
           language: language,
           timezone: timezone,
+          authorizationCode: authorizationCode,
+          fullName: fullName,
         ),
       );
       return response.requireData().toEntity();
@@ -33,6 +37,7 @@ class AuthRepositoryImpl implements IAuthRepository {
       throw ApiException.error(e, st);
     }
   }
+
 
   @override
   Future<void> logout() async {

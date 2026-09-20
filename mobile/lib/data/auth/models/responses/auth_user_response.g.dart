@@ -42,11 +42,11 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
           ?.map((e) => $enumDecode(_$OnboardingInterestEnumMap, e))
           .toList(),
       readingVoice: $enumDecodeNullable(
-        _$OnboardingReadingVoiceEnumMap,
+        _$ReadingVoiceEnumEnumMap,
         json['reading_voice'],
       ),
       readingLength: $enumDecodeNullable(
-        _$OnboardingReadingLengthEnumEnumMap,
+        _$ReadingDepthEnumEnumMap,
         json['reading_length'],
       ),
       isPro: json['is_pro'] as bool? ?? false,
@@ -98,19 +98,19 @@ const _$OnboardingInterestEnumMap = {
   OnboardingInterest.spiritual: 'spiritual',
 };
 
-const _$OnboardingReadingVoiceEnumMap = {
-  OnboardingReadingVoice.digitalSoulmate: 'digital_soulmate',
-  OnboardingReadingVoice.warmFriend: 'warm_friend',
-  OnboardingReadingVoice.practicalCoach: 'practical_coach',
-  OnboardingReadingVoice.classicJyotishi: 'classic_jyotishi',
-  OnboardingReadingVoice.poeticStoryteller: 'poetic_storyteller',
-  OnboardingReadingVoice.beginnerFriendly: 'beginner_friendly',
+const _$ReadingVoiceEnumEnumMap = {
+  ReadingVoiceEnum.digitalSoulmate: 'digital_soulmate',
+  ReadingVoiceEnum.warmFriend: 'warm_friend',
+  ReadingVoiceEnum.practicalCoach: 'practical_coach',
+  ReadingVoiceEnum.classicJyotishi: 'classic_jyotishi',
+  ReadingVoiceEnum.poeticStoryteller: 'poetic_storyteller',
+  ReadingVoiceEnum.beginnerFriendly: 'beginner_friendly',
 };
 
-const _$OnboardingReadingLengthEnumEnumMap = {
-  OnboardingReadingLengthEnum.brief: 'brief',
-  OnboardingReadingLengthEnum.balanced: 'balanced',
-  OnboardingReadingLengthEnum.deep: 'deep',
+const _$ReadingDepthEnumEnumMap = {
+  ReadingDepthEnum.brief: 'brief',
+  ReadingDepthEnum.balanced: 'balanced',
+  ReadingDepthEnum.deep: 'deep',
 };
 
 const _$OnboardingCheckpointEnumMap = {

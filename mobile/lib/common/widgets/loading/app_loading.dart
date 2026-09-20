@@ -17,17 +17,16 @@ class AppLoading extends StatelessWidget {
   const AppLoading({super.key, this.size = 70, this.glowColor});
 
   /// Shows the app-wide, non-dismissible loading dialog.
-  static Future<void> show() => AppLoadingDialog.show();
+  static void show() => AppLoadingDialog.show();
 
   /// Dismisses the app-wide loading dialog.
-  static Future<void> dismiss(BuildContext context) =>
-      AppLoadingDialog.dismiss(context);
+  static void dismiss(BuildContext context) => AppLoadingDialog.dismiss();
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Expanded(child: Center(child: AppCircularPropgress())),
+        const Expanded(child: Center(child: AppCircularProgress())),
         if (kDebugMode)
           TextButton(
             key: AppLoadingKey.hideButton,

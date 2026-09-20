@@ -1,12 +1,21 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
-import type { EntityManager } from '@mikro-orm/core';
+// Value import, not `import type`: it is used as a DI token at runtime below,
+// and a type-only import is erased, leaving `EntityManager is not defined`.
+// @mikro-orm/postgresql is the token the rest of the codebase injects.
+import { EntityManager } from '@mikro-orm/postgresql';
 import { AppException } from '../exceptions';
-import { QUOTA_STORE, type QuotaStore } from './quota-store';
+import {
+  QUOTA_STORE,
+  type QuotaStore,
+  type QuotaTransaction,
+} from './quota-store';
 import {
   ENTITLEMENT_READER,
   type EntitlementReader,
   type EntitlementTier,
 } from '@common/security/entitlement-reader';
+import type { QuotaReader, QuotaRemaining } from './quota-reader';
+import type { AppConfig } from '@/config/app.config';
 
 /**
  * QuotaService — per-(user, taskType, day) DAILY counters with a user-timezone
@@ -24,12 +33,14 @@ import {
  *   2. Persist the result. Wrap the persist/flush in try/catch — on failure,
  *      the caller MUST call `rollback(user, taskType)` to release the reserved
  *      slot, so a failed generation does not consume quota (see
- *      AskService.sendAsk / RectificationService for the worked pattern).
- *   3. `runAtomic(em, work)` is an OPTIONAL helper for a caller whose `work`
- *      performs multiple writes that must commit-or-rollback together (it just
- *      wraps `work` in `em.transactional`) — not required, and no current
- *      caller needs it since each currently reserves quota around a
- *      single-row write.
+ *      ConversationService.sendAsk / RectificationService for the worked pattern).
+ *   3. A caller that owns a transaction can use `reserve(..., tx)` and
+ *      `refund(key, tx)` so the counter write shares the same transaction as
+ *      its business rows. `reserve` returns the exact period key; persist that
+ *      key with the business row and pass it to `refund` rather than deriving
+ *      a new key after a period boundary.
+ *   4. `runAtomic(em, work)` remains an optional helper for callers whose
+ *      `work` performs multiple writes that must commit-or-rollback together.
  *
  * Reservation is the INCR; "commit" is therefore a no-op (the INCR already
  * happened), and "rollback" is the DECR. We expose `rollback` (required on
@@ -41,7 +52,7 @@ export type QuotaTaskType =
   | 'affirmation_regen'
   | 'story'
   | 'rectification-monthly'
-  | 'ask-daily';
+  | 'conversation-daily';
 
 /** Which reset cadence a task type's counter uses (see `periodKey`/TTL). */
 type QuotaPeriod = 'daily' | 'monthly';
@@ -50,7 +61,7 @@ const QUOTA_PERIOD: Record<QuotaTaskType, QuotaPeriod> = {
   affirmation_regen: 'daily',
   story: 'daily',
   'rectification-monthly': 'monthly',
-  'ask-daily': 'daily',
+  'conversation-daily': 'daily',
 };
 
 interface TierLimits {
@@ -68,7 +79,7 @@ const QUOTA_LIMITS: Record<QuotaTaskType, TierLimits> = {
   affirmation_regen: { free: 0, premium: 2 },
   story: { free: 0, premium: 1 },
   'rectification-monthly': { free: 0, premium: 1 },
-  'ask-daily': { free: 1, premium: 3 },
+  'conversation-daily': { free: 200, premium: 500 },
 };
 
 // Over-limit error per taskType — code + HTTP status (08-error-catalog.md).
@@ -81,7 +92,7 @@ const OVER_LIMIT_ERROR: Record<
   affirmation_regen: { code: 'PRAC-002', status: 429 },
   story: { code: 'QUOTA-002', status: 429 },
   'rectification-monthly': { code: 'QUOTA-001', status: 402 },
-  'ask-daily': { code: 'QUOTA-001', status: 402 },
+  'conversation-daily': { code: 'QUOTA-001', status: 402 },
 };
 
 const SECONDS_PER_DAY = 24 * 60 * 60;
@@ -90,13 +101,40 @@ interface QuotaUser {
   userId: string;
 }
 
+/** Data persisted by a business row and supplied when refunding a reservation. */
+export interface QuotaRefund {
+  userId: string;
+  taskType: QuotaTaskType;
+  quotaKey: string;
+  /** Caller-owned idempotency marker; the business-row state guards reuse. */
+  idempotencyKey?: string;
+}
+
 @Injectable()
-export class QuotaService {
+export class QuotaService implements QuotaReader {
   constructor(
-    @Inject(QUOTA_STORE) private readonly store: QuotaStore,
-    @Optional()
+    @Inject(QUOTA_STORE)
+    private readonly store: QuotaStore,
+
     @Inject(ENTITLEMENT_READER)
-    private readonly entitlement: EntitlementReader | null,
+    private readonly entitlement: EntitlementReader,
+
+    // Task 3 (quota:{quotaSubjectId}:... key format, database reference M2):
+    // resolves `userId` -> `quotaSubjectId`. Optional-in-practice only for
+    // the handful of pre-existing unit tests that instantiate this service
+    // directly with 2 args — real DI (QuotaModule) always supplies both.
+    //
+    // @Optional() + explicit @Inject() are BOTH required: a `?` parameter makes
+    // TypeScript emit `Object` as the design:type, so Nest cannot infer the
+    // token and every process fails to boot with "argument Function at index
+    // [2] is not available". Naming the token restores resolution.
+    @Optional()
+    @Inject(EntityManager)
+    private readonly em?: EntityManager,
+
+    @Optional()
+    @Inject('APP_CONFIG')
+    private readonly config?: AppConfig,
   ) {}
 
   /**
@@ -119,6 +157,67 @@ export class QuotaService {
     return `quota:${userId}:${taskType}:${bucket}`;
   }
 
+  private subjectKeysEnabled(): boolean {
+    return Boolean(this.config?.quota?.subjectKeysEnabled);
+  }
+
+  /**
+   * The user's `quota_subject_id`, or null. Raw SQL, not the ORM: `common/
+   * quota` must not import the `users` module's entity (would invert the
+   * common → module dependency direction). One column, parameterized.
+   */
+  private async lookupSubjectId(
+    userId: string,
+    transaction?: QuotaTransaction,
+  ): Promise<string | null> {
+    const em = transaction ?? this.em;
+    if (!em) return null;
+    const sql = 'select quota_subject_id from users where id = ?';
+
+    // The two EntityManager flavours declare `execute` with incompatible
+    // overload sets, so the union has no callable signature — tsc rejects it
+    // even though either branch alone is fine. Narrow to one shape here; the
+    // explicit row type keeps the result from widening to `any`.
+    type Row = { quota_subject_id: string | null };
+    const connection = em.getConnection() as {
+      execute(
+        query: string,
+        params?: unknown[],
+        method?: 'all' | 'get' | 'run',
+        ctx?: unknown,
+      ): Promise<Row[]>;
+    };
+
+    const rows: Row[] = transaction
+      ? await connection.execute(
+          sql,
+          [userId],
+          'all',
+          transaction.getTransactionContext(),
+        )
+      : await connection.execute(sql, [userId]);
+    return rows[0]?.quota_subject_id ?? null;
+  }
+
+  /**
+   * The key a WRITE (incr/decr) targets: the quota subject's key once
+   * `QUOTA_SUBJECT_KEYS_ENABLED` and the user has a resolved subject, the
+   * legacy `quota:{userId}:...` key otherwise (database reference M2,
+   * "Dual-read" — writes go to the subject key only).
+   */
+  private async writeKey(
+    userId: string,
+    taskType: QuotaTaskType,
+    now: Date,
+    tz: string,
+    transaction?: QuotaTransaction,
+  ): Promise<string> {
+    if (!this.subjectKeysEnabled())
+      return this.periodKey(userId, taskType, now, tz);
+    const subjectId = await this.lookupSubjectId(userId, transaction);
+    return this.periodKey(subjectId ?? userId, taskType, now, tz);
+  }
+
   /**
    * Reserve one slot for `taskType`. Increments first, then checks against the
    * tier limit; if the reservation would exceed the limit it releases (DECR) the
@@ -132,6 +231,54 @@ export class QuotaService {
     now: Date = new Date(),
     tz = 'UTC',
   ): Promise<void> {
+    await this.reserveSlot(user, taskType, undefined, now, tz);
+  }
+
+  /**
+   * Reserve one slot through a caller-owned transaction and return the exact
+   * quota key that was incremented. The caller must invoke this inside its
+   * `em.transactional(...)` callback and persist the returned key with the
+   * business row if a later refund must target this same period bucket.
+   */
+  async reserve(
+    user: QuotaUser,
+    taskType: QuotaTaskType,
+    transaction: QuotaTransaction,
+    now: Date = new Date(),
+    tz = 'UTC',
+  ): Promise<string> {
+    return this.reserveSlot(user, taskType, transaction, now, tz);
+  }
+
+  /**
+   * Refund a reservation by its stored key through a caller-owned
+   * transaction. Idempotency belongs to the caller's business-row guard; this
+   * method deliberately performs exactly one decrement for the exact key.
+   */
+  async refund(key: string, transaction: QuotaTransaction): Promise<void> {
+    await this.store.decr(key, transaction);
+  }
+
+  /**
+   * Refund the reservation represented by a persisted business-row snapshot.
+   * `quotaKey` is authoritative; `userId`, `taskType`, and the optional
+   * idempotency marker describe the caller's reservation and are intentionally
+   * not used to derive a replacement key.
+   */
+  async refundByKey(
+    reservation: QuotaRefund,
+    transaction: QuotaTransaction,
+  ): Promise<void> {
+    await this.refund(reservation.quotaKey, transaction);
+  }
+
+  private async reserveSlot(
+    user: QuotaUser,
+    taskType: QuotaTaskType,
+    transaction: QuotaTransaction | undefined,
+    now: Date,
+    tz: string,
+  ): Promise<string> {
     const limit = await this.limitFor(user, taskType);
 
     // A hard limit of 0 means the tier is blocked outright (Free for every
@@ -141,13 +288,25 @@ export class QuotaService {
       throw new AppException(OVER_LIMIT_ERROR[taskType].code, 429);
     }
 
-    const key = this.periodKey(user.userId, taskType, now, tz);
+    const key = await this.writeKey(
+      user.userId,
+      taskType,
+      now,
+      tz,
+      transaction,
+    );
 
-    const reserved = await this.store.incr(key);
+    const reserved = transaction
+      ? await this.store.incr(key, transaction)
+      : await this.store.incr(key);
 
     if (reserved > limit) {
       // Release the slot we just took so a rejected reservation leaves no trace.
-      await this.store.decr(key);
+      if (transaction) {
+        await this.store.decr(key, transaction);
+      } else {
+        await this.store.decr(key);
+      }
       const { code, status } = OVER_LIMIT_ERROR[taskType];
       throw new AppException(code, status);
     }
@@ -156,7 +315,12 @@ export class QuotaService {
       QUOTA_PERIOD[taskType] === 'monthly'
         ? this.secondsUntilEndOfMonth(now, tz)
         : this.secondsUntilEndOfDay(now, tz);
-    await this.store.expire(key, ttl);
+    if (transaction) {
+      await this.store.expire(key, ttl, transaction);
+    } else {
+      await this.store.expire(key, ttl);
+    }
+    return key;
   }
 
   /** Release a previously reserved slot (call when the wrapped work fails). */
@@ -166,7 +330,7 @@ export class QuotaService {
     now: Date = new Date(),
     tz = 'UTC',
   ): Promise<void> {
-    const key = this.periodKey(user.userId, taskType, now, tz);
+    const key = await this.writeKey(user.userId, taskType, now, tz);
     await this.store.decr(key);
   }
 
@@ -183,15 +347,50 @@ export class QuotaService {
     return em.transactional(async () => work());
   }
 
+  /**
+   * Read how many slots remain for `taskType` in the current period, for
+   * display only. This never reserves, so a caller must still go through
+   * `checkAndReserve`/`reserve` — the value can be stale by the time it is
+   * acted on.
+   *
+   * The counter is clamped at zero: a reservation that raced past the limit
+   * before being released would otherwise surface as a negative count.
+   */
+  async remaining(
+    user: QuotaUser,
+    taskType: QuotaTaskType,
+    now: Date = new Date(),
+    tz = 'UTC',
+  ): Promise<QuotaRemaining> {
+    const limit = await this.limitFor(user, taskType);
+    const legacyKey = this.periodKey(user.userId, taskType, now, tz);
+
+    let used: number;
+    if (this.subjectKeysEnabled()) {
+      // Dual-read (database reference M2): the subject key first, falling
+      // back to the legacy user key — writes only ever go to the subject
+      // key, so pre-migration usage can still live under the legacy key.
+      const subjectId = await this.lookupSubjectId(user.userId);
+      used = subjectId
+        ? await this.store.get(this.periodKey(subjectId, taskType, now, tz))
+        : 0;
+      if (used === 0) used = await this.store.get(legacyKey);
+    } else {
+      used = await this.store.get(legacyKey);
+    }
+
+    return { remaining: Math.max(0, limit - used), limit };
+  }
+
   private async limitFor(
     user: QuotaUser,
     taskType: QuotaTaskType,
   ): Promise<number> {
     const limits = QUOTA_LIMITS[taskType];
-    if (!this.entitlement) return limits.free;
+
     const tier: EntitlementTier = await this.entitlement.getTier(user.userId);
-    if (tier === 'free') return limits.free;
-    return limits.premium;
+
+    return tier === 'free' ? limits.free : limits.premium;
   }
 
   // YYYYMMDD for `now` rendered in IANA `tz`.

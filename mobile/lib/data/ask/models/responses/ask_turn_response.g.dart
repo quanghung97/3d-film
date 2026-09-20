@@ -15,6 +15,7 @@ _AskTurnResponse _$AskTurnResponseFromJson(Map<String, dynamic> json) =>
       mode: $enumDecode(_$AskModeEnumMap, json['mode']),
       createdAt: DateTime.parse(json['createdAt'] as String),
       answer: json['answer'] as String?,
+      answerPreview: json['answerPreview'] as String?,
       envelopeOpenedAt: json['envelopeOpenedAt'] == null
           ? null
           : DateTime.parse(json['envelopeOpenedAt'] as String),
@@ -32,6 +33,7 @@ Map<String, dynamic> _$AskTurnResponseToJson(_AskTurnResponse instance) =>
       'mode': _$AskModeEnumMap[instance.mode]!,
       'createdAt': instance.createdAt.toIso8601String(),
       'answer': instance.answer,
+      'answerPreview': instance.answerPreview,
       'envelopeOpenedAt': instance.envelopeOpenedAt?.toIso8601String(),
       'answeredAt': instance.answeredAt?.toIso8601String(),
     };

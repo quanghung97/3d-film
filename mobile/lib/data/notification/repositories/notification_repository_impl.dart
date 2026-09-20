@@ -1,0 +1,51 @@
+import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/api_response_extensions.dart';
+import 'package:lifelight/data/notification/apis/notification_api.dart';
+import 'package:lifelight/data/notification/models/responses/notification_response.dart';
+import 'package:lifelight/domain/notification/i_notification_repository.dart';
+import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
+
+@LazySingleton(as: INotificationRepository)
+class NotificationRepositoryImpl implements INotificationRepository {
+  NotificationRepositoryImpl(this._api);
+
+  final NotificationApi _api;
+
+  @override
+  Future<int> getUnreadCount() async {
+    try {
+      return (await _api.getBadge()).requireData().unreadCount;
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<NotificationPageEntity> getFeed({
+    int page = 1,
+    int limit = INotificationRepository.defaultPageSize,
+  }) async {
+    try {
+      final response = await _api.getNotifications(page: page, limit: limit);
+      return NotificationPageEntity(
+        notifications: response
+            .requireData()
+            .map((notification) => notification.toEntity())
+            .toList(growable: false),
+        hasNextPage: response.meta?.hasNextPage ?? false,
+      );
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> markRead(String notificationId) async {
+    try {
+      await _api.markRead(notificationId);
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+}

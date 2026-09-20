@@ -17,13 +17,13 @@ import 'package:vector_graphics/vector_graphics.dart' as _vg;
 class $AssetsIconsGen {
   const $AssetsIconsGen();
 
+  /// File path: assets/icons/HexTech_Close.svg
+  SvgGenImage get hexTechClose =>
+      const SvgGenImage('assets/icons/HexTech_Close.svg');
+
   /// File path: assets/icons/active-badge.svg
   SvgGenImage get activeBadge =>
       const SvgGenImage('assets/icons/active-badge.svg');
-
-  /// File path: assets/icons/ask_priest_send.webp
-  AssetGenImage get askPriestSend =>
-      const AssetGenImage('assets/icons/ask_priest_send.webp');
 
   /// File path: assets/icons/chevron_left.svg
   SvgGenImage get chevronLeft =>
@@ -44,16 +44,43 @@ class $AssetsIconsGen {
   /// File path: assets/icons/icon_apple.svg
   SvgGenImage get iconApple => const SvgGenImage('assets/icons/icon_apple.svg');
 
+  /// File path: assets/icons/icon_arrow_up_right.svg
+  SvgGenImage get iconArrowUpRight =>
+      const SvgGenImage('assets/icons/icon_arrow_up_right.svg');
+
   /// File path: assets/icons/icon_calendar.svg
   SvgGenImage get iconCalendar =>
       const SvgGenImage('assets/icons/icon_calendar.svg');
 
+  /// File path: assets/icons/icon_check.svg
+  SvgGenImage get iconCheck => const SvgGenImage('assets/icons/icon_check.svg');
+
   /// File path: assets/icons/icon_clock.svg
   SvgGenImage get iconClock => const SvgGenImage('assets/icons/icon_clock.svg');
+
+  /// File path: assets/icons/icon_edit_note.svg
+  SvgGenImage get iconEditNote =>
+      const SvgGenImage('assets/icons/icon_edit_note.svg');
 
   /// File path: assets/icons/icon_google.svg
   SvgGenImage get iconGoogle =>
       const SvgGenImage('assets/icons/icon_google.svg');
+
+  /// File path: assets/icons/icon_letter.png
+  AssetGenImage get iconLetter =>
+      const AssetGenImage('assets/icons/icon_letter.png');
+
+  /// File path: assets/icons/icon_line_left.svg
+  SvgGenImage get iconLineLeft =>
+      const SvgGenImage('assets/icons/icon_line_left.svg');
+
+  /// File path: assets/icons/icon_line_right.svg
+  SvgGenImage get iconLineRight =>
+      const SvgGenImage('assets/icons/icon_line_right.svg');
+
+  /// File path: assets/icons/icon_message_star.png
+  AssetGenImage get iconMessageStar =>
+      const AssetGenImage('assets/icons/icon_message_star.png');
 
   /// File path: assets/icons/icon_nav_ask.svg
   SvgGenImage get iconNavAsk =>
@@ -75,28 +102,79 @@ class $AssetsIconsGen {
   SvgGenImage get iconNavSynastry =>
       const SvgGenImage('assets/icons/icon_nav_synastry.svg');
 
+  /// File path: assets/icons/icon_rectification_promo.svg
+  SvgGenImage get iconRectificationPromo =>
+      const SvgGenImage('assets/icons/icon_rectification_promo.svg');
+
+  /// File path: assets/icons/icon_rectify_again.svg
+  SvgGenImage get iconRectifyAgain =>
+      const SvgGenImage('assets/icons/icon_rectify_again.svg');
+
   /// File path: assets/icons/icon_search.svg
   SvgGenImage get iconSearch =>
       const SvgGenImage('assets/icons/icon_search.svg');
 
+  /// File path: assets/icons/icon_send.svg
+  SvgGenImage get iconSend => const SvgGenImage('assets/icons/icon_send.svg');
+
+  /// File path: assets/icons/icon_swap_countdown.svg
+  SvgGenImage get iconSwapCountdown =>
+      const SvgGenImage('assets/icons/icon_swap_countdown.svg');
+
+  /// File path: assets/icons/icon_toast_alert_triangle.svg
+  SvgGenImage get iconToastAlertTriangle =>
+      const SvgGenImage('assets/icons/icon_toast_alert_triangle.svg');
+
+  /// File path: assets/icons/icon_toast_check.svg
+  SvgGenImage get iconToastCheck =>
+      const SvgGenImage('assets/icons/icon_toast_check.svg');
+
+  /// File path: assets/icons/icon_toast_info.svg
+  SvgGenImage get iconToastInfo =>
+      const SvgGenImage('assets/icons/icon_toast_info.svg');
+
+  /// File path: assets/icons/icon_toast_x.svg
+  SvgGenImage get iconToastX =>
+      const SvgGenImage('assets/icons/icon_toast_x.svg');
+
+  /// File path: assets/icons/icon_zodiac_aquarius.svg
+  SvgGenImage get iconZodiacAquarius =>
+      const SvgGenImage('assets/icons/icon_zodiac_aquarius.svg');
+
   /// List of all assets
   List<dynamic> get values => [
+    hexTechClose,
     activeBadge,
-    askPriestSend,
     chevronLeft,
     circleXmark,
     iconAppFacebook,
     iconAppLogo,
     iconApple,
+    iconArrowUpRight,
     iconCalendar,
+    iconCheck,
     iconClock,
+    iconEditNote,
     iconGoogle,
+    iconLetter,
+    iconLineLeft,
+    iconLineRight,
+    iconMessageStar,
     iconNavAsk,
     iconNavHome,
     iconNavJournal,
     iconNavProfile,
     iconNavSynastry,
+    iconRectificationPromo,
+    iconRectifyAgain,
     iconSearch,
+    iconSend,
+    iconSwapCountdown,
+    iconToastAlertTriangle,
+    iconToastCheck,
+    iconToastInfo,
+    iconToastX,
+    iconZodiacAquarius,
   ];
 }
 
@@ -107,30 +185,21 @@ class $AssetsImagesGen {
   AssetGenImage get askLetterCompose =>
       const AssetGenImage('assets/images/ask_letter_compose.webp');
 
-  /// File path: assets/images/ask_letter_sealed_envelope.webp
+  /// File path: assets/images/ask_letter_sealed_envelope.png
   AssetGenImage get askLetterSealedEnvelope =>
-      const AssetGenImage('assets/images/ask_letter_sealed_envelope.webp');
-
-  /// File path: assets/images/ask_priest_reply_seal.webp
-  AssetGenImage get askPriestReplySeal =>
-      const AssetGenImage('assets/images/ask_priest_reply_seal.webp');
-
-  /// File path: assets/images/ask_priest_sacred_letter_feather.webp
-  AssetGenImage get askPriestSacredLetterFeather => const AssetGenImage(
-    'assets/images/ask_priest_sacred_letter_feather.webp',
-  );
-
-  /// File path: assets/images/ask_priest_sacred_letter_frame.webp
-  AssetGenImage get askPriestSacredLetterFrame =>
-      const AssetGenImage('assets/images/ask_priest_sacred_letter_frame.webp');
-
-  /// File path: assets/images/ask_priest_sacred_letter_paper.webp
-  AssetGenImage get askPriestSacredLetterPaper =>
-      const AssetGenImage('assets/images/ask_priest_sacred_letter_paper.webp');
+      const AssetGenImage('assets/images/ask_letter_sealed_envelope.png');
 
   /// File path: assets/images/book_pin.png
   AssetGenImage get bookPin =>
       const AssetGenImage('assets/images/book_pin.png');
+
+  /// File path: assets/images/conversation_compose_empty.webp
+  AssetGenImage get conversationComposeEmpty =>
+      const AssetGenImage('assets/images/conversation_compose_empty.webp');
+
+  /// File path: assets/images/conversation_list_empty.webp
+  AssetGenImage get conversationListEmpty =>
+      const AssetGenImage('assets/images/conversation_list_empty.webp');
 
   /// File path: assets/images/image_btn_bg.svg
   SvgGenImage get imageBtnBg =>
@@ -184,9 +253,26 @@ class $AssetsImagesGen {
   AssetGenImage get imagePaywallHero =>
       const AssetGenImage('assets/images/image_paywall_hero.webp');
 
+  /// File path: assets/images/image_rectification_intro_vedic.webp
+  AssetGenImage get imageRectificationIntroVedic =>
+      const AssetGenImage('assets/images/image_rectification_intro_vedic.webp');
+
+  /// File path: assets/images/image_rectification_intro_western.webp
+  AssetGenImage get imageRectificationIntroWestern => const AssetGenImage(
+    'assets/images/image_rectification_intro_western.webp',
+  );
+
   /// File path: assets/images/image_splash_welcome.webp
   AssetGenImage get imageSplashWelcome =>
       const AssetGenImage('assets/images/image_splash_welcome.webp');
+
+  /// File path: assets/images/image_transit_overview_banner.webp
+  AssetGenImage get imageTransitOverviewBanner =>
+      const AssetGenImage('assets/images/image_transit_overview_banner.webp');
+
+  /// File path: assets/images/image_vedic_background.webp
+  AssetGenImage get imageVedicBackground =>
+      const AssetGenImage('assets/images/image_vedic_background.webp');
 
   /// File path: assets/images/image_welcome_background.webp
   AssetGenImage get imageWelcomeBackground =>
@@ -200,6 +286,34 @@ class $AssetsImagesGen {
   SvgGenImage get imgGlowSpot2 =>
       const SvgGenImage('assets/images/img_glow_spot_2.svg');
 
+  /// File path: assets/images/notification_detail_parchment_background.webp
+  AssetGenImage get notificationDetailParchmentBackground =>
+      const AssetGenImage(
+        'assets/images/notification_detail_parchment_background.webp',
+      );
+
+  /// File path: assets/images/notification_detail_ribbon_banner.webp
+  AssetGenImage get notificationDetailRibbonBanner => const AssetGenImage(
+    'assets/images/notification_detail_ribbon_banner.webp',
+  );
+
+  /// File path: assets/images/notification_envelope_opened.webp
+  AssetGenImage get notificationEnvelopeOpened =>
+      const AssetGenImage('assets/images/notification_envelope_opened.webp');
+
+  /// File path: assets/images/notification_envelope_sealed.webp
+  AssetGenImage get notificationEnvelopeSealed =>
+      const AssetGenImage('assets/images/notification_envelope_sealed.webp');
+
+  /// File path: assets/images/notification_notice_board_background.png
+  AssetGenImage get notificationNoticeBoardBackground => const AssetGenImage(
+    'assets/images/notification_notice_board_background.png',
+  );
+
+  /// File path: assets/images/ornamental_dialog_background.webp
+  AssetGenImage get ornamentalDialogBackground =>
+      const AssetGenImage('assets/images/ornamental_dialog_background.webp');
+
   /// File path: assets/images/pin_setup_background.webp
   AssetGenImage get pinSetupBackground =>
       const AssetGenImage('assets/images/pin_setup_background.webp');
@@ -208,11 +322,9 @@ class $AssetsImagesGen {
   List<dynamic> get values => [
     askLetterCompose,
     askLetterSealedEnvelope,
-    askPriestReplySeal,
-    askPriestSacredLetterFeather,
-    askPriestSacredLetterFrame,
-    askPriestSacredLetterPaper,
     bookPin,
+    conversationComposeEmpty,
+    conversationListEmpty,
     imageBtnBg,
     imageCardActive,
     imageCardDeactive,
@@ -226,10 +338,20 @@ class $AssetsImagesGen {
     imageOnboardingLetters,
     imageOnboardingPriest,
     imagePaywallHero,
+    imageRectificationIntroVedic,
+    imageRectificationIntroWestern,
     imageSplashWelcome,
+    imageTransitOverviewBanner,
+    imageVedicBackground,
     imageWelcomeBackground,
     imageWelcomeHero,
     imgGlowSpot2,
+    notificationDetailParchmentBackground,
+    notificationDetailRibbonBanner,
+    notificationEnvelopeOpened,
+    notificationEnvelopeSealed,
+    notificationNoticeBoardBackground,
+    ornamentalDialogBackground,
     pinSetupBackground,
   ];
 }

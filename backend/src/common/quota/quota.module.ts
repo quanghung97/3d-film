@@ -1,18 +1,45 @@
 import { Global, Module } from '@nestjs/common';
-import { PaymentModule } from '@/modules/payment/payment.module';
+import { MikroOrmModule } from '@mikro-orm/nestjs';
+
+import { PaymentEntitlementModule } from '@/modules/payment/payment-entitlement.module';
+
+import {
+  quotaIdentityAliasSchema,
+  quotaSubjectMergeSchema,
+  quotaSubjectSchema,
+} from './entities';
 import { QuotaService } from './quota.service';
 import { QUOTA_STORE } from './quota-store';
+import { QUOTA_READER } from './quota-reader';
 import { PgQuotaStore } from './pg-quota-store';
+import { QuotaIdentityService } from './services';
 
-// Imports PaymentModule so `QuotaService`'s `@Optional() @Inject(ENTITLEMENT_READER)`
-// actually resolves to `EntitlementService` instead of silently landing null
-// (ENTITLEMENT_READER is provided by PaymentModule, not exported anywhere
-// else) — without this every quota check fell back to free-tier limits.
-// No circular dependency: PaymentModule does not import QuotaModule.
 @Global()
 @Module({
-  imports: [PaymentModule],
-  providers: [QuotaService, { provide: QUOTA_STORE, useClass: PgQuotaStore }],
-  exports: [QuotaService],
+  imports: [
+    // QuotaService and QuotaIdentityService both inject EntityManager (subject
+    // resolution, alias lookup, the merge policy). Without a forFeature here
+    // Nest cannot resolve it and EVERY process fails to boot — a gap unit
+    // tests cannot show, since they inject the EM directly.
+    MikroOrmModule.forFeature([
+      quotaSubjectSchema,
+      quotaIdentityAliasSchema,
+      quotaSubjectMergeSchema,
+    ]),
+    PaymentEntitlementModule,
+  ],
+  providers: [
+    QuotaService,
+    QuotaIdentityService,
+    {
+      provide: QUOTA_STORE,
+      useClass: PgQuotaStore,
+    },
+    {
+      provide: QUOTA_READER,
+      useExisting: QuotaService,
+    },
+  ],
+  exports: [QuotaService, QuotaIdentityService, QUOTA_READER],
 })
 export class QuotaModule {}

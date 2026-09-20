@@ -18,10 +18,10 @@ abstract class OnboardingState with _$OnboardingState {
     @Default(AppTimePickerPeriod.am) AppTimePickerPeriod birthTimePeriod,
     @Default(<OnboardingInterest>[OnboardingInterest.spiritual])
     List<OnboardingInterest> interests,
-    @Default(OnboardingReadingVoice.digitalSoulmate)
-    OnboardingReadingVoice readingVoice,
-    @Default(OnboardingReadingLengthEnum.brief)
-    OnboardingReadingLengthEnum readingLength,
+    @Default(ReadingVoiceEnum.digitalSoulmate)
+    ReadingVoiceEnum readingVoice,
+    @Default(ReadingDepthEnum.brief)
+    ReadingDepthEnum readingLength,
     @Default(false) bool isPro,
     @Default(false) bool consentAccepted,
     @Default(AppBlocStatus.initial) AppBlocStatus status,

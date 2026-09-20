@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
-import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/core/theme/app_theme_assets.dart';
 
 /// Shared visual frame for the authenticated Home tab shell.
 class HomeScaffold extends StatelessWidget {
@@ -31,7 +31,7 @@ class HomeScaffold extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Assets.images.imageOnboardingBackground.image(
+          context.appThemeAssets.backgroundImage.image(
             key: backgroundKey,
             fit: BoxFit.cover,
           ),

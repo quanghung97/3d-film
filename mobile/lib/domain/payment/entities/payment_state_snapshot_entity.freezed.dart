@@ -570,11 +570,276 @@ as String?,
 }
 
 /// @nodoc
+mixin _$ConversationQuotaEntity {
+
+/// Asks still available in the current period; never negative.
+ int get remaining;/// The account tier's limit for the current period.
+ int get limit;
+/// Create a copy of ConversationQuotaEntity
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConversationQuotaEntityCopyWith<ConversationQuotaEntity> get copyWith => _$ConversationQuotaEntityCopyWithImpl<ConversationQuotaEntity>(this as ConversationQuotaEntity, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationQuotaEntity&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.limit, limit) || other.limit == limit));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,remaining,limit);
+
+@override
+String toString() {
+  return 'ConversationQuotaEntity(remaining: $remaining, limit: $limit)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ConversationQuotaEntityCopyWith<$Res>  {
+  factory $ConversationQuotaEntityCopyWith(ConversationQuotaEntity value, $Res Function(ConversationQuotaEntity) _then) = _$ConversationQuotaEntityCopyWithImpl;
+@useResult
+$Res call({
+ int remaining, int limit
+});
+
+
+
+
+}
+/// @nodoc
+class _$ConversationQuotaEntityCopyWithImpl<$Res>
+    implements $ConversationQuotaEntityCopyWith<$Res> {
+  _$ConversationQuotaEntityCopyWithImpl(this._self, this._then);
+
+  final ConversationQuotaEntity _self;
+  final $Res Function(ConversationQuotaEntity) _then;
+
+/// Create a copy of ConversationQuotaEntity
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? remaining = null,Object? limit = null,}) {
+  return _then(_self.copyWith(
+remaining: null == remaining ? _self.remaining : remaining // ignore: cast_nullable_to_non_nullable
+as int,limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ConversationQuotaEntity].
+extension ConversationQuotaEntityPatterns on ConversationQuotaEntity {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConversationQuotaEntity value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConversationQuotaEntity() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConversationQuotaEntity value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConversationQuotaEntity():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConversationQuotaEntity value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConversationQuotaEntity() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int remaining,  int limit)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConversationQuotaEntity() when $default != null:
+return $default(_that.remaining,_that.limit);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int remaining,  int limit)  $default,) {final _that = this;
+switch (_that) {
+case _ConversationQuotaEntity():
+return $default(_that.remaining,_that.limit);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int remaining,  int limit)?  $default,) {final _that = this;
+switch (_that) {
+case _ConversationQuotaEntity() when $default != null:
+return $default(_that.remaining,_that.limit);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _ConversationQuotaEntity extends ConversationQuotaEntity {
+  const _ConversationQuotaEntity({required this.remaining, required this.limit}): super._();
+  
+
+/// Asks still available in the current period; never negative.
+@override final  int remaining;
+/// The account tier's limit for the current period.
+@override final  int limit;
+
+/// Create a copy of ConversationQuotaEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConversationQuotaEntityCopyWith<_ConversationQuotaEntity> get copyWith => __$ConversationQuotaEntityCopyWithImpl<_ConversationQuotaEntity>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationQuotaEntity&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.limit, limit) || other.limit == limit));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,remaining,limit);
+
+@override
+String toString() {
+  return 'ConversationQuotaEntity(remaining: $remaining, limit: $limit)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConversationQuotaEntityCopyWith<$Res> implements $ConversationQuotaEntityCopyWith<$Res> {
+  factory _$ConversationQuotaEntityCopyWith(_ConversationQuotaEntity value, $Res Function(_ConversationQuotaEntity) _then) = __$ConversationQuotaEntityCopyWithImpl;
+@override @useResult
+$Res call({
+ int remaining, int limit
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConversationQuotaEntityCopyWithImpl<$Res>
+    implements _$ConversationQuotaEntityCopyWith<$Res> {
+  __$ConversationQuotaEntityCopyWithImpl(this._self, this._then);
+
+  final _ConversationQuotaEntity _self;
+  final $Res Function(_ConversationQuotaEntity) _then;
+
+/// Create a copy of ConversationQuotaEntity
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? remaining = null,Object? limit = null,}) {
+  return _then(_ConversationQuotaEntity(
+remaining: null == remaining ? _self.remaining : remaining // ignore: cast_nullable_to_non_nullable
+as int,limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$PaymentStateSnapshotEntity {
 
 /// Server-calculated entitlement used for every Free/Pro access decision.
  PaymentEntitlementEntity get entitlement;/// Latest verified Store subscription, null before any Store lineage exists.
- PaymentSubscriptionSnapshotEntity? get subscription;
+ PaymentSubscriptionSnapshotEntity? get subscription;/// Conversation asks left in the current period, for display only.
+ ConversationQuotaEntity get conversationQuota;
 /// Create a copy of PaymentStateSnapshotEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -585,16 +850,16 @@ $PaymentStateSnapshotEntityCopyWith<PaymentStateSnapshotEntity> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentStateSnapshotEntity&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentStateSnapshotEntity&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.conversationQuota, conversationQuota) || other.conversationQuota == conversationQuota));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,entitlement,subscription);
+int get hashCode => Object.hash(runtimeType,entitlement,subscription,conversationQuota);
 
 @override
 String toString() {
-  return 'PaymentStateSnapshotEntity(entitlement: $entitlement, subscription: $subscription)';
+  return 'PaymentStateSnapshotEntity(entitlement: $entitlement, subscription: $subscription, conversationQuota: $conversationQuota)';
 }
 
 
@@ -605,11 +870,11 @@ abstract mixin class $PaymentStateSnapshotEntityCopyWith<$Res>  {
   factory $PaymentStateSnapshotEntityCopyWith(PaymentStateSnapshotEntity value, $Res Function(PaymentStateSnapshotEntity) _then) = _$PaymentStateSnapshotEntityCopyWithImpl;
 @useResult
 $Res call({
- PaymentEntitlementEntity entitlement, PaymentSubscriptionSnapshotEntity? subscription
+ PaymentEntitlementEntity entitlement, PaymentSubscriptionSnapshotEntity? subscription, ConversationQuotaEntity conversationQuota
 });
 
 
-$PaymentEntitlementEntityCopyWith<$Res> get entitlement;$PaymentSubscriptionSnapshotEntityCopyWith<$Res>? get subscription;
+$PaymentEntitlementEntityCopyWith<$Res> get entitlement;$PaymentSubscriptionSnapshotEntityCopyWith<$Res>? get subscription;$ConversationQuotaEntityCopyWith<$Res> get conversationQuota;
 
 }
 /// @nodoc
@@ -622,11 +887,12 @@ class _$PaymentStateSnapshotEntityCopyWithImpl<$Res>
 
 /// Create a copy of PaymentStateSnapshotEntity
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? entitlement = null,Object? subscription = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? entitlement = null,Object? subscription = freezed,Object? conversationQuota = null,}) {
   return _then(_self.copyWith(
 entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
 as PaymentEntitlementEntity,subscription: freezed == subscription ? _self.subscription : subscription // ignore: cast_nullable_to_non_nullable
-as PaymentSubscriptionSnapshotEntity?,
+as PaymentSubscriptionSnapshotEntity?,conversationQuota: null == conversationQuota ? _self.conversationQuota : conversationQuota // ignore: cast_nullable_to_non_nullable
+as ConversationQuotaEntity,
   ));
 }
 /// Create a copy of PaymentStateSnapshotEntity
@@ -649,6 +915,15 @@ $PaymentSubscriptionSnapshotEntityCopyWith<$Res>? get subscription {
 
   return $PaymentSubscriptionSnapshotEntityCopyWith<$Res>(_self.subscription!, (value) {
     return _then(_self.copyWith(subscription: value));
+  });
+}/// Create a copy of PaymentStateSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ConversationQuotaEntityCopyWith<$Res> get conversationQuota {
+  
+  return $ConversationQuotaEntityCopyWith<$Res>(_self.conversationQuota, (value) {
+    return _then(_self.copyWith(conversationQuota: value));
   });
 }
 }
@@ -732,10 +1007,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription,  ConversationQuotaEntity conversationQuota)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PaymentStateSnapshotEntity() when $default != null:
-return $default(_that.entitlement,_that.subscription);case _:
+return $default(_that.entitlement,_that.subscription,_that.conversationQuota);case _:
   return orElse();
 
 }
@@ -753,10 +1028,10 @@ return $default(_that.entitlement,_that.subscription);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription,  ConversationQuotaEntity conversationQuota)  $default,) {final _that = this;
 switch (_that) {
 case _PaymentStateSnapshotEntity():
-return $default(_that.entitlement,_that.subscription);case _:
+return $default(_that.entitlement,_that.subscription,_that.conversationQuota);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -773,10 +1048,10 @@ return $default(_that.entitlement,_that.subscription);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentEntitlementEntity entitlement,  PaymentSubscriptionSnapshotEntity? subscription,  ConversationQuotaEntity conversationQuota)?  $default,) {final _that = this;
 switch (_that) {
 case _PaymentStateSnapshotEntity() when $default != null:
-return $default(_that.entitlement,_that.subscription);case _:
+return $default(_that.entitlement,_that.subscription,_that.conversationQuota);case _:
   return null;
 
 }
@@ -788,13 +1063,15 @@ return $default(_that.entitlement,_that.subscription);case _:
 
 
 class _PaymentStateSnapshotEntity extends PaymentStateSnapshotEntity {
-  const _PaymentStateSnapshotEntity({required this.entitlement, this.subscription}): super._();
+  const _PaymentStateSnapshotEntity({required this.entitlement, this.subscription, this.conversationQuota = ConversationQuotaEntity.unknown}): super._();
   
 
 /// Server-calculated entitlement used for every Free/Pro access decision.
 @override final  PaymentEntitlementEntity entitlement;
 /// Latest verified Store subscription, null before any Store lineage exists.
 @override final  PaymentSubscriptionSnapshotEntity? subscription;
+/// Conversation asks left in the current period, for display only.
+@override@JsonKey() final  ConversationQuotaEntity conversationQuota;
 
 /// Create a copy of PaymentStateSnapshotEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -806,16 +1083,16 @@ _$PaymentStateSnapshotEntityCopyWith<_PaymentStateSnapshotEntity> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentStateSnapshotEntity&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentStateSnapshotEntity&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.conversationQuota, conversationQuota) || other.conversationQuota == conversationQuota));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,entitlement,subscription);
+int get hashCode => Object.hash(runtimeType,entitlement,subscription,conversationQuota);
 
 @override
 String toString() {
-  return 'PaymentStateSnapshotEntity(entitlement: $entitlement, subscription: $subscription)';
+  return 'PaymentStateSnapshotEntity(entitlement: $entitlement, subscription: $subscription, conversationQuota: $conversationQuota)';
 }
 
 
@@ -826,11 +1103,11 @@ abstract mixin class _$PaymentStateSnapshotEntityCopyWith<$Res> implements $Paym
   factory _$PaymentStateSnapshotEntityCopyWith(_PaymentStateSnapshotEntity value, $Res Function(_PaymentStateSnapshotEntity) _then) = __$PaymentStateSnapshotEntityCopyWithImpl;
 @override @useResult
 $Res call({
- PaymentEntitlementEntity entitlement, PaymentSubscriptionSnapshotEntity? subscription
+ PaymentEntitlementEntity entitlement, PaymentSubscriptionSnapshotEntity? subscription, ConversationQuotaEntity conversationQuota
 });
 
 
-@override $PaymentEntitlementEntityCopyWith<$Res> get entitlement;@override $PaymentSubscriptionSnapshotEntityCopyWith<$Res>? get subscription;
+@override $PaymentEntitlementEntityCopyWith<$Res> get entitlement;@override $PaymentSubscriptionSnapshotEntityCopyWith<$Res>? get subscription;@override $ConversationQuotaEntityCopyWith<$Res> get conversationQuota;
 
 }
 /// @nodoc
@@ -843,11 +1120,12 @@ class __$PaymentStateSnapshotEntityCopyWithImpl<$Res>
 
 /// Create a copy of PaymentStateSnapshotEntity
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? entitlement = null,Object? subscription = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? entitlement = null,Object? subscription = freezed,Object? conversationQuota = null,}) {
   return _then(_PaymentStateSnapshotEntity(
 entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
 as PaymentEntitlementEntity,subscription: freezed == subscription ? _self.subscription : subscription // ignore: cast_nullable_to_non_nullable
-as PaymentSubscriptionSnapshotEntity?,
+as PaymentSubscriptionSnapshotEntity?,conversationQuota: null == conversationQuota ? _self.conversationQuota : conversationQuota // ignore: cast_nullable_to_non_nullable
+as ConversationQuotaEntity,
   ));
 }
 
@@ -871,6 +1149,15 @@ $PaymentSubscriptionSnapshotEntityCopyWith<$Res>? get subscription {
 
   return $PaymentSubscriptionSnapshotEntityCopyWith<$Res>(_self.subscription!, (value) {
     return _then(_self.copyWith(subscription: value));
+  });
+}/// Create a copy of PaymentStateSnapshotEntity
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ConversationQuotaEntityCopyWith<$Res> get conversationQuota {
+  
+  return $ConversationQuotaEntityCopyWith<$Res>(_self.conversationQuota, (value) {
+    return _then(_self.copyWith(conversationQuota: value));
   });
 }
 }

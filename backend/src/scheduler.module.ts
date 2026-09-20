@@ -20,12 +20,27 @@ import { WebhookCleanupTask } from './modules/payment/schedules/webhook-cleanup.
 import { outboxMessageSchema } from './common/outbox/entities/outbox-message.entity';
 import { OutboxRelayTask } from './common/outbox/schedules/outbox-relay.task';
 import { OutboxCleanupTask } from './common/outbox/schedules/outbox-cleanup.task';
+import { ProviderRevocationTask } from '@/modules/account-deletion/schedules/provider-revocation.task';
+import { ProviderCredentialService } from '@/modules/auth/services/provider-credential.service';
 import { QuotaCleanupTask } from './common/quota/schedules/quota-cleanup.task';
+import { QuotaSubjectRetentionTask } from './common/quota/schedules/quota-subject-retention.task';
 import { planSchema } from './modules/payment/entities/plan.entity';
 import { SynastryWalletModule } from './modules/synastry/synastry-wallet.module';
 import { SynastrySubscriptionSyncTask } from './modules/synastry/schedules/synastry-subscription-sync.task';
 import { AccountAnonymizeTask } from './modules/users/schedules/account-anonymize.task';
 import { PaymentModule } from './modules/payment/payment.module';
+import { VedicModule } from './modules/vedic/vedic.module';
+import { QuotaModule } from './common/quota/quota.module';
+import { conversationSchema } from './modules/conversation/entities/conversation.entity';
+import { messageSchema } from './modules/conversation/entities/message.entity';
+import { streamEventSchema } from './modules/conversation/entities/stream-event.entity';
+import { birthDataSchema } from './modules/identity/entities/birth-data.entity';
+import { journalEntrySchema } from './modules/journal/entities/journal-entry.entity';
+import { lifeEventSchema } from './modules/rectification/entities/life-event.entity';
+import { ConversationGenerationService } from './modules/conversation/services/conversation-generation.service';
+import { ConversationGenerationDispatchTask } from './modules/conversation/schedules/conversation-generation-dispatch.task';
+import { ConversationGenerationReconcileTask } from './modules/conversation/schedules/conversation-generation-reconcile.task';
+import { StreamEventCleanupTask } from './modules/conversation/schedules/stream-event-cleanup.task';
 
 /**
  * AppScheduleModule — standalone ApplicationContext for consolidated @Cron tasks.
@@ -40,6 +55,7 @@ import { PaymentModule } from './modules/payment/payment.module';
  *   - OutboxCleanupTask        — daily deletion of terminal outbox_messages/worker_failed_jobs rows
  *   - AccountAnonymizeTask     — daily anonymization of soft-deleted accounts past window
  *   - QuotaCleanupTask         — daily deletion of expired quota_counters rows
+ *   - QuotaSubjectRetentionTask — daily deletion of expired quota_subjects/quota_subject_merges rows
  *
  * Imports only the infra each task injects:
  *   - LoggerModule        — PinoLogger (all tasks use @InjectPinoLogger)
@@ -72,9 +88,21 @@ import { PaymentModule } from './modules/payment/payment.module';
       planSchema,
       outboxMessageSchema,
       reminderSendSchema,
+      conversationSchema,
+      messageSchema,
+      streamEventSchema,
+      birthDataSchema,
+      journalEntrySchema,
+      lifeEventSchema,
     ]),
     NotificationsModule,
     PaymentModule,
+    // Conversation generation is a worker-owned service, but the scheduler needs its
+    // short reconciliation/refund methods. Import only its concrete partner
+    // and quota dependencies; ConversationModule remains API wiring owned by the
+    // feature integrator.
+    VedicModule,
+    QuotaModule,
     SynastryWalletModule,
     ScheduleModule.forRoot(),
   ],
@@ -88,6 +116,16 @@ import { PaymentModule } from './modules/payment/payment.module';
     SynastrySubscriptionSyncTask,
     AccountAnonymizeTask,
     QuotaCleanupTask,
+    // Calls Apple to revoke grants collected during account deletion.
+    ProviderRevocationTask,
+    // ProviderRevocationTask's collaborator: the scheduler process does not
+    // import AuthModule, so the service is provided directly here.
+    ProviderCredentialService,
+    QuotaSubjectRetentionTask,
+    ConversationGenerationService,
+    ConversationGenerationDispatchTask,
+    ConversationGenerationReconcileTask,
+    StreamEventCleanupTask,
   ],
 })
 export class AppScheduleModule {}

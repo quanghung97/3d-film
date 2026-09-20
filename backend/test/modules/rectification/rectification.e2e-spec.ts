@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
+import { randomUUID } from 'node:crypto';
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import { MikroORM } from '@mikro-orm/postgresql';
@@ -16,6 +17,7 @@ import { CustomerChartResolverService } from '../../../src/modules/identity/serv
 import { RectificationSession } from '../../../src/modules/rectification/entities/rectification-session.entity';
 import { RectificationEvent } from '../../../src/modules/rectification/entities/rectification-event.entity';
 import { LifeEvent } from '../../../src/modules/rectification/entities/life-event.entity';
+import { AuthSession } from '../../../src/modules/auth/entities/auth-session.entity';
 
 const STAMP = Date.now();
 
@@ -95,6 +97,24 @@ describe('Rectification (e2e)', () => {
     userId = await createUser(em, 'main');
     await createBirthData(em, userId);
 
+    // AUTH_SESSION_ENFORCEMENT_ENABLED defaults to true (src/config/app.config.ts):
+    // JwtStrategy requires a live `auth_sessions` row matching the token's `sid`
+    // claim, or it 401s even a well-formed, correctly-signed token. Seed a real
+    // session row so this spec authenticates under current auth behavior —
+    // mirrors what a real login would create.
+    const authSession = em.create(
+      AuthSession,
+      {
+        userId,
+        familyId: randomUUID(),
+        refreshTokenHash: Buffer.from(`e2e-rect-${STAMP}`),
+        expiresAt: new Date(Date.now() + 60 * 60 * 1000),
+      },
+      { partial: true },
+    );
+    em.persist(authSession);
+    await em.flush();
+
     const tokenService = app.get(TokenService);
     token = tokenService.generateToken({
       sub: userId,
@@ -102,6 +122,7 @@ describe('Rectification (e2e)', () => {
       type: 'employee',
       is_premium: false,
       trial_ends_at: null,
+      sid: authSession.id,
     });
   });
 
@@ -119,6 +140,7 @@ describe('Rectification (e2e)', () => {
     });
     await em.nativeDelete(LifeEvent, { userId: { $in: seededUserIds } });
     await em.nativeDelete(BirthData, { ownerUserId: { $in: seededUserIds } });
+    await em.nativeDelete(AuthSession, { userId: { $in: seededUserIds } });
     await em.nativeDelete(User, { id: { $in: seededUserIds } });
     await app.close();
   });
@@ -142,6 +164,7 @@ describe('Rectification (e2e)', () => {
     grpcMock.rectifyBirthTime.mockReturnValue(
       asyncGen([
         { kind: 'session_started', event: { sessionId: 'engine-e2e-1' } },
+        { kind: 'text_delta', event: { content: 'What time were you born?' } },
         {
           kind: 'result',
           event: {
@@ -166,6 +189,9 @@ describe('Rectification (e2e)', () => {
     expect(sessionId).toBeTruthy();
     expect(res.text).toContain('"kind":"session_started"');
     expect(res.text).toContain('"kind":"result"');
+    // A1: confidenceScore is derived from confidenceTier and streamed on the
+    // result frame ('High' -> 65, CONFIDENCE_SCORE_BY_TIER).
+    expect(res.text).toContain('"confidenceScore":65');
 
     const em = orm.em.fork();
     const session = await em.findOne(RectificationSession, { id: sessionId });
@@ -173,6 +199,14 @@ describe('Rectification (e2e)', () => {
     expect(session?.status).toBe('proposed');
     expect(session?.isFirst).toBe(true);
     expect(session?.proposedTimes).toHaveLength(1);
+    expect(session?.proposedTimes[0].confidenceScore).toBe(65);
+
+    // A2: the Priest's accumulated text_delta content persists as ONE
+    // assistant RectificationEvent (two-sided transcript).
+    const events = await em.find(RectificationEvent, { sessionId });
+    expect(events).toHaveLength(1);
+    expect(events[0].author).toBe('assistant');
+    expect(events[0].eventText).toBe('What time were you born?');
   });
 
   it('POST /api/v1/rectification/:id/apply: unlocks the life map (apply-unlocks-life-map)', async () => {
@@ -186,7 +220,7 @@ describe('Rectification (e2e)', () => {
       .send({ selectedTimeId: proposedTimeId })
       .expect(200);
 
-    expect(res.body).toMatchObject({
+    expect(res.body.data).toMatchObject({
       sessionId: session.id,
       status: 'applied',
       appliedTime: '21:15:00',
@@ -213,7 +247,7 @@ describe('Rectification (e2e)', () => {
       .send({ selectedTimeId: proposedTimeId })
       .expect(200);
 
-    expect(res.body).toMatchObject({
+    expect(res.body.data).toMatchObject({
       sessionId: session.id,
       status: 'applied',
       appliedTime: '21:15:00',
@@ -240,14 +274,19 @@ describe('Rectification (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    expect(Array.isArray(res.body)).toBe(true);
-    expect(res.body.length).toBeGreaterThan(0);
-    const session = res.body[0];
+    expect(Array.isArray(res.body.data)).toBe(true);
+    expect(res.body.data.length).toBeGreaterThan(0);
+    const session = res.body.data[0];
     expect(session).toHaveProperty('id');
     expect(session).toHaveProperty('status');
     expect(session).toHaveProperty('proposedTimes');
     expect(session).toHaveProperty('events');
     expect(Array.isArray(session.proposedTimes)).toBe(true);
     expect(Array.isArray(session.events)).toBe(true);
+    // A1 + A2, surfaced through GET too.
+    expect(session.proposedTimes[0].confidenceScore).toBe(65);
+    const assistantEvent = session.events.find((e) => e.author === 'assistant');
+    expect(assistantEvent).toBeDefined();
+    expect(assistantEvent.eventText).toBe('What time were you born?');
   });
 });

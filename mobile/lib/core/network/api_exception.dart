@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/constants/app_status_code_constants.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
@@ -212,6 +213,12 @@ class ApiException implements Exception {
   bool get isConflict => kind == ApiExceptionKind.conflict;
   bool get isLocked => kind == ApiExceptionKind.locked;
 
+  /// True only for `AI-001`/`aiUnavailable` — the retryable subset of
+  /// [ApiExceptionKind.server], which also holds the non-retryable
+  /// `SRV-001`. Callers that must distinguish the two (e.g. the
+  /// rectification SSE stream) use this instead of switching on [code].
+  bool get isAiUnavailable => code == AppErrorCodeConstants.aiUnavailable;
+
   /// Validation messages for [field] (422 responses), empty when none.
   List<String> errorsFor(String field) => fields[field] ?? const [];
 
@@ -289,6 +296,18 @@ class ApiException implements Exception {
         l10n.apiErrorAuthAccessRestricted,
 
       AppErrorCodeConstants.accessDenied => l10n.apiErrorForbidden,
+
+      // AUTH-009/010 both mean the credential is dead, not that the user did
+      // something wrong — say "sign in again", never "no permission".
+      AppErrorCodeConstants.sessionRevoked ||
+      AppErrorCodeConstants.refreshTokenReuse =>
+        l10n.apiErrorAuthSessionRevoked,
+
+      AppErrorCodeConstants.accountDeletionInProgress =>
+        l10n.apiErrorAuthDeletionInProgress,
+
+      AppErrorCodeConstants.quotaIdentityConflict =>
+        l10n.apiErrorAuthQuotaIdentityConflict,
 
       AppErrorCodeConstants.journalTemporarilyLocked =>
         l10n.apiErrorAuthJournalLocked,
@@ -461,6 +480,19 @@ class ApiException implements Exception {
       AppErrorCodeConstants.accessRestricted ||
       AppErrorCodeConstants.accessDenied => ApiExceptionKind.forbidden,
 
+      // Unauthorized, NOT forbidden: isUnauthorized is what drives session
+      // teardown and the bounce to sign-in. Mapping these to `forbidden` would
+      // leave a revoked session sitting on screen looking authenticated.
+      AppErrorCodeConstants.sessionRevoked ||
+      AppErrorCodeConstants.refreshTokenReuse =>
+        ApiExceptionKind.unauthorized,
+
+      // Conflicts, deliberately not unauthorized: the caller's own credential
+      // is fine, the server state disagrees. Clearing their session would be
+      // wrong.
+      AppErrorCodeConstants.accountDeletionInProgress ||
+      AppErrorCodeConstants.quotaIdentityConflict => ApiExceptionKind.conflict,
+
       AppErrorCodeConstants.journalTemporarilyLocked => ApiExceptionKind.locked,
 
       AppErrorCodeConstants.invalidSocialCredential =>
@@ -536,4 +568,11 @@ class ApiException implements Exception {
   String toString() =>
       'ApiException(kind: $kind, code: $code, errorCode: $errorCode, '
       'message: $message)';
+}
+
+extension ApiExceptionExtension on ApiException? {
+  String get displayErrorWithNull {
+    if (this != null) return this!.displayError(l10n);
+    return l10n.somethingWentWrong;
+  }
 }

@@ -238,7 +238,7 @@ Widget _harness(Widget child, {Locale locale = const Locale('en')}) =>
         locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        theme: AppTheme.light,
+        theme: AppTheme.western,
         home: Scaffold(body: Center(child: child)),
       ),
     );

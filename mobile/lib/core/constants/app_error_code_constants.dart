@@ -1,3 +1,6 @@
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
+
 /// Backend business error codes returned by the LifeLight API.
 ///
 /// Runtime error envelope:
@@ -48,7 +51,38 @@ abstract final class AppErrorCodeConstants {
   /// Generic authorization denial that is unrelated to onboarding state.
   ///
   /// Typical HTTP status: 403.
-  static const String accessDenied = 'AUTH-009';
+  ///
+  /// NOTE: this moved from AUTH-009 to AUTH-014 when permanent account
+  /// deletion repurposed AUTH-009 for "session revoked". A generic permission
+  /// error must not tell a signed-in user their session ended and bounce them
+  /// to the login screen.
+  static const String accessDenied = 'AUTH-014';
+
+  /// The session was revoked, or the account is being permanently deleted.
+  ///
+  /// Typical HTTP status: 401. Terminal: clear the local session and route to
+  /// sign-in. Never offer a retry — the credential is dead, not transient.
+  static const String sessionRevoked = 'AUTH-009';
+
+  /// A refresh token was replayed after rotation, so its whole family was
+  /// revoked as an attack signal.
+  ///
+  /// Typical HTTP status: 401. Terminal, same handling as [sessionRevoked].
+  static const String refreshTokenReuse = 'AUTH-010';
+
+  /// Sign-in used an identity whose account is still being deleted.
+  ///
+  /// Typical HTTP status: 409. NOT a fixable sign-in failure — the user must
+  /// wait for the purge to finish, after which the identity can create a
+  /// brand-new account.
+  static const String accountDeletionInProgress = 'AUTH-011';
+
+  /// The quota identity being linked already belongs to another active
+  /// account.
+  ///
+  /// Typical HTTP status: 409. Surfaces as a link failure; the current session
+  /// is unaffected.
+  static const String quotaIdentityConflict = 'AUTH-012';
 
   /// Journal is temporarily locked after too many incorrect PIN attempts.
   ///
@@ -304,6 +338,22 @@ abstract final class AppErrorCodeConstants {
   static bool isInvalidRefreshToken(String? code) =>
       code == invalidRefreshToken;
 
+  /// Returns whether a 401 carrying [code] means the session itself is dead and
+  /// the user must be signed out.
+  ///
+  /// A null [code] is treated as session-invalidating because a bare 401 with
+  /// no envelope carries no evidence that the session is still usable.
+  ///
+  /// Deliberately excluded even though they can arrive with a 401:
+  /// - [accessRestricted] (`AUTH-003`) reports an onboarding/entitlement
+  ///   restriction, not a dead session.
+  /// - [internalServerError] (`SRV-001`) is the backend's fallback code and is
+  ///   documented as an unreliable authentication signal.
+  ///
+  /// Signing the user out for either would evict a perfectly valid session.
+  static bool requiresForceLogout(String? code) =>
+      code == null || code == invalidSession || code == invalidRefreshToken;
+
   /// Returns whether [code] indicates that Premium access is required.
   static bool isPremiumRequired(String? code) => code == premiumRequired;
 
@@ -313,4 +363,56 @@ abstract final class AppErrorCodeConstants {
       code == aiUnavailable ||
       code == jobDispatchFailed ||
       code == storageFailure;
+
+  static const String deleteAccountReason = 'DELETE-001';
+  static const String logoutReason = 'LOGOUT-001';
+
+  /// The session died without the backend naming a code (a bare 401).
+  ///
+  /// Client-side only, like [logoutReason]: it exists so a forced sign-out
+  /// still reports an expired session rather than falling back to the
+  /// user-initiated "signed out successfully" confirmation.
+  static const String sessionExpiredReason = 'SESSION-001';
+
+  /// The app reset an unfinished onboarding session on cold start.
+  ///
+  /// Client-side only and deliberately absent from [displayMessage]'s switch:
+  /// the user did not ask to sign out, so nothing is announced.
+  static const String onboardingResetReason = 'ONBOARDING-001';
+}
+
+extension AppErrorCodeConstantsHelpers on String {
+  /// The toast copy for an unauthenticated state carrying this reason, or an
+  /// empty string when the sign-out should pass silently.
+  ///
+  /// Only a sign-out the user actually asked for may confirm success; every
+  /// other teardown keeps the backend's own meaning.
+  String get displayMessage {
+    switch (this) {
+      case AppErrorCodeConstants.deleteAccountReason:
+        return l10n.deleteAccountSuccess;
+      case AppErrorCodeConstants.logoutReason:
+        return l10n.logoutSuccess;
+
+      case AppErrorCodeConstants.invalidSession:
+        return l10n.apiErrorAuthAccountUnavailable;
+      case AppErrorCodeConstants.invalidRefreshToken:
+      case AppErrorCodeConstants.sessionExpiredReason:
+        return l10n.apiErrorAuthSessionExpired;
+      case AppErrorCodeConstants.sessionRevoked:
+      case AppErrorCodeConstants.refreshTokenReuse:
+        return l10n.apiErrorAuthSessionRevoked;
+
+      default:
+        return '';
+    }
+  }
+
+  /// The toast styling for this reason: only a user-initiated sign-out or a
+  /// completed account deletion is a success, everything else is a failure.
+  AppToastType get displayToastType =>
+      this == AppErrorCodeConstants.logoutReason ||
+          this == AppErrorCodeConstants.deleteAccountReason
+      ? AppToastType.success
+      : AppToastType.error;
 }

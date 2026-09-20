@@ -21,7 +21,7 @@ import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/aha_moment/aha_moment_screen.dart';
 import 'package:lifelight/presentation/aha_moment/keys/aha_moment_key.dart';
-import 'package:lifelight/presentation/home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
 
@@ -119,7 +119,7 @@ Widget _routerHarness(AuthBloc authBloc, GoRouter router) => ScreenUtilPlusInit(
   builder: (context, _) => BlocProvider<AuthBloc>.value(
     value: authBloc,
     child: MaterialApp.router(
-      theme: AppTheme.light,
+      theme: AppTheme.western,
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -199,12 +199,16 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
+    String? fullName,
   }) => throw UnimplementedError();
 }
 
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {

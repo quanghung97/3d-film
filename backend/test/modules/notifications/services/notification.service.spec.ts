@@ -15,6 +15,7 @@ describe('NotificationService', () => {
   let service: NotificationService;
   let findOne: jest.Mock;
   let findAndCount: jest.Mock;
+  let count: jest.Mock;
   // sendToUser writes inside em.transactional(cb => cb(tx)); create/persist/flush
   // live on that tx. After commit it dispatches to SQS + nativeUpdates status.
   // listFeed/markRead use the ambient em directly.
@@ -27,6 +28,7 @@ describe('NotificationService', () => {
   beforeEach(async () => {
     findOne = jest.fn();
     findAndCount = jest.fn();
+    count = jest.fn();
     create = jest.fn();
     persist = jest.fn();
     flush = jest.fn().mockResolvedValue(undefined);
@@ -45,6 +47,7 @@ describe('NotificationService', () => {
       flush,
       findOne,
       findAndCount,
+      count,
       fork: jest.fn(),
     };
     emValue.fork.mockReturnValue(emValue);
@@ -267,6 +270,105 @@ describe('NotificationService', () => {
       const result = await service.listFeed('u1', { page: 1, limit: 20 });
 
       expect(result.data[0].data).toEqual({ deepLink: '/practice' });
+    });
+
+    it('forwards args.turnId as the deep-link id, without the rest of args', async () => {
+      const rows = [
+        {
+          id: 'n1',
+          userId: 'u1',
+          type: NotificationType.PRACTICE_REMINDER,
+          title: 'title',
+          body: 'body',
+          data: {
+            titleKey: 'tx',
+            bodyKey: 'bx',
+            args: { turnId: 'turn-1', preview: 'some preview text' },
+          },
+          readAt: null,
+          sentAt: null,
+          createdAt: new Date(),
+        },
+      ] as Notification[];
+      findAndCount.mockResolvedValue([rows, 1]);
+
+      const result = await service.listFeed('u1', { page: 1, limit: 20 });
+
+      expect(result.data[0].data).toEqual({ turnId: 'turn-1' });
+    });
+
+    it('an explicit data.turnId takes precedence over args.turnId', async () => {
+      const rows = [
+        {
+          id: 'n1',
+          userId: 'u1',
+          type: NotificationType.PRACTICE_REMINDER,
+          title: 'title',
+          body: 'body',
+          data: {
+            titleKey: 'tx',
+            bodyKey: 'bx',
+            args: { turnId: 'turn-from-args' },
+            turnId: 'turn-from-data',
+          },
+          readAt: null,
+          sentAt: null,
+          createdAt: new Date(),
+        },
+      ] as Notification[];
+      findAndCount.mockResolvedValue([rows, 1]);
+
+      const result = await service.listFeed('u1', { page: 1, limit: 20 });
+
+      expect(result.data[0].data).toEqual({ turnId: 'turn-from-data' });
+    });
+
+    it('does not forward a non-string or empty-string args.turnId', async () => {
+      const rows = [
+        {
+          id: 'n1',
+          userId: 'u1',
+          type: NotificationType.PRACTICE_REMINDER,
+          title: 'title',
+          body: 'body',
+          data: { titleKey: 'tx', bodyKey: 'bx', args: { turnId: 123 } },
+          readAt: null,
+          sentAt: null,
+          createdAt: new Date(),
+        },
+        {
+          id: 'n2',
+          userId: 'u1',
+          type: NotificationType.PRACTICE_REMINDER,
+          title: 'title',
+          body: 'body',
+          data: { titleKey: 'tx', bodyKey: 'bx', args: { turnId: '' } },
+          readAt: null,
+          sentAt: null,
+          createdAt: new Date(),
+        },
+      ] as Notification[];
+      findAndCount.mockResolvedValue([rows, 2]);
+
+      const result = await service.listFeed('u1', { page: 1, limit: 20 });
+
+      expect(result.data[0].data).toBeUndefined();
+      expect(result.data[1].data).toBeUndefined();
+    });
+  });
+
+  describe('getUnreadCount', () => {
+    it('counts only sent, unread notifications for the current user', async () => {
+      count.mockResolvedValue(2);
+
+      await expect(service.getUnreadCount('u1')).resolves.toEqual({
+        unread_count: 2,
+      });
+      expect(count).toHaveBeenCalledWith(Notification, {
+        userId: 'u1',
+        status: NotificationStatus.SENT,
+        readAt: null,
+      });
     });
   });
 

@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/app/di/injection.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/config/app_config.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
@@ -33,7 +35,15 @@ abstract class NetworkModule {
       ),
     );
     dio.interceptors.add(
-      TokenInterceptor(dio: dio, refreshDio: dio, store: store),
+      TokenInterceptor(
+        dio: dio,
+        refreshDio: dio,
+        store: store,
+        // Resolved lazily: the bloc reaches this Dio through its own
+        // repositories, so reading it eagerly here would close a cycle.
+        onSessionExpired: (code) =>
+            sl<AuthBloc>().add(AuthEvent.sessionExpired(code)),
+      ),
     );
     dio.interceptors.add(AcceptLanguageInterceptor(appLanguageManager));
     if (kDebugMode) dio.interceptors.add(_logger());

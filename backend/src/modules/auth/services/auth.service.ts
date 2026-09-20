@@ -1,6 +1,7 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
+import ms from 'ms';
 
 import { TokenService } from '@common/security/services/token.service';
 import { AppException } from '@common/exceptions';
@@ -18,6 +19,9 @@ import { UserOAuthIdentity } from '@/modules/users/entities/user-oauth-identity.
 import { NotificationSetting } from '@/modules/users/entities/notification-setting.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { UserRole } from '@/modules/users/enums/user-role.enum';
+import { AccountDeletionState } from '@/modules/account-deletion/enums';
+import { QuotaIdentityService } from '@common/quota';
+import type { AuthSession } from '../entities';
 import type { SocialAuthDto, LinkProviderDto } from '../dto';
 import type {
   SocialAuthResult,
@@ -29,6 +33,8 @@ import type {
 } from '../interfaces';
 import { SOFT_DELETE_WINDOW_MS } from '../constants';
 import { SocialVerifierService } from './social-verifier.service';
+import { ProviderCredentialService } from './provider-credential.service';
+import { SessionService } from './session.service';
 
 /** The per-provider columns we snapshot on `user_oauth_identities`. */
 type IdentitySnapshot = Pick<
@@ -54,6 +60,10 @@ export class AuthService {
   constructor(
     private readonly verifier: SocialVerifierService,
     private readonly tokenService: TokenService,
+    // Server-side sessions (permanent account deletion, Task 2) — issues,
+    // rotates, and revokes auth_sessions rows. Required (not @Optional()):
+    // buildSession()/refresh()/logout() cannot mint a valid `sid` without it.
+    private readonly sessions: SessionService,
     private readonly em: EntityManager,
     @Inject('APP_CONFIG') private readonly config: AppConfig,
     // REQ-AUTH-02: resolves the entitlement snapshot's `plan`. @Optional() —
@@ -63,7 +73,56 @@ export class AuthService {
     @Inject(ENTITLEMENT_READER)
     private readonly entitlement: EntitlementReader | null,
     private readonly users: UsersService,
+    // @Optional() for the same reason as ENTITLEMENT_READER: a test module that
+    // omits it still resolves, and capture is best-effort by design. The
+    // explicit @Inject is required — a `| null` union erases the design:type
+    // metadata Nest would otherwise use to resolve the class token.
+    @Optional()
+    @Inject(ProviderCredentialService)
+    private readonly credentials: ProviderCredentialService | null,
+    // Task 3/3c: resolves the quota subject each sign-in/link should own.
+    // QuotaModule is @Global(), so this is always a real provider in the
+    // running app; @Optional() only keeps unit tests that omit it (most of
+    // this file's existing spec files) resolving without wiring it in.
+    @Optional()
+    @Inject(QuotaIdentityService)
+    private readonly quotaIdentity: QuotaIdentityService | null,
   ) {}
+
+  /**
+   * Best-effort exchange of a sign-in authorization code for the provider
+   * refresh token that revocation needs. Returns the snapshot columns to spread
+   * onto the identity row, or `{}` when nothing was captured.
+   *
+   * Never throws: losing revocability for one identity is a real cost, but
+   * failing the user's sign-in over it is a much larger one. The raw
+   * authorization code is never persisted — only what it was exchanged for.
+   */
+  private async captureProviderCredential(
+    provider: SocialProvider,
+    authorizationCode: string | undefined,
+    now: Date,
+  ): Promise<{
+    providerRefreshToken?: string;
+    providerRefreshTokenCapturedAt?: Date;
+  }> {
+    if (!authorizationCode || !this.credentials) return {};
+    try {
+      const captured = await this.credentials.exchange(
+        provider,
+        authorizationCode,
+      );
+      if (!captured) return {};
+      return {
+        providerRefreshToken: captured.refreshToken,
+        providerRefreshTokenCapturedAt: now,
+      };
+    } catch {
+      // ProviderCredentialService already degrades internally; this guard keeps
+      // sign-in safe even if that ever stops being true.
+      return {};
+    }
+  }
 
   async social(
     dto: SocialAuthDto,
@@ -75,6 +134,14 @@ export class AuthService {
       throw new AppException('AUTH-005', 401);
     }
     const email = this.normalizeEmail(identity.email);
+
+    // Exchanged BEFORE the transaction opens: this is a provider round trip and
+    // must never hold a DB transaction open for its duration.
+    const credential = await this.captureProviderCredential(
+      dto.provider,
+      dto.authorization_code,
+      now,
+    );
 
     const { user, isNewUser } = await this.em.transactional(async (tx) => {
       // 1) This exact (provider, subject) identity already exists → same USER.
@@ -95,8 +162,22 @@ export class AuthService {
         if (owner) {
           let shouldFlush = false;
 
+          // Permanent deletion sets BOTH deletionState and deletedAt (the
+          // latter so the global softDelete filter hides the account during
+          // purge). So `deletedAt` alone can no longer mean "restorable" —
+          // only an account still in ACTIVE was soft-deleted under the legacy
+          // promise. Without this check, signing in would resurrect an account
+          // the user was told was permanently gone.
+          // Absent counts as legacy: rows written before the deletion_state
+          // column existed carry NULL, and only an EXPLICIT non-active state
+          // means "permanently deleted". Defaulting the other way would strand
+          // every genuinely restorable pre-migration account.
+          const isLegacySoftDelete =
+            !owner.deletionState ||
+            owner.deletionState === AccountDeletionState.ACTIVE;
           const withinWindow =
             !!owner.deletedAt &&
+            isLegacySoftDelete &&
             now.getTime() - owner.deletedAt.getTime() <= SOFT_DELETE_WINDOW_MS;
           const willServe = !owner.deletedAt || withinWindow;
 
@@ -122,7 +203,7 @@ export class AuthService {
             // Backfill the USER's display name / avatar from the provider when
             // missing. Apple only emits name/email on the FIRST authorization, so
             // this is the durable place we keep them.
-            const providerName = this.deriveName(identity);
+            const providerName = this.deriveName(identity, dto.full_name);
             const providerAvatar = identity.avatarUrl ?? null;
             const onboarding =
               providerName && !owner.name
@@ -165,10 +246,43 @@ export class AuthService {
             // Stamp lastUsedAt on every legitimate re-auth.
             existingIdentity.lastUsedAt = now;
             shouldFlush = true;
+
+            // Refresh the revocation credential on re-auth. This is how the
+            // historical gap closes: identities that predate capture become
+            // revocable the next time their owner signs in. Only overwrite when
+            // we actually captured something — a failed exchange must never
+            // erase a credential we already hold.
+            if (credential.providerRefreshToken) {
+              existingIdentity.providerRefreshToken =
+                credential.providerRefreshToken;
+              existingIdentity.providerRefreshTokenCapturedAt =
+                credential.providerRefreshTokenCapturedAt;
+            }
+
+            // Task 3/3c: opportunistically resolve/backfill the quota
+            // subject on every active sign-in — covers accounts that predate
+            // this wiring, converging without a separate migration batch.
+            if (this.quotaIdentity) {
+              const subjectId = await this.quotaIdentity.linkAccount(
+                tx,
+                owner,
+                dto.provider,
+                providerUserId,
+                now,
+              );
+              if (owner.quotaSubjectId !== subjectId) {
+                owner.quotaSubjectId = subjectId;
+                shouldFlush = true;
+              }
+            }
           }
 
-          // Soft-deleted within the 30-day window → undelete (USER_DELETION_CANCELLED).
-          if (owner.deletedAt) {
+          // LEGACY soft-delete within the 30-day window → undelete
+          // (USER_DELETION_CANCELLED). Guarded on deletionState: a permanent
+          // deletion also carries `deletedAt`, and must never be undone here.
+          // This branch is removed entirely once the last legacy window has
+          // elapsed (plan Task 13).
+          if (owner.deletedAt && isLegacySoftDelete) {
             const elapsed = now.getTime() - owner.deletedAt.getTime();
             if (elapsed <= SOFT_DELETE_WINDOW_MS) {
               owner.deletedAt = undefined;
@@ -210,7 +324,7 @@ export class AuthService {
       // UniqueConstraintViolationException on flush — recover idempotently by
       // loading the now-existing identity instead of surfacing a 500.
       try {
-        const providerName = this.deriveName(identity);
+        const providerName = this.deriveName(identity, dto.full_name);
         const created = tx.create(
           User,
           {
@@ -231,6 +345,18 @@ export class AuthService {
         // transaction → atomic.
         tx.persist(created);
         await tx.flush();
+
+        // Task 3/3c: resolve this brand-new account's quota subject — the
+        // carryover mechanism behind delete → re-register → same quota.
+        if (this.quotaIdentity) {
+          created.quotaSubjectId = await this.quotaIdentity.linkAccount(
+            tx,
+            created,
+            dto.provider,
+            providerUserId,
+            now,
+          );
+        }
 
         // MED/perf: NOTIFICATION_SETTING rows and the identity row both only
         // need `created.id` (already in memory after the flush above) — no
@@ -254,6 +380,7 @@ export class AuthService {
             provider: dto.provider,
             providerUserId,
             ...this.snapshotIdentity(identity, now),
+            ...credential,
           },
           { partial: true },
         );
@@ -287,6 +414,18 @@ export class AuthService {
     // stays set, so sign-in must be refused here — mirroring `refresh()` —
     // otherwise a logically-deleted account could be re-activated through a
     // social provider and issued a JWT.
+    // A purge still in flight is a DIFFERENT situation from "deleted": the
+    // identity becomes usable again once it finishes, at which point it creates
+    // a brand-new account. AUTH-006 reads as final and would invite the user to
+    // abandon an identity that is about to work, so say "in progress" instead.
+    // Checked BEFORE deletedAt, since permanent deletion sets both.
+    if (
+      user.deletionState &&
+      user.deletionState !== AccountDeletionState.ACTIVE
+    ) {
+      throw new AppException('AUTH-011', 409);
+    }
+
     if (user.deletedAt) {
       throw new AppException('AUTH-006', 401);
     }
@@ -295,17 +434,37 @@ export class AuthService {
   }
 
   /**
-   * Exchange a valid refresh token for new access + refresh tokens.
+   * Exchange a refresh token for new access + refresh tokens.
+   *
+   * Server-side sessions (permanent account deletion, Task 2): a session-
+   * backed token is looked up by the hash of the presented token, then
+   * either rotated (live) or treated as reuse (already-rotated/revoked — the
+   * whole family is killed, AUTH-010). A token with no matching session row
+   * falls back to the one-time legacy bridge — see `refreshLegacyToken`.
    */
   async refresh(refreshToken: string): Promise<SocialAuthResult> {
-    const payload = this.tokenService.verifyRefreshToken(refreshToken);
-    if (!payload) {
+    const session = await this.sessions.findByRefreshToken(refreshToken);
+    if (session) {
+      return this.rotateSession(session);
+    }
+    return this.refreshLegacyToken(refreshToken);
+  }
+
+  private async rotateSession(session: AuthSession): Promise<SocialAuthResult> {
+    if (session.revokedAt) {
+      // Replaying an already-rotated (or already-revoked) refresh token is
+      // reuse — a pre-cutover token has no legitimate reason to be presented
+      // twice. Kill the whole family with one indexed statement.
+      await this.sessions.revokeFamily(session.familyId, 'refresh_reuse');
+      throw new AppException('AUTH-010', 401);
+    }
+    if (session.expiresAt.getTime() <= Date.now()) {
       throw new AppException('AUTH-006', 401);
     }
 
     const user = await this.em.findOne(
       User,
-      { id: payload.sub },
+      { id: session.userId },
       { filters: { softDelete: false } },
     );
     if (!user || user.deletedAt) {
@@ -320,19 +479,86 @@ export class AuthService {
     // brute-force the PIN. Only social() (which re-verifies a fresh IdP
     // id_token) may clear this lock — see REQ-JOUR-001 there.
 
-    return this.buildSession(user, false);
+    const refresh_token = this.tokenService.generateRefreshToken({
+      sub: user.id,
+    });
+    const next = await this.sessions.rotate(
+      session,
+      refresh_token,
+      this.refreshExpiresAt(new Date()),
+    );
+    return this.issueEnvelope(user, false, next, refresh_token);
   }
 
   /**
-   * Acknowledge mobile logout for the stateless JWT auth flow.
-   *
-   * The server does not persist JWT sessions, so the client revokes this
-   * device's session by clearing its access and refresh tokens locally. The
-   * authenticated route still gives clients a consistent logout contract and
-   * ensures only a currently valid session can use it.
+   * One-time migration bridge for a pre-`auth_sessions` refresh token
+   * (api-contract reference §3). A valid legacy token presented inside
+   * `AUTH_LEGACY_BRIDGE_UNTIL` is exchanged ONCE into a fresh session (new
+   * family); the hash is recorded so a replay can revoke that family
+   * (AUTH-010). Outside the window, or for an unrecognized token, exchange is
+   * simply refused (AUTH-006) — no row is ever created for an invalid token.
    */
-  logout(): void {
-    return;
+  private async refreshLegacyToken(
+    refreshToken: string,
+  ): Promise<SocialAuthResult> {
+    const consumed = await this.sessions.findLegacyConsumption(refreshToken);
+    if (consumed) {
+      const priorSession = await this.sessions.findById(consumed.sessionId);
+      if (priorSession) {
+        await this.sessions.revokeFamily(
+          priorSession.familyId,
+          'refresh_reuse',
+        );
+      }
+      throw new AppException('AUTH-010', 401);
+    }
+
+    const bridgeUntil = this.config.auth.legacyBridgeUntil;
+    const withinBridgeWindow =
+      !!bridgeUntil && Date.now() <= bridgeUntil.getTime();
+    if (!withinBridgeWindow) {
+      throw new AppException('AUTH-006', 401);
+    }
+
+    const payload = this.tokenService.verifyRefreshToken(refreshToken);
+    if (!payload) {
+      throw new AppException('AUTH-006', 401);
+    }
+    const user = await this.em.findOne(
+      User,
+      { id: payload.sub },
+      { filters: { softDelete: false } },
+    );
+    if (!user || user.deletedAt) {
+      throw new AppException('AUTH-006', 401);
+    }
+
+    const expiresAt = this.refreshExpiresAt(new Date());
+    const newRefreshToken = this.tokenService.generateRefreshToken({
+      sub: user.id,
+    });
+    const session = await this.sessions.issue(
+      user.id,
+      newRefreshToken,
+      expiresAt,
+    );
+    await this.sessions.recordLegacyConsumption(
+      refreshToken,
+      session.id,
+      expiresAt,
+    );
+
+    return this.issueEnvelope(user, false, session, newRefreshToken);
+  }
+
+  /**
+   * Revoke the calling session (permanent account deletion, Task 2). No-ops
+   * when the access token carries no `sid` (legacy grace period) — there is
+   * no session row to revoke.
+   */
+  async logout(sid?: string): Promise<void> {
+    if (!sid) return;
+    await this.sessions.revoke(sid, 'logout');
   }
 
   /**
@@ -430,11 +656,7 @@ export class AuthService {
         providerName && !current.name
           ? await tx.findOne(UserOnboarding, { userId: current.id })
           : null;
-      if (
-        providerName &&
-        !current.name &&
-        !onboarding?.profileSubmittedAt
-      ) {
+      if (providerName && !current.name && !onboarding?.profileSubmittedAt) {
         current.name = providerName;
         current.nameSource = UserNameSource.SOCIAL_DEFAULT;
       }
@@ -449,6 +671,20 @@ export class AuthService {
       }
       if (providerName || providerAvatar || email) {
         await tx.flush();
+      }
+
+      // Task 3/3c: every linked provider maps to the SAME quota subject the
+      // account already owns (or the one it adopts/merges into here).
+      if (this.quotaIdentity) {
+        const subjectId = await this.quotaIdentity.linkAccount(
+          tx,
+          current,
+          dto.provider,
+          providerUserId,
+        );
+        if (current.quotaSubjectId !== subjectId) {
+          current.quotaSubjectId = subjectId;
+        }
       }
 
       tx.create(
@@ -525,9 +761,33 @@ export class AuthService {
     return user.role === UserRole.ADMIN ? 'admin' : 'user';
   }
 
+  /**
+   * Issues the FIRST session of a brand-new family (sign-in / legacy
+   * exchange). `sid` carries the new session's id — no version/generation
+   * claim of any kind.
+   */
   private async buildSession(
     user: User,
     isNewUser: boolean,
+    now: Date = new Date(),
+  ): Promise<SocialAuthResult> {
+    const refresh_token = this.tokenService.generateRefreshToken({
+      sub: user.id,
+    });
+    const session = await this.sessions.issue(
+      user.id,
+      refresh_token,
+      this.refreshExpiresAt(now),
+    );
+    return this.issueEnvelope(user, isNewUser, session, refresh_token);
+  }
+
+  /** Shared envelope builder for a session that already has an id. */
+  private async issueEnvelope(
+    user: User,
+    isNewUser: boolean,
+    session: AuthSession,
+    refresh_token: string,
   ): Promise<SocialAuthResult> {
     const canonicalUser = await this.users.getCanonicalSnapshot(user.id);
     const access_token = this.tokenService.generateToken({
@@ -535,9 +795,7 @@ export class AuthService {
       email: user.email ?? null,
       type: this.deriveTokenType(user),
       language: user.language,
-    });
-    const refresh_token = this.tokenService.generateRefreshToken({
-      sub: user.id,
+      sid: session.id,
     });
 
     return {
@@ -548,6 +806,12 @@ export class AuthService {
       user: { ...canonicalUser, is_new_user: isNewUser },
       entitlement: await this.buildEntitlementSnapshot(user),
     };
+  }
+
+  /** The refresh token's natural expiry — matches `refreshTokenTtl` (default 30d). */
+  private refreshExpiresAt(now: Date): Date {
+    const ttl = this.config.jwt.refreshTokenTtl ?? '30d';
+    return new Date(now.getTime() + ms(ttl as ms.StringValue));
   }
 
   private normalizeEmail(email?: string): string | null {
@@ -602,12 +866,23 @@ export class AuthService {
 
   /**
    * Derive a display name for the USER from the provider identity: prefer the
-   * provider's display name, then fall back to "first last".
+   * provider's display name, then "first last".
+   *
+   * [fallback] is the client-supplied `full_name` and is consulted LAST, only
+   * when the verified identity carries no name — Apple omits the name on every
+   * authorization after the first, and never puts it in the identity token.
+   * Being unverified input it can only fill a gap, never override a
+   * provider-attested value.
    */
-  private deriveName(identity: SocialIdentity): string | null {
+  private deriveName(
+    identity: SocialIdentity,
+    fallback?: string,
+  ): string | null {
     if (identity.displayName) return identity.displayName;
     const parts = [identity.firstName, identity.lastName].filter(Boolean);
-    return parts.length ? parts.join(' ') : null;
+    if (parts.length) return parts.join(' ');
+    const trimmed = fallback?.trim();
+    return trimmed ? trimmed : null;
   }
 
   /**

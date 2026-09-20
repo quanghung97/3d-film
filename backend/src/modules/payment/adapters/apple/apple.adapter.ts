@@ -5,14 +5,12 @@ import { Inject, Injectable } from '@nestjs/common';
 import { PinoLogger, InjectPinoLogger } from 'nestjs-pino';
 import {
   Environment,
-  AppStoreServerAPIClient,
   AutoRenewStatus,
   SignedDataVerifier,
   Status,
   type JWSRenewalInfoDecodedPayload,
   type JWSTransactionDecodedPayload,
   type ResponseBodyV2DecodedPayload,
-  type StatusResponse,
 } from '@apple/app-store-server-library';
 
 import { AppException } from '@common/exceptions';
@@ -54,12 +52,19 @@ const APPLE_ROOT_CERT_FILES = [
  * with Apple's official `SignedDataVerifier` (full x5c certificate-chain check
  * against the bundled Apple root CAs). A forged or tampered receipt throws —
  * there is NO decode-only fallback.
+ *
+ * Deliberately does not call Apple's App Store Server API — no Issuer ID/Key ID/
+ * private key required. A client-triggered verify only has the transaction JWS
+ * the client sent, so its snapshot uses heuristics (see
+ * `toVerifiedStoreSubscriptionFromTransaction`). Webhook notifications get full
+ * fidelity: Apple's own push payload already carries the signed renewal info and
+ * status alongside the transaction, so `parseWebhook` builds the canonical
+ * snapshot straight from what Apple pushed instead of calling back to Apple.
  */
 @Injectable()
 export class AppleAdapter implements PaymentGatewayAdapter {
   readonly provider = PaymentProvider.APPLE;
   private verifier: SignedDataVerifier | null = null;
-  private serverApiClient: AppStoreServerAPIClient | null = null;
 
   constructor(
     @InjectPinoLogger(AppleAdapter.name) private readonly logger: PinoLogger,
@@ -108,34 +113,6 @@ export class AppleAdapter implements PaymentGatewayAdapter {
     return this.verifier;
   }
 
-  private getServerApiClient(): AppStoreServerAPIClient {
-    if (this.serverApiClient) return this.serverApiClient;
-
-    const {
-      appStoreIssuerId,
-      appStoreKeyId,
-      appStorePrivateKey,
-      bundleId,
-    } = this.config.apple;
-    if (
-      !appStoreIssuerId ||
-      !appStoreKeyId ||
-      !appStorePrivateKey ||
-      !bundleId
-    ) {
-      throw new AppException('PAY-001', 503);
-    }
-
-    this.serverApiClient = new AppStoreServerAPIClient(
-      appStorePrivateKey,
-      appStoreKeyId,
-      appStoreIssuerId,
-      bundleId,
-      this.storeEnvironment(),
-    );
-    return this.serverApiClient;
-  }
-
   private storeEnvironment(): Environment {
     return this.config.payment.environment === PaymentEnvironment.PRODUCTION
       ? Environment.PRODUCTION
@@ -173,10 +150,6 @@ export class AppleAdapter implements PaymentGatewayAdapter {
   async verifyStorePurchase(
     input: VerifyStorePurchaseInput,
   ): Promise<VerifiedStoreSubscription> {
-    // Store claims need the Server API credentials as well as the local JWS
-    // verifier. Check them first so a missing bundle ID follows the Store claim
-    // error contract rather than the legacy verifier's PAY-007 path.
-    this.getServerApiClient();
     const verifier = this.getVerifier();
     let directTransaction: JWSTransactionDecodedPayload;
     try {
@@ -190,80 +163,16 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       throw new AppException('PAY-001', 400);
     }
 
-    const originalTransactionId = directTransaction.originalTransactionId;
     const directProductId = directTransaction.productId;
     if (
-      !originalTransactionId ||
+      !directTransaction.originalTransactionId ||
       !isStoreProductId(directProductId) ||
       directProductId !== input.productRef
     ) {
       throw new AppException('PAY-001', 400);
     }
 
-    const snapshot = await this.refetchStoreSubscription(originalTransactionId);
-    if (snapshot.currentProductId !== input.productRef) {
-      throw new AppException('PAY-001', 400);
-    }
-    return snapshot;
-  }
-
-  async refetchStoreSubscription(
-    originalTransactionId: string,
-  ): Promise<VerifiedStoreSubscription> {
-    if (!originalTransactionId) {
-      throw new AppException('PAY-001', 400);
-    }
-
-    const serverApiClient = this.getServerApiClient();
-    const verifier = this.getVerifier();
-    let response: StatusResponse;
-    try {
-      response = await serverApiClient.getAllSubscriptionStatuses(
-        originalTransactionId,
-      );
-    } catch (err) {
-      this.logger.warn('Apple Store claim status fetch failed');
-      throw new AppException('PAY-001', 503);
-    }
-
-    const lastTransaction = response.data
-      ?.flatMap((group) => group.lastTransactions ?? [])
-      .find((item) => item.originalTransactionId === originalTransactionId);
-    if (
-      !lastTransaction?.signedTransactionInfo ||
-      !lastTransaction.signedRenewalInfo
-    ) {
-      throw new AppException('PAY-001', 400);
-    }
-
-    let transaction: JWSTransactionDecodedPayload;
-    let renewal: JWSRenewalInfoDecodedPayload;
-    try {
-      [transaction, renewal] = await Promise.all([
-        verifier.verifyAndDecodeTransaction(
-          lastTransaction.signedTransactionInfo,
-        ),
-        verifier.verifyAndDecodeRenewalInfo(lastTransaction.signedRenewalInfo),
-      ]);
-    } catch (err) {
-      this.logger.warn(
-        `Apple Store claim status signature verification failed: ${this.errMsg(err)}`,
-      );
-      throw new AppException('PAY-001', 400);
-    }
-
-    if (
-      transaction.originalTransactionId !== originalTransactionId ||
-      !isStoreProductId(transaction.productId)
-    ) {
-      throw new AppException('PAY-001', 400);
-    }
-
-    return this.toVerifiedStoreSubscription(
-      transaction,
-      renewal,
-      lastTransaction.status,
-    );
+    return this.toVerifiedStoreSubscriptionFromTransaction(directTransaction);
   }
 
   async parseWebhook(raw: RawWebhook): Promise<NormalizedWebhookEvent> {
@@ -305,6 +214,31 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       }
     }
 
+    // Subscription-lifecycle notifications also carry the signed renewal info
+    // alongside the transaction — enough to build the canonical snapshot
+    // without calling back to Apple's Server API.
+    let renewalInfo: JWSRenewalInfoDecodedPayload | undefined;
+    const signedRenewal = notification.data?.signedRenewalInfo;
+    if (signedRenewal) {
+      try {
+        renewalInfo = await verifier.verifyAndDecodeRenewalInfo(signedRenewal);
+      } catch (err) {
+        this.logger.warn(
+          `Apple notification renewal verification failed: ${this.errMsg(err)}`,
+        );
+        throw new AppException('PAY-001', 401);
+      }
+    }
+
+    const verifiedSnapshot =
+      txInfo && renewalInfo
+        ? this.toVerifiedStoreSubscription(
+            txInfo,
+            renewalInfo,
+            notification.data?.status,
+          )
+        : undefined;
+
     const occurredAt = notification.signedDate
       ? new Date(notification.signedDate)
       : new Date();
@@ -319,6 +253,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
         eventType === 'refunded'
           ? { reason: 'refund', at: occurredAt }
           : undefined,
+      verifiedSnapshot,
     };
   }
 
@@ -352,6 +287,73 @@ export class AppleAdapter implements PaymentGatewayAdapter {
       // offerType 1 = INTRODUCTORY_OFFER (free-trial style intro period).
       isTrial: tx.offerType === 1,
       rawReceipt,
+    };
+  }
+
+  /**
+   * Builds a canonical snapshot from a single client-submitted transaction JWS
+   * only — no renewal info, since a fresh purchase/restore only carries the
+   * transaction. `autoRenewing` is assumed true and there is no pending-plan
+   * signal; `status` falls back to the expiresDate/revocationDate heuristic
+   * instead of Apple's own Status enum (only available via renewal info).
+   */
+  private toVerifiedStoreSubscriptionFromTransaction(
+    transaction: JWSTransactionDecodedPayload,
+  ): VerifiedStoreSubscription {
+    const currentProductId = transaction.productId;
+    const originalTransactionId = transaction.originalTransactionId;
+    const latestTransactionId = transaction.transactionId;
+    const expiresDate = transaction.expiresDate;
+    const purchaseDate = transaction.purchaseDate;
+    const transactionSignedDate = transaction.signedDate;
+    if (
+      !isStoreProductId(currentProductId) ||
+      !originalTransactionId ||
+      !latestTransactionId ||
+      !expiresDate ||
+      !purchaseDate ||
+      typeof transactionSignedDate !== 'number' ||
+      !Number.isFinite(transactionSignedDate)
+    ) {
+      throw new AppException('PAY-001', 400);
+    }
+
+    const revokedAt = transaction.revocationDate
+      ? new Date(transaction.revocationDate)
+      : null;
+    const status: StoreSubscriptionStatus = revokedAt
+      ? 'revoked'
+      : expiresDate > Date.now()
+        ? 'active'
+        : 'expired';
+
+    const snapshot = {
+      provider: StorePaymentProvider.APPLE,
+      providerSubscriptionId: originalTransactionId,
+      providerLineageKey: originalTransactionId,
+      productRef: currentProductId,
+      currentProductId,
+      billingPeriod: STORE_PRODUCT_BILLING_PERIOD[currentProductId],
+      status,
+      isEntitling: status === 'active',
+      currentPeriodStart: new Date(purchaseDate),
+      currentPeriodEnd: new Date(expiresDate),
+      autoRenewing: true,
+      pendingProductId: null,
+      pendingEffectiveAt: null,
+      latestTransactionId,
+      storeSnapshotAt: new Date(transactionSignedDate),
+      storeSnapshotId: latestTransactionId,
+      revokedAt,
+      revocationReason: transaction.revocationReason
+        ? String(transaction.revocationReason)
+        : null,
+      isTrial: transaction.offerType === 1,
+    } satisfies Omit<VerifiedStoreSubscription, 'storeSnapshotHash'>;
+
+    return {
+      ...snapshot,
+      storeSnapshotHash: this.snapshotHash(snapshot),
     };
   }
 
@@ -463,8 +465,7 @@ export class AppleAdapter implements PaymentGatewayAdapter {
           ...state,
           currentPeriodStart: state.currentPeriodStart.toISOString(),
           currentPeriodEnd: state.currentPeriodEnd.toISOString(),
-          pendingEffectiveAt:
-            state.pendingEffectiveAt?.toISOString() ?? null,
+          pendingEffectiveAt: state.pendingEffectiveAt?.toISOString() ?? null,
           revokedAt: state.revokedAt?.toISOString() ?? null,
         }),
       )

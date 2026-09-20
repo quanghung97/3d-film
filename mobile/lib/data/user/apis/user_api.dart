@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/dio_scope.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
 import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/data/user/models/update_interpretation_preferences_request.dart';
 import 'package:retrofit/retrofit.dart';
 
 part 'user_api.g.dart';
@@ -16,4 +17,15 @@ abstract class UserApi {
 
   @GET('/user/me')
   Future<ApiResponse<AuthUserResponse>> fetchMe();
+
+  /// Permanent, irreversible. [idempotencyKey] must be reused verbatim on
+  /// every retry: sessions are revoked by the time a retry could be sent, so
+  /// it is the only way to resolve a lost response.
+  @DELETE('/users/me')
+  Future<void> deleteAccount(@Header('Idempotency-Key') String idempotencyKey);
+
+  @PATCH('/users/me/interpretation-preferences')
+  Future<ApiResponse<AuthUserResponse>> updateInterpretationPreferences(
+    @Body() UpdateInterpretationPreferencesRequest request,
+  );
 }

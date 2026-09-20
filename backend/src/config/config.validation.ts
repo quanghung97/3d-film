@@ -137,13 +137,31 @@ export class EnvironmentVariables {
   @IsOptional()
   JWT_ACCESS_EXPIRATION: number = 3600;
 
-  @IsNumber()
-  @IsOptional()
-  JWT_REFRESH_EXPIRATION: number = 604800;
-
   @IsString()
   @IsOptional()
   JWT_REFRESH_TOKEN_TTL: string = '30d';
+
+  // ── Auth session enforcement (permanent account deletion, Task 2) ────
+  /**
+   * Accept an access token with no `sid` claim (minted before session
+   * enforcement shipped) for `JWT_ACCESS_EXPIRATION` after deploy, falling
+   * back to a direct `users.deletion_state` lookup. Off by default — flip on
+   * for the deploy window, then off once every live access token necessarily
+   * carries a `sid` (api-contract reference §2).
+   */
+  @IsBoolean()
+  @IsOptional()
+  AUTH_LEGACY_TOKEN_GRACE_ENABLED: boolean = false;
+
+  /**
+   * End of the one-time legacy refresh-token bridge window (ISO 8601). A
+   * pre-session refresh token presented before this instant is exchanged once
+   * into a real `auth_sessions` row; after it, legacy exchange is refused
+   * (api-contract reference §3). Empty = bridge closed.
+   */
+  @IsString()
+  @IsOptional()
+  AUTH_LEGACY_BRIDGE_UNTIL: string = '';
 
   // Rate limiting
   @IsNumber()
@@ -169,6 +187,63 @@ export class EnvironmentVariables {
   @Length(64, 64)
   ENCRYPTION_KEY: string = '';
 
+  // ── Quota subject identity (permanent account deletion, Task 3/3c) ───
+  /**
+   * HMAC key for `QuotaIdentityService`'s alias hash
+   * (`HMAC-SHA256(secret, provider + ':' + providerSubject)`). Required — no
+   * default. Rotating this secret silently resets every user's quota
+   * carryover: every alias re-hashes to a different value, so re-registering
+   * through a previously linked provider no longer resolves to the same
+   * quota subject.
+   */
+  @IsString()
+  @IsNotEmpty()
+  QUOTA_ALIAS_HMAC_SECRET: string = '';
+
+  /**
+   * Master switch for the DESTRUCTIVE account purge. Defaults to false and must
+   * stay false until the Task 3a production targetability discovery has been
+   * run and every UNRESOLVABLE infrastructure shape triaged — otherwise a purge
+   * could report success while leaving attributable rows nobody has examined.
+   * The residue checker enforces the same gate independently.
+   */
+  @IsBoolean()
+  @IsOptional()
+  ACCOUNT_PURGE_ENABLED: boolean = false;
+
+  /**
+   * Rollback lever for server-side session enforcement. When false the guard
+   * skips the auth_sessions lookup and falls back to payload passthrough —
+   * BUT still refuses a user whose account is being deleted, so turning it off
+   * never re-opens access to a deleted account.
+   *
+   * Sessions keep being written while it is off, so re-enabling does not
+   * invalidate anything issued in between. Defaults true: the safe state is
+   * enforcement on.
+   */
+  @IsBoolean()
+  @IsOptional()
+  AUTH_SESSION_ENFORCEMENT_ENABLED: boolean = true;
+
+  /**
+   * Gate for the `quota:{quotaSubjectId}:...` key format (database
+   * reference, migration M2: expand → dual-read → copy → contract). Off
+   * until the identity backfill has run — flipping it is the migration's
+   * rollback lever.
+   */
+  @IsBoolean()
+  @IsOptional()
+  QUOTA_SUBJECT_KEYS_ENABLED: boolean = false;
+
+  /**
+   * `quota_subject_merges` retention, in days. Default = longest monthly
+   * quota window (31) + the outbox/DLQ redelivery margin (database
+   * reference, "Merge ledger lifecycle").
+   */
+  @IsNumber()
+  @IsOptional()
+  QUOTA_MERGE_LEDGER_DAYS: number = 35;
+
   // ── Apple ──────────────────────────────────────────────────────────
   @IsString()
   @IsOptional()
@@ -177,16 +252,18 @@ export class EnvironmentVariables {
   @IsString()
   @IsOptional()
   APPLE_PRIVATE_KEY_BASE64?: string;
-  /** App Store Server API issuer, key, and signing key; checked lazily by IAP. */
+  /**
+   * Apple Developer Team ID + Sign in with Apple Key ID. Required to sign the
+   * ES256 `client_secret` JWT that Apple's token/revoke endpoints demand.
+   * Optional so the app still boots without them — provider credential capture
+   * is simply inert until all three (team, key id, key) are set.
+   */
   @IsString()
   @IsOptional()
-  APPLE_APP_STORE_ISSUER_ID?: string;
+  APPLE_TEAM_ID?: string;
   @IsString()
   @IsOptional()
-  APPLE_APP_STORE_KEY_ID?: string;
-  @IsString()
-  @IsOptional()
-  APPLE_APP_STORE_PRIVATE_KEY_BASE64?: string;
+  APPLE_KEY_ID?: string;
   /** Numeric App Store Connect app identifier required for production JWS checks. */
   @IsNumber()
   @IsOptional()
@@ -320,47 +397,19 @@ const decodeBase64 = (value: string, key: string) => {
 };
 
 const validateStoreConfiguration = (config: EnvironmentVariables) => {
-  const appleKeys = [
-    'APPLE_APP_STORE_ISSUER_ID',
-    'APPLE_APP_STORE_KEY_ID',
-    'APPLE_APP_STORE_PRIVATE_KEY_BASE64',
-    'APPLE_BUNDLE_ID',
-  ] as const;
-  // Bundle/package names may be present for OAuth/mobile configuration even when
-  // Store payments are intentionally disabled. Server Store credentials opt in.
-  const appleConfigured = [
-    config.APPLE_APP_STORE_ISSUER_ID,
-    config.APPLE_APP_STORE_KEY_ID,
-    config.APPLE_APP_STORE_PRIVATE_KEY_BASE64,
-    config.APPLE_APP_STORE_APPLE_ID,
-  ].some(configured);
-
-  if (appleConfigured) {
-    for (const key of appleKeys) {
-      if (!configured(config[key])) {
-        throw new Error(
-          `Config validation error: ${key} is required when Apple Store is configured`,
-        );
-      }
-    }
-    const privateKey = decodeBase64(
-      config.APPLE_APP_STORE_PRIVATE_KEY_BASE64!,
-      'APPLE_APP_STORE_PRIVATE_KEY_BASE64',
+  // Apple IAP verification decodes the client-submitted transaction JWS
+  // locally (no App Store Server API call), so it only needs the bundle ID.
+  // `SignedDataVerifier` itself requires a numeric app ID once running in
+  // production — enforce that here rather than failing on the first purchase.
+  if (
+    configured(config.APPLE_BUNDLE_ID) &&
+    config.PAYMENT_ENVIRONMENT === PaymentEnvironment.PRODUCTION &&
+    (!Number.isInteger(config.APPLE_APP_STORE_APPLE_ID) ||
+      config.APPLE_APP_STORE_APPLE_ID! <= 0)
+  ) {
+    throw new Error(
+      'Config validation error: APPLE_APP_STORE_APPLE_ID must be a positive integer in production',
     );
-    if (!/-----BEGIN (?:EC )?PRIVATE KEY-----/.test(privateKey)) {
-      throw new Error(
-        'Config validation error: APPLE_APP_STORE_PRIVATE_KEY_BASE64 must decode to a private key PEM',
-      );
-    }
-    if (
-      config.PAYMENT_ENVIRONMENT === PaymentEnvironment.PRODUCTION &&
-      (!Number.isInteger(config.APPLE_APP_STORE_APPLE_ID) ||
-        config.APPLE_APP_STORE_APPLE_ID! <= 0)
-    ) {
-      throw new Error(
-        'Config validation error: APPLE_APP_STORE_APPLE_ID must be a positive integer in production',
-      );
-    }
   }
 
   const googleKeys = [

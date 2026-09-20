@@ -116,6 +116,120 @@ abstract class AppLocalizations {
   /// **'View Paywall'**
   String get homeViewPaywall;
 
+  /// Personal greeting at the top of the Home screen
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}!'**
+  String homeGreeting(String name);
+
+  /// Home greeting used before a profile name is available
+  ///
+  /// In en, this message translates to:
+  /// **'Hello!'**
+  String get homeGreetingFallback;
+
+  /// Ribbon heading above the Home transit list
+  ///
+  /// In en, this message translates to:
+  /// **'Transit overview'**
+  String get homeTransitOverviewTitle;
+
+  /// Headline of the sample transit card on Home
+  ///
+  /// In en, this message translates to:
+  /// **'Moon in Rohini'**
+  String get homeTransitMoonTitle;
+
+  /// Interpretation line of the sample transit card on Home
+  ///
+  /// In en, this message translates to:
+  /// **'Emotional abundance & harmony'**
+  String get homeTransitMoonSubtitle;
+
+  /// Remaining window shown at the end of a Home transit card
+  ///
+  /// In en, this message translates to:
+  /// **'Active next 14h'**
+  String get homeTransitMoonTiming;
+
+  /// Title of the Home card that opens the birth-time rectification flow
+  ///
+  /// In en, this message translates to:
+  /// **'Rectification'**
+  String get homeRectificationCtaTitle;
+
+  /// Subtitle of the Home rectification call-to-action
+  ///
+  /// In en, this message translates to:
+  /// **'Update your birth time'**
+  String get homeRectificationCtaSubtitle;
+
+  /// Notification-center screen title and bell accessibility label
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed Reply'**
+  String get notificationScreenTitle;
+
+  /// Empty state shown in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'No sealed replies yet'**
+  String get notificationScreenEmpty;
+
+  /// Label for an unread Ask letter in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get notificationNew;
+
+  /// Relative timestamp for a sealed reply created minutes ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min'**
+  String notificationElapsedMinutes(int count);
+
+  /// Relative timestamp for a sealed reply created hours ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} hr'**
+  String notificationElapsedHours(int count);
+
+  /// Relative timestamp for a sealed reply created days ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} d'**
+  String notificationElapsedDays(int count);
+
+  /// Relative timestamp for a sealed reply created weeks ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} wk'**
+  String notificationElapsedWeeks(int count);
+
+  /// Relative timestamp for a sealed reply created months ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} mo'**
+  String notificationElapsedMonths(int count);
+
+  /// Relative timestamp for a sealed reply created years ago in the notification center
+  ///
+  /// In en, this message translates to:
+  /// **'{count} yr'**
+  String notificationElapsedYears(int count);
+
+  /// Title on the ribbon banner at the top of the notification detail sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Notice detail'**
+  String get notificationDetailBannerLabel;
+
+  /// Accessibility label for the close button on the notification detail sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get notificationDetailClose;
+
   /// Fallback screen message for an unknown route
   ///
   /// In en, this message translates to:
@@ -161,50 +275,8 @@ abstract class AppLocalizations {
   /// Remaining daily questions
   ///
   /// In en, this message translates to:
-  /// **'1 of 1 remaining today'**
-  String get askPriestRemainingToday;
-
-  /// Sacred letter editor title
-  ///
-  /// In en, this message translates to:
-  /// **'The Sacred Letter'**
-  String get askPriestLetterTitle;
-
-  /// Question field placeholder title
-  ///
-  /// In en, this message translates to:
-  /// **'Write your heart\'s question...'**
-  String get askPriestQuestionPlaceholder;
-
-  /// Question field placeholder description
-  ///
-  /// In en, this message translates to:
-  /// **'Seek guidance on life\'s path, spiritual blocks, or cosmic alignments. The Priest will read your cosmic weather and seal a personalized Vedic remedy.'**
-  String get askPriestQuestionDescription;
-
-  /// Ask The Priest question character counter
-  ///
-  /// In en, this message translates to:
-  /// **'{count} / {max} characters'**
-  String askPriestCharacterCount(int count, int max);
-
-  /// Submit question button label
-  ///
-  /// In en, this message translates to:
-  /// **'Send Letter'**
-  String get askPriestSendLetter;
-
-  /// Cancel question button label
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get askPriestCancel;
-
-  /// Ask The Priest reply timing note
-  ///
-  /// In en, this message translates to:
-  /// **'Replies are sealed and arrive within 24 hours'**
-  String get askPriestReplyNote;
+  /// **'{remaining} of {limit} remaining today'**
+  String askPriestRemainingToday(int remaining, int limit);
 
   /// Paid-tier badge on a selectable card
   ///
@@ -1256,6 +1328,24 @@ abstract class AppLocalizations {
   /// **'This action is temporarily locked. Please try again later.'**
   String get apiErrorLocked;
 
+  /// AUTH-009 / AUTH-010 — session revoked, or the account is being deleted. Terminal: route to sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Please sign in again.'**
+  String get apiErrorAuthSessionRevoked;
+
+  /// AUTH-011 — sign-in identity belongs to an account whose purge has not finished.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is being deleted. Please try again later.'**
+  String get apiErrorAuthDeletionInProgress;
+
+  /// AUTH-012 — quota identity already owned by another active account.
+  ///
+  /// In en, this message translates to:
+  /// **'This sign-in method is already linked to another account.'**
+  String get apiErrorAuthQuotaIdentityConflict;
+
   /// No description provided for @apiErrorAuthInvalidSession.
   ///
   /// In en, this message translates to:
@@ -1291,6 +1381,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your session has expired. Please sign in again.'**
   String get apiErrorAuthSessionExpired;
+
+  /// Forced-logout toast shown when the session was invalidated because the account no longer exists (AUTH-001)
+  ///
+  /// In en, this message translates to:
+  /// **'This account is no longer available. Please sign in again.'**
+  String get apiErrorAuthAccountUnavailable;
 
   /// No description provided for @apiErrorAuthProviderAlreadyLinked.
   ///
@@ -1526,83 +1622,672 @@ abstract class AppLocalizations {
   /// **'Ask the Priest'**
   String get askLetterListComposeSemantics;
 
-  /// Processing overlay title after submitting an Ask letter
+  /// Title shown when the conversation list has no entries
   ///
   /// In en, this message translates to:
-  /// **'The Priest is reading your letter...'**
-  String get askPriestProcessingTitle;
+  /// **'Your mailbox is quiet.'**
+  String get conversationListEmptyTitle;
 
-  /// Processing overlay description after submitting an Ask letter
+  /// Supporting copy shown when the conversation list has no entries
   ///
   /// In en, this message translates to:
-  /// **'Preparing your Vedic cosmic alignment report and sealing your reply in sacred wax.'**
-  String get askPriestProcessingDescription;
+  /// **'Every meaningful question deserves thoughtful reflection. Send your first question and await the Priest\'s response.'**
+  String get conversationListEmptyDescription;
 
-  /// Action returning from Ask processing to the letter list
+  /// Primary action that opens the conversation composer
   ///
   /// In en, this message translates to:
-  /// **'Back to list'**
-  String get askPriestBackToList;
+  /// **'Start Asking'**
+  String get conversationListStartAsking;
 
-  /// Title shown while reading an opened Ask reply
+  /// Supporting copy shown in the empty conversation composer
   ///
   /// In en, this message translates to:
-  /// **'Sealed Reply'**
-  String get askReadReplyTitle;
+  /// **'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.'**
+  String get conversationComposeDescription;
 
-  /// Relative arrival time for a reply received minutes ago
+  /// Placeholder for the conversation composer question field
   ///
   /// In en, this message translates to:
-  /// **'Arrived {count}m ago'**
-  String askReadReplyArrivedMinutes(int count);
+  /// **'Enter your question...'**
+  String get conversationComposePlaceholder;
 
-  /// Relative arrival time for a reply received hours ago
+  /// Title shown when the conversation list cannot load and has no cached data
   ///
   /// In en, this message translates to:
-  /// **'Arrived {count}h ago'**
-  String askReadReplyArrivedHours(int count);
+  /// **'Unable to load conversations.'**
+  String get conversationListErrorTitle;
 
-  /// Relative arrival time for a reply received days ago
+  /// Supporting copy shown when the conversation list cannot load and has no cached data
   ///
   /// In en, this message translates to:
-  /// **'Arrived {count}d ago'**
-  String askReadReplyArrivedDays(int count);
+  /// **'Check your connection and try again.'**
+  String get conversationListErrorDescription;
 
-  /// Heading above the original Ask question
+  /// Retry action for a failed conversation-list load
   ///
   /// In en, this message translates to:
-  /// **'Your Inquiry'**
-  String get askReadReplyInquiry;
+  /// **'Try again'**
+  String get conversationListRetry;
 
-  /// Label for the Vedic reply parchment
+  /// Feedback when a conversation message cannot use a current or cached device location
   ///
   /// In en, this message translates to:
-  /// **'Vedic Counsel'**
-  String get askReadReplyCounsel;
+  /// **'We couldn\'t determine your current location. Turn on location access and try again.'**
+  String get conversationComposeLocationUnavailable;
 
-  /// Author label for the Vedic reply
+  /// Sender label for the authenticated user's Conversation message
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get conversationDetailYourLabel;
+
+  /// Sender label for an assistant Conversation message
   ///
   /// In en, this message translates to:
   /// **'The Priest'**
-  String get askReadReplyPriest;
+  String get conversationDetailPriestLabel;
 
-  /// TODO action label for reporting a reply
+  /// Sender label for an assistant Conversation message that is still queued or generating
   ///
   /// In en, this message translates to:
-  /// **'Report reply'**
-  String get askReadReplyReport;
+  /// **'The Priest is reading...'**
+  String get conversationDetailPriestReadingLabel;
 
-  /// Action label for sharing a reply
+  /// Status label shown beside the animated dots before an assistant answer has produced any text
   ///
   /// In en, this message translates to:
-  /// **'Share'**
-  String get askReadReplyShare;
+  /// **'Looking to your chart for insight and guidance'**
+  String get conversationDetailChartGuidanceLabel;
 
-  /// Error message shown when the user submits an empty question
+  /// Footer shown below an assistant response that ended before completion
   ///
   /// In en, this message translates to:
-  /// **'Question cannot be empty'**
-  String get askPriestEmptyQuestionError;
+  /// **'Incomplete response'**
+  String get conversationDetailIncomplete;
+
+  /// Explains that the assistant never answered the user message above it
+  ///
+  /// In en, this message translates to:
+  /// **'The answer couldn\'t be generated.'**
+  String get conversationDetailGenerationFailed;
+
+  /// Button that re-runs the failed generation for the user message above it
+  ///
+  /// In en, this message translates to:
+  /// **'Ask again'**
+  String get conversationDetailRetryGeneration;
+
+  /// Non-blocking status while the Conversation SSE connection opens
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting...'**
+  String get conversationDetailConnecting;
+
+  /// Non-blocking status while a Conversation SSE connection is retried
+  ///
+  /// In en, this message translates to:
+  /// **'Trying to reconnect...'**
+  String get conversationDetailReconnecting;
+
+  /// Non-blocking status when a cached Conversation cannot be refreshed
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re viewing saved messages. Reconnect to load the latest response.'**
+  String get conversationDetailOffline;
+
+  /// Non-blocking status while cached Conversation content is revalidated
+  ///
+  /// In en, this message translates to:
+  /// **'Showing saved messages while we refresh.'**
+  String get conversationDetailStale;
+
+  /// Accessibility label for the older Conversation page loader
+  ///
+  /// In en, this message translates to:
+  /// **'Loading older messages'**
+  String get conversationDetailLoadingOlder;
+
+  /// Retry action for an older Conversation page failure
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get conversationDetailRetryOlder;
+
+  /// Action that returns the Conversation transcript to its newest message
+  ///
+  /// In en, this message translates to:
+  /// **'Jump to latest'**
+  String get conversationDetailJumpToLatest;
+
+  /// Title shown when a Conversation has no cached content and cannot load
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load this conversation.'**
+  String get conversationDetailLoadErrorTitle;
+
+  /// Supporting copy shown when a Conversation has no cached content and cannot load
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get conversationDetailLoadErrorDescription;
+
+  /// Retry action for an initial Conversation load failure
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get conversationDetailRetry;
+
+  /// Combined accessibility label for one Conversation message
+  ///
+  /// In en, this message translates to:
+  /// **'{sender}, {time}: {content}'**
+  String conversationDetailMessageSemantics(
+    String sender,
+    String time,
+    String content,
+  );
+
+  /// Accessibility label for an accepted Conversation message awaiting server metadata
+  ///
+  /// In en, this message translates to:
+  /// **'{sender}: {content}'**
+  String conversationDetailAcceptedMessageSemantics(
+    String sender,
+    String content,
+  );
+
+  /// No description provided for @settingsReadingVoiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Voice'**
+  String get settingsReadingVoiceTitle;
+
+  /// No description provided for @settingsReadingVoicePoeticStoryteller.
+  ///
+  /// In en, this message translates to:
+  /// **'Poetic Storyteller'**
+  String get settingsReadingVoicePoeticStoryteller;
+
+  /// Description for selecting the archetype that guides the user's cosmic interpretation
+  ///
+  /// In en, this message translates to:
+  /// **'Select the archetype that guides your cosmic interpretation'**
+  String get onboardingReadingVoiceArchetypeDescription;
+
+  /// No description provided for @settingsReadingDepthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Depth'**
+  String get settingsReadingDepthTitle;
+
+  /// No description provided for @settingsReadingDepthBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get settingsReadingDepthBalanced;
+
+  /// Description for selecting the spiritual detail level of the Life Map generation
+  ///
+  /// In en, this message translates to:
+  /// **'Decide the spiritual detail level of your Life Map generation'**
+  String get onboardingLifeMapDetailLevelDescription;
+
+  /// No description provided for @settingsJournalSecurityPinTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal Security PIN'**
+  String get settingsJournalSecurityPinTitle;
+
+  /// No description provided for @settingsJournalSecurityPinChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change PIN'**
+  String get settingsJournalSecurityPinChange;
+
+  /// No description provided for @settingsSubscriptionWalletSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SUBSCRIPTION & WALLET'**
+  String get settingsSubscriptionWalletSectionTitle;
+
+  /// No description provided for @settingsCurrentSubscriptionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Subscription'**
+  String get settingsCurrentSubscriptionTitle;
+
+  /// No description provided for @settingsCurrentSubscriptionFreeActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Free (Active)'**
+  String get settingsCurrentSubscriptionFreeActive;
+
+  /// No description provided for @settingsCurrentSubscriptionProActive.
+  ///
+  /// In en, this message translates to:
+  /// **'PRO (Active)'**
+  String get settingsCurrentSubscriptionProActive;
+
+  /// No description provided for @settingsRestorePurchasesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Purchases'**
+  String get settingsRestorePurchasesTitle;
+
+  /// No description provided for @settingsLegalsSectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'LEGALS'**
+  String get settingsLegalsSectionTitle;
+
+  /// No description provided for @settingsTermsAndConditionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms & Conditions'**
+  String get settingsTermsAndConditionsTitle;
+
+  /// No description provided for @settingsPrivacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get settingsPrivacyPolicyTitle;
+
+  /// No description provided for @settingsLogoutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log Out'**
+  String get settingsLogoutTitle;
+
+  /// No description provided for @settingsDeleteAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Account'**
+  String get settingsDeleteAccountTitle;
+
+  /// No description provided for @settingsLanguageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguageTitle;
+
+  /// No description provided for @settingsLanguageOptionEnglish.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get settingsLanguageOptionEnglish;
+
+  /// No description provided for @settingsLanguageOptionVietnamese.
+  ///
+  /// In en, this message translates to:
+  /// **'Vietnamese'**
+  String get settingsLanguageOptionVietnamese;
+
+  /// No description provided for @somethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong, please try again.'**
+  String get somethingWentWrong;
+
+  /// No description provided for @updateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Update successfully'**
+  String get updateSuccess;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave for now?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sign back in anytime. Your journal, readings, and journey will remain safe.'**
+  String get logoutConfirmDescription;
+
+  /// No description provided for @logoutConfirmStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get logoutConfirmStay;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Your Account?'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountConfirmDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'This action cannot be undone. You will lose permanent access to:'**
+  String get deleteAccountConfirmDescription;
+
+  /// No description provided for @deleteAccountJournalData.
+  ///
+  /// In en, this message translates to:
+  /// **'All custom journal logs & notes'**
+  String get deleteAccountJournalData;
+
+  /// No description provided for @deleteAccountAskHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Astrological Ask history'**
+  String get deleteAccountAskHistory;
+
+  /// No description provided for @deleteAccountSubscriptionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription data'**
+  String get deleteAccountSubscriptionData;
+
+  /// No description provided for @deleteAccountPermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently Delete Account'**
+  String get deleteAccountPermanently;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @deleteAccountSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been successfully deleted.'**
+  String get deleteAccountSuccess;
+
+  /// No description provided for @logoutSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'You have been successfully logged out.'**
+  String get logoutSuccess;
+
+  /// No description provided for @locationPermissionSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on location access'**
+  String get locationPermissionSettingsTitle;
+
+  /// No description provided for @locationPermissionSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.'**
+  String get locationPermissionSettingsDescription;
+
+  /// No description provided for @locationPermissionSettingsOpenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Settings'**
+  String get locationPermissionSettingsOpenAction;
+
+  /// No description provided for @locationPermissionSettingsDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get locationPermissionSettingsDismiss;
+
+  /// Top-bar title on every Flow E screen (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Birth Time Rectification'**
+  String get rectificationScreenTitle;
+
+  /// E1 intro screen, first paragraph
+  ///
+  /// In en, this message translates to:
+  /// **'An accurate birth time is the ultimate key to unlocking your natal chart and Life map.'**
+  String get rectificationIntroParagraph1;
+
+  /// E1 intro screen, second paragraph
+  ///
+  /// In en, this message translates to:
+  /// **'Our AI uses the ancient Rectification method, cross-referencing major life events to pinpoint the exact moment you were born.'**
+  String get rectificationIntroParagraph2;
+
+  /// E1 intro screen promo box (REQ-RECT-01, first-session-free)
+  ///
+  /// In en, this message translates to:
+  /// **'Your first rectification is completely free.'**
+  String get rectificationIntroPromoFirstFree;
+
+  /// E1 intro screen primary CTA (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get rectificationIntroStartButton;
+
+  /// E2/E3 screening screen eyebrow (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'STEP 1/2: SCREENING'**
+  String get rectificationScreeningStepLabel;
+
+  /// E2/E3 screening screen heading (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Do you know your birth time?'**
+  String get rectificationScreeningTitle;
+
+  /// E2/E3 screening screen sub-heading
+  ///
+  /// In en, this message translates to:
+  /// **'This information helps AI determine the right analysis direction.'**
+  String get rectificationScreeningSubtitle;
+
+  /// Screening radio option 1 (expands the inline time picker; SRS 0.1 "Biết chính xác", corrected from a Figma copy defect recorded as G-06 in the audit)
+  ///
+  /// In en, this message translates to:
+  /// **'I know exactly'**
+  String get rectificationScreeningOptionKnownExactly;
+
+  /// Screening radio option 2 (SRS 0.1 "Chỉ biết khoảng giờ"; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Only know approximate time'**
+  String get rectificationScreeningOptionApproximateWindow;
+
+  /// Screening radio option 3 (SRS 0.1 "Không biết"; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t know'**
+  String get rectificationScreeningOptionUnknown;
+
+  /// Expandable free-text note trigger, collapsed state (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Add note'**
+  String get rectificationScreeningNoteAdd;
+
+  /// Expandable free-text note trigger, expanded state (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Hide note'**
+  String get rectificationScreeningNoteHide;
+
+  /// Placeholder text for the screening note textarea (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.'**
+  String get rectificationScreeningNotePlaceholder;
+
+  /// Birth-period chip section heading
+  ///
+  /// In en, this message translates to:
+  /// **'What time of day were you born?'**
+  String get rectificationScreeningTimeEstimateTitle;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Dawn'**
+  String get rectificationPeriodDawn;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get rectificationPeriodMorning;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Noon'**
+  String get rectificationPeriodNoon;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get rectificationPeriodAfternoon;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get rectificationPeriodEvening;
+
+  /// Birth-period chip (SRS 0.2; Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Late night'**
+  String get rectificationPeriodLateNight;
+
+  /// E2/E3 screening screen primary CTA (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get rectificationScreeningContinueButton;
+
+  /// Q&A screen eyebrow; the "answered/max" counter is an SRS-driven addition with no Figma source (G-02/G-03, REQ-RECT-05)
+  ///
+  /// In en, this message translates to:
+  /// **'STEP 2/2: INFORMATION · {answered}/{max}'**
+  String rectificationQaStepLabel(int answered, int max);
+
+  /// Q&A assistant persona name (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'The Priest'**
+  String get rectificationQaPriestName;
+
+  /// Q&A assistant persona subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing your star chart'**
+  String get rectificationQaPriestSubtitle;
+
+  /// Q&A composer text-field placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your answer...'**
+  String get rectificationQaComposerPlaceholder;
+
+  /// Terminal result card label (Figma copy: "Kết quả sơ bộ")
+  ///
+  /// In en, this message translates to:
+  /// **'Preliminary result'**
+  String get rectificationQaResultLabel;
+
+  /// Terminal result card ascendant line (Figma copy: "Cung Mọc / Lagna: {ascSign}") — no ARB key existed for this dynamic line; added by Task 4
+  ///
+  /// In en, this message translates to:
+  /// **'Ascendant / Lagna: {ascSign}'**
+  String rectificationQaResultAscendantLabel(String ascSign);
+
+  /// Terminal result card primary action (REQ-RECT-02)
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get rectificationQaResultApplyButton;
+
+  /// Terminal result card secondary action (REQ-RECT-03)
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get rectificationQaResultSkipButton;
+
+  /// E7 apply confirm sheet header label (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Birth Time'**
+  String get rectificationApplySheetTimeLabel;
+
+  /// E7 apply confirm sheet warning plate (REQ-RECT-02, free-swap window)
+  ///
+  /// In en, this message translates to:
+  /// **'You can change your selected time within 2 days. After that, your chart will be locked and you\'ll need to start a new rectification to refine it.'**
+  String get rectificationApplySheetWarning;
+
+  /// E7 apply confirm sheet warning plate's styled run (Figma HAS_RICH_RUNS, gradient fill) — first occurrence of this phrase inside rectificationApplySheetWarning
+  ///
+  /// In en, this message translates to:
+  /// **'2 days'**
+  String get rectificationApplySheetWarningHighlight;
+
+  /// E7 apply confirm sheet primary action (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm & Apply'**
+  String get rectificationApplySheetConfirmButton;
+
+  /// E7 apply confirm sheet secondary action (Figma copy)
+  ///
+  /// In en, this message translates to:
+  /// **'Go Back'**
+  String get rectificationApplySheetBackButton;
+
+  /// N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)
+  ///
+  /// In en, this message translates to:
+  /// **'🎉 Life map unlocked! You have 2 days left to change your option for free.'**
+  String get rectificationApplyToastSuccess;
+
+  /// E8 swap list promo-box label (Figma copy: "Thời gian chỉnh sửa còn lại")
+  ///
+  /// In en, this message translates to:
+  /// **'Time remaining to edit'**
+  String get rectificationSwapCountdownLabel;
+
+  /// E8 swap list countdown value, day-only per SRS S-02-01 (G-05 Option B)
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d'**
+  String rectificationSwapCountdownValue(int days);
+
+  /// E8 swap list explanatory paragraph
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re still within the 2-day free-swap window. Please pick another option below if you\'d like to adjust further:'**
+  String get rectificationSwapExplanation;
+
+  /// E8 swap list per-option confidence label (D-3, confidenceScore)
+  ///
+  /// In en, this message translates to:
+  /// **'{score}% Confidence'**
+  String rectificationSwapConfidenceLabel(int score);
+
+  /// E8 swap list primary CTA (Figma copy: "Áp dụng phương án mới")
+  ///
+  /// In en, this message translates to:
+  /// **'Apply new option'**
+  String get rectificationSwapApplyNewOptionButton;
+
+  /// E8 swap list static prompt before the Rectify-again link (Figma copy: "Hoặc muốn bắt đầu lại?") — missing from the original ARB pass, added here (see handoff report)
+  ///
+  /// In en, this message translates to:
+  /// **'Or want to start over?'**
+  String get rectificationSwapRectifyAgainPrompt;
+
+  /// E8 swap list link CTA to start a new session (Figma copy: "Rectify lại")
+  ///
+  /// In en, this message translates to:
+  /// **'Rectify again'**
+  String get rectificationSwapRectifyAgainLink;
 }
 
 class _AppLocalizationsDelegate

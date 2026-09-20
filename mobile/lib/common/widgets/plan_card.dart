@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -36,6 +37,7 @@ class PlanCard extends StatelessWidget {
         children: [
           Container(
             width: fullWidth ? double.infinity : null,
+            height: fullWidth ? double.infinity : null,
             padding: EdgeInsets.all(18.r),
             decoration: BoxDecoration(
               color: context.appColors.bg.unactive.withValues(alpha: 0.06),
@@ -89,6 +91,27 @@ class PlanCard extends StatelessWidget {
               child: Assets.icons.activeBadge.svg(width: 22.r, height: 22.r),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class PlanCardSkeleton extends StatelessWidget {
+  const PlanCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppShimmerV2(
+      hasBorder: true,
+      borderColor: context.appColors.border.faint,
+      borderRadius: BorderRadius.circular(context.radius.small),
+      child: Container(
+        height: 116.h,
+        decoration: BoxDecoration(
+          color: context.appColors.bg.unactive.withValues(alpha: 0.08),
+          border: Border.all(color: context.appColors.border.faint),
+          borderRadius: BorderRadius.circular(context.radius.small),
+        ),
       ),
     );
   }

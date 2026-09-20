@@ -1,0 +1,201 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/keys/conversation_compose_key.dart';
+import 'package:lifelight/presentation/nav_conversation/conversation_compose/widgets/conversation_compose_input_bar.dart';
+
+void main() {
+  testWidgets('keeps send disabled while the question is empty', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _harness(
+        ConversationComposeInputBar(
+          controller: controller,
+          onChanged: (_) {},
+          onSend: () {},
+          placeholder: 'Enter your question...',
+        ),
+      ),
+    );
+
+    final send = find.byKey(ConversationComposeKey.sendAction);
+    expect(send, findsOneWidget);
+    expect(tester.widget<IconButton>(send).onPressed, isNull);
+    expect(
+      tester.getSize(find.byKey(ConversationComposeKey.inputBar)).height,
+      closeTo(81, 0.001),
+    );
+  });
+
+  testWidgets('sizes the collapsed field and the send action alike', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _harness(
+        ConversationComposeInputBar(
+          controller: controller,
+          onChanged: (_) {},
+          onSend: () {},
+          placeholder: 'Enter your question...',
+        ),
+      ),
+    );
+
+    final field = tester.getSize(
+      find.byKey(ConversationComposeKey.questionField),
+    );
+    final send = tester.getSize(find.byKey(ConversationComposeKey.sendAction));
+    expect(field.height, closeTo(48, 0.5));
+    expect(send.height, closeTo(field.height, 0.5));
+    expect(send.width, closeTo(send.height, 0.001));
+  });
+
+  testWidgets('still grows the field as the question wraps', (tester) async {
+    _setFigmaViewport(tester);
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _harness(
+        ConversationComposeInputBar(
+          controller: controller,
+          onChanged: (_) {},
+          onSend: () {},
+          placeholder: 'Enter your question...',
+        ),
+      ),
+    );
+
+    final field = find.byKey(ConversationComposeKey.questionField);
+    final collapsed = tester.getSize(field).height;
+    await tester.enterText(field, 'What does my chart say? ' * 12);
+    await tester.pump();
+
+    expect(tester.getSize(field).height, greaterThan(collapsed));
+  });
+
+  testWidgets('enables and invokes send after text is entered', (tester) async {
+    _setFigmaViewport(tester);
+    final controller = TextEditingController();
+    addTearDown(controller.dispose);
+    var sendCount = 0;
+
+    await tester.pumpWidget(
+      _harness(
+        ConversationComposeInputBar(
+          controller: controller,
+          onChanged: (_) {},
+          onSend: () => sendCount += 1,
+          placeholder: 'Enter your question...',
+        ),
+      ),
+    );
+
+    final field = find.byKey(ConversationComposeKey.questionField);
+    final send = find.byKey(ConversationComposeKey.sendAction);
+    await tester.enterText(field, 'What does my chart say?');
+    await tester.pump();
+
+    expect(tester.widget<IconButton>(send).onPressed, isNotNull);
+    await tester.tap(send);
+    expect(sendCount, 1);
+  });
+
+  testWidgets('disables the field and send action while sending', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final controller = TextEditingController(text: 'A pending question');
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _harness(
+        ConversationComposeInputBar(
+          controller: controller,
+          onChanged: (_) {},
+          onSend: () {},
+          placeholder: 'Enter your question...',
+          isSending: true,
+        ),
+      ),
+    );
+
+    final field = find.byKey(ConversationComposeKey.questionField);
+    final send = find.byKey(ConversationComposeKey.sendAction);
+    expect(tester.widget<TextField>(field).enabled, isFalse);
+    expect(tester.widget<IconButton>(send).onPressed, isNull);
+  });
+
+  testWidgets('shows a spinner in place of the send icon while disabled', (
+    tester,
+  ) async {
+    _setFigmaViewport(tester);
+    final controller = TextEditingController(text: 'A question');
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _harness(
+        ConversationComposeInputBar(
+          controller: controller,
+          onChanged: (_) {},
+          onSend: () {},
+          placeholder: 'Enter your question...',
+          isLoading: true,
+        ),
+      ),
+    );
+
+    expect(find.byKey(ConversationComposeKey.sendLoading), findsOneWidget);
+    expect(
+      tester
+          .widget<IconButton>(find.byKey(ConversationComposeKey.sendAction))
+          .onPressed,
+      isNull,
+      reason: 'a loading composer must not accept a submit',
+    );
+  });
+
+  testWidgets('shows no spinner once the composer is usable', (tester) async {
+    _setFigmaViewport(tester);
+    final controller = TextEditingController(text: 'A question');
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      _harness(
+        ConversationComposeInputBar(
+          controller: controller,
+          onChanged: (_) {},
+          onSend: () {},
+          placeholder: 'Enter your question...',
+        ),
+      ),
+    );
+
+    expect(find.byKey(ConversationComposeKey.sendLoading), findsNothing);
+  });
+}
+
+void _setFigmaViewport(WidgetTester tester) {
+  tester.view
+    ..physicalSize = const Size(390, 844)
+    ..devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
+Widget _harness(Widget child) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.western,
+    home: Scaffold(bottomNavigationBar: child),
+  ),
+);

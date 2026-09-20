@@ -19,6 +19,9 @@ describe('appConfigFactory', () => {
     expect(config.database.port).toBe(5432);
     expect(config.jwt.expiresIn).toBe(3600);
     expect(config.jwt.refreshTokenTtl).toBe('30d');
+    expect(config.jwt.refreshExpiresIn).toBeUndefined(); // removed — dead config (Task 2)
+    expect(config.auth.legacyTokenGraceEnabled).toBe(false);
+    expect(config.auth.legacyBridgeUntil).toBeUndefined();
     expect(config.rateLimit.windowS).toBe(60);
     expect(config.rateLimit.maxRequests).toBe(100);
     expect(config.encryption.key).toBe('');
@@ -57,9 +60,6 @@ describe('appConfigFactory', () => {
     const config = appConfigFactory(makeConfig({}));
 
     expect(config.apple.privateKeyBase64).toBeUndefined();
-    expect(config.apple.appStoreIssuerId).toBeUndefined();
-    expect(config.apple.appStoreKeyId).toBeUndefined();
-    expect(config.apple.appStorePrivateKey).toBeUndefined();
     expect(config.apple.appAppleId).toBeUndefined();
     expect(config.google.serviceAccountJsonBase64).toBeUndefined();
     expect(config.stripe.secretKey).toBeUndefined();
@@ -68,23 +68,15 @@ describe('appConfigFactory', () => {
     expect(config.aws.secretKey).toBeUndefined();
   });
 
-  it('keeps Apple App Store Server API credentials separate from Apple OAuth', () => {
+  it('reads the numeric App Store Connect app identifier used for IAP verification', () => {
     const config = appConfigFactory(
       makeConfig({
         APPLE_PRIVATE_KEY_BASE64: 'oauth-key',
-        APPLE_APP_STORE_ISSUER_ID: 'issuer-id',
-        APPLE_APP_STORE_KEY_ID: 'key-id',
-        APPLE_APP_STORE_PRIVATE_KEY_BASE64: Buffer.from(
-          'server-api-key',
-        ).toString('base64'),
         APPLE_APP_STORE_APPLE_ID: 123456789,
       }),
     );
 
     expect(config.apple.privateKeyBase64).toBe('oauth-key');
-    expect(config.apple.appStoreIssuerId).toBe('issuer-id');
-    expect(config.apple.appStoreKeyId).toBe('key-id');
-    expect(config.apple.appStorePrivateKey).toBe('server-api-key');
     expect(config.apple.appAppleId).toBe(123456789);
   });
 
@@ -98,6 +90,20 @@ describe('appConfigFactory', () => {
 
     expect(config.google.rtdnOidcAudience).toBe(
       'https://hooks.example.com/api/v1/payments/webhooks/google',
+    );
+  });
+
+  it('parses AUTH_LEGACY_BRIDGE_UNTIL to a Date and passes through the grace flag', () => {
+    const config = appConfigFactory(
+      makeConfig({
+        AUTH_LEGACY_TOKEN_GRACE_ENABLED: true,
+        AUTH_LEGACY_BRIDGE_UNTIL: '2026-10-15T00:00:00Z',
+      }),
+    );
+
+    expect(config.auth.legacyTokenGraceEnabled).toBe(true);
+    expect(config.auth.legacyBridgeUntil).toEqual(
+      new Date('2026-10-15T00:00:00Z'),
     );
   });
 

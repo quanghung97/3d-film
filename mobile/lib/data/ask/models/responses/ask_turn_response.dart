@@ -28,6 +28,9 @@ abstract class AskTurnResponse with _$AskTurnResponse {
     /// Revealed reply text under `answer`; absent until an envelope is opened.
     String? answer,
 
+    /// Truncated Markdown reply under `answerPreview` from the paginated list.
+    String? answerPreview,
+
     /// Nullable server timestamp under `envelopeOpenedAt` marking an opened letter.
     DateTime? envelopeOpenedAt,
 
@@ -44,7 +47,7 @@ extension AskTurnResponseMapping on AskTurnResponse {
     id: id,
     sessionId: sessionId,
     question: question,
-    answer: answer,
+    answer: answer ?? answerPreview,
     status: status,
     mode: mode,
     envelopeOpenedAt: envelopeOpenedAt,

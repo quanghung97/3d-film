@@ -16,10 +16,7 @@ void main() {
   });
 
   test('provides localized display names for orientation values', () {
-    expect(
-      SexualOrientation.heterosexual.displayName(l10n),
-      'Heterosexuality',
-    );
+    expect(SexualOrientation.heterosexual.displayName(l10n), 'Heterosexuality');
     expect(SexualOrientation.homosexual.displayName(l10n), 'Homosexuality');
     expect(SexualOrientation.bisexual.displayName(l10n), 'Bisexuality');
     expect(SexualOrientation.queer.displayName(l10n), 'Queer');
@@ -59,11 +56,11 @@ void main() {
     expect(SexualOrientation.preferNotToSay.optionKey, 'prefer_not_to_say');
   });
 
-  test('keeps profile choices optional when a name is present', () {
+  test('requires profile choices when a name is present', () {
     const state = OnboardingState(name: 'Linh');
 
     expect(state.gender, isNull);
     expect(state.sexualOrientation, isNull);
-    expect(state.canContinue, isTrue);
+    expect(state.canContinue, isFalse);
   });
 }

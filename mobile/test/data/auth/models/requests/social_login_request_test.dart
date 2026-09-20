@@ -27,4 +27,47 @@ void main() {
     expect(request.toJson()['timezone'], 'Asia/Ho_Chi_Minh');
     expect(request.toJson()['language'], 'vi');
   });
+
+  test('serializes the optional authorization_code when supplied', () {
+    final request = SocialLoginRequest.fromEntity(
+      provider: 'google',
+      idToken: 'provider-id-token',
+      authorizationCode: 'provider-authorization-code',
+    );
+
+    expect(
+      request.toJson()['authorization_code'],
+      'provider-authorization-code',
+    );
+  });
+
+  test('omits authorization_code from the payload when not supplied', () {
+    final request = SocialLoginRequest.fromEntity(
+      provider: 'google',
+      idToken: 'provider-id-token',
+    );
+
+    expect(request.toJson().containsKey('authorization_code'), isFalse);
+  });
+
+  test('serializes the optional full_name when supplied', () {
+    final request = SocialLoginRequest.fromEntity(
+      provider: 'apple',
+      idToken: 'provider-id-token',
+      fullName: 'Apple Alice',
+    );
+
+    expect(request.toJson()['full_name'], 'Apple Alice');
+  });
+
+  test('omits full_name from the payload when not supplied', () {
+    // The backend runs forbidNonWhitelisted, so a null full_name must be
+    // absent from the body rather than sent as an explicit null.
+    final request = SocialLoginRequest.fromEntity(
+      provider: 'google',
+      idToken: 'provider-id-token',
+    );
+
+    expect(request.toJson().containsKey('full_name'), isFalse);
+  });
 }

@@ -18,6 +18,77 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeViewPaywall => 'View Paywall';
 
   @override
+  String homeGreeting(String name) {
+    return 'Hello, $name!';
+  }
+
+  @override
+  String get homeGreetingFallback => 'Hello!';
+
+  @override
+  String get homeTransitOverviewTitle => 'Transit overview';
+
+  @override
+  String get homeTransitMoonTitle => 'Moon in Rohini';
+
+  @override
+  String get homeTransitMoonSubtitle => 'Emotional abundance & harmony';
+
+  @override
+  String get homeTransitMoonTiming => 'Active next 14h';
+
+  @override
+  String get homeRectificationCtaTitle => 'Rectification';
+
+  @override
+  String get homeRectificationCtaSubtitle => 'Update your birth time';
+
+  @override
+  String get notificationScreenTitle => 'Sealed Reply';
+
+  @override
+  String get notificationScreenEmpty => 'No sealed replies yet';
+
+  @override
+  String get notificationNew => 'New';
+
+  @override
+  String notificationElapsedMinutes(int count) {
+    return '$count min';
+  }
+
+  @override
+  String notificationElapsedHours(int count) {
+    return '$count hr';
+  }
+
+  @override
+  String notificationElapsedDays(int count) {
+    return '$count d';
+  }
+
+  @override
+  String notificationElapsedWeeks(int count) {
+    return '$count wk';
+  }
+
+  @override
+  String notificationElapsedMonths(int count) {
+    return '$count mo';
+  }
+
+  @override
+  String notificationElapsedYears(int count) {
+    return '$count yr';
+  }
+
+  @override
+  String get notificationDetailBannerLabel => 'Notice detail';
+
+  @override
+  String get notificationDetailClose => 'Close';
+
+  @override
   String routeNotFound(String route) {
     return 'Not found: $route';
   }
@@ -41,32 +112,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askPriestTitle => 'Ask The Priest';
 
   @override
-  String get askPriestRemainingToday => '1 of 1 remaining today';
-
-  @override
-  String get askPriestLetterTitle => 'The Sacred Letter';
-
-  @override
-  String get askPriestQuestionPlaceholder => 'Write your heart\'s question...';
-
-  @override
-  String get askPriestQuestionDescription =>
-      'Seek guidance on life\'s path, spiritual blocks, or cosmic alignments. The Priest will read your cosmic weather and seal a personalized Vedic remedy.';
-
-  @override
-  String askPriestCharacterCount(int count, int max) {
-    return '$count / $max characters';
+  String askPriestRemainingToday(int remaining, int limit) {
+    return '$remaining of $limit remaining today';
   }
-
-  @override
-  String get askPriestSendLetter => 'Send Letter';
-
-  @override
-  String get askPriestCancel => 'Cancel';
-
-  @override
-  String get askPriestReplyNote =>
-      'Replies are sealed and arrive within 24 hours';
 
   @override
   String get cardSelectPro => 'PRO';
@@ -634,6 +682,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'This action is temporarily locked. Please try again later.';
 
   @override
+  String get apiErrorAuthSessionRevoked =>
+      'Your session has ended. Please sign in again.';
+
+  @override
+  String get apiErrorAuthDeletionInProgress =>
+      'This account is being deleted. Please try again later.';
+
+  @override
+  String get apiErrorAuthQuotaIdentityConflict =>
+      'This sign-in method is already linked to another account.';
+
+  @override
   String get apiErrorAuthInvalidSession =>
       'This session is no longer valid. Please try again.';
 
@@ -656,6 +716,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get apiErrorAuthSessionExpired =>
       'Your session has expired. Please sign in again.';
+
+  @override
+  String get apiErrorAuthAccountUnavailable =>
+      'This account is no longer available. Please sign in again.';
 
   @override
   String get apiErrorAuthProviderAlreadyLinked =>
@@ -800,48 +864,377 @@ class AppLocalizationsEn extends AppLocalizations {
   String get askLetterListComposeSemantics => 'Ask the Priest';
 
   @override
-  String get askPriestProcessingTitle => 'The Priest is reading your letter...';
+  String get conversationListEmptyTitle => 'Your mailbox is quiet.';
 
   @override
-  String get askPriestProcessingDescription =>
-      'Preparing your Vedic cosmic alignment report and sealing your reply in sacred wax.';
+  String get conversationListEmptyDescription =>
+      'Every meaningful question deserves thoughtful reflection. Send your first question and await the Priest\'s response.';
 
   @override
-  String get askPriestBackToList => 'Back to list';
+  String get conversationListStartAsking => 'Start Asking';
 
   @override
-  String get askReadReplyTitle => 'Sealed Reply';
+  String get conversationComposeDescription =>
+      'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.';
 
   @override
-  String askReadReplyArrivedMinutes(int count) {
-    return 'Arrived ${count}m ago';
+  String get conversationComposePlaceholder => 'Enter your question...';
+
+  @override
+  String get conversationListErrorTitle => 'Unable to load conversations.';
+
+  @override
+  String get conversationListErrorDescription =>
+      'Check your connection and try again.';
+
+  @override
+  String get conversationListRetry => 'Try again';
+
+  @override
+  String get conversationComposeLocationUnavailable =>
+      'We couldn\'t determine your current location. Turn on location access and try again.';
+
+  @override
+  String get conversationDetailYourLabel => 'You';
+
+  @override
+  String get conversationDetailPriestLabel => 'The Priest';
+
+  @override
+  String get conversationDetailPriestReadingLabel => 'The Priest is reading...';
+
+  @override
+  String get conversationDetailChartGuidanceLabel =>
+      'Looking to your chart for insight and guidance';
+
+  @override
+  String get conversationDetailIncomplete => 'Incomplete response';
+
+  @override
+  String get conversationDetailGenerationFailed =>
+      'The answer couldn\'t be generated.';
+
+  @override
+  String get conversationDetailRetryGeneration => 'Ask again';
+
+  @override
+  String get conversationDetailConnecting => 'Connecting...';
+
+  @override
+  String get conversationDetailReconnecting => 'Trying to reconnect...';
+
+  @override
+  String get conversationDetailOffline =>
+      'You\'re viewing saved messages. Reconnect to load the latest response.';
+
+  @override
+  String get conversationDetailStale =>
+      'Showing saved messages while we refresh.';
+
+  @override
+  String get conversationDetailLoadingOlder => 'Loading older messages';
+
+  @override
+  String get conversationDetailRetryOlder => 'Try again';
+
+  @override
+  String get conversationDetailJumpToLatest => 'Jump to latest';
+
+  @override
+  String get conversationDetailLoadErrorTitle =>
+      'Unable to load this conversation.';
+
+  @override
+  String get conversationDetailLoadErrorDescription =>
+      'Check your connection and try again.';
+
+  @override
+  String get conversationDetailRetry => 'Try again';
+
+  @override
+  String conversationDetailMessageSemantics(
+    String sender,
+    String time,
+    String content,
+  ) {
+    return '$sender, $time: $content';
   }
 
   @override
-  String askReadReplyArrivedHours(int count) {
-    return 'Arrived ${count}h ago';
+  String conversationDetailAcceptedMessageSemantics(
+    String sender,
+    String content,
+  ) {
+    return '$sender: $content';
   }
 
   @override
-  String askReadReplyArrivedDays(int count) {
-    return 'Arrived ${count}d ago';
+  String get settingsReadingVoiceTitle => 'Reading Voice';
+
+  @override
+  String get settingsReadingVoicePoeticStoryteller => 'Poetic Storyteller';
+
+  @override
+  String get onboardingReadingVoiceArchetypeDescription =>
+      'Select the archetype that guides your cosmic interpretation';
+
+  @override
+  String get settingsReadingDepthTitle => 'Reading Depth';
+
+  @override
+  String get settingsReadingDepthBalanced => 'Balanced';
+
+  @override
+  String get onboardingLifeMapDetailLevelDescription =>
+      'Decide the spiritual detail level of your Life Map generation';
+
+  @override
+  String get settingsJournalSecurityPinTitle => 'Journal Security PIN';
+
+  @override
+  String get settingsJournalSecurityPinChange => 'Change PIN';
+
+  @override
+  String get settingsSubscriptionWalletSectionTitle => 'SUBSCRIPTION & WALLET';
+
+  @override
+  String get settingsCurrentSubscriptionTitle => 'Current Subscription';
+
+  @override
+  String get settingsCurrentSubscriptionFreeActive => 'Free (Active)';
+
+  @override
+  String get settingsCurrentSubscriptionProActive => 'PRO (Active)';
+
+  @override
+  String get settingsRestorePurchasesTitle => 'Restore Purchases';
+
+  @override
+  String get settingsLegalsSectionTitle => 'LEGALS';
+
+  @override
+  String get settingsTermsAndConditionsTitle => 'Terms & Conditions';
+
+  @override
+  String get settingsPrivacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get settingsLogoutTitle => 'Log Out';
+
+  @override
+  String get settingsDeleteAccountTitle => 'Delete Account';
+
+  @override
+  String get settingsLanguageTitle => 'Language';
+
+  @override
+  String get settingsLanguageOptionEnglish => 'English';
+
+  @override
+  String get settingsLanguageOptionVietnamese => 'Vietnamese';
+
+  @override
+  String get somethingWentWrong => 'Something went wrong, please try again.';
+
+  @override
+  String get updateSuccess => 'Update successfully';
+
+  @override
+  String get logoutConfirmTitle => 'Leave for now?';
+
+  @override
+  String get logoutConfirmDescription =>
+      'You can sign back in anytime. Your journal, readings, and journey will remain safe.';
+
+  @override
+  String get logoutConfirmStay => 'Stay';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete Your Account?';
+
+  @override
+  String get deleteAccountConfirmDescription =>
+      'This action cannot be undone. You will lose permanent access to:';
+
+  @override
+  String get deleteAccountJournalData => 'All custom journal logs & notes';
+
+  @override
+  String get deleteAccountAskHistory => 'Complete Astrological Ask history';
+
+  @override
+  String get deleteAccountSubscriptionData => 'Subscription data';
+
+  @override
+  String get deleteAccountPermanently => 'Permanently Delete Account';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get deleteAccountSuccess =>
+      'Your account has been successfully deleted.';
+
+  @override
+  String get logoutSuccess => 'You have been successfully logged out.';
+
+  @override
+  String get locationPermissionSettingsTitle => 'Turn on location access';
+
+  @override
+  String get locationPermissionSettingsDescription =>
+      'Location is off for Lifelight. Turn it on in Settings so your readings reflect where you are.';
+
+  @override
+  String get locationPermissionSettingsOpenAction => 'Open Settings';
+
+  @override
+  String get locationPermissionSettingsDismiss => 'Not now';
+
+  @override
+  String get rectificationScreenTitle => 'Birth Time Rectification';
+
+  @override
+  String get rectificationIntroParagraph1 =>
+      'An accurate birth time is the ultimate key to unlocking your natal chart and Life map.';
+
+  @override
+  String get rectificationIntroParagraph2 =>
+      'Our AI uses the ancient Rectification method, cross-referencing major life events to pinpoint the exact moment you were born.';
+
+  @override
+  String get rectificationIntroPromoFirstFree =>
+      'Your first rectification is completely free.';
+
+  @override
+  String get rectificationIntroStartButton => 'Start';
+
+  @override
+  String get rectificationScreeningStepLabel => 'STEP 1/2: SCREENING';
+
+  @override
+  String get rectificationScreeningTitle => 'Do you know your birth time?';
+
+  @override
+  String get rectificationScreeningSubtitle =>
+      'This information helps AI determine the right analysis direction.';
+
+  @override
+  String get rectificationScreeningOptionKnownExactly => 'I know exactly';
+
+  @override
+  String get rectificationScreeningOptionApproximateWindow =>
+      'Only know approximate time';
+
+  @override
+  String get rectificationScreeningOptionUnknown => 'Don\'t know';
+
+  @override
+  String get rectificationScreeningNoteAdd => 'Add note';
+
+  @override
+  String get rectificationScreeningNoteHide => 'Hide note';
+
+  @override
+  String get rectificationScreeningNotePlaceholder =>
+      'E.x: My mom said I was born around lunchtime, approximately 11am to 1pm.';
+
+  @override
+  String get rectificationScreeningTimeEstimateTitle =>
+      'What time of day were you born?';
+
+  @override
+  String get rectificationPeriodDawn => 'Dawn';
+
+  @override
+  String get rectificationPeriodMorning => 'Morning';
+
+  @override
+  String get rectificationPeriodNoon => 'Noon';
+
+  @override
+  String get rectificationPeriodAfternoon => 'Afternoon';
+
+  @override
+  String get rectificationPeriodEvening => 'Evening';
+
+  @override
+  String get rectificationPeriodLateNight => 'Late night';
+
+  @override
+  String get rectificationScreeningContinueButton => 'Continue';
+
+  @override
+  String rectificationQaStepLabel(int answered, int max) {
+    return 'STEP 2/2: INFORMATION · $answered/$max';
   }
 
   @override
-  String get askReadReplyInquiry => 'Your Inquiry';
+  String get rectificationQaPriestName => 'The Priest';
 
   @override
-  String get askReadReplyCounsel => 'Vedic Counsel';
+  String get rectificationQaPriestSubtitle => 'Analyzing your star chart';
 
   @override
-  String get askReadReplyPriest => 'The Priest';
+  String get rectificationQaComposerPlaceholder => 'Enter your answer...';
 
   @override
-  String get askReadReplyReport => 'Report reply';
+  String get rectificationQaResultLabel => 'Preliminary result';
 
   @override
-  String get askReadReplyShare => 'Share';
+  String rectificationQaResultAscendantLabel(String ascSign) {
+    return 'Ascendant / Lagna: $ascSign';
+  }
 
   @override
-  String get askPriestEmptyQuestionError => 'Question cannot be empty';
+  String get rectificationQaResultApplyButton => 'Apply';
+
+  @override
+  String get rectificationQaResultSkipButton => 'Skip';
+
+  @override
+  String get rectificationApplySheetTimeLabel => 'Selected Birth Time';
+
+  @override
+  String get rectificationApplySheetWarning =>
+      'You can change your selected time within 2 days. After that, your chart will be locked and you\'ll need to start a new rectification to refine it.';
+
+  @override
+  String get rectificationApplySheetWarningHighlight => '2 days';
+
+  @override
+  String get rectificationApplySheetConfirmButton => 'Confirm & Apply';
+
+  @override
+  String get rectificationApplySheetBackButton => 'Go Back';
+
+  @override
+  String get rectificationApplyToastSuccess =>
+      '🎉 Life map unlocked! You have 2 days left to change your option for free.';
+
+  @override
+  String get rectificationSwapCountdownLabel => 'Time remaining to edit';
+
+  @override
+  String rectificationSwapCountdownValue(int days) {
+    return '${days}d';
+  }
+
+  @override
+  String get rectificationSwapExplanation =>
+      'You\'re still within the 2-day free-swap window. Please pick another option below if you\'d like to adjust further:';
+
+  @override
+  String rectificationSwapConfidenceLabel(int score) {
+    return '$score% Confidence';
+  }
+
+  @override
+  String get rectificationSwapApplyNewOptionButton => 'Apply new option';
+
+  @override
+  String get rectificationSwapRectifyAgainPrompt => 'Or want to start over?';
+
+  @override
+  String get rectificationSwapRectifyAgainLink => 'Rectify again';
 }

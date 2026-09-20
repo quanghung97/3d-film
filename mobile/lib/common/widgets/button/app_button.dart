@@ -13,6 +13,7 @@ export 'app_button_size.dart';
 export 'app_button_variant.dart';
 
 /// A reusable label button rendering one of the [AppButtonVariant] looks.
+/// Non-text-only variants receive horizontal padding from [AppButtonSize].
 ///
 /// The button is disabled when [enabled] is `false` or [onPressed] is `null`;
 /// a disabled button keeps its normal colors but is wrapped at half opacity
@@ -83,6 +84,9 @@ class _AppButtonState extends State<AppButton> {
                 ? AppTypography.of(context).body.compact.medium
                 : AppTypography.of(context).body.compact.regular)
             .copyWith(color: textColor, fontSize: widget.size.fontSize.sp);
+    final horizontalPadding = widget.variant == AppButtonVariant.link
+        ? 0.0
+        : widget.size.horizontalPadding.r;
 
     final content = Row(
       mainAxisSize: MainAxisSize.min,
@@ -119,7 +123,11 @@ class _AppButtonState extends State<AppButton> {
         borderRadius: borderRadius,
         child: Ink(
           decoration: BoxDecoration(color: fill, borderRadius: borderRadius),
-          child: Center(child: content),
+          child: Padding(
+            key: AppButtonKey.contentPadding,
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+            child: Center(child: content),
+          ),
         ),
       ),
     );

@@ -5,8 +5,8 @@ import 'package:lifelight/core/theme/app_colors.dart';
 /// An animated circular progress indicator with an optional determinate value.
 ///
 /// The historical `Propgress` spelling is retained for API compatibility.
-class AppCircularPropgress extends StatefulWidget {
-  const AppCircularPropgress({
+class AppCircularProgress extends StatefulWidget {
+  const AppCircularProgress({
     super.key,
     this.progress,
     this.size = 40,
@@ -37,10 +37,10 @@ class AppCircularPropgress extends StatefulWidget {
   final Duration progressAnimationDuration;
 
   @override
-  State<AppCircularPropgress> createState() => _AppCircularPropgressState();
+  State<AppCircularProgress> createState() => _AppCircularProgressState();
 }
 
-class _AppCircularPropgressState extends State<AppCircularPropgress>
+class _AppCircularProgressState extends State<AppCircularProgress>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -72,7 +72,7 @@ class _AppCircularPropgressState extends State<AppCircularPropgress>
   }
 
   @override
-  void didUpdateWidget(covariant AppCircularPropgress oldWidget) {
+  void didUpdateWidget(covariant AppCircularProgress oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     final wasRepeating = oldWidget.progress == null;

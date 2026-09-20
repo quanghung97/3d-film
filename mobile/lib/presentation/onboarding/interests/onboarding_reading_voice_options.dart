@@ -4,34 +4,34 @@ import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 export 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 
 /// The interpretation voices a user can choose after selecting interests.
-extension OnboardingReadingVoiceDisplayName on OnboardingReadingVoice {
+extension OnboardingReadingVoiceDisplayName on ReadingVoiceEnum {
   String title(AppLocalizations l10n) => switch (this) {
-    OnboardingReadingVoice.digitalSoulmate =>
+    ReadingVoiceEnum.digitalSoulmate =>
       l10n.onboardingReadingVoiceDigitalSoulmateTitle,
-    OnboardingReadingVoice.warmFriend =>
+    ReadingVoiceEnum.warmFriend =>
       l10n.onboardingReadingVoiceWarmFriendTitle,
-    OnboardingReadingVoice.practicalCoach =>
+    ReadingVoiceEnum.practicalCoach =>
       l10n.onboardingReadingVoicePracticalCoachTitle,
-    OnboardingReadingVoice.classicJyotishi =>
+    ReadingVoiceEnum.classicJyotishi =>
       l10n.onboardingReadingVoiceClassicJyotishiTitle,
-    OnboardingReadingVoice.poeticStoryteller =>
+    ReadingVoiceEnum.poeticStoryteller =>
       l10n.onboardingReadingVoicePoeticStorytellerTitle,
-    OnboardingReadingVoice.beginnerFriendly =>
+    ReadingVoiceEnum.beginnerFriendly =>
       l10n.onboardingReadingVoiceBeginnerFriendlyTitle,
   };
 
   String description(AppLocalizations l10n) => switch (this) {
-    OnboardingReadingVoice.digitalSoulmate =>
+    ReadingVoiceEnum.digitalSoulmate =>
       l10n.onboardingReadingVoiceDigitalSoulmateDescription,
-    OnboardingReadingVoice.warmFriend =>
+    ReadingVoiceEnum.warmFriend =>
       l10n.onboardingReadingVoiceWarmFriendDescription,
-    OnboardingReadingVoice.practicalCoach =>
+    ReadingVoiceEnum.practicalCoach =>
       l10n.onboardingReadingVoicePracticalCoachDescription,
-    OnboardingReadingVoice.classicJyotishi =>
+    ReadingVoiceEnum.classicJyotishi =>
       l10n.onboardingReadingVoiceClassicJyotishiDescription,
-    OnboardingReadingVoice.poeticStoryteller =>
+    ReadingVoiceEnum.poeticStoryteller =>
       l10n.onboardingReadingVoicePoeticStorytellerDescription,
-    OnboardingReadingVoice.beginnerFriendly =>
+    ReadingVoiceEnum.beginnerFriendly =>
       l10n.onboardingReadingVoiceBeginnerFriendlyDescription,
   };
 }

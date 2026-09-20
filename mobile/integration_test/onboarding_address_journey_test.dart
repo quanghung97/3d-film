@@ -201,7 +201,7 @@ void main() {
             birthHour: 4,
             birthMinute: 0,
             interests: const [OnboardingInterest.health],
-            readingVoice: OnboardingReadingVoice.practicalCoach,
+            readingVoice: ReadingVoiceEnum.practicalCoach,
             nextRequiredCheckpoint: OnboardingCheckpoint.readingLength,
           ),
         ),
@@ -217,8 +217,8 @@ void main() {
             birthHour: 4,
             birthMinute: 0,
             interests: const [OnboardingInterest.health],
-            readingVoice: OnboardingReadingVoice.practicalCoach,
-            readingLength: OnboardingReadingLengthEnum.brief,
+            readingVoice: ReadingVoiceEnum.practicalCoach,
+            readingLength: ReadingDepthEnum.brief,
             nextRequiredCheckpoint: OnboardingCheckpoint.consent,
           ),
         ),
@@ -310,7 +310,7 @@ void main() {
       expect(preferencesSubmission.selectedInterest, OnboardingInterest.health);
       expect(
         preferencesSubmission.readingVoice,
-        OnboardingReadingVoice.practicalCoach,
+        ReadingVoiceEnum.practicalCoach,
       );
 
       await tester.tap(find.byKey(OnboardingKey.readingLengthOption('brief')));
@@ -366,7 +366,7 @@ Widget _harness({
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
-    theme: AppTheme.light,
+    theme: AppTheme.western,
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -389,7 +389,7 @@ Widget _routerHarness({required AuthBloc authBloc, required GoRouter router}) =>
       builder: (context, _) => BlocProvider<AuthBloc>.value(
         value: authBloc,
         child: MaterialApp.router(
-          theme: AppTheme.light,
+          theme: AppTheme.western,
           locale: const Locale('en'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -410,8 +410,8 @@ UserEntity _incompleteUser({
   int? birthHour,
   int? birthMinute,
   List<OnboardingInterest>? interests,
-  OnboardingReadingVoice? readingVoice,
-  OnboardingReadingLengthEnum? readingLength,
+  ReadingVoiceEnum? readingVoice,
+  ReadingDepthEnum? readingLength,
 }) {
   final isProfile = nextRequiredCheckpoint == OnboardingCheckpoint.profile;
   return UserEntity(
@@ -457,8 +457,8 @@ AuthSessionEntity _completedSession() {
     language: 'en',
     entitlement: EntitlementEntity(
       plan: PaymentPlan.free,
-      preferredInterpretationStyle: OnboardingReadingVoice.practicalCoach,
-      preferredInterpretationLength: OnboardingReadingLengthEnum.brief,
+      preferredInterpretationStyle: ReadingVoiceEnum.practicalCoach,
+      preferredInterpretationLength: ReadingDepthEnum.brief,
       ahaConsumed: false,
     ),
   );
@@ -546,6 +546,8 @@ final class _UnusedAuthRepository implements IAuthRepository {
     required String idToken,
     required String language,
     String? timezone,
+    String? authorizationCode,
+    String? fullName,
   }) => throw UnimplementedError();
 
   @override
@@ -555,6 +557,9 @@ final class _UnusedAuthRepository implements IAuthRepository {
 final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<UserEntity> fetchMe() => throw UnimplementedError();
+
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 final class _UnusedPaymentRepository implements IPaymentRepository {

@@ -1,0 +1,67 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
+import 'package:lifelight/presentation/onboarding/interests/widgets/onboarding_reading_length_card.dart';
+import 'package:lifelight/presentation/onboarding/keys/onboarding_key.dart';
+import 'package:lifelight/presentation/onboarding/profile/widgets/onboarding_profile_header.dart';
+
+/// Composes the reading-length choice that follows the reading-voice page.
+class OnboardingReadingDepth extends StatelessWidget {
+  const OnboardingReadingDepth({
+    required this.step,
+    required this.totalSteps,
+    required this.selected,
+    required this.isPro,
+    required this.onBriefSelected,
+    required this.onPaidOptionSelected,
+    super.key,
+  });
+
+  final int step;
+  final int totalSteps;
+  final ReadingDepthEnum selected;
+  final bool isPro;
+  final ValueChanged<ReadingDepthEnum> onBriefSelected;
+  final ValueChanged<ReadingDepthEnum> onPaidOptionSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
+    return Column(
+      children: [
+        OnboardingProfileHeader(
+          step: step,
+          totalSteps: totalSteps,
+          title: l10n.onboardingReadingLengthTitle,
+        ),
+        Expanded(
+          child: ListView.separated(
+            key: OnboardingKey.readingLengthList,
+            padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 20.h),
+            itemCount: ReadingDepthEnum.values.length,
+            separatorBuilder: (_, _) => SizedBox(height: 16.h),
+            itemBuilder: (context, index) {
+              final length = ReadingDepthEnum.values[index];
+              return OnboardingReadingDepthCard(
+                cardKey: OnboardingKey.readingLengthOption(length.name),
+                lockKey: OnboardingKey.readingLengthLock(length.name),
+                title: length.title(l10n),
+                description: length.description(l10n),
+                selected: length == selected,
+                pro: length != ReadingDepthEnum.brief,
+                locked: length != ReadingDepthEnum.brief && !isPro,
+                onTap: switch (length) {
+                  ReadingDepthEnum.brief => () => onBriefSelected(length),
+                  ReadingDepthEnum.balanced ||
+                  ReadingDepthEnum.deep => () => onPaidOptionSelected(length),
+                },
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}

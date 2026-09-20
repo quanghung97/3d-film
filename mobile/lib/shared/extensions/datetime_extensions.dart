@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
 
 /// Central formatting extensions for [DateTime]. All display/wire date
@@ -24,6 +25,18 @@ extension DateTimeX on DateTime {
 
   /// This time-of-day as 24h `HH:mm`, e.g. `DateTime(..., 9, 7)` → `"09:07"`.
   String get toHHMM => '${hour.toTwoDigits}:${minute.toTwoDigits}';
+
+  /// Localized device-local time for message metadata.
+  String toLocalizedTime({required Locale locale}) =>
+      DateFormat.jm(locale.toString()).format(toLocal());
+
+  // Format with pattern date format
+  String toStringWithPattern({
+    required Locale locale,
+    String patterns = 'yyyy-MM-dd HH:mm',
+  }) {
+    return DateFormat(patterns, locale.toString()).format(this);
+  }
 }
 
 /// Formatting extensions for [TimeOfDay] values sent to the API.
@@ -34,5 +47,14 @@ extension TimeOfDayX on TimeOfDay {
     final h = hour.toTwoDigits;
     final m = minute.toTwoDigits;
     return '$h$pattern$m${pattern}00';
+  }
+
+  /// Wire format `HH:mm`, e.g. `TimeOfDay(hour: 9, minute: 7)` → `"09:07"`.
+  /// Used by rectification's `knownTime`/`estimatedWindow` bounds, which are
+  /// second-less per `TimeWindow`.
+  String toHHMM({String pattern = ':'}) {
+    final h = hour.toTwoDigits;
+    final m = minute.toTwoDigits;
+    return '$h$pattern$m';
   }
 }

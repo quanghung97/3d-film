@@ -1,0 +1,554 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'conversation_list_bloc.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$ConversationListEvent {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListEvent);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'ConversationListEvent()';
+}
+
+
+}
+
+/// @nodoc
+class $ConversationListEventCopyWith<$Res>  {
+$ConversationListEventCopyWith(ConversationListEvent _, $Res Function(ConversationListEvent) __);
+}
+
+
+/// Adds pattern-matching-related methods to [ConversationListEvent].
+extension ConversationListEventPatterns on ConversationListEvent {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ConversationListStarted value)?  started,TResult Function( ConversationListRefreshed value)?  refreshed,TResult Function( ConversationListLoadMoreRequested value)?  loadMoreRequested,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case ConversationListStarted() when started != null:
+return started(_that);case ConversationListRefreshed() when refreshed != null:
+return refreshed(_that);case ConversationListLoadMoreRequested() when loadMoreRequested != null:
+return loadMoreRequested(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ConversationListStarted value)  started,required TResult Function( ConversationListRefreshed value)  refreshed,required TResult Function( ConversationListLoadMoreRequested value)  loadMoreRequested,}){
+final _that = this;
+switch (_that) {
+case ConversationListStarted():
+return started(_that);case ConversationListRefreshed():
+return refreshed(_that);case ConversationListLoadMoreRequested():
+return loadMoreRequested(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ConversationListStarted value)?  started,TResult? Function( ConversationListRefreshed value)?  refreshed,TResult? Function( ConversationListLoadMoreRequested value)?  loadMoreRequested,}){
+final _that = this;
+switch (_that) {
+case ConversationListStarted() when started != null:
+return started(_that);case ConversationListRefreshed() when refreshed != null:
+return refreshed(_that);case ConversationListLoadMoreRequested() when loadMoreRequested != null:
+return loadMoreRequested(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,TResult Function()?  loadMoreRequested,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case ConversationListStarted() when started != null:
+return started();case ConversationListRefreshed() when refreshed != null:
+return refreshed();case ConversationListLoadMoreRequested() when loadMoreRequested != null:
+return loadMoreRequested();case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,required TResult Function()  loadMoreRequested,}) {final _that = this;
+switch (_that) {
+case ConversationListStarted():
+return started();case ConversationListRefreshed():
+return refreshed();case ConversationListLoadMoreRequested():
+return loadMoreRequested();}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,TResult? Function()?  loadMoreRequested,}) {final _that = this;
+switch (_that) {
+case ConversationListStarted() when started != null:
+return started();case ConversationListRefreshed() when refreshed != null:
+return refreshed();case ConversationListLoadMoreRequested() when loadMoreRequested != null:
+return loadMoreRequested();case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class ConversationListStarted implements ConversationListEvent {
+  const ConversationListStarted();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListStarted);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'ConversationListEvent.started()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class ConversationListRefreshed implements ConversationListEvent {
+  const ConversationListRefreshed();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListRefreshed);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'ConversationListEvent.refreshed()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class ConversationListLoadMoreRequested implements ConversationListEvent {
+  const ConversationListLoadMoreRequested();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListLoadMoreRequested);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+  return 'ConversationListEvent.loadMoreRequested()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+mixin _$ConversationListState {
+
+ AppBlocStatus get status; List<ConversationSummary> get conversations; String? get endCursor; bool get hasNextPage; bool get isLoadingMore; ApiException? get error;
+/// Create a copy of ConversationListState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ConversationListStateCopyWith<ConversationListState> get copyWith => _$ConversationListStateCopyWithImpl<ConversationListState>(this as ConversationListState, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.conversations, conversations)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.error, error) || other.error == error));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(conversations),endCursor,hasNextPage,isLoadingMore,error);
+
+@override
+String toString() {
+  return 'ConversationListState(status: $status, conversations: $conversations, endCursor: $endCursor, hasNextPage: $hasNextPage, isLoadingMore: $isLoadingMore, error: $error)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ConversationListStateCopyWith<$Res>  {
+  factory $ConversationListStateCopyWith(ConversationListState value, $Res Function(ConversationListState) _then) = _$ConversationListStateCopyWithImpl;
+@useResult
+$Res call({
+ AppBlocStatus status, List<ConversationSummary> conversations, String? endCursor, bool hasNextPage, bool isLoadingMore, ApiException? error
+});
+
+
+
+
+}
+/// @nodoc
+class _$ConversationListStateCopyWithImpl<$Res>
+    implements $ConversationListStateCopyWith<$Res> {
+  _$ConversationListStateCopyWithImpl(this._self, this._then);
+
+  final ConversationListState _self;
+  final $Res Function(ConversationListState) _then;
+
+/// Create a copy of ConversationListState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? conversations = null,Object? endCursor = freezed,Object? hasNextPage = null,Object? isLoadingMore = null,Object? error = freezed,}) {
+  return _then(_self.copyWith(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppBlocStatus,conversations: null == conversations ? _self.conversations : conversations // ignore: cast_nullable_to_non_nullable
+as List<ConversationSummary>,endCursor: freezed == endCursor ? _self.endCursor : endCursor // ignore: cast_nullable_to_non_nullable
+as String?,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
+as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
+as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as ApiException?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ConversationListState].
+extension ConversationListStatePatterns on ConversationListState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ConversationListState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ConversationListState() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ConversationListState value)  $default,){
+final _that = this;
+switch (_that) {
+case _ConversationListState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ConversationListState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ConversationListState() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ConversationListState() when $default != null:
+return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)  $default,) {final _that = this;
+switch (_that) {
+case _ConversationListState():
+return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<ConversationSummary> conversations,  String? endCursor,  bool hasNextPage,  bool isLoadingMore,  ApiException? error)?  $default,) {final _that = this;
+switch (_that) {
+case _ConversationListState() when $default != null:
+return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPage,_that.isLoadingMore,_that.error);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _ConversationListState implements ConversationListState {
+  const _ConversationListState({this.status = AppBlocStatus.initial, final  List<ConversationSummary> conversations = const <ConversationSummary>[], this.endCursor, this.hasNextPage = false, this.isLoadingMore = false, this.error}): _conversations = conversations;
+  
+
+@override@JsonKey() final  AppBlocStatus status;
+ final  List<ConversationSummary> _conversations;
+@override@JsonKey() List<ConversationSummary> get conversations {
+  if (_conversations is EqualUnmodifiableListView) return _conversations;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_conversations);
+}
+
+@override final  String? endCursor;
+@override@JsonKey() final  bool hasNextPage;
+@override@JsonKey() final  bool isLoadingMore;
+@override final  ApiException? error;
+
+/// Create a copy of ConversationListState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ConversationListStateCopyWith<_ConversationListState> get copyWith => __$ConversationListStateCopyWithImpl<_ConversationListState>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationListState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._conversations, _conversations)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.error, error) || other.error == error));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_conversations),endCursor,hasNextPage,isLoadingMore,error);
+
+@override
+String toString() {
+  return 'ConversationListState(status: $status, conversations: $conversations, endCursor: $endCursor, hasNextPage: $hasNextPage, isLoadingMore: $isLoadingMore, error: $error)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ConversationListStateCopyWith<$Res> implements $ConversationListStateCopyWith<$Res> {
+  factory _$ConversationListStateCopyWith(_ConversationListState value, $Res Function(_ConversationListState) _then) = __$ConversationListStateCopyWithImpl;
+@override @useResult
+$Res call({
+ AppBlocStatus status, List<ConversationSummary> conversations, String? endCursor, bool hasNextPage, bool isLoadingMore, ApiException? error
+});
+
+
+
+
+}
+/// @nodoc
+class __$ConversationListStateCopyWithImpl<$Res>
+    implements _$ConversationListStateCopyWith<$Res> {
+  __$ConversationListStateCopyWithImpl(this._self, this._then);
+
+  final _ConversationListState _self;
+  final $Res Function(_ConversationListState) _then;
+
+/// Create a copy of ConversationListState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? conversations = null,Object? endCursor = freezed,Object? hasNextPage = null,Object? isLoadingMore = null,Object? error = freezed,}) {
+  return _then(_ConversationListState(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppBlocStatus,conversations: null == conversations ? _self._conversations : conversations // ignore: cast_nullable_to_non_nullable
+as List<ConversationSummary>,endCursor: freezed == endCursor ? _self.endCursor : endCursor // ignore: cast_nullable_to_non_nullable
+as String?,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
+as bool,isLoadingMore: null == isLoadingMore ? _self.isLoadingMore : isLoadingMore // ignore: cast_nullable_to_non_nullable
+as bool,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
+as ApiException?,
+  ));
+}
+
+
+}
+
+// dart format on

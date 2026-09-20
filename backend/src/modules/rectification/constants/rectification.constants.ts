@@ -31,6 +31,21 @@ export const KNOWN_TIME_PADDING_HOURS = 2;
 // counted in the user's device timezone (User.timezone), not birth_data.timezone.
 export const FREE_SWAP_WINDOW_DAYS = 2;
 
+// core-vedic's `ConfidenceTier` is the only confidence signal the engine
+// emits (no numeric score — see `node_modules/public-vedic-sdk/dist/types.d.ts`).
+// `confidenceScore` is a backend-derived PRESENTATION CONVENTION, not an
+// engine measurement — replace this mapping if core-vedic ever exposes a
+// real numeric score.
+export const CONFIDENCE_SCORE_BY_TIER: Record<
+  'Very High' | 'High' | 'Moderate' | 'Low',
+  number
+> = {
+  'Very High': 90,
+  High: 65,
+  Moderate: 42,
+  Low: 20,
+};
+
 // SSE framing (mirrors tmp/backend_demo/src/chat/chat.controller.ts).
 export const SSE_HEADERS = {
   'Content-Type': 'text/event-stream',

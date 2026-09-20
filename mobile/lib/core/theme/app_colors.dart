@@ -33,6 +33,7 @@ final class AppColors extends ThemeExtension<AppColors> {
         white: tokens.text.txBaseWhite,
         whiteSecondary: tokens.text.txBaseWhiteSecondary,
       ),
+      darkBlue: AppTextDarkBlueColors(primary: tokens.text.txDarkbluePrimary),
       yellow: AppTextYellowColors(primary: tokens.text.txYellowPrimary),
       primary: scheme.onSurface,
       secondary: scheme.onSurfaceVariant,
@@ -49,6 +50,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       overlay: tokens.card.cardDarkblue,
       frame: tokens.background.bgCard2,
       muted: tokens.background.bgUnactive,
+      assistantBubble: tokens.background.bgchatBubble,
     ),
     border: AppBorderColors(
       subtle: scheme.outlineVariant,
@@ -80,6 +82,8 @@ final class AppColors extends ThemeExtension<AppColors> {
     input: AppInputColors(
       background: tokens.background.bgInput,
       disabledBackground: tokens.background.bgInputDisable,
+      border: const Color(0x33FFFFFF).withValues(alpha: 0.3),
+      wrapBackground: const Color(0xFF131312),
     ),
   );
 
@@ -189,8 +193,22 @@ final class AppTextYellowColors {
 }
 
 @immutable
+final class AppTextDarkBlueColors {
+  const AppTextDarkBlueColors({required this.primary});
+
+  final Color primary;
+
+  AppTextDarkBlueColors copyWith({Color? primary}) =>
+      AppTextDarkBlueColors(primary: primary ?? this.primary);
+
+  AppTextDarkBlueColors lerp(AppTextDarkBlueColors other, double t) =>
+      AppTextDarkBlueColors(primary: Color.lerp(primary, other.primary, t)!);
+}
+
+@immutable
 final class AppTextColors {
   const AppTextColors({
+    required this.darkBlue,
     required this.base,
     required this.yellow,
     required this.primary,
@@ -205,6 +223,7 @@ final class AppTextColors {
 
   final AppTextBaseColors base;
   final AppTextYellowColors yellow;
+  final AppTextDarkBlueColors darkBlue;
   final Color primary;
   final Color secondary;
   final Color onPrimary;
@@ -217,6 +236,7 @@ final class AppTextColors {
   AppTextColors copyWith({
     AppTextBaseColors? base,
     AppTextYellowColors? yellow,
+    AppTextDarkBlueColors? darkBlue,
     Color? primary,
     Color? secondary,
     Color? onPrimary,
@@ -228,6 +248,7 @@ final class AppTextColors {
   }) => AppTextColors(
     base: base ?? this.base,
     yellow: yellow ?? this.yellow,
+    darkBlue: darkBlue ?? this.darkBlue,
     primary: primary ?? this.primary,
     secondary: secondary ?? this.secondary,
     onPrimary: onPrimary ?? this.onPrimary,
@@ -241,6 +262,7 @@ final class AppTextColors {
   AppTextColors lerp(AppTextColors other, double t) => AppTextColors(
     base: base.lerp(other.base, t),
     yellow: yellow.lerp(other.yellow, t),
+    darkBlue: darkBlue.lerp(other.darkBlue, t),
     primary: Color.lerp(primary, other.primary, t)!,
     secondary: Color.lerp(secondary, other.secondary, t)!,
     onPrimary: Color.lerp(onPrimary, other.onPrimary, t)!,
@@ -264,6 +286,7 @@ final class AppSurfaceColors {
     required this.overlay,
     required this.frame,
     required this.muted,
+    required this.assistantBubble,
   });
 
   final Color background;
@@ -271,6 +294,7 @@ final class AppSurfaceColors {
   final Color overlay;
   final Color frame;
   final Color muted;
+  final Color assistantBubble;
 
   AppSurfaceColors copyWith({
     Color? background,
@@ -278,12 +302,14 @@ final class AppSurfaceColors {
     Color? overlay,
     Color? frame,
     Color? muted,
+    Color? assistantBubble,
   }) => AppSurfaceColors(
     background: background ?? this.background,
     card: card ?? this.card,
     overlay: overlay ?? this.overlay,
     frame: frame ?? this.frame,
     muted: muted ?? this.muted,
+    assistantBubble: assistantBubble ?? this.assistantBubble,
   );
 
   AppSurfaceColors lerp(AppSurfaceColors other, double t) => AppSurfaceColors(
@@ -292,6 +318,7 @@ final class AppSurfaceColors {
     overlay: Color.lerp(overlay, other.overlay, t)!,
     frame: Color.lerp(frame, other.frame, t)!,
     muted: Color.lerp(muted, other.muted, t)!,
+    assistantBubble: Color.lerp(assistantBubble, other.assistantBubble, t)!,
   );
 }
 
@@ -428,16 +455,26 @@ final class AppInputColors {
   const AppInputColors({
     required this.background,
     required this.disabledBackground,
+    required this.border,
+    required this.wrapBackground,
   });
 
   final Color background;
   final Color disabledBackground;
+  final Color border;
+  final Color wrapBackground;
 
-  AppInputColors copyWith({Color? background, Color? disabledBackground}) =>
-      AppInputColors(
-        background: background ?? this.background,
-        disabledBackground: disabledBackground ?? this.disabledBackground,
-      );
+  AppInputColors copyWith({
+    Color? background,
+    Color? disabledBackground,
+    Color? border,
+    Color? wrapBackground,
+  }) => AppInputColors(
+    background: background ?? this.background,
+    disabledBackground: disabledBackground ?? this.disabledBackground,
+    border: border ?? this.border,
+    wrapBackground: wrapBackground ?? this.wrapBackground,
+  );
 
   AppInputColors lerp(AppInputColors other, double t) => AppInputColors(
     background: Color.lerp(background, other.background, t)!,
@@ -446,6 +483,8 @@ final class AppInputColors {
       other.disabledBackground,
       t,
     )!,
+    border: Color.lerp(border, other.border, t)!,
+    wrapBackground: Color.lerp(wrapBackground, other.wrapBackground, t)!,
   );
 }
 

@@ -27,6 +27,7 @@ class AppBottomNavTab extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Opacity(
+        key: AppBottomNavKey.tabOpacity(destination.name),
         opacity: selected ? 1.0 : 0.3,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 2.r),

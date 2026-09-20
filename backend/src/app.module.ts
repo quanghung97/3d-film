@@ -4,7 +4,10 @@ import { MikroOrmModule } from '@mikro-orm/nestjs';
 import { ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
 import { AllExceptionsFilter } from './common/filters';
-import { TransformInterceptor } from './common/interceptors';
+import {
+  LoggingInterceptor,
+  TransformInterceptor,
+} from './common/interceptors';
 import { loggerConfigFactory } from './config/logger.config';
 import { GlobalConfigModule } from './config/global-config.module';
 import { JwtConfigModule } from './config/jwt-config.module';
@@ -26,7 +29,7 @@ import { UsersModule } from './modules/users/users.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { OnboardingModule } from './modules/onboarding/onboarding.module';
 import { RectificationModule } from './modules/rectification/rectification.module';
-import { AskModule } from './modules/ask/ask.module';
+import { ConversationModule } from './modules/conversation/conversation.module';
 import { LifeMapModule } from './modules/life-map/life-map.module';
 import { SynastryModule } from './modules/synastry/synastry.module';
 import { HomeModule } from './modules/home/home.module';
@@ -74,7 +77,7 @@ import mikroOrmConfig from './config/mikro-orm.config';
     PaymentModule,
     OnboardingModule,
     RectificationModule,
-    AskModule,
+    ConversationModule,
     LifeMapModule,
     SynastryModule,
     HomeModule,
@@ -86,6 +89,9 @@ import mikroOrmConfig from './config/mikro-orm.config';
   controllers: [],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
+    // Registered before TransformInterceptor so it logs the final
+    // client-facing envelope (see LoggingInterceptor's doc comment).
+    { provide: APP_INTERCEPTOR, useClass: LoggingInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TransformInterceptor },
   ],
 })
