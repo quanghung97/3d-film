@@ -13,6 +13,7 @@ import { AppException } from '@common/exceptions';
 import { User } from '@/modules/users/entities/user.entity';
 import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { RectificationSession } from '@/modules/rectification/entities/rectification-session.entity';
+import { RectificationEvent } from '@/modules/rectification/entities/rectification-event.entity';
 import { RectificationStatus } from '@/modules/rectification/enums';
 
 function makeUser(overrides = {}) {
@@ -21,6 +22,7 @@ function makeUser(overrides = {}) {
     timezone: 'Asia/Ho_Chi_Minh',
     gender: 'female',
     accessMode: 'journal',
+    conversationMode: 'western',
     ...overrides,
   };
 }
@@ -187,6 +189,37 @@ describe('RectificationService', () => {
         service.startOrContinueTurn('u1', {}),
       ).rejects.toBeInstanceOf(AppException);
     });
+
+    it('defaults mode to user.conversationMode when dto.mode is absent (A3)', async () => {
+      mockFindOne({ userResult: makeUser({ conversationMode: 'vedic' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+      });
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'vedic' }),
+      );
+    });
+
+    it('honors an explicit dto.mode over user.conversationMode (A3)', async () => {
+      mockFindOne({ userResult: makeUser({ conversationMode: 'vedic' }) });
+      count.mockResolvedValue(0);
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        knownTime: '21:30',
+        mode: 'western',
+      });
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'western' }),
+      );
+    });
   });
 
   describe('startOrContinueTurn — continueTurn (sessionId present)', () => {
@@ -247,6 +280,55 @@ describe('RectificationService', () => {
         }),
       ).rejects.toThrow();
     });
+
+    it('defaults mode to user.conversationMode when dto.mode is absent (A3)', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.COLLECTING,
+        questionCount: 0,
+        engineSessionId: 'engine-abc',
+        proposedTimes: [],
+      };
+      mockFindOne({
+        sessionResult: session,
+        userResult: makeUser({ conversationMode: 'vedic' }),
+      });
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        sessionId: 's1',
+        message: 'answer',
+      });
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'vedic' }),
+      );
+    });
+
+    it('falls back to western when the user row is missing, without crashing (A3)', async () => {
+      const session = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.COLLECTING,
+        questionCount: 0,
+        engineSessionId: 'engine-abc',
+        proposedTimes: [],
+      };
+      mockFindOne({ sessionResult: session, userResult: null });
+      rectifyBirthTime.mockReturnValue((async function* () {})());
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        sessionId: 's1',
+        message: 'answer',
+      });
+      await drain(stream);
+
+      expect(rectifyBirthTime).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'western' }),
+      );
+    });
   });
 
   describe('runTurn / handleEvent', () => {
@@ -287,11 +369,123 @@ describe('RectificationService', () => {
       expect(events).toHaveLength(1);
       expect(events[0]).toMatchObject(resultEvent);
       expect(events[0].proposedTimeId).toBeDefined();
+      // A1: confidenceScore is derived server-side from confidenceTier
+      // (CONFIDENCE_SCORE_BY_TIER) — 'High' -> 65 — and streamed on the
+      // result frame's `event`, not just persisted.
+      expect(events[0].event.confidenceScore).toBe(65);
       expect(session.status).toBe(RectificationStatus.PROPOSED);
       expect(session.proposedTimes).toHaveLength(1);
       expect(session.proposedTimes[0]).toMatchObject({
         finalTime: '21:15:00',
         ascSign: 'Leo',
+        confidenceScore: 65,
+      });
+    });
+
+    it('persists one assistant RectificationEvent with accumulated text_delta content before the terminal result (two-sided-transcript)', async () => {
+      mockFindOne({
+        sessionResult: {
+          id: 's1',
+          userId: 'u1',
+          status: RectificationStatus.COLLECTING,
+          questionCount: 3,
+          engineSessionId: 'engine-1',
+          proposedTimes: [],
+        },
+      });
+      rectifyBirthTime.mockReturnValue(
+        (async function* () {
+          yield { kind: 'text_delta', event: { content: 'What time ' } };
+          yield { kind: 'text_delta', event: { content: 'were you born?' } };
+          yield {
+            kind: 'result',
+            event: {
+              finalTime: '21:15:00',
+              ascSign: 'Leo',
+              confidenceTier: 'High',
+              remainingCandidateCount: 1,
+              rationale: 'r',
+              truncated: false,
+            },
+          };
+        })(),
+      );
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        sessionId: 's1',
+        message: 'answer',
+      });
+      await drain(stream);
+
+      const assistantCreateCalls = create.mock.calls.filter(
+        ([entity, data]) =>
+          entity === RectificationEvent && data.author === 'assistant',
+      );
+      expect(assistantCreateCalls).toHaveLength(1);
+      expect(assistantCreateCalls[0][1]).toMatchObject({
+        sessionId: 's1',
+        eventText: 'What time were you born?',
+        author: 'assistant',
+      });
+      // The user's own answer (continueTurn) is still persisted separately.
+      const userCreateCalls = create.mock.calls.filter(
+        ([entity, data]) =>
+          entity === RectificationEvent && data.author === 'user',
+      );
+      expect(userCreateCalls).toHaveLength(1);
+    });
+
+    it('persists the accumulated assistant text when the consumer disconnects before the result frame (disconnect-persists-partial-turn)', async () => {
+      mockFindOne({
+        sessionResult: {
+          id: 's1',
+          userId: 'u1',
+          status: RectificationStatus.COLLECTING,
+          questionCount: 3,
+          engineSessionId: 'engine-1',
+          proposedTimes: [],
+        },
+      });
+      rectifyBirthTime.mockReturnValue(
+        (async function* () {
+          yield { kind: 'text_delta', event: { content: 'What time ' } };
+          yield { kind: 'text_delta', event: { content: 'were you born?' } };
+          // Never reached — the consumer disconnects before this.
+          yield {
+            kind: 'result',
+            event: {
+              finalTime: '21:15:00',
+              ascSign: 'Leo',
+              confidenceTier: 'High',
+              remainingCandidateCount: 1,
+              rationale: 'r',
+              truncated: false,
+            },
+          };
+        })(),
+      );
+
+      const { stream } = await service.startOrContinueTurn('u1', {
+        sessionId: 's1',
+        message: 'answer',
+      });
+
+      // Mirrors the controller's `streamWithHeartbeat`: a `for await...of`
+      // `break` on `response.on('close')` calls the generator's `.return()`
+      // — a return completion (runs `finally`, does NOT enter `catch`).
+      const first = await stream.next();
+      expect(first.value).toMatchObject({ kind: 'text_delta' });
+      await stream.return(undefined);
+
+      const assistantCreateCalls = create.mock.calls.filter(
+        ([entity, data]) =>
+          entity === RectificationEvent && data.author === 'assistant',
+      );
+      expect(assistantCreateCalls).toHaveLength(1);
+      expect(assistantCreateCalls[0][1]).toMatchObject({
+        sessionId: 's1',
+        eventText: 'What time ',
+        author: 'assistant',
       });
     });
 
@@ -373,6 +567,9 @@ describe('RectificationService', () => {
       };
       rectifyBirthTime.mockReturnValue(
         (async function* () {
+          // A partial question was streamed before the engine errored —
+          // discard-on-engine-error means it must NOT be persisted.
+          yield { kind: 'text_delta', event: { content: 'partial question' } };
           yield errorEvent;
         })(),
       );
@@ -382,16 +579,27 @@ describe('RectificationService', () => {
       });
       const events = await drain(stream);
 
-      expect(events).toEqual([errorEvent]);
+      expect(events).toEqual([
+        { kind: 'text_delta', event: { content: 'partial question' } },
+        errorEvent,
+      ]);
       expect(session.status).toBe(RectificationStatus.ABANDONED);
+      expect(
+        create.mock.calls.filter(
+          ([entity, data]) =>
+            entity === RectificationEvent && data.author === 'assistant',
+        ),
+      ).toHaveLength(0);
     });
 
     it('abandons the session and yields a synthetic error event when the gRPC stream throws (grpc-error-thrown)', async () => {
       mockFindOne();
       count.mockResolvedValue(0);
       rectifyBirthTime.mockReturnValue(
-        // eslint-disable-next-line require-yield -- must stay an async generator (AsyncIterable) that throws before its first yield, to simulate a mid-stream gRPC failure
         (async function* () {
+          // Discard-on-engine-error: a partial question streamed before the
+          // throw must NOT be persisted — the session is Abandoned outright.
+          yield { kind: 'text_delta', event: { content: 'partial question' } };
           throw new Error('JyotishError: upstream down');
         })(),
       );
@@ -402,17 +610,28 @@ describe('RectificationService', () => {
       const events = await drain(stream);
 
       expect(events).toEqual([
+        { kind: 'text_delta', event: { content: 'partial question' } },
         { kind: 'error', event: { code: 'INTERNAL', message: 'SRV-001' } },
       ]);
       expect(session.status).toBe(RectificationStatus.ABANDONED);
+      expect(
+        create.mock.calls.filter(
+          ([entity, data]) =>
+            entity === RectificationEvent && data.author === 'assistant',
+        ),
+      ).toHaveLength(0);
     });
 
     it('keeps the session Collecting and yields a retry-able synthetic event on a transient engine outage (HIGH-05)', async () => {
       mockFindOne();
       count.mockResolvedValue(0);
       rectifyBirthTime.mockReturnValue(
-        // eslint-disable-next-line require-yield -- must stay an async generator (AsyncIterable) that throws before its first yield, to simulate a gRPC UNAVAILABLE
         (async function* () {
+          // Discard-on-engine-error: the session stays Collecting and the
+          // client resends the same turn, so the engine will produce a
+          // fresh question — persisting the partial fragment here would
+          // leave a broken half-sentence permanently above it.
+          yield { kind: 'text_delta', event: { content: 'partial question' } };
           throw new JyotishModelError(14, 'UNAVAILABLE');
         })(),
       );
@@ -423,6 +642,7 @@ describe('RectificationService', () => {
       const events = await drain(stream);
 
       expect(events).toEqual([
+        { kind: 'text_delta', event: { content: 'partial question' } },
         {
           kind: 'error',
           event: { code: 'MODEL_UNAVAILABLE', message: 'AI-001' },
@@ -431,6 +651,12 @@ describe('RectificationService', () => {
       // Unlike every other failure path, a transient outage is retry-able —
       // the session must NOT be abandoned so the client can resend the turn.
       expect(session.status).toBe(RectificationStatus.COLLECTING);
+      expect(
+        create.mock.calls.filter(
+          ([entity, data]) =>
+            entity === RectificationEvent && data.author === 'assistant',
+        ),
+      ).toHaveLength(0);
     });
   });
 
@@ -618,6 +844,49 @@ describe('RectificationService', () => {
       ]);
       expect(result[0].events).toHaveLength(1);
       expect(result[0].events[0].eventText).toBe('Born around sunset');
+    });
+
+    it('derives confidenceScore on read for a proposedTimes row persisted before A1, and surfaces event author (A1 back-fill + A2)', async () => {
+      const s1 = {
+        id: 's1',
+        userId: 'u1',
+        status: RectificationStatus.PROPOSED,
+        isFirst: true,
+        reRectQuotaUsed: 0,
+        timeRangeLimit: { start: '19:30', end: '23:30' },
+        questionCount: 1,
+        // Legacy row: written before A1, so it has confidenceTier but no
+        // confidenceScore.
+        proposedTimes: [
+          { id: 'p1', finalTime: '21:15:00', confidenceTier: 'Moderate' },
+        ],
+        createdAt: new Date('2026-08-22T10:00:00Z'),
+        updatedAt: new Date('2026-08-22T10:05:00Z'),
+      };
+      find.mockResolvedValueOnce([s1]).mockResolvedValueOnce([
+        {
+          id: 'e1',
+          sessionId: 's1',
+          eventText: 'What time were you born?',
+          eventDate: '2026-08-22',
+          author: 'assistant',
+          createdAt: new Date('2026-08-22T10:00:30Z'),
+        },
+        {
+          id: 'e2',
+          sessionId: 's1',
+          eventText: 'Around sunset',
+          eventDate: '2026-08-22',
+          author: 'user',
+          createdAt: new Date('2026-08-22T10:01:00Z'),
+        },
+      ]);
+
+      const result = await service.listSessions('u1');
+
+      expect(result[0].proposedTimes[0].confidenceScore).toBe(42);
+      expect(result[0].events[0].author).toBe('assistant');
+      expect(result[0].events[1].author).toBe('user');
     });
   });
 });

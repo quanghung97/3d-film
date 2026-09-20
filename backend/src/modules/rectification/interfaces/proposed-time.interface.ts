@@ -14,6 +14,9 @@ export interface ProposedTime {
   ascSign: string;
   narrowedWindow?: TimeWindow;
   confidenceTier: 'Very High' | 'High' | 'Moderate' | 'Low';
+  // Backend-derived presentation convention (CONFIDENCE_SCORE_BY_TIER) — not
+  // an engine measurement. See rectification.constants.ts.
+  confidenceScore: number;
   remainingCandidateCount: number;
   rationale: string;
   truncated: boolean;

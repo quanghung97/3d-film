@@ -23,9 +23,15 @@ import { User } from '@/modules/users/entities/user.entity';
 import { RectificationSession } from '../entities/rectification-session.entity';
 import { RectificationEvent } from '../entities/rectification-event.entity';
 import { LifeEvent } from '../entities/life-event.entity';
-import { RectificationStatus, LifeEventSource } from '../enums';
-import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import {
+  RectificationStatus,
+  LifeEventSource,
+  RectificationEventAuthor,
+} from '../enums';
+import { LifeMapService } from '@/modules/life-map/services/life-map.service';
+import { ConversationMode } from '@/modules/conversation/enums';
+import {
+  CONFIDENCE_SCORE_BY_TIER,
   FREE_SWAP_WINDOW_DAYS,
   KNOWN_TIME_PADDING_HOURS,
   MAX_QUESTIONS,
@@ -228,14 +234,18 @@ export class RectificationService {
       // "latitude and longitude are required." without them).
       latitude: birthData.latitude,
       longitude: birthData.longitude,
-      mode: dto.mode as RectifyBirthTimeRequest['mode'],
+      mode: (dto.mode ??
+        user.conversationMode) as RectifyBirthTimeRequest['mode'],
       language: dto.language,
       knownTime: dto.knownTime,
       estimatedWindow: dto.estimatedWindow,
       customerId: birthData.customerId,
     };
 
-    return { session, stream: this.runTurn(session, grpcRequest) };
+    return {
+      session,
+      stream: this.runTurn(session, grpcRequest, user.timezone),
+    };
   }
 
   /**
@@ -273,7 +283,12 @@ export class RectificationService {
     this.em.persist(
       this.em.create(
         RectificationEvent,
-        { sessionId: session.id, eventText: dto.message, eventDate },
+        {
+          sessionId: session.id,
+          eventText: dto.message,
+          eventDate,
+          author: RectificationEventAuthor.USER,
+        },
         { partial: true },
       ),
     );
@@ -296,11 +311,16 @@ export class RectificationService {
     const grpcRequest: RectifyBirthTimeRequest = {
       sessionId: session.engineSessionId,
       message: dto.message,
-      mode: dto.mode as RectifyBirthTimeRequest['mode'],
+      mode: (dto.mode ??
+        user?.conversationMode ??
+        ConversationMode.WESTERN) as RectifyBirthTimeRequest['mode'],
       language: dto.language,
     };
 
-    return { session, stream: this.runTurn(session, grpcRequest) };
+    return {
+      session,
+      stream: this.runTurn(session, grpcRequest, user?.timezone ?? 'UTC'),
+    };
   }
 
   /**
@@ -315,14 +335,52 @@ export class RectificationService {
   private async *runTurn(
     session: RectificationSession,
     grpcRequest: RectifyBirthTimeRequest,
+    userTimezone: string,
   ): AsyncGenerator<
     | GrpcRectificationEvent
     | (Extract<GrpcRectificationEvent, { kind: 'result' }> & {
         proposedTimeId: string;
+        event: Extract<GrpcRectificationEvent, { kind: 'result' }>['event'] & {
+          confidenceScore: number;
+        };
       })
   > {
+    // The Priest's questions stream as `text_delta` chunks, not a whole
+    // message — accumulate them per turn and persist ONE assistant
+    // RectificationEvent so `GET /rectification/sessions` returns a
+    // two-sided transcript (the user's answer is already persisted by
+    // startTurn/continueTurn).
+    let assistantText = '';
+    let assistantPersisted = false;
+    // Discard-on-engine-error rule (see the `finally` block below): true
+    // once the turn ends via a retryable outage, a thrown error, or an
+    // in-stream `kind:'error'` event.
+    let turnFailed = false;
+    const persistAssistantTurn = async () => {
+      if (assistantPersisted || !assistantText) {
+        return;
+      }
+      assistantPersisted = true;
+      this.em.persist(
+        this.em.create(
+          RectificationEvent,
+          {
+            sessionId: session.id,
+            eventText: assistantText,
+            eventDate: dateInTz(new Date(), userTimezone),
+            author: RectificationEventAuthor.ASSISTANT,
+          },
+          { partial: true },
+        ),
+      );
+      await this.em.flush();
+    };
+
     try {
       for await (const event of this.grpcClient.rectifyBirthTime(grpcRequest)) {
+        if (event.kind === 'text_delta') {
+          assistantText += event.event.content;
+        }
         // The engine's `result` event carries no id of its own; the proposal
         // `id` is server-generated when we persist it. Surface it on the
         // streamed event so the client can call `apply`/`swap` with the right
@@ -333,20 +391,30 @@ export class RectificationService {
         // streamed event so the client can call `apply`/`swap` with the right
         // `selectedTimeId` (there is no GET-session endpoint to fetch it from).
         if (proposal && event.kind === 'result') {
+          // Flush the accumulated assistant turn before the terminal `result`
+          // frame — persisting once at stream end would be too late for a
+          // Case A known-time short-circuit, where `result` IS the stream end.
+          await persistAssistantTurn();
           yield {
             kind: 'result',
-            event: event.event,
+            event: {
+              ...event.event,
+              confidenceScore:
+                CONFIDENCE_SCORE_BY_TIER[proposal.confidenceTier],
+            },
             proposedTimeId: proposal.id,
           };
         } else {
           yield event;
         }
         if (event.kind === 'error') {
+          turnFailed = true;
           session.status = RectificationStatus.ABANDONED;
           await this.em.flush();
         }
       }
     } catch (err) {
+      turnFailed = true;
       // HIGH-05: a transient engine outage (JyotishModelError, mapped by the
       // SDK from gRPC UNAVAILABLE) is retry-able — the session must stay
       // Collecting so the client can resend the same turn, unlike every
@@ -358,6 +426,30 @@ export class RectificationService {
       session.status = RectificationStatus.ABANDONED;
       await this.em.flush();
       yield SYNTHETIC_INTERNAL_ERROR_EVENT;
+    } finally {
+      // Discard-on-engine-error rule: persist the accumulated assistant
+      // text only when the turn did NOT end via an engine error.
+      // - JyotishModelError (retryable): the session stays Collecting and
+      //   the client resends the same turn, so the engine produces a fresh
+      //   question — persisting the partial fragment would leave a broken
+      //   half-sentence permanently above the retried question.
+      // - A thrown error / in-stream `kind:'error'` event: the session is
+      //   Abandoned outright, so there is no transcript worth keeping.
+      // - Everything else — clean stream end, the `result` frame (already
+      //   flushed above, before this `finally`, for the Case A
+      //   short-circuit), and an early consumer disconnect (`for
+      //   await...of` `break` in the controller calls the generator's
+      //   `.return()`, which resumes here as an implicit return —
+      //   `finally` runs but `catch` does not) — persists.
+      // A flush failure here must never mask an in-flight exception from
+      // the try/catch above, so it is swallowed (best-effort).
+      if (!turnFailed) {
+        try {
+          await persistAssistantTurn();
+        } catch {
+          // best-effort — see the note above.
+        }
+      }
     }
   }
 
@@ -387,6 +479,7 @@ export class RectificationService {
         ascSign: result.ascSign,
         narrowedWindow: result.narrowedWindow,
         confidenceTier: result.confidenceTier,
+        confidenceScore: CONFIDENCE_SCORE_BY_TIER[result.confidenceTier],
         remainingCandidateCount: result.remainingCandidateCount,
         rationale: result.rationale,
         truncated: result.truncated,
