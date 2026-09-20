@@ -44,6 +44,18 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeRectificationCtaSubtitle => 'Cập nhật giờ sinh';
 
   @override
+  String get homeRectificationQuotaBlockedTitle =>
+      'Đã hết lượt dò giờ sinh tháng này';
+
+  @override
+  String homeRectificationQuotaBlockedDescription(String date) {
+    return 'Bạn đã dùng hết lượt dò lại giờ sinh trong tháng này. Bạn có thể dò lại từ ngày $date.';
+  }
+
+  @override
+  String get homeRectificationQuotaBlockedDismiss => 'Đã hiểu';
+
+  @override
   String get notificationScreenTitle => 'Phản hồi niêm phong';
 
   @override

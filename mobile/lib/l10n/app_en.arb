@@ -24,6 +24,15 @@
   "@homeRectificationCtaTitle": {"description": "Title of the Home card that opens the birth-time rectification flow"},
   "homeRectificationCtaSubtitle": "Update your birth time",
   "@homeRectificationCtaSubtitle": {"description": "Subtitle of the Home rectification call-to-action"},
+  "homeRectificationQuotaBlockedTitle": "No rectifications left this month",
+  "@homeRectificationQuotaBlockedTitle": {"description": "Heading of the dialog shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent"},
+  "homeRectificationQuotaBlockedDescription": "You've used your rectification for this month. You can refine your birth time again from {date}.",
+  "@homeRectificationQuotaBlockedDescription": {
+    "description": "Body of the quota-blocked dialog. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a date to wait for",
+    "placeholders": {"date": {"type": "String", "example": "October 1, 2026"}}
+  },
+  "homeRectificationQuotaBlockedDismiss": "Got it",
+  "@homeRectificationQuotaBlockedDismiss": {"description": "Dismiss action on the quota-blocked dialog"},
   "notificationScreenTitle": "Sealed Reply",
   "@notificationScreenTitle": {"description": "Notification-center screen title and bell accessibility label"},
   "notificationScreenEmpty": "No sealed replies yet",

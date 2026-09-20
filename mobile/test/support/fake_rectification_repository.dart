@@ -211,6 +211,36 @@ class FakeRectificationRepository implements IRectificationRepository {
   @visibleForTesting
   int quotaRemaining = 1;
 
+  /// Drives a whole session to `applied` — start, answer through the
+  /// scripted follow-ups to a terminal result, apply the first proposal —
+  /// and returns its id.
+  ///
+  /// Shortcut for the several tests that only need the *state after* a
+  /// rectification (an applied session inside its free-swap window), not the
+  /// Q&A that produced it.
+  @visibleForTesting
+  Future<String> applyFirstProposal() async {
+    String? sessionId;
+    await for (final event in startSession(knownTime: '14:00')) {
+      if (event is RectificationSessionStartedTurnEvent) {
+        sessionId = event.sessionId;
+      }
+    }
+    final id = sessionId!;
+
+    var proposals = const <ProposedTime>[];
+    while (proposals.isEmpty) {
+      await for (final event in sendAnswer(sessionId: id, message: 'answer')) {
+        if (event is RectificationProposedTimesTurnEvent) {
+          proposals = event.proposedTimes;
+        }
+      }
+    }
+
+    await apply(sessionId: id, proposedTimeId: proposals.first.id);
+    return id;
+  }
+
   @override
   Future<RectificationRecommendation> loadRecommendation() async {
     final applied = _sessions.values

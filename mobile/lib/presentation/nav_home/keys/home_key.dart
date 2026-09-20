@@ -47,4 +47,21 @@ abstract final class HomeKey {
 
   /// The call-to-action that opens the birth-time rectification flow.
   static const rectificationCta = ValueKey<String>('home.rectificationCta');
+
+  /// The dialog shown when a subscriber taps the rectification CTA with
+  /// their monthly allowance already spent — there is nowhere to send them,
+  /// so they stay on Home and are told when it refills.
+  static const rectificationQuotaDialog = ValueKey<String>(
+    'home.rectificationQuotaDialog',
+  );
+
+  /// The quota dialog's body, which names the refill date.
+  static const rectificationQuotaDialogMessage = ValueKey<String>(
+    'home.rectificationQuotaDialogMessage',
+  );
+
+  /// The quota dialog's dismiss action.
+  static const rectificationQuotaDialogDismiss = ValueKey<String>(
+    'home.rectificationQuotaDialogDismiss',
+  );
 }

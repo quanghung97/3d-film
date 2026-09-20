@@ -44,6 +44,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeRectificationCtaSubtitle => 'Update your birth time';
 
   @override
+  String get homeRectificationQuotaBlockedTitle =>
+      'No rectifications left this month';
+
+  @override
+  String homeRectificationQuotaBlockedDescription(String date) {
+    return 'You\'ve used your rectification for this month. You can refine your birth time again from $date.';
+  }
+
+  @override
+  String get homeRectificationQuotaBlockedDismiss => 'Got it';
+
+  @override
   String get notificationScreenTitle => 'Sealed Reply';
 
   @override

@@ -90,6 +90,8 @@ import '../../presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart'
     as _i402;
 import '../../presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart'
     as _i912;
+import '../../presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart'
+    as _i234;
 import '../../presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart'
     as _i621;
 import '../../presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart'
@@ -292,6 +294,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i367.IAuthRepository>(),
         gh<_i541.LocalAuthSessionStore>(),
       ),
+    );
+    gh.factory<_i234.RectificationEntryCubit>(
+      () => _i234.RectificationEntryCubit(gh<_i605.IRectificationRepository>()),
     );
     gh.factory<_i621.RectificationQaBloc>(
       () => _i621.RectificationQaBloc(gh<_i605.IRectificationRepository>()),

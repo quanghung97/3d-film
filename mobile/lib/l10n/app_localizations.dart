@@ -164,6 +164,24 @@ abstract class AppLocalizations {
   /// **'Update your birth time'**
   String get homeRectificationCtaSubtitle;
 
+  /// Heading of the dialog shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent
+  ///
+  /// In en, this message translates to:
+  /// **'No rectifications left this month'**
+  String get homeRectificationQuotaBlockedTitle;
+
+  /// Body of the quota-blocked dialog. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a date to wait for
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve used your rectification for this month. You can refine your birth time again from {date}.'**
+  String homeRectificationQuotaBlockedDescription(String date);
+
+  /// Dismiss action on the quota-blocked dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get homeRectificationQuotaBlockedDismiss;
+
   /// Notification-center screen title and bell accessibility label
   ///
   /// In en, this message translates to:
