@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+
+/// G-05 — journal locked after too many wrong PIN attempts, with a live
+/// countdown driven by [JournalGateBloc]'s local timer (never a re-fetch).
+class JournalPinLockedView extends StatelessWidget {
+  const JournalPinLockedView({required this.state, super.key});
+
+  final JournalGateLocked state;
+
+  @override
+  Widget build(BuildContext context) {
+    final body = context.textTheme.body;
+    final textColors = context.appColors.text;
+    final remaining = state.remaining;
+    final countdown =
+        '${remaining.inHours}h ${remaining.inMinutes.remainder(60)}m';
+
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Assets.images.pinSetupBackground.image(fit: BoxFit.cover),
+        ),
+        SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: Column(
+              children: [
+                24.verticalSpace,
+                Text(
+                  l10n.journalLockedAppBarTitle,
+                  style: body.text3Intrinsic.semibold.copyWith(
+                    color: textColors.base.white,
+                  ),
+                ),
+                const Spacer(),
+                Assets.images.bookPin.image(height: 120.h, width: 134.w),
+                24.verticalSpace,
+                Text(
+                  l10n.journalLockedTitle,
+                  style: body.text1Intrinsic.copyWith(
+                    color: textColors.base.white,
+                  ),
+                ),
+                12.verticalSpace,
+                Text(
+                  l10n.journalLockedCountdownLabel,
+                  textAlign: TextAlign.center,
+                  style: body.text4Intrinsic.copyWith(
+                    color: textColors.base.white,
+                  ),
+                ),
+                8.verticalSpace,
+                Text(
+                  countdown,
+                  key: NavJournalKey.lockedCountdown,
+                  style: body.text1Intrinsic.bold.copyWith(
+                    color: context.appColors.status.error,
+                  ),
+                ),
+                12.verticalSpace,
+                Text(
+                  l10n.journalLockedDescription,
+                  textAlign: TextAlign.center,
+                  style: body.text4Intrinsic.copyWith(
+                    color: textColors.base.whiteSecondary,
+                  ),
+                ),
+                const Spacer(),
+                SizedBox(
+                  width: double.infinity,
+                  child: AppButton(
+                    buttonKey: NavJournalKey.lockedBackHome,
+                    label: l10n.journalLockedBackHome,
+                    onPressed: () => context.go(Routes.home),
+                  ),
+                ),
+                16.verticalSpace,
+                TextButton(
+                  key: NavJournalKey.forgotPinButton,
+                  onPressed: () => context.read<JournalGateBloc>().add(
+                    const JournalGateEvent.forgotPinRequested(),
+                  ),
+                  child: Text(
+                    l10n.journalForgotPin,
+                    style: body.text3Intrinsic.copyWith(
+                      color: textColors.base.white,
+                    ),
+                  ),
+                ),
+                40.verticalSpace,
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

@@ -24,7 +24,8 @@ import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
-import 'package:lifelight/presentation/pin_setup/pin_setup_screen.dart';
+import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
 import 'package:lifelight/presentation/rectification/intro/rectification_intro_screen.dart';
@@ -60,7 +61,7 @@ const Set<String> _unauthenticatedPaths = {
   Routes.login,
   Routes.componentAudit,
   Routes.paywall,
-  Routes.pinSetup,
+  Routes.journalPin,
 };
 
 const Set<String> _authenticatedReachable = {
@@ -71,7 +72,7 @@ const Set<String> _authenticatedReachable = {
   Routes.paywall,
   Routes.ahaMoment,
   Routes.componentAudit,
-  Routes.pinSetup,
+  Routes.journalPin,
   Routes.settingReadingVoice,
   Routes.settingReadingDepth,
   Routes.rectification,
@@ -247,9 +248,13 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         },
       ),
       GoRoute(
-        path: Routes.pinSetup,
-        name: Routes.pinSetup,
-        builder: (context, state) => const PinSetupScreen(),
+        path: Routes.journalPin,
+        name: Routes.journalPin,
+        builder: (context, state) => BlocProvider<JournalGateBloc>(
+          create: (_) =>
+              sl<JournalGateBloc>()..add(const JournalGateEvent.started()),
+          child: const JournalPinScreen(),
+        ),
       ),
       GoRoute(
         path: Routes.componentAudit,

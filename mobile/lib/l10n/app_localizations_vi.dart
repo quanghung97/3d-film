@@ -1026,18 +1026,18 @@ class AppLocalizationsVi extends AppLocalizations {
       'Không thể bắt đầu yêu cầu này. Vui lòng thử lại.';
 
   @override
-  String get journalPinSetupTitle => 'Bảo vệ Nhật ký của bạn';
+  String get journalPinSetupTitle => 'Tạo mã PIN mới';
 
   @override
   String get journalPinSetupDescription =>
-      'Đặt mã PIN gồm 6 chữ số để niêm phong những chiêm nghiệm riêng tư trong kho lưu trữ vũ trụ.';
+      'Chọn mã PIN gồm 6 chữ số để giữ riêng tư cho nhật ký của bạn.';
 
   @override
-  String get journalPinConfirmTitle => 'Xác nhận mã PIN';
+  String get journalPinConfirmTitle => 'Xác nhận mã PIN của bạn';
 
   @override
   String get journalPinConfirmDescription =>
-      'Nhập lại mã PIN gồm 6 chữ số để xác nhận.';
+      'Nhập lại mã PIN để đảm bảo mã chính xác.';
 
   @override
   String get journalPinRequiredHint =>
@@ -1052,6 +1052,66 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get journalPinDeleteSemantics => 'Xóa chữ số';
+
+  @override
+  String get journalEnterPinTitle => 'Nhập mã PIN của bạn';
+
+  @override
+  String get journalEnterPinDescription =>
+      'Mở khóa biên niên sử chiêm tinh của bạn';
+
+  @override
+  String get journalSecureLedgerTitle => 'Sổ ghi bảo mật';
+
+  @override
+  String get journalProtectedTitle => 'Nhật ký của bạn đã được bảo vệ';
+
+  @override
+  String get journalProtectedDescription =>
+      'Mã PIN của bạn đã được tạo. Những chiêm nghiệm riêng tư của bạn giờ đã được bảo vệ.';
+
+  @override
+  String get journalProtectedCta => 'Xem Nhật ký';
+
+  @override
+  String get journalLockedAppBarTitle => 'Tạm khóa truy cập';
+
+  @override
+  String get journalLockedTitle => 'Nhật ký đã bị khóa';
+
+  @override
+  String get journalLockedCountdownLabel => 'Sai quá nhiều lần. Vui lòng chờ:';
+
+  @override
+  String get journalLockedDescription =>
+      'Vì lý do bảo mật, quyền truy cập tạm thời bị khóa để bảo vệ hồ sơ vũ trụ của bạn.';
+
+  @override
+  String get journalLockedBackHome => 'Về trang chủ';
+
+  @override
+  String get journalForgotPin => 'Quên mã PIN?';
+
+  @override
+  String get journalResetPinAppBarTitle => 'Đặt lại mã sổ ghi';
+
+  @override
+  String get journalResetPinTitle => 'Đặt lại mã PIN của bạn';
+
+  @override
+  String get journalResetPinDescription =>
+      'Để thiết lập con dấu mới, bạn cần xác thực lại bằng thông tin đăng nhập chính. Thao tác này sẽ ghi đè mã cũ.';
+
+  @override
+  String get journalResetPinWarning =>
+      'Lưu ý: Mã PIN cũ không thể khôi phục trong bất kỳ trường hợp nào để đảm bảo quyền riêng tư tuyệt đối.';
+
+  @override
+  String get journalPinWrongError => 'Mã PIN không đúng. Vui lòng thử lại.';
+
+  @override
+  String get journalReauthAccountMismatchError =>
+      'Lượt đăng nhập này thuộc về một tài khoản khác. Hãy đăng nhập bằng tài khoản có nhật ký bạn muốn mở khóa.';
 
   @override
   String get askLetterListTitle => 'Những lá thư của bạn';

@@ -1017,18 +1017,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t start this request. Please try again.';
 
   @override
-  String get journalPinSetupTitle => 'Protect Your Journal';
+  String get journalPinSetupTitle => 'Create a new PIN';
 
   @override
   String get journalPinSetupDescription =>
-      'Set a 6-digit PIN to seal your private reflections in the cosmic vault.';
+      'Choose a 6-digit PIN to keep your journal private.';
 
   @override
-  String get journalPinConfirmTitle => 'Confirm Your PIN';
+  String get journalPinConfirmTitle => 'Confirm your PIN';
 
   @override
   String get journalPinConfirmDescription =>
-      'Enter your 6-digit PIN again to make sure you remember it.';
+      'Enter your PIN again to make sure it\'s correct.';
 
   @override
   String get journalPinRequiredHint =>
@@ -1043,6 +1043,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journalPinDeleteSemantics => 'Delete digit';
+
+  @override
+  String get journalEnterPinTitle => 'Enter Your PIN';
+
+  @override
+  String get journalEnterPinDescription =>
+      'Unlock your astrological chronicler';
+
+  @override
+  String get journalSecureLedgerTitle => 'Secure Ledger';
+
+  @override
+  String get journalProtectedTitle => 'Your Journal Is Protected';
+
+  @override
+  String get journalProtectedDescription =>
+      'Your PIN has been created. Your private reflections are now protected.';
+
+  @override
+  String get journalProtectedCta => 'View Journal';
+
+  @override
+  String get journalLockedAppBarTitle => 'Access Suspended';
+
+  @override
+  String get journalLockedTitle => 'Journal Locked';
+
+  @override
+  String get journalLockedCountdownLabel =>
+      'Too many incorrect attempts. Please wait:';
+
+  @override
+  String get journalLockedDescription =>
+      'For security, access is temporarily locked to protect your cosmic records.';
+
+  @override
+  String get journalLockedBackHome => 'Back to home';
+
+  @override
+  String get journalForgotPin => 'Forgot PIN?';
+
+  @override
+  String get journalResetPinAppBarTitle => 'Reset Ledger Code';
+
+  @override
+  String get journalResetPinTitle => 'Reset Your PIN';
+
+  @override
+  String get journalResetPinDescription =>
+      'To setup a new seal, you must authenticate again using your master credentials. This will overwrite previous codes.';
+
+  @override
+  String get journalResetPinWarning =>
+      'Important: Your old PIN cannot be recovered under any circumstance to ensure absolute privacy.';
+
+  @override
+  String get journalPinWrongError => 'Incorrect PIN. Please try again.';
+
+  @override
+  String get journalReauthAccountMismatchError =>
+      'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.';
 
   @override
   String get askLetterListTitle => 'Your Letters';

@@ -78,6 +78,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     icon: AppIconColors(
       secondary: tokens.icon.iconBlue,
       onDark: tokens.button.btPrimary,
+      white: tokens.icon.iconWhite,
     ),
     input: AppInputColors(
       background: tokens.background.bgInput,
@@ -429,7 +430,11 @@ final class AppChipColors {
 
 @immutable
 final class AppIconColors {
-  const AppIconColors({required this.secondary, required this.onDark});
+  const AppIconColors({
+    required this.secondary,
+    required this.onDark,
+    required this.white,
+  });
 
   final Color secondary;
 
@@ -438,14 +443,21 @@ final class AppIconColors {
   /// button surface, this one paints content on top of a dark surface.
   final Color onDark;
 
-  AppIconColors copyWith({Color? secondary, Color? onDark}) => AppIconColors(
-    secondary: secondary ?? this.secondary,
-    onDark: onDark ?? this.onDark,
-  );
+  /// `#E8E3D9` — warm off-white icon/glyph tint (e.g. `AppPinKeyboard` digits
+  /// and delete glyph), bound to the generated `icon.iconWhite` token.
+  final Color white;
+
+  AppIconColors copyWith({Color? secondary, Color? onDark, Color? white}) =>
+      AppIconColors(
+        secondary: secondary ?? this.secondary,
+        onDark: onDark ?? this.onDark,
+        white: white ?? this.white,
+      );
 
   AppIconColors lerp(AppIconColors other, double t) => AppIconColors(
     secondary: Color.lerp(secondary, other.secondary, t)!,
     onDark: Color.lerp(onDark, other.onDark, t)!,
+    white: Color.lerp(white, other.white, t)!,
   );
 }
 

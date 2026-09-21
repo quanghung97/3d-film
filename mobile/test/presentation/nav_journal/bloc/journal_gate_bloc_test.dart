@@ -1,0 +1,661 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/auth/i_social_auth_service.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
+import 'package:lifelight/domain/journal/entities/journal_entry.dart';
+import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
+import 'package:lifelight/domain/payment/i_payment_repository.dart';
+import 'package:lifelight/domain/user/i_user_repository.dart';
+import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+
+/// Exact wire contract, per `contracts/journal/wire-golden.json` and
+/// `journal.service.ts` `assertUnlocked()`/`lockedException()`:
+/// - no PIN set              -> 400 VAL-001, meta.reason == 'journal_pin_required'
+/// - PIN set, not unlocked   -> 401 AUTH-013 (never AUTH-001 — that would force-logout)
+/// - locked out              -> 423 AUTH-004, meta.lockedUntil
+final _needSetPinError = ApiException.fromResponse(
+  const ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(code: 'VAL-001', meta: {'reason': 'journal_pin_required'}),
+  ),
+);
+
+final _needUnlockError = ApiException.fromResponse(
+  const ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(code: 'AUTH-013'),
+  ),
+);
+
+ApiException _lockedError(DateTime lockedUntil) => ApiException.fromResponse(
+  ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(
+      code: 'AUTH-004',
+      meta: {'lockedUntil': lockedUntil.toIso8601String()},
+    ),
+  ),
+);
+
+void main() {
+  group('checking', () {
+    test(
+      'probe reporting journal_pin_required (VAL-001) goes to needSetPin',
+      () async {
+        final bloc = _bloc(
+          journalRepository: _FakeJournalRepository(
+            getEntriesError: _needSetPinError,
+          ),
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(const JournalGateEvent.started());
+        await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+        expect(bloc.state, isA<JournalGateNeedSetPin>());
+      },
+    );
+
+    test('probe reporting AUTH-013 goes to needUnlock', () async {
+      final bloc = _bloc(
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+        ),
+      );
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalGateEvent.started());
+      await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+      expect(bloc.state, isA<JournalGateNeedUnlock>());
+    });
+
+    test(
+      'REGRESSION: AUTH-013 never reaches an unauthorized/logout path — it is an '
+      'ordinary re-lock, not a dead session (this is exactly the defect that used '
+      'to force-logout the whole app on an idle re-lock)',
+      () async {
+        final authBloc = await _authenticatedAuthBloc();
+        addTearDown(authBloc.close);
+        final bloc = _bloc(
+          authBloc: authBloc,
+          journalRepository: _FakeJournalRepository(
+            getEntriesError: _needUnlockError,
+          ),
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(const JournalGateEvent.started());
+        await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+        expect(bloc.state, isA<JournalGateNeedUnlock>());
+        // The account-wide session must stay untouched.
+        expect(authBloc.state.isAuthenticated, isTrue);
+        expect(authBloc.state.user?.id, 'user-1');
+
+        // Assert the CLASSIFICATION too, not just this bloc's routing. The
+        // bloc branches on `e.code`, so it would keep passing even if the
+        // AUTH-013 -> locked mapping were deleted — while every other
+        // consumer silently regressed to `unauthorized`, which is what drives
+        // session teardown and the bounce to sign-in.
+        expect(_needUnlockError.kind, ApiExceptionKind.locked);
+        expect(_needUnlockError.isUnauthorized, isFalse);
+        expect(
+          AppErrorCodeConstants.requiresForceLogout(
+            AppErrorCodeConstants.journalUnlockRequired,
+          ),
+          isFalse,
+        );
+      },
+    );
+
+    test(
+      'probe reporting AUTH-004 goes straight to locked with lockedUntil',
+      () async {
+        final lockedUntil = DateTime.now().toUtc().subtract(
+          const Duration(seconds: 1),
+        );
+        final bloc = _bloc(
+          journalRepository: _FakeJournalRepository(
+            getEntriesError: _lockedError(lockedUntil),
+          ),
+        );
+        addTearDown(bloc.close);
+
+        bloc.add(const JournalGateEvent.started());
+        await bloc.stream.firstWhere((s) => s is JournalGateLocked);
+
+        expect((bloc.state as JournalGateLocked).lockedUntil, lockedUntil);
+      },
+    );
+
+    test('a successful probe goes straight to unlocked', () async {
+      final journalRepository = _FakeJournalRepository(getEntriesError: null);
+      final bloc = _bloc(journalRepository: journalRepository);
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalGateEvent.started());
+      await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+      expect(bloc.state, isA<JournalGateUnlocked>());
+      expect(journalRepository.getEntriesCalls, 1);
+    });
+  });
+
+  group('set pin', () {
+    test(
+      '6 digits transitions to confirmPin holding the first entry',
+      () async {
+        final bloc = _bloc()..add(const JournalGateEvent.started());
+        addTearDown(bloc.close);
+        await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+
+        expect((bloc.state as JournalGateConfirmPin).firstPin, '123456');
+      },
+    );
+
+    test('mismatched confirm returns to needSetPin with an error', () async {
+      final bloc = _bloc()..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+
+      for (final digit in [6, 5, 4, 3, 2, 1]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+      final state = bloc.state as JournalGateNeedSetPin;
+      expect(state.error, isNotNull);
+      expect(state.pin, isEmpty);
+    });
+
+    test('matching confirm calls setPin and reaches success', () async {
+      final journalRepository = _FakeJournalRepository();
+      final bloc = _bloc(journalRepository: journalRepository)
+        ..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateSuccess);
+
+      expect(journalRepository.setPinCalls, 1);
+      expect(journalRepository.resetPinCalls, 0);
+
+      bloc.add(const JournalGateEvent.successAcknowledged());
+      await bloc.stream.firstWhere((s) => s is JournalGateUnlocked);
+      expect(bloc.state, isA<JournalGateUnlocked>());
+    });
+
+    test(
+      'reconciles journal_pin_already_set into needUnlock instead of failing '
+      '(the probe can still be stale between the checking call and the submit, '
+      'e.g. set on another device in between)',
+      () async {
+        final journalRepository = _FakeJournalRepository(
+          setPinError: ApiException.fromResponse(
+            const ApiResponse<dynamic>(
+              success: false,
+              message: '',
+              error: ApiError(
+                code: 'VAL-001',
+                meta: {'reason': 'journal_pin_already_set'},
+              ),
+            ),
+          ),
+        );
+        final bloc = _bloc(journalRepository: journalRepository)
+          ..add(const JournalGateEvent.started());
+        addTearDown(bloc.close);
+        await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+
+        expect(bloc.state, isA<JournalGateNeedUnlock>());
+      },
+    );
+  });
+
+  group('unlock', () {
+    test('correct pin calls unlock and reaches unlocked', () async {
+      final journalRepository = _FakeJournalRepository(
+        getEntriesError: _needUnlockError,
+      );
+      final bloc = _bloc(journalRepository: journalRepository)
+        ..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateUnlocked);
+
+      expect(journalRepository.unlockCalls, 1);
+    });
+
+    test(
+      'wrong pin (still has attempts) stays needUnlock with an error',
+      () async {
+        final journalRepository = _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+          unlockError: ApiException.fromResponse(
+            const ApiResponse<dynamic>(
+              success: false,
+              message: '',
+              error: ApiError(code: 'VAL-001', meta: {'reason': 'wrong_pin'}),
+            ),
+          ),
+        );
+        final bloc = _bloc(journalRepository: journalRepository)
+          ..add(const JournalGateEvent.started());
+        addTearDown(bloc.close);
+        await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere(
+          (s) => s is JournalGateNeedUnlock && s.error != null,
+        );
+
+        final state = bloc.state as JournalGateNeedUnlock;
+        expect(state.error, isNotNull);
+        expect(state.pin, isEmpty);
+      },
+    );
+
+    test(
+      '423 with lockedUntil transitions to locked and counts down',
+      () async {
+        final lockedUntil = DateTime.now().toUtc().add(
+          const Duration(seconds: 2),
+        );
+        final journalRepository = _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+          unlockError: _lockedError(lockedUntil),
+        );
+        final bloc = _bloc(journalRepository: journalRepository)
+          ..add(const JournalGateEvent.started());
+        addTearDown(bloc.close);
+        await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere((s) => s is JournalGateLocked);
+        expect((bloc.state as JournalGateLocked).lockedUntil, lockedUntil);
+
+        await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+        expect(bloc.state, isA<JournalGateNeedUnlock>());
+      },
+      timeout: const Timeout(Duration(seconds: 10)),
+    );
+  });
+
+  group('forgot PIN / re-auth', () {
+    test('forgotPinRequested from needUnlock goes to reauth', () async {
+      final bloc = _bloc(
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+      bloc.add(const JournalGateEvent.forgotPinRequested());
+      await bloc.stream.firstWhere((s) => s is JournalGateReauth);
+
+      expect(bloc.state, isA<JournalGateReauth>());
+    });
+
+    test(
+      'reauth with a DIFFERENT account does not adopt the session and reports a mismatch',
+      () async {
+        final authBloc = await _authenticatedAuthBloc(userId: 'current-user');
+        final authRepository = _FakeAuthRepository(
+          session: _sessionFor('other-user'),
+        );
+        final localAuthSession = LocalAuthSessionStore(_InMemorySecureStore());
+        final bloc = _bloc(
+          authBloc: authBloc,
+          authRepository: authRepository,
+          localAuthSession: localAuthSession,
+          journalRepository: _FakeJournalRepository(
+            getEntriesError: _needUnlockError,
+          ),
+        )..add(const JournalGateEvent.started());
+        addTearDown(bloc.close);
+        addTearDown(authBloc.close);
+        await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+        bloc.add(const JournalGateEvent.forgotPinRequested());
+        await bloc.stream.firstWhere((s) => s is JournalGateReauth);
+
+        bloc.add(
+          const JournalGateEvent.reauthRequested(SocialAuthProvider.google),
+        );
+        await bloc.stream.firstWhere(
+          (s) => s is JournalGateReauth && s.error != null,
+        );
+
+        expect(authRepository.loginCalls, 1);
+        // The mismatched session must never be adopted.
+        expect(authBloc.state.user?.id, 'current-user');
+      },
+    );
+
+    test(
+      'reauth with the SAME account adopts the session and moves to a fresh needSetPin(isReset)',
+      () async {
+        final authBloc = await _authenticatedAuthBloc(userId: 'same-user');
+        final authRepository = _FakeAuthRepository(
+          session: _sessionFor('same-user'),
+        );
+        final localAuthSession = LocalAuthSessionStore(_InMemorySecureStore());
+        final journalRepository = _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+        );
+        final bloc = _bloc(
+          authBloc: authBloc,
+          authRepository: authRepository,
+          localAuthSession: localAuthSession,
+          journalRepository: journalRepository,
+        )..add(const JournalGateEvent.started());
+        addTearDown(bloc.close);
+        addTearDown(authBloc.close);
+        await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+        bloc.add(const JournalGateEvent.forgotPinRequested());
+        await bloc.stream.firstWhere((s) => s is JournalGateReauth);
+
+        bloc.add(
+          const JournalGateEvent.reauthRequested(SocialAuthProvider.google),
+        );
+        await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+        final state = bloc.state as JournalGateNeedSetPin;
+        expect(state.isReset, isTrue);
+        // Re-derived, not resumed: the gate must go through set/confirm/reset
+        // again rather than assuming the previous unlocked state still holds.
+        final restored = await localAuthSession.read();
+        expect(restored?.cachedUser.id, 'same-user');
+
+        // Completing the reset PIN flow must call resetPin, not setPin.
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere((s) => s is JournalGateSuccess);
+
+        expect(journalRepository.resetPinCalls, 1);
+        expect(journalRepository.setPinCalls, 0);
+      },
+    );
+  });
+}
+
+JournalGateBloc _bloc({
+  IJournalRepository? journalRepository,
+  ISocialAuthService? socialAuthService,
+  IAuthRepository? authRepository,
+  AuthBloc? authBloc,
+  LocalAuthSessionStore? localAuthSession,
+}) {
+  return JournalGateBloc(
+    journalRepository ?? _FakeJournalRepository(),
+    socialAuthService ?? _FakeSocialAuthService(),
+    authRepository ?? _FakeAuthRepository(),
+    authBloc ?? _unauthenticatedAuthBloc(),
+    localAuthSession ?? LocalAuthSessionStore(_InMemorySecureStore()),
+  );
+}
+
+AuthBloc _unauthenticatedAuthBloc() => AuthBloc(
+  _UnusedAuthRepository(),
+  LocalAuthSessionStore(_InMemorySecureStore()),
+  _UnusedUserRepository(),
+  _UnusedPaymentRepository(),
+);
+
+Future<AuthBloc> _authenticatedAuthBloc({String userId = 'user-1'}) async {
+  final bloc = _unauthenticatedAuthBloc();
+  bloc.add(AuthEvent.sessionAdopted(_sessionFor(userId)));
+  await bloc.stream.firstWhere((s) => s.user?.id == userId);
+  return bloc;
+}
+
+final class _UnusedAuthRepository implements IAuthRepository {
+  @override
+  Future<void> logout() => throw UnimplementedError();
+
+  @override
+  Future<AuthSessionEntity> loginWithSocial({
+    required String provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+    String? authorizationCode,
+    String? fullName,
+  }) => throw UnimplementedError();
+}
+
+final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
+
+  @override
+  Future<UserEntity> fetchMe() => throw UnimplementedError();
+}
+
+final class _UnusedPaymentRepository implements IPaymentRepository {
+  @override
+  Future<PaymentStateSnapshotEntity> getEntitlement() =>
+      throw UnimplementedError();
+
+  @override
+  Future<PaymentStateSnapshotEntity> restore({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<PaymentStateSnapshotEntity> verify({
+    required StorePaymentProvider provider,
+    required StoreProductId productRef,
+    required String receiptData,
+  }) => throw UnimplementedError();
+}
+
+AuthSessionEntity _sessionFor(String userId) => AuthSessionEntity(
+  accessToken: 'access-$userId',
+  refreshToken: 'refresh-$userId',
+  user: UserEntity(
+    id: userId,
+    isNewUser: false,
+    hasCompletedOnboarding: true,
+    language: 'en',
+  ),
+  isNewUser: false,
+  hasCompletedOnboarding: true,
+  language: 'en',
+  entitlement: const EntitlementEntity(
+    plan: PaymentPlan.free,
+    preferredInterpretationStyle: ReadingVoiceEnum.digitalSoulmate,
+    preferredInterpretationLength: ReadingDepthEnum.brief,
+    ahaConsumed: false,
+  ),
+);
+
+final class _FakeJournalRepository implements IJournalRepository {
+  _FakeJournalRepository({
+    this.setPinError,
+    this.unlockError,
+    Object? getEntriesError = _unset,
+  }) : getEntriesError = identical(getEntriesError, _unset)
+           ? _needSetPinError
+           : getEntriesError as ApiException?;
+
+  /// Sentinel distinguishing "caller didn't pass `getEntriesError`" (defaults
+  /// to the "no PIN set" contract) from "caller explicitly passed `null`"
+  /// (the probe succeeds — already unlocked). Default parameter values must
+  /// be compile-time constants, so this can't default straight to the
+  /// non-const [_needSetPinError].
+  static const Object _unset = Object();
+
+  final ApiException? setPinError;
+  final ApiException? unlockError;
+
+  /// The checking probe's outcome (`getEntries`). `null` means it succeeds
+  /// (already unlocked); defaults to the "no PIN set" contract.
+  final ApiException? getEntriesError;
+
+  int setPinCalls = 0;
+  int resetPinCalls = 0;
+  int unlockCalls = 0;
+  int getEntriesCalls = 0;
+
+  @override
+  Future<void> setPin({required String pin, required String confirmPin}) async {
+    setPinCalls++;
+    if (setPinError != null) throw setPinError!;
+  }
+
+  @override
+  Future<void> resetPin({
+    required String pin,
+    required String confirmPin,
+  }) async {
+    resetPinCalls++;
+  }
+
+  @override
+  Future<void> unlock({required String pin}) async {
+    unlockCalls++;
+    if (unlockError != null) throw unlockError!;
+  }
+
+  @override
+  Future<JournalEntry> createEntry({required String body, String? title}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> deleteEntry(String id) => throw UnimplementedError();
+
+  @override
+  Future<List<JournalCalendarDay>> getCalendarMonth(String month) =>
+      throw UnimplementedError();
+
+  @override
+  Future<JournalEntryPage> getEntries({
+    int page = 1,
+    int limit = IJournalRepository.defaultPageSize,
+    String? day,
+  }) async {
+    getEntriesCalls++;
+    if (getEntriesError != null) throw getEntriesError!;
+    return JournalEntryPage(
+      entries: const [],
+      page: page,
+      limit: limit,
+      total: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+    );
+  }
+
+  @override
+  Future<bool> toggleAiOptin() => throw UnimplementedError();
+
+  @override
+  Future<JournalEntry> updateEntry(
+    String id, {
+    required String body,
+    String? title,
+  }) => throw UnimplementedError();
+}
+
+final class _FakeSocialAuthService implements ISocialAuthService {
+  _FakeSocialAuthService();
+
+  @override
+  Future<SocialSignInResult> signIn(String provider) async =>
+      const SocialSignInResult(idToken: 'id-token');
+
+  @override
+  Future<void> signOut() async {}
+}
+
+final class _FakeAuthRepository implements IAuthRepository {
+  _FakeAuthRepository({this.session});
+
+  final AuthSessionEntity? session;
+  int loginCalls = 0;
+
+  @override
+  Future<void> logout() => throw UnimplementedError();
+
+  @override
+  Future<AuthSessionEntity> loginWithSocial({
+    required String provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+    String? authorizationCode,
+    String? fullName,
+  }) async {
+    loginCalls++;
+    return session ?? _sessionFor('reauth-user');
+  }
+}
+
+final class _InMemorySecureStore implements SecureStore {
+  final Map<String, String> _values = {};
+
+  @override
+  Future<void> delete(String key) async => _values.remove(key);
+
+  @override
+  Future<String?> read(String key) async => _values[key];
+
+  @override
+  Future<void> write(String key, String value) async => _values[key] = value;
+}

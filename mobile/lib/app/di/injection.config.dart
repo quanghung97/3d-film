@@ -87,6 +87,7 @@ import '../../presentation/nav_conversation/conversation_list/bloc/conversation_
     as _i252;
 import '../../presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart'
     as _i209;
+import '../../presentation/nav_journal/bloc/journal_gate_bloc.dart' as _i237;
 import '../../presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart'
     as _i988;
 import '../../presentation/notification/bloc/notification_list_bloc.dart'
@@ -304,6 +305,15 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i912.PaywallBloc(
         gh<_i525.IIapService>(),
         gh<_i46.IPaymentRepository>(),
+      ),
+    );
+    gh.factory<_i237.JournalGateBloc>(
+      () => _i237.JournalGateBloc(
+        gh<_i794.IJournalRepository>(),
+        gh<_i791.ISocialAuthService>(),
+        gh<_i367.IAuthRepository>(),
+        gh<_i138.AuthBloc>(),
+        gh<_i541.LocalAuthSessionStore>(),
       ),
     );
     gh.factory<_i778.UserProfileBloc>(

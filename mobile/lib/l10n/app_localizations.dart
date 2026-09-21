@@ -1847,25 +1847,25 @@ abstract class AppLocalizations {
   /// No description provided for @journalPinSetupTitle.
   ///
   /// In en, this message translates to:
-  /// **'Protect Your Journal'**
+  /// **'Create a new PIN'**
   String get journalPinSetupTitle;
 
   /// No description provided for @journalPinSetupDescription.
   ///
   /// In en, this message translates to:
-  /// **'Set a 6-digit PIN to seal your private reflections in the cosmic vault.'**
+  /// **'Choose a 6-digit PIN to keep your journal private.'**
   String get journalPinSetupDescription;
 
   /// No description provided for @journalPinConfirmTitle.
   ///
   /// In en, this message translates to:
-  /// **'Confirm Your PIN'**
+  /// **'Confirm your PIN'**
   String get journalPinConfirmTitle;
 
   /// No description provided for @journalPinConfirmDescription.
   ///
   /// In en, this message translates to:
-  /// **'Enter your 6-digit PIN again to make sure you remember it.'**
+  /// **'Enter your PIN again to make sure it\'s correct.'**
   String get journalPinConfirmDescription;
 
   /// No description provided for @journalPinRequiredHint.
@@ -1891,6 +1891,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete digit'**
   String get journalPinDeleteSemantics;
+
+  /// G-04 unlock screen title
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Your PIN'**
+  String get journalEnterPinTitle;
+
+  /// G-04 unlock screen description
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock your astrological chronicler'**
+  String get journalEnterPinDescription;
+
+  /// G-04 app bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Secure Ledger'**
+  String get journalSecureLedgerTitle;
+
+  /// G-03 success modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Your Journal Is Protected'**
+  String get journalProtectedTitle;
+
+  /// G-03 success modal description
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN has been created. Your private reflections are now protected.'**
+  String get journalProtectedDescription;
+
+  /// G-03 success modal CTA
+  ///
+  /// In en, this message translates to:
+  /// **'View Journal'**
+  String get journalProtectedCta;
+
+  /// G-05 app bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Access Suspended'**
+  String get journalLockedAppBarTitle;
+
+  /// G-05 headline
+  ///
+  /// In en, this message translates to:
+  /// **'Journal Locked'**
+  String get journalLockedTitle;
+
+  /// G-05 countdown label
+  ///
+  /// In en, this message translates to:
+  /// **'Too many incorrect attempts. Please wait:'**
+  String get journalLockedCountdownLabel;
+
+  /// G-05 supporting copy
+  ///
+  /// In en, this message translates to:
+  /// **'For security, access is temporarily locked to protect your cosmic records.'**
+  String get journalLockedDescription;
+
+  /// G-05 primary action
+  ///
+  /// In en, this message translates to:
+  /// **'Back to home'**
+  String get journalLockedBackHome;
+
+  /// Link shown on G-04/G-05 to start forgot-PIN re-auth
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot PIN?'**
+  String get journalForgotPin;
+
+  /// G-06 app bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Ledger Code'**
+  String get journalResetPinAppBarTitle;
+
+  /// G-06 headline
+  ///
+  /// In en, this message translates to:
+  /// **'Reset Your PIN'**
+  String get journalResetPinTitle;
+
+  /// G-06 supporting copy
+  ///
+  /// In en, this message translates to:
+  /// **'To setup a new seal, you must authenticate again using your master credentials. This will overwrite previous codes.'**
+  String get journalResetPinDescription;
+
+  /// G-06 warning copy
+  ///
+  /// In en, this message translates to:
+  /// **'Important: Your old PIN cannot be recovered under any circumstance to ensure absolute privacy.'**
+  String get journalResetPinWarning;
+
+  /// Shown on G-04 after a wrong-PIN unlock attempt
+  ///
+  /// In en, this message translates to:
+  /// **'Incorrect PIN. Please try again.'**
+  String get journalPinWrongError;
+
+  /// Shown on G-06 when the re-authenticated identity differs from the signed-in account
+  ///
+  /// In en, this message translates to:
+  /// **'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.'**
+  String get journalReauthAccountMismatchError;
 
   /// Ask letter inbox title
   ///

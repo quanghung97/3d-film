@@ -45,7 +45,9 @@ abstract final class Routes {
 
   static const String ahaMoment = '/aha-moment';
 
-  static const String pinSetup = '/pin-setup';
+  /// Flow G journal PIN gate (G-01..G-06): full-screen route, no bottom-nav
+  /// in Figma (Q-8).
+  static const String journalPin = '/journal-pin';
 
   /// Developer-only design-system gallery, reached from the welcome screen.
   /// Not part of any user journey.
