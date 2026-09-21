@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/app_calendar_month.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -48,25 +49,34 @@ class JournalCalendarView extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
-          AppCalendarMonth(
-            key: NavJournalKey.calendarMonth,
-            month: month,
-            hasJournalDays: hasJournalDays,
-            selectedDay: selectedDay,
-            onDaySelected: onDaySelected,
-            onPrevMonth: onPrevMonth,
-            onNextMonth: onNextMonth,
-            prevMonthKey: NavJournalKey.calendarPrevMonth,
-            nextMonthKey: NavJournalKey.calendarNextMonth,
-            dayKeyBuilder: NavJournalKey.calendarDay,
-            weekdayLabels: [
-              l10n.journalCalendarWeekdaySu,
-              l10n.journalCalendarWeekdayMo,
-              l10n.journalCalendarWeekdayTu,
-              l10n.journalCalendarWeekdayWe,
-              l10n.journalCalendarWeekdayTh,
-              l10n.journalCalendarWeekdayFr,
-              l10n.journalCalendarWeekdaySa,
+          // Figma `363:12018` wraps the grid in DialogBg (`720:9110`) — the
+          // parchment panel. Without it the month sits on the bare starfield
+          // and the dark day numbers are hard to read, the same way the entry
+          // cards were before they got their paper fill.
+          Stack(
+            children: [
+              const Positioned.fill(child: AppDialogBg()),
+              AppCalendarMonth(
+                key: NavJournalKey.calendarMonth,
+                month: month,
+                hasJournalDays: hasJournalDays,
+                selectedDay: selectedDay,
+                onDaySelected: onDaySelected,
+                onPrevMonth: onPrevMonth,
+                onNextMonth: onNextMonth,
+                prevMonthKey: NavJournalKey.calendarPrevMonth,
+                nextMonthKey: NavJournalKey.calendarNextMonth,
+                dayKeyBuilder: NavJournalKey.calendarDay,
+                weekdayLabels: [
+                  l10n.journalCalendarWeekdaySu,
+                  l10n.journalCalendarWeekdayMo,
+                  l10n.journalCalendarWeekdayTu,
+                  l10n.journalCalendarWeekdayWe,
+                  l10n.journalCalendarWeekdayTh,
+                  l10n.journalCalendarWeekdayFr,
+                  l10n.journalCalendarWeekdaySa,
+                ],
+              ),
             ],
           ),
           SizedBox(height: AppSpacing.xl),

@@ -59,6 +59,9 @@ class _JournalListScreenState extends State<JournalListScreen> {
             height: 53.h,
           ),
         ),
+        // Figma `332:9769`: the top bar ends at y=129 and the view selector
+        // starts at y=141.
+        SizedBox(height: AppSpacing.md),
         BlocBuilder<JournalListBloc, JournalListState>(
           buildWhen: (previous, current) => previous.tab != current.tab,
           builder: (context, state) => AppSegmentedTabs(
