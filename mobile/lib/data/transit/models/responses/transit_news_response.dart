@@ -111,9 +111,17 @@ abstract class TransitAspectResponse with _$TransitAspectResponse {
     required int aspectHouse,
 
     /// The backend's derived Western wording under
-    /// `westernEquivalentAspectType`. `UNKNOWN` is an official wire value
-    /// here, so no `unknownEnumValue` fallback is needed.
-    required WesternEquivalentAspectType westernEquivalentAspectType,
+    /// `westernEquivalentAspectType`.
+    ///
+    /// `UNKNOWN` is an official wire value, but the field is still optional
+    /// with an `unknown` default: a backend older than the derivation omits
+    /// it entirely, and a required enum would throw on the whole payload —
+    /// blanking the section over one absent display label. Western mode then
+    /// falls back to neutral "aspects" wording; Vedic is unaffected, since it
+    /// renders from [aspectHouse].
+    @JsonKey(unknownEnumValue: WesternEquivalentAspectType.unknown)
+    @Default(WesternEquivalentAspectType.unknown)
+    WesternEquivalentAspectType westernEquivalentAspectType,
 
     /// Whether the casting planet is retrograde, under `aspectingRetrograde`.
     required bool aspectingRetrograde,

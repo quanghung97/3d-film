@@ -103,6 +103,25 @@ describe('TransitNewsService.getLatest', () => {
     expect(eventsArg.timezone).toBe('Asia/Ho_Chi_Minh');
   });
 
+  it('asks the partner for only the rows the hero renders, rather than a '
+    + 'fortnight it discards', async () => {
+    const { service, vedicRest } = await setup(makeUser());
+    await service.getLatest('u1');
+
+    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].limit).toBe(3);
+    expect(vedicRest.getPanchangaAspects.mock.calls[0][0].limit).toBe(3);
+  });
+
+  it('leaves the filterable reads on their own limit, which the hero cap '
+    + 'must not narrow', async () => {
+    const { service, vedicRest } = await setup(makeUser());
+    await service.getEvents('u1');
+    await service.getAspects('u1', { limit: 50 });
+
+    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].limit).toBe(100);
+    expect(vedicRest.getPanchangaAspects.mock.calls[0][0].limit).toBe(50);
+  });
+
   it('falls back to UTC when the user has no timezone', async () => {
     const { service, vedicRest } = await setup(makeUser({ timezone: null }));
     await service.getLatest('u1');

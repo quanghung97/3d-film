@@ -8,6 +8,7 @@ import type {
 import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
 import { User } from '@/modules/users/entities/user.entity';
 
+import { TRANSIT_NEWS_LATEST_LIMIT } from '../constants';
 import { TransitAspectDto } from '../dto';
 import {
   ASPECT_SOURCE_PARASHARA_DRISHTI,
@@ -84,11 +85,17 @@ export class TransitNewsService {
   /**
    * Combined read for the home hero: events + aspects in one payload. Journal
    * mode users still see news (no AUTH gate here). Never throws on an empty payload.
+   *
+   * Each kind is limited to `TRANSIT_NEWS_LATEST_LIMIT` at the partner query
+   * itself, not sliced after the fact: the hero renders that many rows and
+   * discards the rest, so fetching a fortnight of them wastes partner quota
+   * and payload on every view. The filterable `getEvents`/`getAspects` reads
+   * are unaffected and keep their own `limit`.
    */
   async getLatest(userId: string): Promise<TransitNewsResponse> {
     const [events, aspects] = await Promise.all([
-      this.getEvents(userId),
-      this.getAspects(userId),
+      this.getEvents(userId, { limit: TRANSIT_NEWS_LATEST_LIMIT }),
+      this.getAspects(userId, { limit: TRANSIT_NEWS_LATEST_LIMIT }),
     ]);
     return {
       events: events.events,

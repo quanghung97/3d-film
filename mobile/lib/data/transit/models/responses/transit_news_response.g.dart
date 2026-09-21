@@ -123,10 +123,13 @@ _TransitAspectResponse _$TransitAspectResponseFromJson(
     unknownValue: ZodiacSign.unknown,
   ),
   aspectHouse: (json['aspectHouse'] as num).toInt(),
-  westernEquivalentAspectType: $enumDecode(
-    _$WesternEquivalentAspectTypeEnumMap,
-    json['westernEquivalentAspectType'],
-  ),
+  westernEquivalentAspectType:
+      $enumDecodeNullable(
+        _$WesternEquivalentAspectTypeEnumMap,
+        json['westernEquivalentAspectType'],
+        unknownValue: WesternEquivalentAspectType.unknown,
+      ) ??
+      WesternEquivalentAspectType.unknown,
   aspectingRetrograde: json['aspectingRetrograde'] as bool,
   aspectedRetrograde: json['aspectedRetrograde'] as bool,
   entryAtUtc: json['entryAtUtc'] as String,

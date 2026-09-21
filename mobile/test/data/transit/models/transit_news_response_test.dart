@@ -261,6 +261,35 @@ void main() {
       expect(aspects.first.identityKey, isNot(aspects.last.identityKey));
     });
 
+    test('parses an aspect from a backend older than the derivation, rather '
+        'than throwing and blanking the whole section', () {
+      // The regression: westernEquivalentAspectType was `required`, so a
+      // payload without it threw ArgumentError. The repository rethrew that
+      // as ApiException, the cubit mapped it to `failure`, and Home hid the
+      // section — a whole empty feed over one absent display label.
+      final legacy = Map<String, dynamic>.from(aspectJson())
+        ..remove('westernEquivalentAspectType')
+        ..remove('aspectSource');
+
+      final response = parse(
+        events: <dynamic>[eventJson()],
+        aspects: <dynamic>[legacy],
+      );
+
+      expect(response.toEntities(), hasLength(1));
+      final aspect = response.toAspects().single;
+      expect(
+        aspect.westernEquivalentAspectType,
+        WesternEquivalentAspectType.unknown,
+      );
+      expect(
+        aspect.aspectHouse,
+        7,
+        reason: 'vedic wording still renders — it reads the house, not the '
+            'derived western label',
+      );
+    });
+
     test('maps a feed with no aspects to none, which is a valid state', () {
       expect(parse(events: <dynamic>[eventJson()]).toAspects(), isEmpty);
     });
