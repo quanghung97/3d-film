@@ -1,0 +1,50 @@
+{
+  "calendarMonth": [
+    {
+      "day": "<day>",
+      "hasJournal": true
+    }
+  ],
+  "createEntryRequest": {
+    "body": "wire body",
+    "title": "Wire title"
+  },
+  "entriesPageMeta": {
+    "page": 1,
+    "limit": 1,
+    "total": 2,
+    "totalPages": 2,
+    "hasNextPage": true,
+    "hasPrevPage": false
+  },
+  "entryWithTitle": {
+    "id": "<normalized>",
+    "calendarDayId": "<normalized>",
+    "body": "wire body",
+    "title": "Wire title",
+    "entryTimestamp": "<timestamp>",
+    "createdAt": "<timestamp>",
+    "updatedAt": "<timestamp>"
+  },
+  "entryWithoutTitle": {
+    "id": "<normalized>",
+    "calendarDayId": "<normalized>",
+    "body": "wire body untitled",
+    "title": null,
+    "entryTimestamp": "<timestamp>",
+    "createdAt": "<timestamp>",
+    "updatedAt": "<timestamp>"
+  },
+  "lockedError": {
+    "success": false,
+    "message": "Too many incorrect PIN attempts — the journal is locked for 3 hours",
+    "data": null,
+    "error": {
+      "code": "AUTH-004",
+      "fields": {},
+      "meta": {
+        "lockedUntil": "<timestamp>"
+      }
+    }
+  }
+}

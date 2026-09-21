@@ -77,6 +77,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
             ? this.i18n.translate(`errors.${FALLBACK_CODE}`, { lang })
             : translated,
           code,
+          args,
         ),
       };
     }
@@ -125,12 +126,36 @@ export class AllExceptionsFilter implements ExceptionFilter {
     }
   }
 
-  private errorBody(message: string, code: string): ApiErrorResponse {
+  /**
+   * `error.meta` carries an AppException's `args` so a client can act on the
+   * values a code implies — AUTH-004's `lockedUntil` is the worked example:
+   * without it the client would have to parse a localized sentence to render a
+   * countdown. Args were previously used only to interpolate the message and
+   * then discarded.
+   *
+   * Deliberately NOT merged into `fields`: that is typed `Record<string,
+   * string[]>` here and in mobile's `api_response.dart`, so a scalar there
+   * would break the client's parser. `meta` is omitted entirely when there are
+   * no args, keeping the body byte-identical for every existing error.
+   *
+   * Only machine-readable, client-safe values belong in args. Every
+   * AppException arg in `src/` today is a static `reason` string or that
+   * timestamp.
+   */
+  private errorBody(
+    message: string,
+    code: string,
+    args?: Record<string, unknown>,
+  ): ApiErrorResponse {
     return {
       success: false,
       message,
       data: null,
-      error: { code, fields: {} },
+      error: {
+        code,
+        fields: {},
+        ...(args && Object.keys(args).length > 0 ? { meta: args } : {}),
+      },
     };
   }
 }

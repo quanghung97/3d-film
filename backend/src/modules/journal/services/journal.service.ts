@@ -253,7 +253,7 @@ export class JournalService {
     );
 
     return days.map((d) => ({
-      day: d.day.toISOString().slice(0, 10),
+      day: this.dayString(d.day),
       hasJournal: d.hasJournal,
     }));
   }
@@ -417,6 +417,18 @@ export class JournalService {
       throw err;
     }
     return calendarDay;
+  }
+
+  /**
+   * `CalendarDay.day` is mapped as `type: 'date'`, and the postgres driver
+   * hydrates a date-only column as the string `'YYYY-MM-DD'`, not a `Date` —
+   * so calling `.toISOString()` on it throws. Accepts both because nothing in
+   * the mapping guarantees which one a given driver/version returns.
+   */
+  private dayString(day: Date | string): string {
+    return typeof day === 'string'
+      ? day.slice(0, 10)
+      : day.toISOString().slice(0, 10);
   }
 
   private dayFor(now: Date, timezone: string): Date {

@@ -12,6 +12,13 @@ import { User } from '../../../src/modules/users/entities/user.entity';
 import { JournalEntry } from '../../../src/modules/journal/entities/journal-entry.entity';
 import { CalendarDay } from '../../../src/modules/journal/entities/calendar-day.entity';
 import { seedAuthSession } from '../../support/auth-session.helper';
+import {
+  makeWireGolden,
+  normalizeTimestamps,
+  normalizeValues,
+} from '../../support/wire-golden.util';
+
+const assertWireGolden = makeWireGolden('journal');
 
 const STAMP = Date.now();
 const PIN = '123456';
@@ -172,6 +179,153 @@ describe('Journal (e2e)', () => {
       .expect(200);
     expect(res.body.data).toHaveProperty('journalAiOptin');
     expect(typeof res.body.data.journalAiOptin).toBe('boolean');
+  });
+
+  /**
+   * Wire-contract golden. The repo generates no client from OpenAPI — mobile's
+   * `journal_api.dart` is hand-written — so these captures are the only thing
+   * that turns a backend rename into a failing mobile test instead of a
+   * runtime `undefined`. Every value below is read off a real response that
+   * the real ValidationPipe and controller produced.
+   *
+   * Runs on its own user: the specs above leave the shared user with a rotated
+   * PIN and a spent lockout, and the locked-error capture needs a pristine
+   * attempt counter.
+   */
+  describe('wire contract', () => {
+    let wireToken: string;
+    let wireUserId: string;
+
+    beforeAll(async () => {
+      const em = orm.em.fork();
+      wireUserId = await seedUser(em, 'wire');
+      wireToken = (
+        await seedAuthSession(app, em, {
+          userId: wireUserId,
+          email: `e2e-journal-wire-${STAMP}@example.com`,
+          label: 'e2e-journal-wire',
+        })
+      ).token;
+
+      await request(app.getHttpServer())
+        .post('/api/v1/journal/pin')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .send({ pin: PIN, confirmPin: PIN })
+        .expect(200);
+    });
+
+    it('captures the journal entry shapes, with and without a title', async () => {
+      const requestBody = { body: 'wire body', title: 'Wire title' };
+      const withTitle = await request(app.getHttpServer())
+        .post('/api/v1/journal/entries')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .send(requestBody)
+        .expect(201);
+
+      // The literal body the ValidationPipe accepted with a 201 — not a field
+      // name copied out of CreateJournalEntryDto. forbidNonWhitelisted means a
+      // wrong key here would have been a 400.
+      assertWireGolden('createEntryRequest', requestBody);
+
+      const entry = withTitle.body.data;
+      assertWireGolden(
+        'entryWithTitle',
+        normalizeTimestamps(
+          normalizeValues(entry, entry.id, entry.calendarDayId),
+        ),
+      );
+
+      const withoutTitle = await request(app.getHttpServer())
+        .post('/api/v1/journal/entries')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .send({ body: 'wire body untitled' })
+        .expect(201);
+
+      // Pins down that an absent title serializes as an explicit null rather
+      // than a missing key — the client's "fall back to the first line of
+      // body" rule reads this field and must not see undefined.
+      const untitled = withoutTitle.body.data;
+      expect(untitled).toHaveProperty('title', null);
+      assertWireGolden(
+        'entryWithoutTitle',
+        normalizeTimestamps(
+          normalizeValues(untitled, untitled.id, untitled.calendarDayId),
+        ),
+      );
+    });
+
+    it('captures the paginated list envelope', async () => {
+      const list = await request(app.getHttpServer())
+        .get('/api/v1/journal/entries?page=1&limit=1')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .expect(200);
+
+      // Only `meta` is pinned: `data` rows are already covered by the entry
+      // captures, and their count shifts as the specs above add entries.
+      assertWireGolden('entriesPageMeta', list.body.meta);
+    });
+
+    it('captures the calendar month markers', async () => {
+      const month = new Date().toISOString().slice(0, 7);
+      const res = await request(app.getHttpServer())
+        .get(`/api/v1/journal/calendar?month=${month}`)
+        .set('Authorization', `Bearer ${wireToken}`)
+        .expect(200);
+
+      // `day` must stay a YYYY-MM-DD string, not a full ISO timestamp — the
+      // calendar grid keys off it directly.
+      expect(res.body.data[0].day).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      assertWireGolden(
+        'calendarMonth',
+        res.body.data.map((d: Record<string, unknown>) => ({
+          ...d,
+          day: '<day>',
+        })),
+      );
+    });
+
+    it('?day= round-trips the day string the calendar returned', async () => {
+      // End-to-end proof that the two sides agree on the day format: take the
+      // string GET /calendar emitted and feed it straight back as ?day=. A
+      // Date-vs-string mismatch on either side would return an empty page.
+      const month = new Date().toISOString().slice(0, 7);
+      const calendar = await request(app.getHttpServer())
+        .get(`/api/v1/journal/calendar?month=${month}`)
+        .set('Authorization', `Bearer ${wireToken}`)
+        .expect(200);
+
+      const day = calendar.body.data[0].day;
+      const sameDay = await request(app.getHttpServer())
+        .get(`/api/v1/journal/entries?day=${day}`)
+        .set('Authorization', `Bearer ${wireToken}`)
+        .expect(200);
+      expect(sameDay.body.data.length).toBeGreaterThan(0);
+
+      const emptyDay = await request(app.getHttpServer())
+        .get('/api/v1/journal/entries?day=1999-01-01')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .expect(200);
+      expect(emptyDay.body.data).toHaveLength(0);
+    });
+
+    it('captures the AUTH-004 locked error body', async () => {
+      // Three wrong attempts trip the lockout; the third response is the one
+      // that must carry the deadline the client renders a countdown from.
+      for (const pin of ['111111', '222222']) {
+        await request(app.getHttpServer())
+          .post('/api/v1/journal/unlock')
+          .set('Authorization', `Bearer ${wireToken}`)
+          .send({ pin })
+          .expect(401);
+      }
+      const locked = await request(app.getHttpServer())
+        .post('/api/v1/journal/unlock')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .send({ pin: '333333' })
+        .expect(423);
+
+      assertWireGolden('lockedError', normalizeTimestamps(locked.body));
+    });
   });
 
   it('DELETE /api/v1/journal/entries/:id hard-deletes -> 200', async () => {
