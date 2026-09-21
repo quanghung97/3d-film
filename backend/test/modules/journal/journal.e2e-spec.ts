@@ -54,11 +54,13 @@ describe('Journal (e2e)', () => {
     const em = orm.em.fork();
     userId = await seedUser(em, 'main');
 
-    (token = (await seedAuthSession(app, em, {
-      userId: userId,
-      email: `e2e-journal-main-${STAMP}@example.com`,
-      label: 'e2e-journal',
-    })).token);
+    token = (
+      await seedAuthSession(app, em, {
+        userId: userId,
+        email: `e2e-journal-main-${STAMP}@example.com`,
+        label: 'e2e-journal',
+      })
+    ).token;
   });
 
   afterAll(async () => {

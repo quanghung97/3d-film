@@ -134,23 +134,77 @@ abstract class AppLocalizations {
   /// **'Transit overview'**
   String get homeTransitOverviewTitle;
 
-  /// Headline of the sample transit card on Home
+  /// Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was
   ///
   /// In en, this message translates to:
-  /// **'Moon in Rohini'**
-  String get homeTransitMoonTitle;
+  /// **'{planet} in {position}'**
+  String homeTransitTitle(String planet, String position);
 
-  /// Interpretation line of the sample transit card on Home
+  /// Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose
   ///
   /// In en, this message translates to:
-  /// **'Emotional abundance & harmony'**
-  String get homeTransitMoonSubtitle;
+  /// **'Entering a new sign'**
+  String get homeTransitReadingSignChange;
 
-  /// Remaining window shown at the end of a Home transit card
+  /// Reading line of a Home transit card for a nakshatra change
   ///
   /// In en, this message translates to:
-  /// **'Active next 14h'**
-  String get homeTransitMoonTiming;
+  /// **'Entering a new nakshatra'**
+  String get homeTransitReadingNakshatraChange;
+
+  /// Reading line of a Home transit card for a pada change
+  ///
+  /// In en, this message translates to:
+  /// **'Moving into a new pada'**
+  String get homeTransitReadingPadaChange;
+
+  /// Reading line of a Home transit card for a planet turning retrograde
+  ///
+  /// In en, this message translates to:
+  /// **'Turning retrograde'**
+  String get homeTransitReadingRetrograde;
+
+  /// Reading line of a Home transit card for a planet resuming direct motion
+  ///
+  /// In en, this message translates to:
+  /// **'Resuming direct motion'**
+  String get homeTransitReadingDirect;
+
+  /// Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render
+  ///
+  /// In en, this message translates to:
+  /// **'In transit'**
+  String get homeTransitReadingUnknown;
+
+  /// Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead
+  ///
+  /// In en, this message translates to:
+  /// **'Entering {sign}'**
+  String homeTransitReadingWesternSignChange(String sign);
+
+  /// Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign
+  ///
+  /// In en, this message translates to:
+  /// **'Moving through {sign}'**
+  String homeTransitReadingWesternWithinSign(String sign);
+
+  /// Remaining window at the end of a Home transit card, in hours
+  ///
+  /// In en, this message translates to:
+  /// **'Active next {count}h'**
+  String homeTransitTimingHours(int count);
+
+  /// Remaining window at the end of a Home transit card when under an hour is left
+  ///
+  /// In en, this message translates to:
+  /// **'Active next {count}m'**
+  String homeTransitTimingMinutes(int count);
+
+  /// Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today
+  ///
+  /// In en, this message translates to:
+  /// **'Just ended'**
+  String get homeTransitTimingEnded;
 
   /// Title of the Home card that opens the birth-time rectification flow
   ///
@@ -164,23 +218,17 @@ abstract class AppLocalizations {
   /// **'Update your birth time'**
   String get homeRectificationCtaSubtitle;
 
-  /// Heading of the dialog shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent
+  /// Heading of the toast shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent
   ///
   /// In en, this message translates to:
   /// **'No rectifications left this month'**
   String get homeRectificationQuotaBlockedTitle;
 
-  /// Body of the quota-blocked dialog. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a date to wait for
+  /// Body of the quota-blocked toast. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a moment to wait for
   ///
   /// In en, this message translates to:
-  /// **'You\'ve used your rectification for this month. You can refine your birth time again from {date}.'**
-  String homeRectificationQuotaBlockedDescription(String date);
-
-  /// Dismiss action on the quota-blocked dialog
-  ///
-  /// In en, this message translates to:
-  /// **'Got it'**
-  String get homeRectificationQuotaBlockedDismiss;
+  /// **'You\'ve used your rectification for this month. You can refine your birth time again at {time} {date}.'**
+  String homeRectificationQuotaBlockedDescription(String time, String date);
 
   /// Notification-center screen title and bell accessibility label
   ///

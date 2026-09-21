@@ -45,23 +45,18 @@ abstract final class HomeKey {
   static ValueKey<String> transitCardTiming(String id) =>
       ValueKey<String>('home.transitCardTiming.$id');
 
+  /// One placeholder row shown while the transit feed is still loading,
+  /// addressed by its position in the placeholder list.
+  static ValueKey<String> transitCardPlaceholder(int index) =>
+      ValueKey<String>('home.transitCardPlaceholder.$index');
+
   /// The call-to-action that opens the birth-time rectification flow.
   static const rectificationCta = ValueKey<String>('home.rectificationCta');
 
-  /// The dialog shown when a subscriber taps the rectification CTA with
+  /// The toast shown when a subscriber taps the rectification CTA with
   /// their monthly allowance already spent — there is nowhere to send them,
   /// so they stay on Home and are told when it refills.
-  static const rectificationQuotaDialog = ValueKey<String>(
-    'home.rectificationQuotaDialog',
-  );
-
-  /// The quota dialog's body, which names the refill date.
-  static const rectificationQuotaDialogMessage = ValueKey<String>(
-    'home.rectificationQuotaDialogMessage',
-  );
-
-  /// The quota dialog's dismiss action.
-  static const rectificationQuotaDialogDismiss = ValueKey<String>(
-    'home.rectificationQuotaDialogDismiss',
+  static const rectificationQuotaToastMessage = ValueKey<String>(
+    'home.rectificationQuotaToastMessage',
   );
 }

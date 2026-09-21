@@ -3,6 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/domain/rectification/i_rectification_repository.dart';
 
@@ -33,11 +34,24 @@ class RectificationEntryCubit extends Cubit<RectificationEntryState> {
 
   /// Resolves the destination for one tap.
   ///
-  /// Each tap re-reads: entitlement, allowance and the swap window all
-  /// change server-side between taps, and a cached verdict would route the
-  /// user somewhere the backend no longer agrees with.
-  Future<void> entryRequested() async {
+  /// A cached verdict is only trusted when it refuses — paywall or a spent
+  /// allowance — because a refusal leads nowhere, and the one thing that can
+  /// lift it while the user sits on Home is a plan change, which
+  /// [currentPlan] catches. Anything that would navigate re-reads first: the
+  /// swap window closes and the allowance is spent server-side between taps,
+  /// so pushing on a stale `intro` or `swap` lands the user on a screen the
+  /// backend then refuses.
+  Future<void> entryRequested({PaymentPlan? currentPlan}) async {
     if (_isResolving) return;
+
+    final cached = state.recommendation;
+    if (cached != null &&
+        (currentPlan == null || cached.plan == currentPlan) &&
+        _isRefusal(cached.entryTarget)) {
+      emit(state.copyWith(status: AppBlocStatus.success, error: null));
+      return;
+    }
+
     _isResolving = true;
     emit(state.copyWith(status: AppBlocStatus.loading, error: null));
 
@@ -66,10 +80,30 @@ class RectificationEntryCubit extends Cubit<RectificationEntryState> {
     }
   }
 
-  /// Clears the resolved destination once it has been acted on, so the next
-  /// tap emits a fresh `success` the listener can react to rather than
-  /// re-reading a stale one.
+  /// Marks the resolved destination as acted on, so the next tap emits a
+  /// fresh `success` the listener can react to rather than replaying this
+  /// one. The recommendation itself is kept for the refusal fast path above.
   void destinationHandled() {
+    emit(
+      RectificationEntryState(
+        recommendation: _isRefusal(state.target) ? state.recommendation : null,
+      ),
+    );
+  }
+
+  /// Forgets the cached verdict, so the next tap asks the server again.
+  ///
+  /// Called when the user comes back to Home: whatever they did while away —
+  /// subscribing, or simply the month turning over — happened outside this
+  /// cubit's sight, and only a re-read can see it.
+  void cacheInvalidated() {
+    if (state.recommendation == null) return;
     emit(const RectificationEntryState());
   }
+
+  /// Whether [target] keeps the user on Home. A refusal is safe to replay;
+  /// a destination is not.
+  static bool _isRefusal(RectificationEntryTarget? target) =>
+      target == RectificationEntryTarget.paywall ||
+      target == RectificationEntryTarget.quotaBlocked;
 }

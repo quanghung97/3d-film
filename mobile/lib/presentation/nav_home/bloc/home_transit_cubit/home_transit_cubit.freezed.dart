@@ -1,0 +1,291 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// coverage:ignore-file
+// ignore_for_file: type=lint
+// ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
+
+part of 'home_transit_cubit.dart';
+
+// **************************************************************************
+// FreezedGenerator
+// **************************************************************************
+
+// dart format off
+T _$identity<T>(T value) => value;
+/// @nodoc
+mixin _$HomeTransitState {
+
+/// The one round-trip this cubit owns: reading the transit feed.
+ AppBlocStatus get status;/// The rows to render, already capped at what the overview shows.
+/// Empty while loading, on a failure, and on a legitimately empty feed —
+/// [status] is what distinguishes those.
+ List<TransitEvent> get events;
+/// Create a copy of HomeTransitState
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HomeTransitStateCopyWith<HomeTransitState> get copyWith => _$HomeTransitStateCopyWithImpl<HomeTransitState>(this as HomeTransitState, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.events, events));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(events));
+
+@override
+String toString() {
+  return 'HomeTransitState(status: $status, events: $events)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $HomeTransitStateCopyWith<$Res>  {
+  factory $HomeTransitStateCopyWith(HomeTransitState value, $Res Function(HomeTransitState) _then) = _$HomeTransitStateCopyWithImpl;
+@useResult
+$Res call({
+ AppBlocStatus status, List<TransitEvent> events
+});
+
+
+
+
+}
+/// @nodoc
+class _$HomeTransitStateCopyWithImpl<$Res>
+    implements $HomeTransitStateCopyWith<$Res> {
+  _$HomeTransitStateCopyWithImpl(this._self, this._then);
+
+  final HomeTransitState _self;
+  final $Res Function(HomeTransitState) _then;
+
+/// Create a copy of HomeTransitState
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? events = null,}) {
+  return _then(_self.copyWith(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppBlocStatus,events: null == events ? _self.events : events // ignore: cast_nullable_to_non_nullable
+as List<TransitEvent>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [HomeTransitState].
+extension HomeTransitStatePatterns on HomeTransitState {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _HomeTransitState value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _HomeTransitState() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _HomeTransitState value)  $default,){
+final _that = this;
+switch (_that) {
+case _HomeTransitState():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _HomeTransitState value)?  $default,){
+final _that = this;
+switch (_that) {
+case _HomeTransitState() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<TransitEvent> events)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _HomeTransitState() when $default != null:
+return $default(_that.status,_that.events);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<TransitEvent> events)  $default,) {final _that = this;
+switch (_that) {
+case _HomeTransitState():
+return $default(_that.status,_that.events);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<TransitEvent> events)?  $default,) {final _that = this;
+switch (_that) {
+case _HomeTransitState() when $default != null:
+return $default(_that.status,_that.events);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _HomeTransitState implements HomeTransitState {
+  const _HomeTransitState({this.status = AppBlocStatus.initial, final  List<TransitEvent> events = const <TransitEvent>[]}): _events = events;
+  
+
+/// The one round-trip this cubit owns: reading the transit feed.
+@override@JsonKey() final  AppBlocStatus status;
+/// The rows to render, already capped at what the overview shows.
+/// Empty while loading, on a failure, and on a legitimately empty feed —
+/// [status] is what distinguishes those.
+ final  List<TransitEvent> _events;
+/// The rows to render, already capped at what the overview shows.
+/// Empty while loading, on a failure, and on a legitimately empty feed —
+/// [status] is what distinguishes those.
+@override@JsonKey() List<TransitEvent> get events {
+  if (_events is EqualUnmodifiableListView) return _events;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_events);
+}
+
+
+/// Create a copy of HomeTransitState
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$HomeTransitStateCopyWith<_HomeTransitState> get copyWith => __$HomeTransitStateCopyWithImpl<_HomeTransitState>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeTransitState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._events, _events));
+}
+
+
+@override
+int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_events));
+
+@override
+String toString() {
+  return 'HomeTransitState(status: $status, events: $events)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$HomeTransitStateCopyWith<$Res> implements $HomeTransitStateCopyWith<$Res> {
+  factory _$HomeTransitStateCopyWith(_HomeTransitState value, $Res Function(_HomeTransitState) _then) = __$HomeTransitStateCopyWithImpl;
+@override @useResult
+$Res call({
+ AppBlocStatus status, List<TransitEvent> events
+});
+
+
+
+
+}
+/// @nodoc
+class __$HomeTransitStateCopyWithImpl<$Res>
+    implements _$HomeTransitStateCopyWith<$Res> {
+  __$HomeTransitStateCopyWithImpl(this._self, this._then);
+
+  final _HomeTransitState _self;
+  final $Res Function(_HomeTransitState) _then;
+
+/// Create a copy of HomeTransitState
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? events = null,}) {
+  return _then(_HomeTransitState(
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppBlocStatus,events: null == events ? _self._events : events // ignore: cast_nullable_to_non_nullable
+as List<TransitEvent>,
+  ));
+}
+
+
+}
+
+// dart format on

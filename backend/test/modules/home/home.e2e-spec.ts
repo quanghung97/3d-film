@@ -219,7 +219,9 @@ describe('Home (e2e, F10)', () => {
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
 
-    const byKey = Object.fromEntries(res.body.data.map((t) => [t.key, t.locked]));
+    const byKey = Object.fromEntries(
+      res.body.data.map((t) => [t.key, t.locked]),
+    );
     expect(byKey.summary).toBe(false);
     expect(byKey.career).toBe(false);
     expect(byKey.finance).toBe(true);

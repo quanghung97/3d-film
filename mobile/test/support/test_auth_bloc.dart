@@ -10,13 +10,15 @@ import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 
 final class TestAuthBloc extends AuthBloc {
-  TestAuthBloc({UserEntity user = _user, PaymentStateSnapshotEntity? paymentState})
-    : super(
-        _UnusedAuthRepository(),
-        LocalAuthSessionStore(_InMemorySecureStore()),
-        _UnusedUserRepository(),
-        _UnusedPaymentRepository(),
-      ) {
+  TestAuthBloc({
+    UserEntity user = _user,
+    PaymentStateSnapshotEntity? paymentState,
+  }) : super(
+         _UnusedAuthRepository(),
+         LocalAuthSessionStore(_InMemorySecureStore()),
+         _UnusedUserRepository(),
+         _UnusedPaymentRepository(),
+       ) {
     emit(AuthState.authenticated(user, paymentState: paymentState));
   }
 

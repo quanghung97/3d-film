@@ -25,9 +25,10 @@ mixin _$RecommendedRectificationResponse {
  bool get hasAnySession;/// Whether the applied session may still be swapped for free today,
 /// under `isWithinFreeSwapWindow`. Decided server-side so it cannot
 /// disagree with what the swap endpoint would allow.
- bool get isWithinFreeSwapWindow;/// First day the monthly allowance refills as a `YYYY-MM-DD` date under
-/// `proResetIn`, or absent when the plan's limit is `0`. Mapped to
-/// device-local midnight of that day.
+ bool get isWithinFreeSwapWindow;/// The instant the monthly allowance refills, as an ISO-8601 UTC
+/// timestamp under `proResetIn`, or absent when the plan's limit is `0`.
+/// Mapped to the device-local instant, since it is reported to the user
+/// as a wall-clock moment.
  String? get proResetIn;/// Most recently applied session id under `appliedSessionId`, absent
 /// when nothing has been applied.
  String? get appliedSessionId;/// End of the free-swap window as a `YYYY-MM-DD` date under
@@ -256,9 +257,10 @@ class _RecommendedRectificationResponse implements RecommendedRectificationRespo
 /// under `isWithinFreeSwapWindow`. Decided server-side so it cannot
 /// disagree with what the swap endpoint would allow.
 @override final  bool isWithinFreeSwapWindow;
-/// First day the monthly allowance refills as a `YYYY-MM-DD` date under
-/// `proResetIn`, or absent when the plan's limit is `0`. Mapped to
-/// device-local midnight of that day.
+/// The instant the monthly allowance refills, as an ISO-8601 UTC
+/// timestamp under `proResetIn`, or absent when the plan's limit is `0`.
+/// Mapped to the device-local instant, since it is reported to the user
+/// as a wall-clock moment.
 @override final  String? proResetIn;
 /// Most recently applied session id under `appliedSessionId`, absent
 /// when nothing has been applied.

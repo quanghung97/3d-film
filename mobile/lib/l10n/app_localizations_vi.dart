@@ -29,13 +29,50 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTransitOverviewTitle => 'Tổng quan vận trình';
 
   @override
-  String get homeTransitMoonTitle => 'Mặt Trăng ở Rohini';
+  String homeTransitTitle(String planet, String position) {
+    return '$planet ở $position';
+  }
 
   @override
-  String get homeTransitMoonSubtitle => 'Cảm xúc dồi dào & hài hoà';
+  String get homeTransitReadingSignChange => 'Bước vào cung mới';
 
   @override
-  String get homeTransitMoonTiming => 'Còn hiệu lực 14 giờ';
+  String get homeTransitReadingNakshatraChange => 'Bước vào nakshatra mới';
+
+  @override
+  String get homeTransitReadingPadaChange => 'Chuyển sang pada mới';
+
+  @override
+  String get homeTransitReadingRetrograde => 'Bắt đầu nghịch hành';
+
+  @override
+  String get homeTransitReadingDirect => 'Trở lại thuận hành';
+
+  @override
+  String get homeTransitReadingUnknown => 'Đang vận hành';
+
+  @override
+  String homeTransitReadingWesternSignChange(String sign) {
+    return 'Bước vào $sign';
+  }
+
+  @override
+  String homeTransitReadingWesternWithinSign(String sign) {
+    return 'Đang đi qua $sign';
+  }
+
+  @override
+  String homeTransitTimingHours(int count) {
+    return 'Còn hiệu lực $count giờ';
+  }
+
+  @override
+  String homeTransitTimingMinutes(int count) {
+    return 'Còn hiệu lực $count phút';
+  }
+
+  @override
+  String get homeTransitTimingEnded => 'Vừa kết thúc';
 
   @override
   String get homeRectificationCtaTitle => 'Dò lại giờ sinh';
@@ -48,12 +85,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Đã hết lượt dò giờ sinh tháng này';
 
   @override
-  String homeRectificationQuotaBlockedDescription(String date) {
-    return 'Bạn đã dùng hết lượt dò lại giờ sinh trong tháng này. Bạn có thể dò lại từ ngày $date.';
+  String homeRectificationQuotaBlockedDescription(String time, String date) {
+    return 'Bạn đã dùng hết lượt dò lại giờ sinh trong tháng này. Bạn có thể dò lại vào lúc $time ngày $date.';
   }
-
-  @override
-  String get homeRectificationQuotaBlockedDismiss => 'Đã hiểu';
 
   @override
   String get notificationScreenTitle => 'Phản hồi niêm phong';

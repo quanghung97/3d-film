@@ -101,6 +101,17 @@ const OVER_LIMIT_ERROR: Record<
 
 const SECONDS_PER_DAY = 24 * 60 * 60;
 
+// Outside production, `rectification-monthly` resets every 5 minutes instead of
+// every month, so a re-rectification can be exercised in one sitting rather
+// than by waiting for the month to turn over. Deliberately scoped to this one
+// task type — the daily counters are already cheap to re-test — and gated on
+// `nodeEnv`, which is only ever bound through real DI, so a service built
+// without a config (unit specs, non-API processes) keeps production cadence.
+const DEV_PERIOD_TASK_TYPES: readonly QuotaTaskType[] = [
+  'rectification-monthly',
+];
+const DEV_PERIOD_SECONDS = 5 * 60;
+
 interface QuotaUser {
   userId: string;
 }
@@ -144,9 +155,10 @@ export class QuotaService implements QuotaReader {
   /**
    * Counter key: `quota:{userId}:{taskType}:{period bucket in user tz}` — the
    * bucket is `YYYYMMDD` for a `daily` task type, `YYYYMM` for a `monthly`
-   * one (see `QUOTA_PERIOD`). `now` is passable so the period boundary is
-   * unit-testable without monkey-patching the global Date; `tz` is an IANA
-   * zone (defaults to UTC until the user profile / timezone lands).
+   * one (see `QUOTA_PERIOD`), or a 5-minute epoch bucket when the dev period
+   * applies (see `DEV_PERIOD_TASK_TYPES`). `now` is passable so the period
+   * boundary is unit-testable without monkey-patching the global Date; `tz` is
+   * an IANA zone (defaults to UTC until the user profile / timezone lands).
    */
   periodKey(
     userId: string,
@@ -154,11 +166,48 @@ export class QuotaService implements QuotaReader {
     now: Date = new Date(),
     tz = 'UTC',
   ): string {
-    const bucket =
-      QUOTA_PERIOD[taskType] === 'monthly'
+    const bucket = this.devPeriodApplies(taskType)
+      ? `dev${Math.floor(now.getTime() / 1000 / DEV_PERIOD_SECONDS)}`
+      : QUOTA_PERIOD[taskType] === 'monthly'
         ? this.monthInTz(now, tz)
         : this.dateInTz(now, tz);
     return `quota:${userId}:${taskType}:${bucket}`;
+  }
+
+  /**
+   * The instant the current period's counter resets, i.e. the first moment
+   * `taskType` is available again after being spent. Derived from the same
+   * seconds-remaining the TTL uses, so what a client is told never disagrees
+   * with when the key actually clears.
+   */
+  resetsAt(taskType: QuotaTaskType, now: Date = new Date(), tz = 'UTC'): Date {
+    return new Date(
+      now.getTime() + this.secondsUntilReset(taskType, now, tz) * 1000,
+    );
+  }
+
+  /** Whether the shortened dev period replaces `taskType`'s real cadence. */
+  private devPeriodApplies(taskType: QuotaTaskType): boolean {
+    return (
+      DEV_PERIOD_TASK_TYPES.includes(taskType) &&
+      !!this.config &&
+      this.config.nodeEnv !== 'production'
+    );
+  }
+
+  /** Seconds until the current period bucket for `taskType` expires. */
+  private secondsUntilReset(
+    taskType: QuotaTaskType,
+    now: Date,
+    tz: string,
+  ): number {
+    if (this.devPeriodApplies(taskType)) {
+      const intoPeriod = Math.floor(now.getTime() / 1000) % DEV_PERIOD_SECONDS;
+      return DEV_PERIOD_SECONDS - intoPeriod;
+    }
+    return QUOTA_PERIOD[taskType] === 'monthly'
+      ? this.secondsUntilEndOfMonth(now, tz)
+      : this.secondsUntilEndOfDay(now, tz);
   }
 
   private subjectKeysEnabled(): boolean {
@@ -315,10 +364,7 @@ export class QuotaService implements QuotaReader {
       throw new AppException(code, status);
     }
 
-    const ttl =
-      QUOTA_PERIOD[taskType] === 'monthly'
-        ? this.secondsUntilEndOfMonth(now, tz)
-        : this.secondsUntilEndOfDay(now, tz);
+    const ttl = this.secondsUntilReset(taskType, now, tz);
     if (transaction) {
       await this.store.expire(key, ttl, transaction);
     } else {

@@ -60,6 +60,7 @@ describe('RectificationService', () => {
   let checkAndReserve: jest.Mock;
   let rollback: jest.Mock;
   let remaining: jest.Mock;
+  let resetsAt: jest.Mock;
   let getTier: jest.Mock;
   let transactional: jest.Mock;
 
@@ -77,6 +78,7 @@ describe('RectificationService', () => {
     // Only getRecommended reads these two; a pro-with-headroom default keeps
     // every other test in the suite untouched by their presence.
     remaining = jest.fn().mockResolvedValue({ remaining: 1, limit: 1 });
+    resetsAt = jest.fn(() => new Date('2026-10-01T00:00:00.000Z'));
     getTier = jest.fn().mockResolvedValue('pro');
     // HIGH-07: startTurn()'s first-session check + insert now run inside
     // em.transactional with a pg_advisory_xact_lock. The tx object reuses the
@@ -119,7 +121,7 @@ describe('RectificationService', () => {
         },
         {
           provide: QuotaService,
-          useValue: { checkAndReserve, rollback, remaining },
+          useValue: { checkAndReserve, rollback, remaining, resetsAt },
         },
         {
           provide: LifeMapService,
@@ -1142,7 +1144,7 @@ describe('RectificationService', () => {
       expect(result.proResetIn).toBeNull();
     });
 
-    it('gives an exhausted paid tier the date its allowance refills', async () => {
+    it('gives an exhausted paid tier the instant its allowance refills, as the quota service dates it', async () => {
       mockRecommended();
       count.mockResolvedValue(1);
       getTier.mockResolvedValue('pro');
@@ -1153,8 +1155,14 @@ describe('RectificationService', () => {
       expect(result.tier).toBe('pro');
       expect(result.quotaRemaining).toBe(0);
       expect(result.quotaLimit).toBe(1);
-      // The 1st of the month after "now" in the user's timezone.
-      expect(result.proResetIn).toMatch(/^\d{4}-\d{2}-01$/);
+      // Reported straight from the quota service's own period boundary, so
+      // the client is never told a refill moment the counter disagrees with.
+      expect(resetsAt).toHaveBeenCalledWith(
+        'rectification-monthly',
+        expect.any(Date),
+        'Asia/Ho_Chi_Minh',
+      );
+      expect(result.proResetIn).toBe('2026-10-01T00:00:00.000Z');
     });
 
     it('reads quota against the user timezone and never reserves a slot', async () => {
@@ -1195,7 +1203,7 @@ describe('RectificationService', () => {
           },
           {
             provide: QuotaService,
-            useValue: { checkAndReserve, rollback, remaining },
+            useValue: { checkAndReserve, rollback, remaining, resetsAt },
           },
           {
             provide: LifeMapService,

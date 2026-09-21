@@ -26,6 +26,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
@@ -34,6 +35,7 @@ import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cu
 import '../../support/test_auth_bloc.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/fake_rectification_repository.dart';
+import '../../support/fake_transit_repository.dart';
 import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
@@ -42,10 +44,18 @@ void main() {
   /// that cares about routing overrides [rectificationRepository] first.
   late FakeRectificationRepository rectificationRepository;
 
+  /// The transit overview reads its feed through a cubit Home pulls from the
+  /// container, the same way the rectification CTA does.
+  late FakeTransitRepository transitRepository;
+
   setUp(() {
     rectificationRepository = FakeRectificationRepository();
+    transitRepository = FakeTransitRepository();
     sl.registerFactory<RectificationEntryCubit>(
       () => RectificationEntryCubit(rectificationRepository),
+    );
+    sl.registerFactory<HomeTransitCubit>(
+      () => HomeTransitCubit(transitRepository),
     );
   });
 
@@ -87,8 +97,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
-    for (final id in HomeScreen.sampleTransitIds) {
-      expect(find.byKey(HomeKey.transitCard(id)), findsOneWidget);
+    for (final event in FakeTransitRepository.defaultEvents) {
+      expect(find.byKey(HomeKey.transitCard(event.id)), findsOneWidget);
     }
     expect(find.byKey(HomeKey.rectificationCta), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -148,7 +158,7 @@ void main() {
     final router = _rectificationRouter();
     addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpWidget(_routedHarness(router, plan: PaymentPlan.free));
     await tester.pumpAndSettle();
     await tapRectificationCta(tester);
 
@@ -167,20 +177,75 @@ void main() {
     await tester.pumpAndSettle();
     await tapRectificationCta(tester);
 
-    expect(find.byKey(HomeKey.rectificationQuotaDialog), findsOneWidget);
+    final message = find.byKey(HomeKey.rectificationQuotaToastMessage);
+    expect(message, findsOneWidget);
     expect(find.byKey(_rectificationIntroKey), findsNothing);
     expect(find.byKey(_paywallKey), findsNothing);
     expect(
-      tester
-          .widget<Text>(find.byKey(HomeKey.rectificationQuotaDialogMessage))
-          .data,
-      contains('October 1, 2026'),
-      reason: 'the dialog must say when the allowance comes back',
+      tester.widget<Text>(message).data,
+      contains('09:30 01/10/2026'),
+      reason:
+          'the toast must say when the allowance comes back, to the '
+          'minute — a bare date cannot name a refill hours away',
     );
 
-    await tester.tap(find.byKey(HomeKey.rectificationQuotaDialogDismiss));
+    // The toast self-dismisses; drain its timer so the test ends clean.
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
-    expect(find.byKey(HomeKey.rectificationQuotaDialog), findsNothing);
+    expect(message, findsNothing);
+  });
+
+  testWidgets('repeats a quota refusal without asking the server again, '
+      'since a refusal leads nowhere and the plan has not moved', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    rectificationRepository.quotaRemaining = 0;
+    await rectificationRepository.startSession(knownTime: '14:00').toList();
+    final before = rectificationRepository.recommendationCallCount;
+    final router = _rectificationRouter();
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpAndSettle();
+    await tapRectificationCta(tester);
+    // Let the first toast go before asking for a second one.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tapRectificationCta(tester);
+
+    expect(find.byKey(HomeKey.rectificationQuotaToastMessage), findsOneWidget);
+    expect(
+      rectificationRepository.recommendationCallCount - before,
+      1,
+      reason: 'the second tap is answered from the cached refusal',
+    );
+
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('re-reads after returning from the intro, since the allowance '
+      'it was about may have been spent while away', (tester) async {
+    _setViewport(tester);
+    final before = rectificationRepository.recommendationCallCount;
+    final router = _rectificationRouter();
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routedHarness(router));
+    await tester.pumpAndSettle();
+    await tapRectificationCta(tester);
+    expect(find.byKey(_rectificationIntroKey), findsOneWidget);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    await tapRectificationCta(tester);
+
+    expect(
+      rectificationRepository.recommendationCallCount - before,
+      2,
+      reason: 'a destination is never replayed from cache',
+    );
   });
 
   testWidgets('renders the unread marker after a positive badge count', (
@@ -300,6 +365,9 @@ const _paywallKey = ValueKey<String>('test.paywall');
 
 /// Home plus every destination the rectification CTA can reach.
 GoRouter _rectificationRouter() => GoRouter(
+  // The quota refusal surfaces as a toast, which inserts into the root
+  // navigator's overlay — so this router has to own that key.
+  navigatorKey: rootNavigatorKey,
   initialLocation: '/home',
   routes: [
     GoRoute(
@@ -322,24 +390,31 @@ GoRouter _rectificationRouter() => GoRouter(
 );
 
 /// Routed variant of [_harness] for the tabs that navigate away from Home.
-Widget _routedHarness(GoRouter router) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp.router(
-    theme: AppTheme.western,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    routerConfig: router,
-    builder: (context, child) => BlocProvider<AuthBloc>(
-      create: (_) => TestAuthBloc(),
-      child: BlocProvider<NotificationBadgeCubit>(
-        create: (_) => NotificationBadgeCubit(_EmptyNotificationRepository(0))
-          ..load(),
-        child: child ?? const SizedBox.shrink(),
+Widget _routedHarness(GoRouter router, {PaymentPlan plan = PaymentPlan.pro}) =>
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp.router(
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+        // The CTA compares the plan the app believes in against the one baked
+        // into a cached recommendation, so this harness has to state it.
+        builder: (context, child) => BlocProvider<AuthBloc>(
+          create: (_) => TestAuthBloc(
+            paymentState: PaymentStateSnapshotEntity(
+              entitlement: PaymentEntitlementEntity(plan: plan),
+            ),
+          ),
+          child: BlocProvider<NotificationBadgeCubit>(
+            create: (_) =>
+                NotificationBadgeCubit(_EmptyNotificationRepository(0))..load(),
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
       ),
-    ),
-  ),
-);
+    );
 
 final class _EmptyConversationRepository
     with ConversationRepositoryTestStubs
@@ -394,7 +469,9 @@ final class _EmptyConversationListCache implements IConversationCache {
   }) async {}
 }
 
-final class _EmptyNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
+final class _EmptyNotificationRepository
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
   _EmptyNotificationRepository(this._unreadCount);
 
   final int _unreadCount;

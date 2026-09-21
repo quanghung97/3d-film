@@ -46,11 +46,16 @@ export class RecommendedRectificationDto {
   hasAnySession!: boolean;
 
   /**
-   * First day the monthly quota is available again, `YYYY-MM-DD` in the
-   * user's timezone (the 1st of next month). `null` when the tier's limit
-   * is 0, since waiting never grants a slot — only subscribing does.
+   * The instant the monthly quota is available again, as an ISO-8601 UTC
+   * timestamp. `null` when the tier's limit is 0, since waiting never grants
+   * a slot — only subscribing does.
+   *
+   * A timestamp rather than the `YYYY-MM-DD` this once carried: the client
+   * reports the refill moment down to the minute, which a bare date cannot
+   * express, and outside production the period is minutes long rather than a
+   * month (see `QuotaService`), so a date would name the wrong day outright.
    */
-  @ApiProperty({ nullable: true, example: '2026-10-01' })
+  @ApiProperty({ nullable: true, example: '2026-10-01T00:00:00.000Z' })
   proResetIn!: string | null;
 
   /**

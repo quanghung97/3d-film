@@ -38,6 +38,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
@@ -45,6 +46,7 @@ import 'package:lifelight/core/theme/app_theme.dart';
 
 import '../../support/conversation_location_test_doubles.dart';
 import '../../support/fake_rectification_repository.dart';
+import '../../support/fake_transit_repository.dart';
 import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/notification_repository_test_stubs.dart';
 
@@ -408,6 +410,11 @@ void _registerNotificationBadgeCubit() {
   // Home tab mounts, before any tap.
   sl.registerFactory<RectificationEntryCubit>(
     () => RectificationEntryCubit(FakeRectificationRepository()),
+  );
+  // Same for the transit overview above it, which reads its feed as soon as
+  // the Home tab mounts.
+  sl.registerFactory<HomeTransitCubit>(
+    () => HomeTransitCubit(FakeTransitRepository()),
   );
 }
 

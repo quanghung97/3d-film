@@ -32,6 +32,9 @@ class AppLifemapCta extends StatelessWidget {
   final AppAstrologyMode mode;
   final VoidCallback? onTap;
 
+  /// Dim applied while the card cannot be tapped.
+  static const _disabledOpacity = 0.5;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -39,93 +42,97 @@ class AppLifemapCta extends StatelessWidget {
     final borderRadius = BorderRadius.circular(AppRadius.xxs);
     final isWestern = mode == AppAstrologyMode.western;
 
-    return GestureDetector(
-      key: AppLifemapCtaKey.card,
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: AppGradients.subtleCardBorder,
-          borderRadius: borderRadius,
-          boxShadow: [
-            BoxShadow(
-              color: colors.border.strong.withValues(alpha: 0.12),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
-        // The gradient border is painted by the parent; this inset reveals it.
-        child: Padding(
-          padding: EdgeInsets.all(1.5.r),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: AppGradients.ctaCardBackground,
-              borderRadius: borderRadius,
-            ),
-            child: Stack(
-              // The western artwork extends past the card on purpose.
-              clipBehavior: Clip.none,
-              children: [
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    isWestern ? 73.r : AppSpacing.lg,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                    AppSpacing.lg,
-                  ),
-                  child: Row(
-                    children: [
-                      if (!isWestern) ...[
-                        AppLifemapCtaIllustration(mode: mode),
-                        SizedBox(width: AppSpacing.lg),
-                      ],
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              title,
-                              key: AppLifemapCtaKey.title,
-                              style: typography.title.medium.copyWith(
-                                color: colors.text.accent,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            if (subtitle != null) ...[
-                              SizedBox(height: 2.h),
+    return Opacity(
+      // A null [onTap] already swallows the gesture; dimming makes that
+      // refusal visible instead of leaving the card looking tappable.
+      opacity: onTap == null ? _disabledOpacity : 1,
+      child: GestureDetector(
+        key: AppLifemapCtaKey.card,
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: AppGradients.subtleCardBorder,
+            borderRadius: borderRadius,
+            boxShadow: [
+              BoxShadow(
+                color: colors.border.strong.withValues(alpha: 0.12),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          // The gradient border is painted by the parent; this inset reveals it.
+          child: Padding(
+            padding: EdgeInsets.all(1.5.r),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: AppGradients.ctaCardBackground,
+                borderRadius: borderRadius,
+              ),
+              child: Stack(
+                // The western artwork extends past the card on purpose.
+                clipBehavior: Clip.none,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      isWestern ? 73.r : AppSpacing.lg,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                      AppSpacing.lg,
+                    ),
+                    child: Row(
+                      children: [
+                        if (!isWestern) ...[
+                          AppLifemapCtaIllustration(mode: mode),
+                          SizedBox(width: AppSpacing.lg),
+                        ],
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
                               Text(
-                                subtitle!,
-                                key: AppLifemapCtaKey.subtitle,
-                                style: typography.body.compact.medium.copyWith(
-                                  color: colors.text.onOverlay,
+                                title,
+                                key: AppLifemapCtaKey.title,
+                                style: typography.title.medium.copyWith(
+                                  color: colors.text.accent,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
+                              if (subtitle != null) ...[
+                                SizedBox(height: 2.h),
+                                Text(
+                                  subtitle!,
+                                  key: AppLifemapCtaKey.subtitle,
+                                  style: typography.body.compact.medium
+                                      .copyWith(color: colors.text.onOverlay),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
                             ],
-                          ],
+                          ),
                         ),
-                      ),
-                      SizedBox(width: AppSpacing.sm),
-                      Icon(
-                        Icons.chevron_right,
-                        size: 20.r,
-                        color: colors.border.strong,
-                      ),
-                    ],
+                        SizedBox(width: AppSpacing.sm),
+                        Icon(
+                          Icons.chevron_right,
+                          size: 20.r,
+                          color: colors.border.strong,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                if (isWestern)
-                  Positioned(
-                    left: AppSpacing.sm,
-                    top: -13.h,
-                    bottom: -10.h,
-                    child: AppLifemapCtaIllustration(mode: mode),
-                  ),
-              ],
+                  if (isWestern)
+                    Positioned(
+                      left: AppSpacing.sm,
+                      top: -13.h,
+                      bottom: -10.h,
+                      child: AppLifemapCtaIllustration(mode: mode),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

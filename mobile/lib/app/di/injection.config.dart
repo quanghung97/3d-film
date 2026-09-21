@@ -56,6 +56,8 @@ import '../../data/rectification/datasources/rectification_stream_data_source.da
     as _i437;
 import '../../data/rectification/repositories/rectification_repository_impl.dart'
     as _i363;
+import '../../data/transit/apis/transit_api.dart' as _i404;
+import '../../data/transit/repositories/transit_repository_impl.dart' as _i263;
 import '../../data/user/apis/user_api.dart' as _i802;
 import '../../data/user/repositories/interpretation_preferences_repository_impl.dart'
     as _i156;
@@ -70,6 +72,7 @@ import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
 import '../../domain/rectification/i_rectification_repository.dart' as _i605;
+import '../../domain/transit/i_transit_repository.dart' as _i8;
 import '../../domain/user/i_interpretation_preferences_repository.dart'
     as _i242;
 import '../../domain/user/i_user_repository.dart' as _i553;
@@ -78,6 +81,8 @@ import '../../presentation/nav_conversation/conversation_detail/bloc/conversatio
     as _i699;
 import '../../presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart'
     as _i252;
+import '../../presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart'
+    as _i209;
 import '../../presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart'
     as _i988;
 import '../../presentation/notification/bloc/notification_list_bloc.dart'
@@ -180,6 +185,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1002.RectificationApi>(
       () => _i1002.RectificationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i404.TransitApi>(
+      () => _i404.TransitApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i802.UserApi>(
       () => _i802.UserApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -197,6 +205,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i214.Isar>(),
         gh<_i571.SecureStore>(),
       ),
+    );
+    gh.lazySingleton<_i8.ITransitRepository>(
+      () => _i263.TransitRepositoryImpl(gh<_i404.TransitApi>()),
     );
     gh.lazySingleton<_i442.ILocationManager>(
       () => _i570.LocationManager(
@@ -217,6 +228,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i704.IAskRepository>(
       () => _i439.AskRepositoryImpl(gh<_i571.AskApi>()),
+    );
+    gh.factory<_i209.HomeTransitCubit>(
+      () => _i209.HomeTransitCubit(gh<_i8.ITransitRepository>()),
     );
     gh.lazySingleton<_i553.IUserRepository>(
       () => _i677.UserRepositoryImpl(

@@ -29,13 +29,50 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTransitOverviewTitle => 'Transit overview';
 
   @override
-  String get homeTransitMoonTitle => 'Moon in Rohini';
+  String homeTransitTitle(String planet, String position) {
+    return '$planet in $position';
+  }
 
   @override
-  String get homeTransitMoonSubtitle => 'Emotional abundance & harmony';
+  String get homeTransitReadingSignChange => 'Entering a new sign';
 
   @override
-  String get homeTransitMoonTiming => 'Active next 14h';
+  String get homeTransitReadingNakshatraChange => 'Entering a new nakshatra';
+
+  @override
+  String get homeTransitReadingPadaChange => 'Moving into a new pada';
+
+  @override
+  String get homeTransitReadingRetrograde => 'Turning retrograde';
+
+  @override
+  String get homeTransitReadingDirect => 'Resuming direct motion';
+
+  @override
+  String get homeTransitReadingUnknown => 'In transit';
+
+  @override
+  String homeTransitReadingWesternSignChange(String sign) {
+    return 'Entering $sign';
+  }
+
+  @override
+  String homeTransitReadingWesternWithinSign(String sign) {
+    return 'Moving through $sign';
+  }
+
+  @override
+  String homeTransitTimingHours(int count) {
+    return 'Active next ${count}h';
+  }
+
+  @override
+  String homeTransitTimingMinutes(int count) {
+    return 'Active next ${count}m';
+  }
+
+  @override
+  String get homeTransitTimingEnded => 'Just ended';
 
   @override
   String get homeRectificationCtaTitle => 'Rectification';
@@ -48,12 +85,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'No rectifications left this month';
 
   @override
-  String homeRectificationQuotaBlockedDescription(String date) {
-    return 'You\'ve used your rectification for this month. You can refine your birth time again from $date.';
+  String homeRectificationQuotaBlockedDescription(String time, String date) {
+    return 'You\'ve used your rectification for this month. You can refine your birth time again at $time $date.';
   }
-
-  @override
-  String get homeRectificationQuotaBlockedDismiss => 'Got it';
 
   @override
   String get notificationScreenTitle => 'Sealed Reply';

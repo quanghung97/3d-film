@@ -97,25 +97,6 @@ function dateInTz(now: Date, tz: string): string {
   }).format(now); // en-CA → "YYYY-MM-DD"
 }
 
-/**
- * `YYYY-MM-DD` of the first day of the month after `now` in IANA `tz` — the
- * moment a monthly quota bucket refills (permission-matrix row 122: reset at
- * 00:00 on the 1st, local).
- *
- * Derived from [dateInTz]'s output rather than from QuotaService's private
- * `secondsUntilEndOfMonth`, for the same reason `dateInTz` itself is
- * duplicated here: reaching into that shared class would be an unrequested
- * change to it. A date is also stabler than a countdown — it cannot go stale
- * while the client holds it.
- */
-function firstOfNextMonthInTz(now: Date, tz: string): string {
-  const [year, month] = dateInTz(now, tz).split('-').map(Number);
-  const rollsOver = month === 12;
-  const nextYear = rollsOver ? year + 1 : year;
-  const nextMonth = rollsOver ? 1 : month + 1;
-  return `${nextYear}-${nextMonth.toString().padStart(2, '0')}-01`;
-}
-
 const SUPPORTED_LANGUAGES = Object.values(Language) as string[];
 
 /**
@@ -635,8 +616,17 @@ export class RectificationService {
       quotaRemaining: remaining,
       quotaLimit: limit,
       hasAnySession: sessionCount > 0,
-      // A limit of 0 never refills, so there is no date to wait for.
-      proResetIn: limit === 0 ? null : firstOfNextMonthInTz(now, user.timezone),
+      // A limit of 0 never refills, so there is no moment to wait for. The
+      // quota service owns the period boundary, so asking it (rather than
+      // re-deriving "the 1st of next month" here) keeps the reported refill
+      // aligned with when the counter actually clears — including the
+      // shortened non-production period.
+      proResetIn:
+        limit === 0
+          ? null
+          : this.quota
+              .resetsAt('rectification-monthly', now, user.timezone)
+              .toISOString(),
       appliedSessionId: applied?.id ?? null,
       freeSwapUntil,
       // The exact comparison `swap()` enforces (a lexicographic date-string

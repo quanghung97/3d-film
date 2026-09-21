@@ -92,6 +92,26 @@ void main() {
     expect(taps, 1);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('dims itself when no onTap is given, so the refusal is visible', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness(const AppLifemapCta(title: 'Life map')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<Opacity>(
+            find.ancestor(
+              of: find.byKey(AppLifemapCtaKey.card),
+              matching: find.byType(Opacity),
+            ),
+          )
+          .opacity,
+      lessThan(1),
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(

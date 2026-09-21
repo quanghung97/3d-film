@@ -14,25 +14,62 @@
   "@homeGreetingFallback": {"description": "Home greeting used before a profile name is available"},
   "homeTransitOverviewTitle": "Transit overview",
   "@homeTransitOverviewTitle": {"description": "Ribbon heading above the Home transit list"},
-  "homeTransitMoonTitle": "Moon in Rohini",
-  "@homeTransitMoonTitle": {"description": "Headline of the sample transit card on Home"},
-  "homeTransitMoonSubtitle": "Emotional abundance & harmony",
-  "@homeTransitMoonSubtitle": {"description": "Interpretation line of the sample transit card on Home"},
-  "homeTransitMoonTiming": "Active next 14h",
-  "@homeTransitMoonTiming": {"description": "Remaining window shown at the end of a Home transit card"},
+  "homeTransitTitle": "{planet} in {position}",
+  "@homeTransitTitle": {
+    "description": "Headline of a Home transit card: which planet is where. The position is a nakshatra or a sign depending on what the event was",
+    "placeholders": {
+      "planet": {"type": "String", "example": "Moon"},
+      "position": {"type": "String", "example": "Rohini"}
+    }
+  },
+  "homeTransitReadingSignChange": "Entering a new sign",
+  "@homeTransitReadingSignChange": {"description": "Reading line of a Home transit card for a sign change. The panchanga feed carries positions and timings only, so each event type gets a fixed phrase rather than generated prose"},
+  "homeTransitReadingNakshatraChange": "Entering a new nakshatra",
+  "@homeTransitReadingNakshatraChange": {"description": "Reading line of a Home transit card for a nakshatra change"},
+  "homeTransitReadingPadaChange": "Moving into a new pada",
+  "@homeTransitReadingPadaChange": {"description": "Reading line of a Home transit card for a pada change"},
+  "homeTransitReadingRetrograde": "Turning retrograde",
+  "@homeTransitReadingRetrograde": {"description": "Reading line of a Home transit card for a planet turning retrograde"},
+  "homeTransitReadingDirect": "Resuming direct motion",
+  "@homeTransitReadingDirect": {"description": "Reading line of a Home transit card for a planet resuming direct motion"},
+  "homeTransitReadingUnknown": "In transit",
+  "@homeTransitReadingUnknown": {"description": "Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render"},
+  "homeTransitReadingWesternSignChange": "Entering {sign}",
+  "@homeTransitReadingWesternSignChange": {
+    "description": "Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead",
+    "placeholders": {"sign": {"type": "String", "example": "Taurus"}}
+  },
+  "homeTransitReadingWesternWithinSign": "Moving through {sign}",
+  "@homeTransitReadingWesternWithinSign": {
+    "description": "Western-mode reading line for a nakshatra or pada change, which western astrology does not name — the row reports continued movement through the sign",
+    "placeholders": {"sign": {"type": "String", "example": "Taurus"}}
+  },
+  "homeTransitTimingHours": "Active next {count}h",
+  "@homeTransitTimingHours": {
+    "description": "Remaining window at the end of a Home transit card, in hours",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "homeTransitTimingMinutes": "Active next {count}m",
+  "@homeTransitTimingMinutes": {
+    "description": "Remaining window at the end of a Home transit card when under an hour is left",
+    "placeholders": {"count": {"type": "int"}}
+  },
+  "homeTransitTimingEnded": "Just ended",
+  "@homeTransitTimingEnded": {"description": "Trailing label of a Home transit card whose window has already closed. Reachable because the feed spans a fortnight around today"},
   "homeRectificationCtaTitle": "Rectification",
   "@homeRectificationCtaTitle": {"description": "Title of the Home card that opens the birth-time rectification flow"},
   "homeRectificationCtaSubtitle": "Update your birth time",
   "@homeRectificationCtaSubtitle": {"description": "Subtitle of the Home rectification call-to-action"},
   "homeRectificationQuotaBlockedTitle": "No rectifications left this month",
-  "@homeRectificationQuotaBlockedTitle": {"description": "Heading of the dialog shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent"},
-  "homeRectificationQuotaBlockedDescription": "You've used your rectification for this month. You can refine your birth time again from {date}.",
+  "@homeRectificationQuotaBlockedTitle": {"description": "Heading of the toast shown when a subscriber taps the Home rectification CTA with their monthly allowance already spent"},
+  "homeRectificationQuotaBlockedDescription": "You've used your rectification for this month. You can refine your birth time again at {time} {date}.",
   "@homeRectificationQuotaBlockedDescription": {
-    "description": "Body of the quota-blocked dialog. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a date to wait for",
-    "placeholders": {"date": {"type": "String", "example": "October 1, 2026"}}
+    "description": "Body of the quota-blocked toast. Deliberately not an upgrade prompt: this is only reached by a caller who already subscribes, so there is nothing to sell them — only a moment to wait for",
+    "placeholders": {
+      "time": {"type": "String", "example": "09:30"},
+      "date": {"type": "String", "example": "01/10/2026"}
+    }
   },
-  "homeRectificationQuotaBlockedDismiss": "Got it",
-  "@homeRectificationQuotaBlockedDismiss": {"description": "Dismiss action on the quota-blocked dialog"},
   "notificationScreenTitle": "Sealed Reply",
   "@notificationScreenTitle": {"description": "Notification-center screen title and bell accessibility label"},
   "notificationScreenEmpty": "No sealed replies yet",

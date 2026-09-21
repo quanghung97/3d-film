@@ -2,7 +2,6 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/data/rectification/models/responses/proposed_time_response.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
-import 'package:lifelight/shared/extensions/string_extensions.dart';
 
 part 'recommended_rectification_response.freezed.dart';
 part 'recommended_rectification_response.g.dart';
@@ -33,9 +32,10 @@ abstract class RecommendedRectificationResponse
     /// disagree with what the swap endpoint would allow.
     required bool isWithinFreeSwapWindow,
 
-    /// First day the monthly allowance refills as a `YYYY-MM-DD` date under
-    /// `proResetIn`, or absent when the plan's limit is `0`. Mapped to
-    /// device-local midnight of that day.
+    /// The instant the monthly allowance refills, as an ISO-8601 UTC
+    /// timestamp under `proResetIn`, or absent when the plan's limit is `0`.
+    /// Mapped to the device-local instant, since it is reported to the user
+    /// as a wall-clock moment.
     String? proResetIn,
 
     /// Most recently applied session id under `appliedSessionId`, absent
@@ -67,7 +67,9 @@ extension RecommendedRectificationResponseMapping
     quotaLimit: quotaLimit,
     hasAnySession: hasAnySession,
     isWithinFreeSwapWindow: isWithinFreeSwapWindow,
-    proResetIn: proResetIn?.toStartOfLocalDayFromYMD(),
+    proResetIn: proResetIn == null
+        ? null
+        : DateTime.parse(proResetIn!).toLocal(),
     appliedSessionId: appliedSessionId,
     proposedTimes: proposedTimes
         .map((proposedTime) => proposedTime.toEntity())

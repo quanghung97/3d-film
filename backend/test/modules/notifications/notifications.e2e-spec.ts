@@ -142,11 +142,13 @@ describe('Notifications (e2e)', () => {
     notifPendingId = notifPending.id;
     notifOtherUserId = notifOtherUser.id;
 
-    (token = (await seedAuthSession(app, em, {
-      userId: userId,
-      email: TEST_EMAIL,
-      label: 'e2e-notif',
-    })).token);
+    token = (
+      await seedAuthSession(app, em, {
+        userId: userId,
+        email: TEST_EMAIL,
+        label: 'e2e-notif',
+      })
+    ).token;
   });
 
   afterAll(async () => {

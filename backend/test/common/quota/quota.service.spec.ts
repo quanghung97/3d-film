@@ -235,6 +235,82 @@ describe('QuotaService', () => {
     });
   });
 
+  describe('resetsAt / shortened non-production period', () => {
+    const makeServiceWithEnv = (nodeEnv: string) => {
+      const store = makeStore();
+      const entitlement: jest.Mocked<EntitlementReader> = {
+        isPremium: jest.fn().mockResolvedValue(true),
+        getTier: jest.fn().mockResolvedValue('pro'),
+        invalidate: jest.fn(),
+      };
+      return {
+        store,
+        service: new QuotaService(store, entitlement, undefined, { nodeEnv }),
+      };
+    };
+
+    it('reports the 1st of next month as the monthly refill instant in production', () => {
+      const { service } = makeServiceWithEnv('production');
+      const now = new Date('2026-06-16T10:00:00.000Z');
+
+      expect(
+        service.resetsAt('rectification-monthly', now, 'UTC').toISOString(),
+      ).toBe('2026-07-01T00:00:00.000Z');
+    });
+
+    it('cuts rectification-monthly to a 5-minute period outside production, so a re-rectification is testable in one sitting', () => {
+      const { service } = makeServiceWithEnv('development');
+      const now = new Date('2026-06-16T10:02:30.000Z');
+
+      expect(
+        service.resetsAt('rectification-monthly', now, 'UTC').toISOString(),
+      ).toBe('2026-06-16T10:05:00.000Z');
+    });
+
+    it('frees a spent allowance once the dev period rolls over, and not before', async () => {
+      const { service } = makeServiceWithEnv('development');
+      const spentAt = new Date('2026-06-16T10:00:00.000Z');
+
+      await service.checkAndReserve(
+        premiumUser,
+        'rectification-monthly',
+        spentAt,
+      );
+      await expect(
+        service.checkAndReserve(
+          premiumUser,
+          'rectification-monthly',
+          new Date('2026-06-16T10:04:59.000Z'),
+        ),
+      ).rejects.toBeInstanceOf(AppException);
+      await expect(
+        service.checkAndReserve(
+          premiumUser,
+          'rectification-monthly',
+          new Date('2026-06-16T10:05:01.000Z'),
+        ),
+      ).resolves.toBeUndefined();
+    });
+
+    it('leaves the daily task types on their real cadence outside production', () => {
+      const { service } = makeServiceWithEnv('development');
+      const now = new Date('2026-06-16T10:00:00.000Z');
+
+      expect(service.resetsAt('story', now, 'UTC').toISOString()).toBe(
+        '2026-06-17T00:00:00.000Z',
+      );
+    });
+
+    it('keeps production cadence when no config is bound at all (unit specs, non-API processes)', () => {
+      const { service } = makeFreeService();
+      const now = new Date('2026-06-16T10:00:00.000Z');
+
+      expect(
+        service.resetsAt('rectification-monthly', now, 'UTC').toISOString(),
+      ).toBe('2026-07-01T00:00:00.000Z');
+    });
+  });
+
   describe('rollback', () => {
     it('decrements (releases) the reserved counter', async () => {
       const { service, store } = makePremiumService();

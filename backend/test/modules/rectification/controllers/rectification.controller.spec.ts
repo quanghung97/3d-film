@@ -180,7 +180,7 @@ describe('RectificationController', () => {
         quotaRemaining: 0,
         quotaLimit: 1,
         hasAnySession: true,
-        proResetIn: '2026-10-01',
+        proResetIn: '2026-10-01T00:00:00.000Z',
         appliedSessionId: 's1',
         freeSwapUntil: '2026-09-22',
         isWithinFreeSwapWindow: true,
