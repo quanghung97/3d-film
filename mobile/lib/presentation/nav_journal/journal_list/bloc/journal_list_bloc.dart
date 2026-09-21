@@ -187,7 +187,10 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     } on ApiException catch (error) {
       if (emit.isDone || requestVersion != _calendarVersion) return;
       emit(
-        state.copyWith(calendarStatus: AppBlocStatus.failure, calendarError: error),
+        state.copyWith(
+          calendarStatus: AppBlocStatus.failure,
+          calendarError: error,
+        ),
       );
     }
   }

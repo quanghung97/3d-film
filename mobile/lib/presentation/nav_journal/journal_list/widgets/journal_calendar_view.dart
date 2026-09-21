@@ -4,6 +4,7 @@ import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
@@ -104,7 +105,21 @@ class JournalCalendarView extends StatelessWidget {
       );
     }
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Figma `341:10344` labels the selected day above its entries
+        // (`date-preview-section` y=606, card at y=638 — a 32dp gap).
+        Text(
+          selectedDay!.toStringWithPattern(
+            locale: Localizations.localeOf(context),
+            patterns: 'MMM d, yyyy',
+          ),
+          key: NavJournalKey.calendarDayLabel,
+          style: context.textTheme.body.text4Medium.copyWith(
+            color: colors.text.base.white,
+          ),
+        ),
+        SizedBox(height: AppSpacing.xxl),
         for (final entry in dayEntries) ...[
           JournalEntryCalendarCard(
             key: NavJournalKey.entryCard(entry.id),

@@ -225,7 +225,11 @@ final class _StubJournalRepository implements IJournalRepository {
     int limit = IJournalRepository.defaultPageSize,
     String? day,
   }) async => JournalEntryPage(
-    entries: entries,
+    // Figma `341:10344` shows the selected day holding a single entry, so a
+    // day-filtered read returns one — otherwise the capture stacks four
+    // cards against a reference that draws one and the diff reports a
+    // content difference rather than a layout one.
+    entries: day == null ? entries : entries.take(1).toList(),
     page: page,
     limit: limit,
     total: entries.length,

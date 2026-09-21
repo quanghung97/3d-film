@@ -51,6 +51,9 @@ abstract final class NavJournalKey {
   static ValueKey<String> calendarDay(DateTime d) =>
       ValueKey<String>('journal.calendarDay.${d.toIso8601String()}');
 
+  /// Label naming the selected day above its entry cards.
+  static const calendarDayLabel = ValueKey<String>('journal.calendarDayLabel');
+
   static const calendarDayEntriesEmpty = ValueKey<String>(
     'journal.calendarDayEntriesEmpty',
   );
