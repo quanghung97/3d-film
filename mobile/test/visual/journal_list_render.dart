@@ -53,6 +53,9 @@ const _heightFor = <String, double>{
 /// A fixed date so captures are byte-stable across runs.
 final _fixedNow = DateTime(2026, 10, 19, 6, 45);
 
+/// The month the Figma calendar references were exported showing.
+final _referenceMonth = DateTime(2026, 10);
+
 JournalEntry _entry(int index) => JournalEntry(
   id: 'entry-$index',
   calendarDayId: 'day-$index',
@@ -156,6 +159,22 @@ void main() {
       bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
       for (var frame = 0; frame < 8; frame++) {
         await tester.pump(const Duration(milliseconds: 32));
+      }
+
+      // The bloc opens on the real current month, but the references were
+      // exported showing October 2026. Step to it so the grid, the weekday
+      // offsets and the month label match what the capture is compared
+      // against — otherwise the diff reports a different calendar, not a
+      // layout difference.
+      final now = DateTime.now();
+      final delta =
+          (_referenceMonth.year - now.year) * 12 +
+          (_referenceMonth.month - now.month);
+      if (delta != 0) {
+        bloc.add(JournalListEvent.calendarMonthChanged(delta));
+        for (var frame = 0; frame < 8; frame++) {
+          await tester.pump(const Duration(milliseconds: 32));
+        }
       }
       if (screen == 'calendar') {
         bloc.add(JournalListEvent.calendarDaySelected(DateTime(2026, 10, 19)));

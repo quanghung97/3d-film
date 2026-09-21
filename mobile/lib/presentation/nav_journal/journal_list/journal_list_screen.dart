@@ -45,6 +45,10 @@ class _JournalListScreenState extends State<JournalListScreen> {
       children: [
         AppBarWrapper(
           hasLeading: false,
+          // Figma `332:9769`: the top bar runs y=44..129 around content at
+          // y=60 h=53 — 16dp above and below, not the shared default of
+          // 12/24.
+          padding: EdgeInsets.symmetric(vertical: 16.h),
           title: l10n.journalListTitle,
           description: l10n.journalListSubtitle,
           titleStyle: context.textTheme.body.text1Intrinsic.medium.copyWith(
@@ -89,9 +93,8 @@ class _JournalListScreenState extends State<JournalListScreen> {
                 selectedDay: state.selectedDay,
                 dayEntriesStatus: state.dayEntriesStatus,
                 dayEntries: state.dayEntries,
-                onDaySelected: (day) => bloc.add(
-                  JournalListEvent.calendarDaySelected(day),
-                ),
+                onDaySelected: (day) =>
+                    bloc.add(JournalListEvent.calendarDaySelected(day)),
                 onPrevMonth: () =>
                     bloc.add(const JournalListEvent.calendarMonthChanged(-1)),
                 onNextMonth: () =>
@@ -106,7 +109,11 @@ class _JournalListScreenState extends State<JournalListScreen> {
 }
 
 class _ChronicleBody extends StatelessWidget {
-  const _ChronicleBody({required this.state, required this.bloc, required this.l10n});
+  const _ChronicleBody({
+    required this.state,
+    required this.bloc,
+    required this.l10n,
+  });
 
   final JournalListState state;
   final JournalListBloc bloc;
@@ -123,14 +130,11 @@ class _ChronicleBody extends StatelessWidget {
         // PR6 wires the detail route; there is nowhere to navigate yet.
         onOpenEntry: (_) {},
         onRefresh: () async {
-          final completed = bloc.stream.firstWhere(
-            (s) => !s.status.isLoading,
-          );
+          final completed = bloc.stream.firstWhere((s) => !s.status.isLoading);
           bloc.add(const JournalListEvent.refreshed());
           await completed;
         },
-        onLoadMore: () =>
-            bloc.add(const JournalListEvent.loadMoreRequested()),
+        onLoadMore: () => bloc.add(const JournalListEvent.loadMoreRequested()),
         isLoadingMore: state.isLoadingMore,
         canLoadMore: state.hasNextPage && !state.status.isLoading,
       );

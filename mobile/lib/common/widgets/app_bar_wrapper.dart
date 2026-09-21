@@ -18,6 +18,7 @@ class AppBarWrapper extends StatelessWidget {
     this.titleStyle,
     this.descriptionStyle,
     this.hasLeading = true,
+    this.padding,
     super.key,
   });
 
@@ -29,13 +30,21 @@ class AppBarWrapper extends StatelessWidget {
   final TextStyle? descriptionStyle;
   final bool hasLeading;
 
+  /// Overrides the default 12/24 top/bottom padding.
+  ///
+  /// Flow G's journal frames put 16dp above and below the bar content
+  /// (Figma `332:9769` top-bar y=44..129 around content at y=60 h=53), which
+  /// is not what the other fifteen callers were built against — hence an
+  /// opt-in rather than changing the default under them.
+  final EdgeInsetsGeometry? padding;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
 
     return Container(
       key: key ?? AppBarWrapperKey.bar,
-      padding: EdgeInsets.only(bottom: 24.h, top: 12.h),
+      padding: padding ?? EdgeInsets.only(bottom: 24.h, top: 12.h),
       child: Stack(
         alignment: Alignment.center,
         children: [
