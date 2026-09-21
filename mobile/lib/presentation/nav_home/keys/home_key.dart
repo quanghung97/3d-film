@@ -41,7 +41,7 @@ abstract final class HomeKey {
   static ValueKey<String> transitCardSubtitle(String id) =>
       ValueKey<String>('home.transitCardSubtitle.$id');
 
-  /// A transit card's trailing window, e.g. "Active next 14h".
+  /// A transit card's localized event occurrence time.
   static ValueKey<String> transitCardTiming(String id) =>
       ValueKey<String>('home.transitCardTiming.$id');
 

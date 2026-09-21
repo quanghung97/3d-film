@@ -12,13 +12,14 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_card.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_card_placeholder.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_ribbon.dart';
+import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 /// The ribbon heading and today's transit rows (Figma `847:8514` →
 /// `166:291`), filled from the panchanga feed.
 ///
-/// The feed carries positions and timings but no prose, so each row's
-/// reading line is a fixed phrase chosen by event type and its trailing
-/// window is measured against the device clock.
+/// The feed carries positions and occurrence timestamps but no prose, so each
+/// row's reading line is a fixed phrase chosen by event type and its trailing
+/// time is formatted against the device locale.
 class HomeTransitOverview extends StatelessWidget {
   const HomeTransitOverview({super.key});
 
@@ -51,7 +52,7 @@ class HomeTransitOverview extends StatelessWidget {
                     event.positionIn(mode),
                   ),
                   subtitle: event.reading(l10n, mode),
-                  timing: event.timing(l10n),
+                  timing: event.timing(locale: Localizations.localeOf(context)),
                 ),
                 SizedBox(height: AppSpacing.md),
               ],
@@ -126,15 +127,8 @@ extension on TransitEvent {
         (_, TransitEventType.unknown) => l10n.homeTransitReadingUnknown,
       };
 
-  /// How much of the event's window is left, against the device clock. The
-  /// backend window spans a fortnight either side of today, so an already
-  /// closed window is a normal row, not an error.
-  String timing(AppLocalizations l10n) {
-    final remaining = to.difference(DateTime.now());
-    if (remaining.isNegative) return l10n.homeTransitTimingEnded;
-    if (remaining.inHours < 1) {
-      return l10n.homeTransitTimingMinutes(remaining.inMinutes);
-    }
-    return l10n.homeTransitTimingHours(remaining.inHours);
-  }
+  /// Displays the event's occurrence time. The backend's `from`/`to` values
+  /// are the old/new positions, so they cannot be used as a duration window.
+  String timing({required Locale locale}) =>
+      occursAt.toLocalizedTime(locale: locale);
 }

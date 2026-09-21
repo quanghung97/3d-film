@@ -31,9 +31,9 @@ enum TransitEventType {
 ///
 /// Mirrors the backend's `PanchangaEvent`
 /// (`backend/src/modules/vedic/interfaces/vedic-rest.interface.ts`), reduced
-/// to what a Home row shows. The feed carries positions and timings only —
-/// no prose — so the reading line beside each row is composed from these
-/// facts at the presentation layer rather than read off the wire.
+/// to what a Home row shows. The feed carries positions and an occurrence time
+/// only — no prose — so the reading line beside each row is composed from
+/// these facts at the presentation layer rather than read off the wire.
 @freezed
 abstract class TransitEvent with _$TransitEvent {
   const factory TransitEvent({
@@ -52,11 +52,8 @@ abstract class TransitEvent with _$TransitEvent {
     /// The nakshatra the planet occupies after the event, e.g. `"Rohini"`.
     required String nakshatra,
 
-    /// When the event's window opens, device-local.
-    required DateTime from,
-
-    /// When the event's window closes, device-local. The row reports the
-    /// time left as the span between now and this.
-    required DateTime to,
+    /// When the event occurs, converted from the wire's UTC timestamp to the
+    /// device-local time used for display.
+    required DateTime occursAt,
   }) = _TransitEvent;
 }

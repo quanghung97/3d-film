@@ -29,9 +29,9 @@ abstract class TransitNewsResponse with _$TransitNewsResponse {
 /// (`backend/src/modules/vedic/interfaces/vedic-rest.interface.ts`).
 ///
 /// The partner returns richer facts than Home shows (`occursAtLocal`,
-/// `longitude`, `nakshatraLord`, `pada`, `timezone`); only the fields a row
-/// renders are modelled, so an unused field changing shape cannot break the
-/// feed.
+/// `longitude`, `nakshatraLord`, `pada`, `timezone`, `from`, `to`); only the
+/// fields a row renders are modelled, so an unused field changing shape cannot
+/// break the feed.
 @freezed
 abstract class TransitEventResponse with _$TransitEventResponse {
   const factory TransitEventResponse({
@@ -53,11 +53,10 @@ abstract class TransitEventResponse with _$TransitEventResponse {
     /// The nakshatra occupied after the event, under `nakshatra`.
     required String nakshatra,
 
-    /// Start of the event's window under `from`, an ISO-8601 timestamp.
-    required String from,
-
-    /// End of the event's window under `to`, an ISO-8601 timestamp.
-    required String to,
+    /// When the event occurs, under `occursAtUtc`, as an ISO-8601 UTC
+    /// timestamp. The `from` and `to` wire fields are position values, not
+    /// timestamps, so they are intentionally not parsed as dates here.
+    required String occursAtUtc,
   }) = _TransitEventResponse;
 
   factory TransitEventResponse.fromJson(Map<String, dynamic> json) =>
@@ -77,8 +76,7 @@ extension TransitEventResponseMapping on TransitEventResponse {
     type: _eventType,
     sign: sign,
     nakshatra: nakshatra,
-    from: DateTime.parse(from).toLocal(),
-    to: DateTime.parse(to).toLocal(),
+    occursAt: DateTime.parse(occursAtUtc).toLocal(),
   );
 
   /// Narrows the engine's `eventType` spelling, falling back to

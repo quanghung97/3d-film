@@ -35,8 +35,7 @@ _TransitEventResponse _$TransitEventResponseFromJson(
   eventType: json['eventType'] as String,
   sign: json['sign'] as String,
   nakshatra: json['nakshatra'] as String,
-  from: json['from'] as String,
-  to: json['to'] as String,
+  occursAtUtc: json['occursAtUtc'] as String,
 );
 
 Map<String, dynamic> _$TransitEventResponseToJson(
@@ -47,6 +46,5 @@ Map<String, dynamic> _$TransitEventResponseToJson(
   'eventType': instance.eventType,
   'sign': instance.sign,
   'nakshatra': instance.nakshatra,
-  'from': instance.from,
-  'to': instance.to,
+  'occursAtUtc': instance.occursAtUtc,
 };

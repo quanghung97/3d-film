@@ -29,7 +29,7 @@ class HomeTransitCard extends StatelessWidget {
   /// The interpretation line under the headline.
   final String subtitle;
 
-  /// The trailing window, e.g. "Active next 14h".
+  /// The event occurrence time, localized for the device.
   final String timing;
 
   @override
@@ -74,8 +74,8 @@ class HomeTransitCard extends StatelessWidget {
                 ),
               ),
               SizedBox(width: AppSpacing.md),
-              // Figma sizes this column to its own copy ("Active next 14h"
-              // wraps onto two lines inside 66px) rather than sharing the row.
+              // Figma sizes this column to its own copy rather than sharing
+              // the row.
               ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: 70.w),
                 child: Text(

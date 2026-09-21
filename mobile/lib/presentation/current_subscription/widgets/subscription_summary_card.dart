@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/text_gradient.dart';
-import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
+import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
+import 'package:lifelight/common/widgets/shimmer/app_shimmer_box.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -35,29 +36,22 @@ class SubscriptionSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final textColors = context.appColors.text;
 
-    // The frame sizes itself to the content rather than the reverse: the card
-    // grows with a wrapped plan name or a long localized note, and the notched
-    // SVG stretches to whatever height that lands on.
     return Stack(
       children: [
+        // Background
         Positioned.fill(
           child: Assets.images.imageSubscriptionCardBg.svg(fit: BoxFit.fill),
         ),
+        // Content
         Padding(
-          // Figma's ContentSet is 246.46 tall inside a 239 frame that clips
-          // it; the real inset is the frame's own (239 - 181 content) / 2.
+          // Let content determine the card height so localized text is not clipped.
           padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 29.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _Header(
-                subscription: subscription,
-                renewalDate: renewalDate,
-                l10n: l10n,
-              ),
+              _Header(subscription: subscription, renewalDate: renewalDate),
               20.verticalSpace,
               Divider(
                 height: 1.h,
@@ -68,16 +62,14 @@ class SubscriptionSummaryCard extends StatelessWidget {
               _Price(
                 priceDisplay: priceDisplay,
                 billingPeriod: subscription.billingPeriod,
-                l10n: l10n,
               ),
               20.verticalSpace,
               Text(
                 l10n.currentSubscriptionThanks,
                 key: CurrentSubscriptionKey.thanksNote,
-                style: context.textTheme.body.text5Intrinsic.copyWith(
-                  color: textColors.muted,
-                  fontFamily: AppTokenFontFamilies.serif,
-                ),
+                style: context.textTheme.body.text5Intrinsic
+                    .copyWith(color: context.appColors.text.muted)
+                    .fontSerif,
               ),
             ],
           ),
@@ -88,18 +80,14 @@ class SubscriptionSummaryCard extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.subscription,
-    required this.renewalDate,
-    required this.l10n,
-  });
+  const _Header({required this.subscription, required this.renewalDate});
 
   final PaymentSubscriptionSnapshotEntity subscription;
   final String renewalDate;
-  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final textColors = context.appColors.text;
     // The Store's own renewal preference decides the wording: auto-renew off
     // still leaves the user Pro until the period ends, it is not an expiry.
@@ -116,38 +104,37 @@ class _Header extends StatelessWidget {
               Text(
                 subscription.currentProductId.planName(l10n),
                 key: CurrentSubscriptionKey.planName,
-                style: context.textTheme.body.text1Intrinsic.copyWith(
-                  color: textColors.darkBlue.primary,
-                  fontFamily: AppTokenFontFamilies.serif,
-                ),
+                style: context.textTheme.body.text1Intrinsic
+                    .copyWith(color: textColors.darkBlue.primary)
+                    .fontSerif,
               ),
               4.verticalSpace,
               Text(
                 renewalLine,
                 key: CurrentSubscriptionKey.renewalLine,
-                style: context.textTheme.body.text5Intrinsic.copyWith(
-                  color: textColors.muted,
-                  fontFamily: AppTokenFontFamilies.serif,
-                ),
+                style: context.textTheme.body.text5Intrinsic
+                    .copyWith(color: textColors.muted)
+                    .fontSerif,
               ),
             ],
           ),
         ),
         12.horizontalSpace,
-        _StatusBadge(status: subscription.status, l10n: l10n),
+        _StatusBadge(status: subscription.status),
       ],
     );
   }
 }
 
 class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.status, required this.l10n});
+  const _StatusBadge({required this.status});
 
   final StoreSubscriptionStatus status;
-  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
       decoration: BoxDecoration(
@@ -162,9 +149,7 @@ class _StatusBadge extends StatelessWidget {
         child: Text(
           status.badgeLabel(l10n),
           key: CurrentSubscriptionKey.statusBadge,
-          style: context.textTheme.body.text5Intrinsic.copyWith(
-            fontFamily: AppTokenFontFamilies.serif,
-          ),
+          style: context.textTheme.body.text5Intrinsic.fontSerif,
         ),
       ),
     );
@@ -172,18 +157,15 @@ class _StatusBadge extends StatelessWidget {
 }
 
 class _Price extends StatelessWidget {
-  const _Price({
-    required this.priceDisplay,
-    required this.billingPeriod,
-    required this.l10n,
-  });
+  const _Price({required this.priceDisplay, required this.billingPeriod});
 
   final String priceDisplay;
   final StoreBillingPeriod billingPeriod;
-  final AppLocalizations l10n;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
@@ -196,9 +178,7 @@ class _Price extends StatelessWidget {
               key: CurrentSubscriptionKey.price,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.textTheme.body.text0Intrinsic.copyWith(
-                fontFamily: AppTokenFontFamilies.serif,
-              ),
+              style: context.textTheme.body.text0Intrinsic.fontSerif,
             ),
           ),
         ),
@@ -206,12 +186,105 @@ class _Price extends StatelessWidget {
         Text(
           billingPeriod.periodSuffix(l10n),
           key: CurrentSubscriptionKey.billingPeriod,
-          style: context.textTheme.body.text4Intrinsic.copyWith(
-            color: context.appColors.text.muted,
-            fontFamily: AppTokenFontFamilies.serif,
-          ),
+          style: context.textTheme.body.text4Intrinsic
+              .copyWith(color: context.appColors.text.muted)
+              .fontSerif,
         ),
       ],
+    );
+  }
+}
+
+/// Placeholder for [SubscriptionSummaryCard] while Store data is loading.
+class SubscriptionSummaryCardSkeleton extends StatelessWidget {
+  const SubscriptionSummaryCardSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final placeholderRadius = BorderRadius.circular(4.r);
+
+    return AppShimmer(
+      key: CurrentSubscriptionKey.cardShimmer,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Assets.images.imageSubscriptionCardBg.svg(fit: BoxFit.fill),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 29.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AppShimmerBox(
+                            width: 140.w,
+                            height: 31.h,
+                            borderRadius: placeholderRadius,
+                          ),
+                          4.verticalSpace,
+                          AppShimmerBox(
+                            width: 150.w,
+                            height: 15.h,
+                            borderRadius: placeholderRadius,
+                          ),
+                        ],
+                      ),
+                    ),
+                    12.horizontalSpace,
+                    AppShimmerBox(
+                      width: 68.w,
+                      height: 24.h,
+                      borderRadius: BorderRadius.circular(2.r),
+                    ),
+                  ],
+                ),
+                20.verticalSpace,
+                Divider(
+                  height: 1.h,
+                  thickness: 1,
+                  color: context.appColors.border.secondary,
+                ),
+                20.verticalSpace,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    AppShimmerBox(
+                      width: 76.w,
+                      height: 41.h,
+                      borderRadius: placeholderRadius,
+                    ),
+                    4.horizontalSpace,
+                    AppShimmerBox(
+                      width: 52.w,
+                      height: 18.h,
+                      borderRadius: placeholderRadius,
+                    ),
+                  ],
+                ),
+                20.verticalSpace,
+                AppShimmerBox(
+                  width: double.infinity,
+                  height: 12.h,
+                  borderRadius: placeholderRadius,
+                ),
+                4.verticalSpace,
+                AppShimmerBox(
+                  width: 280.w,
+                  height: 12.h,
+                  borderRadius: placeholderRadius,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

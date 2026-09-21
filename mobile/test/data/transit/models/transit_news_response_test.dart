@@ -13,8 +13,9 @@ void main() {
     'occursAtUtc': '2026-09-21T02:00:00.000Z',
     'occursAtLocal': '2026-09-21T09:00:00+07:00',
     'timezone': 'Asia/Ho_Chi_Minh',
-    'from': '2026-09-21T02:00:00.000Z',
-    'to': '2026-09-21T16:00:00.000Z',
+    // `from` and `to` are the previous/next position values, not timestamps.
+    'from': 'Chitra',
+    'to': 'Swati',
     'longitude': 45.5,
     'sign': 'Taurus',
     'nakshatra': 'Rohini',
@@ -40,11 +41,10 @@ void main() {
     expect(event.sign, 'Taurus');
     expect(event.nakshatra, 'Rohini');
     expect(
-      event.from,
+      event.occursAt,
       DateTime.parse('2026-09-21T02:00:00.000Z').toLocal(),
-      reason: 'timings are reported against the device clock',
+      reason: 'the event timing comes from occursAtUtc, not position values',
     );
-    expect(event.to, DateTime.parse('2026-09-21T16:00:00.000Z').toLocal());
   });
 
   test('maps every event type the engine classifies', () {

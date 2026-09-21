@@ -30,8 +30,7 @@ class FakeTransitRepository implements ITransitRepository {
       type: TransitEventType.nakshatraChange,
       sign: 'Taurus',
       nakshatra: 'Rohini',
-      from: DateTime(2026, 9, 21, 9),
-      to: DateTime(2026, 9, 21, 23),
+      occursAt: DateTime(2026, 9, 21, 9),
     ),
     TransitEvent(
       id: 'evt-sun',
@@ -39,8 +38,7 @@ class FakeTransitRepository implements ITransitRepository {
       type: TransitEventType.signChange,
       sign: 'Virgo',
       nakshatra: 'Hasta',
-      from: DateTime(2026, 9, 21, 6),
-      to: DateTime(2026, 9, 22, 6),
+      occursAt: DateTime(2026, 9, 21, 6),
     ),
   ];
 

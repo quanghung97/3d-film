@@ -118,11 +118,8 @@ void main() {
     );
   });
 
-  testWidgets('reports the window left against the device clock', (
-    tester,
-  ) async {
+  testWidgets('reports the event occurrence time', (tester) async {
     _setViewport(tester);
-    final now = DateTime.now();
     final repository = FakeTransitRepository(
       events: [
         TransitEvent(
@@ -131,8 +128,7 @@ void main() {
           type: TransitEventType.direct,
           sign: 'Leo',
           nakshatra: 'Magha',
-          from: now.subtract(const Duration(hours: 1)),
-          to: now.add(const Duration(hours: 3, minutes: 30)),
+          occursAt: DateTime(2026, 9, 21, 13, 42),
         ),
       ],
     );
@@ -144,7 +140,7 @@ void main() {
       tester
           .widget<Text>(find.byKey(HomeKey.transitCardTiming('evt-soon')))
           .data,
-      'Active next 3h',
+      '1:42\u202fPM',
     );
   });
 

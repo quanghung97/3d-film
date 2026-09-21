@@ -40,6 +40,29 @@ void main() {
     expect(_textOf(tester, CurrentSubscriptionKey.billingPeriod), '/ year');
   });
 
+  testWidgets('shows a shimmer card while the subscription is loading', (
+    tester,
+  ) async {
+    final products = Completer<List<IapProduct>>();
+
+    await _pumpScreen(
+      tester,
+      _snapshot(StoreProductId.annual),
+      productsFuture: products.future,
+      waitForProducts: false,
+    );
+
+    try {
+      expect(find.byKey(CurrentSubscriptionKey.card), findsOneWidget);
+      expect(find.byKey(CurrentSubscriptionKey.cardShimmer), findsOneWidget);
+      expect(find.byKey(CurrentSubscriptionKey.planName), findsNothing);
+    } finally {
+      if (!products.isCompleted) products.complete(_products);
+      await tester.pump();
+      await tester.pump();
+    }
+  });
+
   testWidgets('renders the monthly plan name, price and billing period', (
     tester,
   ) async {
@@ -177,8 +200,10 @@ Future<void> _pumpScreen(
   WidgetTester tester,
   PaymentStateSnapshotEntity snapshot, {
   ThemeData? theme,
+  Future<List<IapProduct>>? productsFuture,
+  bool waitForProducts = true,
 }) async {
-  final iap = _FakeIapService();
+  final iap = _FakeIapService(productsFuture: productsFuture);
   final bloc = PaywallBloc(iap, _StubPaymentRepository(snapshot));
   addTearDown(bloc.close);
   addTearDown(iap.dispose);
@@ -200,10 +225,13 @@ Future<void> _pumpScreen(
   );
   bloc.add(const PaywallEvent.productsRequested());
   await tester.pump();
-  await tester.pump();
+  if (waitForProducts) await tester.pump();
 }
 
 final class _FakeIapService implements IIapService {
+  _FakeIapService({this.productsFuture});
+
+  final Future<List<IapProduct>>? productsFuture;
   final _purchaseController = StreamController<IapPurchase>.broadcast();
 
   @override
@@ -216,18 +244,10 @@ final class _FakeIapService implements IIapService {
   Future<void> changeSubscription(IapProduct product) async {}
 
   @override
-  Future<List<IapProduct>> queryProducts() async => const [
-    IapProduct(
-      productId: StoreProductId.monthly,
-      title: 'Monthly',
-      priceDisplay: r'$9.99',
-    ),
-    IapProduct(
-      productId: StoreProductId.annual,
-      title: 'Yearly',
-      priceDisplay: r'$99.99',
-    ),
-  ];
+  Future<List<IapProduct>> queryProducts() async {
+    if (productsFuture != null) return productsFuture!;
+    return _products;
+  }
 
   @override
   Future<List<IapPurchase>> restorePurchases() async => const [];
@@ -237,6 +257,19 @@ final class _FakeIapService implements IIapService {
 
   Future<void> dispose() => _purchaseController.close();
 }
+
+const _products = [
+  IapProduct(
+    productId: StoreProductId.monthly,
+    title: 'Monthly',
+    priceDisplay: r'$9.99',
+  ),
+  IapProduct(
+    productId: StoreProductId.annual,
+    title: 'Yearly',
+    priceDisplay: r'$99.99',
+  ),
+];
 
 final class _StubPaymentRepository implements IPaymentRepository {
   _StubPaymentRepository(this._snapshot);
