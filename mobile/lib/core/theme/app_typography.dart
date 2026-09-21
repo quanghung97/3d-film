@@ -185,6 +185,49 @@ final class AppBodyTypography {
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+  /// 20px at the same 128% intrinsic metric as [text1Intrinsic] one size
+  /// down — used for the journal write/detail app-bar titles (Figma
+  /// `352:11165` / `355:11294`, Lora 600/20, line height 25.6). Distinct from
+  /// [text2], which is the same size at `height: 1`.
+  TextStyle get text2Intrinsic => _text.bodyLarge!.copyWith(
+    fontSize: 20.sp,
+    height: 25.6 / 20,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 12px at the 128% intrinsic metric used across Flow G (Figma `326:3151`
+  /// body copy, `339:10065` entry preview, `341:10723` weekday initials —
+  /// Lora 400/12, line height 15.36).
+  ///
+  /// Separate from [text5Intrinsic], which is 125% (15/12) and already has
+  /// eight consumers outside the journal; widening that one to 128% would
+  /// shift every existing caller, so this is additive.
+  TextStyle get text5Intrinsic128 => _text.bodySmall!.copyWith(
+    height: 15.36 / 12,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 14px/140%, the Manjari metric — used through `.fontNormal` for the PIN
+  /// hint and calendar day numbers (Figma `860:9120` / `860:8119`, Manjari
+  /// 400/14, line height 19.6). Neither [text4Intrinsic] (128%) nor
+  /// [text4Caption] (127.43%) matches this ratio.
+  TextStyle get text4Normal140 => _text.bodyMedium!.copyWith(
+    height: 19.6 / 14,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
+  /// 12px/140%, the Manjari metric one size down from [text4Normal140] — used
+  /// through `.fontNormal` for the entry timestamp (Figma `339:10064`,
+  /// Manjari 400/12, line height 16.8).
+  TextStyle get text5Normal140 => _text.bodySmall!.copyWith(
+    height: 16.8 / 12,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+  );
+
   TextStyle get secondary => compact.copyWith(color: _secondary);
 }
 
