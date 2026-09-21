@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 abstract final class NavJournalKey {
   // -- gate / PIN (G-01..G-06) ----------------------------------------------
   static const pinScreen = ValueKey<String>('journal.pinScreen');
+  static const pinBackButton = ValueKey<String>('journal.pinBackButton');
   static const pinIndicator = ValueKey<String>('journal.pinIndicator');
   static const pinKeypad = ValueKey<String>('journal.pinKeypad');
 

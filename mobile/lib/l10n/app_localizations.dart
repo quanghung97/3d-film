@@ -2111,7 +2111,7 @@ abstract class AppLocalizations {
   /// G-14..G-16 title field placeholder
   ///
   /// In en, this message translates to:
-  /// **'Title (optional)'**
+  /// **'Title'**
   String get journalComposeTitlePlaceholder;
 
   /// G-14..G-16 body field placeholder
@@ -2203,6 +2203,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Discard Journal'**
   String get journalCancelDiscardCta;
+
+  /// Message shown when the journal is saved successfully
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal has been saved successfully.'**
+  String get journalSaveSuccessMessage;
+
+  /// Message shown when the journal body is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Journal body cannot be empty.'**
+  String get journalBodyCannotBeEmpty;
+
+  /// Message shown when the journal title is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Journal title cannot be empty.'**
+  String get journalTitleCannotBeEmpty;
+
+  /// No description provided for @deleteJournalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Journal'**
+  String get deleteJournalLabel;
 
   /// Ask letter inbox title
   ///

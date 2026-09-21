@@ -297,10 +297,11 @@ void main() {
     // `extra` at all, and the builder's cast would throw — so the route
     // carries its own redirect. `_redirectFor` only runs the router's
     // TOP-level redirect, so read this route's own redirect directly.
-    final detail = router.configuration.routes.whereType<GoRoute>().firstWhere(
+    final shell = router.configuration.routes.whereType<ShellRoute>().single;
+    final detail = shell.routes.whereType<GoRoute>().firstWhere(
       (route) => route.path == Routes.journalDetail,
     );
-    final compose = router.configuration.routes.whereType<GoRoute>().firstWhere(
+    final compose = shell.routes.whereType<GoRoute>().firstWhere(
       (route) => route.path == Routes.journalCompose,
     );
 
@@ -311,6 +312,28 @@ void main() {
     // Compose takes an OPTIONAL entry — arriving with no `extra` means "new
     // entry", a legitimate arrival that must not redirect.
     expect(compose.redirect, isNull);
+  });
+
+  test('keeps the journal list, detail, and compose in one shell flow', () {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    final shell = router.configuration.routes.whereType<ShellRoute>().single;
+    final childPaths = shell.routes
+        .whereType<GoRoute>()
+        .map((route) => route.path)
+        .toSet();
+
+    expect(
+      childPaths,
+      containsAll(<String>[
+        Routes.home,
+        Routes.journalDetail,
+        Routes.journalCompose,
+      ]),
+    );
   });
 
   testWidgets('exposes the conversation list BLoC to the detail route', (

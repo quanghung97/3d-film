@@ -8,6 +8,12 @@ final class AppColors extends ThemeExtension<AppColors> {
   /// Gradient used by the Terms of Service and Privacy Policy links.
   static const termsPrivacyGradient = AppGradients.primaryBorder;
 
+  ///* #A39E93 color
+  static const colorA39E93 = Color(0xFFA39E93);
+
+  //* #F9F1DE color
+  static const cardBgColor = Color(0xFFF9F1DE);
+
   const AppColors({
     required this.bg,
     required this.text,
@@ -18,6 +24,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     required this.chip,
     required this.icon,
     required this.input,
+    required this.stroke,
   });
 
   factory AppColors.fromTokens(
@@ -86,6 +93,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       border: const Color(0x33FFFFFF).withValues(alpha: 0.3),
       wrapBackground: const Color(0xFF131312),
     ),
+    stroke: tokens.stroke,
   );
 
   final AppTextColors text;
@@ -97,6 +105,7 @@ final class AppColors extends ThemeExtension<AppColors> {
   final AppChipColors chip;
   final AppIconColors icon;
   final AppInputColors input;
+  final generated.AppStrokeColors stroke;
 
   @override
   AppColors copyWith({
@@ -109,6 +118,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     AppChipColors? chip,
     AppIconColors? icon,
     AppInputColors? input,
+    generated.AppStrokeColors? stroke,
   }) => AppColors(
     bg: bg ?? this.bg,
     text: text ?? this.text,
@@ -119,6 +129,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     chip: chip ?? this.chip,
     icon: icon ?? this.icon,
     input: input ?? this.input,
+    stroke: stroke ?? this.stroke,
   );
 
   @override
@@ -134,6 +145,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       chip: chip.lerp(other.chip, t),
       icon: icon.lerp(other.icon, t),
       input: input.lerp(other.input, t),
+      stroke: generated.AppStrokeColors.lerp(stroke, other.stroke, t),
     );
   }
 }

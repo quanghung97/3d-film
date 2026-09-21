@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -35,14 +36,9 @@ class JournalEntryListCard extends StatelessWidget {
           // writes on it in #6B675E. AppCardBg only draws the ornate SVG
           // frame, so without a fill behind it the dark app background shows
           // through and that dark-on-dark text is barely legible.
-          const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: AppGradients.warmCardBackground,
-              ),
-            ),
-          ),
-          const Positioned.fill(child: AppCardBg(isActive: false)),
+
+          const Positioned.fill(child: AppCardBg(isActive: true)),
+
           Padding(
             padding: EdgeInsets.all(AppSpacing.md),
             child: Column(
@@ -50,25 +46,23 @@ class JournalEntryListCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
+                    Expanded(
+                      child: TextGradient(
+                        gradient: AppGradients.primaryBorder,
+                        child: Text(
+                          entry.title ?? '',
+                          style: body.text4Medium.copyWith(
+                            color: colors.text.darkBlue.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(width: AppSpacing.xs),
                     Text(
-                      entry.entryTimestamp.toStringWithPattern(
+                      entry.entryTimestamp.toLocaleTimeWithPeriod(
                         locale: locale,
-                        patterns: 'MMM d, yyyy',
                       ),
-                      style: body.text4Medium.copyWith(
-                        color: colors.text.darkBlue.primary,
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.xs),
-                    Text(
-                      '•',
-                      style: body.text4Medium.copyWith(
-                        color: colors.text.muted,
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.xs),
-                    Text(
-                      entry.entryTimestamp.toLocalizedTime(locale: locale),
                       style: body.text5Normal140.fontNormal.copyWith(
                         color: colors.text.muted,
                       ),

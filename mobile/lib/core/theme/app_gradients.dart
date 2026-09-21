@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 /// design file itself), so they live here as literals rather than in
 /// [AppColors]'s token-backed categories.
 abstract final class AppGradients {
-  /// Button/checkbox border (and checkbox "on" fill) gradient.
+  /// Button/checkbox border (and checkbox "on" fill) gradient. #A5734A #E0B177
   static const primaryBorder = LinearGradient(
     colors: [Color(0xFFA5734A), Color(0xFFE0B177)],
   );

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
+import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -20,6 +21,7 @@ import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
@@ -79,6 +81,32 @@ void main() {
     expect(find.byKey(NavJournalKey.listScreen), findsNothing);
     expect(find.byKey(_journalPinPlaceholderKey), findsOneWidget);
   });
+
+  testWidgets(
+    'back from the PIN gate returns home without reopening the gate',
+    (tester) async {
+      final journalRepository = _FakeJournalRepository(
+        getEntriesError: _needSetPinError,
+      );
+      final gateBloc = _gateBloc(journalRepository: journalRepository);
+      final pinBloc = _gateBloc(journalRepository: journalRepository)
+        ..add(const JournalGateEvent.started());
+      addTearDown(gateBloc.close);
+      addTearDown(pinBloc.close);
+      final router = _router(pinBloc: pinBloc);
+
+      await tester.pumpWidget(_harness(router, gateBloc));
+      gateBloc.add(const JournalGateEvent.started());
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
+      await tester.tap(find.byKey(NavJournalKey.pinBackButton));
+      await tester.pumpAndSettle();
+
+      expect(router.routeInformationProvider.value.uri.path, Routes.home);
+      expect(find.byKey(NavJournalKey.pinScreen), findsNothing);
+    },
+  );
 
   testWidgets('returning unlocked from the pushed route shows the list', (
     tester,
@@ -156,24 +184,28 @@ JournalGateBloc _gateBloc({required IJournalRepository journalRepository}) =>
       LocalAuthSessionStore(_InMemorySecureStore()),
     );
 
-GoRouter _router() => GoRouter(
+GoRouter _router({JournalGateBloc? pinBloc}) => GoRouter(
+  navigatorKey: rootNavigatorKey,
   initialLocation: '/home',
   routes: [
     GoRoute(
       path: '/home',
-      builder: (context, state) => const Scaffold(body: JournalShellScreen()),
+      builder: (context, state) =>
+          Scaffold(body: JournalShellScreen(goToPreviousPage: () {})),
     ),
     GoRoute(
       path: Routes.journalPin,
-      builder: (context, state) =>
-          const Scaffold(key: _journalPinPlaceholderKey),
+      builder: (context, state) => pinBloc == null
+          ? const Scaffold(key: _journalPinPlaceholderKey)
+          : BlocProvider.value(value: pinBloc, child: const JournalPinScreen()),
     ),
   ],
 );
 
-/// [JournalGateBloc] is provided by the Home `ShellRoute` in production
-/// (shared with `HomePageView`'s tab re-check); this harness supplies the
-/// same ancestor relationship with a caller-controlled instance.
+/// [JournalGateBloc] and [JournalListBloc] are provided by the Home
+/// `ShellRoute` in production (the gate is shared with
+/// `HomePageView`'s tab re-check); this harness supplies the same ancestor
+/// relationship with caller-controlled instances where needed.
 Widget _harness(GoRouter router, JournalGateBloc gateBloc) =>
     ScreenUtilPlusInit(
       designSize: const Size(390, 844),
@@ -182,8 +214,15 @@ Widget _harness(GoRouter router, JournalGateBloc gateBloc) =>
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         routerConfig: router,
-        builder: (context, child) => BlocProvider<JournalGateBloc>.value(
-          value: gateBloc,
+        builder: (context, child) => MultiBlocProvider(
+          providers: [
+            BlocProvider<JournalGateBloc>.value(value: gateBloc),
+            BlocProvider<JournalListBloc>(
+              create: (_) => sl.isRegistered<JournalListBloc>()
+                  ? sl<JournalListBloc>()
+                  : JournalListBloc(_FakeJournalRepository()),
+            ),
+          ],
           child: child ?? const SizedBox.shrink(),
         ),
       ),

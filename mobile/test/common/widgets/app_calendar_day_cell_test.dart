@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/app_calendar_day_cell.dart';
+import 'package:lifelight/common/widgets/app_calendar_month/widgets/app_calendar_day_cell.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 
 Widget _wrap(Widget child) => ScreenUtilPlusInit(

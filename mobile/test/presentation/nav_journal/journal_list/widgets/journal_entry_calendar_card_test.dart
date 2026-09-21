@@ -3,12 +3,14 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_entry_calendar_card.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_entry_list_card.dart';
 
 Widget _wrap(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) =>
-      MaterialApp(theme: AppTheme.western, home: Scaffold(body: child)),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.western,
+    home: Scaffold(body: child),
+  ),
 );
 
 void main() {
@@ -23,7 +25,9 @@ void main() {
       updatedAt: DateTime(2026, 10, 19, 6, 45),
     );
 
-    await tester.pumpWidget(_wrap(JournalEntryCalendarCard(entry: entry)));
+    await tester.pumpWidget(
+      _wrap(JournalEntryListCard(entry: entry, onTap: () {})),
+    );
 
     expect(find.text('Moon notes'), findsOneWidget);
   });
@@ -41,7 +45,9 @@ void main() {
         updatedAt: DateTime(2026, 10, 19, 6, 45),
       );
 
-      await tester.pumpWidget(_wrap(JournalEntryCalendarCard(entry: entry)));
+      await tester.pumpWidget(
+        _wrap(JournalEntryListCard(entry: entry, onTap: () {})),
+      );
 
       expect(find.text('First line here.'), findsOneWidget);
       expect(find.text('Second line here.'), findsNothing);

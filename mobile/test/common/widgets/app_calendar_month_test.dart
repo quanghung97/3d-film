@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/common/widgets/app_calendar_month.dart';
+import 'package:lifelight/common/widgets/app_calendar_month/app_calendar_month.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 
 Widget _wrap(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
-  builder: (context, _) =>
-      MaterialApp(theme: AppTheme.western, home: Scaffold(body: child)),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.western,
+    home: Scaffold(body: child),
+  ),
 );
 
 void main() {
@@ -22,7 +24,6 @@ void main() {
           onDaySelected: (_) {},
           onPrevMonth: () {},
           onNextMonth: () {},
-          weekdayLabels: const ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
         ),
       ),
     );
@@ -45,7 +46,6 @@ void main() {
           onDaySelected: (_) {},
           onPrevMonth: () {},
           onNextMonth: () {},
-          weekdayLabels: const ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
         ),
       ),
     );
@@ -75,7 +75,6 @@ void main() {
           onDaySelected: (day) => tappedDay = day,
           onPrevMonth: () {},
           onNextMonth: () {},
-          weekdayLabels: const ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
         ),
       ),
     );
@@ -99,7 +98,6 @@ void main() {
           onDaySelected: (_) {},
           onPrevMonth: () => prevCalls++,
           onNextMonth: () => nextCalls++,
-          weekdayLabels: const ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'],
           prevMonthKey: const ValueKey('prev'),
           nextMonthKey: const ValueKey('next'),
         ),

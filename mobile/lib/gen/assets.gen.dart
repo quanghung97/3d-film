@@ -345,6 +345,9 @@ class $AssetsImagesGen {
   SvgGenImage get imgGlowSpot2 =>
       const SvgGenImage('assets/images/img_glow_spot_2.svg');
 
+  /// Directory path: assets/images/journal
+  $AssetsImagesJournalGen get journal => const $AssetsImagesJournalGen();
+
   /// File path: assets/images/notification_detail_parchment_background.webp
   AssetGenImage get notificationDetailParchmentBackground =>
       const AssetGenImage(
@@ -423,6 +426,21 @@ class $AssetsImagesGen {
     ornamentalDialogBackground,
     pinSetupBackground,
   ];
+}
+
+class $AssetsImagesJournalGen {
+  const $AssetsImagesJournalGen();
+
+  /// File path: assets/images/journal/book_star.webp
+  AssetGenImage get bookStar =>
+      const AssetGenImage('assets/images/journal/book_star.webp');
+
+  /// File path: assets/images/journal/sun.webp
+  AssetGenImage get sun =>
+      const AssetGenImage('assets/images/journal/sun.webp');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [bookStar, sun];
 }
 
 class $AssetsImagesRectificationGen {

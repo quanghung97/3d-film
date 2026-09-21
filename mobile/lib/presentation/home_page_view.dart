@@ -90,6 +90,15 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
     }
   }
 
+  void _gotoPreviousPage() {
+    final cubit = context.read<HomePageControllerCubit>();
+    final currentIndex = cubit.state;
+    if (currentIndex > 0) {
+      cubit.selectPage(currentIndex - 1);
+    }
+    _pageController.jumpToPage(cubit.state);
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider<HomeTransitBloc>(
@@ -115,7 +124,7 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
             ),
             KeyedSubtree(
               key: HomeKey.tabBody(AppBottomNavDestination.journal.name),
-              child: const JournalShellScreen(),
+              child: JournalShellScreen(goToPreviousPage: _gotoPreviousPage),
             ),
             KeyedSubtree(
               key: HomeKey.tabBody(AppBottomNavDestination.synastry.name),

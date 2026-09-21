@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/journal_list_screen.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
@@ -13,9 +11,13 @@ import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 /// the full-screen pushed `Routes.journalPin`, not tab content). Reads the
 /// [JournalGateBloc] provided by the Home `ShellRoute` (shared with the tab's
 /// re-check on return, see `HomePageView._onPageChanged`) and renders the
-/// journal list once unlocked, pushing to the PIN gate otherwise.
+/// journal list once unlocked, pushing to the PIN gate otherwise. The
+/// [JournalListBloc] is provided by that same enclosing shell so the list,
+/// detail, and compose routes share one journal flow state.
 class JournalShellScreen extends StatefulWidget {
-  const JournalShellScreen({super.key});
+  const JournalShellScreen({required this.goToPreviousPage, super.key});
+
+  final VoidCallback goToPreviousPage;
 
   @override
   State<JournalShellScreen> createState() => _JournalShellScreenState();
@@ -43,9 +45,16 @@ class _JournalShellScreenState extends State<JournalShellScreen> {
   Future<void> _openPinGate(BuildContext context) async {
     if (_pinRouteOpen) return;
     _pinRouteOpen = true;
-    await context.push(Routes.journalPin);
+    final unlocked = await context.push<bool>(Routes.journalPin);
     _pinRouteOpen = false;
     if (!context.mounted) return;
+    if (unlocked == false) {
+      context.go(Routes.home);
+      // Check if current is Home and navigate accordingly
+      widget.goToPreviousPage();
+
+      return;
+    }
     // The pushed route resolves the gate through its own `JournalGateBloc`
     // instance, so this one has to re-probe to learn whether the session is
     // now unlocked.
@@ -63,10 +72,7 @@ class _JournalShellScreenState extends State<JournalShellScreen> {
       },
       builder: (context, state) {
         if (state is JournalGateUnlocked) {
-          return BlocProvider<JournalListBloc>(
-            create: (_) => sl<JournalListBloc>(),
-            child: const JournalListScreen(),
-          );
+          return const JournalListScreen();
         }
         return const Center(
           key: NavJournalKey.shellLoading,

@@ -1169,7 +1169,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get journalComposeSave => 'Lưu';
 
   @override
-  String get journalComposeTitlePlaceholder => 'Tiêu đề (không bắt buộc)';
+  String get journalComposeTitlePlaceholder => 'Tiêu đề';
 
   @override
   String get journalComposeBodyPlaceholder => 'Viết những gì bạn đang nghĩ...';
@@ -1218,6 +1218,21 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get journalCancelDiscardCta => 'Huỷ bỏ nhật ký';
+
+  @override
+  String get journalSaveSuccessMessage =>
+      'Nhật ký của bạn đã được lưu thành công.';
+
+  @override
+  String get journalBodyCannotBeEmpty =>
+      'Nội dung nhật ký không được để trống.';
+
+  @override
+  String get journalTitleCannotBeEmpty =>
+      'Tiêu đề nhật ký không được để trống.';
+
+  @override
+  String get deleteJournalLabel => 'Xoá nhật ký';
 
   @override
   String get askLetterListTitle => 'Những lá thư của bạn';

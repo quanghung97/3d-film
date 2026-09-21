@@ -142,7 +142,7 @@ final class AppBodyTypography {
     letterSpacing: 0,
   );
   TextStyle get text4 => _text.bodyMedium!.copyWith(
-    height: 1,
+    height: 1.1.h,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );

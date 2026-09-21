@@ -38,7 +38,7 @@ import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
@@ -94,8 +94,8 @@ void main() {
     );
     // The Home tab (index 0) mounts on the way to the journal tab, so it
     // needs its own cubits — this journey never interacts with Home itself.
-    sl.registerFactory<HomeTransitCubit>(
-      () => HomeTransitCubit(FakeTransitRepository()),
+    sl.registerFactory<HomeTransitBloc>(
+      () => HomeTransitBloc(FakeTransitRepository()),
     );
     sl.registerFactory<RectificationEntryCubit>(
       () => RectificationEntryCubit(FakeRectificationRepository()),

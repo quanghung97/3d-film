@@ -29,6 +29,7 @@ import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/journal_compose_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_detail/journal_detail_screen.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
@@ -156,6 +157,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               create: (_) =>
                   sl<JournalGateBloc>()..add(const JournalGateEvent.started()),
             ),
+            BlocProvider<JournalListBloc>(create: (_) => sl<JournalListBloc>()),
           ],
           child: child,
         ),
@@ -204,6 +206,35 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 child: const ConversationDetailScreen(),
               );
             },
+          ),
+          GoRoute(
+            path: Routes.journalCompose,
+            name: Routes.journalCompose,
+            builder: (context, state) {
+              final entry = state.extra is JournalEntry
+                  ? state.extra! as JournalEntry
+                  : null;
+              return BlocProvider<JournalComposeBloc>(
+                create: (_) => sl<JournalComposeBloc>(),
+                child: JournalComposeScreen(entry: entry),
+              );
+            },
+          ),
+          GoRoute(
+            path: Routes.journalDetail,
+            name: Routes.journalDetail,
+            // Every other route here guards `extra` with an `is` check rather
+            // than a bare cast: a deep link or a state restore reaches the
+            // builder with no `extra` at all, and a cast would crash the app.
+            // The detail screen cannot render without its entry (Q-5 — it
+            // never re-fetches), so send those arrivals back to the journal
+            // gate.
+            redirect: (context, state) =>
+                state.extra is JournalEntry ? null : Routes.journalPin,
+            builder: (context, state) => BlocProvider<JournalComposeBloc>(
+              create: (_) => sl<JournalComposeBloc>(),
+              child: JournalDetailScreen(entry: state.extra! as JournalEntry),
+            ),
           ),
         ],
       ),
@@ -268,34 +299,6 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           create: (_) =>
               sl<JournalGateBloc>()..add(const JournalGateEvent.started()),
           child: const JournalPinScreen(),
-        ),
-      ),
-      GoRoute(
-        path: Routes.journalCompose,
-        name: Routes.journalCompose,
-        builder: (context, state) {
-          final entry = state.extra is JournalEntry
-              ? state.extra! as JournalEntry
-              : null;
-          return BlocProvider<JournalComposeBloc>(
-            create: (_) => sl<JournalComposeBloc>(),
-            child: JournalComposeScreen(entry: entry),
-          );
-        },
-      ),
-      GoRoute(
-        path: Routes.journalDetail,
-        name: Routes.journalDetail,
-        // Every other route here guards `extra` with an `is` check rather
-        // than a bare cast: a deep link or a state restore reaches the
-        // builder with no `extra` at all, and a cast would crash the app.
-        // The detail screen cannot render without its entry (Q-5 — it never
-        // re-fetches), so send those arrivals back to the journal gate.
-        redirect: (context, state) =>
-            state.extra is JournalEntry ? null : Routes.journalPin,
-        builder: (context, state) => BlocProvider<JournalComposeBloc>(
-          create: (_) => sl<JournalComposeBloc>(),
-          child: JournalDetailScreen(entry: state.extra! as JournalEntry),
         ),
       ),
       GoRoute(

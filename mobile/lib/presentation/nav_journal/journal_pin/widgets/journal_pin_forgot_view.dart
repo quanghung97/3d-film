@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/app_back_button.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
@@ -44,7 +45,10 @@ class JournalPinForgotView extends StatelessWidget {
         Positioned(
           top: MediaQuery.of(context).padding.top + 16.h,
           left: 24.w,
-          child: const AppBackButton(),
+          child: AppBackButton(
+            key: NavJournalKey.pinBackButton,
+            onPressed: () => context.pop(false),
+          ),
         ),
         SafeArea(
           child: Padding(

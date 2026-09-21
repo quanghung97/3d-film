@@ -18,7 +18,7 @@ class JournalListContent extends StatelessWidget {
   });
 
   final List<JournalEntry> entries;
-  final ValueChanged<String> onOpenEntry;
+  final ValueChanged<JournalEntry> onOpenEntry;
   final RefreshCallback onRefresh;
   final VoidCallback onLoadMore;
   final bool isLoadingMore;
@@ -34,7 +34,7 @@ class JournalListContent extends StatelessWidget {
       child: ListView.separated(
         key: NavJournalKey.listScrollable,
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+        padding: EdgeInsets.symmetric(vertical: 12.h),
         itemCount: entries.length,
         separatorBuilder: (_, _) => SizedBox(height: 16.h),
         itemBuilder: (context, index) {
@@ -42,7 +42,7 @@ class JournalListContent extends StatelessWidget {
           return JournalEntryListCard(
             key: NavJournalKey.entryCard(entry.id),
             entry: entry,
-            onTap: () => onOpenEntry(entry.id),
+            onTap: () => onOpenEntry(entry),
           );
         },
       ),

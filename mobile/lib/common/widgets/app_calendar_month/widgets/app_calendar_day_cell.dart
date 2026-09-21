@@ -24,6 +24,7 @@ class AppCalendarDayCell extends StatelessWidget {
     this.onTap,
     this.journalMarkerKey,
     this.todayMarkerKey,
+    this.journalSelectedItemKey,
     super.key,
   });
 
@@ -51,6 +52,9 @@ class AppCalendarDayCell extends StatelessWidget {
   /// Key on the today ornate frame, supplied by the owning feature for tests.
   final Key? todayMarkerKey;
 
+  /// Key on the selected day ornate frame, supplied by the owning feature for tests.
+  final Key? journalSelectedItemKey;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
@@ -62,24 +66,33 @@ class AppCalendarDayCell extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.lg),
       child: SizedBox(
-        width: 32.w,
-        height: 32.w,
+        width: 40.w,
+        height: 40.w,
         child: Stack(
           alignment: Alignment.center,
           clipBehavior: Clip.none,
           children: [
             if (isSelected)
-              Container(
-                decoration: BoxDecoration(
-                  gradient: AppGradients.subtleCardBorder,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
+              Positioned(
+                key: journalSelectedItemKey,
+                top: -5.h,
+                left: -3.w,
+                right: -3.w,
+                bottom: hasJournal ? 0 : 8.h,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: AppGradients.subtleCardBorder,
+                  ),
                 ),
               ),
             if (isToday)
-              SizedBox(
+              Positioned(
                 key: todayMarkerKey,
-                width: 34.w,
-                height: 43.h,
+                top: -10.h,
+                left: -10.w,
+                right: -10.w,
+                bottom: hasJournal ? -8.h : 0.h,
                 child: Assets.icons.iconJournalCalendarToday.image(
                   fit: BoxFit.contain,
                 ),
@@ -92,15 +105,16 @@ class AppCalendarDayCell extends StatelessWidget {
                   style: context.textTheme.body.text4Normal140.fontNormal
                       .copyWith(color: textColor),
                 ),
-                if (hasJournal)
-                  SizedBox(
-                    key: journalMarkerKey,
-                    width: 8.w,
-                    height: 8.w,
-                    child: Assets.icons.iconJournalCalendarStar.image(
-                      fit: BoxFit.contain,
-                    ),
-                  ),
+                SizedBox(
+                  key: journalMarkerKey,
+                  width: 12.w,
+                  height: 12.w,
+                  child: hasJournal
+                      ? Assets.icons.iconJournalCalendarStar.image(
+                          fit: BoxFit.contain,
+                        )
+                      : null,
+                ),
               ],
             ),
           ],

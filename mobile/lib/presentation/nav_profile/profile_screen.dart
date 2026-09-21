@@ -213,7 +213,7 @@ class ProfileScreen extends StatelessWidget {
   Future<void> _onLogoutPressed(BuildContext context) async {
     await AppDialogWrapper.showOrnamentalDialog(
       context: context,
-      content: LogoutConfirmContent(
+      content: (dialogCtx) => LogoutConfirmContent(
         onLogoutConfirmed: () {
           context.read<AuthBloc>().add(const AuthEvent.loggedOut());
         },
@@ -224,7 +224,7 @@ class ProfileScreen extends StatelessWidget {
   void _onDeleteAccountPressed(BuildContext context) {
     AppDialogWrapper.showOrnamentalDialog(
       context: context,
-      content: DeleteAccountContent(
+      content: (dialogCtx) => DeleteAccountContent(
         onDeleteConfirmed: () {
           context.read<AuthBloc>().add(const AuthEvent.deleteAccount());
         },

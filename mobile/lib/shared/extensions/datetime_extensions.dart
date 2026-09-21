@@ -42,6 +42,17 @@ extension DateTimeX on DateTime {
   }) {
     return DateFormat(patterns, locale.toString()).format(this);
   }
+
+  /// Format to MMM d, yyyy 
+  String get toMMMDDYYYY => DateFormat('MMM d, yyyy').format(this);
+
+  /// Localized 12-hour time with day period.
+  ///
+  /// Examples:
+  /// - en → "09:41 AM"
+  /// - vi → "09:41 SA"
+  String toLocaleTimeWithPeriod({required Locale locale}) =>
+      DateFormat('hh:mm a', locale.toString()).format(toLocal());
 }
 
 /// Formatting extensions for [TimeOfDay] values sent to the API.

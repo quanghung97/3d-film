@@ -7,6 +7,7 @@ import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -37,78 +38,88 @@ class _JournalListScreenState extends State<JournalListScreen> {
     context.read<JournalListBloc>().add(const JournalListEvent.started());
   }
 
+  void _gotToJournalCompose() => context.push(Routes.journalCompose);
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final bloc = context.read<JournalListBloc>();
 
-    return Column(
-      key: NavJournalKey.listScreen,
-      children: [
-        AppBarWrapper(
-          hasLeading: false,
-          // Figma `332:9769`: the top bar runs y=44..129 around content at
-          // y=60 h=53 — 16dp above and below, not the shared default of
-          // 12/24.
-          padding: EdgeInsets.symmetric(vertical: 16.h),
-          title: l10n.journalListTitle,
-          description: l10n.journalListSubtitle,
-          titleStyle: context.textTheme.body.text1Intrinsic.medium.copyWith(
-            color: context.appColors.text.base.white,
-          ),
-          trailing: Assets.icons.iconJournalQuillTopbar.image(
-            width: 41.w,
-            height: 53.h,
-          ),
-        ),
-        // Figma `332:9769`: the top bar ends at y=129 and the view selector
-        // starts at y=141.
-        SizedBox(height: AppSpacing.md),
-        BlocBuilder<JournalListBloc, JournalListState>(
-          buildWhen: (previous, current) => previous.tab != current.tab,
-          builder: (context, state) => AppSegmentedTabs(
-            items: [
-              AppSegmentedTabItem(
-                label: l10n.journalTabChronicleList,
-                itemKey: NavJournalKey.tabChronicle,
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 24.w),
+      child: Column(
+        key: NavJournalKey.listScreen,
+        children: [
+          AppBarWrapper(
+            hasLeading: false,
+            // Figma `332:9769`: the top bar runs y=44..129 around content at
+            // y=60 h=53 — 16dp above and below, not the shared default of
+            // 12/24.
+            padding: EdgeInsets.symmetric(vertical: 16.h),
+            title: l10n.journalListTitle,
+            description: l10n.journalListSubtitle,
+            titleStyle: context.textTheme.body.text1Intrinsic.medium.copyWith(
+              color: context.appColors.text.base.white,
+            ),
+            trailing: GestureDetector(
+              onTap: _gotToJournalCompose,
+              child: Assets.icons.iconJournalQuillTopbar.image(
+                width: 41.w,
+                height: 53.h,
               ),
-              AppSegmentedTabItem(
-                label: l10n.journalTabTimeWheel,
-                itemKey: NavJournalKey.tabTimeWheel,
-              ),
-            ],
-            selectedIndex: state.tab.index,
-            onChanged: (index) => bloc.add(
-              JournalListEvent.tabChanged(JournalListTab.values[index]),
             ),
           ),
-        ),
-        SizedBox(height: AppSpacing.xl),
-        Expanded(
-          child: BlocBuilder<JournalListBloc, JournalListState>(
-            builder: (context, state) => switch (state.tab) {
-              JournalListTab.chronicle => _ChronicleBody(
-                state: state,
-                bloc: bloc,
-                l10n: l10n,
+          // Figma `332:9769`: the top bar ends at y=129 and the view selector
+          // starts at y=141.
+          SizedBox(height: AppSpacing.md),
+          BlocBuilder<JournalListBloc, JournalListState>(
+            buildWhen: (previous, current) => previous != current,
+            builder: (context, state) => AppSegmentedTabs(
+              items: [
+                AppSegmentedTabItem(
+                  label: l10n.journalTabChronicleList,
+                  itemKey: NavJournalKey.tabChronicle,
+                ),
+                AppSegmentedTabItem(
+                  label: l10n.journalTabTimeWheel,
+                  itemKey: NavJournalKey.tabTimeWheel,
+                ),
+              ],
+              selectedIndex: state.tab.index,
+              onChanged: (index) => bloc.add(
+                JournalListEvent.tabChanged(JournalListTab.values[index]),
               ),
-              JournalListTab.calendar => JournalCalendarView(
-                month: state.month,
-                calendarDays: state.calendarDays,
-                selectedDay: state.selectedDay,
-                dayEntriesStatus: state.dayEntriesStatus,
-                dayEntries: state.dayEntries,
-                onDaySelected: (day) =>
-                    bloc.add(JournalListEvent.calendarDaySelected(day)),
-                onPrevMonth: () =>
-                    bloc.add(const JournalListEvent.calendarMonthChanged(-1)),
-                onNextMonth: () =>
-                    bloc.add(const JournalListEvent.calendarMonthChanged(1)),
-              ),
-            },
+            ),
           ),
-        ),
-      ],
+          SizedBox(height: AppSpacing.xl),
+          Expanded(
+            child: BlocBuilder<JournalListBloc, JournalListState>(
+              buildWhen: (previous, current) => previous != current,
+              builder: (context, state) => switch (state.tab) {
+                JournalListTab.chronicle => _ChronicleBody(
+                  state: state,
+                  bloc: bloc,
+                  gotToJournalCompose: _gotToJournalCompose,
+                ),
+                JournalListTab.calendar => JournalCalendarView(
+                  month: state.month,
+                  calendarDays: state.calendarDays,
+                  selectedDay: state.selectedDay,
+                  dayEntriesStatus: state.dayEntriesStatus,
+                  dayEntries: state.dayEntries,
+
+                  onDaySelected: (day) =>
+                      bloc.add(JournalListEvent.calendarDaySelected(day)),
+                  onPrevMonth: () =>
+                      bloc.add(const JournalListEvent.calendarMonthChanged(-1)),
+                  onNextMonth: () =>
+                      bloc.add(const JournalListEvent.calendarMonthChanged(1)),
+                ),
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -117,12 +128,12 @@ class _ChronicleBody extends StatelessWidget {
   const _ChronicleBody({
     required this.state,
     required this.bloc,
-    required this.l10n,
+    required this.gotToJournalCompose,
   });
 
   final JournalListState state;
   final JournalListBloc bloc;
-  final AppLocalizations l10n;
+  final VoidCallback gotToJournalCompose;
 
   @override
   Widget build(BuildContext context) {
@@ -132,8 +143,7 @@ class _ChronicleBody extends StatelessWidget {
     if (state.entries.isNotEmpty) {
       return JournalListContent(
         entries: state.entries,
-        onOpenEntry: (id) {
-          final entry = state.entries.firstWhere((e) => e.id == id);
+        onOpenEntry: (entry) {
           context.push(Routes.journalDetail, extra: entry);
         },
         onRefresh: () async {
@@ -151,7 +161,7 @@ class _ChronicleBody extends StatelessWidget {
         title: l10n.journalEmptyTitle,
         description: l10n.journalEmptyDescription,
         ctaLabel: l10n.journalEmptyCta,
-        onCta: () => context.push(Routes.journalCompose),
+        onCta: gotToJournalCompose,
       );
     }
     return const SizedBox.shrink();

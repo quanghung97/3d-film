@@ -287,7 +287,7 @@ void unawaitedShowDialog(WidgetTester tester, Widget content) {
   final context = tester.element(find.byKey(NavJournalKey.detailScreen));
   AppDialogWrapper.showOrnamentalDialog<void>(
     context: context,
-    content: content,
+    content: (dialogCtx) => content,
   );
 }
 

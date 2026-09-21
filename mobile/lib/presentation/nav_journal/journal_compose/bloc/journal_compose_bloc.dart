@@ -66,7 +66,7 @@ class JournalComposeBloc
     JournalComposeSaveRequested event,
     Emitter<JournalComposeState> emit,
   ) async {
-    if (state.body.trim().isEmpty || state.saveStatus.isLoading) return;
+    if (state.saveStatus.isLoading) return;
 
     emit(
       state.copyWith(
@@ -75,6 +75,7 @@ class JournalComposeBloc
         clearError: true,
       ),
     );
+
     try {
       final title = state.title.trim().isEmpty ? null : state.title.trim();
       final saved = state.entryId == null

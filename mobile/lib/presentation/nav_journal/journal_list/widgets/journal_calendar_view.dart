@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_calendar_month.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/app_calendar_month/app_calendar_month.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_entry_list_card.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_entry_calendar_card.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Time Wheel tab (G-13): month calendar plus the selected day's entries.
@@ -52,7 +53,6 @@ class JournalCalendarView extends StatelessWidget {
       // Figma `341:10344`: every element in this tab spans x=16..374 — the
       // panel, the day label and the entry cards all sit inside a 16dp
       // gutter rather than bleeding to the screen edge.
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -60,37 +60,17 @@ class JournalCalendarView extends StatelessWidget {
           // parchment panel. Without it the month sits on the bare starfield
           // and the dark day numbers are hard to read, the same way the entry
           // cards were before they got their paper fill.
-          Stack(
-            children: [
-              const Positioned.fill(child: AppDialogBg()),
-              // Figma `341:10344`: the panel spans y=217..543 around content
-              // at y=233..498 — 16dp of inset above and 45dp below, and 16dp
-              // in from each edge (x=32 inside a panel starting at x=16).
-              Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 45.h),
-                child: AppCalendarMonth(
-                  key: NavJournalKey.calendarMonth,
-                  month: month,
-                  hasJournalDays: hasJournalDays,
-                  selectedDay: selectedDay,
-                  onDaySelected: onDaySelected,
-                  onPrevMonth: onPrevMonth,
-                  onNextMonth: onNextMonth,
-                  prevMonthKey: NavJournalKey.calendarPrevMonth,
-                  nextMonthKey: NavJournalKey.calendarNextMonth,
-                  dayKeyBuilder: NavJournalKey.calendarDay,
-                  weekdayLabels: [
-                    l10n.journalCalendarWeekdaySu,
-                    l10n.journalCalendarWeekdayMo,
-                    l10n.journalCalendarWeekdayTu,
-                    l10n.journalCalendarWeekdayWe,
-                    l10n.journalCalendarWeekdayTh,
-                    l10n.journalCalendarWeekdayFr,
-                    l10n.journalCalendarWeekdaySa,
-                  ],
-                ),
-              ),
-            ],
+          AppCalendarMonth(
+            key: NavJournalKey.calendarMonth,
+            month: month,
+            hasJournalDays: hasJournalDays,
+            selectedDay: selectedDay,
+            onDaySelected: onDaySelected,
+            onPrevMonth: onPrevMonth,
+            onNextMonth: onNextMonth,
+            prevMonthKey: NavJournalKey.calendarPrevMonth,
+            nextMonthKey: NavJournalKey.calendarNextMonth,
+            dayKeyBuilder: NavJournalKey.calendarDay,
           ),
           // Figma `341:10344`: the panel ends at y=543 and
           // `date-preview-section` starts at y=606.
@@ -136,14 +116,20 @@ class JournalCalendarView extends StatelessWidget {
         // Figma: the label ends at y=626 and the card starts at y=638.
         SizedBox(height: AppSpacing.md),
         for (final entry in dayEntries) ...[
-          JournalEntryCalendarCard(
+          JournalEntryListCard(
             key: NavJournalKey.entryCard(entry.id),
             entry: entry,
+            onTap: () => onOpenEntry(context, entry),
           ),
           SizedBox(height: AppSpacing.md),
         ],
+        SizedBox(height: AppSpacing.xl),
       ],
     );
+  }
+
+  void onOpenEntry(BuildContext context, JournalEntry entry) {
+    context.push(Routes.journalDetail, extra: entry);
   }
 
   DateTime? _parseDay(JournalCalendarDay day) {

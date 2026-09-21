@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
@@ -7,7 +5,6 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/gen/assets.gen.dart';
 
 /// Shared page scaffold: gradient background, optional back button, and a
 /// consistent safe-area padded body. Every screen composes this instead of a
@@ -100,6 +97,7 @@ class AppScaffold extends StatelessWidget {
     this.trailing,
     this.paddingAll,
     this.paddingAppBar,
+    this.hasAppBar = true,
     this.showGlowSpot = false,
     super.key,
   });
@@ -119,6 +117,7 @@ class AppScaffold extends StatelessWidget {
   final Widget? trailing;
 
   final bool showGlowSpot;
+  final bool hasAppBar;
 
   @override
   Widget build(BuildContext context) {
@@ -131,14 +130,18 @@ class AppScaffold extends StatelessWidget {
             key: backgroundKey,
             fit: BoxFit.cover,
           ),
-          if (showGlowSpot)
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
-                child: Assets.images.imgGlowSpot2.svg(),
+          if (hasAppBar)
+            Padding(
+              padding: EdgeInsets.only(bottom: 16.h),
+              child: AppBarWrapper(
+                title: title,
+                description: subtitle,
+                trailing: trailing,
+                titleStyle:
+                    titleTextStyle ??
+                    context.textTheme.body.text1.medium.copyWith(
+                      color: context.appColors.text.base.white,
+                    ),
               ),
             ),
           SafeArea(
@@ -147,19 +150,20 @@ class AppScaffold extends StatelessWidget {
               child: Column(
                 children: [
                   // Appbar
-                  Padding(
-                    padding: paddingAppBar ?? EdgeInsets.zero,
-                    child: AppBarWrapper(
-                      title: title,
-                      description: subtitle,
-                      trailing: trailing,
-                      titleStyle:
-                          titleTextStyle ??
-                          context.textTheme.body.text1.medium.copyWith(
-                            color: context.appColors.text.base.white,
-                          ),
+                  if (hasAppBar)
+                    Padding(
+                      padding: paddingAppBar ?? EdgeInsets.zero,
+                      child: AppBarWrapper(
+                        title: title,
+                        description: subtitle,
+                        trailing: trailing,
+                        titleStyle:
+                            titleTextStyle ??
+                            context.textTheme.body.text1.medium.copyWith(
+                              color: context.appColors.text.base.white,
+                            ),
+                      ),
                     ),
-                  ),
                   // Main page content
                   Expanded(child: body),
                 ],

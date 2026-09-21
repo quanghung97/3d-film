@@ -19,6 +19,7 @@ class AppBarWrapper extends StatelessWidget {
     this.descriptionStyle,
     this.hasLeading = true,
     this.padding,
+    this.needCenterTitle = true,
     super.key,
   });
 
@@ -37,6 +38,8 @@ class AppBarWrapper extends StatelessWidget {
   /// is not what the other fifteen callers were built against — hence an
   /// opt-in rather than changing the default under them.
   final EdgeInsetsGeometry? padding;
+
+  final bool needCenterTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -66,21 +69,17 @@ class AppBarWrapper extends StatelessWidget {
                 colors: colors,
                 titleStyle: titleStyle,
                 descriptionStyle: descriptionStyle,
-                isCentered: false,
+                isCentered: !needCenterTitle,
               ),
             )
           else
             Positioned.fill(
-              child: Center(
-                child: _TitleBlock(
-                  title: title,
-                  description: description,
-                  colors: colors,
-                  titleStyle: titleStyle,
-                  descriptionStyle: descriptionStyle,
-                  isCentered: true,
-                ),
-              ),
+              child: needCenterTitle
+                  ? Center(child: _buildTitle(colors))
+                  : Padding(
+                      padding: EdgeInsets.only(left: hasLeading ? 44.w : 0),
+                      child: _buildTitle(colors),
+                    ),
             ),
           if (trailing != null)
             Positioned(
@@ -94,6 +93,17 @@ class AppBarWrapper extends StatelessWidget {
             ),
         ],
       ),
+    );
+  }
+
+  _TitleBlock _buildTitle(AppColors colors) {
+    return _TitleBlock(
+      title: title,
+      description: description,
+      colors: colors,
+      titleStyle: titleStyle,
+      descriptionStyle: descriptionStyle,
+      isCentered: needCenterTitle,
     );
   }
 }

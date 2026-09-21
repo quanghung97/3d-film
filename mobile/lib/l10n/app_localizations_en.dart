@@ -1161,7 +1161,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalComposeSave => 'Save';
 
   @override
-  String get journalComposeTitlePlaceholder => 'Title (optional)';
+  String get journalComposeTitlePlaceholder => 'Title';
 
   @override
   String get journalComposeBodyPlaceholder => 'Write what\'s on your mind...';
@@ -1210,6 +1210,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journalCancelDiscardCta => 'Discard Journal';
+
+  @override
+  String get journalSaveSuccessMessage =>
+      'Your journal has been saved successfully.';
+
+  @override
+  String get journalBodyCannotBeEmpty => 'Journal body cannot be empty.';
+
+  @override
+  String get journalTitleCannotBeEmpty => 'Journal title cannot be empty.';
+
+  @override
+  String get deleteJournalLabel => 'Delete Journal';
 
   @override
   String get askLetterListTitle => 'Your Letters';

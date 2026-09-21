@@ -39,13 +39,15 @@ class AppSegmentedTabs extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(4.r),
       decoration: BoxDecoration(
-        color: const Color(0x0AFFFFFF),
+        color: const Color(0x0AFFFFFF).withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(AppRadius.xs),
-        border: Border.all(color: colors.text.base.white),
+        border: Border.all(
+          color: colors.text.base.white.withValues(alpha: 0.1),
+        ),
       ),
       child: Row(
         children: [
-          for (var index = 0; index < items.length; index++)
+          for (var index = 0; index < items.length; index++) ...[
             Expanded(
               child: _AppSegmentedTab(
                 key: items[index].itemKey,
@@ -54,6 +56,18 @@ class AppSegmentedTabs extends StatelessWidget {
                 onTap: () => onChanged(index),
               ),
             ),
+            if (index < items.length - 1)
+              Container(
+                width: 9.w,
+                alignment: .center,
+                child: Container(
+                  alignment: .center,
+                  height: 23.h,
+                  width: 1.w,
+                  decoration: BoxDecoration(color: colors.text.base.white),
+                ),
+              ),
+          ],
         ],
       ),
     );
@@ -89,15 +103,13 @@ class _AppSegmentedTab extends StatelessWidget {
             children: [
               if (isActive)
                 Assets.images.imageJournalButtonOrnateBg.image(
-                  fit: BoxFit.cover,
+                  fit: BoxFit.contain,
                 ),
               Center(
                 child: Text(
                   label,
                   style: context.textTheme.body.text4Intrinsic.copyWith(
-                    color: isActive
-                        ? colors.text.darkBlue.primary
-                        : colors.text.base.white,
+                    color: colors.text.base.white,
                   ),
                 ),
               ),
