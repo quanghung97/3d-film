@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
@@ -28,12 +30,25 @@ class JournalListEmptyState extends StatelessWidget {
 
     return KeyedSubtree(
       key: NavJournalKey.emptyState,
-      child: Center(
+      // Not centred: Figma `363:11819` pins the block 48dp below the top of
+      // the content area (Frame 42 at y=217, artwork at y=265). Centring it
+      // pushed the artwork 90dp low and dragged the copy down with it.
+      child: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.xl,
+            AppSpacing.xxl + AppSpacing.lg,
+            AppSpacing.xl,
+            AppSpacing.xl,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // Figma `363:11819` opens the empty block with the book
+              // artwork (`image 81`, 134x123 — the same asset the PIN header
+              // uses), then spaces every element 12dp apart.
+              Assets.images.bookPin.image(height: 123.h, width: 134.w),
+              SizedBox(height: AppSpacing.md),
               Text(
                 title,
                 textAlign: TextAlign.center,
@@ -47,7 +62,7 @@ class JournalListEmptyState extends StatelessWidget {
                   color: colors.text.base.whiteSecondary,
                 ),
               ),
-              SizedBox(height: AppSpacing.xl),
+              SizedBox(height: AppSpacing.md),
               AppButton(
                 buttonKey: NavJournalKey.emptyCta,
                 label: ctaLabel,
