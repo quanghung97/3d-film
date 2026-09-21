@@ -1,0 +1,47 @@
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/shared/extensions/num_extensions.dart';
+
+void main() {
+  const en = Locale('en');
+  const vi = Locale('vi');
+
+  group('toLocalizedOrdinal', () {
+    test('uses the right English suffix per final digit', () {
+      const cases = <int, String>{
+        1: '1st',
+        2: '2nd',
+        3: '3rd',
+        4: '4th',
+        5: '5th',
+        7: '7th',
+        8: '8th',
+        9: '9th',
+        10: '10th',
+      };
+
+      for (final entry in cases.entries) {
+        expect(entry.key.toLocalizedOrdinal(locale: en), entry.value);
+      }
+    });
+
+    test('teens take "th" despite their final digit', () {
+      expect(11.toLocalizedOrdinal(locale: en), '11th');
+      expect(12.toLocalizedOrdinal(locale: en), '12th');
+      expect(13.toLocalizedOrdinal(locale: en), '13th');
+    });
+
+    test('suffixes resume past the teens', () {
+      expect(21.toLocalizedOrdinal(locale: en), '21st');
+      expect(22.toLocalizedOrdinal(locale: en), '22nd');
+      expect(23.toLocalizedOrdinal(locale: en), '23rd');
+      expect(111.toLocalizedOrdinal(locale: en), '111th');
+    });
+
+    test('Vietnamese keeps the bare number, since "thứ" carries the ordinal', () {
+      expect(3.toLocalizedOrdinal(locale: vi), '3');
+      expect(7.toLocalizedOrdinal(locale: vi), '7');
+    });
+  });
+}

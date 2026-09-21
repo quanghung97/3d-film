@@ -10,7 +10,12 @@ import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators';
 
 import { HomeService } from '../services/home.service';
-import { TransitNewsEventsQueryDto, TransitNewsAspectsQueryDto } from '../dto';
+import {
+  TransitNewsAspectsQueryDto,
+  TransitNewsAspectsResponseDto,
+  TransitNewsEventsQueryDto,
+  TransitNewsLatestResponseDto,
+} from '../dto';
 
 /**
  * F10 home routes (owner-only, JWT-protected).
@@ -47,6 +52,7 @@ export class HomeController {
   })
   @ApiResponse({
     status: 200,
+    type: TransitNewsLatestResponseDto,
     description: '{ events, aspects, asOf, empty } — empty → {empty:true}',
   })
   async getTransitNewsLatest(@CurrentUserId() userId: string) {
@@ -76,6 +82,7 @@ export class HomeController {
   })
   @ApiResponse({
     status: 200,
+    type: TransitNewsAspectsResponseDto,
     description: '{ aspects, asOf, empty } — empty → {empty:true}',
   })
   async getTransitNewsAspects(

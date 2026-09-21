@@ -206,6 +206,246 @@ abstract class AppLocalizations {
   /// **'Just ended'**
   String get homeTransitTimingEnded;
 
+  /// Western-mode headline of a Home aspect card. The Western wording is derived from the Drishti house by the backend, not calculated from longitudes
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} conjunct {aspected}'**
+  String homeTransitAspectWesternConjunction(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card for a 60-degree equivalent
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} sextile {aspected}'**
+  String homeTransitAspectWesternSextile(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card for a 90-degree equivalent
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} square {aspected}'**
+  String homeTransitAspectWesternSquare(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card for a 120-degree equivalent
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} trine {aspected}'**
+  String homeTransitAspectWesternTrine(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card for a 180-degree equivalent
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} opposite {aspected}'**
+  String homeTransitAspectWesternOpposition(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card for an 8th-house Drishti, which has no Western major aspect — the 150-degree quincunx family is the nearest one
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} quincunx {aspected}'**
+  String homeTransitAspectWesternQuincunx(String aspecting, String aspected);
+
+  /// Western-mode headline of a Home aspect card whose Drishti house the backend could not map to a Western equivalent. Stays renderable rather than blanking the row
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} aspects {aspected}'**
+  String homeTransitAspectWesternUnknown(String aspecting, String aspected);
+
+  /// Western-mode second line of a Home aspect card: the two signs involved
+  ///
+  /// In en, this message translates to:
+  /// **'{aspectingSign} ↔ {aspectedSign}'**
+  String homeTransitAspectWesternSubtitle(
+    String aspectingSign,
+    String aspectedSign,
+  );
+
+  /// Western-mode trailing label of a Home aspect card. Deliberately NOT the word 'exact': the timestamp is the exact DRISHTI moment from the partner engine, not the exact moment of a degree-based Western aspect
+  ///
+  /// In en, this message translates to:
+  /// **'Peak at {time}'**
+  String homeTransitAspectWesternPeak(String time);
+
+  /// Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting}\'s {ordinal} aspect on {aspected}'**
+  String homeTransitAspectVedicTitle(
+    String aspecting,
+    String ordinal,
+    String aspected,
+  );
+
+  /// Vedic-mode second line of a Home aspect card: where each planet sits. Stated per planet rather than as an axis, because Drishti is directional
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} · {aspected} in {aspectedSign}'**
+  String homeTransitAspectVedicSubtitle(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Vedic-mode trailing label of a Home aspect card. 'Exact' is accurate here because the partner engine defines this timestamp as the exact Drishti moment
+  ///
+  /// In en, this message translates to:
+  /// **'Exact at {time}'**
+  String homeTransitAspectVedicExact(String time);
+
+  /// Name of the Sun in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get astrologyPlanetSun;
+
+  /// Name of the Moon in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Moon'**
+  String get astrologyPlanetMoon;
+
+  /// Name of Mercury in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Mercury'**
+  String get astrologyPlanetMercury;
+
+  /// Name of Venus in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Venus'**
+  String get astrologyPlanetVenus;
+
+  /// Name of Mars in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Mars'**
+  String get astrologyPlanetMars;
+
+  /// Name of Jupiter in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Jupiter'**
+  String get astrologyPlanetJupiter;
+
+  /// Name of Saturn in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Saturn'**
+  String get astrologyPlanetSaturn;
+
+  /// Name of the north lunar node in astrology copy. A Vedic engine reports it routinely
+  ///
+  /// In en, this message translates to:
+  /// **'Rahu'**
+  String get astrologyPlanetRahu;
+
+  /// Name of the south lunar node in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Ketu'**
+  String get astrologyPlanetKetu;
+
+  /// Name of Uranus in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Uranus'**
+  String get astrologyPlanetUranus;
+
+  /// Name of Neptune in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Neptune'**
+  String get astrologyPlanetNeptune;
+
+  /// Name of Pluto in astrology copy
+  ///
+  /// In en, this message translates to:
+  /// **'Pluto'**
+  String get astrologyPlanetPluto;
+
+  /// Stand-in for a celestial body this build has no name for. The partner engine owns that value set, so a new body must still render
+  ///
+  /// In en, this message translates to:
+  /// **'A body'**
+  String get astrologyPlanetUnknown;
+
+  /// Name of the zodiac sign Aries
+  ///
+  /// In en, this message translates to:
+  /// **'Aries'**
+  String get zodiacSignAries;
+
+  /// Name of the zodiac sign Taurus
+  ///
+  /// In en, this message translates to:
+  /// **'Taurus'**
+  String get zodiacSignTaurus;
+
+  /// Name of the zodiac sign Gemini
+  ///
+  /// In en, this message translates to:
+  /// **'Gemini'**
+  String get zodiacSignGemini;
+
+  /// Name of the zodiac sign Cancer
+  ///
+  /// In en, this message translates to:
+  /// **'Cancer'**
+  String get zodiacSignCancer;
+
+  /// Name of the zodiac sign Leo
+  ///
+  /// In en, this message translates to:
+  /// **'Leo'**
+  String get zodiacSignLeo;
+
+  /// Name of the zodiac sign Virgo
+  ///
+  /// In en, this message translates to:
+  /// **'Virgo'**
+  String get zodiacSignVirgo;
+
+  /// Name of the zodiac sign Libra
+  ///
+  /// In en, this message translates to:
+  /// **'Libra'**
+  String get zodiacSignLibra;
+
+  /// Name of the zodiac sign Scorpio
+  ///
+  /// In en, this message translates to:
+  /// **'Scorpio'**
+  String get zodiacSignScorpio;
+
+  /// Name of the zodiac sign Sagittarius
+  ///
+  /// In en, this message translates to:
+  /// **'Sagittarius'**
+  String get zodiacSignSagittarius;
+
+  /// Name of the zodiac sign Capricorn
+  ///
+  /// In en, this message translates to:
+  /// **'Capricorn'**
+  String get zodiacSignCapricorn;
+
+  /// Name of the zodiac sign Aquarius
+  ///
+  /// In en, this message translates to:
+  /// **'Aquarius'**
+  String get zodiacSignAquarius;
+
+  /// Name of the zodiac sign Pisces
+  ///
+  /// In en, this message translates to:
+  /// **'Pisces'**
+  String get zodiacSignPisces;
+
+  /// Stand-in for a sign name this build does not recognise. Phrased to read naturally inside 'Moon in {sign}'
+  ///
+  /// In en, this message translates to:
+  /// **'their sign'**
+  String get zodiacSignUnknown;
+
   /// Title of the Home card that opens the birth-time rectification flow
   ///
   /// In en, this message translates to:

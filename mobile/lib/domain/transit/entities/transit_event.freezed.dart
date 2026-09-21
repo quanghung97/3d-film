@@ -16,10 +16,11 @@ T _$identity<T>(T value) => value;
 mixin _$TransitEvent {
 
 /// Stable identifier for this event, used to address its row.
- String get id;/// The transiting planet, e.g. `"Moon"`.
- String get planet;/// What the planet did.
- TransitEventType get type;/// The sign the planet occupies after the event, e.g. `"Scorpio"`.
- String get sign;/// The nakshatra the planet occupies after the event, e.g. `"Rohini"`.
+ String get id;/// The transiting planet. Typed so the row renders a localized name
+/// rather than the engine's English wire spelling.
+ AstrologyPlanet get planet;/// What the planet did.
+ TransitEventType get type;/// The sign the planet occupies after the event.
+ ZodiacSign get sign;/// The nakshatra the planet occupies after the event, e.g. `"Rohini"`.
  String get nakshatra;/// When the event occurs, converted from the wire's UTC timestamp to the
 /// device-local time used for display.
  DateTime get occursAt;
@@ -58,7 +59,7 @@ abstract mixin class $TransitEventCopyWith<$Res>  {
   factory $TransitEventCopyWith(TransitEvent value, $Res Function(TransitEvent) _then) = _$TransitEventCopyWithImpl;
 @useResult
 $Res call({
- String id, String planet, TransitEventType type, String sign, String nakshatra, DateTime occursAt
+ String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt
 });
 
 
@@ -79,9 +80,9 @@ class _$TransitEventCopyWithImpl<$Res>
   return _then(TransitEvent(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
-as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as TransitEventType,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
-as String,nakshatra: null == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,nakshatra: null == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
 as String,occursAt: null == occursAt ? _self.occursAt : occursAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));
@@ -168,7 +169,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String planet,  TransitEventType type,  String sign,  String nakshatra,  DateTime occursAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransitEvent() when $default != null:
 return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt);case _:
@@ -189,7 +190,7 @@ return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String planet,  TransitEventType type,  String sign,  String nakshatra,  DateTime occursAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt)  $default,) {final _that = this;
 switch (_that) {
 case _TransitEvent():
 return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt);case _:
@@ -209,7 +210,7 @@ return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String planet,  TransitEventType type,  String sign,  String nakshatra,  DateTime occursAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  AstrologyPlanet planet,  TransitEventType type,  ZodiacSign sign,  String nakshatra,  DateTime occursAt)?  $default,) {final _that = this;
 switch (_that) {
 case _TransitEvent() when $default != null:
 return $default(_that.id,_that.planet,_that.type,_that.sign,_that.nakshatra,_that.occursAt);case _:
@@ -229,12 +230,13 @@ class _TransitEvent implements TransitEvent {
 
 /// Stable identifier for this event, used to address its row.
 @override final  String id;
-/// The transiting planet, e.g. `"Moon"`.
-@override final  String planet;
+/// The transiting planet. Typed so the row renders a localized name
+/// rather than the engine's English wire spelling.
+@override final  AstrologyPlanet planet;
 /// What the planet did.
 @override final  TransitEventType type;
-/// The sign the planet occupies after the event, e.g. `"Scorpio"`.
-@override final  String sign;
+/// The sign the planet occupies after the event.
+@override final  ZodiacSign sign;
 /// The nakshatra the planet occupies after the event, e.g. `"Rohini"`.
 @override final  String nakshatra;
 /// When the event occurs, converted from the wire's UTC timestamp to the
@@ -273,7 +275,7 @@ abstract mixin class _$TransitEventCopyWith<$Res> implements $TransitEventCopyWi
   factory _$TransitEventCopyWith(_TransitEvent value, $Res Function(_TransitEvent) _then) = __$TransitEventCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String planet, TransitEventType type, String sign, String nakshatra, DateTime occursAt
+ String id, AstrologyPlanet planet, TransitEventType type, ZodiacSign sign, String nakshatra, DateTime occursAt
 });
 
 
@@ -294,9 +296,9 @@ class __$TransitEventCopyWithImpl<$Res>
   return _then(_TransitEvent(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
-as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as TransitEventType,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
-as String,nakshatra: null == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,nakshatra: null == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
 as String,occursAt: null == occursAt ? _self.occursAt : occursAt // ignore: cast_nullable_to_non_nullable
 as DateTime,
   ));

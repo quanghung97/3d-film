@@ -4,7 +4,10 @@ import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/core/theme/app_astrology_mode.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
+import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/western_equivalent_aspect_type.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
@@ -13,6 +16,7 @@ import 'package:lifelight/presentation/nav_home/widgets/home_transit_card.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_card_placeholder.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_ribbon.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
+import 'package:lifelight/shared/extensions/num_extensions.dart';
 
 /// The ribbon heading and today's transit rows (Figma `847:8514` →
 /// `166:291`), filled from the panchanga feed.
@@ -46,13 +50,45 @@ class HomeTransitOverview extends StatelessWidget {
             else
               for (final event in state.events) ...[
                 HomeTransitCard(
-                  transitId: event.id,
+                  cardKey: HomeKey.transitCard(event.id),
+                  titleKey: HomeKey.transitCardTitle(event.id),
+                  subtitleKey: HomeKey.transitCardSubtitle(event.id),
+                  timingKey: HomeKey.transitCardTiming(event.id),
                   title: l10n.homeTransitTitle(
-                    event.planet,
-                    event.positionIn(mode),
+                    event.planet.displayName(l10n),
+                    event.positionIn(l10n, mode),
                   ),
                   subtitle: event.reading(l10n, mode),
                   timing: event.timing(locale: Localizations.localeOf(context)),
+                ),
+                SizedBox(height: AppSpacing.md),
+              ],
+            // Aspects follow the events rather than interleaving by time:
+            // they answer a different question ("which planets are talking to
+            // each other") and a merged timeline would read as one list of
+            // unrelated facts.
+            if (!state.isBusy)
+              for (final aspect in state.aspects) ...[
+                HomeTransitCard(
+                  cardKey: HomeKey.transitAspectCard(aspect.identityKey),
+                  titleKey: HomeKey.transitAspectCardTitle(aspect.identityKey),
+                  subtitleKey: HomeKey.transitAspectCardSubtitle(
+                    aspect.identityKey,
+                  ),
+                  timingKey: HomeKey.transitAspectCardTiming(
+                    aspect.identityKey,
+                  ),
+                  title: aspect.title(
+                    l10n,
+                    mode,
+                    locale: Localizations.localeOf(context),
+                  ),
+                  subtitle: aspect.positions(l10n, mode),
+                  timing: aspect.timing(
+                    l10n,
+                    mode,
+                    locale: Localizations.localeOf(context),
+                  ),
                 ),
                 SizedBox(height: AppSpacing.md),
               ],
@@ -96,11 +132,17 @@ extension on TransitEvent {
   /// for a sign change. Western has no nakshatra, so every row is placed by
   /// its sign; the same event is simply described more coarsely rather than
   /// hidden, since the planet really is where the feed says it is.
-  String positionIn(AppAstrologyMode mode) => switch (mode) {
-    AppAstrologyMode.western => sign,
-    AppAstrologyMode.vedic =>
-      type == TransitEventType.signChange ? sign : nakshatra,
-  };
+  ///
+  /// Sign names are localized; nakshatra names stay as the engine spells
+  /// them, being Sanskrit proper nouns with no Vietnamese equivalent.
+  String positionIn(AppLocalizations l10n, AppAstrologyMode mode) =>
+      switch (mode) {
+        AppAstrologyMode.western => sign.displayName(l10n),
+        AppAstrologyMode.vedic =>
+          type == TransitEventType.signChange
+              ? sign.displayName(l10n)
+              : nakshatra,
+      };
 
   /// The reading line. Chosen by event type rather than generated: the feed
   /// is astronomical fact, and inventing interpretation here would put words
@@ -112,12 +154,12 @@ extension on TransitEvent {
   String reading(AppLocalizations l10n, AppAstrologyMode mode) =>
       switch ((mode, type)) {
         (AppAstrologyMode.western, TransitEventType.signChange) =>
-          l10n.homeTransitReadingWesternSignChange(sign),
+          l10n.homeTransitReadingWesternSignChange(sign.displayName(l10n)),
         (
           AppAstrologyMode.western,
           TransitEventType.nakshatraChange || TransitEventType.padaChange,
         ) =>
-          l10n.homeTransitReadingWesternWithinSign(sign),
+          l10n.homeTransitReadingWesternWithinSign(sign.displayName(l10n)),
         (_, TransitEventType.signChange) => l10n.homeTransitReadingSignChange,
         (_, TransitEventType.nakshatraChange) =>
           l10n.homeTransitReadingNakshatraChange,
@@ -131,4 +173,97 @@ extension on TransitEvent {
   /// are the old/new positions, so they cannot be used as a duration window.
   String timing({required Locale locale}) =>
       occursAt.toLocalizedTime(locale: locale);
+}
+
+extension on TransitAspect {
+  /// The headline naming both planets.
+  ///
+  /// Western uses the angular name the backend derived from the Drishti
+  /// house; Vedic names the house itself, which is the fact the engine
+  /// actually reports. The ordinal is pre-formatted because English needs
+  /// `3rd`, not `3th`, and `gen_l10n` has no `selectordinal`.
+  String title(
+    AppLocalizations l10n,
+    AppAstrologyMode mode, {
+    required Locale locale,
+  }) {
+    final aspecting = aspectingPlanet
+        .displayName(l10n)
+        .withRetrograde(aspectingRetrograde);
+    final aspected = aspectedPlanet
+        .displayName(l10n)
+        .withRetrograde(aspectedRetrograde);
+
+    if (mode == AppAstrologyMode.vedic) {
+      return l10n.homeTransitAspectVedicTitle(
+        aspecting,
+        aspectHouse.toLocalizedOrdinal(locale: locale),
+        aspected,
+      );
+    }
+
+    return switch (westernEquivalentAspectType) {
+      WesternEquivalentAspectType.conjunction =>
+        l10n.homeTransitAspectWesternConjunction(aspecting, aspected),
+      WesternEquivalentAspectType.sextile =>
+        l10n.homeTransitAspectWesternSextile(aspecting, aspected),
+      WesternEquivalentAspectType.square => l10n.homeTransitAspectWesternSquare(
+        aspecting,
+        aspected,
+      ),
+      WesternEquivalentAspectType.trine => l10n.homeTransitAspectWesternTrine(
+        aspecting,
+        aspected,
+      ),
+      WesternEquivalentAspectType.opposition =>
+        l10n.homeTransitAspectWesternOpposition(aspecting, aspected),
+      WesternEquivalentAspectType.quincunx =>
+        l10n.homeTransitAspectWesternQuincunx(aspecting, aspected),
+      WesternEquivalentAspectType.unknown =>
+        l10n.homeTransitAspectWesternUnknown(aspecting, aspected),
+    };
+  }
+
+  /// The second line placing both planets.
+  ///
+  /// Western states the two signs as an axis, which is how an angular aspect
+  /// is read. Vedic names each planet's own sign, because Drishti is
+  /// directional — the casting planet is not interchangeable with the
+  /// receiving one.
+  String positions(AppLocalizations l10n, AppAstrologyMode mode) =>
+      switch (mode) {
+        AppAstrologyMode.western => l10n.homeTransitAspectWesternSubtitle(
+          aspectingSign.displayName(l10n),
+          aspectedSign.displayName(l10n),
+        ),
+        AppAstrologyMode.vedic => l10n.homeTransitAspectVedicSubtitle(
+          aspectingPlanet.displayName(l10n),
+          aspectingSign.displayName(l10n),
+          aspectedPlanet.displayName(l10n),
+          aspectedSign.displayName(l10n),
+        ),
+      };
+
+  /// The trailing time.
+  ///
+  /// Western says "Peak", not "Exact": [exactAt] is the exact *Drishti*
+  /// moment from the partner engine, and calling it the exact moment of a
+  /// Western aspect would claim a degree-based calculation nothing here
+  /// performed. Vedic keeps "Exact", where that is the engine's own meaning.
+  String timing(
+    AppLocalizations l10n,
+    AppAstrologyMode mode, {
+    required Locale locale,
+  }) {
+    final time = exactAt.toLocalizedTime(locale: locale);
+    return switch (mode) {
+      AppAstrologyMode.western => l10n.homeTransitAspectWesternPeak(time),
+      AppAstrologyMode.vedic => l10n.homeTransitAspectVedicExact(time),
+    };
+  }
+}
+
+extension on String {
+  /// Appends the retrograde mark, which reads as part of the planet's name.
+  String withRetrograde(bool isRetrograde) => isRetrograde ? '$this ℞' : this;
 }

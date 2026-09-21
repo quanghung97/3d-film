@@ -8,10 +8,16 @@ import type {
 import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
 import { User } from '@/modules/users/entities/user.entity';
 
+import { TransitAspectDto } from '../dto';
+import {
+  ASPECT_SOURCE_PARASHARA_DRISHTI,
+  toWesternEquivalentAspectType,
+} from '../enums';
+
 /** Combined shape returned by `getLatest` for the home hero. */
 export interface TransitNewsResponse {
   events: PanchangaEvent[];
-  aspects: PanchangaAspect[];
+  aspects: TransitAspectDto[];
   asOf: string;
   empty: boolean;
 }
@@ -49,7 +55,7 @@ export interface TransitNewsEventsResponse {
 
 /** Shape returned by `getAspects`. */
 export interface TransitNewsAspectsResponse {
-  aspects: PanchangaAspect[];
+  aspects: TransitAspectDto[];
   asOf: string;
   empty: boolean;
 }
@@ -142,7 +148,28 @@ export class TransitNewsService {
       page: filters.page,
       limit: filters.limit ?? DEFAULT_LIMIT,
     });
-    return { aspects, asOf, empty: aspects.length === 0 };
+    return {
+      aspects: aspects.map((aspect) => this.toAspectDto(aspect)),
+      asOf,
+      empty: aspects.length === 0,
+    };
+  }
+
+  /**
+   * Adds the display-level Western equivalent to a partner Drishti aspect.
+   *
+   * The derivation lives here rather than in `VedicRestClient`, which is a
+   * deliberate passthrough of the partner payload. It is display metadata
+   * only — see `WesternEquivalentAspectType`.
+   */
+  private toAspectDto(aspect: PanchangaAspect): TransitAspectDto {
+    return {
+      ...aspect,
+      westernEquivalentAspectType: toWesternEquivalentAspectType(
+        aspect.aspectHouse,
+      ),
+      aspectSource: ASPECT_SOURCE_PARASHARA_DRISHTI,
+    };
   }
 
   /** User's IANA timezone, falling back to UTC when the user is missing. */

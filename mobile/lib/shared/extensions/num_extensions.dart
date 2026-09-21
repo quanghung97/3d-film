@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 /// Formatting extensions on [int] shared across the app.
 extension IntExtensions on int {
   /// This int as a 2-digit string: `1` → `"01"`, `12` → `"12"`.
@@ -9,4 +11,26 @@ extension IntExtensions on int {
 
   /// This many minutes as `HH:mm`, e.g. `90` → `"01:30"`.
   String get toHHMM => '${minToHours.toTwoDigits}:${minToMinutes.toTwoDigits}';
+
+  /// This number as an ordinal in [locale]: `3` → `"3rd"` in English, `"3"`
+  /// in Vietnamese (where the ordinal marker is the preceding word `thứ`).
+  ///
+  /// Lives here rather than in an ARB message because `gen_l10n` does not
+  /// support ICU `selectordinal`, and rather than at a call site because
+  /// naive `'${n}th'` interpolation produces `"3th"`.
+  String toLocalizedOrdinal({required Locale locale}) {
+    if (locale.languageCode != 'en') return toString();
+
+    // 11, 12 and 13 take "th" despite ending in 1, 2 and 3.
+    final isTeen = this % 100 >= 11 && this % 100 <= 13;
+    final suffix = isTeen
+        ? 'th'
+        : switch (this % 10) {
+            1 => 'st',
+            2 => 'nd',
+            3 => 'rd',
+            _ => 'th',
+          };
+    return '$this$suffix';
+  }
 }

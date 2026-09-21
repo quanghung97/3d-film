@@ -3,6 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 
@@ -34,21 +35,25 @@ class HomeTransitCubit extends Cubit<HomeTransitState> {
     emit(state.copyWith(status: AppBlocStatus.loading));
 
     try {
-      final events = await _repository.loadLatestEvents();
+      final feed = await _repository.loadLatest();
       if (isClosed) return;
       emit(
         state.copyWith(
           status: AppBlocStatus.success,
           // The backend window spans a fortnight; the overview shows only
-          // its first few rows.
-          events: events
+          // its first few rows. Each kind is capped on its own, so a busy
+          // aspect window cannot push every event off the section.
+          events: feed.events
+              .take(ITransitRepository.homeOverviewLimit)
+              .toList(growable: false),
+          aspects: feed.aspects
               .take(ITransitRepository.homeOverviewLimit)
               .toList(growable: false),
         ),
       );
     } on ApiException {
       if (isClosed) return;
-      // No events alongside a failure: Home hides the section rather than
+      // No rows alongside a failure: Home hides the section rather than
       // rendering a partially-filled list under a heading.
       emit(const HomeTransitState(status: AppBlocStatus.failure));
     } finally {

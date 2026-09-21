@@ -21,7 +21,8 @@ mixin _$TransitNewsResponse {
  String get asOf;/// Whether both collections came back empty, under `empty`. A valid
 /// state, not a failure — Home hides the section instead of erroring.
  bool get empty;/// Gochara events under `events`; absent on an empty feed.
- List<TransitEventResponse> get events;
+ List<TransitEventResponse> get events;/// Drishti aspect cycles under `aspects`; absent on an empty feed.
+ List<TransitAspectResponse> get aspects;
 /// Create a copy of TransitNewsResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -35,20 +36,20 @@ $TransitNewsResponseCopyWith<TransitNewsResponse> get copyWith => _$TransitNewsR
 @override
 bool operator ==(Object other) {
   final _this = this as TransitNewsResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransitNewsResponse&&(identical(other.asOf, _this.asOf) || other.asOf == _this.asOf)&&(identical(other.empty, _this.empty) || other.empty == _this.empty)&&const DeepCollectionEquality().equals(other.events, _this.events));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransitNewsResponse&&(identical(other.asOf, _this.asOf) || other.asOf == _this.asOf)&&(identical(other.empty, _this.empty) || other.empty == _this.empty)&&const DeepCollectionEquality().equals(other.events, _this.events)&&const DeepCollectionEquality().equals(other.aspects, _this.aspects));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TransitNewsResponse;
-  return Object.hash(runtimeType,_this.asOf,_this.empty,const DeepCollectionEquality().hash(_this.events));
+  return Object.hash(runtimeType,_this.asOf,_this.empty,const DeepCollectionEquality().hash(_this.events),const DeepCollectionEquality().hash(_this.aspects));
 }
 
 @override
 String toString() {
   final _this = this as TransitNewsResponse;
-  return 'TransitNewsResponse(asOf: ${_this.asOf}, empty: ${_this.empty}, events: ${_this.events})';
+  return 'TransitNewsResponse(asOf: ${_this.asOf}, empty: ${_this.empty}, events: ${_this.events}, aspects: ${_this.aspects})';
 }
 
 
@@ -59,7 +60,7 @@ abstract mixin class $TransitNewsResponseCopyWith<$Res>  {
   factory $TransitNewsResponseCopyWith(TransitNewsResponse value, $Res Function(TransitNewsResponse) _then) = _$TransitNewsResponseCopyWithImpl;
 @useResult
 $Res call({
- String asOf, bool empty, List<TransitEventResponse> events
+ String asOf, bool empty, List<TransitEventResponse> events, List<TransitAspectResponse> aspects
 });
 
 
@@ -76,12 +77,13 @@ class _$TransitNewsResponseCopyWithImpl<$Res>
 
 /// Create a copy of TransitNewsResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? asOf = null,Object? empty = null,Object? events = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? asOf = null,Object? empty = null,Object? events = null,Object? aspects = null,}) {
   return _then(TransitNewsResponse(
 asOf: null == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
 as String,empty: null == empty ? _self.empty : empty // ignore: cast_nullable_to_non_nullable
 as bool,events: null == events ? _self.events : events // ignore: cast_nullable_to_non_nullable
-as List<TransitEventResponse>,
+as List<TransitEventResponse>,aspects: null == aspects ? _self.aspects : aspects // ignore: cast_nullable_to_non_nullable
+as List<TransitAspectResponse>,
   ));
 }
 
@@ -166,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String asOf,  bool empty,  List<TransitEventResponse> events)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String asOf,  bool empty,  List<TransitEventResponse> events,  List<TransitAspectResponse> aspects)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransitNewsResponse() when $default != null:
-return $default(_that.asOf,_that.empty,_that.events);case _:
+return $default(_that.asOf,_that.empty,_that.events,_that.aspects);case _:
   return orElse();
 
 }
@@ -187,10 +189,10 @@ return $default(_that.asOf,_that.empty,_that.events);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String asOf,  bool empty,  List<TransitEventResponse> events)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String asOf,  bool empty,  List<TransitEventResponse> events,  List<TransitAspectResponse> aspects)  $default,) {final _that = this;
 switch (_that) {
 case _TransitNewsResponse():
-return $default(_that.asOf,_that.empty,_that.events);case _:
+return $default(_that.asOf,_that.empty,_that.events,_that.aspects);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +209,10 @@ return $default(_that.asOf,_that.empty,_that.events);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String asOf,  bool empty,  List<TransitEventResponse> events)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String asOf,  bool empty,  List<TransitEventResponse> events,  List<TransitAspectResponse> aspects)?  $default,) {final _that = this;
 switch (_that) {
 case _TransitNewsResponse() when $default != null:
-return $default(_that.asOf,_that.empty,_that.events);case _:
+return $default(_that.asOf,_that.empty,_that.events,_that.aspects);case _:
   return null;
 
 }
@@ -222,7 +224,7 @@ return $default(_that.asOf,_that.empty,_that.events);case _:
 @JsonSerializable()
 
 class _TransitNewsResponse implements TransitNewsResponse {
-  const _TransitNewsResponse({required this.asOf, required this.empty,  List<TransitEventResponse> events = const <TransitEventResponse>[]}): _events = events;
+  const _TransitNewsResponse({required this.asOf, required this.empty,  List<TransitEventResponse> events = const <TransitEventResponse>[],  List<TransitAspectResponse> aspects = const <TransitAspectResponse>[]}): _events = events,_aspects = aspects;
   factory _TransitNewsResponse.fromJson(Map<String, dynamic> json) => _$TransitNewsResponseFromJson(json);
 
 /// When the backend read the feed, under `asOf`, as an ISO-8601 UTC
@@ -240,6 +242,15 @@ class _TransitNewsResponse implements TransitNewsResponse {
   return EqualUnmodifiableListView(_events);
 }
 
+/// Drishti aspect cycles under `aspects`; absent on an empty feed.
+ final  List<TransitAspectResponse> _aspects;
+/// Drishti aspect cycles under `aspects`; absent on an empty feed.
+@override@JsonKey() List<TransitAspectResponse> get aspects {
+  if (_aspects is EqualUnmodifiableListView) return _aspects;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_aspects);
+}
+
 
 /// Create a copy of TransitNewsResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -254,18 +265,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransitNewsResponse&&(identical(other.asOf, asOf) || other.asOf == asOf)&&(identical(other.empty, empty) || other.empty == empty)&&const DeepCollectionEquality().equals(other.events, _events));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransitNewsResponse&&(identical(other.asOf, asOf) || other.asOf == asOf)&&(identical(other.empty, empty) || other.empty == empty)&&const DeepCollectionEquality().equals(other.events, _events)&&const DeepCollectionEquality().equals(other.aspects, _aspects));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,asOf,empty,const DeepCollectionEquality().hash(_events));
+    return Object.hash(runtimeType,asOf,empty,const DeepCollectionEquality().hash(_events),const DeepCollectionEquality().hash(_aspects));
 }
 
 @override
 String toString() {
-    return 'TransitNewsResponse(asOf: $asOf, empty: $empty, events: $events)';
+    return 'TransitNewsResponse(asOf: $asOf, empty: $empty, events: $events, aspects: $aspects)';
 }
 
 
@@ -276,7 +287,7 @@ abstract mixin class _$TransitNewsResponseCopyWith<$Res> implements $TransitNews
   factory _$TransitNewsResponseCopyWith(_TransitNewsResponse value, $Res Function(_TransitNewsResponse) _then) = __$TransitNewsResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String asOf, bool empty, List<TransitEventResponse> events
+ String asOf, bool empty, List<TransitEventResponse> events, List<TransitAspectResponse> aspects
 });
 
 
@@ -293,12 +304,13 @@ class __$TransitNewsResponseCopyWithImpl<$Res>
 
 /// Create a copy of TransitNewsResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? asOf = null,Object? empty = null,Object? events = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? asOf = null,Object? empty = null,Object? events = null,Object? aspects = null,}) {
   return _then(_TransitNewsResponse(
 asOf: null == asOf ? _self.asOf : asOf // ignore: cast_nullable_to_non_nullable
 as String,empty: null == empty ? _self.empty : empty // ignore: cast_nullable_to_non_nullable
 as bool,events: null == events ? _self._events : events // ignore: cast_nullable_to_non_nullable
-as List<TransitEventResponse>,
+as List<TransitEventResponse>,aspects: null == aspects ? _self._aspects : aspects // ignore: cast_nullable_to_non_nullable
+as List<TransitAspectResponse>,
   ));
 }
 
@@ -310,13 +322,16 @@ as List<TransitEventResponse>,
 mixin _$TransitEventResponse {
 
 /// Stable event identifier under `id`.
- String get id;/// The transiting planet under `planet`, e.g. `"Moon"`.
- String get planet;/// What the planet did, under `eventType`, in the engine's
+ String get id;/// The transiting planet under `planet`, e.g. `"Moon"`. An unrecognised
+/// body decodes to [AstrologyPlanet.unknown] instead of throwing, so a
+/// body added upstream costs one row rather than the whole feed.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get planet;/// What the planet did, under `eventType`, in the engine's
 /// `Title_Case` spelling (e.g. `"Nakshatra_Change"`). Kept as a string
 /// because the engine owns this value set — [toEntity] narrows it, and
 /// an unrecognised value stays renderable rather than failing parsing.
- String get eventType;/// The sign occupied after the event, under `sign`.
- String get sign;/// The nakshatra occupied after the event, under `nakshatra`.
+ String get eventType;/// The sign occupied after the event, under `sign`. Falls back to
+/// [ZodiacSign.unknown] on an unrecognised value.
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get sign;/// The nakshatra occupied after the event, under `nakshatra`.
  String get nakshatra;/// When the event occurs, under `occursAtUtc`, as an ISO-8601 UTC
 /// timestamp. The `from` and `to` wire fields are position values, not
 /// timestamps, so they are intentionally not parsed as dates here.
@@ -358,7 +373,7 @@ abstract mixin class $TransitEventResponseCopyWith<$Res>  {
   factory $TransitEventResponseCopyWith(TransitEventResponse value, $Res Function(TransitEventResponse) _then) = _$TransitEventResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String planet, String eventType, String sign, String nakshatra, String occursAtUtc
+ String id,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planet, String eventType,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, String nakshatra, String occursAtUtc
 });
 
 
@@ -379,9 +394,9 @@ class _$TransitEventResponseCopyWithImpl<$Res>
   return _then(TransitEventResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
-as String,eventType: null == eventType ? _self.eventType : eventType // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,eventType: null == eventType ? _self.eventType : eventType // ignore: cast_nullable_to_non_nullable
 as String,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
-as String,nakshatra: null == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,nakshatra: null == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
 as String,occursAtUtc: null == occursAtUtc ? _self.occursAtUtc : occursAtUtc // ignore: cast_nullable_to_non_nullable
 as String,
   ));
@@ -468,7 +483,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String planet,  String eventType,  String sign,  String nakshatra,  String occursAtUtc)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet,  String eventType, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  String nakshatra,  String occursAtUtc)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransitEventResponse() when $default != null:
 return $default(_that.id,_that.planet,_that.eventType,_that.sign,_that.nakshatra,_that.occursAtUtc);case _:
@@ -489,7 +504,7 @@ return $default(_that.id,_that.planet,_that.eventType,_that.sign,_that.nakshatra
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String planet,  String eventType,  String sign,  String nakshatra,  String occursAtUtc)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet,  String eventType, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  String nakshatra,  String occursAtUtc)  $default,) {final _that = this;
 switch (_that) {
 case _TransitEventResponse():
 return $default(_that.id,_that.planet,_that.eventType,_that.sign,_that.nakshatra,_that.occursAtUtc);case _:
@@ -509,7 +524,7 @@ return $default(_that.id,_that.planet,_that.eventType,_that.sign,_that.nakshatra
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String planet,  String eventType,  String sign,  String nakshatra,  String occursAtUtc)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet,  String eventType, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  String nakshatra,  String occursAtUtc)?  $default,) {final _that = this;
 switch (_that) {
 case _TransitEventResponse() when $default != null:
 return $default(_that.id,_that.planet,_that.eventType,_that.sign,_that.nakshatra,_that.occursAtUtc);case _:
@@ -524,20 +539,23 @@ return $default(_that.id,_that.planet,_that.eventType,_that.sign,_that.nakshatra
 @JsonSerializable()
 
 class _TransitEventResponse implements TransitEventResponse {
-  const _TransitEventResponse({required this.id, required this.planet, required this.eventType, required this.sign, required this.nakshatra, required this.occursAtUtc});
+  const _TransitEventResponse({required this.id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.planet, required this.eventType, @JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.sign, required this.nakshatra, required this.occursAtUtc});
   factory _TransitEventResponse.fromJson(Map<String, dynamic> json) => _$TransitEventResponseFromJson(json);
 
 /// Stable event identifier under `id`.
 @override final  String id;
-/// The transiting planet under `planet`, e.g. `"Moon"`.
-@override final  String planet;
+/// The transiting planet under `planet`, e.g. `"Moon"`. An unrecognised
+/// body decodes to [AstrologyPlanet.unknown] instead of throwing, so a
+/// body added upstream costs one row rather than the whole feed.
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet planet;
 /// What the planet did, under `eventType`, in the engine's
 /// `Title_Case` spelling (e.g. `"Nakshatra_Change"`). Kept as a string
 /// because the engine owns this value set — [toEntity] narrows it, and
 /// an unrecognised value stays renderable rather than failing parsing.
 @override final  String eventType;
-/// The sign occupied after the event, under `sign`.
-@override final  String sign;
+/// The sign occupied after the event, under `sign`. Falls back to
+/// [ZodiacSign.unknown] on an unrecognised value.
+@override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign sign;
 /// The nakshatra occupied after the event, under `nakshatra`.
 @override final  String nakshatra;
 /// When the event occurs, under `occursAtUtc`, as an ISO-8601 UTC
@@ -580,7 +598,7 @@ abstract mixin class _$TransitEventResponseCopyWith<$Res> implements $TransitEve
   factory _$TransitEventResponseCopyWith(_TransitEventResponse value, $Res Function(_TransitEventResponse) _then) = __$TransitEventResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String planet, String eventType, String sign, String nakshatra, String occursAtUtc
+ String id,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planet, String eventType,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, String nakshatra, String occursAtUtc
 });
 
 
@@ -601,10 +619,349 @@ class __$TransitEventResponseCopyWithImpl<$Res>
   return _then(_TransitEventResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
-as String,eventType: null == eventType ? _self.eventType : eventType // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,eventType: null == eventType ? _self.eventType : eventType // ignore: cast_nullable_to_non_nullable
 as String,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
-as String,nakshatra: null == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,nakshatra: null == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
 as String,occursAtUtc: null == occursAtUtc ? _self.occursAtUtc : occursAtUtc // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$TransitAspectResponse {
+
+/// The partner's pair + aspect identity under `pairKey`, e.g.
+/// `"Saturn:Venus:7th House"`.
+ String get pairKey;/// The planet casting the aspect, under `aspectingPlanet`. Drishti is
+/// directional, so this side is not interchangeable with the other.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get aspectingPlanet;/// The planet receiving the aspect, under `aspectedPlanet`.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get aspectedPlanet;/// The sign the casting planet occupies, under `aspectingSign`.
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get aspectingSign;/// The sign the receiving planet occupies, under `aspectedSign`.
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get aspectedSign;/// The whole-sign Drishti house under `aspectHouse`, 1–12.
+ int get aspectHouse;/// The backend's derived Western wording under
+/// `westernEquivalentAspectType`. `UNKNOWN` is an official wire value
+/// here, so no `unknownEnumValue` fallback is needed.
+ WesternEquivalentAspectType get westernEquivalentAspectType;/// Whether the casting planet is retrograde, under `aspectingRetrograde`.
+ bool get aspectingRetrograde;/// Whether the receiving planet is retrograde, under `aspectedRetrograde`.
+ bool get aspectedRetrograde;/// When the aspect comes into range, under `entryAtUtc`, as an ISO-8601
+/// UTC timestamp.
+ String get entryAtUtc;/// The exact Drishti moment, under `exactAtUtc`. Drishti-derived, not the
+/// exact moment of a degree-based Western aspect.
+ String get exactAtUtc;/// When the aspect passes out of range, under `exitAtUtc`.
+ String get exitAtUtc;
+/// Create a copy of TransitAspectResponse
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$TransitAspectResponseCopyWith<TransitAspectResponse> get copyWith => _$TransitAspectResponseCopyWithImpl<TransitAspectResponse>(this as TransitAspectResponse, _$identity);
+
+  /// Serializes this TransitAspectResponse to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as TransitAspectResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransitAspectResponse&&(identical(other.pairKey, _this.pairKey) || other.pairKey == _this.pairKey)&&(identical(other.aspectingPlanet, _this.aspectingPlanet) || other.aspectingPlanet == _this.aspectingPlanet)&&(identical(other.aspectedPlanet, _this.aspectedPlanet) || other.aspectedPlanet == _this.aspectedPlanet)&&(identical(other.aspectingSign, _this.aspectingSign) || other.aspectingSign == _this.aspectingSign)&&(identical(other.aspectedSign, _this.aspectedSign) || other.aspectedSign == _this.aspectedSign)&&(identical(other.aspectHouse, _this.aspectHouse) || other.aspectHouse == _this.aspectHouse)&&(identical(other.westernEquivalentAspectType, _this.westernEquivalentAspectType) || other.westernEquivalentAspectType == _this.westernEquivalentAspectType)&&(identical(other.aspectingRetrograde, _this.aspectingRetrograde) || other.aspectingRetrograde == _this.aspectingRetrograde)&&(identical(other.aspectedRetrograde, _this.aspectedRetrograde) || other.aspectedRetrograde == _this.aspectedRetrograde)&&(identical(other.entryAtUtc, _this.entryAtUtc) || other.entryAtUtc == _this.entryAtUtc)&&(identical(other.exactAtUtc, _this.exactAtUtc) || other.exactAtUtc == _this.exactAtUtc)&&(identical(other.exitAtUtc, _this.exitAtUtc) || other.exitAtUtc == _this.exitAtUtc));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as TransitAspectResponse;
+  return Object.hash(runtimeType,_this.pairKey,_this.aspectingPlanet,_this.aspectedPlanet,_this.aspectingSign,_this.aspectedSign,_this.aspectHouse,_this.westernEquivalentAspectType,_this.aspectingRetrograde,_this.aspectedRetrograde,_this.entryAtUtc,_this.exactAtUtc,_this.exitAtUtc);
+}
+
+@override
+String toString() {
+  final _this = this as TransitAspectResponse;
+  return 'TransitAspectResponse(pairKey: ${_this.pairKey}, aspectingPlanet: ${_this.aspectingPlanet}, aspectedPlanet: ${_this.aspectedPlanet}, aspectingSign: ${_this.aspectingSign}, aspectedSign: ${_this.aspectedSign}, aspectHouse: ${_this.aspectHouse}, westernEquivalentAspectType: ${_this.westernEquivalentAspectType}, aspectingRetrograde: ${_this.aspectingRetrograde}, aspectedRetrograde: ${_this.aspectedRetrograde}, entryAtUtc: ${_this.entryAtUtc}, exactAtUtc: ${_this.exactAtUtc}, exitAtUtc: ${_this.exitAtUtc})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $TransitAspectResponseCopyWith<$Res>  {
+  factory $TransitAspectResponseCopyWith(TransitAspectResponse value, $Res Function(TransitAspectResponse) _then) = _$TransitAspectResponseCopyWithImpl;
+@useResult
+$Res call({
+ String pairKey,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet aspectingPlanet,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet aspectedPlanet,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign aspectingSign,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign aspectedSign, int aspectHouse, WesternEquivalentAspectType westernEquivalentAspectType, bool aspectingRetrograde, bool aspectedRetrograde, String entryAtUtc, String exactAtUtc, String exitAtUtc
+});
+
+
+
+
+}
+/// @nodoc
+class _$TransitAspectResponseCopyWithImpl<$Res>
+    implements $TransitAspectResponseCopyWith<$Res> {
+  _$TransitAspectResponseCopyWithImpl(this._self, this._then);
+
+  final TransitAspectResponse _self;
+  final $Res Function(TransitAspectResponse) _then;
+
+/// Create a copy of TransitAspectResponse
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? pairKey = null,Object? aspectingPlanet = null,Object? aspectedPlanet = null,Object? aspectingSign = null,Object? aspectedSign = null,Object? aspectHouse = null,Object? westernEquivalentAspectType = null,Object? aspectingRetrograde = null,Object? aspectedRetrograde = null,Object? entryAtUtc = null,Object? exactAtUtc = null,Object? exitAtUtc = null,}) {
+  return _then(TransitAspectResponse(
+pairKey: null == pairKey ? _self.pairKey : pairKey // ignore: cast_nullable_to_non_nullable
+as String,aspectingPlanet: null == aspectingPlanet ? _self.aspectingPlanet : aspectingPlanet // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,aspectedPlanet: null == aspectedPlanet ? _self.aspectedPlanet : aspectedPlanet // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,aspectingSign: null == aspectingSign ? _self.aspectingSign : aspectingSign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,aspectedSign: null == aspectedSign ? _self.aspectedSign : aspectedSign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,aspectHouse: null == aspectHouse ? _self.aspectHouse : aspectHouse // ignore: cast_nullable_to_non_nullable
+as int,westernEquivalentAspectType: null == westernEquivalentAspectType ? _self.westernEquivalentAspectType : westernEquivalentAspectType // ignore: cast_nullable_to_non_nullable
+as WesternEquivalentAspectType,aspectingRetrograde: null == aspectingRetrograde ? _self.aspectingRetrograde : aspectingRetrograde // ignore: cast_nullable_to_non_nullable
+as bool,aspectedRetrograde: null == aspectedRetrograde ? _self.aspectedRetrograde : aspectedRetrograde // ignore: cast_nullable_to_non_nullable
+as bool,entryAtUtc: null == entryAtUtc ? _self.entryAtUtc : entryAtUtc // ignore: cast_nullable_to_non_nullable
+as String,exactAtUtc: null == exactAtUtc ? _self.exactAtUtc : exactAtUtc // ignore: cast_nullable_to_non_nullable
+as String,exitAtUtc: null == exitAtUtc ? _self.exitAtUtc : exitAtUtc // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [TransitAspectResponse].
+extension TransitAspectResponsePatterns on TransitAspectResponse {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _TransitAspectResponse value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _TransitAspectResponse() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _TransitAspectResponse value)  $default,){
+final _that = this;
+switch (_that) {
+case _TransitAspectResponse():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _TransitAspectResponse value)?  $default,){
+final _that = this;
+switch (_that) {
+case _TransitAspectResponse() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectedSign,  int aspectHouse,  WesternEquivalentAspectType westernEquivalentAspectType,  bool aspectingRetrograde,  bool aspectedRetrograde,  String entryAtUtc,  String exactAtUtc,  String exitAtUtc)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _TransitAspectResponse() when $default != null:
+return $default(_that.pairKey,_that.aspectingPlanet,_that.aspectedPlanet,_that.aspectingSign,_that.aspectedSign,_that.aspectHouse,_that.westernEquivalentAspectType,_that.aspectingRetrograde,_that.aspectedRetrograde,_that.entryAtUtc,_that.exactAtUtc,_that.exitAtUtc);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectedSign,  int aspectHouse,  WesternEquivalentAspectType westernEquivalentAspectType,  bool aspectingRetrograde,  bool aspectedRetrograde,  String entryAtUtc,  String exactAtUtc,  String exitAtUtc)  $default,) {final _that = this;
+switch (_that) {
+case _TransitAspectResponse():
+return $default(_that.pairKey,_that.aspectingPlanet,_that.aspectedPlanet,_that.aspectingSign,_that.aspectedSign,_that.aspectHouse,_that.westernEquivalentAspectType,_that.aspectingRetrograde,_that.aspectedRetrograde,_that.entryAtUtc,_that.exactAtUtc,_that.exitAtUtc);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign aspectedSign,  int aspectHouse,  WesternEquivalentAspectType westernEquivalentAspectType,  bool aspectingRetrograde,  bool aspectedRetrograde,  String entryAtUtc,  String exactAtUtc,  String exitAtUtc)?  $default,) {final _that = this;
+switch (_that) {
+case _TransitAspectResponse() when $default != null:
+return $default(_that.pairKey,_that.aspectingPlanet,_that.aspectedPlanet,_that.aspectingSign,_that.aspectedSign,_that.aspectHouse,_that.westernEquivalentAspectType,_that.aspectingRetrograde,_that.aspectedRetrograde,_that.entryAtUtc,_that.exactAtUtc,_that.exitAtUtc);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _TransitAspectResponse implements TransitAspectResponse {
+  const _TransitAspectResponse({required this.pairKey, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.aspectingPlanet, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.aspectedPlanet, @JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.aspectingSign, @JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.aspectedSign, required this.aspectHouse, required this.westernEquivalentAspectType, required this.aspectingRetrograde, required this.aspectedRetrograde, required this.entryAtUtc, required this.exactAtUtc, required this.exitAtUtc});
+  factory _TransitAspectResponse.fromJson(Map<String, dynamic> json) => _$TransitAspectResponseFromJson(json);
+
+/// The partner's pair + aspect identity under `pairKey`, e.g.
+/// `"Saturn:Venus:7th House"`.
+@override final  String pairKey;
+/// The planet casting the aspect, under `aspectingPlanet`. Drishti is
+/// directional, so this side is not interchangeable with the other.
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet aspectingPlanet;
+/// The planet receiving the aspect, under `aspectedPlanet`.
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet aspectedPlanet;
+/// The sign the casting planet occupies, under `aspectingSign`.
+@override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign aspectingSign;
+/// The sign the receiving planet occupies, under `aspectedSign`.
+@override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign aspectedSign;
+/// The whole-sign Drishti house under `aspectHouse`, 1–12.
+@override final  int aspectHouse;
+/// The backend's derived Western wording under
+/// `westernEquivalentAspectType`. `UNKNOWN` is an official wire value
+/// here, so no `unknownEnumValue` fallback is needed.
+@override final  WesternEquivalentAspectType westernEquivalentAspectType;
+/// Whether the casting planet is retrograde, under `aspectingRetrograde`.
+@override final  bool aspectingRetrograde;
+/// Whether the receiving planet is retrograde, under `aspectedRetrograde`.
+@override final  bool aspectedRetrograde;
+/// When the aspect comes into range, under `entryAtUtc`, as an ISO-8601
+/// UTC timestamp.
+@override final  String entryAtUtc;
+/// The exact Drishti moment, under `exactAtUtc`. Drishti-derived, not the
+/// exact moment of a degree-based Western aspect.
+@override final  String exactAtUtc;
+/// When the aspect passes out of range, under `exitAtUtc`.
+@override final  String exitAtUtc;
+
+/// Create a copy of TransitAspectResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$TransitAspectResponseCopyWith<_TransitAspectResponse> get copyWith => __$TransitAspectResponseCopyWithImpl<_TransitAspectResponse>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$TransitAspectResponseToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransitAspectResponse&&(identical(other.pairKey, pairKey) || other.pairKey == pairKey)&&(identical(other.aspectingPlanet, aspectingPlanet) || other.aspectingPlanet == aspectingPlanet)&&(identical(other.aspectedPlanet, aspectedPlanet) || other.aspectedPlanet == aspectedPlanet)&&(identical(other.aspectingSign, aspectingSign) || other.aspectingSign == aspectingSign)&&(identical(other.aspectedSign, aspectedSign) || other.aspectedSign == aspectedSign)&&(identical(other.aspectHouse, aspectHouse) || other.aspectHouse == aspectHouse)&&(identical(other.westernEquivalentAspectType, westernEquivalentAspectType) || other.westernEquivalentAspectType == westernEquivalentAspectType)&&(identical(other.aspectingRetrograde, aspectingRetrograde) || other.aspectingRetrograde == aspectingRetrograde)&&(identical(other.aspectedRetrograde, aspectedRetrograde) || other.aspectedRetrograde == aspectedRetrograde)&&(identical(other.entryAtUtc, entryAtUtc) || other.entryAtUtc == entryAtUtc)&&(identical(other.exactAtUtc, exactAtUtc) || other.exactAtUtc == exactAtUtc)&&(identical(other.exitAtUtc, exitAtUtc) || other.exitAtUtc == exitAtUtc));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,pairKey,aspectingPlanet,aspectedPlanet,aspectingSign,aspectedSign,aspectHouse,westernEquivalentAspectType,aspectingRetrograde,aspectedRetrograde,entryAtUtc,exactAtUtc,exitAtUtc);
+}
+
+@override
+String toString() {
+    return 'TransitAspectResponse(pairKey: $pairKey, aspectingPlanet: $aspectingPlanet, aspectedPlanet: $aspectedPlanet, aspectingSign: $aspectingSign, aspectedSign: $aspectedSign, aspectHouse: $aspectHouse, westernEquivalentAspectType: $westernEquivalentAspectType, aspectingRetrograde: $aspectingRetrograde, aspectedRetrograde: $aspectedRetrograde, entryAtUtc: $entryAtUtc, exactAtUtc: $exactAtUtc, exitAtUtc: $exitAtUtc)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$TransitAspectResponseCopyWith<$Res> implements $TransitAspectResponseCopyWith<$Res> {
+  factory _$TransitAspectResponseCopyWith(_TransitAspectResponse value, $Res Function(_TransitAspectResponse) _then) = __$TransitAspectResponseCopyWithImpl;
+@override @useResult
+$Res call({
+ String pairKey,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet aspectingPlanet,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet aspectedPlanet,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign aspectingSign,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign aspectedSign, int aspectHouse, WesternEquivalentAspectType westernEquivalentAspectType, bool aspectingRetrograde, bool aspectedRetrograde, String entryAtUtc, String exactAtUtc, String exitAtUtc
+});
+
+
+
+
+}
+/// @nodoc
+class __$TransitAspectResponseCopyWithImpl<$Res>
+    implements _$TransitAspectResponseCopyWith<$Res> {
+  __$TransitAspectResponseCopyWithImpl(this._self, this._then);
+
+  final _TransitAspectResponse _self;
+  final $Res Function(_TransitAspectResponse) _then;
+
+/// Create a copy of TransitAspectResponse
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? pairKey = null,Object? aspectingPlanet = null,Object? aspectedPlanet = null,Object? aspectingSign = null,Object? aspectedSign = null,Object? aspectHouse = null,Object? westernEquivalentAspectType = null,Object? aspectingRetrograde = null,Object? aspectedRetrograde = null,Object? entryAtUtc = null,Object? exactAtUtc = null,Object? exitAtUtc = null,}) {
+  return _then(_TransitAspectResponse(
+pairKey: null == pairKey ? _self.pairKey : pairKey // ignore: cast_nullable_to_non_nullable
+as String,aspectingPlanet: null == aspectingPlanet ? _self.aspectingPlanet : aspectingPlanet // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,aspectedPlanet: null == aspectedPlanet ? _self.aspectedPlanet : aspectedPlanet // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,aspectingSign: null == aspectingSign ? _self.aspectingSign : aspectingSign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,aspectedSign: null == aspectedSign ? _self.aspectedSign : aspectedSign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,aspectHouse: null == aspectHouse ? _self.aspectHouse : aspectHouse // ignore: cast_nullable_to_non_nullable
+as int,westernEquivalentAspectType: null == westernEquivalentAspectType ? _self.westernEquivalentAspectType : westernEquivalentAspectType // ignore: cast_nullable_to_non_nullable
+as WesternEquivalentAspectType,aspectingRetrograde: null == aspectingRetrograde ? _self.aspectingRetrograde : aspectingRetrograde // ignore: cast_nullable_to_non_nullable
+as bool,aspectedRetrograde: null == aspectedRetrograde ? _self.aspectedRetrograde : aspectedRetrograde // ignore: cast_nullable_to_non_nullable
+as bool,entryAtUtc: null == entryAtUtc ? _self.entryAtUtc : entryAtUtc // ignore: cast_nullable_to_non_nullable
+as String,exactAtUtc: null == exactAtUtc ? _self.exactAtUtc : exactAtUtc // ignore: cast_nullable_to_non_nullable
+as String,exitAtUtc: null == exitAtUtc ? _self.exitAtUtc : exitAtUtc // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

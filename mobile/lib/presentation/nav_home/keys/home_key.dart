@@ -45,6 +45,23 @@ abstract final class HomeKey {
   static ValueKey<String> transitCardTiming(String id) =>
       ValueKey<String>('home.transitCardTiming.$id');
 
+  /// One aspect row, addressed by `TransitAspect.identityKey` — the pair plus
+  /// its exact time, since the same pair recurs across windows in the feed.
+  static ValueKey<String> transitAspectCard(String identityKey) =>
+      ValueKey<String>('home.transitAspectCard.$identityKey');
+
+  /// An aspect card's headline, e.g. "Moon opposite Mercury".
+  static ValueKey<String> transitAspectCardTitle(String identityKey) =>
+      ValueKey<String>('home.transitAspectCardTitle.$identityKey');
+
+  /// An aspect card's positions line.
+  static ValueKey<String> transitAspectCardSubtitle(String identityKey) =>
+      ValueKey<String>('home.transitAspectCardSubtitle.$identityKey');
+
+  /// An aspect card's localized peak/exact time.
+  static ValueKey<String> transitAspectCardTiming(String identityKey) =>
+      ValueKey<String>('home.transitAspectCardTiming.$identityKey');
+
   /// One placeholder row shown while the transit feed is still loading,
   /// addressed by its position in the placeholder list.
   static ValueKey<String> transitCardPlaceholder(int index) =>

@@ -75,6 +75,159 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTransitTimingEnded => 'Vừa kết thúc';
 
   @override
+  String homeTransitAspectWesternConjunction(
+    String aspecting,
+    String aspected,
+  ) {
+    return '$aspecting trùng tụ $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
+    return '$aspecting lục hợp $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
+    return '$aspecting vuông góc $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
+    return '$aspecting tam hợp $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
+    return '$aspecting đối đỉnh $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
+    return '$aspecting bán xung $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
+    return '$aspecting chiếu $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSubtitle(
+    String aspectingSign,
+    String aspectedSign,
+  ) {
+    return '$aspectingSign ↔ $aspectedSign';
+  }
+
+  @override
+  String homeTransitAspectWesternPeak(String time) {
+    return 'Mạnh nhất lúc $time';
+  }
+
+  @override
+  String homeTransitAspectVedicTitle(
+    String aspecting,
+    String ordinal,
+    String aspected,
+  ) {
+    return '$aspecting chiếu $aspected theo góc chiếu thứ $ordinal';
+  }
+
+  @override
+  String homeTransitAspectVedicSubtitle(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign · $aspected ở $aspectedSign';
+  }
+
+  @override
+  String homeTransitAspectVedicExact(String time) {
+    return 'Chính xác lúc $time';
+  }
+
+  @override
+  String get astrologyPlanetSun => 'Mặt Trời';
+
+  @override
+  String get astrologyPlanetMoon => 'Mặt Trăng';
+
+  @override
+  String get astrologyPlanetMercury => 'Sao Thủy';
+
+  @override
+  String get astrologyPlanetVenus => 'Sao Kim';
+
+  @override
+  String get astrologyPlanetMars => 'Sao Hỏa';
+
+  @override
+  String get astrologyPlanetJupiter => 'Sao Mộc';
+
+  @override
+  String get astrologyPlanetSaturn => 'Sao Thổ';
+
+  @override
+  String get astrologyPlanetRahu => 'Rahu';
+
+  @override
+  String get astrologyPlanetKetu => 'Ketu';
+
+  @override
+  String get astrologyPlanetUranus => 'Sao Thiên Vương';
+
+  @override
+  String get astrologyPlanetNeptune => 'Sao Hải Vương';
+
+  @override
+  String get astrologyPlanetPluto => 'Sao Diêm Vương';
+
+  @override
+  String get astrologyPlanetUnknown => 'Một thiên thể';
+
+  @override
+  String get zodiacSignAries => 'Bạch Dương';
+
+  @override
+  String get zodiacSignTaurus => 'Kim Ngưu';
+
+  @override
+  String get zodiacSignGemini => 'Song Tử';
+
+  @override
+  String get zodiacSignCancer => 'Cự Giải';
+
+  @override
+  String get zodiacSignLeo => 'Sư Tử';
+
+  @override
+  String get zodiacSignVirgo => 'Xử Nữ';
+
+  @override
+  String get zodiacSignLibra => 'Thiên Bình';
+
+  @override
+  String get zodiacSignScorpio => 'Bọ Cạp';
+
+  @override
+  String get zodiacSignSagittarius => 'Nhân Mã';
+
+  @override
+  String get zodiacSignCapricorn => 'Ma Kết';
+
+  @override
+  String get zodiacSignAquarius => 'Bảo Bình';
+
+  @override
+  String get zodiacSignPisces => 'Song Ngư';
+
+  @override
+  String get zodiacSignUnknown => 'cung của mình';
+
+  @override
   String get homeRectificationCtaTitle => 'Dò lại giờ sinh';
 
   @override

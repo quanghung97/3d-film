@@ -6,7 +6,11 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/i_transit_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
@@ -124,9 +128,9 @@ void main() {
       events: [
         TransitEvent(
           id: 'evt-soon',
-          planet: 'Mercury',
+          planet: AstrologyPlanet.mercury,
           type: TransitEventType.direct,
-          sign: 'Leo',
+          sign: ZodiacSign.leo,
           nakshatra: 'Magha',
           occursAt: DateTime(2026, 9, 21, 13, 42),
         ),
@@ -148,7 +152,9 @@ void main() {
       'carry a heading with nothing under it', (tester) async {
     _setViewport(tester);
 
-    await tester.pumpWidget(_harness(FakeTransitRepository(events: const [])));
+    await tester.pumpWidget(
+      _harness(FakeTransitRepository(events: const [], aspects: const [])),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
@@ -168,6 +174,264 @@ void main() {
     expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  group('aspect rows', () {
+    // The pair plus its exact moment, matching TransitAspect.identityKey —
+    // pairKey alone would collide two windows of the same pair.
+    const oppositionId = 'Moon:Mercury:7th House:2026-09-21T02:50:00.000Z';
+    const sextileId = 'Mars:Venus:3rd House:2026-09-21T06:42:00.000Z';
+
+    testWidgets('names the aspect in western angular terms', (tester) async {
+      _setViewport(tester);
+
+      await tester.pumpWidget(
+        _harness(FakeTransitRepository(), theme: AppTheme.western),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
+            )
+            .data,
+        'Moon opposite Mercury',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
+            )
+            .data,
+        'Aries ↔ Libra',
+      );
+    });
+
+    testWidgets('says "Peak", never "Exact", in western mode — the timestamp '
+        'is the exact Drishti moment, not a western calculation', (
+      tester,
+    ) async {
+      _setViewport(tester);
+
+      await tester.pumpWidget(
+        _harness(FakeTransitRepository(), theme: AppTheme.western),
+      );
+      await tester.pumpAndSettle();
+
+      final timing = tester
+          .widget<Text>(
+            find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+          )
+          .data;
+      expect(timing, 'Peak at 9:50 AM');
+      expect(timing, isNot(contains('Exact')));
+    });
+
+    testWidgets('names the Drishti house in vedic mode, with a correct '
+        'English ordinal', (tester) async {
+      _setViewport(tester);
+
+      await tester.pumpWidget(
+        _harness(FakeTransitRepository(), theme: AppTheme.vedic),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
+            )
+            .data,
+        "Moon's 7th aspect on Mercury",
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(HomeKey.transitAspectCardTitle(sextileId)))
+            .data,
+        // The regression this guards: naive interpolation renders "3th".
+        startsWith("Mars's 3rd aspect on"),
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
+            )
+            .data,
+        'Moon in Aries · Mercury in Libra',
+        reason: 'drishti is directional, so each planet gets its own sign',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+            )
+            .data,
+        'Exact at 9:50 AM',
+      );
+    });
+
+    testWidgets('marks a retrograde planet with ℞', (tester) async {
+      _setViewport(tester);
+
+      await tester.pumpWidget(
+        _harness(FakeTransitRepository(), theme: AppTheme.western),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<Text>(find.byKey(HomeKey.transitAspectCardTitle(sextileId)))
+            .data,
+        'Mars sextile Venus ℞',
+        reason: 'only the retrograde side of the pair is marked',
+      );
+    });
+
+    testWidgets('translates western aspect copy, planets and signs into '
+        'Vietnamese', (tester) async {
+      _setViewport(tester);
+
+      await tester.pumpWidget(
+        _harness(
+          FakeTransitRepository(),
+          theme: AppTheme.western,
+          locale: const Locale('vi'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
+            )
+            .data,
+        'Mặt Trăng đối đỉnh Sao Thủy',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
+            )
+            .data,
+        'Bạch Dương ↔ Thiên Bình',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+            )
+            .data,
+        startsWith('Mạnh nhất lúc'),
+      );
+    });
+
+    testWidgets('translates vedic aspect copy into Vietnamese, with the '
+        'ordinal carried by "thứ" rather than a suffix', (tester) async {
+      _setViewport(tester);
+
+      await tester.pumpWidget(
+        _harness(
+          FakeTransitRepository(),
+          theme: AppTheme.vedic,
+          locale: const Locale('vi'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
+            )
+            .data,
+        'Mặt Trăng chiếu Sao Thủy theo góc chiếu thứ 7',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardSubtitle(oppositionId)),
+            )
+            .data,
+        'Mặt Trăng ở Bạch Dương · Sao Thủy ở Thiên Bình',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(HomeKey.transitAspectCardTiming(oppositionId)),
+            )
+            .data,
+        startsWith('Chính xác lúc'),
+      );
+    });
+
+    testWidgets('translates the event rows too — the regression that left '
+        '"Moon" and "Scorpio" untranslated in Vietnamese', (tester) async {
+      _setViewport(tester);
+
+      await tester.pumpWidget(
+        _harness(
+          FakeTransitRepository(),
+          theme: AppTheme.western,
+          locale: const Locale('vi'),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<Text>(find.byKey(HomeKey.transitCardTitle('evt-sun')))
+            .data,
+        'Mặt Trời ở Xử Nữ',
+      );
+    });
+
+    testWidgets('keeps the section when only aspects came back, since both '
+        'kinds render under one heading', (tester) async {
+      _setViewport(tester);
+
+      await tester.pumpWidget(
+        _harness(FakeTransitRepository(events: const [])),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(HomeKey.transitOverviewBanner), findsOneWidget);
+      expect(
+        find.byKey(HomeKey.transitAspectCard(oppositionId)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('caps aspects independently of events, so a busy aspect '
+        'window cannot crowd every event off the section', (tester) async {
+      _setViewport(tester);
+      final crowded = <TransitAspect>[
+        for (var index = 0; index < 6; index++)
+          FakeTransitRepository.defaultAspects.first.copyWith(
+            pairKey: 'Pair:$index',
+          ),
+      ];
+
+      await tester.pumpWidget(
+        _harness(FakeTransitRepository(aspects: crowded)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(HomeKey.transitCard('evt-moon')),
+        findsOneWidget,
+        reason: 'events keep their own slots',
+      );
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Stack &&
+              widget.key.toString().contains('home.transitAspectCard.Pair:'),
+        ),
+        findsNWidgets(ITransitRepository.homeOverviewLimit),
+      );
+    });
+  });
 }
 
 void _setViewport(WidgetTester tester) {
@@ -177,18 +441,22 @@ void _setViewport(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-Widget _harness(FakeTransitRepository repository, {ThemeData? theme}) =>
-    ScreenUtilPlusInit(
-      designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp(
-        theme: theme ?? AppTheme.vedic,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: BlocProvider<HomeTransitCubit>(
-            create: (_) => HomeTransitCubit(repository)..load(),
-            child: const SingleChildScrollView(child: HomeTransitOverview()),
-          ),
-        ),
+Widget _harness(
+  FakeTransitRepository repository, {
+  ThemeData? theme,
+  Locale? locale,
+}) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp(
+    theme: theme ?? AppTheme.vedic,
+    locale: locale,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: Scaffold(
+      body: BlocProvider<HomeTransitCubit>(
+        create: (_) => HomeTransitCubit(repository)..load(),
+        child: const SingleChildScrollView(child: HomeTransitOverview()),
       ),
-    );
+    ),
+  ),
+);

@@ -3,7 +3,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/transit/apis/transit_api.dart';
 import 'package:lifelight/data/transit/models/responses/transit_news_response.dart';
-import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/transit_feed.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 
 @LazySingleton(as: ITransitRepository)
@@ -13,9 +13,13 @@ class TransitRepositoryImpl implements ITransitRepository {
   final TransitApi _api;
 
   @override
-  Future<List<TransitEvent>> loadLatestEvents() async {
+  Future<TransitFeed> loadLatest() async {
     try {
-      return (await _api.getLatest()).requireData().toEntities();
+      final response = (await _api.getLatest()).requireData();
+      return TransitFeed(
+        events: response.toEntities(),
+        aspects: response.toAspects(),
+      );
     } catch (error, stackTrace) {
       throw ApiException.error(error, stackTrace);
     }

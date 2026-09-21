@@ -10,13 +10,41 @@ function makeUser(overrides: Record<string, unknown> = {}) {
   return { id: 'u1', timezone: 'Asia/Ho_Chi_Minh', ...overrides };
 }
 
+/**
+ * A realistic `PanchangaAspect` as the partner actually returns it — the
+ * derivation under test reads `aspectHouse`, so a `{ id }` stub would silently
+ * exercise nothing.
+ */
+function makeAspect(overrides: Record<string, unknown> = {}) {
+  return {
+    pairKey: 'Saturn:Venus:7th House',
+    aspectingPlanet: 'Saturn',
+    aspectedPlanet: 'Venus',
+    aspectType: '7th House',
+    aspectHouse: 7,
+    entryAtUtc: '2026-09-21T00:56:00.000Z',
+    entryAtLocal: '2026-09-21T07:56:00+07:00',
+    exactAtUtc: '2026-09-21T02:50:00.000Z',
+    exactAtLocal: '2026-09-21T09:50:00+07:00',
+    exitAtUtc: '2026-09-21T04:45:00.000Z',
+    exitAtLocal: '2026-09-21T11:45:00+07:00',
+    timezone: 'Asia/Ho_Chi_Minh',
+    orb: 0.00005670961417081344,
+    aspectingRetrograde: false,
+    aspectedRetrograde: true,
+    aspectingSign: 'Aries',
+    aspectedSign: 'Libra',
+    ...overrides,
+  };
+}
+
 async function setup(user: any, vedicRestOverrides: Record<string, any> = {}) {
   const em: any = {
     findOne: jest.fn().mockResolvedValue(user),
   };
   const vedicRest = {
     getPanchangaEvents: jest.fn().mockResolvedValue([{ id: 'e1' }]),
-    getPanchangaAspects: jest.fn().mockResolvedValue([{ id: 'a1' }]),
+    getPanchangaAspects: jest.fn().mockResolvedValue([makeAspect()]),
     ...vedicRestOverrides,
   };
 
@@ -154,5 +182,73 @@ describe('TransitNewsService.getAspects', () => {
     const res = await service.getAspects('u1');
     expect(res.empty).toBe(true);
     expect(res.aspects).toEqual([]);
+  });
+});
+
+describe('TransitNewsService — westernEquivalentAspectType derivation', () => {
+  // Whole-sign Drishti: house N sits (N-1)*30 degrees away. The 8th house
+  // lands on 210 degrees, labelled from the 150-degree quincunx family; a
+  // house this build does not know falls back to UNKNOWN rather than guessing.
+  const cases: Array<[number, string]> = [
+    [1, 'CONJUNCTION'],
+    [3, 'SEXTILE'],
+    [11, 'SEXTILE'],
+    [4, 'SQUARE'],
+    [10, 'SQUARE'],
+    [5, 'TRINE'],
+    [9, 'TRINE'],
+    [7, 'OPPOSITION'],
+    [8, 'QUINCUNX'],
+    [2, 'UNKNOWN'],
+    [6, 'UNKNOWN'],
+    [12, 'UNKNOWN'],
+    [0, 'UNKNOWN'],
+  ];
+
+  it.each(cases)('aspectHouse %i -> %s', async (aspectHouse, expected) => {
+    const { service } = await setup(makeUser(), {
+      getPanchangaAspects: jest
+        .fn()
+        .mockResolvedValue([makeAspect({ aspectHouse })]),
+    });
+
+    const res = await service.getAspects('u1');
+    expect(res.aspects[0].westernEquivalentAspectType).toBe(expected);
+  });
+
+  it('marks every aspect as PARASHARA_DRISHTI so the derived type is never mistaken for engine output', async () => {
+    const { service } = await setup(makeUser());
+    const res = await service.getAspects('u1');
+    expect(res.aspects[0].aspectSource).toBe('PARASHARA_DRISHTI');
+  });
+
+  it('passes the partner fields through untouched alongside the derived ones', async () => {
+    const { service } = await setup(makeUser());
+    const res = await service.getAspects('u1');
+
+    expect(res.aspects[0]).toEqual(
+      expect.objectContaining({
+        pairKey: 'Saturn:Venus:7th House',
+        aspectType: '7th House',
+        aspectHouse: 7,
+        exactAtUtc: '2026-09-21T02:50:00.000Z',
+        orb: 0.00005670961417081344,
+        aspectedRetrograde: true,
+        aspectingSign: 'Aries',
+        aspectedSign: 'Libra',
+      }),
+    );
+  });
+
+  it('getLatest carries the derived fields too (home hero reads this one)', async () => {
+    const { service } = await setup(makeUser(), {
+      getPanchangaAspects: jest
+        .fn()
+        .mockResolvedValue([makeAspect({ aspectHouse: 5 })]),
+    });
+
+    const res = await service.getLatest('u1');
+    expect(res.aspects[0].westernEquivalentAspectType).toBe('TRINE');
+    expect(res.aspects[0].aspectSource).toBe('PARASHARA_DRISHTI');
   });
 });

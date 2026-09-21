@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
 
@@ -68,13 +69,62 @@ void main() {
 
     test('succeeds with no events on an empty feed, which is a valid state '
         'rather than a failure', () async {
-      final repository = FakeTransitRepository(events: const []);
+      final repository = FakeTransitRepository(
+        events: const [],
+        aspects: const [],
+      );
       final cubit = HomeTransitCubit(repository);
 
       await cubit.load();
 
       expect(cubit.state.status, AppBlocStatus.success);
       expect(cubit.state.events, isEmpty);
+      expect(cubit.state.aspects, isEmpty);
+      await cubit.close();
+    });
+
+    test('carries the aspect half of the same read, which arrives in one '
+        'payload rather than a second request', () async {
+      final repository = FakeTransitRepository();
+      final cubit = HomeTransitCubit(repository);
+
+      await cubit.load();
+
+      expect(cubit.state.aspects.map((aspect) => aspect.pairKey), [
+        'Moon:Mercury:7th House',
+        'Mars:Venus:3rd House',
+      ]);
+      expect(
+        repository.loadCallCount,
+        1,
+        reason: 'events and aspects share one round-trip',
+      );
+      await cubit.close();
+    });
+
+    test('caps aspects independently of events, so one busy kind cannot '
+        'crowd the other off the section', () async {
+      final repository = FakeTransitRepository(
+        aspects: <TransitAspect>[
+          for (var index = 0; index < 6; index++)
+            FakeTransitRepository.defaultAspects.first.copyWith(
+              pairKey: 'Pair:$index',
+            ),
+        ],
+      );
+      final cubit = HomeTransitCubit(repository);
+
+      await cubit.load();
+
+      expect(
+        cubit.state.aspects,
+        hasLength(ITransitRepository.homeOverviewLimit),
+      );
+      expect(
+        cubit.state.events,
+        hasLength(FakeTransitRepository.defaultEvents.length),
+        reason: 'the event rows keep their own slots',
+      );
       await cubit.close();
     });
 

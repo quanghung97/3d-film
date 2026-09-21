@@ -199,7 +199,18 @@ describe('Home (e2e, F10)', () => {
       Promise.resolve([{ id: 'evt-2', title: 'Venus retrograde' }]),
     );
     restMock.getPanchangaAspects.mockReturnValue(
-      Promise.resolve([{ id: 'asp-1', bodies: ['Sun', 'Moon'] }]),
+      Promise.resolve([
+        {
+          pairKey: 'Saturn:Venus:7th House',
+          aspectingPlanet: 'Saturn',
+          aspectedPlanet: 'Venus',
+          aspectType: '7th House',
+          aspectHouse: 7,
+          exactAtUtc: '2026-09-21T02:50:00.000Z',
+          aspectingSign: 'Aries',
+          aspectedSign: 'Libra',
+        },
+      ]),
     );
 
     const res = await request(app.getHttpServer())
@@ -210,6 +221,12 @@ describe('Home (e2e, F10)', () => {
     expect(res.body.data.empty).toBe(false);
     expect(res.body.data.events).toHaveLength(1);
     expect(res.body.data.aspects).toHaveLength(1);
+    // The Western label is derived server-side so the client never maps
+    // Drishti houses itself.
+    expect(res.body.data.aspects[0].westernEquivalentAspectType).toBe(
+      'OPPOSITION',
+    );
+    expect(res.body.data.aspects[0].aspectSource).toBe('PARASHARA_DRISHTI');
   });
 
   it('GET /api/v1/home/tabs (free) locks all but summary + selected_interest', async () => {
@@ -285,7 +302,18 @@ describe('Home (e2e, F10)', () => {
 
   it('GET /api/v1/transit-news/aspects -> 200, aspect-only shape, events NOT queried', async () => {
     restMock.getPanchangaAspects.mockReturnValue(
-      Promise.resolve([{ id: 'asp-e', bodies: ['Sun', 'Moon'] }]),
+      Promise.resolve([
+        {
+          pairKey: 'Mars:Mercury:8th House',
+          aspectingPlanet: 'Mars',
+          aspectedPlanet: 'Mercury',
+          aspectType: '8th House',
+          aspectHouse: 8,
+          exactAtUtc: '2026-09-21T02:50:00.000Z',
+          aspectingSign: 'Aries',
+          aspectedSign: 'Scorpio',
+        },
+      ]),
     );
     restMock.getPanchangaEvents.mockReturnValue(Promise.resolve([]));
     restMock.getPanchangaEvents.mockClear();
@@ -300,6 +328,11 @@ describe('Home (e2e, F10)', () => {
     expect(res.body.data.events).toBeUndefined();
     expect(typeof res.body.data.asOf).toBe('string');
     expect(res.body.data.empty).toBe(false);
+    // 8th-house Drishti has no Western major aspect; the 150-degree quincunx
+    // family is the nearest real one, and Mars casts this routinely.
+    expect(res.body.data.aspects[0].westernEquivalentAspectType).toBe(
+      'QUINCUNX',
+    );
     expect(restMock.getPanchangaAspects).toHaveBeenCalledTimes(1);
     expect(restMock.getPanchangaEvents).not.toHaveBeenCalled();
   });

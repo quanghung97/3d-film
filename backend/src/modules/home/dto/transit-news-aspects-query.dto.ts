@@ -58,8 +58,9 @@ export class TransitNewsAspectsQueryDto {
 
   @ApiPropertyOptional({
     type: String,
-    example: 'Trine,Sextile',
-    description: 'Keep only these aspect types',
+    example: '7th House,5th House',
+    description:
+      "Keep only these aspect types. Partner Drishti spelling ('7th House'), NOT Western angular names",
   })
   @IsOptional()
   @Transform(toArray)

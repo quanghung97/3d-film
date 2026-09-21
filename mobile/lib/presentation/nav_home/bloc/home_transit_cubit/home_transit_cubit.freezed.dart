@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'home_transit_cubit.dart';
@@ -9,16 +9,19 @@ part of 'home_transit_cubit.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HomeTransitState {
 
 /// The one round-trip this cubit owns: reading the transit feed.
- AppBlocStatus get status;/// The rows to render, already capped at what the overview shows.
+ AppBlocStatus get status;/// The event rows to render, already capped at what the overview shows.
 /// Empty while loading, on a failure, and on a legitimately empty feed —
 /// [status] is what distinguishes those.
- List<TransitEvent> get events;
+ List<TransitEvent> get events;/// The aspect rows to render, capped independently of [events] so one
+/// busy kind cannot crowd the other out of the section.
+ List<TransitAspect> get aspects;
 /// Create a copy of HomeTransitState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,16 +32,21 @@ $HomeTransitStateCopyWith<HomeTransitState> get copyWith => _$HomeTransitStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.events, events));
+  final _this = this as HomeTransitState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.events, _this.events)&&const DeepCollectionEquality().equals(other.aspects, _this.aspects));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(events));
+int get hashCode {
+  final _this = this as HomeTransitState;
+  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.events),const DeepCollectionEquality().hash(_this.aspects));
+}
 
 @override
 String toString() {
-  return 'HomeTransitState(status: $status, events: $events)';
+  final _this = this as HomeTransitState;
+  return 'HomeTransitState(status: ${_this.status}, events: ${_this.events}, aspects: ${_this.aspects})';
 }
 
 
@@ -49,7 +57,7 @@ abstract mixin class $HomeTransitStateCopyWith<$Res>  {
   factory $HomeTransitStateCopyWith(HomeTransitState value, $Res Function(HomeTransitState) _then) = _$HomeTransitStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, List<TransitEvent> events
+ AppBlocStatus status, List<TransitEvent> events, List<TransitAspect> aspects
 });
 
 
@@ -66,11 +74,12 @@ class _$HomeTransitStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeTransitState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? events = null,}) {
-  return _then(_self.copyWith(
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? events = null,Object? aspects = null,}) {
+  return _then(HomeTransitState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,events: null == events ? _self.events : events // ignore: cast_nullable_to_non_nullable
-as List<TransitEvent>,
+as List<TransitEvent>,aspects: null == aspects ? _self.aspects : aspects // ignore: cast_nullable_to_non_nullable
+as List<TransitAspect>,
   ));
 }
 
@@ -155,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<TransitEvent> events)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<TransitEvent> events,  List<TransitAspect> aspects)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _HomeTransitState() when $default != null:
-return $default(_that.status,_that.events);case _:
+return $default(_that.status,_that.events,_that.aspects);case _:
   return orElse();
 
 }
@@ -176,10 +185,10 @@ return $default(_that.status,_that.events);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<TransitEvent> events)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<TransitEvent> events,  List<TransitAspect> aspects)  $default,) {final _that = this;
 switch (_that) {
 case _HomeTransitState():
-return $default(_that.status,_that.events);case _:
+return $default(_that.status,_that.events,_that.aspects);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -196,10 +205,10 @@ return $default(_that.status,_that.events);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<TransitEvent> events)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<TransitEvent> events,  List<TransitAspect> aspects)?  $default,) {final _that = this;
 switch (_that) {
 case _HomeTransitState() when $default != null:
-return $default(_that.status,_that.events);case _:
+return $default(_that.status,_that.events,_that.aspects);case _:
   return null;
 
 }
@@ -211,22 +220,33 @@ return $default(_that.status,_that.events);case _:
 
 
 class _HomeTransitState implements HomeTransitState {
-  const _HomeTransitState({this.status = AppBlocStatus.initial, final  List<TransitEvent> events = const <TransitEvent>[]}): _events = events;
+  const _HomeTransitState({this.status = AppBlocStatus.initial,  List<TransitEvent> events = const <TransitEvent>[],  List<TransitAspect> aspects = const <TransitAspect>[]}): _events = events,_aspects = aspects;
   
 
 /// The one round-trip this cubit owns: reading the transit feed.
 @override@JsonKey() final  AppBlocStatus status;
-/// The rows to render, already capped at what the overview shows.
+/// The event rows to render, already capped at what the overview shows.
 /// Empty while loading, on a failure, and on a legitimately empty feed —
 /// [status] is what distinguishes those.
  final  List<TransitEvent> _events;
-/// The rows to render, already capped at what the overview shows.
+/// The event rows to render, already capped at what the overview shows.
 /// Empty while loading, on a failure, and on a legitimately empty feed —
 /// [status] is what distinguishes those.
 @override@JsonKey() List<TransitEvent> get events {
   if (_events is EqualUnmodifiableListView) return _events;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_events);
+}
+
+/// The aspect rows to render, capped independently of [events] so one
+/// busy kind cannot crowd the other out of the section.
+ final  List<TransitAspect> _aspects;
+/// The aspect rows to render, capped independently of [events] so one
+/// busy kind cannot crowd the other out of the section.
+@override@JsonKey() List<TransitAspect> get aspects {
+  if (_aspects is EqualUnmodifiableListView) return _aspects;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_aspects);
 }
 
 
@@ -240,16 +260,18 @@ _$HomeTransitStateCopyWith<_HomeTransitState> get copyWith => __$HomeTransitStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeTransitState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._events, _events));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HomeTransitState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.events, _events)&&const DeepCollectionEquality().equals(other.aspects, _aspects));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_events));
+int get hashCode {
+    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_events),const DeepCollectionEquality().hash(_aspects));
+}
 
 @override
 String toString() {
-  return 'HomeTransitState(status: $status, events: $events)';
+    return 'HomeTransitState(status: $status, events: $events, aspects: $aspects)';
 }
 
 
@@ -260,7 +282,7 @@ abstract mixin class _$HomeTransitStateCopyWith<$Res> implements $HomeTransitSta
   factory _$HomeTransitStateCopyWith(_HomeTransitState value, $Res Function(_HomeTransitState) _then) = __$HomeTransitStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, List<TransitEvent> events
+ AppBlocStatus status, List<TransitEvent> events, List<TransitAspect> aspects
 });
 
 
@@ -277,11 +299,12 @@ class __$HomeTransitStateCopyWithImpl<$Res>
 
 /// Create a copy of HomeTransitState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? events = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? events = null,Object? aspects = null,}) {
   return _then(_HomeTransitState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,events: null == events ? _self._events : events // ignore: cast_nullable_to_non_nullable
-as List<TransitEvent>,
+as List<TransitEvent>,aspects: null == aspects ? _self._aspects : aspects // ignore: cast_nullable_to_non_nullable
+as List<TransitAspect>,
   ));
 }
 

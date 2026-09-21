@@ -1,0 +1,57 @@
+import { ApiProperty } from '@nestjs/swagger';
+
+/**
+ * One transiting planet's Gochara event, as served to clients.
+ *
+ * A passthrough of the partner's `PanchangaEvent`
+ * (`@/modules/vedic/interfaces`) — no field is derived here.
+ */
+export class TransitEventDto {
+  @ApiProperty({ example: 'evt-moon-rohini-20260921' })
+  id!: string;
+
+  @ApiProperty({ example: 'Moon' })
+  planet!: string;
+
+  @ApiProperty({
+    example: 'Nakshatra_Change',
+    description: "The engine's Title_Case event spelling; it owns this set",
+  })
+  eventType!: string;
+
+  @ApiProperty({ example: '2026-09-21T02:50:00.000Z' })
+  occursAtUtc!: string;
+
+  @ApiProperty({ example: '2026-09-21T09:50:00+07:00' })
+  occursAtLocal!: string;
+
+  @ApiProperty({ example: 'Asia/Ho_Chi_Minh' })
+  timezone!: string;
+
+  @ApiProperty({
+    example: 'Krittika',
+    description: 'Position BEFORE the event — a position, not a timestamp',
+  })
+  from!: string;
+
+  @ApiProperty({
+    example: 'Rohini',
+    description: 'Position AFTER the event — a position, not a timestamp',
+  })
+  to!: string;
+
+  @ApiProperty({ example: 43.21 })
+  longitude!: number;
+
+  @ApiProperty({ example: 'Taurus' })
+  sign!: string;
+
+  @ApiProperty({ example: 'Rohini' })
+  nakshatra!: string;
+
+  @ApiProperty({ example: 'Moon' })
+  nakshatraLord!: string;
+
+  @ApiProperty({ example: 2 })
+  pada!: number;
+}

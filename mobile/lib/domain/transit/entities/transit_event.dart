@@ -1,4 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 
 part 'transit_event.freezed.dart';
 
@@ -40,14 +42,15 @@ abstract class TransitEvent with _$TransitEvent {
     /// Stable identifier for this event, used to address its row.
     required String id,
 
-    /// The transiting planet, e.g. `"Moon"`.
-    required String planet,
+    /// The transiting planet. Typed so the row renders a localized name
+    /// rather than the engine's English wire spelling.
+    required AstrologyPlanet planet,
 
     /// What the planet did.
     required TransitEventType type,
 
-    /// The sign the planet occupies after the event, e.g. `"Scorpio"`.
-    required String sign,
+    /// The sign the planet occupies after the event.
+    required ZodiacSign sign,
 
     /// The nakshatra the planet occupies after the event, e.g. `"Rohini"`.
     required String nakshatra,

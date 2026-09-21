@@ -4,7 +4,6 @@ import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 
 /// One transit row on Home (Figma `847:8514` → `Frame 20`/`21`/`22`).
 ///
@@ -13,15 +12,28 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 /// rebuilt with [BoxDecoration].
 class HomeTransitCard extends StatelessWidget {
   const HomeTransitCard({
-    required this.transitId,
+    required this.cardKey,
+    required this.titleKey,
+    required this.subtitleKey,
+    required this.timingKey,
     required this.title,
     required this.subtitle,
     required this.timing,
     super.key,
   });
 
-  /// Stable identifier distinguishing this card from its siblings.
-  final String transitId;
+  /// Key for the card itself. Supplied by the owning feature rather than
+  /// derived here, so the same card serves both event and aspect rows.
+  final ValueKey<String> cardKey;
+
+  /// Key for the headline text.
+  final ValueKey<String> titleKey;
+
+  /// Key for the interpretation/positions line.
+  final ValueKey<String> subtitleKey;
+
+  /// Key for the trailing time.
+  final ValueKey<String> timingKey;
 
   /// The transit headline, e.g. "Moon in Rohini".
   final String title;
@@ -38,7 +50,7 @@ class HomeTransitCard extends StatelessWidget {
     final body = context.textTheme.body;
 
     return Stack(
-      key: HomeKey.transitCard(transitId),
+      key: cardKey,
       children: [
         const Positioned.fill(child: AppCardBg(isActive: true)),
         Padding(
@@ -55,7 +67,7 @@ class HomeTransitCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      key: HomeKey.transitCardTitle(transitId),
+                      key: titleKey,
                       style: body.text3.semibold.copyWith(
                         color: colors.text.onPrimary,
                       ),
@@ -65,7 +77,7 @@ class HomeTransitCard extends StatelessWidget {
                     SizedBox(height: 2.h),
                     Text(
                       subtitle,
-                      key: HomeKey.transitCardSubtitle(transitId),
+                      key: subtitleKey,
                       style: body.text4.copyWith(color: colors.text.muted),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -80,7 +92,7 @@ class HomeTransitCard extends StatelessWidget {
                 constraints: BoxConstraints(maxWidth: 70.w),
                 child: Text(
                   timing,
-                  key: HomeKey.transitCardTiming(transitId),
+                  key: timingKey,
                   style: body.text5.copyWith(color: colors.text.muted),
                   textAlign: TextAlign.right,
                   maxLines: 2,

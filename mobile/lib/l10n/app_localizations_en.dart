@@ -75,6 +75,159 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTransitTimingEnded => 'Just ended';
 
   @override
+  String homeTransitAspectWesternConjunction(
+    String aspecting,
+    String aspected,
+  ) {
+    return '$aspecting conjunct $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSextile(String aspecting, String aspected) {
+    return '$aspecting sextile $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSquare(String aspecting, String aspected) {
+    return '$aspecting square $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternTrine(String aspecting, String aspected) {
+    return '$aspecting trine $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternOpposition(String aspecting, String aspected) {
+    return '$aspecting opposite $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
+    return '$aspecting quincunx $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternUnknown(String aspecting, String aspected) {
+    return '$aspecting aspects $aspected';
+  }
+
+  @override
+  String homeTransitAspectWesternSubtitle(
+    String aspectingSign,
+    String aspectedSign,
+  ) {
+    return '$aspectingSign ↔ $aspectedSign';
+  }
+
+  @override
+  String homeTransitAspectWesternPeak(String time) {
+    return 'Peak at $time';
+  }
+
+  @override
+  String homeTransitAspectVedicTitle(
+    String aspecting,
+    String ordinal,
+    String aspected,
+  ) {
+    return '$aspecting\'s $ordinal aspect on $aspected';
+  }
+
+  @override
+  String homeTransitAspectVedicSubtitle(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign · $aspected in $aspectedSign';
+  }
+
+  @override
+  String homeTransitAspectVedicExact(String time) {
+    return 'Exact at $time';
+  }
+
+  @override
+  String get astrologyPlanetSun => 'Sun';
+
+  @override
+  String get astrologyPlanetMoon => 'Moon';
+
+  @override
+  String get astrologyPlanetMercury => 'Mercury';
+
+  @override
+  String get astrologyPlanetVenus => 'Venus';
+
+  @override
+  String get astrologyPlanetMars => 'Mars';
+
+  @override
+  String get astrologyPlanetJupiter => 'Jupiter';
+
+  @override
+  String get astrologyPlanetSaturn => 'Saturn';
+
+  @override
+  String get astrologyPlanetRahu => 'Rahu';
+
+  @override
+  String get astrologyPlanetKetu => 'Ketu';
+
+  @override
+  String get astrologyPlanetUranus => 'Uranus';
+
+  @override
+  String get astrologyPlanetNeptune => 'Neptune';
+
+  @override
+  String get astrologyPlanetPluto => 'Pluto';
+
+  @override
+  String get astrologyPlanetUnknown => 'A body';
+
+  @override
+  String get zodiacSignAries => 'Aries';
+
+  @override
+  String get zodiacSignTaurus => 'Taurus';
+
+  @override
+  String get zodiacSignGemini => 'Gemini';
+
+  @override
+  String get zodiacSignCancer => 'Cancer';
+
+  @override
+  String get zodiacSignLeo => 'Leo';
+
+  @override
+  String get zodiacSignVirgo => 'Virgo';
+
+  @override
+  String get zodiacSignLibra => 'Libra';
+
+  @override
+  String get zodiacSignScorpio => 'Scorpio';
+
+  @override
+  String get zodiacSignSagittarius => 'Sagittarius';
+
+  @override
+  String get zodiacSignCapricorn => 'Capricorn';
+
+  @override
+  String get zodiacSignAquarius => 'Aquarius';
+
+  @override
+  String get zodiacSignPisces => 'Pisces';
+
+  @override
+  String get zodiacSignUnknown => 'their sign';
+
+  @override
   String get homeRectificationCtaTitle => 'Rectification';
 
   @override
