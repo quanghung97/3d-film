@@ -38,6 +38,23 @@ final _needUnlockError = ApiException.fromResponse(
   ),
 );
 
+/// 423 AUTH-004 with a deadline — the state that actually offers forgot-PIN.
+final _lockedError = ApiException.fromResponse(
+  ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(
+      code: 'AUTH-004',
+      meta: {
+        'lockedUntil': DateTime.now()
+            .toUtc()
+            .add(const Duration(hours: 2))
+            .toIso8601String(),
+      },
+    ),
+  ),
+);
+
 void main() {
   setUp(() {
     final view =
@@ -68,7 +85,7 @@ void main() {
     },
   );
 
-  testWidgets('needUnlock renders the elevated fill and the forgot-PIN link', (
+  testWidgets('needUnlock renders the elevated fill and no forgot-PIN link', (
     tester,
   ) async {
     final authBloc = await _authenticatedAuthBloc();
@@ -87,7 +104,10 @@ void main() {
       find.byKey(NavJournalKey.pinKeypad),
     );
     expect(keyboard.fill, AppPinKeyboardFill.elevated);
-    expect(find.byKey(NavJournalKey.forgotPinButton), findsOneWidget);
+    // Figma `860:8765` has no forgot-PIN affordance — the whole enter-pin
+    // frame contains no such text node. The escape hatch lives on the locked
+    // screen (`325:3072`), which is where the design puts it.
+    expect(find.byKey(NavJournalKey.forgotPinButton), findsNothing);
   });
 
   testWidgets(
@@ -182,13 +202,16 @@ void main() {
       final bloc = _bloc(
         authBloc: authBloc,
         authRepository: authRepository,
+        // Forgot-PIN is reachable from the locked screen, not from
+        // enter-pin: Figma `860:8765` has no such affordance, only
+        // `325:3072` does.
         journalRepository: _FakeJournalRepository(
-          getEntriesError: _needUnlockError,
+          getEntriesError: _lockedError,
         ),
       )..add(const JournalGateEvent.started());
       addTearDown(bloc.close);
       await tester.pumpWidget(_harness(bloc));
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 50));
 
       await tester.tap(find.byKey(NavJournalKey.forgotPinButton));
       await tester.pumpAndSettle();

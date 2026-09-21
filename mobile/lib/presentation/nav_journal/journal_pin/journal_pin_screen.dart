@@ -81,7 +81,6 @@ class JournalPinScreen extends StatelessWidget {
               hasError: state.error != null,
               fill: AppPinKeyboardFill.elevated,
               showHint: false,
-              showForgotPin: true,
             ),
             JournalGateChecking() ||
             JournalGateSuccess() ||
@@ -102,7 +101,6 @@ class _JournalPinEntryView extends StatelessWidget {
     required this.fill,
     required this.showHint,
     this.appBarTitle,
-    this.showForgotPin = false,
   });
 
   final String? appBarTitle;
@@ -112,7 +110,6 @@ class _JournalPinEntryView extends StatelessWidget {
   final bool hasError;
   final AppPinKeyboardFill fill;
   final bool showHint;
-  final bool showForgotPin;
 
   @override
   Widget build(BuildContext context) {
@@ -160,52 +157,55 @@ class _JournalPinEntryView extends StatelessWidget {
           height: double.infinity,
           width: double.infinity,
           child: SafeArea(
-            child: Column(
-              children: [
-                JournalPinHeader(title: title, description: description),
-                8.verticalSpace,
-                AppPinIndicator(
-                  key: NavJournalKey.pinIndicator,
-                  value: pin,
-                  hasError: hasError,
-                ),
-                if (showForgotPin) ...[
+            // The gaps below come from Figma's fixed stack, which budgets for
+            // its own text metrics. Real text is a few pixels taller, and a
+            // longer localization or a larger text scale adds more, so the
+            // column scrolls rather than overflowing — the layout keeps the
+            // design's spacing without being brittle about it.
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  JournalPinHeader(title: title, description: description),
                   8.verticalSpace,
-                  TextButton(
-                    key: NavJournalKey.forgotPinButton,
-                    onPressed: () =>
-                        bloc.add(const JournalGateEvent.forgotPinRequested()),
-                    child: Text(
-                      l10n.journalForgotPin,
-                      style: context.textTheme.body.text3Intrinsic.copyWith(
+                  AppPinIndicator(
+                    key: NavJournalKey.pinIndicator,
+                    value: pin,
+                    hasError: hasError,
+                  ),
+                  // Figma `860:9050` stacks these at fixed gaps rather than
+                  // pushing the keypad to the bottom; a Spacer here (inherited
+                  // from the old pin_setup screen) put the keypad 73dp too low.
+                  //
+                  // pin-dots end at y=421 and the first key row starts at
+                  // y=497. The 76dp gap is the design's 48dp plus the 28dp of
+                  // padding its `keypad` frame carries above row-0 — padding
+                  // AppPinKeyboard does not reproduce, since it renders the
+                  // rows alone (4x54 + 3x12 = 252dp).
+                  76.verticalSpace,
+                  AppPinKeyboard(
+                    key: NavJournalKey.pinKeypad,
+                    fill: fill,
+                    numberKeys: numberKeys,
+                    deleteKey: NavJournalKey.pinDelete,
+                    onNumberPressed: (digit) =>
+                        bloc.add(JournalGateEvent.digitEntered(digit)),
+                    onDeletePressed: () =>
+                        bloc.add(const JournalGateEvent.deletePressed()),
+                  ),
+                  if (showHint) ...[
+                    // Row-3 ends at y=749 and the hint starts at y=788: 39dp,
+                    // of which 27dp is the keypad frame's bottom padding.
+                    39.verticalSpace,
+                    Text(
+                      l10n.journalPinRequiredHint,
+                      style: context.textTheme.body.text4.copyWith(
                         color: context.appColors.text.base.white,
+                        fontFamily: AppTokenFontFamilies.normal,
                       ),
                     ),
-                  ),
+                  ],
                 ],
-                const Spacer(),
-                AppPinKeyboard(
-                  key: NavJournalKey.pinKeypad,
-                  fill: fill,
-                  numberKeys: numberKeys,
-                  deleteKey: NavJournalKey.pinDelete,
-                  onNumberPressed: (digit) =>
-                      bloc.add(JournalGateEvent.digitEntered(digit)),
-                  onDeletePressed: () =>
-                      bloc.add(const JournalGateEvent.deletePressed()),
-                ),
-                if (showHint) ...[
-                  40.verticalSpace,
-                  Text(
-                    l10n.journalPinRequiredHint,
-                    style: context.textTheme.body.text4.copyWith(
-                      color: context.appColors.text.base.white,
-                      fontFamily: AppTokenFontFamilies.normal,
-                    ),
-                  ),
-                ] else
-                  40.verticalSpace,
-              ],
+              ),
             ),
           ),
         ),

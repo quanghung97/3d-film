@@ -43,16 +43,22 @@ class JournalPinLockedView extends StatelessWidget {
                     color: textColors.base.white,
                   ),
                 ),
-                const Spacer(),
-                Assets.images.bookPin.image(height: 120.h, width: 134.w),
-                24.verticalSpace,
+                // Figma `325:3072`: the locked screen uses its own artwork
+                // (`image 82`, 130x168) — a padlocked book, not the open
+                // books of set-pin — starting 118dp below the top bar.
+                118.verticalSpace,
+                Assets.images.imageJournalLockedBook.image(
+                  height: 168.h,
+                  width: 130.w,
+                ),
+                16.verticalSpace,
                 Text(
                   l10n.journalLockedTitle,
                   style: body.text1Intrinsic.copyWith(
                     color: textColors.base.white,
                   ),
                 ),
-                12.verticalSpace,
+                16.verticalSpace,
                 Text(
                   l10n.journalLockedCountdownLabel,
                   textAlign: TextAlign.center,
@@ -68,7 +74,7 @@ class JournalPinLockedView extends StatelessWidget {
                     color: context.appColors.status.error,
                   ),
                 ),
-                12.verticalSpace,
+                16.verticalSpace,
                 Text(
                   l10n.journalLockedDescription,
                   textAlign: TextAlign.center,
@@ -76,7 +82,7 @@ class JournalPinLockedView extends StatelessWidget {
                     color: textColors.base.whiteSecondary,
                   ),
                 ),
-                const Spacer(),
+                16.verticalSpace,
                 SizedBox(
                   width: double.infinity,
                   child: AppButton(

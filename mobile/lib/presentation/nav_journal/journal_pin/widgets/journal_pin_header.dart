@@ -22,9 +22,13 @@ class JournalPinHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        99.verticalSpace,
+        // Figma `860:9050`: the top-bar occupies the first 64dp inside the
+        // safe area and `image 81` starts at y=161 absolute, i.e. 117 below
+        // the safe-area top once the 44dp status bar is excluded. The
+        // artwork is 134x119, not 134x120.
+        117.verticalSpace,
         Assets.images.bookPin.image(
-          height: 120.h,
+          height: 119.h,
           width: 134.w,
           fit: BoxFit.cover,
         ),
