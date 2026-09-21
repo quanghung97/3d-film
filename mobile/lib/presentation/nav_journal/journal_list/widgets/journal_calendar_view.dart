@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_calendar_month.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
@@ -57,26 +58,32 @@ class JournalCalendarView extends StatelessWidget {
           Stack(
             children: [
               const Positioned.fill(child: AppDialogBg()),
-              AppCalendarMonth(
-                key: NavJournalKey.calendarMonth,
-                month: month,
-                hasJournalDays: hasJournalDays,
-                selectedDay: selectedDay,
-                onDaySelected: onDaySelected,
-                onPrevMonth: onPrevMonth,
-                onNextMonth: onNextMonth,
-                prevMonthKey: NavJournalKey.calendarPrevMonth,
-                nextMonthKey: NavJournalKey.calendarNextMonth,
-                dayKeyBuilder: NavJournalKey.calendarDay,
-                weekdayLabels: [
-                  l10n.journalCalendarWeekdaySu,
-                  l10n.journalCalendarWeekdayMo,
-                  l10n.journalCalendarWeekdayTu,
-                  l10n.journalCalendarWeekdayWe,
-                  l10n.journalCalendarWeekdayTh,
-                  l10n.journalCalendarWeekdayFr,
-                  l10n.journalCalendarWeekdaySa,
-                ],
+              // Figma `341:10344`: the panel spans y=217..543 around content
+              // at y=233..498 — 16dp of inset above and 45dp below, and 16dp
+              // in from each edge (x=32 inside a panel starting at x=16).
+              Padding(
+                padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 45.h),
+                child: AppCalendarMonth(
+                  key: NavJournalKey.calendarMonth,
+                  month: month,
+                  hasJournalDays: hasJournalDays,
+                  selectedDay: selectedDay,
+                  onDaySelected: onDaySelected,
+                  onPrevMonth: onPrevMonth,
+                  onNextMonth: onNextMonth,
+                  prevMonthKey: NavJournalKey.calendarPrevMonth,
+                  nextMonthKey: NavJournalKey.calendarNextMonth,
+                  dayKeyBuilder: NavJournalKey.calendarDay,
+                  weekdayLabels: [
+                    l10n.journalCalendarWeekdaySu,
+                    l10n.journalCalendarWeekdayMo,
+                    l10n.journalCalendarWeekdayTu,
+                    l10n.journalCalendarWeekdayWe,
+                    l10n.journalCalendarWeekdayTh,
+                    l10n.journalCalendarWeekdayFr,
+                    l10n.journalCalendarWeekdaySa,
+                  ],
+                ),
               ),
             ],
           ),

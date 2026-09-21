@@ -82,32 +82,42 @@ class AppCalendarMonth extends StatelessWidget {
     return Column(
       children: [
         //* Header Section: localized month/year with prev/next chevrons.
+        // Figma `341:10344` (`calendar-header`) sets the month flush left and
+        // pairs both chevrons on the right, rather than centring the label
+        // between them.
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _ChevronButton(key: prevMonthKey, onTap: onPrevMonth, turns: 0),
-            Text(
-              DateFormat.yMMMM().format(month),
-              style: context.textTheme.body.text2.copyWith(
-                color: colors.text.darkBlue.primary,
+            Expanded(
+              child: Text(
+                DateFormat.yMMMM().format(month),
+                style: context.textTheme.body.text2Intrinsic.copyWith(
+                  color: colors.text.darkBlue.primary,
+                ),
               ),
             ),
+            _ChevronButton(key: prevMonthKey, onTap: onPrevMonth, turns: 0),
+            SizedBox(width: 12.w),
             _ChevronButton(key: nextMonthKey, onTap: onNextMonth, turns: 0.5),
           ],
         ),
-        SizedBox(height: 12.h),
-        //* Weekday Row Section.
+        // Figma `341:10344`: header ends at y=259, `grid-days` starts at 275.
+        SizedBox(height: 16.h),
+        //* Weekday Row Section. Figma `grid-days` is 23dp tall, taller than
+        // the 12/128% label itself.
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             for (final label in weekdayLabels)
               SizedBox(
                 width: 32.w,
-                child: Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: context.textTheme.body.text5Intrinsic128.semibold
-                      .copyWith(color: colors.text.muted),
+                height: 23.h,
+                child: Center(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: context.textTheme.body.text5Intrinsic128.semibold
+                        .copyWith(color: colors.text.muted),
+                  ),
                 ),
               ),
           ],
