@@ -29,6 +29,11 @@ abstract final class NavJournalKey {
   static const successModal = ValueKey<String>('journal.successModal');
   static const successCta = ValueKey<String>('journal.successCta');
 
+  // -- in-tab shell (PR7) -----------------------------------------------------
+  /// Shown in-tab while [JournalGateBloc] resolves or before the pushed
+  /// `Routes.journalPin` route returns.
+  static const shellLoading = ValueKey<String>('journal.shellLoading');
+
   // -- list / calendar (G-10..G-13) -----------------------------------------
   static const listScreen = ValueKey<String>('journal.listScreen');
   static const listScrollable = ValueKey<String>('journal.listScrollable');

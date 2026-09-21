@@ -149,6 +149,13 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             BlocProvider<NotificationBadgeCubit>(
               create: (_) => sl<NotificationBadgeCubit>()..load(),
             ),
+            // The journal tab's in-tab shell needs to re-probe this same
+            // instance when the user switches back to it (idle sessions
+            // re-lock after 15 minutes) — see `HomePageView._onPageChanged`.
+            BlocProvider<JournalGateBloc>(
+              create: (_) =>
+                  sl<JournalGateBloc>()..add(const JournalGateEvent.started()),
+            ),
           ],
           child: child,
         ),

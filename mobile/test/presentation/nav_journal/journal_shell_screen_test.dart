@@ -1,0 +1,280 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/di/injection.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/auth/i_social_auth_service.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
+import 'package:lifelight/domain/journal/entities/journal_entry.dart';
+import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
+import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+
+import '../../support/test_auth_bloc.dart';
+
+const _journalPinPlaceholderKey = ValueKey<String>('test.journalPinRoute');
+
+void main() {
+  setUp(() {
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.devicePixelRatio = 1.0;
+    view.physicalSize = const Size(390, 844);
+    addTearDown(() {
+      view.resetPhysicalSize();
+      view.resetDevicePixelRatio();
+    });
+  });
+
+  tearDown(sl.reset);
+
+  testWidgets('unlocked gate renders the journal list in-tab', (tester) async {
+    final gateBloc = _gateBloc(journalRepository: _FakeJournalRepository());
+    addTearDown(gateBloc.close);
+    sl.registerFactory<JournalListBloc>(
+      () => JournalListBloc(_FakeJournalRepository()),
+    );
+
+    // The bloc has to be created and mounted (subscribed) *before* it
+    // starts checking: `BlocConsumer`'s listener only fires on transitions
+    // it was already subscribed for, matching the real
+    // `BlocProvider(create: ...add(started()))` composition in production.
+    await tester.pumpWidget(_harness(_router(), gateBloc));
+    gateBloc.add(const JournalGateEvent.started());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
+    expect(find.byKey(_journalPinPlaceholderKey), findsNothing);
+  });
+
+  testWidgets('gate requiring a PIN pushes the full-screen journal-pin route', (
+    tester,
+  ) async {
+    final gateBloc = _gateBloc(
+      journalRepository: _FakeJournalRepository(
+        getEntriesError: _needSetPinError,
+      ),
+    );
+    addTearDown(gateBloc.close);
+
+    await tester.pumpWidget(_harness(_router(), gateBloc));
+    gateBloc.add(const JournalGateEvent.started());
+    await tester.pumpAndSettle();
+
+    // Q-8: PIN screens never render inline in the tab, only as the pushed
+    // full-screen route.
+    expect(find.byKey(NavJournalKey.listScreen), findsNothing);
+    expect(find.byKey(_journalPinPlaceholderKey), findsOneWidget);
+  });
+
+  testWidgets('returning unlocked from the pushed route shows the list', (
+    tester,
+  ) async {
+    final journalRepository = _FakeJournalRepository(
+      getEntriesError: _needSetPinError,
+    );
+    final gateBloc = _gateBloc(journalRepository: journalRepository);
+    addTearDown(gateBloc.close);
+    sl.registerFactory<JournalListBloc>(
+      () => JournalListBloc(journalRepository),
+    );
+    final router = _router();
+
+    await tester.pumpWidget(_harness(router, gateBloc));
+    gateBloc.add(const JournalGateEvent.started());
+    await tester.pumpAndSettle();
+    expect(find.byKey(_journalPinPlaceholderKey), findsOneWidget);
+
+    // The pushed screen would have unlocked the session; simulate it
+    // resolving before the pop, then pop back into the shell.
+    journalRepository.getEntriesError = null;
+    router.pop();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
+  });
+
+  testWidgets('a gate already needing a PIN before the tab mounts still '
+      'reaches the pin route', (tester) async {
+    final gateBloc = _gateBloc(
+      journalRepository: _FakeJournalRepository(
+        getEntriesError: _needSetPinError,
+      ),
+    );
+    addTearDown(gateBloc.close);
+
+    // Production order, not the test-friendly one: JournalGateBloc lives on
+    // the Home ShellRoute and probes when the shell is built, while the
+    // journal tab mounts later — often after the gate has already settled.
+    // A BlocConsumer listener only fires on transitions it was subscribed
+    // for, so a shell that relies on the listener alone would sit on its
+    // spinner forever here.
+    gateBloc.add(const JournalGateEvent.started());
+    // Drain the bloc's own async work before mounting. A bare
+    // `Future.delayed` would hang: inside testWidgets it is scheduled on the
+    // fake async zone, which only advances when the tester pumps.
+    await gateBloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+    await tester.pumpWidget(_harness(_router(), gateBloc));
+    // Bounded pumps, not pumpAndSettle: the in-tab placeholder is an
+    // indeterminate spinner, so the tree never goes quiet while it shows.
+    for (var frame = 0; frame < 10; frame++) {
+      await tester.pump(const Duration(milliseconds: 32));
+    }
+
+    expect(find.byKey(_journalPinPlaceholderKey), findsOneWidget);
+  });
+}
+
+final _needSetPinError = ApiException.fromResponse(
+  const ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(code: 'VAL-001', meta: {'reason': 'journal_pin_required'}),
+  ),
+);
+
+JournalGateBloc _gateBloc({required IJournalRepository journalRepository}) =>
+    JournalGateBloc(
+      journalRepository,
+      _FakeSocialAuthService(),
+      _FakeAuthRepository(),
+      TestAuthBloc(),
+      LocalAuthSessionStore(_InMemorySecureStore()),
+    );
+
+GoRouter _router() => GoRouter(
+  initialLocation: '/home',
+  routes: [
+    GoRoute(
+      path: '/home',
+      builder: (context, state) => const Scaffold(body: JournalShellScreen()),
+    ),
+    GoRoute(
+      path: Routes.journalPin,
+      builder: (context, state) =>
+          const Scaffold(key: _journalPinPlaceholderKey),
+    ),
+  ],
+);
+
+/// [JournalGateBloc] is provided by the Home `ShellRoute` in production
+/// (shared with `HomePageView`'s tab re-check); this harness supplies the
+/// same ancestor relationship with a caller-controlled instance.
+Widget _harness(GoRouter router, JournalGateBloc gateBloc) =>
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp.router(
+        theme: AppTheme.western,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+        builder: (context, child) => BlocProvider<JournalGateBloc>.value(
+          value: gateBloc,
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
+    );
+
+final class _FakeJournalRepository implements IJournalRepository {
+  _FakeJournalRepository({this.getEntriesError});
+
+  ApiException? getEntriesError;
+
+  @override
+  Future<JournalEntryPage> getEntries({
+    int page = 1,
+    int limit = IJournalRepository.defaultPageSize,
+    String? day,
+  }) async {
+    if (getEntriesError != null) throw getEntriesError!;
+    return const JournalEntryPage(
+      entries: [],
+      page: 1,
+      limit: 20,
+      total: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+    );
+  }
+
+  @override
+  Future<List<JournalCalendarDay>> getCalendarMonth(String month) async => [];
+
+  @override
+  Future<void> setPin({required String pin, required String confirmPin}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> unlock({required String pin}) => throw UnimplementedError();
+
+  @override
+  Future<void> resetPin({required String pin, required String confirmPin}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<JournalEntry> createEntry({required String body, String? title}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<JournalEntry> updateEntry(
+    String id, {
+    required String body,
+    String? title,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> deleteEntry(String id) => throw UnimplementedError();
+
+  @override
+  Future<bool> toggleAiOptin() => throw UnimplementedError();
+}
+
+final class _FakeSocialAuthService implements ISocialAuthService {
+  @override
+  Future<SocialSignInResult> signIn(String provider) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> signOut() => throw UnimplementedError();
+}
+
+final class _FakeAuthRepository implements IAuthRepository {
+  @override
+  Future<void> logout() => throw UnimplementedError();
+
+  @override
+  Future<AuthSessionEntity> loginWithSocial({
+    required String provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+    String? authorizationCode,
+    String? fullName,
+  }) => throw UnimplementedError();
+}
+
+final class _InMemorySecureStore implements SecureStore {
+  @override
+  Future<void> delete(String key) async {}
+
+  @override
+  Future<String?> read(String key) async => null;
+
+  @override
+  Future<void> write(String key, String value) async {}
+}

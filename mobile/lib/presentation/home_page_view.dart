@@ -11,6 +11,8 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/conver
 import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 import 'package:lifelight/presentation/nav_profile/profile_screen.dart';
 
 /// Post-auth landing screen.
@@ -46,6 +48,11 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
 
   bool isFirstBuild = true;
 
+  /// Guards the journal tab's re-check the same way [isFirstBuild] guards
+  /// the ask tab's: skip the very first visit, since `JournalGateBloc`
+  /// already probes once when the Home shell is created.
+  bool _journalFirstVisit = true;
+
   @override
   void initState() {
     super.initState();
@@ -71,6 +78,17 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
       }
       isFirstBuild = false;
     }
+
+    if (index == AppBottomNavDestination.journal.index) {
+      if (!_journalFirstVisit) {
+        // Idle journal sessions re-lock after 15 minutes; re-probe on every
+        // return to the tab rather than trusting the last-seen state.
+        context.read<JournalGateBloc>().add(
+          const JournalGateEvent.started(),
+        );
+      }
+      _journalFirstVisit = false;
+    }
   }
 
   @override
@@ -95,7 +113,7 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
           ),
           KeyedSubtree(
             key: HomeKey.tabBody(AppBottomNavDestination.journal.name),
-            child: const SizedBox.shrink(),
+            child: const JournalShellScreen(),
           ),
           KeyedSubtree(
             key: HomeKey.tabBody(AppBottomNavDestination.synastry.name),

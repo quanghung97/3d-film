@@ -8,9 +8,14 @@ import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
+import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
@@ -19,6 +24,10 @@ import 'package:lifelight/domain/conversation/entities/create_conversation_input
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
+import 'package:lifelight/domain/journal/entities/journal_entry.dart';
+import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
@@ -29,6 +38,8 @@ import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 
@@ -56,6 +67,11 @@ void main() {
     );
     sl.registerFactory<HomeTransitCubit>(
       () => HomeTransitCubit(transitRepository),
+    );
+    // The journal tab's in-tab shell resolves its list BLoC from the
+    // container once `JournalGateBloc` (provided above) reaches unlocked.
+    sl.registerFactory<JournalListBloc>(
+      () => JournalListBloc(_UnlockedJournalRepository()),
     );
   });
 
@@ -349,7 +365,20 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
             create: (_) => NotificationBadgeCubit(
               _EmptyNotificationRepository(unreadCount),
             )..load(),
-            child: child,
+            // The journal tab's in-tab shell reads this from the same
+            // ancestor position `HomePageView`'s ShellRoute provides it in
+            // production (see `app_router.dart`); an always-unlocked probe
+            // keeps this suite decoupled from Flow G's own gate tests.
+            child: BlocProvider<JournalGateBloc>(
+              create: (_) => JournalGateBloc(
+                _UnlockedJournalRepository(),
+                _UnusedSocialAuthService(),
+                _UnusedJournalAuthRepository(),
+                TestAuthBloc(),
+                LocalAuthSessionStore(_InMemorySecureStore()),
+              )..add(const JournalGateEvent.started()),
+              child: child,
+            ),
           ),
         ),
       ),
@@ -487,4 +516,91 @@ final class _EmptyNotificationRepository
 
   @override
   Future<void> markRead(String notificationId) => throw UnimplementedError();
+}
+
+/// Always resolves the checking probe to unlocked, so `JournalShellScreen`
+/// renders the journal list rather than pushing `Routes.journalPin` — this
+/// suite isn't exercising Flow G's own gate states (see
+/// `journal_gate_bloc_test.dart` / `journal_shell_screen_test.dart` for that).
+final class _UnlockedJournalRepository implements IJournalRepository {
+  @override
+  Future<JournalEntryPage> getEntries({
+    int page = 1,
+    int limit = IJournalRepository.defaultPageSize,
+    String? day,
+  }) async => const JournalEntryPage(
+    entries: [],
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPrevPage: false,
+  );
+
+  @override
+  Future<List<JournalCalendarDay>> getCalendarMonth(String month) async => [];
+
+  @override
+  Future<void> setPin({required String pin, required String confirmPin}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> unlock({required String pin}) => throw UnimplementedError();
+
+  @override
+  Future<void> resetPin({required String pin, required String confirmPin}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<JournalEntry> createEntry({required String body, String? title}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<JournalEntry> updateEntry(
+    String id, {
+    required String body,
+    String? title,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> deleteEntry(String id) => throw UnimplementedError();
+
+  @override
+  Future<bool> toggleAiOptin() => throw UnimplementedError();
+}
+
+final class _UnusedSocialAuthService implements ISocialAuthService {
+  @override
+  Future<SocialSignInResult> signIn(String provider) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> signOut() => throw UnimplementedError();
+}
+
+final class _UnusedJournalAuthRepository implements IAuthRepository {
+  @override
+  Future<void> logout() => throw UnimplementedError();
+
+  @override
+  Future<AuthSessionEntity> loginWithSocial({
+    required String provider,
+    required String idToken,
+    required String language,
+    String? timezone,
+    String? authorizationCode,
+    String? fullName,
+  }) => throw UnimplementedError();
+}
+
+final class _InMemorySecureStore implements SecureStore {
+  @override
+  Future<void> delete(String key) async {}
+
+  @override
+  Future<String?> read(String key) async => null;
+
+  @override
+  Future<void> write(String key, String value) async {}
 }
