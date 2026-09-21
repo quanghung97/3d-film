@@ -45,18 +45,34 @@ class JournalEntryCalendarCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                _displayTitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: body.text4Medium.copyWith(
-                  color: colors.text.darkBlue.primary,
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _displayTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: body.text4Medium.copyWith(
+                        color: colors.text.darkBlue.primary,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    entry.entryTimestamp.toLocalizedTime(locale: locale),
+                    style: body.text5Normal140.fontNormal.copyWith(
+                      color: colors.text.muted,
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(height: AppSpacing.xs),
+              SizedBox(height: AppSpacing.sm),
+              // Figma `341:10344` shows the body preview under the title —
+              // the card is a preview of the entry, not just its heading.
               Text(
-                entry.entryTimestamp.toLocalizedTime(locale: locale),
-                style: body.text5Normal140.fontNormal.copyWith(
+                entry.body,
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                style: body.text5Intrinsic128.copyWith(
                   color: colors.text.muted,
                 ),
               ),

@@ -61,7 +61,15 @@ class AppCalendarMonth extends StatelessWidget {
     // DateTime.weekday is 1=Monday..7=Sunday; the grid starts on Sunday.
     final leadingDays = firstOfMonth.weekday % 7;
     final gridStart = firstOfMonth.subtract(Duration(days: leadingDays));
-    return List.generate(42, (index) => gridStart.add(Duration(days: index)));
+    // Only the weeks the month actually touches. Figma `341:10344` draws five
+    // rows for October 2026; padding every month to six adds an empty week
+    // that pushes everything below the calendar down by a row.
+    final daysInMonth = DateTime(month.year, month.month + 1, 0).day;
+    final weeks = ((leadingDays + daysInMonth) / 7).ceil();
+    return List.generate(
+      weeks * 7,
+      (index) => gridStart.add(Duration(days: index)),
+    );
   }
 
   @override
@@ -77,22 +85,14 @@ class AppCalendarMonth extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _ChevronButton(
-              key: prevMonthKey,
-              onTap: onPrevMonth,
-              turns: 0,
-            ),
+            _ChevronButton(key: prevMonthKey, onTap: onPrevMonth, turns: 0),
             Text(
               DateFormat.yMMMM().format(month),
               style: context.textTheme.body.text2.copyWith(
                 color: colors.text.darkBlue.primary,
               ),
             ),
-            _ChevronButton(
-              key: nextMonthKey,
-              onTap: onNextMonth,
-              turns: 0.5,
-            ),
+            _ChevronButton(key: nextMonthKey, onTap: onNextMonth, turns: 0.5),
           ],
         ),
         SizedBox(height: 12.h),
@@ -117,16 +117,13 @@ class AppCalendarMonth extends StatelessWidget {
         Column(
           key: gridKey,
           children: [
-            for (var row = 0; row < 6; row++) ...[
+            for (var row = 0; row < gridDays.length ~/ 7; row++) ...[
               if (row > 0) SizedBox(height: 8.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (var col = 0; col < 7; col++)
-                    _dayCell(
-                      gridDays[row * 7 + col],
-                      todayDateOnly,
-                    ),
+                    _dayCell(gridDays[row * 7 + col], todayDateOnly),
                 ],
               ),
             ],
