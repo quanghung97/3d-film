@@ -359,7 +359,14 @@ export class JournalService {
       !!user.journalPinUnlockedUntil &&
       user.journalPinUnlockedUntil.getTime() > Date.now();
     if (!unlocked) {
-      throw new AppException('AUTH-001', 401);
+      // AUTH-013, deliberately NOT AUTH-001. The mobile TokenInterceptor
+      // force-logs-out the whole app on AUTH-001
+      // (AppErrorCodeConstants.requiresForceLogout), because that code means
+      // "this session is dead". A journal that idled past its 15-minute
+      // window is an ordinary re-lock: the session is perfectly valid and the
+      // user only needs to re-enter the PIN. Reusing AUTH-001 here would
+      // eject them from the entire app instead.
+      throw new AppException('AUTH-013', 401);
     }
     user.journalPinUnlockedUntil = new Date(
       Date.now() + JOURNAL_UNLOCK_IDLE_MS,

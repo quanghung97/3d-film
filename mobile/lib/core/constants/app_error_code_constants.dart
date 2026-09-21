@@ -89,6 +89,17 @@ abstract final class AppErrorCodeConstants {
   /// Typical HTTP status: 423.
   static const String journalTemporarilyLocked = 'AUTH-004';
 
+  /// The journal needs its PIN re-entered — the sliding unlock window lapsed
+  /// after 15 idle minutes.
+  ///
+  /// Deliberately distinct from [invalidSession]: the session is still valid,
+  /// so this must NOT reach [requiresForceLogout]. Sending the user back to
+  /// the PIN screen is the whole response; signing them out of the app would
+  /// be a gross overreaction to an idle journal tab.
+  ///
+  /// Typical HTTP status: 401.
+  static const String journalUnlockRequired = 'AUTH-013';
+
   /// Social/OAuth provider token or provider identity is invalid.
   ///
   /// Typical HTTP status: 401.

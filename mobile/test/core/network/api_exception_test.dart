@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/l10n/app_localizations_en.dart';
@@ -328,6 +329,48 @@ void main() {
     );
 
     expect(exception.lockedUntil, isNull);
+  });
+
+  test('AUTH-013 never forces a logout and reads as locked, not unauthorized', () {
+    // An idle journal re-lock arrives as a 401, but the session behind it is
+    // healthy. Treating it like AUTH-001 would sign the user out of the whole
+    // app because their journal tab sat untouched for 15 minutes.
+    expect(
+      AppErrorCodeConstants.requiresForceLogout(
+        AppErrorCodeConstants.journalUnlockRequired,
+      ),
+      isFalse,
+    );
+    expect(
+      AppErrorCodeConstants.requiresForceLogout(
+        AppErrorCodeConstants.invalidSession,
+      ),
+      isTrue,
+      reason: 'AUTH-001 must keep forcing a logout',
+    );
+
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 401,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Your journal is locked. Enter your PIN to continue',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'AUTH-013',
+            'fields': <String, dynamic>{},
+          },
+        },
+      ),
+    );
+
+    expect(exception.code, AppErrorCodeConstants.journalUnlockRequired);
+    expect(exception.isLocked, isTrue);
+    expect(
+      exception.isUnauthorized,
+      isFalse,
+      reason: 'isUnauthorized drives session teardown and the bounce to sign-in',
+    );
   });
 
   test('copyWith preserves meta when it is not being replaced', () {

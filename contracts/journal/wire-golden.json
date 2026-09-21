@@ -46,5 +46,14 @@
         "lockedUntil": "<timestamp>"
       }
     }
+  },
+  "unlockRequiredError": {
+    "success": false,
+    "message": "Your journal is locked. Enter your PIN to continue",
+    "data": null,
+    "error": {
+      "code": "AUTH-013",
+      "fields": {}
+    }
   }
 }

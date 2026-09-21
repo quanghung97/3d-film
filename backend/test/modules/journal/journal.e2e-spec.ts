@@ -308,6 +308,32 @@ describe('Journal (e2e)', () => {
       expect(emptyDay.body.data).toHaveLength(0);
     });
 
+    it('captures the AUTH-013 unlock-required error body', async () => {
+      // Distinct from AUTH-001 on purpose: the mobile TokenInterceptor
+      // force-logs-out the whole app on AUTH-001, so an ordinary 15-minute
+      // journal re-lock must not borrow that code. This capture is what stops
+      // the two from being conflated again.
+      const em = orm.em.fork();
+      const user = await em.findOne(User, { id: wireUserId });
+      user.journalPinUnlockedUntil = new Date(Date.now() - 1000);
+      await em.flush();
+
+      const res = await request(app.getHttpServer())
+        .get('/api/v1/journal/entries')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .expect(401);
+
+      expect(res.body.error.code).toBe('AUTH-013');
+      assertWireGolden('unlockRequiredError', res.body);
+
+      // Re-unlock so the locked-error spec below starts from a clean counter.
+      await request(app.getHttpServer())
+        .post('/api/v1/journal/unlock')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .send({ pin: PIN })
+        .expect(200);
+    });
+
     it('captures the AUTH-004 locked error body', async () => {
       // Three wrong attempts trip the lockout; the third response is the one
       // that must carry the deadline the client renders a countdown from.

@@ -446,14 +446,25 @@ describe('JournalService', () => {
       ).rejects.toMatchObject({ code: 'AUTH-001', status: 401 });
     });
 
-    it('throws AUTH-001 once the sliding unlock window has expired (HIGH-08/HIGH-09)', async () => {
+    it('throws AUTH-013, not AUTH-001, once the sliding unlock window has expired', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
       // Simulate an idle-expired session — PIN is set, but the sliding
       // unlock window (HIGH-08) has lapsed, so CRUD access must be denied.
       state.user.journalPinUnlockedUntil = new Date(Date.now() - 1000);
 
+      // AUTH-001 means "your session is dead" and the mobile
+      // TokenInterceptor force-logs-out the whole app when it sees that code
+      // (AppErrorCodeConstants.requiresForceLogout). A journal that idled for
+      // 15 minutes is an ordinary re-lock, not a dead session — reusing
+      // AUTH-001 here would eject the user from the entire app.
       await expect(
         service.createEntry('user-uuid', { body: 'hi' }),
+      ).rejects.toMatchObject({ code: 'AUTH-013', status: 401 });
+    });
+
+    it('still throws AUTH-001 for an unknown/deleted user, which IS a dead session', async () => {
+      await expect(
+        service.createEntry('no-such-user', { body: 'hi' }),
       ).rejects.toMatchObject({ code: 'AUTH-001', status: 401 });
     });
   });
@@ -758,13 +769,13 @@ describe('JournalService', () => {
       expect(result).toEqual([]);
     });
 
-    it('requires an unlocked journal (AUTH-001) like every other read', async () => {
+    it('requires an unlocked journal (AUTH-013) like every other read', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
       state.user.journalPinUnlockedUntil = new Date(Date.now() - 1000);
 
       await expect(
         service.getCalendarMonth('user-uuid', { month: '2026-10' }),
-      ).rejects.toMatchObject({ code: 'AUTH-001', status: 401 });
+      ).rejects.toMatchObject({ code: 'AUTH-013', status: 401 });
     });
   });
 });

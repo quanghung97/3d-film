@@ -517,7 +517,11 @@ class ApiException implements Exception {
       AppErrorCodeConstants.accountDeletionInProgress ||
       AppErrorCodeConstants.quotaIdentityConflict => ApiExceptionKind.conflict,
 
-      AppErrorCodeConstants.journalTemporarilyLocked => ApiExceptionKind.locked,
+      // Both mean "the journal needs the PIN", never "this session is dead".
+      // AUTH-013 arrives as a 401, so without this mapping it would fall
+      // through to `unauthorized` and tear the session down over an idle tab.
+      AppErrorCodeConstants.journalTemporarilyLocked ||
+      AppErrorCodeConstants.journalUnlockRequired => ApiExceptionKind.locked,
 
       AppErrorCodeConstants.invalidSocialCredential =>
         ApiExceptionKind.unauthorized,
