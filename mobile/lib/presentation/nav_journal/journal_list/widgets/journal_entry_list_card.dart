@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
@@ -30,6 +31,17 @@ class JournalEntryListCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppSpacing.sm),
       child: Stack(
         children: [
+          // Figma paints the card on warm paper (#FFF7E0 -> #F5E9D6) and
+          // writes on it in #6B675E. AppCardBg only draws the ornate SVG
+          // frame, so without a fill behind it the dark app background shows
+          // through and that dark-on-dark text is barely legible.
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: AppGradients.warmCardBackground,
+              ),
+            ),
+          ),
           const Positioned.fill(child: AppCardBg(isActive: false)),
           Padding(
             padding: EdgeInsets.all(AppSpacing.md),

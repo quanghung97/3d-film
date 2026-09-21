@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
@@ -29,6 +30,15 @@ class JournalEntryCalendarCard extends StatelessWidget {
 
     return Stack(
       children: [
+        // Same warm paper fill as the list card — AppCardBg draws only the
+        // ornate frame, so the #6B675E text needs a light surface under it.
+        const Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: AppGradients.warmCardBackground,
+            ),
+          ),
+        ),
         const Positioned.fill(child: AppCardBg(isActive: false)),
         Padding(
           padding: EdgeInsets.all(AppSpacing.md),
