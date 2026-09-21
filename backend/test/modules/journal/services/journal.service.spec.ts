@@ -66,11 +66,15 @@ function buildEm() {
     }),
     // getCalendarMonth() reads a whole month of CalendarDay rows; `day` arrives
     // as a {$gte,$lt} range so the fake honours those operators.
-    find: jest.fn((entity: unknown, where: Record<string, unknown>) => {
-      if (entity !== CalendarDay) return Promise.resolve([]);
-      const range = (where.day ?? {}) as { $gte?: Date; $lt?: Date };
-      return Promise.resolve(
-        state.calendarDays.filter((c) => {
+    find: jest.fn(
+      (
+        entity: unknown,
+        where: Record<string, unknown>,
+        options?: { orderBy?: Record<string, 'ASC' | 'DESC'> },
+      ) => {
+        if (entity !== CalendarDay) return Promise.resolve([]);
+        const range = (where.day ?? {}) as { $gte?: Date; $lt?: Date };
+        const rows = state.calendarDays.filter((c) => {
           if (c.userId !== where.userId) return false;
           if (
             where.hasJournal !== undefined &&
@@ -82,9 +86,20 @@ function buildEm() {
           if (range.$gte && t < range.$gte.getTime()) return false;
           if (range.$lt && t >= range.$lt.getTime()) return false;
           return true;
-        }),
-      );
-    }),
+        });
+
+        // Honour orderBy rather than returning insertion order — otherwise a
+        // service that dropped its orderBy would still pass an ordering test.
+        const direction = options?.orderBy?.day;
+        if (direction) {
+          rows.sort((a, b) => {
+            const delta = (a.day as Date).getTime() - (b.day as Date).getTime();
+            return direction === 'DESC' ? -delta : delta;
+          });
+        }
+        return Promise.resolve(rows);
+      },
+    ),
     findAndCount: jest.fn((entity: unknown, where: Record<string, unknown>) => {
       const rows =
         entity === JournalEntry
@@ -530,6 +545,24 @@ describe('JournalService', () => {
       expect(updated.calendarDayId).toBe(created.calendarDayId);
     });
 
+    it('clears a stored title when the update sends an explicit null', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      const created = await service.createEntry('user-uuid', {
+        body: 'first',
+        title: 'Remove me',
+      });
+
+      // @IsOptional() skips validation for null as well as undefined, so an
+      // explicit null reaches the service — distinct from omitting the field,
+      // which keeps the stored title.
+      const updated = await service.updateEntry('user-uuid', created.id, {
+        body: 'first',
+        title: null,
+      });
+
+      expect(updated.title).toBeNull();
+    });
+
     it('leaves an existing title untouched when the update omits it', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
       const created = await service.createEntry('user-uuid', {
@@ -597,6 +630,107 @@ describe('JournalService', () => {
       expect(result).toEqual([
         { day: day.toISOString().slice(0, 10), hasJournal: true },
       ]);
+    });
+
+    it('returns the month ascending by day and omits days without a journal', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+
+      // Seeded out of order, and with one day flagged has_journal=false, so a
+      // dropped orderBy or a missing hasJournal filter both fail here.
+      state.calendarDays.push(
+        {
+          id: 'c3',
+          userId: 'user-uuid',
+          day: new Date('2026-10-20T00:00:00.000Z'),
+          hasJournal: true,
+        },
+        {
+          id: 'c1',
+          userId: 'user-uuid',
+          day: new Date('2026-10-02T00:00:00.000Z'),
+          hasJournal: true,
+        },
+        {
+          id: 'c2',
+          userId: 'user-uuid',
+          day: new Date('2026-10-11T00:00:00.000Z'),
+          hasJournal: false,
+        },
+      );
+
+      const result = await service.getCalendarMonth('user-uuid', {
+        month: '2026-10',
+      });
+
+      expect(result).toEqual([
+        { day: '2026-10-02', hasJournal: true },
+        { day: '2026-10-20', hasJournal: true },
+      ]);
+    });
+
+    it('excludes days belonging to an adjacent month', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+
+      // Boundary check: the last day of the previous month and the first of the
+      // next must both fall outside the [start, end) range.
+      state.calendarDays.push(
+        {
+          id: 'a',
+          userId: 'user-uuid',
+          day: new Date('2026-11-30T00:00:00.000Z'),
+          hasJournal: true,
+        },
+        {
+          id: 'b',
+          userId: 'user-uuid',
+          day: new Date('2026-12-01T00:00:00.000Z'),
+          hasJournal: true,
+        },
+        {
+          id: 'c',
+          userId: 'user-uuid',
+          day: new Date('2026-12-31T00:00:00.000Z'),
+          hasJournal: true,
+        },
+        {
+          id: 'd',
+          userId: 'user-uuid',
+          day: new Date('2027-01-01T00:00:00.000Z'),
+          hasJournal: true,
+        },
+      );
+
+      // December also exercises the year rollover in the exclusive end bound.
+      const result = await service.getCalendarMonth('user-uuid', {
+        month: '2026-12',
+      });
+
+      expect(result.map((d) => d.day)).toEqual(['2026-12-01', '2026-12-31']);
+    });
+
+    it('never returns another user calendar days', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+
+      state.calendarDays.push(
+        {
+          id: 'mine',
+          userId: 'user-uuid',
+          day: new Date('2026-10-05T00:00:00.000Z'),
+          hasJournal: true,
+        },
+        {
+          id: 'theirs',
+          userId: 'other-user',
+          day: new Date('2026-10-06T00:00:00.000Z'),
+          hasJournal: true,
+        },
+      );
+
+      const result = await service.getCalendarMonth('user-uuid', {
+        month: '2026-10',
+      });
+
+      expect(result.map((d) => d.day)).toEqual(['2026-10-05']);
     });
 
     it('returns an empty list for a month with no entries', async () => {

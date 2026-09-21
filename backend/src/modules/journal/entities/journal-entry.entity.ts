@@ -15,9 +15,10 @@ export class JournalEntry extends BaseEntity {
   /**
    * Optional entry title, encrypted at rest like `body`. Nullable because every
    * entry created before the column existed has none — the client falls back to
-   * the first line of `body` for those.
+   * the first line of `body` for those. `null` is also how an update clears a
+   * previously-set title.
    */
-  title?: string;
+  title?: string | null;
   /** Server-set timestamp of the entry (no backdate — REQ-JOUR-03). */
   entryTimestamp!: Date;
 }

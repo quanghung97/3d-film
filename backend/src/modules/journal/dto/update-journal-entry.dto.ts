@@ -13,12 +13,19 @@ export class UpdateJournalEntryDto {
   @MaxLength(50000)
   body!: string;
 
+  /**
+   * Omit to keep the stored title; send an explicit `null` to clear it.
+   * `@IsOptional()` skips validation for null as well as undefined, so the
+   * nullable type reflects a request shape that genuinely reaches the service.
+   */
   @ApiPropertyOptional({
-    description: 'Updated entry title (encrypted at rest); omit to keep',
+    description:
+      'Updated entry title (encrypted at rest); omit to keep, null to clear',
     maxLength: 120,
+    nullable: true,
   })
   @IsOptional()
   @IsString()
   @MaxLength(120)
-  title?: string;
+  title?: string | null;
 }
