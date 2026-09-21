@@ -4,7 +4,7 @@ part 'social_login_request.freezed.dart';
 part 'social_login_request.g.dart';
 
 /// Request body for `POST /auth/social`.
-@Freezed(toJson: true, fromJson: false)
+@freezed
 abstract class SocialLoginRequest with _$SocialLoginRequest {
   const factory SocialLoginRequest({
     required String provider,
@@ -28,6 +28,9 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
     /// `forbidNonWhitelisted`, so an explicit null would be rejected.
     @JsonKey(name: 'full_name', includeIfNull: false) String? fullName,
   }) = _SocialLoginRequest;
+
+  factory SocialLoginRequest.fromJson(Map<String, dynamic> json) =>
+      _$SocialLoginRequestFromJson(json);
 
   factory SocialLoginRequest.fromEntity({
     required String provider,

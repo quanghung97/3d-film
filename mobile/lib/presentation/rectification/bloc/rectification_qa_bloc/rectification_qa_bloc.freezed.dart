@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'rectification_qa_bloc.dart';
@@ -9,6 +9,7 @@ part of 'rectification_qa_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$RectificationQaEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RectificationQaEvent()';
+    return 'RectificationQaEvent()';
 }
 
 
@@ -202,16 +203,18 @@ $RectificationQaStartedCopyWith<RectificationQaStarted> get copyWith => _$Rectif
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaStarted&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaStarted&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId);
+int get hashCode {
+    return Object.hash(runtimeType,sessionId);
+}
 
 @override
 String toString() {
-  return 'RectificationQaEvent.started(sessionId: $sessionId)';
+    return 'RectificationQaEvent.started(sessionId: $sessionId)';
 }
 
 
@@ -268,16 +271,18 @@ $RectificationQaSessionRequestedCopyWith<RectificationQaSessionRequested> get co
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaSessionRequested&&(identical(other.args, args) || other.args == args));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaSessionRequested&&(identical(other.args, args) || other.args == args));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,args);
+int get hashCode {
+    return Object.hash(runtimeType,args);
+}
 
 @override
 String toString() {
-  return 'RectificationQaEvent.sessionRequested(args: $args)';
+    return 'RectificationQaEvent.sessionRequested(args: $args)';
 }
 
 
@@ -334,16 +339,18 @@ $RectificationQaAnswerSubmittedCopyWith<RectificationQaAnswerSubmitted> get copy
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaAnswerSubmitted&&(identical(other.message, message) || other.message == message));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaAnswerSubmitted&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,message);
+int get hashCode {
+    return Object.hash(runtimeType,message);
+}
 
 @override
 String toString() {
-  return 'RectificationQaEvent.answerSubmitted(message: $message)';
+    return 'RectificationQaEvent.answerSubmitted(message: $message)';
 }
 
 
@@ -400,16 +407,18 @@ $RectificationQaApplyRequestedCopyWith<RectificationQaApplyRequested> get copyWi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaApplyRequested&&(identical(other.proposedTimeId, proposedTimeId) || other.proposedTimeId == proposedTimeId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaApplyRequested&&(identical(other.proposedTimeId, proposedTimeId) || other.proposedTimeId == proposedTimeId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,proposedTimeId);
+int get hashCode {
+    return Object.hash(runtimeType,proposedTimeId);
+}
 
 @override
 String toString() {
-  return 'RectificationQaEvent.applyRequested(proposedTimeId: $proposedTimeId)';
+    return 'RectificationQaEvent.applyRequested(proposedTimeId: $proposedTimeId)';
 }
 
 
@@ -472,16 +481,21 @@ $RectificationQaStateCopyWith<RectificationQaState> get copyWith => _$Rectificat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaState&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.status, status) || other.status == status)&&(identical(other.sendStatus, sendStatus) || other.sendStatus == sendStatus)&&const DeepCollectionEquality().equals(other.messages, messages)&&const DeepCollectionEquality().equals(other.proposedTimes, proposedTimes)&&(identical(other.answeredCount, answeredCount) || other.answeredCount == answeredCount)&&(identical(other.applyStatus, applyStatus) || other.applyStatus == applyStatus)&&(identical(other.error, error) || other.error == error));
+  final _this = this as RectificationQaState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaState&&(identical(other.sessionId, _this.sessionId) || other.sessionId == _this.sessionId)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.sendStatus, _this.sendStatus) || other.sendStatus == _this.sendStatus)&&const DeepCollectionEquality().equals(other.messages, _this.messages)&&const DeepCollectionEquality().equals(other.proposedTimes, _this.proposedTimes)&&(identical(other.answeredCount, _this.answeredCount) || other.answeredCount == _this.answeredCount)&&(identical(other.applyStatus, _this.applyStatus) || other.applyStatus == _this.applyStatus)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,status,sendStatus,const DeepCollectionEquality().hash(messages),const DeepCollectionEquality().hash(proposedTimes),answeredCount,applyStatus,error);
+int get hashCode {
+  final _this = this as RectificationQaState;
+  return Object.hash(runtimeType,_this.sessionId,_this.status,_this.sendStatus,const DeepCollectionEquality().hash(_this.messages),const DeepCollectionEquality().hash(_this.proposedTimes),_this.answeredCount,_this.applyStatus,_this.error);
+}
 
 @override
 String toString() {
-  return 'RectificationQaState(sessionId: $sessionId, status: $status, sendStatus: $sendStatus, messages: $messages, proposedTimes: $proposedTimes, answeredCount: $answeredCount, applyStatus: $applyStatus, error: $error)';
+  final _this = this as RectificationQaState;
+  return 'RectificationQaState(sessionId: ${_this.sessionId}, status: ${_this.status}, sendStatus: ${_this.sendStatus}, messages: ${_this.messages}, proposedTimes: ${_this.proposedTimes}, answeredCount: ${_this.answeredCount}, applyStatus: ${_this.applyStatus}, error: ${_this.error})';
 }
 
 
@@ -510,7 +524,7 @@ class _$RectificationQaStateCopyWithImpl<$Res>
 /// Create a copy of RectificationQaState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? sessionId = null,Object? status = null,Object? sendStatus = null,Object? messages = null,Object? proposedTimes = null,Object? answeredCount = null,Object? applyStatus = null,Object? error = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RectificationQaState(
 sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,sendStatus: null == sendStatus ? _self.sendStatus : sendStatus // ignore: cast_nullable_to_non_nullable
@@ -660,7 +674,7 @@ return $default(_that.sessionId,_that.status,_that.sendStatus,_that.messages,_th
 
 
 class _RectificationQaState implements RectificationQaState {
-  const _RectificationQaState({required this.sessionId, this.status = AppBlocStatus.initial, this.sendStatus = AppBlocStatus.initial, final  List<RectificationMessage> messages = const <RectificationMessage>[], final  List<ProposedTime> proposedTimes = const <ProposedTime>[], this.answeredCount = 0, this.applyStatus = AppBlocStatus.initial, this.error}): _messages = messages,_proposedTimes = proposedTimes;
+  const _RectificationQaState({required this.sessionId, this.status = AppBlocStatus.initial, this.sendStatus = AppBlocStatus.initial,  List<RectificationMessage> messages = const <RectificationMessage>[],  List<ProposedTime> proposedTimes = const <ProposedTime>[], this.answeredCount = 0, this.applyStatus = AppBlocStatus.initial, this.error}): _messages = messages,_proposedTimes = proposedTimes;
   
 
 /// Empty until a session exists: adopted from the
@@ -705,16 +719,18 @@ _$RectificationQaStateCopyWith<_RectificationQaState> get copyWith => __$Rectifi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationQaState&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.status, status) || other.status == status)&&(identical(other.sendStatus, sendStatus) || other.sendStatus == sendStatus)&&const DeepCollectionEquality().equals(other._messages, _messages)&&const DeepCollectionEquality().equals(other._proposedTimes, _proposedTimes)&&(identical(other.answeredCount, answeredCount) || other.answeredCount == answeredCount)&&(identical(other.applyStatus, applyStatus) || other.applyStatus == applyStatus)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationQaState&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.status, status) || other.status == status)&&(identical(other.sendStatus, sendStatus) || other.sendStatus == sendStatus)&&const DeepCollectionEquality().equals(other.messages, _messages)&&const DeepCollectionEquality().equals(other.proposedTimes, _proposedTimes)&&(identical(other.answeredCount, answeredCount) || other.answeredCount == answeredCount)&&(identical(other.applyStatus, applyStatus) || other.applyStatus == applyStatus)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,status,sendStatus,const DeepCollectionEquality().hash(_messages),const DeepCollectionEquality().hash(_proposedTimes),answeredCount,applyStatus,error);
+int get hashCode {
+    return Object.hash(runtimeType,sessionId,status,sendStatus,const DeepCollectionEquality().hash(_messages),const DeepCollectionEquality().hash(_proposedTimes),answeredCount,applyStatus,error);
+}
 
 @override
 String toString() {
-  return 'RectificationQaState(sessionId: $sessionId, status: $status, sendStatus: $sendStatus, messages: $messages, proposedTimes: $proposedTimes, answeredCount: $answeredCount, applyStatus: $applyStatus, error: $error)';
+    return 'RectificationQaState(sessionId: $sessionId, status: $status, sendStatus: $sendStatus, messages: $messages, proposedTimes: $proposedTimes, answeredCount: $answeredCount, applyStatus: $applyStatus, error: $error)';
 }
 
 

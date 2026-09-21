@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'entitlement_response.dart';
@@ -9,6 +9,7 @@ part of 'entitlement_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -30,16 +31,21 @@ $EntitlementResponseCopyWith<EntitlementResponse> get copyWith => _$EntitlementR
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntitlementResponse&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.preferredInterpretationStyle, preferredInterpretationStyle) || other.preferredInterpretationStyle == preferredInterpretationStyle)&&(identical(other.preferredInterpretationLength, preferredInterpretationLength) || other.preferredInterpretationLength == preferredInterpretationLength)&&(identical(other.ahaConsumed, ahaConsumed) || other.ahaConsumed == ahaConsumed));
+  final _this = this as EntitlementResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntitlementResponse&&(identical(other.plan, _this.plan) || other.plan == _this.plan)&&(identical(other.preferredInterpretationStyle, _this.preferredInterpretationStyle) || other.preferredInterpretationStyle == _this.preferredInterpretationStyle)&&(identical(other.preferredInterpretationLength, _this.preferredInterpretationLength) || other.preferredInterpretationLength == _this.preferredInterpretationLength)&&(identical(other.ahaConsumed, _this.ahaConsumed) || other.ahaConsumed == _this.ahaConsumed));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,plan,preferredInterpretationStyle,preferredInterpretationLength,ahaConsumed);
+int get hashCode {
+  final _this = this as EntitlementResponse;
+  return Object.hash(runtimeType,_this.plan,_this.preferredInterpretationStyle,_this.preferredInterpretationLength,_this.ahaConsumed);
+}
 
 @override
 String toString() {
-  return 'EntitlementResponse(plan: $plan, preferredInterpretationStyle: $preferredInterpretationStyle, preferredInterpretationLength: $preferredInterpretationLength, ahaConsumed: $ahaConsumed)';
+  final _this = this as EntitlementResponse;
+  return 'EntitlementResponse(plan: ${_this.plan}, preferredInterpretationStyle: ${_this.preferredInterpretationStyle}, preferredInterpretationLength: ${_this.preferredInterpretationLength}, ahaConsumed: ${_this.ahaConsumed})';
 }
 
 
@@ -68,7 +74,7 @@ class _$EntitlementResponseCopyWithImpl<$Res>
 /// Create a copy of EntitlementResponse
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? plan = null,Object? preferredInterpretationStyle = null,Object? preferredInterpretationLength = null,Object? ahaConsumed = null,}) {
-  return _then(_self.copyWith(
+  return _then(EntitlementResponse(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as PaymentPlan,preferredInterpretationStyle: null == preferredInterpretationStyle ? _self.preferredInterpretationStyle : preferredInterpretationStyle // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,preferredInterpretationLength: null == preferredInterpretationLength ? _self.preferredInterpretationLength : preferredInterpretationLength // ignore: cast_nullable_to_non_nullable
@@ -236,16 +242,18 @@ _$EntitlementResponseCopyWith<_EntitlementResponse> get copyWith => __$Entitleme
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EntitlementResponse&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.preferredInterpretationStyle, preferredInterpretationStyle) || other.preferredInterpretationStyle == preferredInterpretationStyle)&&(identical(other.preferredInterpretationLength, preferredInterpretationLength) || other.preferredInterpretationLength == preferredInterpretationLength)&&(identical(other.ahaConsumed, ahaConsumed) || other.ahaConsumed == ahaConsumed));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EntitlementResponse&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.preferredInterpretationStyle, preferredInterpretationStyle) || other.preferredInterpretationStyle == preferredInterpretationStyle)&&(identical(other.preferredInterpretationLength, preferredInterpretationLength) || other.preferredInterpretationLength == preferredInterpretationLength)&&(identical(other.ahaConsumed, ahaConsumed) || other.ahaConsumed == ahaConsumed));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,plan,preferredInterpretationStyle,preferredInterpretationLength,ahaConsumed);
+int get hashCode {
+    return Object.hash(runtimeType,plan,preferredInterpretationStyle,preferredInterpretationLength,ahaConsumed);
+}
 
 @override
 String toString() {
-  return 'EntitlementResponse(plan: $plan, preferredInterpretationStyle: $preferredInterpretationStyle, preferredInterpretationLength: $preferredInterpretationLength, ahaConsumed: $ahaConsumed)';
+    return 'EntitlementResponse(plan: $plan, preferredInterpretationStyle: $preferredInterpretationStyle, preferredInterpretationLength: $preferredInterpretationLength, ahaConsumed: $ahaConsumed)';
 }
 
 

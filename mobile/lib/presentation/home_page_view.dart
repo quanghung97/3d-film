@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/common/scaffold/home_scaffold.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
@@ -100,7 +103,16 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
           ),
           KeyedSubtree(
             key: HomeKey.tabBody(AppBottomNavDestination.profile.name),
-            child: const ProfileScreen(),
+            child: BlocProvider(
+              create: (ctx) => sl<UserProfileBloc>()
+                ..add(
+                  UserProfileEvent.started(
+                    initialUser: ctx.read<AuthBloc>().state.user,
+                    needFetch: true,
+                  ),
+                ),
+              child: const ProfileScreen(),
+            ),
           ),
         ];
 

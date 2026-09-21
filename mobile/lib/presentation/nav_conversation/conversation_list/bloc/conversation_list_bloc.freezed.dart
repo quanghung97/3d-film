@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'conversation_list_bloc.dart';
@@ -9,6 +9,7 @@ part of 'conversation_list_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$ConversationListEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ConversationListEvent()';
+    return 'ConversationListEvent()';
 }
 
 
@@ -191,7 +192,7 @@ class ConversationListStarted implements ConversationListEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListStarted);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListStarted);
 }
 
 
@@ -200,7 +201,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ConversationListEvent.started()';
+    return 'ConversationListEvent.started()';
 }
 
 
@@ -223,7 +224,7 @@ class ConversationListRefreshed implements ConversationListEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListRefreshed);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListRefreshed);
 }
 
 
@@ -232,7 +233,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ConversationListEvent.refreshed()';
+    return 'ConversationListEvent.refreshed()';
 }
 
 
@@ -255,7 +256,7 @@ class ConversationListLoadMoreRequested implements ConversationListEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListLoadMoreRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListLoadMoreRequested);
 }
 
 
@@ -264,7 +265,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ConversationListEvent.loadMoreRequested()';
+    return 'ConversationListEvent.loadMoreRequested()';
 }
 
 
@@ -287,16 +288,21 @@ $ConversationListStateCopyWith<ConversationListState> get copyWith => _$Conversa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.conversations, conversations)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.error, error) || other.error == error));
+  final _this = this as ConversationListState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationListState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.conversations, _this.conversations)&&(identical(other.endCursor, _this.endCursor) || other.endCursor == _this.endCursor)&&(identical(other.hasNextPage, _this.hasNextPage) || other.hasNextPage == _this.hasNextPage)&&(identical(other.isLoadingMore, _this.isLoadingMore) || other.isLoadingMore == _this.isLoadingMore)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(conversations),endCursor,hasNextPage,isLoadingMore,error);
+int get hashCode {
+  final _this = this as ConversationListState;
+  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.conversations),_this.endCursor,_this.hasNextPage,_this.isLoadingMore,_this.error);
+}
 
 @override
 String toString() {
-  return 'ConversationListState(status: $status, conversations: $conversations, endCursor: $endCursor, hasNextPage: $hasNextPage, isLoadingMore: $isLoadingMore, error: $error)';
+  final _this = this as ConversationListState;
+  return 'ConversationListState(status: ${_this.status}, conversations: ${_this.conversations}, endCursor: ${_this.endCursor}, hasNextPage: ${_this.hasNextPage}, isLoadingMore: ${_this.isLoadingMore}, error: ${_this.error})';
 }
 
 
@@ -325,7 +331,7 @@ class _$ConversationListStateCopyWithImpl<$Res>
 /// Create a copy of ConversationListState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? conversations = null,Object? endCursor = freezed,Object? hasNextPage = null,Object? isLoadingMore = null,Object? error = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ConversationListState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,conversations: null == conversations ? _self.conversations : conversations // ignore: cast_nullable_to_non_nullable
 as List<ConversationSummary>,endCursor: freezed == endCursor ? _self.endCursor : endCursor // ignore: cast_nullable_to_non_nullable
@@ -473,7 +479,7 @@ return $default(_that.status,_that.conversations,_that.endCursor,_that.hasNextPa
 
 
 class _ConversationListState implements ConversationListState {
-  const _ConversationListState({this.status = AppBlocStatus.initial, final  List<ConversationSummary> conversations = const <ConversationSummary>[], this.endCursor, this.hasNextPage = false, this.isLoadingMore = false, this.error}): _conversations = conversations;
+  const _ConversationListState({this.status = AppBlocStatus.initial,  List<ConversationSummary> conversations = const <ConversationSummary>[], this.endCursor, this.hasNextPage = false, this.isLoadingMore = false, this.error}): _conversations = conversations;
   
 
 @override@JsonKey() final  AppBlocStatus status;
@@ -499,16 +505,18 @@ _$ConversationListStateCopyWith<_ConversationListState> get copyWith => __$Conve
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationListState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other._conversations, _conversations)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationListState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.conversations, _conversations)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.isLoadingMore, isLoadingMore) || other.isLoadingMore == isLoadingMore)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_conversations),endCursor,hasNextPage,isLoadingMore,error);
+int get hashCode {
+    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_conversations),endCursor,hasNextPage,isLoadingMore,error);
+}
 
 @override
 String toString() {
-  return 'ConversationListState(status: $status, conversations: $conversations, endCursor: $endCursor, hasNextPage: $hasNextPage, isLoadingMore: $isLoadingMore, error: $error)';
+    return 'ConversationListState(status: $status, conversations: $conversations, endCursor: $endCursor, hasNextPage: $hasNextPage, isLoadingMore: $isLoadingMore, error: $error)';
 }
 
 

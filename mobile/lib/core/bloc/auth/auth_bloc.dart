@@ -497,7 +497,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// Carries the same reason the token interceptor reports for the same dead
   /// session, so the two teardown paths produce one equal state — which the
   /// bloc collapses into a single emission, and therefore a single redirect.
-  AuthState _unauthenticatedFor(ApiException error) => AuthState.unauthenticated(
-    reason: error.code ?? AppErrorCodeConstants.sessionExpiredReason,
-  );
+  AuthState _unauthenticatedFor(ApiException error) =>
+      AuthState.unauthenticated(
+        reason: error.code ?? AppErrorCodeConstants.sessionExpiredReason,
+      );
 }

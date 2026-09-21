@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'auth_session_entity.dart';
@@ -9,6 +9,7 @@ part of 'auth_session_entity.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -34,16 +35,21 @@ $AuthSessionEntityCopyWith<AuthSessionEntity> get copyWith => _$AuthSessionEntit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionEntity&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.user, user) || other.user == user)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode));
+  final _this = this as AuthSessionEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionEntity&&(identical(other.accessToken, _this.accessToken) || other.accessToken == _this.accessToken)&&(identical(other.refreshToken, _this.refreshToken) || other.refreshToken == _this.refreshToken)&&(identical(other.user, _this.user) || other.user == _this.user)&&(identical(other.isNewUser, _this.isNewUser) || other.isNewUser == _this.isNewUser)&&(identical(other.hasCompletedOnboarding, _this.hasCompletedOnboarding) || other.hasCompletedOnboarding == _this.hasCompletedOnboarding)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.entitlement, _this.entitlement) || other.entitlement == _this.entitlement)&&(identical(other.accessMode, _this.accessMode) || other.accessMode == _this.accessMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,user,isNewUser,hasCompletedOnboarding,language,entitlement,accessMode);
+int get hashCode {
+  final _this = this as AuthSessionEntity;
+  return Object.hash(runtimeType,_this.accessToken,_this.refreshToken,_this.user,_this.isNewUser,_this.hasCompletedOnboarding,_this.language,_this.entitlement,_this.accessMode);
+}
 
 @override
 String toString() {
-  return 'AuthSessionEntity(accessToken: $accessToken, refreshToken: $refreshToken, user: $user, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, entitlement: $entitlement, accessMode: $accessMode)';
+  final _this = this as AuthSessionEntity;
+  return 'AuthSessionEntity(accessToken: ${_this.accessToken}, refreshToken: ${_this.refreshToken}, user: ${_this.user}, isNewUser: ${_this.isNewUser}, hasCompletedOnboarding: ${_this.hasCompletedOnboarding}, language: ${_this.language}, entitlement: ${_this.entitlement}, accessMode: ${_this.accessMode})';
 }
 
 
@@ -72,7 +78,7 @@ class _$AuthSessionEntityCopyWithImpl<$Res>
 /// Create a copy of AuthSessionEntity
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? refreshToken = null,Object? user = null,Object? isNewUser = null,Object? hasCompletedOnboarding = null,Object? language = null,Object? entitlement = null,Object? accessMode = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AuthSessionEntity(
 accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
 as String,refreshToken: null == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
 as String,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
@@ -271,16 +277,18 @@ _$AuthSessionEntityCopyWith<_AuthSessionEntity> get copyWith => __$AuthSessionEn
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthSessionEntity&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.user, user) || other.user == user)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AuthSessionEntity&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.user, user) || other.user == user)&&(identical(other.isNewUser, isNewUser) || other.isNewUser == isNewUser)&&(identical(other.hasCompletedOnboarding, hasCompletedOnboarding) || other.hasCompletedOnboarding == hasCompletedOnboarding)&&(identical(other.language, language) || other.language == language)&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.accessMode, accessMode) || other.accessMode == accessMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,user,isNewUser,hasCompletedOnboarding,language,entitlement,accessMode);
+int get hashCode {
+    return Object.hash(runtimeType,accessToken,refreshToken,user,isNewUser,hasCompletedOnboarding,language,entitlement,accessMode);
+}
 
 @override
 String toString() {
-  return 'AuthSessionEntity(accessToken: $accessToken, refreshToken: $refreshToken, user: $user, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, entitlement: $entitlement, accessMode: $accessMode)';
+    return 'AuthSessionEntity(accessToken: $accessToken, refreshToken: $refreshToken, user: $user, isNewUser: $isNewUser, hasCompletedOnboarding: $hasCompletedOnboarding, language: $language, entitlement: $entitlement, accessMode: $accessMode)';
 }
 
 

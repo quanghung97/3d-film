@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'payment_state_snapshot_entity.dart';
@@ -9,6 +9,7 @@ part of 'payment_state_snapshot_entity.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -26,16 +27,21 @@ $PaymentEntitlementEntityCopyWith<PaymentEntitlementEntity> get copyWith => _$Pa
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentEntitlementEntity&&(identical(other.plan, plan) || other.plan == plan));
+  final _this = this as PaymentEntitlementEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentEntitlementEntity&&(identical(other.plan, _this.plan) || other.plan == _this.plan));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,plan);
+int get hashCode {
+  final _this = this as PaymentEntitlementEntity;
+  return Object.hash(runtimeType,_this.plan);
+}
 
 @override
 String toString() {
-  return 'PaymentEntitlementEntity(plan: $plan)';
+  final _this = this as PaymentEntitlementEntity;
+  return 'PaymentEntitlementEntity(plan: ${_this.plan})';
 }
 
 
@@ -64,7 +70,7 @@ class _$PaymentEntitlementEntityCopyWithImpl<$Res>
 /// Create a copy of PaymentEntitlementEntity
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? plan = null,}) {
-  return _then(_self.copyWith(
+  return _then(PaymentEntitlementEntity(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as PaymentPlan,
   ));
@@ -223,16 +229,18 @@ _$PaymentEntitlementEntityCopyWith<_PaymentEntitlementEntity> get copyWith => __
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentEntitlementEntity&&(identical(other.plan, plan) || other.plan == plan));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentEntitlementEntity&&(identical(other.plan, plan) || other.plan == plan));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,plan);
+int get hashCode {
+    return Object.hash(runtimeType,plan);
+}
 
 @override
 String toString() {
-  return 'PaymentEntitlementEntity(plan: $plan)';
+    return 'PaymentEntitlementEntity(plan: $plan)';
 }
 
 
@@ -293,16 +301,21 @@ $PaymentSubscriptionSnapshotEntityCopyWith<PaymentSubscriptionSnapshotEntity> ge
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentSubscriptionSnapshotEntity&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.currentProductId, currentProductId) || other.currentProductId == currentProductId)&&(identical(other.billingPeriod, billingPeriod) || other.billingPeriod == billingPeriod)&&(identical(other.status, status) || other.status == status)&&(identical(other.currentPeriodStart, currentPeriodStart) || other.currentPeriodStart == currentPeriodStart)&&(identical(other.currentPeriodEnd, currentPeriodEnd) || other.currentPeriodEnd == currentPeriodEnd)&&(identical(other.autoRenewing, autoRenewing) || other.autoRenewing == autoRenewing)&&(identical(other.pendingProductId, pendingProductId) || other.pendingProductId == pendingProductId)&&(identical(other.pendingEffectiveAt, pendingEffectiveAt) || other.pendingEffectiveAt == pendingEffectiveAt));
+  final _this = this as PaymentSubscriptionSnapshotEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentSubscriptionSnapshotEntity&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.currentProductId, _this.currentProductId) || other.currentProductId == _this.currentProductId)&&(identical(other.billingPeriod, _this.billingPeriod) || other.billingPeriod == _this.billingPeriod)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.currentPeriodStart, _this.currentPeriodStart) || other.currentPeriodStart == _this.currentPeriodStart)&&(identical(other.currentPeriodEnd, _this.currentPeriodEnd) || other.currentPeriodEnd == _this.currentPeriodEnd)&&(identical(other.autoRenewing, _this.autoRenewing) || other.autoRenewing == _this.autoRenewing)&&(identical(other.pendingProductId, _this.pendingProductId) || other.pendingProductId == _this.pendingProductId)&&(identical(other.pendingEffectiveAt, _this.pendingEffectiveAt) || other.pendingEffectiveAt == _this.pendingEffectiveAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,provider,currentProductId,billingPeriod,status,currentPeriodStart,currentPeriodEnd,autoRenewing,pendingProductId,pendingEffectiveAt);
+int get hashCode {
+  final _this = this as PaymentSubscriptionSnapshotEntity;
+  return Object.hash(runtimeType,_this.provider,_this.currentProductId,_this.billingPeriod,_this.status,_this.currentPeriodStart,_this.currentPeriodEnd,_this.autoRenewing,_this.pendingProductId,_this.pendingEffectiveAt);
+}
 
 @override
 String toString() {
-  return 'PaymentSubscriptionSnapshotEntity(provider: $provider, currentProductId: $currentProductId, billingPeriod: $billingPeriod, status: $status, currentPeriodStart: $currentPeriodStart, currentPeriodEnd: $currentPeriodEnd, autoRenewing: $autoRenewing, pendingProductId: $pendingProductId, pendingEffectiveAt: $pendingEffectiveAt)';
+  final _this = this as PaymentSubscriptionSnapshotEntity;
+  return 'PaymentSubscriptionSnapshotEntity(provider: ${_this.provider}, currentProductId: ${_this.currentProductId}, billingPeriod: ${_this.billingPeriod}, status: ${_this.status}, currentPeriodStart: ${_this.currentPeriodStart}, currentPeriodEnd: ${_this.currentPeriodEnd}, autoRenewing: ${_this.autoRenewing}, pendingProductId: ${_this.pendingProductId}, pendingEffectiveAt: ${_this.pendingEffectiveAt})';
 }
 
 
@@ -331,7 +344,7 @@ class _$PaymentSubscriptionSnapshotEntityCopyWithImpl<$Res>
 /// Create a copy of PaymentSubscriptionSnapshotEntity
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? currentProductId = null,Object? billingPeriod = null,Object? status = null,Object? currentPeriodStart = null,Object? currentPeriodEnd = null,Object? autoRenewing = null,Object? pendingProductId = freezed,Object? pendingEffectiveAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PaymentSubscriptionSnapshotEntity(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as StorePaymentProvider,currentProductId: null == currentProductId ? _self.currentProductId : currentProductId // ignore: cast_nullable_to_non_nullable
 as StoreProductId,billingPeriod: null == billingPeriod ? _self.billingPeriod : billingPeriod // ignore: cast_nullable_to_non_nullable
@@ -514,16 +527,18 @@ _$PaymentSubscriptionSnapshotEntityCopyWith<_PaymentSubscriptionSnapshotEntity> 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentSubscriptionSnapshotEntity&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.currentProductId, currentProductId) || other.currentProductId == currentProductId)&&(identical(other.billingPeriod, billingPeriod) || other.billingPeriod == billingPeriod)&&(identical(other.status, status) || other.status == status)&&(identical(other.currentPeriodStart, currentPeriodStart) || other.currentPeriodStart == currentPeriodStart)&&(identical(other.currentPeriodEnd, currentPeriodEnd) || other.currentPeriodEnd == currentPeriodEnd)&&(identical(other.autoRenewing, autoRenewing) || other.autoRenewing == autoRenewing)&&(identical(other.pendingProductId, pendingProductId) || other.pendingProductId == pendingProductId)&&(identical(other.pendingEffectiveAt, pendingEffectiveAt) || other.pendingEffectiveAt == pendingEffectiveAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentSubscriptionSnapshotEntity&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.currentProductId, currentProductId) || other.currentProductId == currentProductId)&&(identical(other.billingPeriod, billingPeriod) || other.billingPeriod == billingPeriod)&&(identical(other.status, status) || other.status == status)&&(identical(other.currentPeriodStart, currentPeriodStart) || other.currentPeriodStart == currentPeriodStart)&&(identical(other.currentPeriodEnd, currentPeriodEnd) || other.currentPeriodEnd == currentPeriodEnd)&&(identical(other.autoRenewing, autoRenewing) || other.autoRenewing == autoRenewing)&&(identical(other.pendingProductId, pendingProductId) || other.pendingProductId == pendingProductId)&&(identical(other.pendingEffectiveAt, pendingEffectiveAt) || other.pendingEffectiveAt == pendingEffectiveAt));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,provider,currentProductId,billingPeriod,status,currentPeriodStart,currentPeriodEnd,autoRenewing,pendingProductId,pendingEffectiveAt);
+int get hashCode {
+    return Object.hash(runtimeType,provider,currentProductId,billingPeriod,status,currentPeriodStart,currentPeriodEnd,autoRenewing,pendingProductId,pendingEffectiveAt);
+}
 
 @override
 String toString() {
-  return 'PaymentSubscriptionSnapshotEntity(provider: $provider, currentProductId: $currentProductId, billingPeriod: $billingPeriod, status: $status, currentPeriodStart: $currentPeriodStart, currentPeriodEnd: $currentPeriodEnd, autoRenewing: $autoRenewing, pendingProductId: $pendingProductId, pendingEffectiveAt: $pendingEffectiveAt)';
+    return 'PaymentSubscriptionSnapshotEntity(provider: $provider, currentProductId: $currentProductId, billingPeriod: $billingPeriod, status: $status, currentPeriodStart: $currentPeriodStart, currentPeriodEnd: $currentPeriodEnd, autoRenewing: $autoRenewing, pendingProductId: $pendingProductId, pendingEffectiveAt: $pendingEffectiveAt)';
 }
 
 
@@ -585,16 +600,21 @@ $ConversationQuotaEntityCopyWith<ConversationQuotaEntity> get copyWith => _$Conv
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationQuotaEntity&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.limit, limit) || other.limit == limit));
+  final _this = this as ConversationQuotaEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationQuotaEntity&&(identical(other.remaining, _this.remaining) || other.remaining == _this.remaining)&&(identical(other.limit, _this.limit) || other.limit == _this.limit));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,remaining,limit);
+int get hashCode {
+  final _this = this as ConversationQuotaEntity;
+  return Object.hash(runtimeType,_this.remaining,_this.limit);
+}
 
 @override
 String toString() {
-  return 'ConversationQuotaEntity(remaining: $remaining, limit: $limit)';
+  final _this = this as ConversationQuotaEntity;
+  return 'ConversationQuotaEntity(remaining: ${_this.remaining}, limit: ${_this.limit})';
 }
 
 
@@ -623,7 +643,7 @@ class _$ConversationQuotaEntityCopyWithImpl<$Res>
 /// Create a copy of ConversationQuotaEntity
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? remaining = null,Object? limit = null,}) {
-  return _then(_self.copyWith(
+  return _then(ConversationQuotaEntity(
 remaining: null == remaining ? _self.remaining : remaining // ignore: cast_nullable_to_non_nullable
 as int,limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
 as int,
@@ -785,16 +805,18 @@ _$ConversationQuotaEntityCopyWith<_ConversationQuotaEntity> get copyWith => __$C
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationQuotaEntity&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.limit, limit) || other.limit == limit));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationQuotaEntity&&(identical(other.remaining, remaining) || other.remaining == remaining)&&(identical(other.limit, limit) || other.limit == limit));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,remaining,limit);
+int get hashCode {
+    return Object.hash(runtimeType,remaining,limit);
+}
 
 @override
 String toString() {
-  return 'ConversationQuotaEntity(remaining: $remaining, limit: $limit)';
+    return 'ConversationQuotaEntity(remaining: $remaining, limit: $limit)';
 }
 
 
@@ -850,16 +872,21 @@ $PaymentStateSnapshotEntityCopyWith<PaymentStateSnapshotEntity> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentStateSnapshotEntity&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.conversationQuota, conversationQuota) || other.conversationQuota == conversationQuota));
+  final _this = this as PaymentStateSnapshotEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PaymentStateSnapshotEntity&&(identical(other.entitlement, _this.entitlement) || other.entitlement == _this.entitlement)&&(identical(other.subscription, _this.subscription) || other.subscription == _this.subscription)&&(identical(other.conversationQuota, _this.conversationQuota) || other.conversationQuota == _this.conversationQuota));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,entitlement,subscription,conversationQuota);
+int get hashCode {
+  final _this = this as PaymentStateSnapshotEntity;
+  return Object.hash(runtimeType,_this.entitlement,_this.subscription,_this.conversationQuota);
+}
 
 @override
 String toString() {
-  return 'PaymentStateSnapshotEntity(entitlement: $entitlement, subscription: $subscription, conversationQuota: $conversationQuota)';
+  final _this = this as PaymentStateSnapshotEntity;
+  return 'PaymentStateSnapshotEntity(entitlement: ${_this.entitlement}, subscription: ${_this.subscription}, conversationQuota: ${_this.conversationQuota})';
 }
 
 
@@ -888,7 +915,7 @@ class _$PaymentStateSnapshotEntityCopyWithImpl<$Res>
 /// Create a copy of PaymentStateSnapshotEntity
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? entitlement = null,Object? subscription = freezed,Object? conversationQuota = null,}) {
-  return _then(_self.copyWith(
+  return _then(PaymentStateSnapshotEntity(
 entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
 as PaymentEntitlementEntity,subscription: freezed == subscription ? _self.subscription : subscription // ignore: cast_nullable_to_non_nullable
 as PaymentSubscriptionSnapshotEntity?,conversationQuota: null == conversationQuota ? _self.conversationQuota : conversationQuota // ignore: cast_nullable_to_non_nullable
@@ -1083,16 +1110,18 @@ _$PaymentStateSnapshotEntityCopyWith<_PaymentStateSnapshotEntity> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentStateSnapshotEntity&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.conversationQuota, conversationQuota) || other.conversationQuota == conversationQuota));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PaymentStateSnapshotEntity&&(identical(other.entitlement, entitlement) || other.entitlement == entitlement)&&(identical(other.subscription, subscription) || other.subscription == subscription)&&(identical(other.conversationQuota, conversationQuota) || other.conversationQuota == conversationQuota));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,entitlement,subscription,conversationQuota);
+int get hashCode {
+    return Object.hash(runtimeType,entitlement,subscription,conversationQuota);
+}
 
 @override
 String toString() {
-  return 'PaymentStateSnapshotEntity(entitlement: $entitlement, subscription: $subscription, conversationQuota: $conversationQuota)';
+    return 'PaymentStateSnapshotEntity(entitlement: $entitlement, subscription: $subscription, conversationQuota: $conversationQuota)';
 }
 
 

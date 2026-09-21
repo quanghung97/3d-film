@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'rectification_session.dart';
@@ -9,6 +9,7 @@ part of 'rectification_session.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -46,16 +47,21 @@ $RectificationSessionCopyWith<RectificationSession> get copyWith => _$Rectificat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSession&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.isFirst, isFirst) || other.isFirst == isFirst)&&(identical(other.timeRangeLimit, timeRangeLimit) || other.timeRangeLimit == timeRangeLimit)&&(identical(other.questionCount, questionCount) || other.questionCount == questionCount)&&const DeepCollectionEquality().equals(other.proposedTimes, proposedTimes)&&const DeepCollectionEquality().equals(other.messages, messages)&&(identical(other.searchWindow, searchWindow) || other.searchWindow == searchWindow)&&(identical(other.selectedTimeId, selectedTimeId) || other.selectedTimeId == selectedTimeId)&&(identical(other.firstAppliedAt, firstAppliedAt) || other.firstAppliedAt == firstAppliedAt)&&(identical(other.freeSwapUntil, freeSwapUntil) || other.freeSwapUntil == freeSwapUntil));
+  final _this = this as RectificationSession;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSession&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.isFirst, _this.isFirst) || other.isFirst == _this.isFirst)&&(identical(other.timeRangeLimit, _this.timeRangeLimit) || other.timeRangeLimit == _this.timeRangeLimit)&&(identical(other.questionCount, _this.questionCount) || other.questionCount == _this.questionCount)&&const DeepCollectionEquality().equals(other.proposedTimes, _this.proposedTimes)&&const DeepCollectionEquality().equals(other.messages, _this.messages)&&(identical(other.searchWindow, _this.searchWindow) || other.searchWindow == _this.searchWindow)&&(identical(other.selectedTimeId, _this.selectedTimeId) || other.selectedTimeId == _this.selectedTimeId)&&(identical(other.firstAppliedAt, _this.firstAppliedAt) || other.firstAppliedAt == _this.firstAppliedAt)&&(identical(other.freeSwapUntil, _this.freeSwapUntil) || other.freeSwapUntil == _this.freeSwapUntil));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,status,isFirst,timeRangeLimit,questionCount,const DeepCollectionEquality().hash(proposedTimes),const DeepCollectionEquality().hash(messages),searchWindow,selectedTimeId,firstAppliedAt,freeSwapUntil);
+int get hashCode {
+  final _this = this as RectificationSession;
+  return Object.hash(runtimeType,_this.id,_this.status,_this.isFirst,_this.timeRangeLimit,_this.questionCount,const DeepCollectionEquality().hash(_this.proposedTimes),const DeepCollectionEquality().hash(_this.messages),_this.searchWindow,_this.selectedTimeId,_this.firstAppliedAt,_this.freeSwapUntil);
+}
 
 @override
 String toString() {
-  return 'RectificationSession(id: $id, status: $status, isFirst: $isFirst, timeRangeLimit: $timeRangeLimit, questionCount: $questionCount, proposedTimes: $proposedTimes, messages: $messages, searchWindow: $searchWindow, selectedTimeId: $selectedTimeId, firstAppliedAt: $firstAppliedAt, freeSwapUntil: $freeSwapUntil)';
+  final _this = this as RectificationSession;
+  return 'RectificationSession(id: ${_this.id}, status: ${_this.status}, isFirst: ${_this.isFirst}, timeRangeLimit: ${_this.timeRangeLimit}, questionCount: ${_this.questionCount}, proposedTimes: ${_this.proposedTimes}, messages: ${_this.messages}, searchWindow: ${_this.searchWindow}, selectedTimeId: ${_this.selectedTimeId}, firstAppliedAt: ${_this.firstAppliedAt}, freeSwapUntil: ${_this.freeSwapUntil})';
 }
 
 
@@ -84,7 +90,7 @@ class _$RectificationSessionCopyWithImpl<$Res>
 /// Create a copy of RectificationSession
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? status = null,Object? isFirst = null,Object? timeRangeLimit = null,Object? questionCount = null,Object? proposedTimes = null,Object? messages = null,Object? searchWindow = freezed,Object? selectedTimeId = freezed,Object? firstAppliedAt = freezed,Object? freeSwapUntil = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RectificationSession(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as RectificationStatus,isFirst: null == isFirst ? _self.isFirst : isFirst // ignore: cast_nullable_to_non_nullable
@@ -258,7 +264,7 @@ return $default(_that.id,_that.status,_that.isFirst,_that.timeRangeLimit,_that.q
 
 
 class _RectificationSession implements RectificationSession {
-  const _RectificationSession({required this.id, required this.status, required this.isFirst, required this.timeRangeLimit, required this.questionCount, required final  List<ProposedTime> proposedTimes, required final  List<RectificationMessage> messages, this.searchWindow, this.selectedTimeId, this.firstAppliedAt, this.freeSwapUntil}): _proposedTimes = proposedTimes,_messages = messages;
+  const _RectificationSession({required this.id, required this.status, required this.isFirst, required this.timeRangeLimit, required this.questionCount, required  List<ProposedTime> proposedTimes, required  List<RectificationMessage> messages, this.searchWindow, this.selectedTimeId, this.firstAppliedAt, this.freeSwapUntil}): _proposedTimes = proposedTimes,_messages = messages;
   
 
 /// Stable backend session identifier.
@@ -318,16 +324,18 @@ _$RectificationSessionCopyWith<_RectificationSession> get copyWith => __$Rectifi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationSession&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.isFirst, isFirst) || other.isFirst == isFirst)&&(identical(other.timeRangeLimit, timeRangeLimit) || other.timeRangeLimit == timeRangeLimit)&&(identical(other.questionCount, questionCount) || other.questionCount == questionCount)&&const DeepCollectionEquality().equals(other._proposedTimes, _proposedTimes)&&const DeepCollectionEquality().equals(other._messages, _messages)&&(identical(other.searchWindow, searchWindow) || other.searchWindow == searchWindow)&&(identical(other.selectedTimeId, selectedTimeId) || other.selectedTimeId == selectedTimeId)&&(identical(other.firstAppliedAt, firstAppliedAt) || other.firstAppliedAt == firstAppliedAt)&&(identical(other.freeSwapUntil, freeSwapUntil) || other.freeSwapUntil == freeSwapUntil));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationSession&&(identical(other.id, id) || other.id == id)&&(identical(other.status, status) || other.status == status)&&(identical(other.isFirst, isFirst) || other.isFirst == isFirst)&&(identical(other.timeRangeLimit, timeRangeLimit) || other.timeRangeLimit == timeRangeLimit)&&(identical(other.questionCount, questionCount) || other.questionCount == questionCount)&&const DeepCollectionEquality().equals(other.proposedTimes, _proposedTimes)&&const DeepCollectionEquality().equals(other.messages, _messages)&&(identical(other.searchWindow, searchWindow) || other.searchWindow == searchWindow)&&(identical(other.selectedTimeId, selectedTimeId) || other.selectedTimeId == selectedTimeId)&&(identical(other.firstAppliedAt, firstAppliedAt) || other.firstAppliedAt == firstAppliedAt)&&(identical(other.freeSwapUntil, freeSwapUntil) || other.freeSwapUntil == freeSwapUntil));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,status,isFirst,timeRangeLimit,questionCount,const DeepCollectionEquality().hash(_proposedTimes),const DeepCollectionEquality().hash(_messages),searchWindow,selectedTimeId,firstAppliedAt,freeSwapUntil);
+int get hashCode {
+    return Object.hash(runtimeType,id,status,isFirst,timeRangeLimit,questionCount,const DeepCollectionEquality().hash(_proposedTimes),const DeepCollectionEquality().hash(_messages),searchWindow,selectedTimeId,firstAppliedAt,freeSwapUntil);
+}
 
 @override
 String toString() {
-  return 'RectificationSession(id: $id, status: $status, isFirst: $isFirst, timeRangeLimit: $timeRangeLimit, questionCount: $questionCount, proposedTimes: $proposedTimes, messages: $messages, searchWindow: $searchWindow, selectedTimeId: $selectedTimeId, firstAppliedAt: $firstAppliedAt, freeSwapUntil: $freeSwapUntil)';
+    return 'RectificationSession(id: $id, status: $status, isFirst: $isFirst, timeRangeLimit: $timeRangeLimit, questionCount: $questionCount, proposedTimes: $proposedTimes, messages: $messages, searchWindow: $searchWindow, selectedTimeId: $selectedTimeId, firstAppliedAt: $firstAppliedAt, freeSwapUntil: $freeSwapUntil)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'rectification_swap_bloc.dart';
@@ -9,6 +9,7 @@ part of 'rectification_swap_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$RectificationSwapEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RectificationSwapEvent()';
+    return 'RectificationSwapEvent()';
 }
 
 
@@ -196,16 +197,18 @@ $RectificationSwapStartedCopyWith<RectificationSwapStarted> get copyWith => _$Re
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapStarted&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapStarted&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId);
+int get hashCode {
+    return Object.hash(runtimeType,sessionId);
+}
 
 @override
 String toString() {
-  return 'RectificationSwapEvent.started(sessionId: $sessionId)';
+    return 'RectificationSwapEvent.started(sessionId: $sessionId)';
 }
 
 
@@ -262,16 +265,18 @@ $RectificationSwapOptionSelectedCopyWith<RectificationSwapOptionSelected> get co
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapOptionSelected&&(identical(other.proposedTimeId, proposedTimeId) || other.proposedTimeId == proposedTimeId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapOptionSelected&&(identical(other.proposedTimeId, proposedTimeId) || other.proposedTimeId == proposedTimeId));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,proposedTimeId);
+int get hashCode {
+    return Object.hash(runtimeType,proposedTimeId);
+}
 
 @override
 String toString() {
-  return 'RectificationSwapEvent.optionSelected(proposedTimeId: $proposedTimeId)';
+    return 'RectificationSwapEvent.optionSelected(proposedTimeId: $proposedTimeId)';
 }
 
 
@@ -323,7 +328,7 @@ class RectificationSwapApplyRequested implements RectificationSwapEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapApplyRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapApplyRequested);
 }
 
 
@@ -332,7 +337,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RectificationSwapEvent.applyRequested()';
+    return 'RectificationSwapEvent.applyRequested()';
 }
 
 
@@ -365,16 +370,21 @@ $RectificationSwapStateCopyWith<RectificationSwapState> get copyWith => _$Rectif
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapState&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.status, status) || other.status == status)&&(identical(other.session, session) || other.session == session)&&(identical(other.selectedTimeId, selectedTimeId) || other.selectedTimeId == selectedTimeId)&&(identical(other.applyStatus, applyStatus) || other.applyStatus == applyStatus)&&(identical(other.error, error) || other.error == error));
+  final _this = this as RectificationSwapState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapState&&(identical(other.sessionId, _this.sessionId) || other.sessionId == _this.sessionId)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.session, _this.session) || other.session == _this.session)&&(identical(other.selectedTimeId, _this.selectedTimeId) || other.selectedTimeId == _this.selectedTimeId)&&(identical(other.applyStatus, _this.applyStatus) || other.applyStatus == _this.applyStatus)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,status,session,selectedTimeId,applyStatus,error);
+int get hashCode {
+  final _this = this as RectificationSwapState;
+  return Object.hash(runtimeType,_this.sessionId,_this.status,_this.session,_this.selectedTimeId,_this.applyStatus,_this.error);
+}
 
 @override
 String toString() {
-  return 'RectificationSwapState(sessionId: $sessionId, status: $status, session: $session, selectedTimeId: $selectedTimeId, applyStatus: $applyStatus, error: $error)';
+  final _this = this as RectificationSwapState;
+  return 'RectificationSwapState(sessionId: ${_this.sessionId}, status: ${_this.status}, session: ${_this.session}, selectedTimeId: ${_this.selectedTimeId}, applyStatus: ${_this.applyStatus}, error: ${_this.error})';
 }
 
 
@@ -403,7 +413,7 @@ class _$RectificationSwapStateCopyWithImpl<$Res>
 /// Create a copy of RectificationSwapState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? sessionId = null,Object? status = null,Object? session = freezed,Object? selectedTimeId = freezed,Object? applyStatus = null,Object? error = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RectificationSwapState(
 sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
@@ -593,16 +603,18 @@ _$RectificationSwapStateCopyWith<_RectificationSwapState> get copyWith => __$Rec
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationSwapState&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.status, status) || other.status == status)&&(identical(other.session, session) || other.session == session)&&(identical(other.selectedTimeId, selectedTimeId) || other.selectedTimeId == selectedTimeId)&&(identical(other.applyStatus, applyStatus) || other.applyStatus == applyStatus)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationSwapState&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.status, status) || other.status == status)&&(identical(other.session, session) || other.session == session)&&(identical(other.selectedTimeId, selectedTimeId) || other.selectedTimeId == selectedTimeId)&&(identical(other.applyStatus, applyStatus) || other.applyStatus == applyStatus)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,sessionId,status,session,selectedTimeId,applyStatus,error);
+int get hashCode {
+    return Object.hash(runtimeType,sessionId,status,session,selectedTimeId,applyStatus,error);
+}
 
 @override
 String toString() {
-  return 'RectificationSwapState(sessionId: $sessionId, status: $status, session: $session, selectedTimeId: $selectedTimeId, applyStatus: $applyStatus, error: $error)';
+    return 'RectificationSwapState(sessionId: $sessionId, status: $status, session: $session, selectedTimeId: $selectedTimeId, applyStatus: $applyStatus, error: $error)';
 }
 
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'conversation_message_response.dart';
@@ -9,6 +9,7 @@ part of 'conversation_message_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -38,16 +39,21 @@ $ConversationMessageResponseCopyWith<ConversationMessageResponse> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationMessageResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.content, content) || other.content == content)&&(identical(other.status, status) || other.status == status)&&(identical(other.isComplete, isComplete) || other.isComplete == isComplete)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.latestEventSequence, latestEventSequence) || other.latestEventSequence == latestEventSequence)&&(identical(other.failureCode, failureCode) || other.failureCode == failureCode)&&(identical(other.replyToMessageId, replyToMessageId) || other.replyToMessageId == replyToMessageId)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId));
+  final _this = this as ConversationMessageResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationMessageResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.content, _this.content) || other.content == _this.content)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.isComplete, _this.isComplete) || other.isComplete == _this.isComplete)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.latestEventSequence, _this.latestEventSequence) || other.latestEventSequence == _this.latestEventSequence)&&(identical(other.failureCode, _this.failureCode) || other.failureCode == _this.failureCode)&&(identical(other.replyToMessageId, _this.replyToMessageId) || other.replyToMessageId == _this.replyToMessageId)&&(identical(other.clientMessageId, _this.clientMessageId) || other.clientMessageId == _this.clientMessageId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,role,content,status,isComplete,createdAt,latestEventSequence,failureCode,replyToMessageId,clientMessageId);
+int get hashCode {
+  final _this = this as ConversationMessageResponse;
+  return Object.hash(runtimeType,_this.id,_this.role,_this.content,_this.status,_this.isComplete,_this.createdAt,_this.latestEventSequence,_this.failureCode,_this.replyToMessageId,_this.clientMessageId);
+}
 
 @override
 String toString() {
-  return 'ConversationMessageResponse(id: $id, role: $role, content: $content, status: $status, isComplete: $isComplete, createdAt: $createdAt, latestEventSequence: $latestEventSequence, failureCode: $failureCode, replyToMessageId: $replyToMessageId, clientMessageId: $clientMessageId)';
+  final _this = this as ConversationMessageResponse;
+  return 'ConversationMessageResponse(id: ${_this.id}, role: ${_this.role}, content: ${_this.content}, status: ${_this.status}, isComplete: ${_this.isComplete}, createdAt: ${_this.createdAt}, latestEventSequence: ${_this.latestEventSequence}, failureCode: ${_this.failureCode}, replyToMessageId: ${_this.replyToMessageId}, clientMessageId: ${_this.clientMessageId})';
 }
 
 
@@ -76,7 +82,7 @@ class _$ConversationMessageResponseCopyWithImpl<$Res>
 /// Create a copy of ConversationMessageResponse
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? role = null,Object? content = null,Object? status = null,Object? isComplete = null,Object? createdAt = null,Object? latestEventSequence = null,Object? failureCode = freezed,Object? replyToMessageId = freezed,Object? clientMessageId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ConversationMessageResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,role: null == role ? _self.role : role // ignore: cast_nullable_to_non_nullable
 as ConversationMessageRole,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
@@ -265,16 +271,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationMessageResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.content, content) || other.content == content)&&(identical(other.status, status) || other.status == status)&&(identical(other.isComplete, isComplete) || other.isComplete == isComplete)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.latestEventSequence, latestEventSequence) || other.latestEventSequence == latestEventSequence)&&(identical(other.failureCode, failureCode) || other.failureCode == failureCode)&&(identical(other.replyToMessageId, replyToMessageId) || other.replyToMessageId == replyToMessageId)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationMessageResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.role, role) || other.role == role)&&(identical(other.content, content) || other.content == content)&&(identical(other.status, status) || other.status == status)&&(identical(other.isComplete, isComplete) || other.isComplete == isComplete)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.latestEventSequence, latestEventSequence) || other.latestEventSequence == latestEventSequence)&&(identical(other.failureCode, failureCode) || other.failureCode == failureCode)&&(identical(other.replyToMessageId, replyToMessageId) || other.replyToMessageId == replyToMessageId)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,role,content,status,isComplete,createdAt,latestEventSequence,failureCode,replyToMessageId,clientMessageId);
+int get hashCode {
+    return Object.hash(runtimeType,id,role,content,status,isComplete,createdAt,latestEventSequence,failureCode,replyToMessageId,clientMessageId);
+}
 
 @override
 String toString() {
-  return 'ConversationMessageResponse(id: $id, role: $role, content: $content, status: $status, isComplete: $isComplete, createdAt: $createdAt, latestEventSequence: $latestEventSequence, failureCode: $failureCode, replyToMessageId: $replyToMessageId, clientMessageId: $clientMessageId)';
+    return 'ConversationMessageResponse(id: $id, role: $role, content: $content, status: $status, isComplete: $isComplete, createdAt: $createdAt, latestEventSequence: $latestEventSequence, failureCode: $failureCode, replyToMessageId: $replyToMessageId, clientMessageId: $clientMessageId)';
 }
 
 

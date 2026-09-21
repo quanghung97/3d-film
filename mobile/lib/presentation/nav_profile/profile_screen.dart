@@ -6,10 +6,12 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
+import 'package:lifelight/common/widgets/refresh_wrapper.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/app_current_version.dart';
@@ -52,6 +54,21 @@ class ProfileScreen extends StatelessWidget {
     context.read<AuthBloc>().add(const AuthEvent.startupRequested());
   }
 
+  Future<void> _onRefresh(BuildContext context) async {
+    final bloc = context.read<UserProfileBloc>();
+    final completed = bloc.stream.firstWhere(
+      (state) => !state.status.isLoading,
+    );
+    bloc.add(const UserProfileEvent.getUser());
+    await completed;
+  }
+
+  void _authUserChangeListener(BuildContext context, AuthState state) {
+    context.read<UserProfileBloc>().add(
+      UserProfileEvent.started(initialUser: state.user),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocListener(
@@ -65,6 +82,10 @@ class ProfileScreen extends StatelessWidget {
           listenWhen: (previous, current) =>
               previous.deleteAccountStatus != current.deleteAccountStatus,
           listener: _authDeleteAccountStatusListener,
+        ),
+        BlocListener<AuthBloc, AuthState>(
+          listenWhen: (previous, current) => previous.user != current.user,
+          listener: _authUserChangeListener,
         ),
         BlocListener<AppLanguageBloc, AppLanguageState>(
           listenWhen: (previous, current) =>
@@ -81,60 +102,63 @@ class ProfileScreen extends StatelessWidget {
 
             32.verticalSpace,
             Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    //* Reading preferences
-                    PreferencesSection(
-                      onReadingVoicePressed: () {
-                        _onReadingVoicePressed(context);
-                      },
-                      onReadingDepthPressed: () {
-                        _onReadingDepthPressed(context);
-                      },
-                      onJournalPinPressed: () {
-                        _onJournalPinPressed(context);
-                      },
-                      onLanguagePressed: () {
-                        _onLanguagePressed(context);
-                      },
-                    ),
+              child: RefreshWrapper(
+                onRefresh: () => _onRefresh(context),
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      //* Reading preferences
+                      PreferencesSection(
+                        onReadingVoicePressed: () {
+                          _onReadingVoicePressed(context);
+                        },
+                        onReadingDepthPressed: () {
+                          _onReadingDepthPressed(context);
+                        },
+                        onJournalPinPressed: () {
+                          _onJournalPinPressed(context);
+                        },
+                        onLanguagePressed: () {
+                          _onLanguagePressed(context);
+                        },
+                      ),
 
-                    24.verticalSpace,
+                      24.verticalSpace,
 
-                    //* Subscription & Wallet
-                    SubscriptionWalletSection(
-                      onCurrentSubscriptionPressed: () {
-                        _onCurrentSubscriptionPressed(context);
-                      },
-                      onRestorePurchasesPressed: () {
-                        _onRestorePurchasesPressed(context);
-                      },
-                    ),
+                      //* Subscription & Wallet
+                      SubscriptionWalletSection(
+                        onCurrentSubscriptionPressed: () {
+                          _onCurrentSubscriptionPressed(context);
+                        },
+                        onRestorePurchasesPressed: () {
+                          _onRestorePurchasesPressed(context);
+                        },
+                      ),
 
-                    24.verticalSpace,
+                      24.verticalSpace,
 
-                    //* Legals
-                    LegalsSection(
-                      onTermsPressed: () {
-                        _onTermsPressed(context);
-                      },
-                      onPrivacyPressed: () {
-                        _onPrivacyPressed(context);
-                      },
-                      onLogoutPressed: () {
-                        _onLogoutPressed(context);
-                      },
-                      onDeleteAccountPressed: () {
-                        _onDeleteAccountPressed(context);
-                      },
-                    ),
-                    16.verticalSpace,
-                    const AppCurrentVersion(),
+                      //* Legals
+                      LegalsSection(
+                        onTermsPressed: () {
+                          _onTermsPressed(context);
+                        },
+                        onPrivacyPressed: () {
+                          _onPrivacyPressed(context);
+                        },
+                        onLogoutPressed: () {
+                          _onLogoutPressed(context);
+                        },
+                        onDeleteAccountPressed: () {
+                          _onDeleteAccountPressed(context);
+                        },
+                      ),
+                      16.verticalSpace,
+                      const AppCurrentVersion(),
 
-                    24.verticalSpace,
-                  ],
+                      24.verticalSpace,
+                    ],
+                  ),
                 ),
               ),
             ),

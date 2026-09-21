@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'birth_place_entity.dart';
@@ -9,6 +9,7 @@ part of 'birth_place_entity.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -31,16 +32,21 @@ $BirthPlaceEntityCopyWith<BirthPlaceEntity> get copyWith => _$BirthPlaceEntityCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BirthPlaceEntity&&(identical(other.placeId, placeId) || other.placeId == placeId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.city, city) || other.city == city)&&(identical(other.country, country) || other.country == country));
+  final _this = this as BirthPlaceEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BirthPlaceEntity&&(identical(other.placeId, _this.placeId) || other.placeId == _this.placeId)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.city, _this.city) || other.city == _this.city)&&(identical(other.country, _this.country) || other.country == _this.country));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,placeId,displayName,latitude,longitude,city,country);
+int get hashCode {
+  final _this = this as BirthPlaceEntity;
+  return Object.hash(runtimeType,_this.placeId,_this.displayName,_this.latitude,_this.longitude,_this.city,_this.country);
+}
 
 @override
 String toString() {
-  return 'BirthPlaceEntity(placeId: $placeId, displayName: $displayName, latitude: $latitude, longitude: $longitude, city: $city, country: $country)';
+  final _this = this as BirthPlaceEntity;
+  return 'BirthPlaceEntity(placeId: ${_this.placeId}, displayName: ${_this.displayName}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, city: ${_this.city}, country: ${_this.country})';
 }
 
 
@@ -69,7 +75,7 @@ class _$BirthPlaceEntityCopyWithImpl<$Res>
 /// Create a copy of BirthPlaceEntity
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? placeId = null,Object? displayName = null,Object? latitude = null,Object? longitude = null,Object? city = freezed,Object? country = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(BirthPlaceEntity(
 placeId: null == placeId ? _self.placeId : placeId // ignore: cast_nullable_to_non_nullable
 as int,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
@@ -243,16 +249,18 @@ _$BirthPlaceEntityCopyWith<_BirthPlaceEntity> get copyWith => __$BirthPlaceEntit
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BirthPlaceEntity&&(identical(other.placeId, placeId) || other.placeId == placeId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.city, city) || other.city == city)&&(identical(other.country, country) || other.country == country));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BirthPlaceEntity&&(identical(other.placeId, placeId) || other.placeId == placeId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.city, city) || other.city == city)&&(identical(other.country, country) || other.country == country));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,placeId,displayName,latitude,longitude,city,country);
+int get hashCode {
+    return Object.hash(runtimeType,placeId,displayName,latitude,longitude,city,country);
+}
 
 @override
 String toString() {
-  return 'BirthPlaceEntity(placeId: $placeId, displayName: $displayName, latitude: $latitude, longitude: $longitude, city: $city, country: $country)';
+    return 'BirthPlaceEntity(placeId: $placeId, displayName: $displayName, latitude: $latitude, longitude: $longitude, city: $city, country: $country)';
 }
 
 

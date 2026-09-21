@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'rectification_screening_bloc.dart';
@@ -9,6 +9,7 @@ part of 'rectification_screening_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$RectificationScreeningEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RectificationScreeningEvent()';
+    return 'RectificationScreeningEvent()';
 }
 
 
@@ -220,16 +221,18 @@ $RectificationScreeningCaseSelectedCopyWith<RectificationScreeningCaseSelected> 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningCaseSelected&&(identical(other.knowledgeCase, knowledgeCase) || other.knowledgeCase == knowledgeCase));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningCaseSelected&&(identical(other.knowledgeCase, knowledgeCase) || other.knowledgeCase == knowledgeCase));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,knowledgeCase);
+int get hashCode {
+    return Object.hash(runtimeType,knowledgeCase);
+}
 
 @override
 String toString() {
-  return 'RectificationScreeningEvent.caseSelected(knowledgeCase: $knowledgeCase)';
+    return 'RectificationScreeningEvent.caseSelected(knowledgeCase: $knowledgeCase)';
 }
 
 
@@ -286,16 +289,18 @@ $RectificationScreeningTimeChangedCopyWith<RectificationScreeningTimeChanged> ge
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningTimeChanged&&(identical(other.time, time) || other.time == time));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningTimeChanged&&(identical(other.time, time) || other.time == time));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,time);
+int get hashCode {
+    return Object.hash(runtimeType,time);
+}
 
 @override
 String toString() {
-  return 'RectificationScreeningEvent.timeChanged(time: $time)';
+    return 'RectificationScreeningEvent.timeChanged(time: $time)';
 }
 
 
@@ -352,16 +357,18 @@ $RectificationScreeningPeriodSelectedCopyWith<RectificationScreeningPeriodSelect
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningPeriodSelected&&(identical(other.period, period) || other.period == period));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningPeriodSelected&&(identical(other.period, period) || other.period == period));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,period);
+int get hashCode {
+    return Object.hash(runtimeType,period);
+}
 
 @override
 String toString() {
-  return 'RectificationScreeningEvent.periodSelected(period: $period)';
+    return 'RectificationScreeningEvent.periodSelected(period: $period)';
 }
 
 
@@ -413,7 +420,7 @@ class RectificationScreeningCaseNoteToggled implements RectificationScreeningEve
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningCaseNoteToggled);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningCaseNoteToggled);
 }
 
 
@@ -422,7 +429,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RectificationScreeningEvent.caseNoteToggled()';
+    return 'RectificationScreeningEvent.caseNoteToggled()';
 }
 
 
@@ -450,16 +457,18 @@ $RectificationScreeningCaseNoteChangedCopyWith<RectificationScreeningCaseNoteCha
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningCaseNoteChanged&&(identical(other.note, note) || other.note == note));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningCaseNoteChanged&&(identical(other.note, note) || other.note == note));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,note);
+int get hashCode {
+    return Object.hash(runtimeType,note);
+}
 
 @override
 String toString() {
-  return 'RectificationScreeningEvent.caseNoteChanged(note: $note)';
+    return 'RectificationScreeningEvent.caseNoteChanged(note: $note)';
 }
 
 
@@ -511,7 +520,7 @@ class RectificationScreeningPeriodNoteToggled implements RectificationScreeningE
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningPeriodNoteToggled);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningPeriodNoteToggled);
 }
 
 
@@ -520,7 +529,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'RectificationScreeningEvent.periodNoteToggled()';
+    return 'RectificationScreeningEvent.periodNoteToggled()';
 }
 
 
@@ -548,16 +557,18 @@ $RectificationScreeningPeriodNoteChangedCopyWith<RectificationScreeningPeriodNot
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningPeriodNoteChanged&&(identical(other.note, note) || other.note == note));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningPeriodNoteChanged&&(identical(other.note, note) || other.note == note));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,note);
+int get hashCode {
+    return Object.hash(runtimeType,note);
+}
 
 @override
 String toString() {
-  return 'RectificationScreeningEvent.periodNoteChanged(note: $note)';
+    return 'RectificationScreeningEvent.periodNoteChanged(note: $note)';
 }
 
 
@@ -614,16 +625,21 @@ $RectificationScreeningStateCopyWith<RectificationScreeningState> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningState&&(identical(other.selectedCase, selectedCase) || other.selectedCase == selectedCase)&&(identical(other.pickedTime, pickedTime) || other.pickedTime == pickedTime)&&(identical(other.selectedPeriod, selectedPeriod) || other.selectedPeriod == selectedPeriod)&&(identical(other.caseNoteExpanded, caseNoteExpanded) || other.caseNoteExpanded == caseNoteExpanded)&&(identical(other.caseNote, caseNote) || other.caseNote == caseNote)&&(identical(other.periodNoteExpanded, periodNoteExpanded) || other.periodNoteExpanded == periodNoteExpanded)&&(identical(other.periodNote, periodNote) || other.periodNote == periodNote));
+  final _this = this as RectificationScreeningState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationScreeningState&&(identical(other.selectedCase, _this.selectedCase) || other.selectedCase == _this.selectedCase)&&(identical(other.pickedTime, _this.pickedTime) || other.pickedTime == _this.pickedTime)&&(identical(other.selectedPeriod, _this.selectedPeriod) || other.selectedPeriod == _this.selectedPeriod)&&(identical(other.caseNoteExpanded, _this.caseNoteExpanded) || other.caseNoteExpanded == _this.caseNoteExpanded)&&(identical(other.caseNote, _this.caseNote) || other.caseNote == _this.caseNote)&&(identical(other.periodNoteExpanded, _this.periodNoteExpanded) || other.periodNoteExpanded == _this.periodNoteExpanded)&&(identical(other.periodNote, _this.periodNote) || other.periodNote == _this.periodNote));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,selectedCase,pickedTime,selectedPeriod,caseNoteExpanded,caseNote,periodNoteExpanded,periodNote);
+int get hashCode {
+  final _this = this as RectificationScreeningState;
+  return Object.hash(runtimeType,_this.selectedCase,_this.pickedTime,_this.selectedPeriod,_this.caseNoteExpanded,_this.caseNote,_this.periodNoteExpanded,_this.periodNote);
+}
 
 @override
 String toString() {
-  return 'RectificationScreeningState(selectedCase: $selectedCase, pickedTime: $pickedTime, selectedPeriod: $selectedPeriod, caseNoteExpanded: $caseNoteExpanded, caseNote: $caseNote, periodNoteExpanded: $periodNoteExpanded, periodNote: $periodNote)';
+  final _this = this as RectificationScreeningState;
+  return 'RectificationScreeningState(selectedCase: ${_this.selectedCase}, pickedTime: ${_this.pickedTime}, selectedPeriod: ${_this.selectedPeriod}, caseNoteExpanded: ${_this.caseNoteExpanded}, caseNote: ${_this.caseNote}, periodNoteExpanded: ${_this.periodNoteExpanded}, periodNote: ${_this.periodNote})';
 }
 
 
@@ -652,7 +668,7 @@ class _$RectificationScreeningStateCopyWithImpl<$Res>
 /// Create a copy of RectificationScreeningState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? selectedCase = freezed,Object? pickedTime = freezed,Object? selectedPeriod = freezed,Object? caseNoteExpanded = null,Object? caseNote = null,Object? periodNoteExpanded = null,Object? periodNote = null,}) {
-  return _then(_self.copyWith(
+  return _then(RectificationScreeningState(
 selectedCase: freezed == selectedCase ? _self.selectedCase : selectedCase // ignore: cast_nullable_to_non_nullable
 as BirthTimeKnowledgeCase?,pickedTime: freezed == pickedTime ? _self.pickedTime : pickedTime // ignore: cast_nullable_to_non_nullable
 as TimeOfDay?,selectedPeriod: freezed == selectedPeriod ? _self.selectedPeriod : selectedPeriod // ignore: cast_nullable_to_non_nullable
@@ -827,16 +843,18 @@ _$RectificationScreeningStateCopyWith<_RectificationScreeningState> get copyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationScreeningState&&(identical(other.selectedCase, selectedCase) || other.selectedCase == selectedCase)&&(identical(other.pickedTime, pickedTime) || other.pickedTime == pickedTime)&&(identical(other.selectedPeriod, selectedPeriod) || other.selectedPeriod == selectedPeriod)&&(identical(other.caseNoteExpanded, caseNoteExpanded) || other.caseNoteExpanded == caseNoteExpanded)&&(identical(other.caseNote, caseNote) || other.caseNote == caseNote)&&(identical(other.periodNoteExpanded, periodNoteExpanded) || other.periodNoteExpanded == periodNoteExpanded)&&(identical(other.periodNote, periodNote) || other.periodNote == periodNote));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationScreeningState&&(identical(other.selectedCase, selectedCase) || other.selectedCase == selectedCase)&&(identical(other.pickedTime, pickedTime) || other.pickedTime == pickedTime)&&(identical(other.selectedPeriod, selectedPeriod) || other.selectedPeriod == selectedPeriod)&&(identical(other.caseNoteExpanded, caseNoteExpanded) || other.caseNoteExpanded == caseNoteExpanded)&&(identical(other.caseNote, caseNote) || other.caseNote == caseNote)&&(identical(other.periodNoteExpanded, periodNoteExpanded) || other.periodNoteExpanded == periodNoteExpanded)&&(identical(other.periodNote, periodNote) || other.periodNote == periodNote));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,selectedCase,pickedTime,selectedPeriod,caseNoteExpanded,caseNote,periodNoteExpanded,periodNote);
+int get hashCode {
+    return Object.hash(runtimeType,selectedCase,pickedTime,selectedPeriod,caseNoteExpanded,caseNote,periodNoteExpanded,periodNote);
+}
 
 @override
 String toString() {
-  return 'RectificationScreeningState(selectedCase: $selectedCase, pickedTime: $pickedTime, selectedPeriod: $selectedPeriod, caseNoteExpanded: $caseNoteExpanded, caseNote: $caseNote, periodNoteExpanded: $periodNoteExpanded, periodNote: $periodNote)';
+    return 'RectificationScreeningState(selectedCase: $selectedCase, pickedTime: $pickedTime, selectedPeriod: $selectedPeriod, caseNoteExpanded: $caseNoteExpanded, caseNote: $caseNote, periodNoteExpanded: $periodNoteExpanded, periodNote: $periodNote)';
 }
 
 

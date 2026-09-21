@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'interpretation_preferences_bloc.dart';
@@ -9,6 +9,7 @@ part of 'interpretation_preferences_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$InterpretationPreferencesEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'InterpretationPreferencesEvent()';
+    return 'InterpretationPreferencesEvent()';
 }
 
 
@@ -209,16 +210,18 @@ $InterpretationPreferencesInitialCopyWith<InterpretationPreferencesInitial> get 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesInitial&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingDepth, readingDepth) || other.readingDepth == readingDepth));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesInitial&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingDepth, readingDepth) || other.readingDepth == readingDepth));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,readingVoice,readingDepth);
+int get hashCode {
+    return Object.hash(runtimeType,readingVoice,readingDepth);
+}
 
 @override
 String toString() {
-  return 'InterpretationPreferencesEvent.initial(readingVoice: $readingVoice, readingDepth: $readingDepth)';
+    return 'InterpretationPreferencesEvent.initial(readingVoice: $readingVoice, readingDepth: $readingDepth)';
 }
 
 
@@ -276,16 +279,18 @@ $InterpretationPreferencesReadingVoiceChangedCopyWith<InterpretationPreferencesR
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesReadingVoiceChanged&&(identical(other.value, value) || other.value == value));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesReadingVoiceChanged&&(identical(other.value, value) || other.value == value));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,value);
+int get hashCode {
+    return Object.hash(runtimeType,value);
+}
 
 @override
 String toString() {
-  return 'InterpretationPreferencesEvent.readingVoiceChanged(value: $value)';
+    return 'InterpretationPreferencesEvent.readingVoiceChanged(value: $value)';
 }
 
 
@@ -342,16 +347,18 @@ $InterpretationPreferencesReadingDepthChangedCopyWith<InterpretationPreferencesR
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesReadingDepthChanged&&(identical(other.value, value) || other.value == value));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesReadingDepthChanged&&(identical(other.value, value) || other.value == value));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,value);
+int get hashCode {
+    return Object.hash(runtimeType,value);
+}
 
 @override
 String toString() {
-  return 'InterpretationPreferencesEvent.readingDepthChanged(value: $value)';
+    return 'InterpretationPreferencesEvent.readingDepthChanged(value: $value)';
 }
 
 
@@ -403,7 +410,7 @@ class InterpretationPreferencesReadingVoiceSubmitted implements InterpretationPr
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesReadingVoiceSubmitted);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesReadingVoiceSubmitted);
 }
 
 
@@ -412,7 +419,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'InterpretationPreferencesEvent.onReadingVoiceSubmitted()';
+    return 'InterpretationPreferencesEvent.onReadingVoiceSubmitted()';
 }
 
 
@@ -435,7 +442,7 @@ class InterpretationPreferencesReadingDepthSubmitted implements InterpretationPr
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesReadingDepthSubmitted);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesReadingDepthSubmitted);
 }
 
 
@@ -444,7 +451,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'InterpretationPreferencesEvent.onReadingDepthSubmitted()';
+    return 'InterpretationPreferencesEvent.onReadingDepthSubmitted()';
 }
 
 
@@ -467,16 +474,21 @@ $InterpretationPreferencesStateCopyWith<InterpretationPreferencesState> get copy
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesState&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingDepth, readingDepth) || other.readingDepth == readingDepth)&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.user, user) || other.user == user));
+  final _this = this as InterpretationPreferencesState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationPreferencesState&&(identical(other.readingVoice, _this.readingVoice) || other.readingVoice == _this.readingVoice)&&(identical(other.readingDepth, _this.readingDepth) || other.readingDepth == _this.readingDepth)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.error, _this.error) || other.error == _this.error)&&(identical(other.user, _this.user) || other.user == _this.user));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,readingVoice,readingDepth,status,error,user);
+int get hashCode {
+  final _this = this as InterpretationPreferencesState;
+  return Object.hash(runtimeType,_this.readingVoice,_this.readingDepth,_this.status,_this.error,_this.user);
+}
 
 @override
 String toString() {
-  return 'InterpretationPreferencesState(readingVoice: $readingVoice, readingDepth: $readingDepth, status: $status, error: $error, user: $user)';
+  final _this = this as InterpretationPreferencesState;
+  return 'InterpretationPreferencesState(readingVoice: ${_this.readingVoice}, readingDepth: ${_this.readingDepth}, status: ${_this.status}, error: ${_this.error}, user: ${_this.user})';
 }
 
 
@@ -505,7 +517,7 @@ class _$InterpretationPreferencesStateCopyWithImpl<$Res>
 /// Create a copy of InterpretationPreferencesState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? readingVoice = null,Object? readingDepth = null,Object? status = null,Object? error = freezed,Object? user = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(InterpretationPreferencesState(
 readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,readingDepth: null == readingDepth ? _self.readingDepth : readingDepth // ignore: cast_nullable_to_non_nullable
 as ReadingDepthEnum,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
@@ -683,16 +695,18 @@ _$InterpretationPreferencesStateCopyWith<_InterpretationPreferencesState> get co
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _InterpretationPreferencesState&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingDepth, readingDepth) || other.readingDepth == readingDepth)&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.user, user) || other.user == user));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InterpretationPreferencesState&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingDepth, readingDepth) || other.readingDepth == readingDepth)&&(identical(other.status, status) || other.status == status)&&(identical(other.error, error) || other.error == error)&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,readingVoice,readingDepth,status,error,user);
+int get hashCode {
+    return Object.hash(runtimeType,readingVoice,readingDepth,status,error,user);
+}
 
 @override
 String toString() {
-  return 'InterpretationPreferencesState(readingVoice: $readingVoice, readingDepth: $readingDepth, status: $status, error: $error, user: $user)';
+    return 'InterpretationPreferencesState(readingVoice: $readingVoice, readingDepth: $readingDepth, status: $status, error: $error, user: $user)';
 }
 
 

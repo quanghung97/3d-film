@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/widgets/setting_card/setting_card.dart';
 import 'package:lifelight/common/widgets/setting_card/setting_tile.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
@@ -27,7 +27,7 @@ class PreferencesSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return BlocBuilder<AuthBloc, AuthState>(
+    return BlocBuilder<UserProfileBloc, UserProfileState>(
       buildWhen: (previous, current) => previous != current,
       builder: (context, state) {
         final user = state.user;

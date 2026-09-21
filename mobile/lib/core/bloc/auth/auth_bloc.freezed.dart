@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'auth_bloc.dart';
@@ -9,6 +9,7 @@ part of 'auth_bloc.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$AuthEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEvent);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEvent);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AuthEvent()';
+    return 'AuthEvent()';
 }
 
 
@@ -245,7 +246,7 @@ class AuthStartupRequested implements AuthEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthStartupRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthStartupRequested);
 }
 
 
@@ -254,7 +255,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AuthEvent.startupRequested()';
+    return 'AuthEvent.startupRequested()';
 }
 
 
@@ -282,16 +283,18 @@ $AuthSessionAdoptedCopyWith<AuthSessionAdopted> get copyWith => _$AuthSessionAdo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionAdopted&&(identical(other.session, session) || other.session == session));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionAdopted&&(identical(other.session, session) || other.session == session));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,session);
+int get hashCode {
+    return Object.hash(runtimeType,session);
+}
 
 @override
 String toString() {
-  return 'AuthEvent.sessionAdopted(session: $session)';
+    return 'AuthEvent.sessionAdopted(session: $session)';
 }
 
 
@@ -357,16 +360,18 @@ $AuthLoginSucceededCopyWith<AuthLoginSucceeded> get copyWith => _$AuthLoginSucce
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLoginSucceeded&&(identical(other.user, user) || other.user == user));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLoginSucceeded&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user);
+int get hashCode {
+    return Object.hash(runtimeType,user);
+}
 
 @override
 String toString() {
-  return 'AuthEvent.loginSucceeded(user: $user)';
+    return 'AuthEvent.loginSucceeded(user: $user)';
 }
 
 
@@ -432,16 +437,18 @@ $AuthUserUpdatedCopyWith<AuthUserUpdated> get copyWith => _$AuthUserUpdatedCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthUserUpdated&&(identical(other.user, user) || other.user == user));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthUserUpdated&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user);
+int get hashCode {
+    return Object.hash(runtimeType,user);
+}
 
 @override
 String toString() {
-  return 'AuthEvent.userUpdated(user: $user)';
+    return 'AuthEvent.userUpdated(user: $user)';
 }
 
 
@@ -502,7 +509,7 @@ class AuthEntitlementRefreshRequested implements AuthEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEntitlementRefreshRequested);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEntitlementRefreshRequested);
 }
 
 
@@ -511,7 +518,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AuthEvent.entitlementRefreshRequested()';
+    return 'AuthEvent.entitlementRefreshRequested()';
 }
 
 
@@ -541,16 +548,18 @@ $AuthEntitlementSnapshotReceivedCopyWith<AuthEntitlementSnapshotReceived> get co
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEntitlementSnapshotReceived&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEntitlementSnapshotReceived&&(identical(other.userId, userId) || other.userId == userId)&&(identical(other.requestId, requestId) || other.requestId == requestId)&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,userId,requestId,snapshot);
+int get hashCode {
+    return Object.hash(runtimeType,userId,requestId,snapshot);
+}
 
 @override
 String toString() {
-  return 'AuthEvent.entitlementSnapshotReceived(userId: $userId, requestId: $requestId, snapshot: $snapshot)';
+    return 'AuthEvent.entitlementSnapshotReceived(userId: $userId, requestId: $requestId, snapshot: $snapshot)';
 }
 
 
@@ -618,16 +627,18 @@ $AuthEntitlementSnapshotAppliedCopyWith<AuthEntitlementSnapshotApplied> get copy
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEntitlementSnapshotApplied&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthEntitlementSnapshotApplied&&(identical(other.snapshot, snapshot) || other.snapshot == snapshot));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,snapshot);
+int get hashCode {
+    return Object.hash(runtimeType,snapshot);
+}
 
 @override
 String toString() {
-  return 'AuthEvent.entitlementSnapshotApplied(snapshot: $snapshot)';
+    return 'AuthEvent.entitlementSnapshotApplied(snapshot: $snapshot)';
 }
 
 
@@ -693,16 +704,18 @@ $AuthOnboardingSnapshotUpdatedCopyWith<AuthOnboardingSnapshotUpdated> get copyWi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingSnapshotUpdated&&(identical(other.user, user) || other.user == user));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingSnapshotUpdated&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user);
+int get hashCode {
+    return Object.hash(runtimeType,user);
+}
 
 @override
 String toString() {
-  return 'AuthEvent.onboardingSnapshotUpdated(user: $user)';
+    return 'AuthEvent.onboardingSnapshotUpdated(user: $user)';
 }
 
 
@@ -768,16 +781,18 @@ $AuthOnboardingSessionSavedCopyWith<AuthOnboardingSessionSaved> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingSessionSaved&&(identical(other.session, session) || other.session == session));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingSessionSaved&&(identical(other.session, session) || other.session == session));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,session);
+int get hashCode {
+    return Object.hash(runtimeType,session);
+}
 
 @override
 String toString() {
-  return 'AuthEvent.onboardingSessionSaved(session: $session)';
+    return 'AuthEvent.onboardingSessionSaved(session: $session)';
 }
 
 
@@ -843,16 +858,18 @@ $AuthLoggedOutCopyWith<AuthLoggedOut> get copyWith => _$AuthLoggedOutCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLoggedOut&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLoggedOut&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,reason);
+int get hashCode {
+    return Object.hash(runtimeType,reason);
+}
 
 @override
 String toString() {
-  return 'AuthEvent.loggedOut(reason: $reason)';
+    return 'AuthEvent.loggedOut(reason: $reason)';
 }
 
 
@@ -909,16 +926,18 @@ $AuthSessionExpiredCopyWith<AuthSessionExpired> get copyWith => _$AuthSessionExp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionExpired&&(identical(other.code, code) || other.code == code));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthSessionExpired&&(identical(other.code, code) || other.code == code));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,code);
+int get hashCode {
+    return Object.hash(runtimeType,code);
+}
 
 @override
 String toString() {
-  return 'AuthEvent.sessionExpired(code: $code)';
+    return 'AuthEvent.sessionExpired(code: $code)';
 }
 
 
@@ -970,7 +989,7 @@ class AuthDeleteAccount implements AuthEvent {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthDeleteAccount);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthDeleteAccount);
 }
 
 
@@ -979,7 +998,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AuthEvent.deleteAccount()';
+    return 'AuthEvent.deleteAccount()';
 }
 
 
@@ -997,7 +1016,7 @@ mixin _$AuthState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthState);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthState);
 }
 
 
@@ -1006,7 +1025,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AuthState()';
+    return 'AuthState()';
 }
 
 
@@ -1180,7 +1199,7 @@ class AuthInitial implements AuthState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthInitial);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthInitial);
 }
 
 
@@ -1189,7 +1208,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AuthState.initial()';
+    return 'AuthState.initial()';
 }
 
 
@@ -1212,7 +1231,7 @@ class AuthLoading implements AuthState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLoading);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthLoading);
 }
 
 
@@ -1221,7 +1240,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'AuthState.loading()';
+    return 'AuthState.loading()';
 }
 
 
@@ -1257,16 +1276,18 @@ $AuthAuthenticatedCopyWith<AuthAuthenticated> get copyWith => _$AuthAuthenticate
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAuthenticated&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isRefreshingEntitlement, isRefreshingEntitlement) || other.isRefreshingEntitlement == isRefreshingEntitlement)&&(identical(other.logoutStatus, logoutStatus) || other.logoutStatus == logoutStatus)&&(identical(other.logoutError, logoutError) || other.logoutError == logoutError)&&(identical(other.deleteAccountStatus, deleteAccountStatus) || other.deleteAccountStatus == deleteAccountStatus)&&(identical(other.deleteAccountError, deleteAccountError) || other.deleteAccountError == deleteAccountError));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthAuthenticated&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isRefreshingEntitlement, isRefreshingEntitlement) || other.isRefreshingEntitlement == isRefreshingEntitlement)&&(identical(other.logoutStatus, logoutStatus) || other.logoutStatus == logoutStatus)&&(identical(other.logoutError, logoutError) || other.logoutError == logoutError)&&(identical(other.deleteAccountStatus, deleteAccountStatus) || other.deleteAccountStatus == deleteAccountStatus)&&(identical(other.deleteAccountError, deleteAccountError) || other.deleteAccountError == deleteAccountError));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user,paymentState,entitlementRefreshError,isRefreshingEntitlement,logoutStatus,logoutError,deleteAccountStatus,deleteAccountError);
+int get hashCode {
+    return Object.hash(runtimeType,user,paymentState,entitlementRefreshError,isRefreshingEntitlement,logoutStatus,logoutError,deleteAccountStatus,deleteAccountError);
+}
 
 @override
 String toString() {
-  return 'AuthState.authenticated(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isRefreshingEntitlement: $isRefreshingEntitlement, logoutStatus: $logoutStatus, logoutError: $logoutError, deleteAccountStatus: $deleteAccountStatus, deleteAccountError: $deleteAccountError)';
+    return 'AuthState.authenticated(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isRefreshingEntitlement: $isRefreshingEntitlement, logoutStatus: $logoutStatus, logoutError: $logoutError, deleteAccountStatus: $deleteAccountStatus, deleteAccountError: $deleteAccountError)';
 }
 
 
@@ -1357,16 +1378,18 @@ $AuthOnboardingRequiredCopyWith<AuthOnboardingRequired> get copyWith => _$AuthOn
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingRequired&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isRefreshingEntitlement, isRefreshingEntitlement) || other.isRefreshingEntitlement == isRefreshingEntitlement)&&(identical(other.isColdStartSession, isColdStartSession) || other.isColdStartSession == isColdStartSession));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthOnboardingRequired&&(identical(other.user, user) || other.user == user)&&(identical(other.paymentState, paymentState) || other.paymentState == paymentState)&&(identical(other.entitlementRefreshError, entitlementRefreshError) || other.entitlementRefreshError == entitlementRefreshError)&&(identical(other.isRefreshingEntitlement, isRefreshingEntitlement) || other.isRefreshingEntitlement == isRefreshingEntitlement)&&(identical(other.isColdStartSession, isColdStartSession) || other.isColdStartSession == isColdStartSession));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,user,paymentState,entitlementRefreshError,isRefreshingEntitlement,isColdStartSession);
+int get hashCode {
+    return Object.hash(runtimeType,user,paymentState,entitlementRefreshError,isRefreshingEntitlement,isColdStartSession);
+}
 
 @override
 String toString() {
-  return 'AuthState.onboardingRequired(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isRefreshingEntitlement: $isRefreshingEntitlement, isColdStartSession: $isColdStartSession)';
+    return 'AuthState.onboardingRequired(user: $user, paymentState: $paymentState, entitlementRefreshError: $entitlementRefreshError, isRefreshingEntitlement: $isRefreshingEntitlement, isColdStartSession: $isColdStartSession)';
 }
 
 
@@ -1448,16 +1471,18 @@ $AuthUnauthenticatedCopyWith<AuthUnauthenticated> get copyWith => _$AuthUnauthen
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthUnauthenticated&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AuthUnauthenticated&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,reason);
+int get hashCode {
+    return Object.hash(runtimeType,reason);
+}
 
 @override
 String toString() {
-  return 'AuthState.unauthenticated(reason: $reason)';
+    return 'AuthState.unauthenticated(reason: $reason)';
 }
 
 

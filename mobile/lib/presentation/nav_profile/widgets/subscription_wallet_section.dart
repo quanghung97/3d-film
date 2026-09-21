@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/widgets/setting_card/setting_card.dart';
 import 'package:lifelight/common/widgets/setting_card/setting_tile.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
@@ -20,7 +20,7 @@ class SubscriptionWalletSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return BlocBuilder<AuthBloc, AuthState>(
+    return BlocBuilder<UserProfileBloc, UserProfileState>(
       buildWhen: (previous, current) => previous != current,
       builder: (context, state) {
         final user = state.user;

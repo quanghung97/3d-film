@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'conversation_settings_response.dart';
@@ -9,6 +9,7 @@ part of 'conversation_settings_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -33,16 +34,21 @@ $ConversationSettingsResponseCopyWith<ConversationSettingsResponse> get copyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationSettingsResponse&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.personaId, personaId) || other.personaId == personaId)&&(identical(other.language, language) || other.language == language)&&(identical(other.currentLatitude, currentLatitude) || other.currentLatitude == currentLatitude)&&(identical(other.currentLongitude, currentLongitude) || other.currentLongitude == currentLongitude));
+  final _this = this as ConversationSettingsResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationSettingsResponse&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.personaId, _this.personaId) || other.personaId == _this.personaId)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.currentLatitude, _this.currentLatitude) || other.currentLatitude == _this.currentLatitude)&&(identical(other.currentLongitude, _this.currentLongitude) || other.currentLongitude == _this.currentLongitude));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,mode,personaId,language,currentLatitude,currentLongitude);
+int get hashCode {
+  final _this = this as ConversationSettingsResponse;
+  return Object.hash(runtimeType,_this.mode,_this.personaId,_this.language,_this.currentLatitude,_this.currentLongitude);
+}
 
 @override
 String toString() {
-  return 'ConversationSettingsResponse(mode: $mode, personaId: $personaId, language: $language, currentLatitude: $currentLatitude, currentLongitude: $currentLongitude)';
+  final _this = this as ConversationSettingsResponse;
+  return 'ConversationSettingsResponse(mode: ${_this.mode}, personaId: ${_this.personaId}, language: ${_this.language}, currentLatitude: ${_this.currentLatitude}, currentLongitude: ${_this.currentLongitude})';
 }
 
 
@@ -71,7 +77,7 @@ class _$ConversationSettingsResponseCopyWithImpl<$Res>
 /// Create a copy of ConversationSettingsResponse
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? mode = null,Object? personaId = null,Object? language = null,Object? currentLatitude = freezed,Object? currentLongitude = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ConversationSettingsResponse(
 mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
 as String,personaId: null == personaId ? _self.personaId : personaId // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
@@ -245,16 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationSettingsResponse&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.personaId, personaId) || other.personaId == personaId)&&(identical(other.language, language) || other.language == language)&&(identical(other.currentLatitude, currentLatitude) || other.currentLatitude == currentLatitude)&&(identical(other.currentLongitude, currentLongitude) || other.currentLongitude == currentLongitude));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationSettingsResponse&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.personaId, personaId) || other.personaId == personaId)&&(identical(other.language, language) || other.language == language)&&(identical(other.currentLatitude, currentLatitude) || other.currentLatitude == currentLatitude)&&(identical(other.currentLongitude, currentLongitude) || other.currentLongitude == currentLongitude));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,mode,personaId,language,currentLatitude,currentLongitude);
+int get hashCode {
+    return Object.hash(runtimeType,mode,personaId,language,currentLatitude,currentLongitude);
+}
 
 @override
 String toString() {
-  return 'ConversationSettingsResponse(mode: $mode, personaId: $personaId, language: $language, currentLatitude: $currentLatitude, currentLongitude: $currentLongitude)';
+    return 'ConversationSettingsResponse(mode: $mode, personaId: $personaId, language: $language, currentLatitude: $currentLatitude, currentLongitude: $currentLongitude)';
 }
 
 

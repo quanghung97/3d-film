@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'create_conversation_request.dart';
@@ -9,6 +9,7 @@ part of 'create_conversation_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -33,16 +34,21 @@ $CreateConversationRequestCopyWith<CreateConversationRequest> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateConversationRequest&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.message, message) || other.message == message)&&(identical(other.language, language) || other.language == language)&&(identical(other.currentLatitude, currentLatitude) || other.currentLatitude == currentLatitude)&&(identical(other.currentLongitude, currentLongitude) || other.currentLongitude == currentLongitude));
+  final _this = this as CreateConversationRequest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateConversationRequest&&(identical(other.clientMessageId, _this.clientMessageId) || other.clientMessageId == _this.clientMessageId)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.currentLatitude, _this.currentLatitude) || other.currentLatitude == _this.currentLatitude)&&(identical(other.currentLongitude, _this.currentLongitude) || other.currentLongitude == _this.currentLongitude));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,clientMessageId,message,language,currentLatitude,currentLongitude);
+int get hashCode {
+  final _this = this as CreateConversationRequest;
+  return Object.hash(runtimeType,_this.clientMessageId,_this.message,_this.language,_this.currentLatitude,_this.currentLongitude);
+}
 
 @override
 String toString() {
-  return 'CreateConversationRequest(clientMessageId: $clientMessageId, message: $message, language: $language, currentLatitude: $currentLatitude, currentLongitude: $currentLongitude)';
+  final _this = this as CreateConversationRequest;
+  return 'CreateConversationRequest(clientMessageId: ${_this.clientMessageId}, message: ${_this.message}, language: ${_this.language}, currentLatitude: ${_this.currentLatitude}, currentLongitude: ${_this.currentLongitude})';
 }
 
 
@@ -71,7 +77,7 @@ class _$CreateConversationRequestCopyWithImpl<$Res>
 /// Create a copy of CreateConversationRequest
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? clientMessageId = null,Object? message = null,Object? language = null,Object? currentLatitude = freezed,Object? currentLongitude = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(CreateConversationRequest(
 clientMessageId: null == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
 as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
@@ -245,16 +251,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateConversationRequest&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.message, message) || other.message == message)&&(identical(other.language, language) || other.language == language)&&(identical(other.currentLatitude, currentLatitude) || other.currentLatitude == currentLatitude)&&(identical(other.currentLongitude, currentLongitude) || other.currentLongitude == currentLongitude));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateConversationRequest&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.message, message) || other.message == message)&&(identical(other.language, language) || other.language == language)&&(identical(other.currentLatitude, currentLatitude) || other.currentLatitude == currentLatitude)&&(identical(other.currentLongitude, currentLongitude) || other.currentLongitude == currentLongitude));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,clientMessageId,message,language,currentLatitude,currentLongitude);
+int get hashCode {
+    return Object.hash(runtimeType,clientMessageId,message,language,currentLatitude,currentLongitude);
+}
 
 @override
 String toString() {
-  return 'CreateConversationRequest(clientMessageId: $clientMessageId, message: $message, language: $language, currentLatitude: $currentLatitude, currentLongitude: $currentLongitude)';
+    return 'CreateConversationRequest(clientMessageId: $clientMessageId, message: $message, language: $language, currentLatitude: $currentLatitude, currentLongitude: $currentLongitude)';
 }
 
 

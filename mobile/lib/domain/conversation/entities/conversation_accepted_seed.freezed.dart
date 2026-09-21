@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'conversation_accepted_seed.dart';
@@ -9,6 +9,7 @@ part of 'conversation_accepted_seed.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -32,16 +33,21 @@ $ConversationAcceptedSeedCopyWith<ConversationAcceptedSeed> get copyWith => _$Co
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationAcceptedSeed&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.userMessageId, userMessageId) || other.userMessageId == userMessageId)&&(identical(other.assistantMessageId, assistantMessageId) || other.assistantMessageId == assistantMessageId)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.userMessage, userMessage) || other.userMessage == userMessage)&&(identical(other.generationStatus, generationStatus) || other.generationStatus == generationStatus)&&(identical(other.latestEventSequence, latestEventSequence) || other.latestEventSequence == latestEventSequence));
+  final _this = this as ConversationAcceptedSeed;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationAcceptedSeed&&(identical(other.conversationId, _this.conversationId) || other.conversationId == _this.conversationId)&&(identical(other.userMessageId, _this.userMessageId) || other.userMessageId == _this.userMessageId)&&(identical(other.assistantMessageId, _this.assistantMessageId) || other.assistantMessageId == _this.assistantMessageId)&&(identical(other.clientMessageId, _this.clientMessageId) || other.clientMessageId == _this.clientMessageId)&&(identical(other.userMessage, _this.userMessage) || other.userMessage == _this.userMessage)&&(identical(other.generationStatus, _this.generationStatus) || other.generationStatus == _this.generationStatus)&&(identical(other.latestEventSequence, _this.latestEventSequence) || other.latestEventSequence == _this.latestEventSequence));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,conversationId,userMessageId,assistantMessageId,clientMessageId,userMessage,generationStatus,latestEventSequence);
+int get hashCode {
+  final _this = this as ConversationAcceptedSeed;
+  return Object.hash(runtimeType,_this.conversationId,_this.userMessageId,_this.assistantMessageId,_this.clientMessageId,_this.userMessage,_this.generationStatus,_this.latestEventSequence);
+}
 
 @override
 String toString() {
-  return 'ConversationAcceptedSeed(conversationId: $conversationId, userMessageId: $userMessageId, assistantMessageId: $assistantMessageId, clientMessageId: $clientMessageId, userMessage: $userMessage, generationStatus: $generationStatus, latestEventSequence: $latestEventSequence)';
+  final _this = this as ConversationAcceptedSeed;
+  return 'ConversationAcceptedSeed(conversationId: ${_this.conversationId}, userMessageId: ${_this.userMessageId}, assistantMessageId: ${_this.assistantMessageId}, clientMessageId: ${_this.clientMessageId}, userMessage: ${_this.userMessage}, generationStatus: ${_this.generationStatus}, latestEventSequence: ${_this.latestEventSequence})';
 }
 
 
@@ -70,7 +76,7 @@ class _$ConversationAcceptedSeedCopyWithImpl<$Res>
 /// Create a copy of ConversationAcceptedSeed
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? conversationId = null,Object? userMessageId = null,Object? assistantMessageId = null,Object? clientMessageId = null,Object? userMessage = null,Object? generationStatus = null,Object? latestEventSequence = null,}) {
-  return _then(_self.copyWith(
+  return _then(ConversationAcceptedSeed(
 conversationId: null == conversationId ? _self.conversationId : conversationId // ignore: cast_nullable_to_non_nullable
 as String,userMessageId: null == userMessageId ? _self.userMessageId : userMessageId // ignore: cast_nullable_to_non_nullable
 as String,assistantMessageId: null == assistantMessageId ? _self.assistantMessageId : assistantMessageId // ignore: cast_nullable_to_non_nullable
@@ -247,16 +253,18 @@ _$ConversationAcceptedSeedCopyWith<_ConversationAcceptedSeed> get copyWith => __
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationAcceptedSeed&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.userMessageId, userMessageId) || other.userMessageId == userMessageId)&&(identical(other.assistantMessageId, assistantMessageId) || other.assistantMessageId == assistantMessageId)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.userMessage, userMessage) || other.userMessage == userMessage)&&(identical(other.generationStatus, generationStatus) || other.generationStatus == generationStatus)&&(identical(other.latestEventSequence, latestEventSequence) || other.latestEventSequence == latestEventSequence));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationAcceptedSeed&&(identical(other.conversationId, conversationId) || other.conversationId == conversationId)&&(identical(other.userMessageId, userMessageId) || other.userMessageId == userMessageId)&&(identical(other.assistantMessageId, assistantMessageId) || other.assistantMessageId == assistantMessageId)&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.userMessage, userMessage) || other.userMessage == userMessage)&&(identical(other.generationStatus, generationStatus) || other.generationStatus == generationStatus)&&(identical(other.latestEventSequence, latestEventSequence) || other.latestEventSequence == latestEventSequence));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,conversationId,userMessageId,assistantMessageId,clientMessageId,userMessage,generationStatus,latestEventSequence);
+int get hashCode {
+    return Object.hash(runtimeType,conversationId,userMessageId,assistantMessageId,clientMessageId,userMessage,generationStatus,latestEventSequence);
+}
 
 @override
 String toString() {
-  return 'ConversationAcceptedSeed(conversationId: $conversationId, userMessageId: $userMessageId, assistantMessageId: $assistantMessageId, clientMessageId: $clientMessageId, userMessage: $userMessage, generationStatus: $generationStatus, latestEventSequence: $latestEventSequence)';
+    return 'ConversationAcceptedSeed(conversationId: $conversationId, userMessageId: $userMessageId, assistantMessageId: $assistantMessageId, clientMessageId: $clientMessageId, userMessage: $userMessage, generationStatus: $generationStatus, latestEventSequence: $latestEventSequence)';
 }
 
 

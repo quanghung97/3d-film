@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'ask_turn_response.dart';
@@ -9,6 +9,7 @@ part of 'ask_turn_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -38,16 +39,21 @@ $AskTurnResponseCopyWith<AskTurnResponse> get copyWith => _$AskTurnResponseCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AskTurnResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.question, question) || other.question == question)&&(identical(other.status, status) || other.status == status)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.answerPreview, answerPreview) || other.answerPreview == answerPreview)&&(identical(other.envelopeOpenedAt, envelopeOpenedAt) || other.envelopeOpenedAt == envelopeOpenedAt)&&(identical(other.answeredAt, answeredAt) || other.answeredAt == answeredAt));
+  final _this = this as AskTurnResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AskTurnResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.sessionId, _this.sessionId) || other.sessionId == _this.sessionId)&&(identical(other.question, _this.question) || other.question == _this.question)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.answer, _this.answer) || other.answer == _this.answer)&&(identical(other.answerPreview, _this.answerPreview) || other.answerPreview == _this.answerPreview)&&(identical(other.envelopeOpenedAt, _this.envelopeOpenedAt) || other.envelopeOpenedAt == _this.envelopeOpenedAt)&&(identical(other.answeredAt, _this.answeredAt) || other.answeredAt == _this.answeredAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,sessionId,question,status,mode,createdAt,answer,answerPreview,envelopeOpenedAt,answeredAt);
+int get hashCode {
+  final _this = this as AskTurnResponse;
+  return Object.hash(runtimeType,_this.id,_this.sessionId,_this.question,_this.status,_this.mode,_this.createdAt,_this.answer,_this.answerPreview,_this.envelopeOpenedAt,_this.answeredAt);
+}
 
 @override
 String toString() {
-  return 'AskTurnResponse(id: $id, sessionId: $sessionId, question: $question, status: $status, mode: $mode, createdAt: $createdAt, answer: $answer, answerPreview: $answerPreview, envelopeOpenedAt: $envelopeOpenedAt, answeredAt: $answeredAt)';
+  final _this = this as AskTurnResponse;
+  return 'AskTurnResponse(id: ${_this.id}, sessionId: ${_this.sessionId}, question: ${_this.question}, status: ${_this.status}, mode: ${_this.mode}, createdAt: ${_this.createdAt}, answer: ${_this.answer}, answerPreview: ${_this.answerPreview}, envelopeOpenedAt: ${_this.envelopeOpenedAt}, answeredAt: ${_this.answeredAt})';
 }
 
 
@@ -76,7 +82,7 @@ class _$AskTurnResponseCopyWithImpl<$Res>
 /// Create a copy of AskTurnResponse
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? sessionId = null,Object? question = null,Object? status = null,Object? mode = null,Object? createdAt = null,Object? answer = freezed,Object? answerPreview = freezed,Object? envelopeOpenedAt = freezed,Object? answeredAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AskTurnResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
 as String,question: null == question ? _self.question : question // ignore: cast_nullable_to_non_nullable
@@ -265,16 +271,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AskTurnResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.question, question) || other.question == question)&&(identical(other.status, status) || other.status == status)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.answerPreview, answerPreview) || other.answerPreview == answerPreview)&&(identical(other.envelopeOpenedAt, envelopeOpenedAt) || other.envelopeOpenedAt == envelopeOpenedAt)&&(identical(other.answeredAt, answeredAt) || other.answeredAt == answeredAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AskTurnResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.question, question) || other.question == question)&&(identical(other.status, status) || other.status == status)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.answer, answer) || other.answer == answer)&&(identical(other.answerPreview, answerPreview) || other.answerPreview == answerPreview)&&(identical(other.envelopeOpenedAt, envelopeOpenedAt) || other.envelopeOpenedAt == envelopeOpenedAt)&&(identical(other.answeredAt, answeredAt) || other.answeredAt == answeredAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,sessionId,question,status,mode,createdAt,answer,answerPreview,envelopeOpenedAt,answeredAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,sessionId,question,status,mode,createdAt,answer,answerPreview,envelopeOpenedAt,answeredAt);
+}
 
 @override
 String toString() {
-  return 'AskTurnResponse(id: $id, sessionId: $sessionId, question: $question, status: $status, mode: $mode, createdAt: $createdAt, answer: $answer, answerPreview: $answerPreview, envelopeOpenedAt: $envelopeOpenedAt, answeredAt: $answeredAt)';
+    return 'AskTurnResponse(id: $id, sessionId: $sessionId, question: $question, status: $status, mode: $mode, createdAt: $createdAt, answer: $answer, answerPreview: $answerPreview, envelopeOpenedAt: $envelopeOpenedAt, answeredAt: $answeredAt)';
 }
 
 

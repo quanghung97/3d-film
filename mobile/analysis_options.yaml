@@ -25,6 +25,7 @@ analyzer:
     only_throw_errors: ignore
     discarded_futures: ignore
     unawaited_futures: ignore
+    experimental_member_use: ignore
 
 linter:
   rules:

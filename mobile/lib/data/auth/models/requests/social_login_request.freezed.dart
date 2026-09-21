@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'social_login_request.dart';
@@ -9,8 +9,10 @@ part of 'social_login_request.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
+
 /// @nodoc
 mixin _$SocialLoginRequest {
 
@@ -38,16 +40,21 @@ $SocialLoginRequestCopyWith<SocialLoginRequest> get copyWith => _$SocialLoginReq
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SocialLoginRequest&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.idToken, idToken) || other.idToken == idToken)&&(identical(other.language, language) || other.language == language)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.authorizationCode, authorizationCode) || other.authorizationCode == authorizationCode)&&(identical(other.fullName, fullName) || other.fullName == fullName));
+  final _this = this as SocialLoginRequest;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SocialLoginRequest&&(identical(other.provider, _this.provider) || other.provider == _this.provider)&&(identical(other.idToken, _this.idToken) || other.idToken == _this.idToken)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.authorizationCode, _this.authorizationCode) || other.authorizationCode == _this.authorizationCode)&&(identical(other.fullName, _this.fullName) || other.fullName == _this.fullName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,provider,idToken,language,timezone,authorizationCode,fullName);
+int get hashCode {
+  final _this = this as SocialLoginRequest;
+  return Object.hash(runtimeType,_this.provider,_this.idToken,_this.language,_this.timezone,_this.authorizationCode,_this.fullName);
+}
 
 @override
 String toString() {
-  return 'SocialLoginRequest(provider: $provider, idToken: $idToken, language: $language, timezone: $timezone, authorizationCode: $authorizationCode, fullName: $fullName)';
+  final _this = this as SocialLoginRequest;
+  return 'SocialLoginRequest(provider: ${_this.provider}, idToken: ${_this.idToken}, language: ${_this.language}, timezone: ${_this.timezone}, authorizationCode: ${_this.authorizationCode}, fullName: ${_this.fullName})';
 }
 
 
@@ -76,7 +83,7 @@ class _$SocialLoginRequestCopyWithImpl<$Res>
 /// Create a copy of SocialLoginRequest
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? provider = null,Object? idToken = null,Object? language = null,Object? timezone = freezed,Object? authorizationCode = freezed,Object? fullName = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(SocialLoginRequest(
 provider: null == provider ? _self.provider : provider // ignore: cast_nullable_to_non_nullable
 as String,idToken: null == idToken ? _self.idToken : idToken // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
@@ -221,11 +228,11 @@ return $default(_that.provider,_that.idToken,_that.language,_that.timezone,_that
 }
 
 /// @nodoc
-@JsonSerializable(createFactory: false)
+@JsonSerializable()
 
 class _SocialLoginRequest implements SocialLoginRequest {
   const _SocialLoginRequest({required this.provider, @JsonKey(name: 'id_token') required this.idToken, required this.language, this.timezone, @JsonKey(name: 'authorization_code', includeIfNull: false) this.authorizationCode, @JsonKey(name: 'full_name', includeIfNull: false) this.fullName});
-  
+  factory _SocialLoginRequest.fromJson(Map<String, dynamic> json) => _$SocialLoginRequestFromJson(json);
 
 @override final  String provider;
 @override@JsonKey(name: 'id_token') final  String idToken;
@@ -258,16 +265,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SocialLoginRequest&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.idToken, idToken) || other.idToken == idToken)&&(identical(other.language, language) || other.language == language)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.authorizationCode, authorizationCode) || other.authorizationCode == authorizationCode)&&(identical(other.fullName, fullName) || other.fullName == fullName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SocialLoginRequest&&(identical(other.provider, provider) || other.provider == provider)&&(identical(other.idToken, idToken) || other.idToken == idToken)&&(identical(other.language, language) || other.language == language)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.authorizationCode, authorizationCode) || other.authorizationCode == authorizationCode)&&(identical(other.fullName, fullName) || other.fullName == fullName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,provider,idToken,language,timezone,authorizationCode,fullName);
+int get hashCode {
+    return Object.hash(runtimeType,provider,idToken,language,timezone,authorizationCode,fullName);
+}
 
 @override
 String toString() {
-  return 'SocialLoginRequest(provider: $provider, idToken: $idToken, language: $language, timezone: $timezone, authorizationCode: $authorizationCode, fullName: $fullName)';
+    return 'SocialLoginRequest(provider: $provider, idToken: $idToken, language: $language, timezone: $timezone, authorizationCode: $authorizationCode, fullName: $fullName)';
 }
 
 

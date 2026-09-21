@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'conversation_detail_response.dart';
@@ -9,6 +9,7 @@ part of 'conversation_detail_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -35,16 +36,21 @@ $ConversationDetailResponseCopyWith<ConversationDetailResponse> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationDetailResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.settings, settings) || other.settings == settings)&&(identical(other.messages, messages) || other.messages == messages)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.lastReadAt, lastReadAt) || other.lastReadAt == lastReadAt));
+  final _this = this as ConversationDetailResponse;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ConversationDetailResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.settings, _this.settings) || other.settings == _this.settings)&&(identical(other.messages, _this.messages) || other.messages == _this.messages)&&(identical(other.lastMessageAt, _this.lastMessageAt) || other.lastMessageAt == _this.lastMessageAt)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.lastReadAt, _this.lastReadAt) || other.lastReadAt == _this.lastReadAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,settings,messages,lastMessageAt,createdAt,lastReadAt);
+int get hashCode {
+  final _this = this as ConversationDetailResponse;
+  return Object.hash(runtimeType,_this.id,_this.title,_this.settings,_this.messages,_this.lastMessageAt,_this.createdAt,_this.lastReadAt);
+}
 
 @override
 String toString() {
-  return 'ConversationDetailResponse(id: $id, title: $title, settings: $settings, messages: $messages, lastMessageAt: $lastMessageAt, createdAt: $createdAt, lastReadAt: $lastReadAt)';
+  final _this = this as ConversationDetailResponse;
+  return 'ConversationDetailResponse(id: ${_this.id}, title: ${_this.title}, settings: ${_this.settings}, messages: ${_this.messages}, lastMessageAt: ${_this.lastMessageAt}, createdAt: ${_this.createdAt}, lastReadAt: ${_this.lastReadAt})';
 }
 
 
@@ -73,7 +79,7 @@ class _$ConversationDetailResponseCopyWithImpl<$Res>
 /// Create a copy of ConversationDetailResponse
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? settings = null,Object? messages = null,Object? lastMessageAt = null,Object? createdAt = null,Object? lastReadAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ConversationDetailResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,settings: null == settings ? _self.settings : settings // ignore: cast_nullable_to_non_nullable
@@ -271,16 +277,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationDetailResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.settings, settings) || other.settings == settings)&&(identical(other.messages, messages) || other.messages == messages)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.lastReadAt, lastReadAt) || other.lastReadAt == lastReadAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ConversationDetailResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.settings, settings) || other.settings == settings)&&(identical(other.messages, messages) || other.messages == messages)&&(identical(other.lastMessageAt, lastMessageAt) || other.lastMessageAt == lastMessageAt)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.lastReadAt, lastReadAt) || other.lastReadAt == lastReadAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,settings,messages,lastMessageAt,createdAt,lastReadAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,title,settings,messages,lastMessageAt,createdAt,lastReadAt);
+}
 
 @override
 String toString() {
-  return 'ConversationDetailResponse(id: $id, title: $title, settings: $settings, messages: $messages, lastMessageAt: $lastMessageAt, createdAt: $createdAt, lastReadAt: $lastReadAt)';
+    return 'ConversationDetailResponse(id: $id, title: $title, settings: $settings, messages: $messages, lastMessageAt: $lastMessageAt, createdAt: $createdAt, lastReadAt: $lastReadAt)';
 }
 
 

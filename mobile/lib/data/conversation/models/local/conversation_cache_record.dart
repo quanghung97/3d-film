@@ -1,6 +1,6 @@
 import 'package:isar_community/isar.dart';
 
-part 'conversation_cache_record.g.dart';
+part 'conversation_cache_record.isar.dart';
 
 /// Embedded message row stored inside one bounded Conversation record.
 @embedded

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'api_response.dart';
@@ -9,6 +9,7 @@ part of 'api_response.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $ApiResponseCopyWith<T, ApiResponse<T>> get copyWith => _$ApiResponseCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiResponse<T>&&(identical(other.success, success) || other.success == success)&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.data, data)&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.error, error) || other.error == error));
+  final _this = this as ApiResponse<T>;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiResponse<T>&&(identical(other.success, _this.success) || other.success == _this.success)&&(identical(other.message, _this.message) || other.message == _this.message)&&const DeepCollectionEquality().equals(other.data, _this.data)&&(identical(other.meta, _this.meta) || other.meta == _this.meta)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,success,message,const DeepCollectionEquality().hash(data),meta,error);
+int get hashCode {
+  final _this = this as ApiResponse<T>;
+  return Object.hash(runtimeType,_this.success,_this.message,const DeepCollectionEquality().hash(_this.data),_this.meta,_this.error);
+}
 
 @override
 String toString() {
-  return 'ApiResponse<$T>(success: $success, message: $message, data: $data, meta: $meta, error: $error)';
+  final _this = this as ApiResponse<T>;
+  return 'ApiResponse<$T>(success: ${_this.success}, message: ${_this.message}, data: ${_this.data}, meta: ${_this.meta}, error: ${_this.error})';
 }
 
 
@@ -66,7 +72,7 @@ class _$ApiResponseCopyWithImpl<T,$Res>
 /// Create a copy of ApiResponse
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? success = null,Object? message = null,Object? data = freezed,Object? meta = freezed,Object? error = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ApiResponse(
 success: null == success ? _self.success : success // ignore: cast_nullable_to_non_nullable
 as bool,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,data: freezed == data ? _self.data : data // ignore: cast_nullable_to_non_nullable
@@ -259,16 +265,18 @@ Map<String, dynamic> toJson(Object? Function(T) toJsonT) {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApiResponse<T>&&(identical(other.success, success) || other.success == success)&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.data, data)&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApiResponse<T>&&(identical(other.success, success) || other.success == success)&&(identical(other.message, message) || other.message == message)&&const DeepCollectionEquality().equals(other.data, data)&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.error, error) || other.error == error));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,success,message,const DeepCollectionEquality().hash(data),meta,error);
+int get hashCode {
+    return Object.hash(runtimeType,success,message,const DeepCollectionEquality().hash(data),meta,error);
+}
 
 @override
 String toString() {
-  return 'ApiResponse<$T>(success: $success, message: $message, data: $data, meta: $meta, error: $error)';
+    return 'ApiResponse<$T>(success: $success, message: $message, data: $data, meta: $meta, error: $error)';
 }
 
 
@@ -359,16 +367,21 @@ $ApiPaginationMetaCopyWith<ApiPaginationMeta> get copyWith => _$ApiPaginationMet
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiPaginationMeta&&(identical(other.limit, limit) || other.limit == limit)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.hasPrevPage, hasPrevPage) || other.hasPrevPage == hasPrevPage)&&(identical(other.page, page) || other.page == page)&&(identical(other.total, total) || other.total == total)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.startCursor, startCursor) || other.startCursor == startCursor)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor));
+  final _this = this as ApiPaginationMeta;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiPaginationMeta&&(identical(other.limit, _this.limit) || other.limit == _this.limit)&&(identical(other.hasNextPage, _this.hasNextPage) || other.hasNextPage == _this.hasNextPage)&&(identical(other.hasPrevPage, _this.hasPrevPage) || other.hasPrevPage == _this.hasPrevPage)&&(identical(other.page, _this.page) || other.page == _this.page)&&(identical(other.total, _this.total) || other.total == _this.total)&&(identical(other.totalPages, _this.totalPages) || other.totalPages == _this.totalPages)&&(identical(other.startCursor, _this.startCursor) || other.startCursor == _this.startCursor)&&(identical(other.endCursor, _this.endCursor) || other.endCursor == _this.endCursor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,limit,hasNextPage,hasPrevPage,page,total,totalPages,startCursor,endCursor);
+int get hashCode {
+  final _this = this as ApiPaginationMeta;
+  return Object.hash(runtimeType,_this.limit,_this.hasNextPage,_this.hasPrevPage,_this.page,_this.total,_this.totalPages,_this.startCursor,_this.endCursor);
+}
 
 @override
 String toString() {
-  return 'ApiPaginationMeta(limit: $limit, hasNextPage: $hasNextPage, hasPrevPage: $hasPrevPage, page: $page, total: $total, totalPages: $totalPages, startCursor: $startCursor, endCursor: $endCursor)';
+  final _this = this as ApiPaginationMeta;
+  return 'ApiPaginationMeta(limit: ${_this.limit}, hasNextPage: ${_this.hasNextPage}, hasPrevPage: ${_this.hasPrevPage}, page: ${_this.page}, total: ${_this.total}, totalPages: ${_this.totalPages}, startCursor: ${_this.startCursor}, endCursor: ${_this.endCursor})';
 }
 
 
@@ -397,7 +410,7 @@ class _$ApiPaginationMetaCopyWithImpl<$Res>
 /// Create a copy of ApiPaginationMeta
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? limit = null,Object? hasNextPage = null,Object? hasPrevPage = null,Object? page = freezed,Object? total = freezed,Object? totalPages = freezed,Object? startCursor = freezed,Object? endCursor = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ApiPaginationMeta(
 limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
 as int,hasNextPage: null == hasNextPage ? _self.hasNextPage : hasNextPage // ignore: cast_nullable_to_non_nullable
 as bool,hasPrevPage: null == hasPrevPage ? _self.hasPrevPage : hasPrevPage // ignore: cast_nullable_to_non_nullable
@@ -580,16 +593,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApiPaginationMeta&&(identical(other.limit, limit) || other.limit == limit)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.hasPrevPage, hasPrevPage) || other.hasPrevPage == hasPrevPage)&&(identical(other.page, page) || other.page == page)&&(identical(other.total, total) || other.total == total)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.startCursor, startCursor) || other.startCursor == startCursor)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApiPaginationMeta&&(identical(other.limit, limit) || other.limit == limit)&&(identical(other.hasNextPage, hasNextPage) || other.hasNextPage == hasNextPage)&&(identical(other.hasPrevPage, hasPrevPage) || other.hasPrevPage == hasPrevPage)&&(identical(other.page, page) || other.page == page)&&(identical(other.total, total) || other.total == total)&&(identical(other.totalPages, totalPages) || other.totalPages == totalPages)&&(identical(other.startCursor, startCursor) || other.startCursor == startCursor)&&(identical(other.endCursor, endCursor) || other.endCursor == endCursor));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,limit,hasNextPage,hasPrevPage,page,total,totalPages,startCursor,endCursor);
+int get hashCode {
+    return Object.hash(runtimeType,limit,hasNextPage,hasPrevPage,page,total,totalPages,startCursor,endCursor);
+}
 
 @override
 String toString() {
-  return 'ApiPaginationMeta(limit: $limit, hasNextPage: $hasNextPage, hasPrevPage: $hasPrevPage, page: $page, total: $total, totalPages: $totalPages, startCursor: $startCursor, endCursor: $endCursor)';
+    return 'ApiPaginationMeta(limit: $limit, hasNextPage: $hasNextPage, hasPrevPage: $hasPrevPage, page: $page, total: $total, totalPages: $totalPages, startCursor: $startCursor, endCursor: $endCursor)';
 }
 
 
@@ -651,16 +666,21 @@ $ApiErrorCopyWith<ApiError> get copyWith => _$ApiErrorCopyWithImpl<ApiError>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiError&&(identical(other.code, code) || other.code == code)&&const DeepCollectionEquality().equals(other.fields, fields));
+  final _this = this as ApiError;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiError&&(identical(other.code, _this.code) || other.code == _this.code)&&const DeepCollectionEquality().equals(other.fields, _this.fields));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,code,const DeepCollectionEquality().hash(fields));
+int get hashCode {
+  final _this = this as ApiError;
+  return Object.hash(runtimeType,_this.code,const DeepCollectionEquality().hash(_this.fields));
+}
 
 @override
 String toString() {
-  return 'ApiError(code: $code, fields: $fields)';
+  final _this = this as ApiError;
+  return 'ApiError(code: ${_this.code}, fields: ${_this.fields})';
 }
 
 
@@ -689,7 +709,7 @@ class _$ApiErrorCopyWithImpl<$Res>
 /// Create a copy of ApiError
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? code = null,Object? fields = null,}) {
-  return _then(_self.copyWith(
+  return _then(ApiError(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,fields: null == fields ? _self.fields : fields // ignore: cast_nullable_to_non_nullable
 as Map<String, List<String>>,
@@ -833,7 +853,7 @@ return $default(_that.code,_that.fields);case _:
 @JsonSerializable()
 
 class _ApiError implements ApiError {
-  const _ApiError({required this.code, final  Map<String, List<String>> fields = const <String, List<String>>{}}): _fields = fields;
+  const _ApiError({required this.code,  Map<String, List<String>> fields = const <String, List<String>>{}}): _fields = fields;
   factory _ApiError.fromJson(Map<String, dynamic> json) => _$ApiErrorFromJson(json);
 
 @override final  String code;
@@ -858,16 +878,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApiError&&(identical(other.code, code) || other.code == code)&&const DeepCollectionEquality().equals(other._fields, _fields));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApiError&&(identical(other.code, code) || other.code == code)&&const DeepCollectionEquality().equals(other.fields, _fields));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,code,const DeepCollectionEquality().hash(_fields));
+int get hashCode {
+    return Object.hash(runtimeType,code,const DeepCollectionEquality().hash(_fields));
+}
 
 @override
 String toString() {
-  return 'ApiError(code: $code, fields: $fields)';
+    return 'ApiError(code: $code, fields: $fields)';
 }
 
 

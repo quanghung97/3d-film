@@ -21,13 +21,14 @@ import '../../core/auth/i_social_auth_service.dart' as _i791;
 import '../../core/auth/social_auth_module.dart' as _i90;
 import '../../core/bloc/app_language/app_language_bloc.dart' as _i313;
 import '../../core/bloc/auth/auth_bloc.dart' as _i138;
+import '../../core/bloc/user_profile/user_profile_bloc.dart' as _i778;
 import '../../core/i18n/app_language_manager.dart' as _i741;
 import '../../core/iap/i_iap_service.dart' as _i525;
 import '../../core/iap/iap_module.dart' as _i40;
 import '../../core/identifiers/client_message_id_generator.dart' as _i396;
 import '../../core/notifications/push_notification_service.dart' as _i393;
 import '../../core/storage/secure_store.dart' as _i571;
-import '../../data/ask/apis/ask_api.dart' as _i571;
+import '../../data/ask/apis/ask_api.dart' as _i572;
 import '../../data/ask/repositories/ask_repository_impl.dart' as _i439;
 import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
@@ -68,7 +69,7 @@ import '../../domain/conversation/i_conversation_cache.dart' as _i355;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
 import '../../domain/location/i_location_manager.dart' as _i442;
 import '../../domain/notification/i_notification_repository.dart' as _i886;
-import '../../domain/onboarding/i_birth_place_repository.dart' as _i668;
+import '../../domain/onboarding/i_birth_place_repository.dart' as _i669;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
 import '../../domain/rectification/i_rectification_repository.dart' as _i605;
@@ -90,7 +91,7 @@ import '../../presentation/notification/bloc/notification_list_bloc.dart'
 import '../../presentation/notification/cubit/notification_badge_cubit.dart'
     as _i201;
 import '../../presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart'
-    as _i741;
+    as _i742;
 import '../../presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart'
     as _i402;
 import '../../presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart'
@@ -161,8 +162,8 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       instanceName: 'dio.main',
     );
-    gh.factory<_i571.AskApi>(
-      () => _i571.AskApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    gh.factory<_i572.AskApi>(
+      () => _i572.AskApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
@@ -194,7 +195,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i886.INotificationRepository>(
       () => _i110.NotificationRepositoryImpl(gh<_i810.NotificationApi>()),
     );
-    gh.lazySingleton<_i668.IBirthPlaceRepository>(
+    gh.lazySingleton<_i669.IBirthPlaceRepository>(
       () => _i1003.BirthPlaceRepositoryImpl(gh<_i779.BirthPlaceApi>()),
     );
     gh.lazySingleton<_i242.IInterpretationPreferencesRepository>(
@@ -227,7 +228,7 @@ extension GetItInjectableX on _i174.GetIt {
       ),
     );
     gh.lazySingleton<_i704.IAskRepository>(
-      () => _i439.AskRepositoryImpl(gh<_i571.AskApi>()),
+      () => _i439.AskRepositoryImpl(gh<_i572.AskApi>()),
     );
     gh.factory<_i209.HomeTransitCubit>(
       () => _i209.HomeTransitCubit(gh<_i8.ITransitRepository>()),
@@ -251,8 +252,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(gh<_i435.OnboardingApi>()),
     );
-    gh.factory<_i741.AddressSearchBloc>(
-      () => _i741.AddressSearchBloc(gh<_i668.IBirthPlaceRepository>()),
+    gh.factory<_i742.AddressSearchBloc>(
+      () => _i742.AddressSearchBloc(gh<_i669.IBirthPlaceRepository>()),
     );
     gh.lazySingleton<_i367.IAuthRepository>(
       () => _i388.AuthRepositoryImpl(gh<_i555.AuthApi>()),
@@ -295,6 +296,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i525.IIapService>(),
         gh<_i46.IPaymentRepository>(),
       ),
+    );
+    gh.factory<_i778.UserProfileBloc>(
+      () => _i778.UserProfileBloc(gh<_i553.IUserRepository>()),
     );
     gh.lazySingleton<_i130.IConversationRepository>(
       () => _i111.ConversationRepositoryImpl(

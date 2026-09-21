@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'plan_entity.dart';
@@ -9,6 +9,7 @@ part of 'plan_entity.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $PlanEntityCopyWith<PlanEntity> get copyWith => _$PlanEntityCopyWithImpl<PlanEnt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlanEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.priceDisplay, priceDisplay) || other.priceDisplay == priceDisplay)&&(identical(other.trialDescription, trialDescription) || other.trialDescription == trialDescription));
+  final _this = this as PlanEntity;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PlanEntity&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.priceDisplay, _this.priceDisplay) || other.priceDisplay == _this.priceDisplay)&&(identical(other.trialDescription, _this.trialDescription) || other.trialDescription == _this.trialDescription));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,title,priceDisplay,trialDescription);
+int get hashCode {
+  final _this = this as PlanEntity;
+  return Object.hash(runtimeType,_this.id,_this.title,_this.priceDisplay,_this.trialDescription);
+}
 
 @override
 String toString() {
-  return 'PlanEntity(id: $id, title: $title, priceDisplay: $priceDisplay, trialDescription: $trialDescription)';
+  final _this = this as PlanEntity;
+  return 'PlanEntity(id: ${_this.id}, title: ${_this.title}, priceDisplay: ${_this.priceDisplay}, trialDescription: ${_this.trialDescription})';
 }
 
 
@@ -63,7 +69,7 @@ class _$PlanEntityCopyWithImpl<$Res>
 /// Create a copy of PlanEntity
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? priceDisplay = null,Object? trialDescription = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(PlanEntity(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,priceDisplay: null == priceDisplay ? _self.priceDisplay : priceDisplay // ignore: cast_nullable_to_non_nullable
@@ -227,16 +233,18 @@ _$PlanEntityCopyWith<_PlanEntity> get copyWith => __$PlanEntityCopyWithImpl<_Pla
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlanEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.priceDisplay, priceDisplay) || other.priceDisplay == priceDisplay)&&(identical(other.trialDescription, trialDescription) || other.trialDescription == trialDescription));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PlanEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.priceDisplay, priceDisplay) || other.priceDisplay == priceDisplay)&&(identical(other.trialDescription, trialDescription) || other.trialDescription == trialDescription));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,id,title,priceDisplay,trialDescription);
+int get hashCode {
+    return Object.hash(runtimeType,id,title,priceDisplay,trialDescription);
+}
 
 @override
 String toString() {
-  return 'PlanEntity(id: $id, title: $title, priceDisplay: $priceDisplay, trialDescription: $trialDescription)';
+    return 'PlanEntity(id: $id, title: $title, priceDisplay: $priceDisplay, trialDescription: $trialDescription)';
 }
 
 
