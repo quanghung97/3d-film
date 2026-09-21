@@ -32,6 +32,11 @@ class JournalPinForgotView extends StatelessWidget {
     );
 
     return Stack(
+      // fit.expand, not the default: a Stack sizes itself to its largest
+      // non-positioned child, and the scroll view below shrinks to its
+      // content. Without this the full-bleed background stops where the
+      // content ends and the rest of the screen renders bare.
+      fit: StackFit.expand,
       children: [
         Positioned.fill(
           child: Assets.images.pinSetupBackground.image(fit: BoxFit.cover),
@@ -44,72 +49,88 @@ class JournalPinForgotView extends StatelessWidget {
         SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 24.w),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  l10n.journalResetPinTitle,
-                  style: body.text1Intrinsic.copyWith(
-                    color: textColors.base.white,
+            // Same reasoning as the PIN entry view: Figma's gaps budget for
+            // its own text metrics, and this screen carries two paragraphs
+            // plus up to three buttons, so it scrolls rather than overflowing
+            // under a longer translation or a larger text scale.
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  // Figma `331:9715`: the same padlocked-book artwork the
+                  // locked screen uses (`image 82`, 130x168), 140dp below the
+                  // top bar. Gaps between every block are a uniform 16dp.
+                  140.verticalSpace,
+                  Assets.images.imageJournalLockedBook.image(
+                    height: 168.h,
+                    width: 130.w,
                   ),
-                ),
-                12.verticalSpace,
-                Text(
-                  l10n.journalResetPinDescription,
-                  textAlign: TextAlign.center,
-                  style: body.text4Intrinsic.copyWith(
-                    color: textColors.base.white,
-                  ),
-                ),
-                12.verticalSpace,
-                Text(
-                  l10n.journalResetPinWarning,
-                  textAlign: TextAlign.center,
-                  style: body.text4Intrinsic.copyWith(
-                    color: context.appColors.status.error,
-                  ),
-                ),
-                if (state.error != null) ...[
                   16.verticalSpace,
                   Text(
-                    _errorMessage(state.error!),
-                    key: NavJournalKey.reauthError,
+                    l10n.journalResetPinTitle,
+                    style: body.text1Intrinsic.copyWith(
+                      color: textColors.base.white,
+                    ),
+                  ),
+                  16.verticalSpace,
+                  Text(
+                    l10n.journalResetPinDescription,
+                    textAlign: TextAlign.center,
+                    style: body.text4Intrinsic.copyWith(
+                      color: textColors.base.white,
+                    ),
+                  ),
+                  if (state.error != null) ...[
+                    16.verticalSpace,
+                    Text(
+                      _errorMessage(state.error!),
+                      key: NavJournalKey.reauthError,
+                      textAlign: TextAlign.center,
+                      style: body.text4Intrinsic.copyWith(
+                        color: context.appColors.status.error,
+                      ),
+                    ),
+                  ],
+                  16.verticalSpace,
+                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
+                    SocialLoginButton(
+                      key: NavJournalKey.reauthAppleButton,
+                      label: l10n.loginContinueWithApple,
+                      icon: Assets.icons.iconApple,
+                      onPressed: isSubmitting
+                          ? null
+                          : () => dispatch(SocialAuthProvider.apple),
+                    ),
+                    16.verticalSpace,
+                  ],
+                  SocialLoginButton(
+                    key: NavJournalKey.reauthGoogleButton,
+                    label: l10n.loginContinueWithGoogle,
+                    icon: Assets.icons.iconGoogle,
+                    onPressed: isSubmitting
+                        ? null
+                        : () => dispatch(SocialAuthProvider.google),
+                  ),
+                  16.verticalSpace,
+                  SocialLoginButton(
+                    key: NavJournalKey.reauthFacebookButton,
+                    label: l10n.loginContinueWithFacebook,
+                    icon: Assets.icons.iconAppFacebook,
+                    onPressed: isSubmitting
+                        ? null
+                        : () => dispatch(SocialAuthProvider.facebook),
+                  ),
+                  // Figma places the privacy warning below the sign-in action
+                  // (y=616, after the button at y=548), not above it.
+                  16.verticalSpace,
+                  Text(
+                    l10n.journalResetPinWarning,
                     textAlign: TextAlign.center,
                     style: body.text4Intrinsic.copyWith(
                       color: context.appColors.status.error,
                     ),
                   ),
                 ],
-                24.verticalSpace,
-                if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                  SocialLoginButton(
-                    key: NavJournalKey.reauthAppleButton,
-                    label: l10n.loginContinueWithApple,
-                    icon: Assets.icons.iconApple,
-                    onPressed: isSubmitting
-                        ? null
-                        : () => dispatch(SocialAuthProvider.apple),
-                  ),
-                  16.verticalSpace,
-                ],
-                SocialLoginButton(
-                  key: NavJournalKey.reauthGoogleButton,
-                  label: l10n.loginContinueWithGoogle,
-                  icon: Assets.icons.iconGoogle,
-                  onPressed: isSubmitting
-                      ? null
-                      : () => dispatch(SocialAuthProvider.google),
-                ),
-                16.verticalSpace,
-                SocialLoginButton(
-                  key: NavJournalKey.reauthFacebookButton,
-                  label: l10n.loginContinueWithFacebook,
-                  icon: Assets.icons.iconAppFacebook,
-                  onPressed: isSubmitting
-                      ? null
-                      : () => dispatch(SocialAuthProvider.facebook),
-                ),
-              ],
+              ),
             ),
           ),
         ),
