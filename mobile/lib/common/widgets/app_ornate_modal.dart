@@ -62,7 +62,13 @@ class AppOrnateModal extends StatelessWidget {
     final textColors = context.appColors.text;
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+      // Figma `355:11549`: the ornate frame spans y=194..650 but its title
+      // starts at y=365 — the copy sits in the lower half, clear of the
+      // frame's decorative crest, rather than centred in the frame.
+      // All three modals put their title at y≈365 and description at y≈405;
+      // only the CTA block moves, following the description's height. So the
+      // top inset is fixed, not the CTA position.
+      padding: EdgeInsets.fromLTRB(24.w, 171.h, 24.w, 16.h),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,

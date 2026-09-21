@@ -135,18 +135,21 @@ void main() {
     await tester.pumpWidget(
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
-        builder: (context, _) => MaterialApp(
-          theme: AppTheme.western,
-          locale: const Locale('en'),
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          debugShowCheckedModeBanner: false,
-          // The screens read copy through the context-free `l10n` getter,
-          // which resolves AppLocalizations from the root navigator.
-          navigatorKey: rootNavigatorKey,
-          home: RepaintBoundary(
-            key: _boundary,
-            child: BlocProvider<JournalComposeBloc>.value(
+        // The boundary wraps the whole MaterialApp, not its `home`: a modal
+        // opens as a route ABOVE `home`, so a boundary inside `home` would
+        // capture the screen underneath and miss the dialog entirely.
+        builder: (context, _) => RepaintBoundary(
+          key: _boundary,
+          child: MaterialApp(
+            theme: AppTheme.western,
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            debugShowCheckedModeBanner: false,
+            // The screens read copy through the context-free `l10n` getter,
+            // which resolves AppLocalizations from the root navigator.
+            navigatorKey: rootNavigatorKey,
+            home: BlocProvider<JournalComposeBloc>.value(
               value: bloc,
               child: body,
             ),
@@ -267,7 +270,11 @@ void main() {
 
     expect(file.existsSync(), isTrue);
     svg.cache.clear();
-  });
+    // The PNG is written by the line above; what follows is teardown, and
+    // the screens' pending animations/timers keep this test alive until the
+    // runner's default 10-minute deadline. Cap it so a six-screen capture
+    // run costs seconds of dead time per screen rather than ten minutes.
+  }, timeout: const Timeout(Duration(seconds: 90)));
 }
 
 /// Opens [content] in the app's real ornate dialog frame without awaiting
@@ -275,7 +282,9 @@ void main() {
 /// Uses `AppDialogWrapper` rather than a hand-rolled `showDialog` so the
 /// capture shows the same 353x450 frame and ornate background the app does.
 void unawaitedShowDialog(WidgetTester tester, Widget content) {
-  final context = tester.element(find.byKey(_boundary));
+  // Resolved from the detail screen, not the capture boundary: the boundary
+  // now sits ABOVE MaterialApp and so has no Navigator above it.
+  final context = tester.element(find.byKey(NavJournalKey.detailScreen));
   AppDialogWrapper.showOrnamentalDialog<void>(
     context: context,
     content: content,
