@@ -2,7 +2,12 @@
 import { jest } from '@jest/globals';
 import { Test } from '@nestjs/testing';
 import { EntityManager } from '@mikro-orm/postgresql';
+import { getLoggerToken } from 'nestjs-pino';
 
+import {
+  TRANSIT_NEWS_CACHE_TTL_MS,
+  TRANSIT_NEWS_STALE_TTL_MS,
+} from '@/modules/home/constants';
 import { TransitNewsService } from '@/modules/home/services/transit-news.service';
 import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
 
@@ -53,6 +58,10 @@ async function setup(user: any, vedicRestOverrides: Record<string, any> = {}) {
       TransitNewsService,
       { provide: EntityManager, useValue: em },
       { provide: VedicRestClient, useValue: vedicRest },
+      {
+        provide: getLoggerToken(TransitNewsService.name),
+        useValue: { warn: jest.fn(), error: jest.fn(), info: jest.fn() },
+      },
     ],
   }).compile();
   return { service: moduleRef.get(TransitNewsService), em, vedicRest };
@@ -103,29 +112,211 @@ describe('TransitNewsService.getLatest', () => {
     expect(eventsArg.timezone).toBe('Asia/Ho_Chi_Minh');
   });
 
-  it('asks the partner for only the rows the hero renders, rather than a '
-    + 'fortnight it discards', async () => {
-    const { service, vedicRest } = await setup(makeUser());
-    await service.getLatest('u1');
+  it(
+    'asks the partner for only the rows the hero renders, rather than a ' +
+      'fortnight it discards',
+    async () => {
+      const { service, vedicRest } = await setup(makeUser());
+      await service.getLatest('u1');
 
-    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].limit).toBe(3);
-    expect(vedicRest.getPanchangaAspects.mock.calls[0][0].limit).toBe(3);
-  });
+      expect(vedicRest.getPanchangaEvents.mock.calls[0][0].limit).toBe(3);
+      expect(vedicRest.getPanchangaAspects.mock.calls[0][0].limit).toBe(3);
+    },
+  );
 
-  it('leaves the filterable reads on their own limit, which the hero cap '
-    + 'must not narrow', async () => {
-    const { service, vedicRest } = await setup(makeUser());
-    await service.getEvents('u1');
-    await service.getAspects('u1', { limit: 50 });
+  it(
+    'leaves the filterable reads on their own limit, which the hero cap ' +
+      'must not narrow',
+    async () => {
+      const { service, vedicRest } = await setup(makeUser());
+      await service.getEvents('u1');
+      await service.getAspects('u1', { limit: 50 });
 
-    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].limit).toBe(100);
-    expect(vedicRest.getPanchangaAspects.mock.calls[0][0].limit).toBe(50);
-  });
+      expect(vedicRest.getPanchangaEvents.mock.calls[0][0].limit).toBe(100);
+      expect(vedicRest.getPanchangaAspects.mock.calls[0][0].limit).toBe(50);
+    },
+  );
 
   it('falls back to UTC when the user has no timezone', async () => {
     const { service, vedicRest } = await setup(makeUser({ timezone: null }));
     await service.getLatest('u1');
     expect(vedicRest.getPanchangaEvents.mock.calls[0][0].timezone).toBe('UTC');
+  });
+});
+
+describe('TransitNewsService — in-day caching', () => {
+  it('serves a repeat view from cache instead of hitting the slow partner twice', async () => {
+    const { service, vedicRest } = await setup(makeUser());
+
+    const first = await service.getLatest('u1');
+    const second = await service.getLatest('u1');
+
+    expect(vedicRest.getPanchangaEvents).toHaveBeenCalledTimes(1);
+    expect(vedicRest.getPanchangaAspects).toHaveBeenCalledTimes(1);
+    expect(second.events).toEqual(first.events);
+    expect(second.aspects).toEqual(first.aspects);
+  });
+
+  it('keys the cache by window+timezone, so another timezone is a separate fetch', async () => {
+    const { service, vedicRest } = await setup(makeUser());
+
+    await service.getEvents('u1', { timezone: 'Asia/Ho_Chi_Minh' });
+    await service.getEvents('u1', { timezone: 'America/New_York' });
+
+    expect(vedicRest.getPanchangaEvents).toHaveBeenCalledTimes(2);
+  });
+
+  it('keys the cache by filters, so a different filter set is a separate fetch', async () => {
+    const { service, vedicRest } = await setup(makeUser());
+
+    await service.getEvents('u1', { planets: ['sun'] });
+    await service.getEvents('u1', { planets: ['moon'] });
+    await service.getEvents('u1', { planets: ['sun'] });
+
+    expect(vedicRest.getPanchangaEvents).toHaveBeenCalledTimes(2);
+  });
+
+  it('caches events and aspects independently (one kind must not answer for the other)', async () => {
+    const { service, vedicRest } = await setup(makeUser());
+
+    await service.getEvents('u1');
+    await service.getAspects('u1');
+
+    expect(vedicRest.getPanchangaEvents).toHaveBeenCalledTimes(1);
+    expect(vedicRest.getPanchangaAspects).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not cache a failure — the next view retries the partner', async () => {
+    const getPanchangaEvents = jest
+      .fn()
+      .mockRejectedValueOnce(new Error('partner timed out'))
+      .mockResolvedValue([{ id: 'e1' }]);
+    const { service } = await setup(makeUser(), { getPanchangaEvents });
+
+    await expect(service.getEvents('u1')).rejects.toThrow();
+    const res = await service.getEvents('u1');
+
+    expect(res.events).toHaveLength(1);
+    expect(getPanchangaEvents).toHaveBeenCalledTimes(2);
+  });
+
+  it('collapses concurrent views of the same window into ONE partner call', async () => {
+    let resolveEvents: (value: unknown) => void = () => {};
+    const inFlight = new Promise((resolve) => {
+      resolveEvents = resolve;
+    });
+    const getPanchangaEvents = jest.fn().mockReturnValue(inFlight);
+    const { service } = await setup(makeUser(), { getPanchangaEvents });
+
+    const both = Promise.all([
+      service.getEvents('u1'),
+      service.getEvents('u1'),
+    ]);
+    resolveEvents([{ id: 'e1' }]);
+    const [a, b] = await both;
+
+    expect(getPanchangaEvents).toHaveBeenCalledTimes(1);
+    expect(a.events).toEqual(b.events);
+  });
+});
+
+describe('TransitNewsService — stale fallback when the partner fails', () => {
+  /**
+   * An explicit window so the cache key stays identical across the simulated
+   * clock jump; the derived 14-day window would shift with the wall-clock date
+   * and silently become a different key, testing nothing.
+   */
+  const PINNED_WINDOW = {
+    from: '2026-09-14T00:00:00Z',
+    to: '2026-09-28T00:00:00Z',
+    timezone: 'Asia/Ho_Chi_Minh',
+  };
+
+  it('serves the previous day-old payload rather than failing the request', async () => {
+    const getPanchangaEvents = jest
+      .fn()
+      .mockResolvedValueOnce([{ id: 'cached' }])
+      .mockRejectedValue(new Error('core-vedic REST call timed out'));
+    const { service } = await setup(makeUser(), { getPanchangaEvents });
+
+    const fresh = await service.getEvents('u1', PINNED_WINDOW);
+    expect(fresh.events).toEqual([{ id: 'cached' }]);
+
+    // Expire the freshness window but stay inside the stale-retention window.
+    jest.useFakeTimers();
+    jest.setSystemTime(Date.now() + TRANSIT_NEWS_CACHE_TTL_MS + 1000);
+    try {
+      const stale = await service.getEvents('u1', PINNED_WINDOW);
+      expect(stale.events).toEqual([{ id: 'cached' }]);
+      expect(getPanchangaEvents).toHaveBeenCalledTimes(2);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('abandons an entry that has aged past the stale-retention window', async () => {
+    const getPanchangaEvents = jest
+      .fn()
+      .mockResolvedValueOnce([{ id: 'cached' }])
+      .mockRejectedValue(new Error('core-vedic REST call timed out'));
+    const { service } = await setup(makeUser(), { getPanchangaEvents });
+
+    await service.getEvents('u1', PINNED_WINDOW);
+
+    jest.useFakeTimers();
+    jest.setSystemTime(Date.now() + TRANSIT_NEWS_STALE_TTL_MS + 1000);
+    try {
+      await expect(
+        service.getEvents('u1', PINNED_WINDOW),
+      ).rejects.toMatchObject({ response: { code: 'AI-001' } });
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('reports an uncovered partner failure as AI-001/503, not a bare 500', async () => {
+    // The partner client throws a plain `VedicRestError`, which the global
+    // filter would otherwise scrub to SRV-001/500 — telling the client "we
+    // broke" when the truth is "the vedic engine is slow". AI-001 already
+    // means exactly that and the mobile client already renders it.
+    const { service } = await setup(makeUser(), {
+      getPanchangaEvents: jest
+        .fn()
+        .mockRejectedValue(new Error('core-vedic REST call timed out')),
+    });
+
+    await expect(service.getEvents('u1')).rejects.toMatchObject({
+      response: { code: 'AI-001' },
+      status: 503,
+    });
+  });
+
+  it('getLatest still answers when only ONE of the two partner calls has stale cover', async () => {
+    const getPanchangaEvents = jest
+      .fn()
+      .mockResolvedValueOnce([{ id: 'cached' }])
+      .mockRejectedValue(new Error('timed out'));
+    const { service } = await setup(makeUser(), { getPanchangaEvents });
+
+    // Both instants are the same local date in Asia/Ho_Chi_Minh (09:00 then
+    // 15:00), so the derived window — and therefore the cache key — is stable
+    // across the jump; only the entry's freshness expires.
+    jest.useFakeTimers();
+    try {
+      jest.setSystemTime(new Date('2026-09-21T02:00:00Z'));
+      await service.getLatest('u1');
+
+      jest.setSystemTime(
+        new Date('2026-09-21T02:00:00Z').getTime() +
+          TRANSIT_NEWS_CACHE_TTL_MS +
+          1000,
+      );
+      const res = await service.getLatest('u1');
+      expect(res.events).toEqual([{ id: 'cached' }]);
+      expect(res.aspects).toHaveLength(1);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
 
