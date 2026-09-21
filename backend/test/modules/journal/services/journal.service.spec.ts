@@ -605,6 +605,21 @@ describe('JournalService', () => {
       expect(otherDay.data).toHaveLength(0);
     });
 
+    it('yields an empty page for a syntactically valid but impossible date', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      await service.createEntry('user-uuid', { body: 'today' });
+
+      // The DTO regex (\d{4}-\d{2}-\d{2}) admits dates that do not exist, so
+      // the service must not hand an Invalid Date to the ORM — that would
+      // surface as a scrubbed 500 instead of an ordinary empty result.
+      const result = await service.getEntries('user-uuid', {
+        page: 1,
+        limit: 20,
+        day: '0000-00-00',
+      });
+      expect(result.data).toHaveLength(0);
+    });
+
     it('returns every entry when ?day= is omitted', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
       await service.createEntry('user-uuid', { body: 'one' });

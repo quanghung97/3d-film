@@ -66,6 +66,30 @@ class $AssetsIconsGen {
   SvgGenImage get iconGoogle =>
       const SvgGenImage('assets/icons/icon_google.svg');
 
+  /// File path: assets/icons/icon_journal_calendar_star.webp
+  AssetGenImage get iconJournalCalendarStar =>
+      const AssetGenImage('assets/icons/icon_journal_calendar_star.webp');
+
+  /// File path: assets/icons/icon_journal_calendar_today.webp
+  AssetGenImage get iconJournalCalendarToday =>
+      const AssetGenImage('assets/icons/icon_journal_calendar_today.webp');
+
+  /// File path: assets/icons/icon_journal_keypad_delete.svg
+  SvgGenImage get iconJournalKeypadDelete =>
+      const SvgGenImage('assets/icons/icon_journal_keypad_delete.svg');
+
+  /// File path: assets/icons/icon_journal_more_horizontal.svg
+  SvgGenImage get iconJournalMoreHorizontal =>
+      const SvgGenImage('assets/icons/icon_journal_more_horizontal.svg');
+
+  /// File path: assets/icons/icon_journal_quill_topbar.webp
+  AssetGenImage get iconJournalQuillTopbar =>
+      const AssetGenImage('assets/icons/icon_journal_quill_topbar.webp');
+
+  /// File path: assets/icons/icon_journal_timestamp_clock.webp
+  AssetGenImage get iconJournalTimestampClock =>
+      const AssetGenImage('assets/icons/icon_journal_timestamp_clock.webp');
+
   /// File path: assets/icons/icon_letter.png
   AssetGenImage get iconLetter =>
       const AssetGenImage('assets/icons/icon_letter.png');
@@ -160,6 +184,12 @@ class $AssetsIconsGen {
     iconClock,
     iconEditNote,
     iconGoogle,
+    iconJournalCalendarStar,
+    iconJournalCalendarToday,
+    iconJournalKeypadDelete,
+    iconJournalMoreHorizontal,
+    iconJournalQuillTopbar,
+    iconJournalTimestampClock,
     iconLetter,
     iconLineLeft,
     iconLineRight,
@@ -229,6 +259,22 @@ class $AssetsImagesGen {
   /// File path: assets/images/image_dialog_bg_lighter.svg
   SvgGenImage get imageDialogBgLighter =>
       const SvgGenImage('assets/images/image_dialog_bg_lighter.svg');
+
+  /// File path: assets/images/image_journal_button_ornate_bg.webp
+  AssetGenImage get imageJournalButtonOrnateBg =>
+      const AssetGenImage('assets/images/image_journal_button_ornate_bg.webp');
+
+  /// File path: assets/images/image_journal_locked_book.webp
+  AssetGenImage get imageJournalLockedBook =>
+      const AssetGenImage('assets/images/image_journal_locked_book.webp');
+
+  /// File path: assets/images/image_journal_paper_corner.webp
+  AssetGenImage get imageJournalPaperCorner =>
+      const AssetGenImage('assets/images/image_journal_paper_corner.webp');
+
+  /// File path: assets/images/image_journal_paper_sheet.webp
+  AssetGenImage get imageJournalPaperSheet =>
+      const AssetGenImage('assets/images/image_journal_paper_sheet.webp');
 
   /// File path: assets/images/image_lifemap_lotus.png
   AssetGenImage get imageLifemapLotus =>
@@ -348,6 +394,10 @@ class $AssetsImagesGen {
     imageCardSelectLock,
     imageDialogBgDefault,
     imageDialogBgLighter,
+    imageJournalButtonOrnateBg,
+    imageJournalLockedBook,
+    imageJournalPaperCorner,
+    imageJournalPaperSheet,
     imageLifemapLotus,
     imageLifemapStarburst,
     imageOnboardingBackground,
