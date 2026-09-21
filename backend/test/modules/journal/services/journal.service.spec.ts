@@ -64,10 +64,37 @@ function buildEm() {
       }
       return Promise.resolve(null);
     }),
+    // getCalendarMonth() reads a whole month of CalendarDay rows; `day` arrives
+    // as a {$gte,$lt} range so the fake honours those operators.
+    find: jest.fn((entity: unknown, where: Record<string, unknown>) => {
+      if (entity !== CalendarDay) return Promise.resolve([]);
+      const range = (where.day ?? {}) as { $gte?: Date; $lt?: Date };
+      return Promise.resolve(
+        state.calendarDays.filter((c) => {
+          if (c.userId !== where.userId) return false;
+          if (
+            where.hasJournal !== undefined &&
+            c.hasJournal !== where.hasJournal
+          ) {
+            return false;
+          }
+          const t = (c.day as Date).getTime();
+          if (range.$gte && t < range.$gte.getTime()) return false;
+          if (range.$lt && t >= range.$lt.getTime()) return false;
+          return true;
+        }),
+      );
+    }),
     findAndCount: jest.fn((entity: unknown, where: Record<string, unknown>) => {
       const rows =
         entity === JournalEntry
-          ? state.entries.filter((e) => e.userId === where.userId)
+          ? state.entries.filter(
+              (e) =>
+                e.userId === where.userId &&
+                // `?day=` narrows the list to one calendar day; absent means all.
+                (where.calendarDayId === undefined ||
+                  e.calendarDayId === where.calendarDayId),
+            )
           : [];
       return Promise.resolve([rows, rows.length]);
     }),
@@ -412,6 +439,182 @@ describe('JournalService', () => {
 
       await expect(
         service.createEntry('user-uuid', { body: 'hi' }),
+      ).rejects.toMatchObject({ code: 'AUTH-001', status: 401 });
+    });
+  });
+
+  describe('locked-until-in-auth-004-args', () => {
+    it('carries lockedUntil in the AUTH-004 args so the client can render the countdown', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+
+      // 3rd wrong attempt — the throw that FIRST sets the lock must already
+      // carry the freshly-assigned lockedUntil, not an empty args bag.
+      await expect(
+        service.unlock('user-uuid', { pin: '111111' }),
+      ).rejects.toBeDefined();
+      await expect(
+        service.unlock('user-uuid', { pin: '222222' }),
+      ).rejects.toBeDefined();
+
+      const onLock = await service
+        .unlock('user-uuid', { pin: '333333' })
+        .catch((e: AppException) => e);
+      expect(onLock).toBeInstanceOf(AppException);
+      expect(onLock.code).toBe('AUTH-004');
+      expect(onLock.args?.lockedUntil).toBe(
+        state.user.journalPinLockedUntil!.toISOString(),
+      );
+
+      // A later attempt inside the window reports the SAME deadline, so a
+      // client that restarts mid-lock still renders a correct countdown.
+      const whileLocked = await service
+        .unlock('user-uuid', { pin: PIN })
+        .catch((e: AppException) => e);
+      expect(whileLocked.code).toBe('AUTH-004');
+      expect(whileLocked.args?.lockedUntil).toBe(
+        state.user.journalPinLockedUntil!.toISOString(),
+      );
+    });
+
+    it('carries lockedUntil when resetPin is refused during the lock window', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      state.user.journalPinLockedUntil = new Date(
+        Date.now() + 3 * 60 * 60 * 1000,
+      );
+
+      const err = await service
+        .resetPin('user-uuid', { pin: '654321', confirmPin: '654321' })
+        .catch((e: AppException) => e);
+      expect(err.code).toBe('AUTH-004');
+      expect(err.args?.lockedUntil).toBe(
+        state.user.journalPinLockedUntil.toISOString(),
+      );
+    });
+  });
+
+  describe('entry-title', () => {
+    it('round-trips an optional title through create and returns it on the DTO', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+
+      const withTitle = await service.createEntry('user-uuid', {
+        body: 'hello',
+        title: 'Solitary Shadows',
+      });
+      expect(withTitle.title).toBe('Solitary Shadows');
+
+      // Title is optional — an entry created without one reports null rather
+      // than undefined, so the client can distinguish "no title" reliably.
+      const withoutTitle = await service.createEntry('user-uuid', {
+        body: 'untitled',
+      });
+      expect(withoutTitle.title).toBeNull();
+    });
+
+    it('updates title and body while leaving entryTimestamp/calendarDayId immutable (R-06)', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      const created = await service.createEntry('user-uuid', {
+        body: 'first',
+        title: 'Old title',
+      });
+
+      const updated = await service.updateEntry('user-uuid', created.id, {
+        body: 'second',
+        title: 'New title',
+      });
+
+      expect(updated.body).toBe('second');
+      expect(updated.title).toBe('New title');
+      expect(updated.entryTimestamp.getTime()).toBe(
+        created.entryTimestamp.getTime(),
+      );
+      expect(updated.calendarDayId).toBe(created.calendarDayId);
+    });
+
+    it('leaves an existing title untouched when the update omits it', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      const created = await service.createEntry('user-uuid', {
+        body: 'first',
+        title: 'Keep me',
+      });
+
+      const updated = await service.updateEntry('user-uuid', created.id, {
+        body: 'body only',
+      });
+
+      expect(updated.title).toBe('Keep me');
+      expect(updated.body).toBe('body only');
+    });
+  });
+
+  describe('entries-day-filter', () => {
+    it('narrows the list to a single calendar day when ?day= is supplied', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      const entry = await service.createEntry('user-uuid', { body: 'today' });
+
+      // The day the entry landed on, in the user's timezone.
+      const today = state.calendarDays[0].day as Date;
+      const todayStr = today.toISOString().slice(0, 10);
+
+      const sameDay = await service.getEntries('user-uuid', {
+        page: 1,
+        limit: 20,
+        day: todayStr,
+      });
+      expect(sameDay.data.map((e) => e.id)).toContain(entry.id);
+
+      // A day with no CalendarDay row yields an empty page, not every entry —
+      // a missing filter would silently return the whole list here.
+      const otherDay = await service.getEntries('user-uuid', {
+        page: 1,
+        limit: 20,
+        day: '1999-01-01',
+      });
+      expect(otherDay.data).toHaveLength(0);
+    });
+
+    it('returns every entry when ?day= is omitted', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      await service.createEntry('user-uuid', { body: 'one' });
+
+      const all = await service.getEntries('user-uuid', {
+        page: 1,
+        limit: 20,
+      });
+      expect(all.data).toHaveLength(1);
+    });
+  });
+
+  describe('calendar-month', () => {
+    it('returns the days of the requested month that have a journal entry', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      await service.createEntry('user-uuid', { body: 'today' });
+
+      const day = state.calendarDays[0].day as Date;
+      const month = day.toISOString().slice(0, 7); // YYYY-MM
+
+      const result = await service.getCalendarMonth('user-uuid', { month });
+
+      expect(result).toEqual([
+        { day: day.toISOString().slice(0, 10), hasJournal: true },
+      ]);
+    });
+
+    it('returns an empty list for a month with no entries', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      await service.createEntry('user-uuid', { body: 'today' });
+
+      const result = await service.getCalendarMonth('user-uuid', {
+        month: '1999-01',
+      });
+      expect(result).toEqual([]);
+    });
+
+    it('requires an unlocked journal (AUTH-001) like every other read', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      state.user.journalPinUnlockedUntil = new Date(Date.now() - 1000);
+
+      await expect(
+        service.getCalendarMonth('user-uuid', { month: '2026-10' }),
       ).rejects.toMatchObject({ code: 'AUTH-001', status: 401 });
     });
   });

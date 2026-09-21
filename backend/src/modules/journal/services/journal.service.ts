@@ -3,7 +3,7 @@ import { EntityManager } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 import { HashService } from '@common/security/services/hash.service';
 import { AppException } from '@common/exceptions';
-import { PaginationQueryDto, PaginatedResponseDto } from '@common/dto';
+import { PaginatedResponseDto, PaginationMeta } from '@common/dto';
 import { paginate } from '@common/helpers';
 import { User } from '@/modules/users/entities/user.entity';
 import { CalendarDay } from '../entities/calendar-day.entity';
@@ -14,8 +14,11 @@ import {
   JOURNAL_UNLOCK_IDLE_MS,
 } from '../constants';
 import type {
+  CalendarDayDto,
+  CalendarMonthQueryDto,
   CreateJournalEntryDto,
   JournalEntryDto,
+  ListJournalEntriesQueryDto,
   ResetPinDto,
   SetPinDto,
   UnlockDto,
@@ -75,7 +78,7 @@ export class JournalService {
     // it. Only re-auth via AuthService.social()/refresh() clears the lock, so a
     // user in the 3h lock cannot bypass it by resetting the PIN directly.
     if (this.isLocked(user)) {
-      throw new AppException('AUTH-004', 423);
+      throw this.lockedException(user);
     }
     if (dto.pin !== dto.confirmPin) {
       throw new AppException('VAL-001', 400, { reason: 'pin_mismatch' });
@@ -103,7 +106,7 @@ export class JournalService {
       });
     }
     if (this.isLocked(user)) {
-      throw new AppException('AUTH-004', 423);
+      throw this.lockedException(user);
     }
 
     const matches = await this.hashService.comparePassword(
@@ -121,7 +124,7 @@ export class JournalService {
         );
         user.journalPinWrongAttempts = 0;
         await this.em.flush();
-        throw new AppException('AUTH-004', 423);
+        throw this.lockedException(user);
       }
       user.journalPinWrongAttempts = attempts;
       await this.em.flush();
@@ -169,6 +172,7 @@ export class JournalService {
           userId: user.id,
           calendarDayId: calendarDay.id,
           body: dto.body,
+          title: dto.title,
           entryTimestamp: now,
         },
         { partial: true },
@@ -181,15 +185,34 @@ export class JournalService {
     return this.toDto(entry);
   }
 
-  /** GET /journal/entries — list a user's entries (paginated, owner-only). */
+  /**
+   * GET /journal/entries — list a user's entries (paginated, owner-only).
+   * `query.day` (YYYY-MM-DD) narrows to a single calendar day for the calendar
+   * view; a day the user has no CalendarDay row for yields an empty page.
+   */
   async getEntries(
     userId: string,
-    query: PaginationQueryDto,
+    query: ListJournalEntriesQueryDto,
   ): Promise<PaginatedResponseDto<JournalEntryDto>> {
     const user = await this.requireUser(userId);
     await this.assertUnlocked(user);
 
-    const result = await paginate(this.em, JournalEntry, { userId }, query, {
+    const where: Record<string, unknown> = { userId };
+    if (query.day) {
+      const calendarDay = await this.em.findOne(CalendarDay, {
+        userId,
+        day: new Date(`${query.day}T00:00:00.000Z`),
+      });
+      if (!calendarDay) {
+        return new PaginatedResponseDto<JournalEntryDto>(
+          [],
+          new PaginationMeta(query.page, query.limit, 0),
+        );
+      }
+      where.calendarDayId = calendarDay.id;
+    }
+
+    const result = await paginate(this.em, JournalEntry, where, query, {
       orderBy: { entryTimestamp: 'DESC', id: 'ASC' },
     });
 
@@ -199,7 +222,43 @@ export class JournalService {
     );
   }
 
-  /** PATCH /journal/entries/:id — optional update of body only. */
+  /**
+   * GET /journal/calendar — the month's day markers, so the calendar can show
+   * which days hold an entry without fetching every entry.
+   *
+   * The month boundary is resolved server-side against `user.timezone`, the same
+   * zone `createEntry()` used to pick each row's `day` (see `dayFor`). Letting
+   * the client send its own zone would offset the boundary from the stored rows
+   * and shift markers by a day for anyone whose device zone has drifted from
+   * their profile.
+   *
+   * Not paginated: a month is bounded at 31 rows (`backend-database-access`
+   * bounded-result rule), and the calendar needs the whole month at once.
+   */
+  async getCalendarMonth(
+    userId: string,
+    query: CalendarMonthQueryDto,
+  ): Promise<CalendarDayDto[]> {
+    const user = await this.requireUser(userId);
+    await this.assertUnlocked(user);
+
+    const [year, month] = query.month.split('-').map(Number);
+    const start = new Date(Date.UTC(year, month - 1, 1));
+    const end = new Date(Date.UTC(year, month, 1)); // exclusive
+
+    const days = await this.em.find(
+      CalendarDay,
+      { userId, day: { $gte: start, $lt: end }, hasJournal: true },
+      { orderBy: { day: 'ASC' } },
+    );
+
+    return days.map((d) => ({
+      day: d.day.toISOString().slice(0, 10),
+      hasJournal: d.hasJournal,
+    }));
+  }
+
+  /** PATCH /journal/entries/:id — update body, and title when supplied. */
   async updateEntry(
     userId: string,
     id: string,
@@ -213,6 +272,10 @@ export class JournalService {
       throw new AppException('RES-001', 404);
     }
     entry.body = dto.body; // re-encrypted on flush via EncryptedType
+    // Omitting `title` keeps the stored one — only an explicit value replaces it.
+    if (dto.title !== undefined) {
+      entry.title = dto.title;
+    }
     await this.em.flush();
     return this.toDto(entry);
   }
@@ -265,6 +328,18 @@ export class JournalService {
       !!user.journalPinLockedUntil &&
       user.journalPinLockedUntil.getTime() > Date.now()
     );
+  }
+
+  /**
+   * AUTH-004 carrying the lock deadline. Without `lockedUntil` the client can
+   * only guess how long the 3h lockout has left — a guess that breaks across an
+   * app restart or a device change, since the counter lives on the user row.
+   * Call this only where the lock is known to be set.
+   */
+  private lockedException(user: User): AppException {
+    return new AppException('AUTH-004', 423, {
+      lockedUntil: user.journalPinLockedUntil?.toISOString(),
+    });
   }
 
   /**
@@ -359,6 +434,9 @@ export class JournalService {
       id: entry.id,
       calendarDayId: entry.calendarDayId,
       body: entry.body, // decrypted transparently by EncryptedType on read
+      // Normalized to null so "no title" is one value on the wire, not
+      // undefined-vs-null depending on how the row was written.
+      title: entry.title ?? null,
       entryTimestamp: entry.entryTimestamp,
       createdAt: entry.createdAt,
       updatedAt: entry.updatedAt,

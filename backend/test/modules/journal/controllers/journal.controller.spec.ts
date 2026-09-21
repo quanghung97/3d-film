@@ -6,6 +6,10 @@ import { JournalController } from '@/modules/journal/controllers/journal.control
 import { JournalService } from '@/modules/journal/services/journal.service';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { PaginationQueryDto } from '@common/dto';
+import {
+  CalendarMonthQueryDto,
+  ListJournalEntriesQueryDto,
+} from '@/modules/journal/dto';
 
 const USER_ID = '11111111-1111-1111-1111-111111111111';
 
@@ -16,6 +20,7 @@ describe('JournalController', () => {
     unlock: jest.fn(),
     resetPin: jest.fn(),
     getEntries: jest.fn(),
+    getCalendarMonth: jest.fn(),
     createEntry: jest.fn(),
     updateEntry: jest.fn(),
     deleteEntry: jest.fn(),
@@ -78,6 +83,34 @@ describe('JournalController', () => {
       journalService.getEntries.mockResolvedValue(expected);
       const result = await controller.getEntries(USER_ID, query);
       expect(journalService.getEntries).toHaveBeenCalledWith(USER_ID, query);
+      expect(result).toBe(expected);
+    });
+
+    it('forwards the optional ?day= filter through to the service', async () => {
+      const query = new ListJournalEntriesQueryDto();
+      query.page = 1;
+      query.limit = 20;
+      query.day = '2026-10-19';
+      journalService.getEntries.mockResolvedValue({ data: [], meta: {} });
+      await controller.getEntries(USER_ID, query);
+      expect(journalService.getEntries).toHaveBeenCalledWith(
+        USER_ID,
+        expect.objectContaining({ day: '2026-10-19' }),
+      );
+    });
+  });
+
+  describe('GET journal/calendar', () => {
+    it('delegates to JournalService.getCalendarMonth with the caller id and query', async () => {
+      const query = new CalendarMonthQueryDto();
+      query.month = '2026-10';
+      const expected = [{ day: '2026-10-19', hasJournal: true }];
+      journalService.getCalendarMonth.mockResolvedValue(expected);
+      const result = await controller.getCalendarMonth(USER_ID, query);
+      expect(journalService.getCalendarMonth).toHaveBeenCalledWith(
+        USER_ID,
+        query,
+      );
       expect(result).toBe(expected);
     });
   });

@@ -19,12 +19,13 @@ import {
 } from '@nestjs/swagger';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators';
-import { PaginationQueryDto } from '@common/dto';
 
 import { JournalService } from '../services/journal.service';
 import {
+  CalendarMonthQueryDto,
   CreateJournalEntryDto,
   JournalEntryIdParamDto,
+  ListJournalEntriesQueryDto,
   ResetPinDto,
   SetPinDto,
   UnlockDto,
@@ -104,9 +105,21 @@ export class JournalController {
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   getEntries(
     @CurrentUserId() userId: string,
-    @Query() query: PaginationQueryDto,
+    @Query() query: ListJournalEntriesQueryDto,
   ) {
     return this.journalService.getEntries(userId, query);
+  }
+
+  @Get('calendar')
+  @ApiOperation({ summary: "A month's journal day markers (owner-only)" })
+  @ApiResponse({ status: 200, description: 'Days of the month with an entry' })
+  @ApiResponse({ status: 400, description: 'VAL-001 — journal PIN required' })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT / locked' })
+  getCalendarMonth(
+    @CurrentUserId() userId: string,
+    @Query() query: CalendarMonthQueryDto,
+  ) {
+    return this.journalService.getCalendarMonth(userId, query);
   }
 
   @Post('entries')
