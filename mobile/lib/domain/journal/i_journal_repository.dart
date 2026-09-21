@@ -1,0 +1,55 @@
+import 'entities/journal_calendar_day.dart';
+import 'entities/journal_entry.dart';
+import 'entities/journal_entry_page.dart';
+
+/// Domain operations currently supported by the Journal data slice (F04).
+///
+/// The journal is never paywalled (PRIN-003). Every entry operation requires
+/// the PIN to have been set and the session unlocked; the backend enforces
+/// this server-side and reports it as `AUTH-001`/`VAL-001`/`AUTH-004`
+/// (surfaced as `ApiExceptionKind.locked`) — this contract does not
+/// duplicate that state machine client-side.
+abstract interface class IJournalRepository {
+  /// Default number of journal entries requested by a page.
+  static const defaultPageSize = 20;
+
+  /// Sets the journal PIN for the first time.
+  Future<void> setPin({required String pin, required String confirmPin});
+
+  /// Unlocks the journal session with the PIN. Throws a locked failure
+  /// (`ApiExceptionKind.locked`) after too many wrong attempts.
+  Future<void> unlock({required String pin});
+
+  /// Forgot-PIN recovery: overwrites the PIN after re-authentication.
+  Future<void> resetPin({required String pin, required String confirmPin});
+
+  /// Lists the authenticated user's journal entries, newest first.
+  ///
+  /// [day] (`YYYY-MM-DD`) narrows the page to entries created that calendar
+  /// day, resolved server-side in the user's timezone.
+  Future<JournalEntryPage> getEntries({
+    int page = 1,
+    int limit = defaultPageSize,
+    String? day,
+  });
+
+  /// Reads the day markers for one calendar [month] (`YYYY-MM`).
+  Future<List<JournalCalendarDay>> getCalendarMonth(String month);
+
+  /// Creates a journal entry. The server always stamps [JournalEntry.entryTimestamp]
+  /// with the current time; a backdated client value is rejected.
+  Future<JournalEntry> createEntry({required String body, String? title});
+
+  /// Updates an existing entry's body and title.
+  Future<JournalEntry> updateEntry(
+    String id, {
+    required String body,
+    String? title,
+  });
+
+  /// Hard-deletes a journal entry. No undo.
+  Future<void> deleteEntry(String id);
+
+  /// Toggles the user's AI journal read opt-in and returns the new value.
+  Future<bool> toggleAiOptin();
+}
