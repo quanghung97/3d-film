@@ -47,6 +47,18 @@
       }
     }
   },
+  "pinRequiredError": {
+    "success": false,
+    "message": "Invalid data",
+    "data": null,
+    "error": {
+      "code": "VAL-001",
+      "fields": {},
+      "meta": {
+        "reason": "journal_pin_required"
+      }
+    }
+  },
   "unlockRequiredError": {
     "success": false,
     "message": "Your journal is locked. Enter your PIN to continue",

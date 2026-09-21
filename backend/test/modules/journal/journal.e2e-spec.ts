@@ -86,10 +86,18 @@ describe('Journal (e2e)', () => {
   });
 
   it('GET /api/v1/journal/entries is gated until a PIN is set -> 400 (VAL-001)', async () => {
-    await request(app.getHttpServer())
+    const res = await request(app.getHttpServer())
       .get('/api/v1/journal/entries')
       .set('Authorization', `Bearer ${token}`)
       .expect(400);
+
+    // The journal gate distinguishes "no PIN yet" from "PIN set, locked" by
+    // reading `error.meta.reason` off this body — VAL-001 alone is far too
+    // generic to route on. Captured so a change to that reason string, or to
+    // whether args reach the client at all, fails here rather than silently
+    // sending every user to the create-a-PIN screen.
+    expect(res.body.error.meta).toEqual({ reason: 'journal_pin_required' });
+    assertWireGolden('pinRequiredError', res.body);
   });
 
   it('POST /api/v1/journal/pin rejects a mismatch -> 400 (VAL-001)', async () => {
