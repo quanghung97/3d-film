@@ -28,4 +28,30 @@ abstract final class NavJournalKey {
   static const reauthError = ValueKey<String>('journal.reauthError');
   static const successModal = ValueKey<String>('journal.successModal');
   static const successCta = ValueKey<String>('journal.successCta');
+
+  // -- list / calendar (G-10..G-13) -----------------------------------------
+  static const listScreen = ValueKey<String>('journal.listScreen');
+  static const listScrollable = ValueKey<String>('journal.listScrollable');
+  static const tabChronicle = ValueKey<String>('journal.tabChronicle');
+  static const tabTimeWheel = ValueKey<String>('journal.tabTimeWheel');
+  static const emptyState = ValueKey<String>('journal.emptyState');
+  static const emptyCta = ValueKey<String>('journal.emptyCta');
+
+  static ValueKey<String> entryCard(String id) =>
+      ValueKey<String>('journal.entryCard.$id');
+
+  static const calendarMonth = ValueKey<String>('journal.calendarMonth');
+  static const calendarPrevMonth = ValueKey<String>(
+    'journal.calendarPrevMonth',
+  );
+  static const calendarNextMonth = ValueKey<String>(
+    'journal.calendarNextMonth',
+  );
+
+  static ValueKey<String> calendarDay(DateTime d) =>
+      ValueKey<String>('journal.calendarDay.${d.toIso8601String()}');
+
+  static const calendarDayEntriesEmpty = ValueKey<String>(
+    'journal.calendarDayEntriesEmpty',
+  );
 }

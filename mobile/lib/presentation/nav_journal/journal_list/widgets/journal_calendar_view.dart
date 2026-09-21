@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+import 'package:lifelight/common/widgets/app_calendar_month.dart';
+import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
+import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
+import 'package:lifelight/domain/journal/entities/journal_entry.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_entry_calendar_card.dart';
+import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+
+/// Time Wheel tab (G-13): month calendar plus the selected day's entries.
+class JournalCalendarView extends StatelessWidget {
+  const JournalCalendarView({
+    required this.month,
+    required this.calendarDays,
+    required this.selectedDay,
+    required this.dayEntriesStatus,
+    required this.dayEntries,
+    required this.onDaySelected,
+    required this.onPrevMonth,
+    required this.onNextMonth,
+    super.key,
+  });
+
+  final DateTime month;
+  final List<JournalCalendarDay> calendarDays;
+  final DateTime? selectedDay;
+  final AppBlocStatus dayEntriesStatus;
+  final List<JournalEntry> dayEntries;
+  final ValueChanged<DateTime> onDaySelected;
+  final VoidCallback onPrevMonth;
+  final VoidCallback onNextMonth;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = context.appColors;
+
+    final hasJournalDays = calendarDays
+        .where((d) => d.hasJournal)
+        .map(_parseDay)
+        .whereType<DateTime>()
+        .toSet();
+
+    return SingleChildScrollView(
+      child: Column(
+        children: [
+          AppCalendarMonth(
+            key: NavJournalKey.calendarMonth,
+            month: month,
+            hasJournalDays: hasJournalDays,
+            selectedDay: selectedDay,
+            onDaySelected: onDaySelected,
+            onPrevMonth: onPrevMonth,
+            onNextMonth: onNextMonth,
+            prevMonthKey: NavJournalKey.calendarPrevMonth,
+            nextMonthKey: NavJournalKey.calendarNextMonth,
+            dayKeyBuilder: NavJournalKey.calendarDay,
+            weekdayLabels: [
+              l10n.journalCalendarWeekdaySu,
+              l10n.journalCalendarWeekdayMo,
+              l10n.journalCalendarWeekdayTu,
+              l10n.journalCalendarWeekdayWe,
+              l10n.journalCalendarWeekdayTh,
+              l10n.journalCalendarWeekdayFr,
+              l10n.journalCalendarWeekdaySa,
+            ],
+          ),
+          SizedBox(height: AppSpacing.xl),
+          if (selectedDay != null) _buildDayEntries(context, l10n, colors),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDayEntries(
+    BuildContext context,
+    AppLocalizations l10n,
+    AppColors colors,
+  ) {
+    if (dayEntriesStatus.isLoading) {
+      return const Center(child: AppCircularProgress(size: 24));
+    }
+    if (dayEntries.isEmpty) {
+      return Text(
+        l10n.journalCalendarDayEntriesEmpty,
+        key: NavJournalKey.calendarDayEntriesEmpty,
+        style: context.textTheme.body.text4Intrinsic.copyWith(
+          color: colors.text.base.whiteSecondary,
+        ),
+      );
+    }
+    return Column(
+      children: [
+        for (final entry in dayEntries) ...[
+          JournalEntryCalendarCard(
+            key: NavJournalKey.entryCard(entry.id),
+            entry: entry,
+          ),
+          SizedBox(height: AppSpacing.md),
+        ],
+      ],
+    );
+  }
+
+  DateTime? _parseDay(JournalCalendarDay day) {
+    final parts = day.day.split('-');
+    if (parts.length != 3) return null;
+    final year = int.tryParse(parts[0]);
+    final month = int.tryParse(parts[1]);
+    final dayOfMonth = int.tryParse(parts[2]);
+    if (year == null || month == null || dayOfMonth == null) return null;
+    return DateTime(year, month, dayOfMonth);
+  }
+}

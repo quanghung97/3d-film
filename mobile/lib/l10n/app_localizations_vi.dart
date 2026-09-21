@@ -1114,6 +1114,52 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lượt đăng nhập này thuộc về một tài khoản khác. Hãy đăng nhập bằng tài khoản có nhật ký bạn muốn mở khóa.';
 
   @override
+  String get journalListTitle => 'Nhật Ký';
+
+  @override
+  String get journalListSubtitle => 'Hộp thư tư vấn Vệ Đà';
+
+  @override
+  String get journalTabChronicleList => 'Danh Sách Biên Niên';
+
+  @override
+  String get journalTabTimeWheel => 'Bánh Xe Thời Gian';
+
+  @override
+  String get journalEmptyTitle => 'Nhật ký của bạn đang chờ.';
+
+  @override
+  String get journalEmptyDescription =>
+      'Ghi lại suy nghĩ, cảm xúc, giấc mơ hay chiêm nghiệm của bạn. Mỗi mục ghi chép sẽ trở thành một phần hành trình cá nhân của bạn.';
+
+  @override
+  String get journalEmptyCta => 'Viết nhật ký đầu tiên';
+
+  @override
+  String get journalCalendarWeekdaySu => 'CN';
+
+  @override
+  String get journalCalendarWeekdayMo => 'T2';
+
+  @override
+  String get journalCalendarWeekdayTu => 'T3';
+
+  @override
+  String get journalCalendarWeekdayWe => 'T4';
+
+  @override
+  String get journalCalendarWeekdayTh => 'T5';
+
+  @override
+  String get journalCalendarWeekdayFr => 'T6';
+
+  @override
+  String get journalCalendarWeekdaySa => 'T7';
+
+  @override
+  String get journalCalendarDayEntriesEmpty => 'Không có mục nào cho ngày này.';
+
+  @override
   String get askLetterListTitle => 'Những lá thư của bạn';
 
   @override

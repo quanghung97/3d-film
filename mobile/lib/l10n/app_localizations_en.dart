@@ -1106,6 +1106,52 @@ class AppLocalizationsEn extends AppLocalizations {
       'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.';
 
   @override
+  String get journalListTitle => 'Journal List';
+
+  @override
+  String get journalListSubtitle => 'Vedic counsel inbox';
+
+  @override
+  String get journalTabChronicleList => 'Chronicle List';
+
+  @override
+  String get journalTabTimeWheel => 'Time Wheel';
+
+  @override
+  String get journalEmptyTitle => 'Your journal is waiting.';
+
+  @override
+  String get journalEmptyDescription =>
+      'Capture your thoughts, emotions, dreams, or reflections. Every entry becomes part of your personal journey.';
+
+  @override
+  String get journalEmptyCta => 'Write your first journal';
+
+  @override
+  String get journalCalendarWeekdaySu => 'Su';
+
+  @override
+  String get journalCalendarWeekdayMo => 'Mo';
+
+  @override
+  String get journalCalendarWeekdayTu => 'Tu';
+
+  @override
+  String get journalCalendarWeekdayWe => 'We';
+
+  @override
+  String get journalCalendarWeekdayTh => 'Th';
+
+  @override
+  String get journalCalendarWeekdayFr => 'Fr';
+
+  @override
+  String get journalCalendarWeekdaySa => 'Sa';
+
+  @override
+  String get journalCalendarDayEntriesEmpty => 'No entries for this day.';
+
+  @override
   String get askLetterListTitle => 'Your Letters';
 
   @override

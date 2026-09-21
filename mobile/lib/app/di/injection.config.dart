@@ -88,6 +88,8 @@ import '../../presentation/nav_conversation/conversation_list/bloc/conversation_
 import '../../presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart'
     as _i209;
 import '../../presentation/nav_journal/bloc/journal_gate_bloc.dart' as _i237;
+import '../../presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart'
+    as _i118;
 import '../../presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart'
     as _i988;
 import '../../presentation/notification/bloc/notification_list_bloc.dart'
@@ -261,6 +263,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(gh<_i435.OnboardingApi>()),
+    );
+    gh.factory<_i118.JournalListBloc>(
+      () => _i118.JournalListBloc(gh<_i794.IJournalRepository>()),
     );
     gh.factory<_i742.AddressSearchBloc>(
       () => _i742.AddressSearchBloc(gh<_i669.IBirthPlaceRepository>()),

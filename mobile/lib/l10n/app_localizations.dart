@@ -2000,6 +2000,96 @@ abstract class AppLocalizations {
   /// **'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.'**
   String get journalReauthAccountMismatchError;
 
+  /// G-10 top-bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Journal List'**
+  String get journalListTitle;
+
+  /// G-10 top-bar subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Vedic counsel inbox'**
+  String get journalListSubtitle;
+
+  /// G-10/G-13 segmented tab label for the entry list view
+  ///
+  /// In en, this message translates to:
+  /// **'Chronicle List'**
+  String get journalTabChronicleList;
+
+  /// G-10/G-13 segmented tab label for the calendar view
+  ///
+  /// In en, this message translates to:
+  /// **'Time Wheel'**
+  String get journalTabTimeWheel;
+
+  /// G-11/G-12 empty-state title
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal is waiting.'**
+  String get journalEmptyTitle;
+
+  /// G-11/G-12 empty-state supporting copy
+  ///
+  /// In en, this message translates to:
+  /// **'Capture your thoughts, emotions, dreams, or reflections. Every entry becomes part of your personal journey.'**
+  String get journalEmptyDescription;
+
+  /// G-11/G-12 empty-state primary action
+  ///
+  /// In en, this message translates to:
+  /// **'Write your first journal'**
+  String get journalEmptyCta;
+
+  /// Calendar weekday header abbreviation, Sunday
+  ///
+  /// In en, this message translates to:
+  /// **'Su'**
+  String get journalCalendarWeekdaySu;
+
+  /// Calendar weekday header abbreviation, Monday
+  ///
+  /// In en, this message translates to:
+  /// **'Mo'**
+  String get journalCalendarWeekdayMo;
+
+  /// Calendar weekday header abbreviation, Tuesday
+  ///
+  /// In en, this message translates to:
+  /// **'Tu'**
+  String get journalCalendarWeekdayTu;
+
+  /// Calendar weekday header abbreviation, Wednesday
+  ///
+  /// In en, this message translates to:
+  /// **'We'**
+  String get journalCalendarWeekdayWe;
+
+  /// Calendar weekday header abbreviation, Thursday
+  ///
+  /// In en, this message translates to:
+  /// **'Th'**
+  String get journalCalendarWeekdayTh;
+
+  /// Calendar weekday header abbreviation, Friday
+  ///
+  /// In en, this message translates to:
+  /// **'Fr'**
+  String get journalCalendarWeekdayFr;
+
+  /// Calendar weekday header abbreviation, Saturday
+  ///
+  /// In en, this message translates to:
+  /// **'Sa'**
+  String get journalCalendarWeekdaySa;
+
+  /// G-13 shown under the calendar when the selected day has no entries
+  ///
+  /// In en, this message translates to:
+  /// **'No entries for this day.'**
+  String get journalCalendarDayEntriesEmpty;
+
   /// Ask letter inbox title
   ///
   /// In en, this message translates to:
