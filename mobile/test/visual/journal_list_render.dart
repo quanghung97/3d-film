@@ -59,7 +59,8 @@ final _referenceMonth = DateTime(2026, 10);
 JournalEntry _entry(int index) => JournalEntry(
   id: 'entry-$index',
   calendarDayId: 'day-$index',
-  body: 'Solitary shadows stretch across the evening sky, and the quiet '
+  body:
+      'Solitary shadows stretch across the evening sky, and the quiet '
       'settles in for the night.',
   title: index.isEven ? 'Evening Reflection' : null,
   entryTimestamp: _fixedNow.subtract(Duration(days: index)),
@@ -110,8 +111,9 @@ void main() {
             : const <JournalEntry>[],
         calendarDays: screen == 'calendar'
             ? <JournalCalendarDay>[
-                const JournalCalendarDay(day: '2026-10-19', hasJournal: true),
+                // The stars Figma `341:10344` draws: Oct 2 and Oct 6.
                 const JournalCalendarDay(day: '2026-10-02', hasJournal: true),
+                const JournalCalendarDay(day: '2026-10-06', hasJournal: true),
               ]
             : const <JournalCalendarDay>[],
       ),
@@ -177,7 +179,8 @@ void main() {
         }
       }
       if (screen == 'calendar') {
-        bloc.add(JournalListEvent.calendarDaySelected(DateTime(2026, 10, 19)));
+        // Figma selects Oct 14 and labels the section `Oct 14, 2026`.
+        bloc.add(JournalListEvent.calendarDaySelected(DateTime(2026, 10, 14)));
         for (var frame = 0; frame < 8; frame++) {
           await tester.pump(const Duration(milliseconds: 32));
         }

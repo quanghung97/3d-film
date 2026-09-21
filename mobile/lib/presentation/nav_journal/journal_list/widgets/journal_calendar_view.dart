@@ -49,7 +49,12 @@ class JournalCalendarView extends StatelessWidget {
         .toSet();
 
     return SingleChildScrollView(
+      // Figma `341:10344`: every element in this tab spans x=16..374 — the
+      // panel, the day label and the entry cards all sit inside a 16dp
+      // gutter rather than bleeding to the screen edge.
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // Figma `363:12018` wraps the grid in DialogBg (`720:9110`) — the
           // parchment panel. Without it the month sits on the bare starfield
@@ -87,7 +92,9 @@ class JournalCalendarView extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: AppSpacing.xl),
+          // Figma `341:10344`: the panel ends at y=543 and
+          // `date-preview-section` starts at y=606.
+          SizedBox(height: 63.h),
           if (selectedDay != null) _buildDayEntries(context, l10n, colors),
         ],
       ),
@@ -126,7 +133,8 @@ class JournalCalendarView extends StatelessWidget {
             color: colors.text.base.white,
           ),
         ),
-        SizedBox(height: AppSpacing.xxl),
+        // Figma: the label ends at y=626 and the card starts at y=638.
+        SizedBox(height: AppSpacing.md),
         for (final entry in dayEntries) ...[
           JournalEntryCalendarCard(
             key: NavJournalKey.entryCard(entry.id),

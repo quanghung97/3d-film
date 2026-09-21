@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
@@ -41,7 +42,9 @@ class JournalEntryCalendarCard extends StatelessWidget {
         ),
         const Positioned.fill(child: AppCardBg(isActive: false)),
         Padding(
-          padding: EdgeInsets.all(AppSpacing.md),
+          // Figma `341:10344`: the card spans y=638..766 around content at
+          // y=658..746 and x=32..358 — 20dp vertical, 16dp horizontal.
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -70,7 +73,8 @@ class JournalEntryCalendarCard extends StatelessWidget {
               // the card is a preview of the entry, not just its heading.
               Text(
                 entry.body,
-                maxLines: 4,
+                // Figma draws a 62dp body block at 12/140% — three lines.
+                maxLines: 3,
                 overflow: TextOverflow.ellipsis,
                 style: body.text5Intrinsic128.copyWith(
                   color: colors.text.muted,
