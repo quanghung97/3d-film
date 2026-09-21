@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
@@ -130,8 +132,10 @@ class _ChronicleBody extends StatelessWidget {
     if (state.entries.isNotEmpty) {
       return JournalListContent(
         entries: state.entries,
-        // PR6 wires the detail route; there is nowhere to navigate yet.
-        onOpenEntry: (_) {},
+        onOpenEntry: (id) {
+          final entry = state.entries.firstWhere((e) => e.id == id);
+          context.push(Routes.journalDetail, extra: entry);
+        },
         onRefresh: () async {
           final completed = bloc.stream.firstWhere((s) => !s.status.isLoading);
           bloc.add(const JournalListEvent.refreshed());
@@ -147,8 +151,7 @@ class _ChronicleBody extends StatelessWidget {
         title: l10n.journalEmptyTitle,
         description: l10n.journalEmptyDescription,
         ctaLabel: l10n.journalEmptyCta,
-        // PR6 wires the compose route.
-        onCta: () {},
+        onCta: () => context.push(Routes.journalCompose),
       );
     }
     return const SizedBox.shrink();

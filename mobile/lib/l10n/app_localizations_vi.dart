@@ -1160,6 +1160,66 @@ class AppLocalizationsVi extends AppLocalizations {
   String get journalCalendarDayEntriesEmpty => 'Không có mục nào cho ngày này.';
 
   @override
+  String get journalComposeWriteTitle => 'Viết Nhật Ký';
+
+  @override
+  String get journalComposeEditTitle => 'Sửa Nhật Ký';
+
+  @override
+  String get journalComposeSave => 'Lưu';
+
+  @override
+  String get journalComposeTitlePlaceholder => 'Tiêu đề (không bắt buộc)';
+
+  @override
+  String get journalComposeBodyPlaceholder => 'Viết những gì bạn đang nghĩ...';
+
+  @override
+  String get journalDetailTitle => 'Xem Nhật Ký';
+
+  @override
+  String get journalDetailEditCta => 'Sửa nhật ký';
+
+  @override
+  String get journalDeleteConfirmTitle => 'Xoá mục nhật ký?';
+
+  @override
+  String get journalDeleteConfirmDescription =>
+      'Mục này sẽ bị xoá vĩnh viễn khỏi sổ vũ trụ của bạn. Không thể hoàn tác.';
+
+  @override
+  String get journalDeleteConfirmCancelCta => 'Huỷ';
+
+  @override
+  String get journalDeleteConfirmCta => 'Xoá';
+
+  @override
+  String get journalSaveConfirmTitle => 'Đã lưu nhật ký';
+
+  @override
+  String get journalSaveConfirmDescription =>
+      'Dòng suy ngẫm của bạn luôn sẵn sàng mỗi khi bạn muốn đọc lại.';
+
+  @override
+  String get journalSaveConfirmSaveCta => 'Xem nhật ký';
+
+  @override
+  String get journalSaveConfirmDiscardCta => 'Về danh sách';
+
+  @override
+  String get journalCancelTitle => 'Huỷ bỏ nhật ký của bạn?';
+
+  @override
+  String get journalCancelDescription =>
+      'Suy ngẫm của bạn là điều thiêng liêng. Huỷ bỏ sẽ mất nó vĩnh viễn.';
+
+  @override
+  String get journalCancelKeepWritingCta => 'Tiếp tục viết';
+
+  @override
+  String get journalCancelDiscardCta => 'Huỷ bỏ nhật ký';
+
+  @override
   String get askLetterListTitle => 'Những lá thư của bạn';
 
   @override

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
@@ -35,7 +37,100 @@ Widget _harness(JournalListBloc bloc) => ScreenUtilPlusInit(
   ),
 );
 
+Widget _routerHarness(JournalListBloc bloc, GoRouter router) =>
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp.router(
+        theme: AppTheme.western,
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    );
+
+GoRouter _listRouter(JournalListBloc bloc) => GoRouter(
+  initialLocation: Routes.home,
+  routes: [
+    GoRoute(
+      path: Routes.home,
+      builder: (context, state) => BlocProvider.value(
+        value: bloc,
+        child: const Scaffold(body: JournalListScreen()),
+      ),
+    ),
+    GoRoute(
+      path: Routes.journalDetail,
+      builder: (context, state) =>
+          const Scaffold(body: Text('detail-route-placeholder')),
+    ),
+    GoRoute(
+      path: Routes.journalCompose,
+      builder: (context, state) =>
+          const Scaffold(body: Text('compose-route-placeholder')),
+    ),
+  ],
+);
+
 void main() {
+  testWidgets('tapping an entry navigates to the detail route (PR6 wiring)', (
+    tester,
+  ) async {
+    final entry = _entry('a');
+    final repo = _FakeJournalRepository(
+      entriesPage1: JournalEntryPage(
+        entries: [entry],
+        page: 1,
+        limit: 20,
+        total: 1,
+        totalPages: 1,
+        hasNextPage: false,
+        hasPrevPage: false,
+      ),
+    );
+    final bloc = JournalListBloc(repo);
+    addTearDown(bloc.close);
+    final router = _listRouter(bloc);
+
+    await tester.pumpWidget(_routerHarness(bloc, router));
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.byKey(NavJournalKey.entryCard('a')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('detail-route-placeholder'), findsOneWidget);
+  });
+
+  testWidgets(
+    'tapping the empty-state CTA navigates to the compose route (PR6 wiring)',
+    (tester) async {
+      final repo = _FakeJournalRepository(
+        entriesPage1: const JournalEntryPage(
+          entries: [],
+          page: 1,
+          limit: 20,
+          total: 0,
+          totalPages: 0,
+          hasNextPage: false,
+          hasPrevPage: false,
+        ),
+      );
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+      final router = _listRouter(bloc);
+
+      await tester.pumpWidget(_routerHarness(bloc, router));
+      await tester.pump();
+      await tester.pump();
+
+      await tester.ensureVisible(find.byKey(NavJournalKey.emptyCta));
+      await tester.tap(find.byKey(NavJournalKey.emptyCta));
+      await tester.pumpAndSettle();
+
+      expect(find.text('compose-route-placeholder'), findsOneWidget);
+    },
+  );
+
   testWidgets('shows the Chronicle List entries without any title (D-2)', (
     tester,
   ) async {
@@ -139,43 +234,39 @@ void main() {
     },
   );
 
-  testWidgets(
-    'selecting a day with no entries shows the day-empty message',
-    (tester) async {
-      final today = DateTime.now();
-      final selectedDay = DateTime(today.year, today.month, 3);
-      final repo = _FakeJournalRepository(
-        entriesPage1: const JournalEntryPage(
-          entries: [],
-          page: 1,
-          limit: 20,
-          total: 0,
-          totalPages: 0,
-          hasNextPage: false,
-          hasPrevPage: false,
-        ),
-      );
-      final bloc = JournalListBloc(repo);
-      addTearDown(bloc.close);
+  testWidgets('selecting a day with no entries shows the day-empty message', (
+    tester,
+  ) async {
+    final today = DateTime.now();
+    final selectedDay = DateTime(today.year, today.month, 3);
+    final repo = _FakeJournalRepository(
+      entriesPage1: const JournalEntryPage(
+        entries: [],
+        page: 1,
+        limit: 20,
+        total: 0,
+        totalPages: 0,
+        hasNextPage: false,
+        hasPrevPage: false,
+      ),
+    );
+    final bloc = JournalListBloc(repo);
+    addTearDown(bloc.close);
 
-      await tester.pumpWidget(_harness(bloc));
-      await tester.pump();
-      await tester.pump();
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pump();
+    await tester.pump();
 
-      await tester.tap(find.byKey(NavJournalKey.tabTimeWheel));
-      await tester.pump();
-      await tester.pump();
+    await tester.tap(find.byKey(NavJournalKey.tabTimeWheel));
+    await tester.pump();
+    await tester.pump();
 
-      await tester.tap(find.byKey(NavJournalKey.calendarDay(selectedDay)));
-      await tester.pump();
-      await tester.pump();
+    await tester.tap(find.byKey(NavJournalKey.calendarDay(selectedDay)));
+    await tester.pump();
+    await tester.pump();
 
-      expect(
-        find.byKey(NavJournalKey.calendarDayEntriesEmpty),
-        findsOneWidget,
-      );
-    },
-  );
+    expect(find.byKey(NavJournalKey.calendarDayEntriesEmpty), findsOneWidget);
+  });
 }
 
 final class _FakeJournalRepository implements IJournalRepository {

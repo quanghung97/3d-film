@@ -134,29 +134,30 @@ void main() {
     },
   );
 
-  testWidgets('a Pro user navigating to the paywall gets Current Subscription', (
-    tester,
-  ) async {
-    await sl.reset();
-    sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
-    _registerNotificationBadgeCubit();
-    addTearDown(sl.reset);
+  testWidgets(
+    'a Pro user navigating to the paywall gets Current Subscription',
+    (tester) async {
+      await sl.reset();
+      sl.registerFactory<PaywallBloc>(_TestPaywallBloc.new);
+      _registerNotificationBadgeCubit();
+      addTearDown(sl.reset);
 
-    final authBloc = _TestAuthBloc();
-    final router = buildAppRouter(authBloc);
-    addTearDown(authBloc.close);
-    addTearDown(router.dispose);
+      final authBloc = _TestAuthBloc();
+      final router = buildAppRouter(authBloc);
+      addTearDown(authBloc.close);
+      addTearDown(router.dispose);
 
-    await tester.pumpWidget(_routerHarness(router, authBloc));
-    authBloc.setState(const AuthState.authenticated(_proUser));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(_routerHarness(router, authBloc));
+      authBloc.setState(const AuthState.authenticated(_proUser));
+      await tester.pumpAndSettle();
 
-    router.push(Routes.paywall);
-    await tester.pumpAndSettle();
+      router.push(Routes.paywall);
+      await tester.pumpAndSettle();
 
-    expect(find.byKey(CurrentSubscriptionKey.screen), findsOneWidget);
-    expect(find.byKey(PaywallKey.startTrialButton), findsNothing);
-  });
+      expect(find.byKey(CurrentSubscriptionKey.screen), findsOneWidget);
+      expect(find.byKey(PaywallKey.startTrialButton), findsNothing);
+    },
+  );
 
   testWidgets('a free user navigating to the paywall still gets the paywall', (
     tester,
@@ -280,6 +281,38 @@ void main() {
     );
   });
 
+  testWidgets('journal detail without its entry redirects to the gate', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    authBloc.setState(const AuthState.authenticated(_user));
+
+    // The detail screen renders the entry handed to it via `extra` and never
+    // re-fetches (Q-5). A deep link or a state restore arrives with no
+    // `extra` at all, and the builder's cast would throw — so the route
+    // carries its own redirect. `_redirectFor` only runs the router's
+    // TOP-level redirect, so read this route's own redirect directly.
+    final detail = router.configuration.routes.whereType<GoRoute>().firstWhere(
+      (route) => route.path == Routes.journalDetail,
+    );
+    final compose = router.configuration.routes.whereType<GoRoute>().firstWhere(
+      (route) => route.path == Routes.journalCompose,
+    );
+
+    expect(
+      await detail.redirect!(context, _stateFor(router, Routes.journalDetail)),
+      Routes.journalPin,
+    );
+    // Compose takes an OPTIONAL entry — arriving with no `extra` means "new
+    // entry", a legitimate arrival that must not redirect.
+    expect(compose.redirect, isNull);
+  });
+
   testWidgets('exposes the conversation list BLoC to the detail route', (
     tester,
   ) async {
@@ -382,6 +415,17 @@ Future<BuildContext> _buildContext(WidgetTester tester) async {
 
   return buildContext;
 }
+
+/// A [GoRouterState] for [location] carrying no `extra`, as a deep link or a
+/// state restore produces.
+GoRouterState _stateFor(GoRouter router, String location) => GoRouterState(
+  router.configuration,
+  uri: Uri.parse(location),
+  matchedLocation: location,
+  fullPath: location,
+  pathParameters: const <String, String>{},
+  pageKey: ValueKey<String>(location),
+);
 
 Future<String?> _redirectFor(
   GoRouter router,
@@ -616,7 +660,9 @@ final class _UnusedUserRepository implements IUserRepository {
   Future<void> deleteAccount() => throw UnimplementedError();
 }
 
-final class _UnreadNotificationRepository with NoopDeviceTokenRegistration implements INotificationRepository {
+final class _UnreadNotificationRepository
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
   @override
   Future<int> getUnreadCount() async => 0;
 

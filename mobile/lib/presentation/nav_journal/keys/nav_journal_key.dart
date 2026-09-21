@@ -57,4 +57,48 @@ abstract final class NavJournalKey {
   static const calendarDayEntriesEmpty = ValueKey<String>(
     'journal.calendarDayEntriesEmpty',
   );
+
+  // -- compose write/edit (G-14..G-16) --------------------------------------
+  static const composeScreen = ValueKey<String>('journal.composeScreen');
+  static const composeBackButton = ValueKey<String>(
+    'journal.composeBackButton',
+  );
+  static const composeTitleField = ValueKey<String>(
+    'journal.composeTitleField',
+  );
+  static const composeBodyField = ValueKey<String>('journal.composeBodyField');
+  static const composeSaveButton = ValueKey<String>(
+    'journal.composeSaveButton',
+  );
+  static const composeTimestamp = ValueKey<String>('journal.composeTimestamp');
+
+  // -- detail (G-17) ---------------------------------------------------------
+  static const detailScreen = ValueKey<String>('journal.detailScreen');
+  static const detailBackButton = ValueKey<String>('journal.detailBackButton');
+  static const detailMoreButton = ValueKey<String>('journal.detailMoreButton');
+  static const detailTitle = ValueKey<String>('journal.detailTitle');
+  static const detailBody = ValueKey<String>('journal.detailBody');
+  static const detailTimestamp = ValueKey<String>('journal.detailTimestamp');
+  static const detailEditButton = ValueKey<String>('journal.detailEditButton');
+
+  // -- modals (G-20 delete-confirm, G-21 save-confirm, G-22 cancel) --------
+  static const deleteConfirmModal = ValueKey<String>(
+    'journal.deleteConfirmModal',
+  );
+  static const deleteConfirmCancelCta = ValueKey<String>(
+    'journal.deleteConfirmCancelCta',
+  );
+  static const deleteConfirmCta = ValueKey<String>('journal.deleteConfirmCta');
+  static const saveConfirmModal = ValueKey<String>('journal.saveConfirmModal');
+  static const saveConfirmSaveCta = ValueKey<String>(
+    'journal.saveConfirmSaveCta',
+  );
+  static const saveConfirmDiscardCta = ValueKey<String>(
+    'journal.saveConfirmDiscardCta',
+  );
+  static const cancelModal = ValueKey<String>('journal.cancelModal');
+  static const cancelKeepWritingCta = ValueKey<String>(
+    'journal.cancelKeepWritingCta',
+  );
+  static const cancelDiscardCta = ValueKey<String>('journal.cancelDiscardCta');
 }

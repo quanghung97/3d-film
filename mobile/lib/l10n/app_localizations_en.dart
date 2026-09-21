@@ -1152,6 +1152,66 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalCalendarDayEntriesEmpty => 'No entries for this day.';
 
   @override
+  String get journalComposeWriteTitle => 'Write Journal';
+
+  @override
+  String get journalComposeEditTitle => 'Edit Journal';
+
+  @override
+  String get journalComposeSave => 'Save';
+
+  @override
+  String get journalComposeTitlePlaceholder => 'Title (optional)';
+
+  @override
+  String get journalComposeBodyPlaceholder => 'Write what\'s on your mind...';
+
+  @override
+  String get journalDetailTitle => 'View Journal';
+
+  @override
+  String get journalDetailEditCta => 'Edit journal';
+
+  @override
+  String get journalDeleteConfirmTitle => 'Delete Entry?';
+
+  @override
+  String get journalDeleteConfirmDescription =>
+      'This entry will be permanently deleted from your personal cosmos ledger. This action cannot be undone.';
+
+  @override
+  String get journalDeleteConfirmCancelCta => 'Cancel';
+
+  @override
+  String get journalDeleteConfirmCta => 'Delete';
+
+  @override
+  String get journalSaveConfirmTitle => 'Journal saved';
+
+  @override
+  String get journalSaveConfirmDescription =>
+      'Your reflection is ready whenever you\'d like to revisit it.';
+
+  @override
+  String get journalSaveConfirmSaveCta => 'View Journal';
+
+  @override
+  String get journalSaveConfirmDiscardCta => 'Back to list';
+
+  @override
+  String get journalCancelTitle => 'Discard your Journal?';
+
+  @override
+  String get journalCancelDescription =>
+      'Your thoughts are sacred. Discarding will lose this reflection forever.';
+
+  @override
+  String get journalCancelKeepWritingCta => 'Keep Writing';
+
+  @override
+  String get journalCancelDiscardCta => 'Discard Journal';
+
+  @override
   String get askLetterListTitle => 'Your Letters';
 
   @override

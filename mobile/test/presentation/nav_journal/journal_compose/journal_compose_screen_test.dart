@@ -1,0 +1,286 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
+import 'package:lifelight/domain/journal/entities/journal_entry.dart';
+import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_compose/journal_compose_screen.dart';
+import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+
+final _pinRequiredError = ApiException.fromResponse(
+  const ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(code: 'VAL-001', meta: {'reason': 'journal_pin_required'}),
+  ),
+);
+
+JournalEntry _entry({String title = 'My day', String body = 'It was good.'}) =>
+    JournalEntry(
+      id: 'entry-1',
+      calendarDayId: 'day-1',
+      body: body,
+      title: title,
+      entryTimestamp: DateTime(2026, 3, 14, 9, 30),
+      createdAt: DateTime(2026, 3, 14, 9, 30),
+      updatedAt: DateTime(2026, 3, 14, 9, 30),
+    );
+
+void main() {
+  setUp(() {
+    // Without a phone-sized view the test renders at the default 2400x1800,
+    // where `.w`-scaled widths land far outside a real screen and modal
+    // buttons stop being hit-testable.
+    final view =
+        TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
+    view.devicePixelRatio = 1;
+    view.physicalSize = const Size(390, 844);
+    addTearDown(() {
+      view.resetPhysicalSize();
+      view.resetDevicePixelRatio();
+    });
+  });
+
+  testWidgets('create mode renders empty fields and a save button', (
+    tester,
+  ) async {
+    await _pumpCompose(tester, repository: _FakeJournalRepository());
+
+    expect(find.byKey(NavJournalKey.composeTitleField), findsOneWidget);
+    expect(find.byKey(NavJournalKey.composeBodyField), findsOneWidget);
+    expect(find.byKey(NavJournalKey.composeSaveButton), findsOneWidget);
+
+    final titleField = tester.widget<TextField>(
+      find.byKey(NavJournalKey.composeTitleField),
+    );
+    expect(titleField.controller!.text, isEmpty);
+  });
+
+  testWidgets('edit mode hydrates the fields from the given entry', (
+    tester,
+  ) async {
+    await _pumpCompose(
+      tester,
+      repository: _FakeJournalRepository(),
+      entry: _entry(),
+    );
+
+    final titleField = tester.widget<TextField>(
+      find.byKey(NavJournalKey.composeTitleField),
+    );
+    final bodyField = tester.widget<TextField>(
+      find.byKey(NavJournalKey.composeBodyField),
+    );
+    expect(titleField.controller!.text, 'My day');
+    expect(bodyField.controller!.text, 'It was good.');
+  });
+
+  testWidgets('typing then saving creates a new entry and pops', (
+    tester,
+  ) async {
+    final repo = _FakeJournalRepository(createResult: _entry());
+    await _pumpCompose(tester, repository: repo);
+
+    await tester.enterText(
+      find.byKey(NavJournalKey.composeBodyField),
+      'Today was good.',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(NavJournalKey.composeSaveButton));
+    await tester.pumpAndSettle();
+
+    expect(repo.createCalls, 1);
+    expect(find.byKey(NavJournalKey.composeScreen), findsNothing);
+  });
+
+  testWidgets(
+    'save reporting journal_pin_required pushes the PIN route without losing the draft',
+    (tester) async {
+      final repo = _FakeJournalRepository(createError: _pinRequiredError);
+      final router = await _pumpCompose(tester, repository: repo);
+
+      await tester.enterText(
+        find.byKey(NavJournalKey.composeBodyField),
+        'Draft body.',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(NavJournalKey.composeSaveButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text('pin-route-placeholder'), findsOneWidget);
+
+      // Simulate returning from the unlock screen: the compose screen (and
+      // its draft) is still underneath, untouched.
+      router.pop();
+      await tester.pumpAndSettle();
+
+      final bodyField = tester.widget<TextField>(
+        find.byKey(NavJournalKey.composeBodyField),
+      );
+      expect(bodyField.controller!.text, 'Draft body.');
+    },
+  );
+
+  testWidgets(
+    'back button with unsaved changes shows the discard confirmation',
+    (tester) async {
+      await _pumpCompose(tester, repository: _FakeJournalRepository());
+
+      await tester.enterText(
+        find.byKey(NavJournalKey.composeBodyField),
+        'Some draft.',
+      );
+      await tester.tap(find.byKey(NavJournalKey.composeBackButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(NavJournalKey.cancelModal), findsOneWidget);
+
+      await tester.tap(find.byKey(NavJournalKey.cancelDiscardCta));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(NavJournalKey.composeScreen), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'back button in edit mode with unsaved changes shows the save-confirm '
+    'modal and saves when confirmed',
+    (tester) async {
+      final repo = _FakeJournalRepository(createResult: _entry());
+      await _pumpCompose(tester, repository: repo, entry: _entry());
+
+      await tester.enterText(
+        find.byKey(NavJournalKey.composeBodyField),
+        'Edited body.',
+      );
+      await tester.tap(find.byKey(NavJournalKey.composeBackButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(NavJournalKey.saveConfirmModal), findsOneWidget);
+      expect(find.byKey(NavJournalKey.cancelModal), findsNothing);
+
+      await tester.tap(find.byKey(NavJournalKey.saveConfirmSaveCta));
+      await tester.pumpAndSettle();
+
+      expect(repo.updateCalls, 1);
+      expect(find.byKey(NavJournalKey.composeScreen), findsNothing);
+    },
+  );
+}
+
+/// Pumps [JournalComposeScreen] on top of a placeholder "home" route (the
+/// real app always pushes G-14..G-16 on top of the list/detail screen) so
+/// the screen's own pop (on save/discard) behaves the same way it does in
+/// the app, instead of erroring on an empty GoRouter stack. Pushing only
+/// after the router is mounted avoids a similar "no pages left" assertion
+/// from pushing before `MaterialApp.router` attaches it.
+Future<GoRouter> _pumpCompose(
+  WidgetTester tester, {
+  required IJournalRepository repository,
+  JournalEntry? entry,
+}) async {
+  final router = GoRouter(
+    initialLocation: Routes.home,
+    routes: [
+      GoRoute(
+        path: Routes.home,
+        builder: (context, state) =>
+            const Scaffold(body: Text('home-route-placeholder')),
+      ),
+      GoRoute(
+        path: Routes.journalCompose,
+        builder: (context, state) => BlocProvider<JournalComposeBloc>(
+          create: (_) => JournalComposeBloc(repository),
+          child: JournalComposeScreen(entry: entry),
+        ),
+      ),
+      GoRoute(
+        path: Routes.journalPin,
+        builder: (context, state) =>
+            const Scaffold(body: Text('pin-route-placeholder')),
+      ),
+    ],
+  );
+
+  await tester.pumpWidget(
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp.router(
+        theme: AppTheme.western,
+        routerConfig: router,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
+    ),
+  );
+  router.push(Routes.journalCompose);
+  await tester.pumpAndSettle();
+  return router;
+}
+
+final class _FakeJournalRepository implements IJournalRepository {
+  _FakeJournalRepository({this.createResult, this.createError});
+
+  final JournalEntry? createResult;
+  final ApiException? createError;
+
+  int createCalls = 0;
+  int updateCalls = 0;
+
+  @override
+  Future<JournalEntry> createEntry({
+    required String body,
+    String? title,
+  }) async {
+    createCalls++;
+    if (createError != null) throw createError!;
+    return createResult ?? _entry(body: body, title: title ?? '');
+  }
+
+  @override
+  Future<JournalEntry> updateEntry(
+    String id, {
+    required String body,
+    String? title,
+  }) async {
+    updateCalls++;
+    return _entry(body: body, title: title ?? '');
+  }
+
+  @override
+  Future<void> deleteEntry(String id) async {}
+
+  @override
+  Future<List<JournalCalendarDay>> getCalendarMonth(String month) =>
+      throw UnimplementedError();
+
+  @override
+  Future<JournalEntryPage> getEntries({
+    int page = 1,
+    int limit = IJournalRepository.defaultPageSize,
+    String? day,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> resetPin({required String pin, required String confirmPin}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<void> setPin({required String pin, required String confirmPin}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<bool> toggleAiOptin() => throw UnimplementedError();
+
+  @override
+  Future<void> unlock({required String pin}) => throw UnimplementedError();
+}

@@ -2090,6 +2090,120 @@ abstract class AppLocalizations {
   /// **'No entries for this day.'**
   String get journalCalendarDayEntriesEmpty;
 
+  /// G-14/G-15 write app-bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Write Journal'**
+  String get journalComposeWriteTitle;
+
+  /// G-16 edit app-bar title
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Journal'**
+  String get journalComposeEditTitle;
+
+  /// G-14..G-16 top-bar save action
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get journalComposeSave;
+
+  /// G-14..G-16 title field placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Title (optional)'**
+  String get journalComposeTitlePlaceholder;
+
+  /// G-14..G-16 body field placeholder
+  ///
+  /// In en, this message translates to:
+  /// **'Write what\'s on your mind...'**
+  String get journalComposeBodyPlaceholder;
+
+  /// G-17 detail app-bar title
+  ///
+  /// In en, this message translates to:
+  /// **'View Journal'**
+  String get journalDetailTitle;
+
+  /// G-17 bottom action opening the edit flow
+  ///
+  /// In en, this message translates to:
+  /// **'Edit journal'**
+  String get journalDetailEditCta;
+
+  /// G-20 delete-confirm modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Entry?'**
+  String get journalDeleteConfirmTitle;
+
+  /// G-20 delete-confirm modal description
+  ///
+  /// In en, this message translates to:
+  /// **'This entry will be permanently deleted from your personal cosmos ledger. This action cannot be undone.'**
+  String get journalDeleteConfirmDescription;
+
+  /// G-20 delete-confirm modal CTA that dismisses the modal
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get journalDeleteConfirmCancelCta;
+
+  /// G-20 delete-confirm modal CTA that deletes the entry
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get journalDeleteConfirmCta;
+
+  /// G-21 save-confirm modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Journal saved'**
+  String get journalSaveConfirmTitle;
+
+  /// G-21 save-confirm modal description
+  ///
+  /// In en, this message translates to:
+  /// **'Your reflection is ready whenever you\'d like to revisit it.'**
+  String get journalSaveConfirmDescription;
+
+  /// G-21 save-confirm modal primary CTA opening the saved entry
+  ///
+  /// In en, this message translates to:
+  /// **'View Journal'**
+  String get journalSaveConfirmSaveCta;
+
+  /// G-21 save-confirm modal secondary CTA returning to the list
+  ///
+  /// In en, this message translates to:
+  /// **'Back to list'**
+  String get journalSaveConfirmDiscardCta;
+
+  /// G-22 cancel modal title
+  ///
+  /// In en, this message translates to:
+  /// **'Discard your Journal?'**
+  String get journalCancelTitle;
+
+  /// G-22 cancel modal description
+  ///
+  /// In en, this message translates to:
+  /// **'Your thoughts are sacred. Discarding will lose this reflection forever.'**
+  String get journalCancelDescription;
+
+  /// G-22 cancel modal secondary CTA that dismisses the modal
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Writing'**
+  String get journalCancelKeepWritingCta;
+
+  /// G-22 cancel modal primary CTA that discards the draft
+  ///
+  /// In en, this message translates to:
+  /// **'Discard Journal'**
+  String get journalCancelDiscardCta;
+
   /// Ask letter inbox title
   ///
   /// In en, this message translates to:

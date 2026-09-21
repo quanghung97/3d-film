@@ -49,6 +49,15 @@ abstract final class Routes {
   /// in Figma (Q-8).
   static const String journalPin = '/journal-pin';
 
+  /// Flow G write/edit (G-14..G-16): full-screen route pushed from the list
+  /// (new entry) or the detail screen (edit). Takes an optional
+  /// `JournalEntry` `extra` — present for edit, absent for a new entry.
+  static const String journalCompose = '/journal-compose';
+
+  /// Flow G detail (G-17): full-screen route pushed from the list. Takes the
+  /// tapped `JournalEntry` as a required `extra` (Q-5 — no re-fetch).
+  static const String journalDetail = '/journal-detail';
+
   /// Developer-only design-system gallery, reached from the welcome screen.
   /// Not part of any user journey.
   static const String componentAudit = '/component-audit';
