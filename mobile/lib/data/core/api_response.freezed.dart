@@ -653,7 +653,15 @@ as String?,
 /// @nodoc
 mixin _$ApiError {
 
- String get code; Map<String, List<String>> get fields;
+ String get code;/// Per-field validation messages, keyed by request field name.
+ Map<String, List<String>> get fields;/// Machine-readable values the error code implies, e.g. AUTH-004 carries
+/// `lockedUntil` so the locked journal screen can count down without
+/// parsing the localized message. Empty when the backend sent no args.
+///
+/// Kept separate from [fields], which is typed as lists of strings — the
+/// backend deliberately does not put scalars there (see
+/// `backend/src/common/filters/index.ts`).
+ Map<String, dynamic> get meta;
 /// Create a copy of ApiError
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -667,20 +675,20 @@ $ApiErrorCopyWith<ApiError> get copyWith => _$ApiErrorCopyWithImpl<ApiError>(thi
 @override
 bool operator ==(Object other) {
   final _this = this as ApiError;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiError&&(identical(other.code, _this.code) || other.code == _this.code)&&const DeepCollectionEquality().equals(other.fields, _this.fields));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ApiError&&(identical(other.code, _this.code) || other.code == _this.code)&&const DeepCollectionEquality().equals(other.fields, _this.fields)&&const DeepCollectionEquality().equals(other.meta, _this.meta));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ApiError;
-  return Object.hash(runtimeType,_this.code,const DeepCollectionEquality().hash(_this.fields));
+  return Object.hash(runtimeType,_this.code,const DeepCollectionEquality().hash(_this.fields),const DeepCollectionEquality().hash(_this.meta));
 }
 
 @override
 String toString() {
   final _this = this as ApiError;
-  return 'ApiError(code: ${_this.code}, fields: ${_this.fields})';
+  return 'ApiError(code: ${_this.code}, fields: ${_this.fields}, meta: ${_this.meta})';
 }
 
 
@@ -691,7 +699,7 @@ abstract mixin class $ApiErrorCopyWith<$Res>  {
   factory $ApiErrorCopyWith(ApiError value, $Res Function(ApiError) _then) = _$ApiErrorCopyWithImpl;
 @useResult
 $Res call({
- String code, Map<String, List<String>> fields
+ String code, Map<String, List<String>> fields, Map<String, dynamic> meta
 });
 
 
@@ -708,11 +716,12 @@ class _$ApiErrorCopyWithImpl<$Res>
 
 /// Create a copy of ApiError
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? code = null,Object? fields = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? code = null,Object? fields = null,Object? meta = null,}) {
   return _then(ApiError(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,fields: null == fields ? _self.fields : fields // ignore: cast_nullable_to_non_nullable
-as Map<String, List<String>>,
+as Map<String, List<String>>,meta: null == meta ? _self.meta : meta // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,
   ));
 }
 
@@ -797,10 +806,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String code,  Map<String, List<String>> fields)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String code,  Map<String, List<String>> fields,  Map<String, dynamic> meta)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ApiError() when $default != null:
-return $default(_that.code,_that.fields);case _:
+return $default(_that.code,_that.fields,_that.meta);case _:
   return orElse();
 
 }
@@ -818,10 +827,10 @@ return $default(_that.code,_that.fields);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String code,  Map<String, List<String>> fields)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String code,  Map<String, List<String>> fields,  Map<String, dynamic> meta)  $default,) {final _that = this;
 switch (_that) {
 case _ApiError():
-return $default(_that.code,_that.fields);case _:
+return $default(_that.code,_that.fields,_that.meta);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -838,10 +847,10 @@ return $default(_that.code,_that.fields);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String code,  Map<String, List<String>> fields)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String code,  Map<String, List<String>> fields,  Map<String, dynamic> meta)?  $default,) {final _that = this;
 switch (_that) {
 case _ApiError() when $default != null:
-return $default(_that.code,_that.fields);case _:
+return $default(_that.code,_that.fields,_that.meta);case _:
   return null;
 
 }
@@ -853,15 +862,38 @@ return $default(_that.code,_that.fields);case _:
 @JsonSerializable()
 
 class _ApiError implements ApiError {
-  const _ApiError({required this.code,  Map<String, List<String>> fields = const <String, List<String>>{}}): _fields = fields;
+  const _ApiError({required this.code,  Map<String, List<String>> fields = const <String, List<String>>{},  Map<String, dynamic> meta = const <String, dynamic>{}}): _fields = fields,_meta = meta;
   factory _ApiError.fromJson(Map<String, dynamic> json) => _$ApiErrorFromJson(json);
 
 @override final  String code;
+/// Per-field validation messages, keyed by request field name.
  final  Map<String, List<String>> _fields;
+/// Per-field validation messages, keyed by request field name.
 @override@JsonKey() Map<String, List<String>> get fields {
   if (_fields is EqualUnmodifiableMapView) return _fields;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableMapView(_fields);
+}
+
+/// Machine-readable values the error code implies, e.g. AUTH-004 carries
+/// `lockedUntil` so the locked journal screen can count down without
+/// parsing the localized message. Empty when the backend sent no args.
+///
+/// Kept separate from [fields], which is typed as lists of strings — the
+/// backend deliberately does not put scalars there (see
+/// `backend/src/common/filters/index.ts`).
+ final  Map<String, dynamic> _meta;
+/// Machine-readable values the error code implies, e.g. AUTH-004 carries
+/// `lockedUntil` so the locked journal screen can count down without
+/// parsing the localized message. Empty when the backend sent no args.
+///
+/// Kept separate from [fields], which is typed as lists of strings — the
+/// backend deliberately does not put scalars there (see
+/// `backend/src/common/filters/index.ts`).
+@override@JsonKey() Map<String, dynamic> get meta {
+  if (_meta is EqualUnmodifiableMapView) return _meta;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_meta);
 }
 
 
@@ -878,18 +910,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApiError&&(identical(other.code, code) || other.code == code)&&const DeepCollectionEquality().equals(other.fields, _fields));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ApiError&&(identical(other.code, code) || other.code == code)&&const DeepCollectionEquality().equals(other.fields, _fields)&&const DeepCollectionEquality().equals(other.meta, _meta));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,code,const DeepCollectionEquality().hash(_fields));
+    return Object.hash(runtimeType,code,const DeepCollectionEquality().hash(_fields),const DeepCollectionEquality().hash(_meta));
 }
 
 @override
 String toString() {
-    return 'ApiError(code: $code, fields: $fields)';
+    return 'ApiError(code: $code, fields: $fields, meta: $meta)';
 }
 
 
@@ -900,7 +932,7 @@ abstract mixin class _$ApiErrorCopyWith<$Res> implements $ApiErrorCopyWith<$Res>
   factory _$ApiErrorCopyWith(_ApiError value, $Res Function(_ApiError) _then) = __$ApiErrorCopyWithImpl;
 @override @useResult
 $Res call({
- String code, Map<String, List<String>> fields
+ String code, Map<String, List<String>> fields, Map<String, dynamic> meta
 });
 
 
@@ -917,11 +949,12 @@ class __$ApiErrorCopyWithImpl<$Res>
 
 /// Create a copy of ApiError
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? fields = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? code = null,Object? fields = null,Object? meta = null,}) {
   return _then(_ApiError(
 code: null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,fields: null == fields ? _self._fields : fields // ignore: cast_nullable_to_non_nullable
-as Map<String, List<String>>,
+as Map<String, List<String>>,meta: null == meta ? _self._meta : meta // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>,
   ));
 }
 

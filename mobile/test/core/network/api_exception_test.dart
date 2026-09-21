@@ -280,6 +280,105 @@ void main() {
     expect(internalError.isAiUnavailable, isFalse);
     expect(internalError.isServerError, isTrue);
   });
+
+  test('exposes lockedUntil from a journal AUTH-004 body', () {
+    // The locked journal screen counts down to this instant. The backend sends
+    // it in `error.meta` precisely so the client does not have to parse a
+    // localized sentence for a timestamp.
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 423,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Too many incorrect PIN attempts',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'AUTH-004',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{
+              'lockedUntil': '2026-09-21T12:00:00.000Z',
+            },
+          },
+        },
+      ),
+    );
+
+    expect(exception.code, 'AUTH-004');
+    expect(exception.isLocked, isTrue);
+    expect(
+      exception.lockedUntil,
+      DateTime.utc(2026, 9, 21, 12),
+    );
+  });
+
+  test('lockedUntil is null when the error carries no meta', () {
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 400,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Bad request',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'VAL-001',
+            'fields': <String, dynamic>{},
+          },
+        },
+      ),
+    );
+
+    expect(exception.lockedUntil, isNull);
+  });
+
+  test('copyWith preserves meta when it is not being replaced', () {
+    // copyWith is used to re-message an error before showing it; dropping meta
+    // there would silently lose the countdown deadline.
+    final original = ApiException.error(
+      _dioException(
+        statusCode: 423,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'locked',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'AUTH-004',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{
+              'lockedUntil': '2026-09-21T12:00:00.000Z',
+            },
+          },
+        },
+      ),
+    );
+
+    final copy = original.copyWith(message: 'Rephrased');
+
+    expect(copy.message, 'Rephrased');
+    expect(copy.lockedUntil, DateTime.utc(2026, 9, 21, 12));
+  });
+
+  test('lockedUntil is null rather than throwing on an unparseable value', () {
+    // A malformed timestamp must degrade to "no countdown", not crash the
+    // error path that is already handling a failure.
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 423,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'locked',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'AUTH-004',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{'lockedUntil': 'not-a-timestamp'},
+          },
+        },
+      ),
+    );
+
+    expect(exception.lockedUntil, isNull);
+    expect(exception.isLocked, isTrue);
+  });
 }
 
 DioException _dioException({

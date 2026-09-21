@@ -42,6 +42,7 @@ class ApiException implements Exception {
     this.errorCode = 0,
     this.code,
     this.fields = const {},
+    this.meta = const {},
     this.requestId,
     this.retryAfter,
     this.kind = ApiExceptionKind.unknown,
@@ -64,6 +65,10 @@ class ApiException implements Exception {
 
   /// 422 field-level validation errors.
   final Map<String, List<String>> fields;
+
+  /// Machine-readable values the backend attached to this error code. Read it
+  /// through a typed getter such as [lockedUntil] rather than by key.
+  final Map<String, dynamic> meta;
 
   /// `X-Request-Id` echoed back for crash reports, when present.
   final String? requestId;
@@ -99,6 +104,7 @@ class ApiException implements Exception {
       errorCode: status ?? 0,
       code: parsed.code,
       fields: parsed.fields,
+      meta: parsed.meta,
       requestId: response?.headers.value('x-request-id'),
       retryAfter: _retryAfter(response),
       kind: _kindForDio(exception, status, parsed.code),
@@ -133,6 +139,7 @@ class ApiException implements Exception {
       message: _usableString(response.message) ?? '',
       code: code,
       fields: error?.fields ?? const {},
+      meta: error?.meta ?? const {},
       kind: _kindForCode(code: code) ?? ApiExceptionKind.unknown,
     );
   }
@@ -213,6 +220,15 @@ class ApiException implements Exception {
   bool get isConflict => kind == ApiExceptionKind.conflict;
   bool get isLocked => kind == ApiExceptionKind.locked;
 
+  /// When the journal PIN lockout (`AUTH-004`) ends, so the locked screen can
+  /// count down to it. `null` when the backend sent no deadline, or sent one
+  /// that will not parse — a malformed value degrades to "no countdown"
+  /// rather than throwing inside code that is already handling a failure.
+  DateTime? get lockedUntil {
+    final raw = meta['lockedUntil'];
+    return raw is String ? DateTime.tryParse(raw) : null;
+  }
+
   /// True only for `AI-001`/`aiUnavailable` — the retryable subset of
   /// [ApiExceptionKind.server], which also holds the non-retryable
   /// `SRV-001`. Callers that must distinguish the two (e.g. the
@@ -227,6 +243,7 @@ class ApiException implements Exception {
     int? errorCode,
     String? code,
     Map<String, List<String>>? fields,
+    Map<String, dynamic>? meta,
     String? requestId,
     Duration? retryAfter,
     ApiExceptionKind? kind,
@@ -238,6 +255,7 @@ class ApiException implements Exception {
     errorCode: errorCode ?? this.errorCode,
     code: code ?? this.code,
     fields: fields ?? this.fields,
+    meta: meta ?? this.meta,
     requestId: requestId ?? this.requestId,
     retryAfter: retryAfter ?? this.retryAfter,
     kind: kind ?? this.kind,
@@ -252,10 +270,15 @@ class ApiException implements Exception {
     return seconds == null ? null : Duration(seconds: seconds);
   }
 
-  static ({String? message, String? code, Map<String, List<String>> fields})
+  static ({
+    String? message,
+    String? code,
+    Map<String, List<String>> fields,
+    Map<String, dynamic> meta,
+  })
   _parseErrorBody(Object? body) {
     if (body is! Map<String, dynamic>) {
-      return (message: null, code: null, fields: const {});
+      return (message: null, code: null, fields: const {}, meta: const {});
     }
 
     // Both supported envelopes use the same precedence: a top-level message
@@ -269,6 +292,7 @@ class ApiException implements Exception {
       message: _usableString(body['message']) ?? _usableString(rawError),
       code: _usableString(body['code']) ?? _usableString(apiError?.code),
       fields: apiError?.fields ?? const {},
+      meta: apiError?.meta ?? const {},
     );
   }
 
