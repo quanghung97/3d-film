@@ -39,10 +39,27 @@ describe('QuotaCleanupTask', () => {
     expect(sql).toContain("split_part(key, ':', 4)");
     expect(mode).toBe('run');
 
-    // Two scalar cutoffs: daily (YYYYMMDD, 8 chars) and monthly (YYYYMM, 6 chars).
-    expect(params).toHaveLength(2);
+    // Three scalar cutoffs: daily (YYYYMMDD, 8 chars), monthly (YYYYMM, 6
+    // chars), and the non-production `dev{epoch/300}` bucket.
+    expect(params).toHaveLength(3);
     expect(params[0]).toMatch(/^\d{8}$/);
     expect(params[1]).toMatch(/^\d{6}$/);
+    expect(typeof params[2]).toBe('number');
+  });
+
+  it('also sweeps the shortened dev buckets, whose 10-char width matches '
+    + 'neither the daily nor the monthly rule', async () => {
+    execute.mockResolvedValue({ affectedRows: 0 });
+
+    await task.handleCleanup();
+
+    const [sql, params] = execute.mock.calls[0];
+    expect(sql).toContain("LIKE 'dev%'");
+
+    // One hour back, in 5-minute bucket units — minutes-long buckets are
+    // certainly dead by then.
+    const nowBucket = Math.floor(Date.now() / 1000 / 300);
+    expect(params[2]).toBe(nowBucket - 12);
   });
 
   it('logs the number of rows deleted when rows were cleaned up', async () => {
