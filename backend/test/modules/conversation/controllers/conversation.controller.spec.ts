@@ -6,7 +6,11 @@ import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { ConversationController } from '@/modules/conversation/controllers/conversation.controller';
 import { ConversationService } from '@/modules/conversation/services/conversation.service';
 import { ConversationStreamService } from '@/modules/conversation/services/conversation-stream.service';
-import { MessageStatus, StreamEventKind } from '@/modules/conversation/enums';
+import {
+  ConversationMode,
+  MessageStatus,
+  StreamEventKind,
+} from '@/modules/conversation/enums';
 
 async function* asyncEvents(items) {
   for (const item of items) yield item;
@@ -61,6 +65,9 @@ describe('ConversationController realtime contract', () => {
     const create = {
       clientMessageId: '11111111-1111-4111-8111-111111111111',
       message: 'hello',
+      mode: ConversationMode.WESTERN,
+      readingVoice: 'beginner_friendly',
+      readingLength: 'brief',
       language: 'en',
       currentLatitude: 0,
       currentLongitude: 0,

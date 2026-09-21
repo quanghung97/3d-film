@@ -10,6 +10,7 @@ import { JobDispatcher } from '@common/sqs/services';
 import { advisoryLockKeys } from '@common/sqs/helpers';
 
 import { User } from '@/modules/users/entities/user.entity';
+import { InterpretationStyle } from '@/modules/onboarding/enums';
 
 import {
   CONVERSATIONS_LIST_WINDOW_MS,
@@ -22,6 +23,7 @@ import {
   MessageStatus,
   MessageQuotaState,
   StreamEventKind,
+  ConversationPersonaId,
 } from '../enums';
 import {
   ConversationDetailDto,
@@ -125,8 +127,10 @@ export class ConversationService {
         {
           id: conversationId,
           userId,
-          mode: user.conversationMode,
-          personaId: user.conversationPersonaId,
+          mode: dto.mode,
+          personaId: dto.readingVoice
+            ? this.personaIdFor(dto.readingVoice)
+            : user.conversationPersonaId,
           language: dto.language,
           currentLatitude: dto.currentLatitude ?? null,
           currentLongitude: dto.currentLongitude ?? null,
@@ -202,6 +206,23 @@ export class ConversationService {
       await this.dispatchGeneration(outcome.result.assistantMessageId);
     }
     return outcome.result;
+  }
+
+  private personaIdFor(style: InterpretationStyle): ConversationPersonaId {
+    switch (style) {
+      case InterpretationStyle.DIGITAL_SOULMATE:
+        return ConversationPersonaId.DIGITAL_SOULMATE;
+      case InterpretationStyle.BEGINNER_FRIENDLY:
+        return ConversationPersonaId.BEGINNER_FRIENDLY;
+      case InterpretationStyle.POETIC_STORYTELLER:
+        return ConversationPersonaId.POETIC_STORYTELLER;
+      case InterpretationStyle.CLASSIC_JYOTISHI:
+        return ConversationPersonaId.CLASSICAL_JYOTISHI;
+      case InterpretationStyle.PRACTICAL_COACH:
+        return ConversationPersonaId.PRACTICAL_COACH;
+      case InterpretationStyle.WARM_FRIEND:
+        return ConversationPersonaId.WARM_FRIEND;
+    }
   }
 
   async sendMessage(

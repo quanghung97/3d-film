@@ -10,6 +10,10 @@ import {
   StreamEventsQueryDto,
 } from '@/modules/conversation/dto';
 import { CONVERSATION_QUESTION_MAX } from '@/modules/conversation/constants';
+import {
+  ConversationMode,
+  ConversationPersonaId,
+} from '@/modules/conversation/enums';
 
 async function errorsFor(dto: object): Promise<string[]> {
   const errors = await validate(dto);
@@ -22,6 +26,9 @@ function validConversationDto(): CreateConversationDto {
   const dto = new CreateConversationDto();
   dto.clientMessageId = UUID;
   dto.message = 'Help me understand this season of my life.';
+  dto.mode = ConversationMode.WESTERN;
+  dto.readingVoice = 'beginner_friendly';
+  dto.readingLength = 'brief';
   dto.language = 'en';
   dto.currentLatitude = 10.8231;
   dto.currentLongitude = 106.6297;
@@ -45,7 +52,7 @@ describe('Conversation realtime DTO validation', () => {
     expect(await errorsFor(dto)).toEqual([]);
   });
 
-  it('requires a UUID client message id, language, and an all-or-none coordinate pair', async () => {
+  it('requires a UUID client message id, mode, language, and an all-or-none coordinate pair', async () => {
     const dto = new CreateConversationDto();
     dto.clientMessageId = 'not-a-uuid';
     dto.message = 'A question';
@@ -83,7 +90,7 @@ describe('Conversation realtime DTO validation', () => {
     expect(codes.filter((code) => code === 'isNumber')).toHaveLength(2);
   });
 
-  it('does not expose mode or persona as accepted request fields', async () => {
+  it('accepts mode and reading preferences while rejecting persona overrides', async () => {
     const dto = validConversationDto();
     const pipe = new ValidationPipe({
       whitelist: true,
@@ -93,7 +100,7 @@ describe('Conversation realtime DTO validation', () => {
 
     await expect(
       pipe.transform(
-        { ...dto, mode: 'western' },
+        { ...dto, personaId: ConversationPersonaId.DIGITAL_SOULMATE },
         { type: 'body', metatype: CreateConversationDto },
       ),
     ).rejects.toBeDefined();
