@@ -123,6 +123,11 @@ _TransitAspectResponse _$TransitAspectResponseFromJson(
     unknownValue: ZodiacSign.unknown,
   ),
   aspectHouse: (json['aspectHouse'] as num).toInt(),
+  aspectingRetrograde: json['aspectingRetrograde'] as bool,
+  aspectedRetrograde: json['aspectedRetrograde'] as bool,
+  entryAtUtc: json['entryAtUtc'] as String,
+  exactAtUtc: json['exactAtUtc'] as String,
+  exitAtUtc: json['exitAtUtc'] as String,
   westernEquivalentAspectType:
       $enumDecodeNullable(
         _$WesternEquivalentAspectTypeEnumMap,
@@ -130,11 +135,6 @@ _TransitAspectResponse _$TransitAspectResponseFromJson(
         unknownValue: WesternEquivalentAspectType.unknown,
       ) ??
       WesternEquivalentAspectType.unknown,
-  aspectingRetrograde: json['aspectingRetrograde'] as bool,
-  aspectedRetrograde: json['aspectedRetrograde'] as bool,
-  entryAtUtc: json['entryAtUtc'] as String,
-  exactAtUtc: json['exactAtUtc'] as String,
-  exitAtUtc: json['exitAtUtc'] as String,
 );
 
 Map<String, dynamic> _$TransitAspectResponseToJson(
@@ -146,14 +146,14 @@ Map<String, dynamic> _$TransitAspectResponseToJson(
   'aspectingSign': _$ZodiacSignEnumMap[instance.aspectingSign]!,
   'aspectedSign': _$ZodiacSignEnumMap[instance.aspectedSign]!,
   'aspectHouse': instance.aspectHouse,
-  'westernEquivalentAspectType':
-      _$WesternEquivalentAspectTypeEnumMap[instance
-          .westernEquivalentAspectType]!,
   'aspectingRetrograde': instance.aspectingRetrograde,
   'aspectedRetrograde': instance.aspectedRetrograde,
   'entryAtUtc': instance.entryAtUtc,
   'exactAtUtc': instance.exactAtUtc,
   'exitAtUtc': instance.exitAtUtc,
+  'westernEquivalentAspectType':
+      _$WesternEquivalentAspectTypeEnumMap[instance
+          .westernEquivalentAspectType]!,
 };
 
 const _$WesternEquivalentAspectTypeEnumMap = {

@@ -38,7 +38,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/keys/paywall_key.dart';
@@ -457,8 +457,8 @@ void _registerNotificationBadgeCubit() {
   );
   // Same for the transit overview above it, which reads its feed as soon as
   // the Home tab mounts.
-  sl.registerFactory<HomeTransitCubit>(
-    () => HomeTransitCubit(FakeTransitRepository()),
+  sl.registerFactory<HomeTransitBloc>(
+    () => HomeTransitBloc(FakeTransitRepository()),
   );
 }
 

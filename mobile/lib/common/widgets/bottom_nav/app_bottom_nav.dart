@@ -36,7 +36,7 @@ class AppBottomNav extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Padding(
-                padding: EdgeInsets.fromLTRB(8.r, 12.h, 8.r, 12.h),
+                padding: EdgeInsets.fromLTRB(8.r, 12.h, 8.r, 40.h),
                 child: Row(
                   children: [
                     // Figma lays the five tabs edge to edge across the bar, so

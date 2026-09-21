@@ -199,6 +199,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               return BlocProvider<ConversationDetailBloc>(
                 create: (_) => sl<ConversationDetailBloc>(
                   param1: authBloc.state.user?.id ?? '',
+                  param2: authBloc,
                 )..add(startEvent),
                 child: const ConversationDetailScreen(),
               );

@@ -10,7 +10,7 @@ import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/entities/western_equivalent_aspect_type.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_card.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_card_placeholder.dart';
@@ -34,7 +34,7 @@ class HomeTransitOverview extends StatelessWidget {
     // for them, so the same feed is described in different terms per mode.
     final mode = context.appThemeAssets.mode;
 
-    return BlocBuilder<HomeTransitCubit, HomeTransitState>(
+    return BlocBuilder<HomeTransitBloc, HomeTransitState>(
       builder: (context, state) {
         // An empty or failed feed takes the section with it: a heading over
         // nothing reads as a bug, and Home has other content to show

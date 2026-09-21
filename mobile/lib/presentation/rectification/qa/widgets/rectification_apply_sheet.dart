@@ -156,6 +156,7 @@ class RectificationApplySheet extends StatelessWidget {
         );
       case AppBlocStatus.initial:
       case AppBlocStatus.loading:
+      case AppBlocStatus.refreshing:
         break;
     }
   }

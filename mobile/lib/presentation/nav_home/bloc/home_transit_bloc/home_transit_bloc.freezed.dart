@@ -3,7 +3,7 @@
 // ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
-part of 'home_transit_cubit.dart';
+part of 'home_transit_bloc.dart';
 
 // **************************************************************************
 // FreezedGenerator
@@ -13,9 +13,233 @@ part of 'home_transit_cubit.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
+mixin _$HomeTransitEvent {
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitEvent);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'HomeTransitEvent()';
+}
+
+
+}
+
+/// @nodoc
+class $HomeTransitEventCopyWith<$Res>  {
+$HomeTransitEventCopyWith(HomeTransitEvent _, $Res Function(HomeTransitEvent) __);
+}
+
+
+/// Adds pattern-matching-related methods to [HomeTransitEvent].
+extension HomeTransitEventPatterns on HomeTransitEvent {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( HomeTransitStarted value)?  started,TResult Function( HomeTransitRefreshed value)?  refreshed,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case HomeTransitStarted() when started != null:
+return started(_that);case HomeTransitRefreshed() when refreshed != null:
+return refreshed(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( HomeTransitStarted value)  started,required TResult Function( HomeTransitRefreshed value)  refreshed,}){
+final _that = this;
+switch (_that) {
+case HomeTransitStarted():
+return started(_that);case HomeTransitRefreshed():
+return refreshed(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( HomeTransitStarted value)?  started,TResult? Function( HomeTransitRefreshed value)?  refreshed,}){
+final _that = this;
+switch (_that) {
+case HomeTransitStarted() when started != null:
+return started(_that);case HomeTransitRefreshed() when refreshed != null:
+return refreshed(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case HomeTransitStarted() when started != null:
+return started();case HomeTransitRefreshed() when refreshed != null:
+return refreshed();case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,}) {final _that = this;
+switch (_that) {
+case HomeTransitStarted():
+return started();case HomeTransitRefreshed():
+return refreshed();}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,}) {final _that = this;
+switch (_that) {
+case HomeTransitStarted() when started != null:
+return started();case HomeTransitRefreshed() when refreshed != null:
+return refreshed();case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class HomeTransitStarted implements HomeTransitEvent {
+  const HomeTransitStarted();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitStarted);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'HomeTransitEvent.started()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class HomeTransitRefreshed implements HomeTransitEvent {
+  const HomeTransitRefreshed();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitRefreshed);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'HomeTransitEvent.refreshed()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
 mixin _$HomeTransitState {
 
-/// The one round-trip this cubit owns: reading the transit feed.
+/// The one round-trip this bloc owns: reading the transit feed.
  AppBlocStatus get status;/// The event rows to render, already capped at what the overview shows.
 /// Empty while loading, on a failure, and on a legitimately empty feed —
 /// [status] is what distinguishes those.
@@ -223,7 +447,7 @@ class _HomeTransitState implements HomeTransitState {
   const _HomeTransitState({this.status = AppBlocStatus.initial,  List<TransitEvent> events = const <TransitEvent>[],  List<TransitAspect> aspects = const <TransitAspect>[]}): _events = events,_aspects = aspects;
   
 
-/// The one round-trip this cubit owns: reading the transit feed.
+/// The one round-trip this bloc owns: reading the transit feed.
 @override@JsonKey() final  AppBlocStatus status;
 /// The event rows to render, already capped at what the overview shows.
 /// Empty while loading, on a failure, and on a legitimately empty feed —

@@ -10,14 +10,14 @@ import 'package:lifelight/data/transit/apis/transit_api.dart';
 import 'package:lifelight/data/transit/repositories/transit_repository_impl.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
 
 import '../test/support/fake_transit_api.dart';
 
 /// Home's transit section end to end: real Retrofit response envelope → real
-/// `fromJson` → real repository → real cubit → real widgets, with only the
+/// `fromJson` → real repository → real bloc → real widgets, with only the
 /// HTTP call itself faked.
 ///
 /// The widget tests cover copy per mode against a repository double. This
@@ -36,8 +36,8 @@ void main() {
       ..registerLazySingleton<ITransitRepository>(
         () => TransitRepositoryImpl(sl<TransitApi>()),
       )
-      ..registerFactory<HomeTransitCubit>(
-        () => HomeTransitCubit(sl<ITransitRepository>()),
+      ..registerFactory<HomeTransitBloc>(
+        () => HomeTransitBloc(sl<ITransitRepository>()),
       );
     addTearDown(sl.reset);
     return api;
@@ -57,10 +57,15 @@ void main() {
       reason: 'the section stays once the feed lands',
     );
     expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
-    expect(find.byKey(HomeKey.transitAspectCard(_oppositionId)), findsOneWidget);
+    expect(
+      find.byKey(HomeKey.transitAspectCard(_oppositionId)),
+      findsOneWidget,
+    );
     expect(
       tester
-          .widget<Text>(find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)))
+          .widget<Text>(
+            find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
+          )
           .data,
       'Moon opposite Mercury',
     );
@@ -79,7 +84,7 @@ void main() {
   testWidgets('still renders when the backend predates the derived aspect '
       'field, instead of blanking the section', (tester) async {
     // The shipped regression: a required enum threw inside fromJson, the
-    // repository rethrew it as ApiException, and the cubit hid everything.
+    // repository rethrew it as ApiException, and the bloc hid everything.
     await register(
       FakeTransitApi(
         payload: FakeTransitApi.latestPayload(
@@ -102,7 +107,9 @@ void main() {
     );
     expect(
       tester
-          .widget<Text>(find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)))
+          .widget<Text>(
+            find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
+          )
           .data,
       'Moon aspects Mercury',
       reason: 'western falls back to neutral wording it can defend',
@@ -120,7 +127,9 @@ void main() {
 
     expect(
       tester
-          .widget<Text>(find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)))
+          .widget<Text>(
+            find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
+          )
           .data,
       "Moon's 7th aspect on Mercury",
     );
@@ -146,12 +155,16 @@ void main() {
 
     expect(
       tester
-          .widget<Text>(find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)))
+          .widget<Text>(
+            find.byKey(HomeKey.transitAspectCardTitle(_oppositionId)),
+          )
           .data,
       'Mặt Trăng đối đỉnh Sao Thủy',
     );
     expect(
-      tester.widget<Text>(find.byKey(HomeKey.transitCardTitle('evt-moon'))).data,
+      tester
+          .widget<Text>(find.byKey(HomeKey.transitCardTitle('evt-moon')))
+          .data,
       contains('Mặt Trăng'),
       reason: 'the wire spelling "Moon" must never reach a Vietnamese screen',
     );
@@ -199,8 +212,7 @@ void main() {
 }
 
 /// `pairKey:exactAtUtc` — the identity the aspect rows are keyed by.
-const _oppositionId =
-    'Moon:Mercury:7th House:2026-09-21T02:50:00.000Z';
+const _oppositionId = 'Moon:Mercury:7th House:2026-09-21T02:50:00.000Z';
 
 Widget _harness({ThemeData? theme, Locale? locale}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
@@ -211,8 +223,9 @@ Widget _harness({ThemeData? theme, Locale? locale}) => ScreenUtilPlusInit(
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: SingleChildScrollView(
-        child: BlocProvider<HomeTransitCubit>(
-          create: (_) => sl<HomeTransitCubit>()..load(),
+        child: BlocProvider<HomeTransitBloc>(
+          create: (_) =>
+              sl<HomeTransitBloc>()..add(const HomeTransitEvent.started()),
           child: const HomeTransitOverview(),
         ),
       ),

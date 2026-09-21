@@ -85,8 +85,8 @@ import '../../presentation/nav_conversation/conversation_detail/bloc/conversatio
     as _i699;
 import '../../presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart'
     as _i252;
-import '../../presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart'
-    as _i209;
+import '../../presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart'
+    as _i751;
 import '../../presentation/nav_journal/bloc/journal_gate_bloc.dart' as _i237;
 import '../../presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart'
     as _i95;
@@ -244,8 +244,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i704.IAskRepository>(
       () => _i439.AskRepositoryImpl(gh<_i572.AskApi>()),
     );
-    gh.factory<_i209.HomeTransitCubit>(
-      () => _i209.HomeTransitCubit(gh<_i8.ITransitRepository>()),
+    gh.factory<_i751.HomeTransitBloc>(
+      () => _i751.HomeTransitBloc(gh<_i8.ITransitRepository>()),
     );
     gh.lazySingleton<_i553.IUserRepository>(
       () => _i677.UserRepositoryImpl(
@@ -335,6 +335,17 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i809.ConversationStreamDataSource>(),
       ),
     );
+    gh.factoryParam<_i699.ConversationDetailBloc, String, _i138.AuthBloc?>(
+      (_ownerUserId, _authBloc) => _i699.ConversationDetailBloc(
+        gh<_i130.IConversationRepository>(),
+        gh<_i355.IConversationCache>(),
+        gh<_i442.ILocationManager>(),
+        gh<_i741.AppLanguageManager>(),
+        gh<_i396.IClientMessageIdGenerator>(),
+        _ownerUserId,
+        _authBloc,
+      ),
+    );
     gh.factory<_i507.LoginBloc>(
       () => _i507.LoginBloc(
         gh<_i791.ISocialAuthService>(),
@@ -350,16 +361,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i1021.RectificationSwapBloc>(
       () => _i1021.RectificationSwapBloc(gh<_i605.IRectificationRepository>()),
-    );
-    gh.factoryParam<_i699.ConversationDetailBloc, String, dynamic>(
-      (_ownerUserId, _) => _i699.ConversationDetailBloc(
-        gh<_i130.IConversationRepository>(),
-        gh<_i355.IConversationCache>(),
-        gh<_i442.ILocationManager>(),
-        gh<_i741.AppLanguageManager>(),
-        gh<_i396.IClientMessageIdGenerator>(),
-        _ownerUserId,
-      ),
     );
     gh.factoryParam<_i252.ConversationListBloc, String, dynamic>(
       (_ownerUserId, _) => _i252.ConversationListBloc(

@@ -8,6 +8,7 @@ import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
@@ -83,9 +84,7 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
       if (!_journalFirstVisit) {
         // Idle journal sessions re-lock after 15 minutes; re-probe on every
         // return to the tab rather than trusting the last-seen state.
-        context.read<JournalGateBloc>().add(
-          const JournalGateEvent.started(),
-        );
+        context.read<JournalGateBloc>().add(const JournalGateEvent.started());
       }
       _journalFirstVisit = false;
     }
@@ -93,60 +92,64 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<HomePageControllerCubit, int>(
-      listener: (context, index) {
-        if (!_pageController.hasClients ||
-            _pageController.page?.round() == index) {
-          return;
-        }
-        _pageController.jumpToPage(index);
-      },
-      builder: (context, selectedIndex) {
-        final tabBodies = [
-          KeyedSubtree(
-            key: HomeKey.tabBody(AppBottomNavDestination.home.name),
-            child: const HomeScreen(),
-          ),
-          KeyedSubtree(
-            key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
-            child: const ConversationListScreen(),
-          ),
-          KeyedSubtree(
-            key: HomeKey.tabBody(AppBottomNavDestination.journal.name),
-            child: const JournalShellScreen(),
-          ),
-          KeyedSubtree(
-            key: HomeKey.tabBody(AppBottomNavDestination.synastry.name),
-            child: const SizedBox.shrink(),
-          ),
-          KeyedSubtree(
-            key: HomeKey.tabBody(AppBottomNavDestination.profile.name),
-            child: BlocProvider(
-              create: (ctx) => sl<UserProfileBloc>()
-                ..add(
-                  UserProfileEvent.started(
-                    initialUser: ctx.read<AuthBloc>().state.user,
-                    needFetch: true,
-                  ),
-                ),
-              child: const ProfileScreen(),
+    return BlocProvider<HomeTransitBloc>(
+      create: (context) =>
+          sl<HomeTransitBloc>()..add(const HomeTransitEvent.started()),
+      child: BlocConsumer<HomePageControllerCubit, int>(
+        listener: (context, index) {
+          if (!_pageController.hasClients ||
+              _pageController.page?.round() == index) {
+            return;
+          }
+          _pageController.jumpToPage(index);
+        },
+        builder: (context, selectedIndex) {
+          final tabBodies = [
+            KeyedSubtree(
+              key: HomeKey.tabBody(AppBottomNavDestination.home.name),
+              child: const HomeScreen(),
             ),
-          ),
-        ];
+            KeyedSubtree(
+              key: HomeKey.tabBody(AppBottomNavDestination.ask.name),
+              child: const ConversationListScreen(),
+            ),
+            KeyedSubtree(
+              key: HomeKey.tabBody(AppBottomNavDestination.journal.name),
+              child: const JournalShellScreen(),
+            ),
+            KeyedSubtree(
+              key: HomeKey.tabBody(AppBottomNavDestination.synastry.name),
+              child: const SizedBox.shrink(),
+            ),
+            KeyedSubtree(
+              key: HomeKey.tabBody(AppBottomNavDestination.profile.name),
+              child: BlocProvider(
+                create: (ctx) => sl<UserProfileBloc>()
+                  ..add(
+                    UserProfileEvent.started(
+                      initialUser: ctx.read<AuthBloc>().state.user,
+                      needFetch: true,
+                    ),
+                  ),
+                child: const ProfileScreen(),
+              ),
+            ),
+          ];
 
-        return HomeScaffold(
-          key: HomeKey.screen,
-          body: PageView(
-            key: HomeKey.content,
-            controller: _pageController,
-            onPageChanged: _onPageChanged,
-            children: tabBodies,
-          ),
-          selectedIndex: selectedIndex,
-          onNavigationTap: context.read<HomePageControllerCubit>().selectPage,
-          backgroundKey: HomeKey.background,
-        );
-      },
+          return HomeScaffold(
+            key: HomeKey.screen,
+            body: PageView(
+              key: HomeKey.content,
+              controller: _pageController,
+              onPageChanged: _onPageChanged,
+              children: tabBodies,
+            ),
+            selectedIndex: selectedIndex,
+            onNavigationTap: context.read<HomePageControllerCubit>().selectPage,
+            backgroundKey: HomeKey.background,
+          );
+        },
+      ),
     );
   }
 }

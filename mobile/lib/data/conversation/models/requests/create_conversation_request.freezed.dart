@@ -19,7 +19,10 @@ mixin _$CreateConversationRequest {
 /// Client-generated UUID used for idempotency under `clientMessageId`.
  String get clientMessageId;/// Non-blank first user message serialized under `message`.
  String get message;/// Language code selected for generation serialized under `language`.
- String get language;/// Optional finite current latitude under `currentLatitude`.
+ String get language;/// Required astrology system serialized under `mode` (`western` or `vedic`).
+ ConversationMode get mode;/// Saved authenticated-user reading voice serialized under `readingVoice`.
+ ReadingVoiceEnum get readingVoice;/// Saved authenticated-user interpretation depth serialized under `readingLength`.
+ ReadingDepthEnum get readingLength;/// Optional finite current latitude under `currentLatitude`.
 @JsonKey(includeIfNull: false) double? get currentLatitude;/// Optional finite current longitude under `currentLongitude`.
 @JsonKey(includeIfNull: false) double? get currentLongitude;
 /// Create a copy of CreateConversationRequest
@@ -35,20 +38,20 @@ $CreateConversationRequestCopyWith<CreateConversationRequest> get copyWith => _$
 @override
 bool operator ==(Object other) {
   final _this = this as CreateConversationRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateConversationRequest&&(identical(other.clientMessageId, _this.clientMessageId) || other.clientMessageId == _this.clientMessageId)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.currentLatitude, _this.currentLatitude) || other.currentLatitude == _this.currentLatitude)&&(identical(other.currentLongitude, _this.currentLongitude) || other.currentLongitude == _this.currentLongitude));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CreateConversationRequest&&(identical(other.clientMessageId, _this.clientMessageId) || other.clientMessageId == _this.clientMessageId)&&(identical(other.message, _this.message) || other.message == _this.message)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.mode, _this.mode) || other.mode == _this.mode)&&(identical(other.readingVoice, _this.readingVoice) || other.readingVoice == _this.readingVoice)&&(identical(other.readingLength, _this.readingLength) || other.readingLength == _this.readingLength)&&(identical(other.currentLatitude, _this.currentLatitude) || other.currentLatitude == _this.currentLatitude)&&(identical(other.currentLongitude, _this.currentLongitude) || other.currentLongitude == _this.currentLongitude));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as CreateConversationRequest;
-  return Object.hash(runtimeType,_this.clientMessageId,_this.message,_this.language,_this.currentLatitude,_this.currentLongitude);
+  return Object.hash(runtimeType,_this.clientMessageId,_this.message,_this.language,_this.mode,_this.readingVoice,_this.readingLength,_this.currentLatitude,_this.currentLongitude);
 }
 
 @override
 String toString() {
   final _this = this as CreateConversationRequest;
-  return 'CreateConversationRequest(clientMessageId: ${_this.clientMessageId}, message: ${_this.message}, language: ${_this.language}, currentLatitude: ${_this.currentLatitude}, currentLongitude: ${_this.currentLongitude})';
+  return 'CreateConversationRequest(clientMessageId: ${_this.clientMessageId}, message: ${_this.message}, language: ${_this.language}, mode: ${_this.mode}, readingVoice: ${_this.readingVoice}, readingLength: ${_this.readingLength}, currentLatitude: ${_this.currentLatitude}, currentLongitude: ${_this.currentLongitude})';
 }
 
 
@@ -59,7 +62,7 @@ abstract mixin class $CreateConversationRequestCopyWith<$Res>  {
   factory $CreateConversationRequestCopyWith(CreateConversationRequest value, $Res Function(CreateConversationRequest) _then) = _$CreateConversationRequestCopyWithImpl;
 @useResult
 $Res call({
- String clientMessageId, String message, String language,@JsonKey(includeIfNull: false) double? currentLatitude,@JsonKey(includeIfNull: false) double? currentLongitude
+ String clientMessageId, String message, String language, ConversationMode mode, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength,@JsonKey(includeIfNull: false) double? currentLatitude,@JsonKey(includeIfNull: false) double? currentLongitude
 });
 
 
@@ -76,12 +79,15 @@ class _$CreateConversationRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateConversationRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? clientMessageId = null,Object? message = null,Object? language = null,Object? currentLatitude = freezed,Object? currentLongitude = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? clientMessageId = null,Object? message = null,Object? language = null,Object? mode = null,Object? readingVoice = null,Object? readingLength = null,Object? currentLatitude = freezed,Object? currentLongitude = freezed,}) {
   return _then(CreateConversationRequest(
 clientMessageId: null == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
 as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
-as String,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
+as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as ConversationMode,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
+as ReadingVoiceEnum,readingLength: null == readingLength ? _self.readingLength : readingLength // ignore: cast_nullable_to_non_nullable
+as ReadingDepthEnum,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
 as double?,currentLongitude: freezed == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable
 as double?,
   ));
@@ -168,10 +174,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language,  ConversationMode mode,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateConversationRequest() when $default != null:
-return $default(_that.clientMessageId,_that.message,_that.language,_that.currentLatitude,_that.currentLongitude);case _:
+return $default(_that.clientMessageId,_that.message,_that.language,_that.mode,_that.readingVoice,_that.readingLength,_that.currentLatitude,_that.currentLongitude);case _:
   return orElse();
 
 }
@@ -189,10 +195,10 @@ return $default(_that.clientMessageId,_that.message,_that.language,_that.current
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language,  ConversationMode mode,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)  $default,) {final _that = this;
 switch (_that) {
 case _CreateConversationRequest():
-return $default(_that.clientMessageId,_that.message,_that.language,_that.currentLatitude,_that.currentLongitude);case _:
+return $default(_that.clientMessageId,_that.message,_that.language,_that.mode,_that.readingVoice,_that.readingLength,_that.currentLatitude,_that.currentLongitude);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -209,10 +215,10 @@ return $default(_that.clientMessageId,_that.message,_that.language,_that.current
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientMessageId,  String message,  String language, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientMessageId,  String message,  String language,  ConversationMode mode,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateConversationRequest() when $default != null:
-return $default(_that.clientMessageId,_that.message,_that.language,_that.currentLatitude,_that.currentLongitude);case _:
+return $default(_that.clientMessageId,_that.message,_that.language,_that.mode,_that.readingVoice,_that.readingLength,_that.currentLatitude,_that.currentLongitude);case _:
   return null;
 
 }
@@ -224,7 +230,7 @@ return $default(_that.clientMessageId,_that.message,_that.language,_that.current
 @JsonSerializable()
 
 class _CreateConversationRequest implements CreateConversationRequest {
-  const _CreateConversationRequest({required this.clientMessageId, required this.message, required this.language, @JsonKey(includeIfNull: false) this.currentLatitude, @JsonKey(includeIfNull: false) this.currentLongitude});
+  const _CreateConversationRequest({required this.clientMessageId, required this.message, required this.language, required this.mode, required this.readingVoice, required this.readingLength, @JsonKey(includeIfNull: false) this.currentLatitude, @JsonKey(includeIfNull: false) this.currentLongitude});
   factory _CreateConversationRequest.fromJson(Map<String, dynamic> json) => _$CreateConversationRequestFromJson(json);
 
 /// Client-generated UUID used for idempotency under `clientMessageId`.
@@ -233,6 +239,12 @@ class _CreateConversationRequest implements CreateConversationRequest {
 @override final  String message;
 /// Language code selected for generation serialized under `language`.
 @override final  String language;
+/// Required astrology system serialized under `mode` (`western` or `vedic`).
+@override final  ConversationMode mode;
+/// Saved authenticated-user reading voice serialized under `readingVoice`.
+@override final  ReadingVoiceEnum readingVoice;
+/// Saved authenticated-user interpretation depth serialized under `readingLength`.
+@override final  ReadingDepthEnum readingLength;
 /// Optional finite current latitude under `currentLatitude`.
 @override@JsonKey(includeIfNull: false) final  double? currentLatitude;
 /// Optional finite current longitude under `currentLongitude`.
@@ -251,18 +263,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateConversationRequest&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.message, message) || other.message == message)&&(identical(other.language, language) || other.language == language)&&(identical(other.currentLatitude, currentLatitude) || other.currentLatitude == currentLatitude)&&(identical(other.currentLongitude, currentLongitude) || other.currentLongitude == currentLongitude));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CreateConversationRequest&&(identical(other.clientMessageId, clientMessageId) || other.clientMessageId == clientMessageId)&&(identical(other.message, message) || other.message == message)&&(identical(other.language, language) || other.language == language)&&(identical(other.mode, mode) || other.mode == mode)&&(identical(other.readingVoice, readingVoice) || other.readingVoice == readingVoice)&&(identical(other.readingLength, readingLength) || other.readingLength == readingLength)&&(identical(other.currentLatitude, currentLatitude) || other.currentLatitude == currentLatitude)&&(identical(other.currentLongitude, currentLongitude) || other.currentLongitude == currentLongitude));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,clientMessageId,message,language,currentLatitude,currentLongitude);
+    return Object.hash(runtimeType,clientMessageId,message,language,mode,readingVoice,readingLength,currentLatitude,currentLongitude);
 }
 
 @override
 String toString() {
-    return 'CreateConversationRequest(clientMessageId: $clientMessageId, message: $message, language: $language, currentLatitude: $currentLatitude, currentLongitude: $currentLongitude)';
+    return 'CreateConversationRequest(clientMessageId: $clientMessageId, message: $message, language: $language, mode: $mode, readingVoice: $readingVoice, readingLength: $readingLength, currentLatitude: $currentLatitude, currentLongitude: $currentLongitude)';
 }
 
 
@@ -273,7 +285,7 @@ abstract mixin class _$CreateConversationRequestCopyWith<$Res> implements $Creat
   factory _$CreateConversationRequestCopyWith(_CreateConversationRequest value, $Res Function(_CreateConversationRequest) _then) = __$CreateConversationRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String clientMessageId, String message, String language,@JsonKey(includeIfNull: false) double? currentLatitude,@JsonKey(includeIfNull: false) double? currentLongitude
+ String clientMessageId, String message, String language, ConversationMode mode, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength,@JsonKey(includeIfNull: false) double? currentLatitude,@JsonKey(includeIfNull: false) double? currentLongitude
 });
 
 
@@ -290,12 +302,15 @@ class __$CreateConversationRequestCopyWithImpl<$Res>
 
 /// Create a copy of CreateConversationRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? clientMessageId = null,Object? message = null,Object? language = null,Object? currentLatitude = freezed,Object? currentLongitude = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? clientMessageId = null,Object? message = null,Object? language = null,Object? mode = null,Object? readingVoice = null,Object? readingLength = null,Object? currentLatitude = freezed,Object? currentLongitude = freezed,}) {
   return _then(_CreateConversationRequest(
 clientMessageId: null == clientMessageId ? _self.clientMessageId : clientMessageId // ignore: cast_nullable_to_non_nullable
 as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
-as String,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
+as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as ConversationMode,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
+as ReadingVoiceEnum,readingLength: null == readingLength ? _self.readingLength : readingLength // ignore: cast_nullable_to_non_nullable
+as ReadingDepthEnum,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
 as double?,currentLongitude: freezed == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable
 as double?,
   ));

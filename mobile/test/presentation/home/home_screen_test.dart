@@ -35,7 +35,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
@@ -55,7 +55,7 @@ void main() {
   /// that cares about routing overrides [rectificationRepository] first.
   late FakeRectificationRepository rectificationRepository;
 
-  /// The transit overview reads its feed through a cubit Home pulls from the
+  /// The transit overview reads its feed through a bloc Home pulls from the
   /// container, the same way the rectification CTA does.
   late FakeTransitRepository transitRepository;
 
@@ -65,8 +65,8 @@ void main() {
     sl.registerFactory<RectificationEntryCubit>(
       () => RectificationEntryCubit(rectificationRepository),
     );
-    sl.registerFactory<HomeTransitCubit>(
-      () => HomeTransitCubit(transitRepository),
+    sl.registerFactory<HomeTransitBloc>(
+      () => HomeTransitBloc(transitRepository),
     );
     // The journal tab's in-tab shell resolves its list BLoC from the
     // container once `JournalGateBloc` (provided above) reaches unlocked.
@@ -436,10 +436,15 @@ Widget _routedHarness(GoRouter router, {PaymentPlan plan = PaymentPlan.pro}) =>
               entitlement: PaymentEntitlementEntity(plan: plan),
             ),
           ),
-          child: BlocProvider<NotificationBadgeCubit>(
+          child: BlocProvider<HomeTransitBloc>(
             create: (_) =>
-                NotificationBadgeCubit(_EmptyNotificationRepository(0))..load(),
-            child: child ?? const SizedBox.shrink(),
+                sl<HomeTransitBloc>()..add(const HomeTransitEvent.started()),
+            child: BlocProvider<NotificationBadgeCubit>(
+              create: (_) =>
+                  NotificationBadgeCubit(_EmptyNotificationRepository(0))
+                    ..load(),
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
       ),

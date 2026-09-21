@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 
 void main() {
@@ -8,6 +9,9 @@ void main() {
       clientMessageId: '550e8400-e29b-41d4-a716-446655440000',
       message: 'What should I focus on next?',
       language: 'en',
+      mode: ConversationMode.vedic,
+      readingVoice: ReadingVoiceEnum.warmFriend,
+      readingLength: ReadingDepthEnum.deep,
       currentLatitude: 10.8231,
       currentLongitude: 106.6297,
     );
@@ -18,6 +22,9 @@ void main() {
       'clientMessageId': '550e8400-e29b-41d4-a716-446655440000',
       'message': 'What should I focus on next?',
       'language': 'en',
+      'mode': 'vedic',
+      'readingVoice': 'warm_friend',
+      'readingLength': 'deep',
       'currentLatitude': 10.8231,
       'currentLongitude': 106.6297,
     });
@@ -36,6 +43,9 @@ void main() {
       'clientMessageId': '550e8400-e29b-41d4-a716-446655440000',
       'message': 'Send without location',
       'language': 'en',
+      'mode': 'western',
+      'readingVoice': 'beginner_friendly',
+      'readingLength': 'brief',
     });
   });
 }

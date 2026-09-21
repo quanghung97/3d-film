@@ -7,36 +7,56 @@ import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 
+part 'home_transit_bloc.freezed.dart';
+part 'home_transit_event.dart';
 part 'home_transit_state.dart';
-part 'home_transit_cubit.freezed.dart';
 
 /// Owns Home's transit overview: the one read of the panchanga feed and the
 /// loading/empty/failure states the section renders around it.
 ///
 /// `@injectable` (factory), resolved at the call site via
-/// `sl<HomeTransitCubit>()`, mirroring the other Home-scoped cubits.
+/// `sl<HomeTransitBloc>()`, mirroring the other Home-scoped blocs.
 @injectable
-class HomeTransitCubit extends Cubit<HomeTransitState> {
-  HomeTransitCubit(this._repository) : super(const HomeTransitState());
+class HomeTransitBloc extends Bloc<HomeTransitEvent, HomeTransitState> {
+  HomeTransitBloc(this._repository) : super(const HomeTransitState()) {
+    on<HomeTransitStarted>(_onStarted);
+    on<HomeTransitRefreshed>(_onRefreshed);
+  }
 
   final ITransitRepository _repository;
 
-  /// Synchronous in-flight guard. Home rebuilds on unrelated state (auth,
-  /// the notification badge), and a guard read from `state` would race a
-  /// second call against the first one's pending emit; a plain field set
-  /// before the first `await` cannot.
-  bool _isLoading = false;
+  /// Handles the initial load. Repeated starts after data is available are
+  /// ignored because Home only needs one feed read for the current flow.
+  Future<void> _onStarted(
+    HomeTransitStarted event,
+    Emitter<HomeTransitState> emit,
+  ) async {
+    if (state.hasData || state.isBusy) return;
+    await _load(emit);
+  }
 
-  /// Reads the feed once. Repeat calls while one is in flight are dropped
-  /// rather than queued — they would fetch the same fortnight twice.
-  Future<void> load() async {
-    if (_isLoading) return;
-    _isLoading = true;
-    emit(state.copyWith(status: AppBlocStatus.loading));
+  /// Handles an explicit pull-to-refresh. Unlike [HomeTransitStarted], this
+  /// event intentionally reloads an already populated feed.
+  Future<void> _onRefreshed(
+    HomeTransitRefreshed event,
+    Emitter<HomeTransitState> emit,
+  ) async {
+    await _load(emit, isRefresh: true);
+  }
+
+  Future<void> _load(
+    Emitter<HomeTransitState> emit, {
+    bool isRefresh = false,
+  }) async {
+    emit(
+      state.copyWith(
+        status: isRefresh ? AppBlocStatus.refreshing : AppBlocStatus.loading,
+      ),
+    );
 
     try {
       final feed = await _repository.loadLatest();
-      if (isClosed) return;
+      if (emit.isDone) return;
       emit(
         state.copyWith(
           status: AppBlocStatus.success,
@@ -52,12 +72,10 @@ class HomeTransitCubit extends Cubit<HomeTransitState> {
         ),
       );
     } on ApiException {
-      if (isClosed) return;
+      if (emit.isDone) return;
       // No rows alongside a failure: Home hides the section rather than
       // rendering a partially-filled list under a heading.
-      emit(const HomeTransitState(status: AppBlocStatus.failure));
-    } finally {
-      _isLoading = false;
+      emit(state.copyWith(status: AppBlocStatus.failure));
     }
   }
 }

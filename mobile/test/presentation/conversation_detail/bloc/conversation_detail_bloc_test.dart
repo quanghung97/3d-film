@@ -3,9 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/identifiers/client_message_id_generator.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_detail.dart';
@@ -24,6 +27,7 @@ import 'package:lifelight/domain/location/i_location_manager.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 
 import '../../../support/conversation_location_test_doubles.dart';
+import '../../../support/test_auth_bloc.dart';
 
 void main() {
   test(
@@ -483,6 +487,44 @@ void main() {
   );
 
   group('draft', () {
+    test(
+      'forwards AuthBloc reading preferences in the first-turn request',
+      () async {
+        final authBloc = TestAuthBloc(
+          user: const UserEntity(
+            id: 'user-1',
+            isNewUser: false,
+            hasCompletedOnboarding: true,
+            language: 'en',
+            readingVoice: ReadingVoiceEnum.warmFriend,
+            readingLength: ReadingDepthEnum.deep,
+          ),
+        );
+        final repository = _FakeConversationRepository()
+          ..detail = _detail(messages: [_message('assistant-message-1')]);
+        final bloc = _createBloc(
+          repository,
+          _FakeConversationCache(),
+          authBloc: authBloc,
+        );
+        addTearDown(() async {
+          await bloc.close();
+          await authBloc.close();
+        });
+
+        bloc.add(const ConversationDetailEvent.draftStarted());
+        bloc.add(
+          const ConversationDetailEvent.messageSubmitted('Use my preferences'),
+        );
+        await _settle();
+
+        final input = repository.createdInputs.single;
+        expect(input.mode, ConversationMode.western);
+        expect(input.readingVoice, ReadingVoiceEnum.warmFriend);
+        expect(input.readingLength, ReadingDepthEnum.deep);
+      },
+    );
+
     test('posts the current coordinate with the active language', () async {
       final current = testCoordinate(latitude: 10.8231, longitude: 106.6297);
       final location = FakeLocationManager(current);
@@ -860,6 +902,7 @@ ConversationDetailBloc _createBloc(
   ILocationManager? location,
   AppLanguageManager? language,
   IClientMessageIdGenerator? ids,
+  AuthBloc? authBloc,
 }) => ConversationDetailBloc(
   repository,
   cache,
@@ -867,6 +910,7 @@ ConversationDetailBloc _createBloc(
   language ?? testLanguageManager(),
   ids ?? _FakeClientMessageIdGenerator('550e8400-e29b-41d4-a716-446655440000'),
   'user-1',
+  authBloc,
 );
 
 ConversationDetail _detail({

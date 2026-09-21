@@ -12,7 +12,7 @@ import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
 import 'package:lifelight/domain/transit/i_transit_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_home/bloc/home_transit_cubit/home_transit_cubit.dart';
+import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
 
@@ -453,8 +453,9 @@ Widget _harness(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
-      body: BlocProvider<HomeTransitCubit>(
-        create: (_) => HomeTransitCubit(repository)..load(),
+      body: BlocProvider<HomeTransitBloc>(
+        create: (_) =>
+            HomeTransitBloc(repository)..add(const HomeTransitEvent.started()),
         child: const SingleChildScrollView(child: HomeTransitOverview()),
       ),
     ),
