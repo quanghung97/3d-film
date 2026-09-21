@@ -47,20 +47,23 @@ describe('QuotaCleanupTask', () => {
     expect(typeof params[2]).toBe('number');
   });
 
-  it('also sweeps the shortened dev buckets, whose 10-char width matches '
-    + 'neither the daily nor the monthly rule', async () => {
-    execute.mockResolvedValue({ affectedRows: 0 });
+  it(
+    'also sweeps the shortened dev buckets, whose 10-char width matches ' +
+      'neither the daily nor the monthly rule',
+    async () => {
+      execute.mockResolvedValue({ affectedRows: 0 });
 
-    await task.handleCleanup();
+      await task.handleCleanup();
 
-    const [sql, params] = execute.mock.calls[0];
-    expect(sql).toContain("LIKE 'dev%'");
+      const [sql, params] = execute.mock.calls[0];
+      expect(sql).toContain("LIKE 'dev%'");
 
-    // One hour back, in 5-minute bucket units — minutes-long buckets are
-    // certainly dead by then.
-    const nowBucket = Math.floor(Date.now() / 1000 / 300);
-    expect(params[2]).toBe(nowBucket - 12);
-  });
+      // One hour back, in 5-minute bucket units — minutes-long buckets are
+      // certainly dead by then.
+      const nowBucket = Math.floor(Date.now() / 1000 / 300);
+      expect(params[2]).toBe(nowBucket - 12);
+    },
+  );
 
   it('logs the number of rows deleted when rows were cleaned up', async () => {
     execute.mockResolvedValue({ affectedRows: 7 });
