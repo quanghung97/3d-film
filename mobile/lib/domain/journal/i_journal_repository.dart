@@ -62,6 +62,12 @@ abstract interface class IJournalRepository {
   /// Hard-deletes a journal entry. No undo.
   Future<void> deleteEntry(String id);
 
-  /// Toggles the user's AI journal read opt-in and returns the new value.
-  Future<bool> toggleAiOptin();
+  /// Sets the AI journal-read opt-in to [enabled] and returns the stored
+  /// value (REQ-JOUR-003).
+  ///
+  /// Idempotent — the desired value is sent rather than a blind flip, so a
+  /// retry or a second device cannot land on the opposite of what the user
+  /// chose. Requires an unlocked journal: consent ABOUT journal content is
+  /// gated behind journal access, so a re-locked session throws `AUTH-013`.
+  Future<bool> setAiOptin({required bool enabled});
 }

@@ -1114,6 +1114,26 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lượt đăng nhập này thuộc về một tài khoản khác. Hãy đăng nhập bằng tài khoản có nhật ký bạn muốn mở khóa.';
 
   @override
+  String get journalAiOptinTitle => 'Cho The Priest đọc nhật ký';
+
+  @override
+  String get journalAiOptinSubtitle =>
+      'Cá nhân hóa luận giải dựa trên điều bạn viết.';
+
+  @override
+  String get journalAiOptinConsentTitle => 'Cho The Priest đọc nhật ký?';
+
+  @override
+  String get journalAiOptinConsentDescription =>
+      'Cho phép The Priest đọc nhật ký để cá nhân hóa luận giải? Bạn có thể tắt bất cứ lúc nào.';
+
+  @override
+  String get journalAiOptinConsentAccept => 'Cho phép';
+
+  @override
+  String get journalAiOptinConsentDecline => 'Để sau';
+
+  @override
   String get journalChangePinTitle => 'Đổi mã PIN nhật ký';
 
   @override

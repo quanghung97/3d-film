@@ -2,6 +2,7 @@ export * from './set-pin.dto';
 export * from './unlock.dto';
 export * from './reset-pin.dto';
 export * from './change-pin.dto';
+export * from './set-ai-optin.dto';
 export * from './create-journal-entry.dto';
 export * from './update-journal-entry.dto';
 export * from './journal-entry-id-param.dto';

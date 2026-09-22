@@ -646,13 +646,46 @@ describe('JournalService', () => {
     });
   });
 
-  describe('ai-optin-toggle', () => {
-    it('flips users.journal_ai_optin without any vedic dependency', async () => {
+  /**
+   * REQ-JOUR-003. The endpoint takes an explicit `enabled` rather than
+   * flipping whatever it finds: a blind toggle desynchronises the moment two
+   * devices (or a retried request) act on a stale view, and consent is
+   * precisely the flag that must never end up the opposite of what the user
+   * chose.
+   */
+  describe('ai-optin', () => {
+    beforeEach(async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
-      const first = await service.toggleAiOptin('user-uuid');
-      expect(first.journalAiOptin).toBe(true);
-      const second = await service.toggleAiOptin('user-uuid');
-      expect(second.journalAiOptin).toBe(false);
+    });
+
+    it('sets the flag to the requested value', async () => {
+      await expect(
+        service.setAiOptin('user-uuid', { enabled: true }),
+      ).resolves.toEqual({ journalAiOptin: true });
+      expect(state.user.journalAiOptin).toBe(true);
+
+      await expect(
+        service.setAiOptin('user-uuid', { enabled: false }),
+      ).resolves.toEqual({ journalAiOptin: false });
+      expect(state.user.journalAiOptin).toBe(false);
+    });
+
+    it('is idempotent: enabling twice leaves it enabled', async () => {
+      await service.setAiOptin('user-uuid', { enabled: true });
+      await expect(
+        service.setAiOptin('user-uuid', { enabled: true }),
+      ).resolves.toEqual({ journalAiOptin: true });
+    });
+
+    it('requires an unlocked journal (AUTH-013)', async () => {
+      // Consent ABOUT journal content is gated behind journal access — the
+      // reason this endpoint lives in the journal module at all.
+      state.user.journalPinUnlockedUntil = new Date(Date.now() - 1000);
+
+      await expect(
+        service.setAiOptin('user-uuid', { enabled: true }),
+      ).rejects.toMatchObject({ code: 'AUTH-013', status: 401 });
+      expect(state.user.journalAiOptin).toBe(false);
     });
   });
 

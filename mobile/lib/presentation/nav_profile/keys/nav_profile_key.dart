@@ -22,4 +22,13 @@ abstract final class NavProfileKey {
   static const changePinCloseButton = ValueKey<String>(
     'profile.changePinCloseButton',
   );
+
+  // -- AI journal-read opt-in (REQ-JOUR-003, N-LEGAL-02) --------------------
+  static const aiOptinSwitch = ValueKey<String>('profile.aiOptinSwitch');
+  static const aiOptinConsentAccept = ValueKey<String>(
+    'profile.aiOptinConsentAccept',
+  );
+  static const aiOptinConsentDecline = ValueKey<String>(
+    'profile.aiOptinConsentDecline',
+  );
 }

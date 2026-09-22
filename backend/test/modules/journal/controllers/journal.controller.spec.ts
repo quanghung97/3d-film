@@ -25,7 +25,7 @@ describe('JournalController', () => {
     createEntry: jest.fn(),
     updateEntry: jest.fn(),
     deleteEntry: jest.fn(),
-    toggleAiOptin: jest.fn(),
+    setAiOptin: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -166,10 +166,11 @@ describe('JournalController', () => {
   });
 
   describe('PATCH journal/ai-optin', () => {
-    it('delegates to JournalService.toggleAiOptin with the caller id', async () => {
-      journalService.toggleAiOptin.mockResolvedValue({ journalAiOptin: true });
-      const result = await controller.toggleAiOptin(USER_ID);
-      expect(journalService.toggleAiOptin).toHaveBeenCalledWith(USER_ID);
+    it('delegates to JournalService.setAiOptin with the caller id and dto', async () => {
+      const dto = { enabled: true };
+      journalService.setAiOptin.mockResolvedValue({ journalAiOptin: true });
+      const result = await controller.setAiOptin(USER_ID, dto);
+      expect(journalService.setAiOptin).toHaveBeenCalledWith(USER_ID, dto);
       expect(result).toEqual({ journalAiOptin: true });
     });
   });

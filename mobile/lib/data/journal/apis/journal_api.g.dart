@@ -343,11 +343,14 @@ class _JournalApi implements JournalApi {
   }
 
   @override
-  Future<ApiResponse<JournalAiOptinResponse>> toggleAiOptin() async {
+  Future<ApiResponse<JournalAiOptinResponse>> setAiOptin(
+    SetAiOptinRequest request,
+  ) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
     final _headers = <String, dynamic>{};
-    const Map<String, dynamic>? _data = null;
+    final _data = <String, dynamic>{};
+    _data.addAll(request.toJson());
     final _options = _setStreamType<ApiResponse<JournalAiOptinResponse>>(
       Options(method: 'PATCH', headers: _headers, extra: _extra)
           .compose(

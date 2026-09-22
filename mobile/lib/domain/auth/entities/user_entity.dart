@@ -72,6 +72,11 @@ abstract class UserEntity with _$UserEntity {
     /// Server-resolved entitlement tier.
     @Default(PaymentPlan.free) PaymentPlan plan,
 
+    /// REQ-JOUR-003 — whether The Priest may read journal entries for
+    /// context. The Profile toggle renders from this, so it survives a
+    /// reinstall instead of defaulting to off for a user who opted in.
+    @Default(false) bool journalAiOptin,
+
     /// Whether required onboarding consent has been accepted.
     @Default(false) bool consentAccepted,
 

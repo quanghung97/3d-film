@@ -245,13 +245,36 @@ describe('Journal (e2e)', () => {
       .expect(200);
   });
 
-  it('PATCH /api/v1/journal/ai-optin flips the opt-in -> 200', async () => {
-    const res = await request(app.getHttpServer())
+  it('PATCH /api/v1/journal/ai-optin sets the opt-in idempotently -> 200', async () => {
+    const enable = await request(app.getHttpServer())
       .patch('/api/v1/journal/ai-optin')
       .set('Authorization', `Bearer ${token}`)
+      .send({ enabled: true })
       .expect(200);
-    expect(res.body.data).toHaveProperty('journalAiOptin');
-    expect(typeof res.body.data.journalAiOptin).toBe('boolean');
+    expect(enable.body.data.journalAiOptin).toBe(true);
+
+    // Idempotent: the same request twice leaves the same value, unlike the
+    // blind toggle this replaced.
+    const again = await request(app.getHttpServer())
+      .patch('/api/v1/journal/ai-optin')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ enabled: true })
+      .expect(200);
+    expect(again.body.data.journalAiOptin).toBe(true);
+
+    const disable = await request(app.getHttpServer())
+      .patch('/api/v1/journal/ai-optin')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ enabled: false })
+      .expect(200);
+    expect(disable.body.data.journalAiOptin).toBe(false);
+
+    // `enabled` is required — an empty body is a 400, not a silent no-op.
+    await request(app.getHttpServer())
+      .patch('/api/v1/journal/ai-optin')
+      .set('Authorization', `Bearer ${token}`)
+      .send({})
+      .expect(400);
   });
 
   /**

@@ -443,5 +443,6 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> deleteEntry(String id) => throw UnimplementedError();
 
   @override
-  Future<bool> toggleAiOptin() => throw UnimplementedError();
+  Future<bool> setAiOptin({required bool enabled}) =>
+      throw UnimplementedError();
 }

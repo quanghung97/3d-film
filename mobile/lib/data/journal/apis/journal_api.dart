@@ -5,6 +5,7 @@ import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/journal/models/requests/change_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/create_journal_entry_request.dart';
 import 'package:lifelight/data/journal/models/requests/reset_pin_request.dart';
+import 'package:lifelight/data/journal/models/requests/set_ai_optin_request.dart';
 import 'package:lifelight/data/journal/models/requests/set_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/unlock_request.dart';
 import 'package:lifelight/data/journal/models/requests/update_journal_entry_request.dart';
@@ -86,5 +87,7 @@ abstract class JournalApi {
 
   /// Toggles the user's AI journal read opt-in.
   @PATCH('/journal/ai-optin')
-  Future<ApiResponse<JournalAiOptinResponse>> toggleAiOptin();
+  Future<ApiResponse<JournalAiOptinResponse>> setAiOptin(
+    @Body() SetAiOptinRequest request,
+  );
 }

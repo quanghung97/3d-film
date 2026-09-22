@@ -241,7 +241,30 @@ nhận PIN cũ (`setPin()` ném `journal_pin_already_set`).
 
 ---
 
-## Mục 5 — AI opt-in: endpoint idempotent + UI + consent  🟠 P1 · `[BE]` + `[MOBILE]`
+## Mục 5 — AI opt-in: endpoint idempotent + UI + consent  🟠 P1 · `[BE]` + `[MOBILE]`  ✅ **XONG** (2026-09-22)
+
+**Đã verify:** backend 1240 pass / 0 fail · e2e journal 16/16 · `tsc` sạch ·
+mobile `flutter analyze` sạch · `flutter test` **1107 pass / 0 fail**.
+
+**Quyết định của user (2026-09-22):**
+- **Dialog N-LEGAL-02** → dùng lại `AppDialogWrapper.showOrnamentalDialog` (như journal success
+  modal), copy lấy **nguyên văn** từ `srs/10-notifications.md`. ⚠️ **DESIGN-PENDING**: Flow G
+  **chưa có** frame Figma cho dialog này (audit D-9). Đã ghi TODO trong
+  `journal_ai_optin_consent_content.dart` — khi có design, chỉ spacing/artwork đổi, luồng giữ nguyên.
+- **Giữ `assertUnlocked()`** cho `/journal/ai-optin`. Consent **về nội dung journal** nên phải bị
+  gate sau quyền truy cập journal — đúng lý do endpoint nằm ở module journal chứ không phải users.
+  Profile bắt `AUTH-013` → đẩy sang `Routes.journalPin`, cùng pattern với list/compose.
+- **5.10** → thêm `journal_ai_optin` vào `/user/me` (D-F). Test guard projection đã cập nhật: chỉ
+  `journalPinHash` mới là bí mật, cờ consent thì không.
+
+**Đổi từ toggle mù → idempotent:** `toggleAiOptin()` → `setAiOptin(userId, {enabled})`. Toggle mù
+lệch trạng thái ngay khi hai thiết bị (hoặc một request retry) thao tác trên view cũ — và consent
+đúng là cờ **không bao giờ** được phép rơi vào giá trị ngược với điều user chọn. Có test idempotent
+(bật 2 lần vẫn bật) và test thiếu `enabled` → 400.
+
+**UI:** `SettingsTile` thêm biến thể `switchValue`/`onSwitchChanged`/`switchKey` (additive — 10
+consumer hiện có không đổi). Switch **không tự lật**: nó render từ user đã lưu, nên chỉ nhúc nhích
+sau khi backend chấp nhận → huỷ dialog hoặc API lỗi đều không cần animation rollback.
 
 **Vấn đề:** REQ-JOUR-003 là **Must**. BE có `PATCH /journal/ai-optin` và
 `conversation-generation.service.ts:438` đã đọc cờ, nhưng `toggleAiOptin()` **không xuất hiện ở

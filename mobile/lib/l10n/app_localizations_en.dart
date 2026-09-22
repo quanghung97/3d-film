@@ -1106,6 +1106,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.';
 
   @override
+  String get journalAiOptinTitle => 'Let The Priest read your journal';
+
+  @override
+  String get journalAiOptinSubtitle =>
+      'Personalizes readings with what you write.';
+
+  @override
+  String get journalAiOptinConsentTitle => 'Let The Priest read your journal?';
+
+  @override
+  String get journalAiOptinConsentDescription =>
+      'Allow The Priest to read your journal to personalize your readings? You can turn this off at any time.';
+
+  @override
+  String get journalAiOptinConsentAccept => 'Allow';
+
+  @override
+  String get journalAiOptinConsentDecline => 'Not now';
+
+  @override
   String get journalChangePinTitle => 'Change journal PIN';
 
   @override

@@ -5,6 +5,7 @@ import 'package:lifelight/data/journal/apis/journal_api.dart';
 import 'package:lifelight/data/journal/models/requests/create_journal_entry_request.dart';
 import 'package:lifelight/data/journal/models/requests/change_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/reset_pin_request.dart';
+import 'package:lifelight/data/journal/models/requests/set_ai_optin_request.dart';
 import 'package:lifelight/data/journal/models/requests/set_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/unlock_request.dart';
 import 'package:lifelight/data/journal/models/requests/update_journal_entry_request.dart';
@@ -229,14 +230,26 @@ void main() {
       expect(api.deleteEntryCalls, ['entry-1']);
     });
 
-    test('toggleAiOptin returns the new opt-in value', () async {
+    test('setAiOptin sends the requested value and returns what was stored', () async {
+      // Idempotent by construction: the desired value goes on the wire, so a
+      // retry cannot land consent on the opposite of what the user chose.
       final api = _FakeJournalApi()
         ..aiOptinResponse = const JournalAiOptinResponse(journalAiOptin: true);
       final repository = JournalRepositoryImpl(api);
 
-      final result = await repository.toggleAiOptin();
+      final result = await repository.setAiOptin(enabled: true);
 
       expect(result, isTrue);
+      expect(api.setAiOptinCalls, [true]);
+    });
+
+    test('setAiOptin forwards a disable request', () async {
+      final api = _FakeJournalApi()
+        ..aiOptinResponse = const JournalAiOptinResponse(journalAiOptin: false);
+      final repository = JournalRepositoryImpl(api);
+
+      expect(await repository.setAiOptin(enabled: false), isFalse);
+      expect(api.setAiOptinCalls, [false]);
     });
 
     test('a repository failure surfaces as ApiException.error, never a raw '
@@ -256,6 +269,7 @@ final class _FakeJournalApi implements JournalApi {
   final setPinCalls = <(String, String)>[];
   final resetPinCalls = <(String, String)>[];
   final changePinCalls = <(String, String, String)>[];
+  final setAiOptinCalls = <bool>[];
   Object? changePinShouldThrow;
   final getEntriesCalls = <(int, int, String?)>[];
   final createEntryCalls = <(String, String?)>[];
@@ -382,6 +396,10 @@ final class _FakeJournalApi implements JournalApi {
   }
 
   @override
-  Future<ApiResponse<JournalAiOptinResponse>> toggleAiOptin() async =>
-      ApiResponse(success: true, message: 'OK', data: aiOptinResponse);
+  Future<ApiResponse<JournalAiOptinResponse>> setAiOptin(
+    SetAiOptinRequest request,
+  ) async {
+    setAiOptinCalls.add(request.enabled);
+    return ApiResponse(success: true, message: 'OK', data: aiOptinResponse);
+  }
 }

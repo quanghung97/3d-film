@@ -199,6 +199,7 @@ describe('UsersService.getMe', () => {
       onboardingCompleted: false,
       preferredInterpretationStyle: 'beginner_friendly',
       preferredInterpretationLength: 'brief',
+      journalAiOptin: true,
     };
     const birthData = {
       birthDate: '1990-01-01',
@@ -240,6 +241,10 @@ describe('UsersService.getMe', () => {
         'onboardingCompleted',
         'preferredInterpretationStyle',
         'preferredInterpretationLength',
+        // REQ-JOUR-003 consent flag, not a secret: the Profile toggle needs it
+        // to render its own state after a reinstall. The PIN hash below stays
+        // excluded — that is what this spec actually guards.
+        'journalAiOptin',
       ],
     });
     expect(birthDataOptions).toEqual({
@@ -254,6 +259,25 @@ describe('UsersService.getMe', () => {
     });
     expect(userOptions.fields).not.toContain('journalPinHash');
     expect(birthDataOptions.fields).not.toContain('chartResult');
+  });
+
+  it('carries journal_ai_optin onto the snapshot (REQ-JOUR-003)', async () => {
+    // The Profile toggle reads its initial state from here; without it a user
+    // who opted in would see the switch off after reinstalling.
+    const user = {
+      id: USER_ID,
+      language: 'en',
+      onboardingCompleted: true,
+      journalAiOptin: true,
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => (entity === User ? user : null),
+    });
+    const service = await buildService(em);
+
+    const snapshot = await service.getCanonicalSnapshot(USER_ID);
+
+    expect(snapshot.journal_ai_optin).toBe(true);
   });
 
   it('returns empty optional collections and null birth fields before onboarding', async () => {

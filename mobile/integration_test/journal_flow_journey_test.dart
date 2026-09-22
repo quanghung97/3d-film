@@ -343,7 +343,8 @@ final class _JourneyJournalRepository implements IJournalRepository {
   }
 
   @override
-  Future<bool> toggleAiOptin() => throw UnimplementedError();
+  Future<bool> setAiOptin({required bool enabled}) =>
+      throw UnimplementedError();
 }
 
 final class _NoopSecureStore implements SecureStore {

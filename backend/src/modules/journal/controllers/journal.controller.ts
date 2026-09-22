@@ -28,6 +28,7 @@ import {
   JournalEntryIdParamDto,
   ListJournalEntriesQueryDto,
   ResetPinDto,
+  SetAiOptinDto,
   SetPinDto,
   UnlockDto,
   UpdateJournalEntryDto,
@@ -190,13 +191,19 @@ export class JournalController {
   }
 
   @Patch('ai-optin')
-  @ApiOperation({ summary: 'Toggle AI journal read opt-in (no vedic call)' })
-  @ApiResponse({ status: 200, description: 'New journal_ai_optin value' })
-  @ApiResponse({ status: 400, description: 'VAL-001 — journal PIN required' })
-  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
-  toggleAiOptin(
+  @ApiOperation({
+    summary: 'Set the AI journal-read opt-in to an explicit value (idempotent)',
+  })
+  @ApiResponse({ status: 200, description: 'The stored journal_ai_optin' })
+  @ApiResponse({
+    status: 400,
+    description: 'VAL-001 — journal PIN required, or `enabled` missing',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-013 — journal re-locked' })
+  setAiOptin(
     @CurrentUserId() userId: string,
+    @Body() dto: SetAiOptinDto,
   ): Promise<{ journalAiOptin: boolean }> {
-    return this.journalService.toggleAiOptin(userId);
+    return this.journalService.setAiOptin(userId, dto);
   }
 }

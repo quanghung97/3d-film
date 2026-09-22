@@ -316,7 +316,8 @@ final class _FakeJournalRepository implements IJournalRepository {
       throw UnimplementedError();
 
   @override
-  Future<bool> toggleAiOptin() => throw UnimplementedError();
+  Future<bool> setAiOptin({required bool enabled}) =>
+      throw UnimplementedError();
 
   @override
   Future<void> unlock({required String pin}) => throw UnimplementedError();

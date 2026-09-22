@@ -22,6 +22,7 @@ import type {
   JournalEntryDto,
   ListJournalEntriesQueryDto,
   ResetPinDto,
+  SetAiOptinDto,
   SetPinDto,
   UnlockDto,
   UpdateJournalEntryDto,
@@ -359,11 +360,25 @@ export class JournalService {
     return { deleted: true };
   }
 
-  /** PATCH /journal/ai-optin — flip users.journal_ai_optin (no vedic dependency). */
-  async toggleAiOptin(userId: string): Promise<{ journalAiOptin: boolean }> {
+  /**
+   * PATCH /journal/ai-optin — set users.journal_ai_optin (REQ-JOUR-003).
+   *
+   * Takes the desired value rather than flipping the stored one: a blind
+   * toggle desynchronises as soon as two devices (or one retried request) act
+   * on a stale view, and consent must never land on the opposite of what the
+   * user chose. Idempotent as a result.
+   *
+   * Keeps `assertUnlocked()`: this is consent ABOUT journal content, so it is
+   * gated behind journal access — the reason it lives in this module rather
+   * than with the ordinary user preferences.
+   */
+  async setAiOptin(
+    userId: string,
+    dto: SetAiOptinDto,
+  ): Promise<{ journalAiOptin: boolean }> {
     const user = await this.requireUser(userId);
     await this.assertUnlocked(user);
-    user.journalAiOptin = !user.journalAiOptin;
+    user.journalAiOptin = dto.enabled;
     await this.em.flush();
     return { journalAiOptin: user.journalAiOptin };
   }

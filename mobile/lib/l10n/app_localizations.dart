@@ -2000,6 +2000,42 @@ abstract class AppLocalizations {
   /// **'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.'**
   String get journalReauthAccountMismatchError;
 
+  /// S-07-01 AI opt-in row title
+  ///
+  /// In en, this message translates to:
+  /// **'Let The Priest read your journal'**
+  String get journalAiOptinTitle;
+
+  /// S-07-01 AI opt-in row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Personalizes readings with what you write.'**
+  String get journalAiOptinSubtitle;
+
+  /// N-LEGAL-02 consent dialog title (REQ-JOUR-003)
+  ///
+  /// In en, this message translates to:
+  /// **'Let The Priest read your journal?'**
+  String get journalAiOptinConsentTitle;
+
+  /// N-LEGAL-02 consent dialog body, per srs/10-notifications.md
+  ///
+  /// In en, this message translates to:
+  /// **'Allow The Priest to read your journal to personalize your readings? You can turn this off at any time.'**
+  String get journalAiOptinConsentDescription;
+
+  /// N-LEGAL-02 consent dialog confirm action
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get journalAiOptinConsentAccept;
+
+  /// N-LEGAL-02 consent dialog dismiss action
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get journalAiOptinConsentDecline;
+
   /// S-07-01 change-PIN sheet title
   ///
   /// In en, this message translates to:
