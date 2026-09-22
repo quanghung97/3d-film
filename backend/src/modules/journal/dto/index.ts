@@ -10,3 +10,5 @@ export * from './journal-entry.dto';
 export * from './list-journal-entries-query.dto';
 export * from './calendar-month-query.dto';
 export * from './calendar-day.dto';
+
+export * from './reauth-pin.dto';

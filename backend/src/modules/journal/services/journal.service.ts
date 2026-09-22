@@ -1,3 +1,4 @@
+import { JournalPinReauthService } from './journal-pin-reauth.service';
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
@@ -42,6 +43,7 @@ export class JournalService {
   constructor(
     private readonly em: EntityManager,
     private readonly hashService: HashService,
+    private readonly pinReauth: JournalPinReauthService,
   ) {}
 
   // ── PIN management ────────────────────────────────────────────────────────
@@ -70,43 +72,37 @@ export class JournalService {
     return { set: true };
   }
 
-  /**
-   * POST /journal/pin/reset — forgot-PIN recovery. Requires a FRESH re-auth
-   * (`users.journal_reauth_at`, stamped by AuthService.social()), not merely a
-   * valid access token: otherwise anyone holding a stolen token could overwrite
-   * the PIN without knowing the old one, and the journal's second factor would
-   * be enforced on the client only. Never leaks/recovers the old PIN.
-   */
+  /** Reset consumes the proof and updates the PIN in one conditional write. */
   async resetPin(userId: string, dto: ResetPinDto): Promise<{ reset: true }> {
-    const user = await this.requireUser(userId);
-    // The lock is a real gate (REQ-JOUR-001 pin-lockout): resetPin must respect
-    // it. Only re-auth via AuthService.social()/refresh() clears the lock, so a
-    // user in the 3h lock cannot bypass it by resetting the PIN directly.
-    if (this.isLocked(user)) {
-      throw this.lockedException(user);
-    }
-    if (!this.hasFreshReauth(user)) {
-      throw new AppException('AUTH-003', 403, { reason: 'reauth_required' });
-    }
+    const stamp = this.pinReauth.verify(dto.resetToken, userId);
     if (dto.pin !== dto.confirmPin) {
       throw new AppException('VAL-001', 400, { reason: 'pin_mismatch' });
     }
-    user.journalPinHash = await this.hashService.hashPassword(dto.pin);
-    // One-shot: consume the proof so a single re-auth cannot reset the PIN
-    // twice. Cleared ONLY here, on the success path after every validation —
-    // burning it on a `pin_mismatch` typo would force the user through the
-    // whole IdP re-auth again just to retry.
-    user.journalReauthAt = undefined;
-    // Re-auth already cleared the lock; defensively clear it here too so reset
-    // always yields an unlocked journal.
-    user.journalPinLockedUntil = undefined;
-    // HIGH-08: resetting the PIN also grants an immediate sliding unlock
-    // window, same reasoning as setPin() above.
-    user.journalPinUnlockedUntil = new Date(
-      Date.now() + JOURNAL_UNLOCK_IDLE_MS,
+    const hash = await this.hashService.hashPassword(dto.pin);
+    const updated = await this.em.nativeUpdate(
+      User,
+      {
+        id: userId,
+        journalReauthAt: stamp,
+        $and: [
+          {
+            journalReauthAt: {
+              $gte: new Date(Date.now() - JOURNAL_REAUTH_WINDOW_MS),
+            },
+          },
+        ],
+      },
+      {
+        journalPinHash: hash,
+        journalReauthAt: null,
+        journalPinLockedUntil: null,
+        journalPinWrongAttempts: 0,
+        journalPinUnlockedUntil: new Date(Date.now() + JOURNAL_UNLOCK_IDLE_MS),
+      },
     );
-    user.journalPinWrongAttempts = 0;
-    await this.em.flush();
+    if (updated !== 1) {
+      throw new AppException('AUTH-003', 403, { reason: 'reauth_required' });
+    }
     return { reset: true };
   }
 
@@ -446,18 +442,6 @@ export class JournalService {
       reason,
       attemptsLeft: JOURNAL_PIN_MAX_WRONG_ATTEMPTS - attempts,
     });
-  }
-
-  /**
-   * Whether the user re-authenticated recently enough for resetPin() to accept
-   * it. An absent stamp and an expired one are the same answer — a stale stamp
-   * proves nothing about who is holding the token now.
-   */
-  private hasFreshReauth(user: User): boolean {
-    return (
-      !!user.journalReauthAt &&
-      Date.now() - user.journalReauthAt.getTime() <= JOURNAL_REAUTH_WINDOW_MS
-    );
   }
 
   /**

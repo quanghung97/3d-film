@@ -1802,4 +1802,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get vedicProEncryptedJournalBackup =>
       'Encrypted offline journal backup & sync';
+
+  @override
+  String get journalSignInToReset => 'Sign In to Reset';
+
+  @override
+  String get journalResetSuccessTitle => 'Your PIN Has Been Reset';
+
+  @override
+  String get journalResetSuccessDescription =>
+      'Your new PIN is ready. You can now open your journal with it.';
+
+  @override
+  String get journalResetSuccessSettingsDescription =>
+      'Your journal PIN has been updated. Use your new PIN the next time you unlock your journal.';
+
+  @override
+  String get journalBackToSettings => 'Back to Settings';
 }

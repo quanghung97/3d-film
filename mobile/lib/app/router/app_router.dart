@@ -33,6 +33,7 @@ import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_
 import 'package:lifelight/presentation/nav_journal/journal_compose/journal_compose_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_detail/journal_detail_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_reauth_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_qa_bloc/rectification_qa_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_screening_bloc/rectification_screening_bloc.dart';
@@ -81,6 +82,7 @@ const Set<String> _authenticatedReachable = {
   Routes.ahaMoment,
   Routes.componentAudit,
   Routes.journalPin,
+  Routes.journalPinReauth,
   Routes.journalChangePin,
   Routes.journalCompose,
   Routes.journalDetail,
@@ -315,13 +317,22 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           // know the session is locked — Settings' change-PIN countdown sends
           // the user here precisely to escape that lockout, and probing again
           // would just re-derive `AUTH-004` and show them the same screen.
-          create: (_) =>
-              sl<JournalGateBloc>()..add(
-                state.extra == true
-                    ? const JournalGateEvent.forgotPinRequested()
-                    : const JournalGateEvent.started(),
-              ),
-          child: const JournalPinScreen(),
+          create: (_) => sl<JournalGateBloc>()
+            ..add(
+              state.extra == true
+                  ? const JournalGateEvent.forgotPinRequested()
+                  : const JournalGateEvent.started(),
+            ),
+          child: JournalPinScreen(fromSettings: state.extra == true),
+        ),
+      ),
+      GoRoute(
+        path: Routes.journalPinReauth,
+        redirect: (context, state) =>
+            state.extra is JournalGateBloc ? null : Routes.journalPin,
+        builder: (context, state) => BlocProvider.value(
+          value: state.extra! as JournalGateBloc,
+          child: const JournalPinReauthScreen(),
         ),
       ),
       GoRoute(

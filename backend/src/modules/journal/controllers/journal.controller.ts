@@ -20,6 +20,7 @@ import {
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators';
 
+import { JournalPinReauthService } from '../services/journal-pin-reauth.service';
 import { JournalService } from '../services/journal.service';
 import {
   CalendarMonthQueryDto,
@@ -28,6 +29,7 @@ import {
   JournalEntryIdParamDto,
   ListJournalEntriesQueryDto,
   ResetPinDto,
+  ReauthPinDto,
   SetAiOptinDto,
   SetPinDto,
   UnlockDto,
@@ -45,7 +47,19 @@ import {
 @Controller('journal')
 @UseGuards(JwtAuthGuard)
 export class JournalController {
-  constructor(private readonly journalService: JournalService) {}
+  constructor(
+    private readonly journalService: JournalService,
+    private readonly pinReauth: JournalPinReauthService,
+  ) {}
+
+  @Post('pin/reauth')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Verify identity and issue a one-use PIN reset token',
+  })
+  reauthenticate(@CurrentUserId() userId: string, @Body() dto: ReauthPinDto) {
+    return this.pinReauth.reauthenticate(userId, dto);
+  }
 
   @Post('pin')
   @HttpCode(HttpStatus.OK)

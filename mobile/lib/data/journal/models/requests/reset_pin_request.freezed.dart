@@ -19,7 +19,8 @@ mixin _$ResetPinRequest {
 /// New 6-digit numeric journal PIN under `pin`.
  String get pin;/// Re-entered new PIN under `confirmPin`; must match [pin] or the
 /// backend rejects the request with `VAL-001`.
- String get confirmPin;
+ String get confirmPin;/// One-use proof from `/journal/pin/reauth`; never a session access token.
+ String get resetToken;
 /// Create a copy of ResetPinRequest
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +34,20 @@ $ResetPinRequestCopyWith<ResetPinRequest> get copyWith => _$ResetPinRequestCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as ResetPinRequest;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ResetPinRequest&&(identical(other.pin, _this.pin) || other.pin == _this.pin)&&(identical(other.confirmPin, _this.confirmPin) || other.confirmPin == _this.confirmPin));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ResetPinRequest&&(identical(other.pin, _this.pin) || other.pin == _this.pin)&&(identical(other.confirmPin, _this.confirmPin) || other.confirmPin == _this.confirmPin)&&(identical(other.resetToken, _this.resetToken) || other.resetToken == _this.resetToken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ResetPinRequest;
-  return Object.hash(runtimeType,_this.pin,_this.confirmPin);
+  return Object.hash(runtimeType,_this.pin,_this.confirmPin,_this.resetToken);
 }
 
 @override
 String toString() {
   final _this = this as ResetPinRequest;
-  return 'ResetPinRequest(pin: ${_this.pin}, confirmPin: ${_this.confirmPin})';
+  return 'ResetPinRequest(pin: ${_this.pin}, confirmPin: ${_this.confirmPin}, resetToken: ${_this.resetToken})';
 }
 
 
@@ -57,7 +58,7 @@ abstract mixin class $ResetPinRequestCopyWith<$Res>  {
   factory $ResetPinRequestCopyWith(ResetPinRequest value, $Res Function(ResetPinRequest) _then) = _$ResetPinRequestCopyWithImpl;
 @useResult
 $Res call({
- String pin, String confirmPin
+ String pin, String confirmPin, String resetToken
 });
 
 
@@ -74,10 +75,11 @@ class _$ResetPinRequestCopyWithImpl<$Res>
 
 /// Create a copy of ResetPinRequest
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? pin = null,Object? confirmPin = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? pin = null,Object? confirmPin = null,Object? resetToken = null,}) {
   return _then(ResetPinRequest(
 pin: null == pin ? _self.pin : pin // ignore: cast_nullable_to_non_nullable
 as String,confirmPin: null == confirmPin ? _self.confirmPin : confirmPin // ignore: cast_nullable_to_non_nullable
+as String,resetToken: null == resetToken ? _self.resetToken : resetToken // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }
@@ -163,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String pin,  String confirmPin)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String pin,  String confirmPin,  String resetToken)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ResetPinRequest() when $default != null:
-return $default(_that.pin,_that.confirmPin);case _:
+return $default(_that.pin,_that.confirmPin,_that.resetToken);case _:
   return orElse();
 
 }
@@ -184,10 +186,10 @@ return $default(_that.pin,_that.confirmPin);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String pin,  String confirmPin)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String pin,  String confirmPin,  String resetToken)  $default,) {final _that = this;
 switch (_that) {
 case _ResetPinRequest():
-return $default(_that.pin,_that.confirmPin);case _:
+return $default(_that.pin,_that.confirmPin,_that.resetToken);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -204,10 +206,10 @@ return $default(_that.pin,_that.confirmPin);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String pin,  String confirmPin)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String pin,  String confirmPin,  String resetToken)?  $default,) {final _that = this;
 switch (_that) {
 case _ResetPinRequest() when $default != null:
-return $default(_that.pin,_that.confirmPin);case _:
+return $default(_that.pin,_that.confirmPin,_that.resetToken);case _:
   return null;
 
 }
@@ -219,7 +221,7 @@ return $default(_that.pin,_that.confirmPin);case _:
 @JsonSerializable()
 
 class _ResetPinRequest implements ResetPinRequest {
-  const _ResetPinRequest({required this.pin, required this.confirmPin});
+  const _ResetPinRequest({required this.pin, required this.confirmPin, required this.resetToken});
   factory _ResetPinRequest.fromJson(Map<String, dynamic> json) => _$ResetPinRequestFromJson(json);
 
 /// New 6-digit numeric journal PIN under `pin`.
@@ -227,6 +229,8 @@ class _ResetPinRequest implements ResetPinRequest {
 /// Re-entered new PIN under `confirmPin`; must match [pin] or the
 /// backend rejects the request with `VAL-001`.
 @override final  String confirmPin;
+/// One-use proof from `/journal/pin/reauth`; never a session access token.
+@override final  String resetToken;
 
 /// Create a copy of ResetPinRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -241,18 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ResetPinRequest&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.confirmPin, confirmPin) || other.confirmPin == confirmPin));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ResetPinRequest&&(identical(other.pin, pin) || other.pin == pin)&&(identical(other.confirmPin, confirmPin) || other.confirmPin == confirmPin)&&(identical(other.resetToken, resetToken) || other.resetToken == resetToken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,pin,confirmPin);
+    return Object.hash(runtimeType,pin,confirmPin,resetToken);
 }
 
 @override
 String toString() {
-    return 'ResetPinRequest(pin: $pin, confirmPin: $confirmPin)';
+    return 'ResetPinRequest(pin: $pin, confirmPin: $confirmPin, resetToken: $resetToken)';
 }
 
 
@@ -263,7 +267,7 @@ abstract mixin class _$ResetPinRequestCopyWith<$Res> implements $ResetPinRequest
   factory _$ResetPinRequestCopyWith(_ResetPinRequest value, $Res Function(_ResetPinRequest) _then) = __$ResetPinRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String pin, String confirmPin
+ String pin, String confirmPin, String resetToken
 });
 
 
@@ -280,10 +284,11 @@ class __$ResetPinRequestCopyWithImpl<$Res>
 
 /// Create a copy of ResetPinRequest
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? pin = null,Object? confirmPin = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? pin = null,Object? confirmPin = null,Object? resetToken = null,}) {
   return _then(_ResetPinRequest(
 pin: null == pin ? _self.pin : pin // ignore: cast_nullable_to_non_nullable
 as String,confirmPin: null == confirmPin ? _self.confirmPin : confirmPin // ignore: cast_nullable_to_non_nullable
+as String,resetToken: null == resetToken ? _self.resetToken : resetToken // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:lifelight/data/journal/models/requests/reauth_pin_request.dart';
+import 'package:lifelight/data/journal/models/responses/journal_pin_reauth_response.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/dio_scope.dart';
 import 'package:lifelight/data/core/api_response.dart';
@@ -38,6 +40,12 @@ abstract class JournalApi {
   @POST('/journal/unlock')
   Future<ApiResponse<JournalUnlockResponse>> unlock(
     @Body() UnlockRequest request,
+  );
+
+  /// Issues an isolated proof without creating or replacing an auth session.
+  @POST('/journal/pin/reauth')
+  Future<ApiResponse<JournalPinReauthResponse>> reauthenticatePin(
+    @Body() ReauthPinRequest request,
   );
 
   /// Forgot-PIN recovery: overwrites the PIN after re-authentication.

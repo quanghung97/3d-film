@@ -1,3 +1,5 @@
+import { SocialVerifierService } from '@/modules/auth/services/social-verifier.service';
+import { JournalPinReauthService } from './services/journal-pin-reauth.service';
 import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
 
@@ -25,7 +27,7 @@ import { JournalService } from './services/journal.service';
     SecurityModule,
   ],
   controllers: [JournalController],
-  providers: [JournalService],
+  providers: [JournalService, JournalPinReauthService, SocialVerifierService],
   exports: [JournalService],
 })
 export class JournalModule {}

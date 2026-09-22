@@ -55,6 +55,7 @@ abstract final class Routes {
 
   /// Flow G journal PIN gate (G-01..G-06): full-screen route, no bottom-nav
   /// in Figma (Q-8).
+  static const String journalPinReauth = '/journal-pin/reauth';
   static const String journalPin = '/journal-pin';
 
   /// Change journal PIN (UC-JOUR-W-03), pushed from the Profile settings row.

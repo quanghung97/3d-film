@@ -1,4 +1,5 @@
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/data/journal/models/requests/reauth_pin_request.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/journal/apis/journal_api.dart';
@@ -24,10 +25,7 @@ class JournalRepositoryImpl implements IJournalRepository {
   final JournalApi _api;
 
   @override
-  Future<void> setPin({
-    required String pin,
-    required String confirmPin,
-  }) async {
+  Future<void> setPin({required String pin, required String confirmPin}) async {
     try {
       (await _api.setPin(
         SetPinRequest(pin: pin, confirmPin: confirmPin),
@@ -47,13 +45,32 @@ class JournalRepositoryImpl implements IJournalRepository {
   }
 
   @override
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  }) async {
+    try {
+      return (await _api.reauthenticatePin(
+        ReauthPinRequest(provider: provider, idToken: idToken),
+      )).requireData().resetToken;
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
   Future<void> resetPin({
     required String pin,
     required String confirmPin,
+    required String resetToken,
   }) async {
     try {
       (await _api.resetPin(
-        ResetPinRequest(pin: pin, confirmPin: confirmPin),
+        ResetPinRequest(
+          pin: pin,
+          confirmPin: confirmPin,
+          resetToken: resetToken,
+        ),
       )).requireData();
     } catch (error, stackTrace) {
       throw ApiException.error(error, stackTrace);
@@ -86,12 +103,14 @@ class JournalRepositoryImpl implements IJournalRepository {
     String? day,
   }) async {
     try {
-      final response = await _api.getEntries(page: page, limit: limit, day: day);
+      final response = await _api.getEntries(
+        page: page,
+        limit: limit,
+        day: day,
+      );
       final entries = response
           .requireData()
-          .map(
-            (JournalEntryResponse entry) => entry.toEntity(),
-          )
+          .map((JournalEntryResponse entry) => entry.toEntity())
           .toList(growable: false);
       final meta = response.meta;
       return JournalEntryPage(
@@ -122,7 +141,10 @@ class JournalRepositoryImpl implements IJournalRepository {
   }
 
   @override
-  Future<JournalEntry> createEntry({required String body, String? title}) async {
+  Future<JournalEntry> createEntry({
+    required String body,
+    String? title,
+  }) async {
     try {
       return (await _api.createEntry(
         CreateJournalEntryRequest(body: body, title: title),

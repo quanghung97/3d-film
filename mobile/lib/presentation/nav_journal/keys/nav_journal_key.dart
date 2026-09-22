@@ -29,6 +29,9 @@ abstract final class NavJournalKey {
   static const reauthFacebookButton = ValueKey<String>(
     'journal.reauthFacebookButton',
   );
+  static const signInToResetButton = ValueKey<String>(
+    'journal.signInToResetButton',
+  );
   static const reauthError = ValueKey<String>('journal.reauthError');
   static const successModal = ValueKey<String>('journal.successModal');
   static const successCta = ValueKey<String>('journal.successCta');

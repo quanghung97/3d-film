@@ -21,7 +21,17 @@ abstract interface class IJournalRepository {
   Future<void> unlock({required String pin});
 
   /// Forgot-PIN recovery: overwrites the PIN after re-authentication.
-  Future<void> resetPin({required String pin, required String confirmPin});
+  Future<void> resetPin({
+    required String pin,
+    required String confirmPin,
+    required String resetToken,
+  });
+
+  /// Verify the current account with a provider and return a one-use reset proof.
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  });
 
   /// Changes the PIN, proving knowledge of [currentPin] (UC-JOUR-W-03).
   ///

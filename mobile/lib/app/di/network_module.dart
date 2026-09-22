@@ -50,8 +50,18 @@ abstract class NetworkModule {
     return dio;
   }
 
+  bool _canLog(RequestOptions request) =>
+      !request.uri.path.endsWith('/journal/pin/reauth') &&
+      !request.uri.path.endsWith('/journal/pin/reset');
+
   TalkerDioLogger _logger() => TalkerDioLogger(
     talker: appTalker,
-    settings: const TalkerDioLoggerSettings(printRequestHeaders: true),
+    settings: TalkerDioLoggerSettings(
+      printRequestHeaders: true,
+      // The recovery request/response contains provider credentials and reset proofs.
+      requestFilter: _canLog,
+      responseFilter: (response) => _canLog(response.requestOptions),
+      errorFilter: (error) => _canLog(error.requestOptions),
+    ),
   );
 }

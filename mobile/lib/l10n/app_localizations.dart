@@ -3218,6 +3218,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Encrypted offline journal backup & sync'**
   String get vedicProEncryptedJournalBackup;
+
+  /// No description provided for @journalSignInToReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign In to Reset'**
+  String get journalSignInToReset;
+
+  /// No description provided for @journalResetSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your PIN Has Been Reset'**
+  String get journalResetSuccessTitle;
+
+  /// No description provided for @journalResetSuccessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new PIN is ready. You can now open your journal with it.'**
+  String get journalResetSuccessDescription;
+
+  /// No description provided for @journalResetSuccessSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal PIN has been updated. Use your new PIN the next time you unlock your journal.'**
+  String get journalResetSuccessSettingsDescription;
+
+  /// No description provided for @journalBackToSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Settings'**
+  String get journalBackToSettings;
 }
 
 class _AppLocalizationsDelegate

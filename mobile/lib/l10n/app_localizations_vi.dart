@@ -1811,4 +1811,21 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get vedicProEncryptedJournalBackup =>
       'Sao lưu và đồng bộ nhật ký offline có mã hoá';
+
+  @override
+  String get journalSignInToReset => 'Đăng nhập để đặt lại';
+
+  @override
+  String get journalResetSuccessTitle => 'Đã đặt lại mã PIN';
+
+  @override
+  String get journalResetSuccessDescription =>
+      'Mã PIN mới đã sẵn sàng. Bạn có thể dùng mã này để mở nhật ký.';
+
+  @override
+  String get journalResetSuccessSettingsDescription =>
+      'Mã PIN nhật ký đã được cập nhật. Hãy dùng mã PIN mới trong lần mở khóa nhật ký tiếp theo.';
+
+  @override
+  String get journalBackToSettings => 'Quay lại Cài đặt';
 }

@@ -14,6 +14,9 @@ abstract class ResetPinRequest with _$ResetPinRequest {
     /// Re-entered new PIN under `confirmPin`; must match [pin] or the
     /// backend rejects the request with `VAL-001`.
     required String confirmPin,
+
+    /// One-use proof from `/journal/pin/reauth`; never a session access token.
+    required String resetToken,
   }) = _ResetPinRequest;
 
   factory ResetPinRequest.fromJson(Map<String, dynamic> json) =>

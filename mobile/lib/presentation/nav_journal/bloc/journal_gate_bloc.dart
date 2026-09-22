@@ -9,8 +9,6 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:injectable/injectable.dart';
 
@@ -49,9 +47,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
   JournalGateBloc(
     this._journalRepository,
     this._socialAuthService,
-    this._authRepository,
     this._authBloc,
-    this._localAuthSession,
     this._analytics,
   ) : super(const JournalGateChecking()) {
     on<JournalGateStarted>(_onStarted);
@@ -65,12 +61,11 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
 
   final IJournalRepository _journalRepository;
   final ISocialAuthService _socialAuthService;
-  final IAuthRepository _authRepository;
   final AuthBloc _authBloc;
-  final LocalAuthSessionStore _localAuthSession;
   final IAnalyticsService _analytics;
 
   Timer? _lockTimer;
+  String? _resetToken;
 
   static const int _pinLength = AppConstants.pinSetupMaxLength;
 
@@ -179,7 +174,17 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
     );
     try {
       if (isReset) {
-        await _journalRepository.resetPin(pin: pin, confirmPin: pin);
+        final token = _resetToken;
+        if (token == null) {
+          emit(const JournalGateReauth());
+          return;
+        }
+        await _journalRepository.resetPin(
+          pin: pin,
+          confirmPin: pin,
+          resetToken: token,
+        );
+        _resetToken = null;
       } else {
         await _journalRepository.setPin(pin: pin, confirmPin: pin);
       }
@@ -190,7 +195,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
         // fire here.
         unawaited(_analytics.logEvent(AnalyticsEvents.journalPinSet));
       }
-      emit(const JournalGateSuccess());
+      emit(JournalGateSuccess(isReset: isReset));
     } on ApiException catch (e) {
       if (emit.isDone) return;
       if (!isReset &&
@@ -210,6 +215,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
         // needSetPin here would deadlock: nothing in that state can mint a new
         // stamp, so every retry would hit the same 403. Send the user back to
         // the one screen that can — re-auth.
+        _resetToken = null;
         emit(JournalGateReauth(error: e));
         return;
       }
@@ -356,55 +362,30 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
     emit(const JournalGateReauth());
   }
 
-  /// **Q-11**: real IdP re-auth via `AuthService.social()` — never
-  /// `refresh()`, which the backend deliberately does not clear the journal
-  /// lock for (a stolen 30-day refresh token must not be able to reset the
-  /// lockout).
-  ///
-  /// The re-authenticated identity is compared against the currently
-  /// signed-in account **before** the new session is adopted or the flow
-  /// proceeds to set-a-new-PIN. A mismatch is surfaced as an error and
-  /// nothing is persisted — this account must not silently switch, and the
-  /// journal PIN must never end up gating someone else's journal.
+  /// Reauth verifies identity server-side and never adopts a login session.
   Future<void> _onReauthRequested(
     JournalGateReauthRequested event,
     Emitter<JournalGateState> emit,
   ) async {
+    if (state is! JournalGateReauth || state.isSubmitting) return;
+    final userId = _authBloc.state.user?.id;
+    if (userId == null) return;
+    _resetToken = null;
     emit(const JournalGateReauth(submitting: true));
     try {
       final result = await _socialAuthService.signIn(event.provider);
-      final session = await _authRepository.loginWithSocial(
+      if (emit.isDone || _authBloc.state.user?.id != userId) return;
+      final token = await _journalRepository.reauthenticatePin(
         provider: event.provider,
         idToken: result.idToken,
-        language: _authBloc.state.user?.language ?? 'en',
-        authorizationCode: result.authorizationCode,
-        fullName: result.fullName,
       );
-
-      final currentUserId = _authBloc.state.user?.id;
-      if (currentUserId == null || session.user.id != currentUserId) {
-        if (emit.isDone) return;
-        emit(
-          JournalGateReauth(
-            error: ApiException.customError(errorMessage: 'account_mismatch'),
-          ),
-        );
-        return;
-      }
-
-      await _localAuthSession.save(session);
-      _authBloc.add(AuthEvent.sessionAdopted(session));
-      if (emit.isDone) return;
-      // Re-derived, not resumed: force a fresh set/confirm/reset round-trip
-      // rather than assuming any previous unlocked state still holds after
-      // this global auth-state mutation.
+      if (emit.isDone || _authBloc.state.user?.id != userId) return;
+      _resetToken = token;
       emit(const JournalGateNeedSetPin(isReset: true));
     } on SocialSignInCancelledException {
-      if (emit.isDone) return;
-      emit(const JournalGateReauth());
+      if (!emit.isDone) emit(const JournalGateReauth());
     } on ApiException catch (e) {
-      if (emit.isDone) return;
-      emit(JournalGateReauth(error: e));
+      if (!emit.isDone) emit(JournalGateReauth(error: e));
     }
   }
 
@@ -419,6 +400,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
   @override
   Future<void> close() {
     _lockTimer?.cancel();
+    _resetToken = null;
     return super.close();
   }
 }

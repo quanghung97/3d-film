@@ -24,12 +24,18 @@ import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 /// matching the rest of the app's screens — this widget only reads it, so
 /// it can be tested with `BlocProvider.value` and a fake bloc.
 class JournalPinScreen extends StatelessWidget {
-  const JournalPinScreen({super.key});
+  const JournalPinScreen({this.fromSettings = false, super.key});
+
+  final bool fromSettings;
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<JournalGateBloc, JournalGateState>(
       listener: (context, state) {
+        if (state is JournalGateReauth) {
+          AppLoading.dismiss(context);
+          return;
+        }
         if (state.isSubmitting) {
           AppLoading.show();
         } else {
@@ -50,6 +56,8 @@ class JournalPinScreen extends StatelessWidget {
             context: context,
             content: (dialogCtx) => JournalPinSuccessContent(
               key: NavJournalKey.successModal,
+              isReset: state.isReset,
+              fromSettings: fromSettings,
               onViewJournal: () {
                 Navigator.of(dialogCtx).pop();
               },
@@ -109,8 +117,6 @@ class JournalPinScreen extends StatelessWidget {
                     fill: AppPinKeyboardFill.elevated,
                     showHint: false,
                   ),
-                  JournalGateChecking() ||
-                  JournalGateSuccess() ||
                   JournalGateChecking() ||
                   JournalGateSuccess() ||
                   JournalGateNetworkError() ||

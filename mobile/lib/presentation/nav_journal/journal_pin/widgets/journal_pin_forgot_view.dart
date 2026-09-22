@@ -1,40 +1,24 @@
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/login/widgets/social_login_button.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
-/// G-06 — forgot-PIN recovery: re-authenticate with the identity provider
-/// (never a refresh-token call — see [JournalGateBloc] doc), then continue
-/// to set-a-new-PIN once the re-authenticated identity is confirmed to match
-/// the currently signed-in account.
-///
-/// The provider is picked here, not via a sign-out redirect: [JournalGateBloc]
-/// dispatches [JournalGateEvent.reauthRequested] to re-authenticate in place
-/// and adopt the refreshed session, so the current session is never torn
-/// down.
+/// Explains reset recovery before pushing the dedicated reauthentication screen.
 class JournalPinForgotView extends StatelessWidget {
   const JournalPinForgotView({required this.state, super.key});
 
   final JournalGateReauth state;
-
-  void _dispatch(BuildContext context, String provider) {
-    context.read<JournalGateBloc>().add(
-      JournalGateEvent.reauthRequested(provider),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +42,7 @@ class JournalPinForgotView extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 24.w),
             // Same reasoning as the PIN entry view: Figma's gaps budget for
             // its own text metrics, and this screen carries two paragraphs
-            // plus up to three buttons, so it scrolls rather than overflowing
+            // and the sign-in button, so it scrolls rather than overflowing
             // under a longer translation or a larger text scale.
             child: SingleChildScrollView(
               child: Column(
@@ -98,33 +82,16 @@ class JournalPinForgotView extends StatelessWidget {
                     ),
                   ],
                   16.verticalSpace,
-                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                    SocialLoginButton(
-                      buttonKey: NavJournalKey.reauthAppleButton,
-                      label: l10n.loginContinueWithApple,
-                      icon: Assets.icons.iconApple,
-                      onPressed: state.submitting
-                          ? null
-                          : () => _dispatch(context, SocialAuthProvider.apple),
+                  SizedBox(
+                    width: double.infinity,
+                    child: AppButton(
+                      buttonKey: NavJournalKey.signInToResetButton,
+                      label: l10n.journalSignInToReset,
+                      onPressed: () => context.push<void>(
+                        Routes.journalPinReauth,
+                        extra: context.read<JournalGateBloc>(),
+                      ),
                     ),
-                    16.verticalSpace,
-                  ],
-                  SocialLoginButton(
-                    buttonKey: NavJournalKey.reauthGoogleButton,
-                    label: l10n.loginContinueWithGoogle,
-                    icon: Assets.icons.iconGoogle,
-                    onPressed: state.submitting
-                        ? null
-                        : () => _dispatch(context, SocialAuthProvider.google),
-                  ),
-                  16.verticalSpace,
-                  SocialLoginButton(
-                    buttonKey: NavJournalKey.reauthFacebookButton,
-                    label: l10n.loginContinueWithFacebook,
-                    icon: Assets.icons.iconAppFacebook,
-                    onPressed: state.submitting
-                        ? null
-                        : () => _dispatch(context, SocialAuthProvider.facebook),
                   ),
                   // Figma places the privacy warning below the sign-in action
                   // (y=616, after the button at y=548), not above it.
@@ -157,7 +124,8 @@ class JournalPinForgotView extends StatelessWidget {
   }
 
   String _errorMessage(AppLocalizations l10n, ApiException error) {
-    if (error.message == 'account_mismatch') {
+    if (error.message == 'account_mismatch' ||
+        error.meta['reason'] == 'account_mismatch') {
       return l10n.journalReauthAccountMismatchError;
     }
     // The re-auth proof expired (or was never stamped) — matched on the wire

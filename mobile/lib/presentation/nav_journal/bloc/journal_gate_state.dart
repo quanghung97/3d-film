@@ -50,7 +50,9 @@ final class JournalGateConfirmPin extends JournalGateState {
 /// G-03 — PIN just created/reset; the screen shows the ornamental success
 /// modal, then [JournalGateSuccessAcknowledged] moves to [JournalGateUnlocked].
 final class JournalGateSuccess extends JournalGateState {
-  const JournalGateSuccess();
+  const JournalGateSuccess({this.isReset = false});
+
+  final bool isReset;
 }
 
 /// G-04 — PIN is set; unlocking the session.

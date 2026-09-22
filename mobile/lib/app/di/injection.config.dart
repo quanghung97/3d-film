@@ -347,16 +347,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i46.IPaymentRepository>(),
       ),
     );
-    gh.factory<_i237.JournalGateBloc>(
-      () => _i237.JournalGateBloc(
-        gh<_i794.IJournalRepository>(),
-        gh<_i791.ISocialAuthService>(),
-        gh<_i367.IAuthRepository>(),
-        gh<_i138.AuthBloc>(),
-        gh<_i541.LocalAuthSessionStore>(),
-        gh<_i644.IAnalyticsService>(),
-      ),
-    );
     gh.factory<_i778.UserProfileBloc>(
       () => _i778.UserProfileBloc(gh<_i553.IUserRepository>()),
     );
@@ -382,6 +372,14 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i791.ISocialAuthService>(),
         gh<_i367.IAuthRepository>(),
         gh<_i541.LocalAuthSessionStore>(),
+      ),
+    );
+    gh.factory<_i237.JournalGateBloc>(
+      () => _i237.JournalGateBloc(
+        gh<_i794.IJournalRepository>(),
+        gh<_i791.ISocialAuthService>(),
+        gh<_i138.AuthBloc>(),
+        gh<_i644.IAnalyticsService>(),
       ),
     );
     gh.factory<_i234.RectificationEntryCubit>(
