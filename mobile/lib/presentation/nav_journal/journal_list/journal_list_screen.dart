@@ -69,7 +69,7 @@ class _JournalListScreenState extends State<JournalListScreen> {
     JournalListBloc bloc,
   ) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8.w),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Column(
         key: NavJournalKey.listScreen,
         children: [
@@ -139,6 +139,7 @@ class _JournalListScreenState extends State<JournalListScreen> {
                       bloc.add(const JournalListEvent.calendarMonthChanged(-1)),
                   onNextMonth: () =>
                       bloc.add(const JournalListEvent.calendarMonthChanged(1)),
+                  gotToJournalCompose: _gotToJournalCompose,
                 ),
               },
             ),

@@ -30,6 +30,7 @@ import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
 import 'package:lifelight/domain/notification/i_notification_repository.dart';
@@ -71,9 +72,7 @@ void main() {
       () => JournalGateBloc(
         repository,
         _UnusedSocialAuthService(),
-        _UnusedJournalAuthRepository(),
         _JourneyAuthBloc(),
-        LocalAuthSessionStore(_NoopSecureStore()),
         FakeAnalyticsService(),
       ),
     );
@@ -303,8 +302,11 @@ final class _JourneyJournalRepository implements IJournalRepository {
   Future<void> unlock({required String pin}) => throw UnimplementedError();
 
   @override
-  Future<void> resetPin({required String pin, required String confirmPin}) =>
-      throw UnimplementedError();
+  Future<void> resetPin({
+    required String pin,
+    required String confirmPin,
+    required String resetToken,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> changePin({
@@ -347,6 +349,19 @@ final class _JourneyJournalRepository implements IJournalRepository {
   @override
   Future<bool> setAiOptin({required bool enabled}) =>
       throw UnimplementedError();
+
+  @override
+  Future<JournalPinStatus> getPinStatus() {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  }) {
+    throw UnimplementedError();
+  }
 }
 
 final class _NoopSecureStore implements SecureStore {
@@ -410,21 +425,6 @@ final class _UnusedSocialAuthService implements ISocialAuthService {
 
   @override
   Future<void> signOut() => throw UnimplementedError();
-}
-
-final class _UnusedJournalAuthRepository implements IAuthRepository {
-  @override
-  Future<void> logout() => throw UnimplementedError();
-
-  @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
-    required String idToken,
-    required String language,
-    String? timezone,
-    String? authorizationCode,
-    String? fullName,
-  }) => throw UnimplementedError();
 }
 
 final class _EmptyConversationRepository

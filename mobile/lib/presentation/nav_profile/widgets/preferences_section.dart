@@ -14,7 +14,6 @@ class PreferencesSection extends StatelessWidget {
     required this.onReadingVoicePressed,
     required this.onReadingDepthPressed,
     required this.onJournalPinPressed,
-    required this.onAiOptinChanged,
     required this.onLanguagePressed,
     super.key,
   });
@@ -22,11 +21,6 @@ class PreferencesSection extends StatelessWidget {
   final VoidCallback onReadingVoicePressed;
   final VoidCallback onReadingDepthPressed;
   final VoidCallback onJournalPinPressed;
-
-  /// REQ-JOUR-003. Receives the REQUESTED value; the caller confirms
-  /// (N-LEGAL-02) and calls the API, so the switch only moves once the change
-  /// has actually been accepted.
-  final ValueChanged<bool> onAiOptinChanged;
 
   final VoidCallback onLanguagePressed;
 

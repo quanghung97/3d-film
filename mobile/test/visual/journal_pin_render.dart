@@ -120,14 +120,12 @@ void main() {
     final bloc = JournalGateBloc(
       _StubJournalRepository(probeError),
       _UnusedSocialAuthService(),
-      _UnusedAuthRepository(),
       AuthBloc(
         _UnusedAuthRepository(),
         LocalAuthSessionStore(_InMemorySecureStore()),
         _UnusedUserRepository(),
         _UnusedPaymentRepository(),
       ),
-      LocalAuthSessionStore(_InMemorySecureStore()),
       FakeAnalyticsService(),
     );
     addTearDown(bloc.close);

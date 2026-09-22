@@ -12,24 +12,20 @@ import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
+import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'dart:async';
 
-import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/core/analytics/analytics_events.dart';
-import 'package:lifelight/core/analytics/i_analytics_service.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
-import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/app_current_version.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/bottom_sheet/language_bottom_sheet.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
-import 'package:lifelight/presentation/nav_profile/widgets/journal_ai_optin_consent_content.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/legals_section.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/logout_confirm_content.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/preferences_section.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/subscription_wallet_section.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/user_profile_section/user_profile_section.dart';
+import 'package:lifelight/shared/utils/app_utils.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -128,9 +124,6 @@ class ProfileScreen extends StatelessWidget {
                         onJournalPinPressed: () {
                           _onJournalPinPressed(context);
                         },
-                        onAiOptinChanged: (enabled) {
-                          _onAiOptinChanged(context, enabled: enabled);
-                        },
                         onLanguagePressed: () {
                           _onLanguagePressed(context);
                         },
@@ -187,55 +180,6 @@ class ProfileScreen extends StatelessWidget {
   void _onReadingDepthPressed(BuildContext context) {
     context.push(Routes.settingReadingDepth);
   }
-  // TODO: Navigate to reading depth settings.
-
-  /// REQ-JOUR-003 — AI journal-read opt-in.
-  ///
-  /// Enabling requires explicit consent (N-LEGAL-02) before the request goes
-  /// out; disabling is immediate, because withdrawing consent never needs
-  /// confirming. The switch itself renders from the stored user, so it only
-  /// moves once the backend has accepted the change — a failure or a declined
-  /// dialog leaves it exactly where it was, with no rollback animation.
-  Future<void> _onAiOptinChanged(
-    BuildContext context, {
-    required bool enabled,
-  }) async {
-    if (enabled) {
-      final accepted = await AppDialogWrapper.showOrnamentalDialog<bool>(
-        context: context,
-        content: (dialogCtx) => JournalAiOptinConsentContent(
-          onAccept: () => Navigator.of(dialogCtx).pop(true),
-          onDecline: () => Navigator.of(dialogCtx).pop(false),
-        ),
-      );
-      if (accepted != true || !context.mounted) return;
-    }
-
-    try {
-      await sl<IJournalRepository>().setAiOptin(enabled: enabled);
-      unawaited(
-        sl<IAnalyticsService>().logEvent(
-          AnalyticsEvents.aiJournalOptInChange,
-          parameters: {
-            AnalyticsEvents.paramOptIn: AnalyticsEvents.flag(value: enabled),
-          },
-        ),
-      );
-      if (!context.mounted) return;
-      // Re-read the user so the switch reflects what the server stored rather
-      // than what we asked for.
-      context.read<UserProfileBloc>().add(const UserProfileEvent.getUser());
-    } on ApiException catch (e) {
-      if (!context.mounted) return;
-      if (e.code == AppErrorCodeConstants.journalUnlockRequired) {
-        // Consent about journal content is gated behind journal access, so an
-        // idle re-lock sends the user to the PIN screen — same as list/compose.
-        await context.push<void>(Routes.journalPin);
-        return;
-      }
-      AppToast.show(message: e.displayErrorWithNull);
-    }
-  }
 
   /// S-07-01 §4a — change the journal PIN.
   ///
@@ -268,11 +212,11 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _onTermsPressed(BuildContext context) {
-    // TODO: Open Terms & Conditions.
+    AppUtils.openUrl(AppConstants.termsOfServiceLink);
   }
 
   void _onPrivacyPressed(BuildContext context) {
-    // TODO: Open Privacy Policy.
+    AppUtils.openUrl(AppConstants.privacyPolicyLink);
   }
 
   Future<void> _onLogoutPressed(BuildContext context) async {

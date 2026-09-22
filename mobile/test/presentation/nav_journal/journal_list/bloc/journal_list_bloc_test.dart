@@ -5,6 +5,7 @@ import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 
@@ -164,9 +165,7 @@ void main() {
         final bloc = JournalListBloc(repo);
         addTearDown(bloc.close);
 
-        bloc.add(
-          const JournalListEvent.tabChanged(JournalListTab.calendar),
-        );
+        bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
         await bloc.stream.firstWhere((s) => s.calendarStatus.isSuccess);
 
         expect(bloc.state.tab, JournalListTab.calendar);
@@ -174,12 +173,8 @@ void main() {
         expect(repo.calendarMonthCalls, ['2026-09']);
 
         // Switching tab again does not re-fetch the same month.
-        bloc.add(
-          const JournalListEvent.tabChanged(JournalListTab.chronicle),
-        );
-        bloc.add(
-          const JournalListEvent.tabChanged(JournalListTab.calendar),
-        );
+        bloc.add(const JournalListEvent.tabChanged(JournalListTab.chronicle));
+        bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
         await Future<void>.delayed(Duration.zero);
         expect(repo.calendarMonthCalls, ['2026-09']);
       },
@@ -201,15 +196,18 @@ void main() {
         DateTime.now().month + 1,
       );
       expect(bloc.state.month, expectedNextMonth);
-      expect(repo.calendarMonthCalls.last, endsWith(
-        '-${expectedNextMonth.month.toString().padLeft(2, '0')}',
-      ));
+      expect(
+        repo.calendarMonthCalls.last,
+        endsWith('-${expectedNextMonth.month.toString().padLeft(2, '0')}'),
+      );
     });
 
     test('calendarDaySelected loads that day\'s entries', () async {
       final day = DateTime(2026, 9, 12);
       final repo = _FakeJournalRepository(
-        dayEntries: {'2026-09-12': [_entry('c', title: 'Moon notes')]},
+        dayEntries: {
+          '2026-09-12': [_entry('c', title: 'Moon notes')],
+        },
       );
       final bloc = JournalListBloc(repo);
       addTearDown(bloc.close);
@@ -319,21 +317,24 @@ void main() {
       },
     );
 
-    test('unlockAcknowledged after a calendar re-lock retries the calendar', () async {
-      final repo = _FakeJournalRepository(calendarError: _relockError);
-      final bloc = JournalListBloc(repo);
-      addTearDown(bloc.close);
+    test(
+      'unlockAcknowledged after a calendar re-lock retries the calendar',
+      () async {
+        final repo = _FakeJournalRepository(calendarError: _relockError);
+        final bloc = JournalListBloc(repo);
+        addTearDown(bloc.close);
 
-      bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
-      await bloc.stream.firstWhere((s) => s.unlockRequired);
-      expect(repo.calendarMonthCalls.length, 1);
+        bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
+        await bloc.stream.firstWhere((s) => s.unlockRequired);
+        expect(repo.calendarMonthCalls.length, 1);
 
-      bloc.add(const JournalListEvent.unlockAcknowledged());
-      await bloc.stream.firstWhere((s) => !s.unlockRequired);
+        bloc.add(const JournalListEvent.unlockAcknowledged());
+        await bloc.stream.firstWhere((s) => !s.unlockRequired);
 
-      expect(repo.calendarMonthCalls.length, 2);
-      expect(repo.getEntriesCalls, 0);
-    });
+        expect(repo.calendarMonthCalls.length, 2);
+        expect(repo.getEntriesCalls, 0);
+      },
+    );
   });
 }
 
@@ -418,8 +419,24 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> unlock({required String pin}) => throw UnimplementedError();
 
   @override
-  Future<void> resetPin({required String pin, required String confirmPin}) =>
-      throw UnimplementedError();
+  Future<JournalPinStatus> getPinStatus() {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  }) {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<void> resetPin({
+    required String pin,
+    required String confirmPin,
+    required String resetToken,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> changePin({

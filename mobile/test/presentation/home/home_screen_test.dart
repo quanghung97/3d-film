@@ -11,13 +11,10 @@ import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
-import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -413,9 +410,7 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
                   create: (_) => JournalGateBloc(
                     _UnlockedJournalRepository(),
                     _UnusedSocialAuthService(),
-                    _UnusedJournalAuthRepository(),
                     TestAuthBloc(),
-                    LocalAuthSessionStore(_InMemorySecureStore()),
                     FakeAnalyticsService(),
                   )..add(const JournalGateEvent.started()),
                 ),
@@ -600,8 +595,11 @@ final class _UnlockedJournalRepository implements IJournalRepository {
   Future<void> unlock({required String pin}) => throw UnimplementedError();
 
   @override
-  Future<void> resetPin({required String pin, required String confirmPin}) =>
-      throw UnimplementedError();
+  Future<void> resetPin({
+    required String pin,
+    required String confirmPin,
+    required String resetToken,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> changePin({
@@ -627,6 +625,21 @@ final class _UnlockedJournalRepository implements IJournalRepository {
   @override
   Future<bool> setAiOptin({required bool enabled}) =>
       throw UnimplementedError();
+
+  @override
+  Future<JournalPinStatus> getPinStatus() {
+    // TODO: implement getPinStatus
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  }) {
+    // TODO: implement reauthenticatePin
+    throw UnimplementedError();
+  }
 }
 
 final class _UnusedSocialAuthService implements ISocialAuthService {
@@ -638,20 +651,6 @@ final class _UnusedSocialAuthService implements ISocialAuthService {
   Future<void> signOut() => throw UnimplementedError();
 }
 
-final class _UnusedJournalAuthRepository implements IAuthRepository {
-  @override
-  Future<void> logout() => throw UnimplementedError();
-
-  @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
-    required String idToken,
-    required String language,
-    String? timezone,
-    String? authorizationCode,
-    String? fullName,
-  }) => throw UnimplementedError();
-}
 
 /// Satisfies [UserProfileBloc]'s constructor. `fetchMe` resolves rather than
 /// throwing — the profile tab legitimately loads a profile when mounted, and an
@@ -670,13 +669,3 @@ final class _UnusedUserRepository implements IUserRepository {
   Future<void> deleteAccount() => throw UnimplementedError();
 }
 
-final class _InMemorySecureStore implements SecureStore {
-  @override
-  Future<void> delete(String key) async {}
-
-  @override
-  Future<String?> read(String key) async => null;
-
-  @override
-  Future<void> write(String key, String value) async {}
-}

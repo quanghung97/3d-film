@@ -236,6 +236,10 @@ class $AssetsImagesGen {
   AssetGenImage get conversationListEmpty =>
       const AssetGenImage('assets/images/conversation_list_empty.webp');
 
+  /// File path: assets/images/dialog_bg_dark.svg
+  SvgGenImage get dialogBgDark =>
+      const SvgGenImage('assets/images/dialog_bg_dark.svg');
+
   /// File path: assets/images/image_btn_bg.svg
   SvgGenImage get imageBtnBg =>
       const SvgGenImage('assets/images/image_btn_bg.svg');
@@ -394,6 +398,7 @@ class $AssetsImagesGen {
     bookPin,
     conversationComposeEmpty,
     conversationListEmpty,
+    dialogBgDark,
     imageBtnBg,
     imageCardActive,
     imageCardDeactive,

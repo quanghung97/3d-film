@@ -6,6 +6,7 @@ import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
 import '../../../../core/analytics/fake_analytics_service.dart';
@@ -60,7 +61,10 @@ void _expectNoContent(FakeAnalyticsService analytics, String forbidden) {
 void main() {
   group('create mode', () {
     test('initial state is empty and not editing', () {
-      final bloc = JournalComposeBloc(_FakeJournalRepository(), FakeAnalyticsService());
+      final bloc = JournalComposeBloc(
+        _FakeJournalRepository(),
+        FakeAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       expect(bloc.state.entryId, isNull);
@@ -70,7 +74,10 @@ void main() {
     });
 
     test('typing updates title/body draft', () async {
-      final bloc = JournalComposeBloc(_FakeJournalRepository(), FakeAnalyticsService());
+      final bloc = JournalComposeBloc(
+        _FakeJournalRepository(),
+        FakeAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(const JournalComposeEvent.titleChanged('My day'));
@@ -114,7 +121,10 @@ void main() {
       expect(analytics.parametersOf(AnalyticsEvents.journalEntryCreate), {
         AnalyticsEvents.paramEntryId: 'new-1',
       });
-      expect(analytics.names, isNot(contains(AnalyticsEvents.journalEntryUpdate)));
+      expect(
+        analytics.names,
+        isNot(contains(AnalyticsEvents.journalEntryUpdate)),
+      );
       // Privacy: the entry's text must never reach analytics.
       _expectNoContent(analytics, 'Today was good.');
       _expectNoContent(analytics, 'My day');
@@ -130,9 +140,7 @@ void main() {
       final bloc = JournalComposeBloc(repo, analytics);
       addTearDown(bloc.close);
 
-      bloc.add(
-        JournalComposeEvent.started(entry: _entry(id: 'existing-1')),
-      );
+      bloc.add(JournalComposeEvent.started(entry: _entry(id: 'existing-1')));
       bloc.add(const JournalComposeEvent.titleChanged('Edited'));
       bloc.add(const JournalComposeEvent.bodyChanged('Changed body.'));
       bloc.add(const JournalComposeEvent.saveRequested());
@@ -141,7 +149,10 @@ void main() {
       expect(analytics.parametersOf(AnalyticsEvents.journalEntryUpdate), {
         AnalyticsEvents.paramEntryId: 'existing-1',
       });
-      expect(analytics.names, isNot(contains(AnalyticsEvents.journalEntryCreate)));
+      expect(
+        analytics.names,
+        isNot(contains(AnalyticsEvents.journalEntryCreate)),
+      );
     });
 
     test('a delete fires journal_entry_delete with the uuid', () async {
@@ -255,7 +266,10 @@ void main() {
 
   group('edit mode', () {
     test('started(entry) hydrates the draft from the existing entry', () async {
-      final bloc = JournalComposeBloc(_FakeJournalRepository(), FakeAnalyticsService());
+      final bloc = JournalComposeBloc(
+        _FakeJournalRepository(),
+        FakeAnalyticsService(),
+      );
       addTearDown(bloc.close);
 
       bloc.add(JournalComposeEvent.started(entry: _entry()));
@@ -392,8 +406,11 @@ final class _FakeJournalRepository implements IJournalRepository {
   }) => throw UnimplementedError();
 
   @override
-  Future<void> resetPin({required String pin, required String confirmPin}) =>
-      throw UnimplementedError();
+  Future<void> resetPin({
+    required String pin,
+    required String confirmPin,
+    required String resetToken,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> changePin({
@@ -412,4 +429,17 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   @override
   Future<void> unlock({required String pin}) => throw UnimplementedError();
+
+  @override
+  Future<JournalPinStatus> getPinStatus() {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  }) {
+    throw UnimplementedError();
+  }
 }

@@ -7,6 +7,7 @@ import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_entry_list_card.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_list_empty_state.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_load_failed.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -29,6 +30,7 @@ class JournalCalendarView extends StatelessWidget {
     required this.onRetryCalendar,
     required this.onPrevMonth,
     required this.onNextMonth,
+    required this.gotToJournalCompose,
     super.key,
   });
 
@@ -42,6 +44,7 @@ class JournalCalendarView extends StatelessWidget {
   final VoidCallback onRetryCalendar;
   final VoidCallback onPrevMonth;
   final VoidCallback onNextMonth;
+  final VoidCallback gotToJournalCompose;
 
   @override
   Widget build(BuildContext context) {
@@ -120,12 +123,12 @@ class JournalCalendarView extends StatelessWidget {
       );
     }
     if (dayEntries.isEmpty) {
-      return Text(
-        l10n.journalCalendarDayEntriesEmpty,
-        key: NavJournalKey.calendarDayEntriesEmpty,
-        style: context.textTheme.body.text4Intrinsic.copyWith(
-          color: colors.text.base.whiteSecondary,
-        ),
+      return JournalListEmptyState(
+        title: l10n.journalEmptyTitle,
+        description: l10n.journalEmptyDescription,
+        ctaLabel: l10n.journalEmptyCta,
+        onCta: gotToJournalCompose,
+        showMainImage: false,
       );
     }
     return Column(

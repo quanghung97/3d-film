@@ -46,7 +46,7 @@ final class AppTokenDarkBackgroundColors {
   Color get bgUnactive => const Color(0x0FFFFFFF);
 
   /// Figma token: Background.bg-chat-bubble
-  Color get bgchatBubble => const Color(0xFF242428);
+  Color get bgchatBubble => const Color(0xFF27272B);
 }
 
 final class AppTokenDarkButtonColors {

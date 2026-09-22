@@ -8,6 +8,7 @@ import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
@@ -137,7 +138,8 @@ Future<GoRouter> _pumpDetail(
         builder: (context, state) => MultiBlocProvider(
           providers: [
             BlocProvider<JournalComposeBloc>(
-              create: (_) => JournalComposeBloc(repository, FakeAnalyticsService()),
+              create: (_) =>
+                  JournalComposeBloc(repository, FakeAnalyticsService()),
             ),
             BlocProvider<JournalListBloc>(
               create: (_) => JournalListBloc(repository),
@@ -219,8 +221,11 @@ final class _FakeJournalRepository implements IJournalRepository {
   }
 
   @override
-  Future<void> resetPin({required String pin, required String confirmPin}) =>
-      throw UnimplementedError();
+  Future<void> resetPin({
+    required String pin,
+    required String confirmPin,
+    required String resetToken,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> changePin({
@@ -239,4 +244,17 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   @override
   Future<void> unlock({required String pin}) => throw UnimplementedError();
+
+  @override
+  Future<JournalPinStatus> getPinStatus() {
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  }) {
+    throw UnimplementedError();
+  }
 }

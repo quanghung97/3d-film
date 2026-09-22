@@ -17,8 +17,16 @@ void main() {
   });
 
   test('ResetPinRequest.toJson sends pin and confirmPin', () {
-    const request = ResetPinRequest(pin: '654321', confirmPin: '654321');
+    const request = ResetPinRequest(
+      pin: '654321',
+      confirmPin: '654321',
+      resetToken: 'reset-token',
+    );
 
-    expect(request.toJson(), {'pin': '654321', 'confirmPin': '654321'});
+    expect(request.toJson(), {
+      'pin': '654321',
+      'confirmPin': '654321',
+      'resetToken': 'reset-token',
+    });
   });
 }

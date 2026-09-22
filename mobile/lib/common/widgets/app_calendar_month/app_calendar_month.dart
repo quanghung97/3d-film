@@ -79,7 +79,7 @@ class AppCalendarMonth extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        const Positioned.fill(child: AppDialogBg()),
+        const Positioned.fill(child: AppDialogBg(isDark: true)),
         Padding(
           padding: EdgeInsets.only(
             left: 16.w,
@@ -192,7 +192,7 @@ class _CalendarHeader extends StatelessWidget {
           child: Text(
             DateFormat.yMMMM().format(month),
             style: context.textTheme.body.text2Intrinsic.copyWith(
-              color: colors.text.darkBlue.primary,
+              color: colors.text.base.white,
             ),
           ),
         ),

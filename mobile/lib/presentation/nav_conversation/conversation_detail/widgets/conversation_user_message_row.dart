@@ -118,7 +118,7 @@ class ConversationUserMessageRow extends StatelessWidget {
                         content,
                         key: ConversationDetailKey.messageContent(id),
                         style: typography.body.text4Medium.copyWith(
-                          color: colors.text.onPrimary,
+                          color: colors.text.darkBlue.primary,
                         ),
                       ),
                     ),

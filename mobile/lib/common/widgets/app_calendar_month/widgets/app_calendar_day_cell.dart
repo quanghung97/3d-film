@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -59,8 +58,8 @@ class AppCalendarDayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final textColor = isCurrentMonth
-        ? colors.text.darkBlue.primary
-        : colors.text.muted.withValues(alpha: 0.5);
+        ? colors.text.base.white
+        : colors.text.base.whiteSecondary.withValues(alpha: 0.5);
 
     return InkWell(
       onTap: onTap,
@@ -78,11 +77,11 @@ class AppCalendarDayCell extends StatelessWidget {
                 top: -5.h,
                 left: -3.w,
                 right: -3.w,
-                bottom: hasJournal ? 0 : 8.h,
+                bottom: hasJournal ? 0 : 10.h,
                 child: Container(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: AppGradients.subtleCardBorder,
+                    color: Colors.blueGrey.withValues(alpha: 0.5),
                   ),
                 ),
               ),
@@ -92,7 +91,7 @@ class AppCalendarDayCell extends StatelessWidget {
                 top: -10.h,
                 left: -10.w,
                 right: -10.w,
-                bottom: hasJournal ? -8.h : 0.h,
+                bottom: hasJournal ? -8.h : 4.h,
                 child: Assets.icons.iconJournalCalendarToday.image(
                   fit: BoxFit.contain,
                 ),
@@ -118,6 +117,7 @@ class AppCalendarDayCell extends StatelessWidget {
                       ? Assets.icons.iconJournalCalendarStar.image(
                           key: journalMarkerKey,
                           fit: BoxFit.contain,
+                          color: Colors.white,
                         )
                       : null,
                 ),

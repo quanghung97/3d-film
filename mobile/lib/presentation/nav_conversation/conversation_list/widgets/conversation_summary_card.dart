@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:intl/intl.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
@@ -32,8 +31,9 @@ class ConversationSummaryCard extends StatelessWidget {
           key: ConversationListKey.openedItem(conversation.id),
           height: answer.isEmpty ? 80.h : null,
           child: Stack(
+            clipBehavior: Clip.none,
             children: [
-              const Positioned.fill(child: AppCardBg(isActive: true)),
+              const Positioned.fill(child: AppCardBg(isActive: false)),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 20.h),
                 child: Row(
@@ -54,21 +54,21 @@ class ConversationSummaryCard extends StatelessWidget {
                             conversation.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: context.textTheme.title.small.copyWith(
-                              color: colors.text.onPrimary,
-                            ),
+                            style: context.textTheme.body.text3.semibold
+                                .copyWith(color: colors.text.base.white),
                           ),
                           if (answer.isNotEmpty) ...[
                             SizedBox(height: 4.h),
-                            MarkdownPreview(
-                              data: answer,
+                            Text(
+                              "\"${answer.replaceAll('**', '')}\"",
                               key: ConversationListKey.conversationPreview(
                                 conversation.id,
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: context.textTheme.body.text4.copyWith(
-                                color: colors.text.onPrimary.withValues(
-                                  alpha: 0.7,
-                                ),
+                                color: colors.text.base.whiteSecondary
+                                    .withValues(alpha: 0.8),
                               ),
                             ),
                           ],

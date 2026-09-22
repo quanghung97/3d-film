@@ -15,6 +15,7 @@ class JournalListEmptyState extends StatelessWidget {
     required this.description,
     required this.ctaLabel,
     required this.onCta,
+    this.showMainImage = true,
     super.key,
   });
 
@@ -22,6 +23,7 @@ class JournalListEmptyState extends StatelessWidget {
   final String description;
   final String ctaLabel;
   final VoidCallback onCta;
+  final bool showMainImage;
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +39,7 @@ class JournalListEmptyState extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             AppSpacing.xl,
-            AppSpacing.xxl + AppSpacing.lg,
+            (showMainImage ? AppSpacing.xxl : 0) + AppSpacing.lg,
             AppSpacing.xl,
             AppSpacing.xl,
           ),
@@ -47,12 +49,14 @@ class JournalListEmptyState extends StatelessWidget {
               // Figma `363:11819` opens the empty block with the book
               // artwork (`image 81`, 134x123 — the same asset the PIN header
               // uses), then spaces every element 12dp apart.
-              Assets.images.bookPin.image(height: 123.h, width: 134.w),
-              SizedBox(height: AppSpacing.md),
+              if (showMainImage) ...[
+                Assets.images.bookPin.image(height: 123.h, width: 134.w),
+                SizedBox(height: AppSpacing.md),
+              ],
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: body.text2.copyWith(color: colors.text.base.white),
+                style: body.text1.copyWith(color: colors.text.base.white),
               ),
               SizedBox(height: AppSpacing.md),
               Text(
@@ -64,10 +68,17 @@ class JournalListEmptyState extends StatelessWidget {
               ),
               SizedBox(height: AppSpacing.md),
               AppButton(
+                leading: Padding(
+                  padding: EdgeInsets.only(bottom: 2.h),
+                  child: Assets.icons.iconJournalQuillTopbar.image(
+                    height: 24.h,
+                  ),
+                ),
                 buttonKey: NavJournalKey.emptyCta,
                 label: ctaLabel,
                 onPressed: onCta,
               ),
+              if (!showMainImage) 40.verticalSpace,
             ],
           ),
         ),

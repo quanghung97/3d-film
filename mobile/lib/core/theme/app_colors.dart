@@ -14,6 +14,9 @@ final class AppColors extends ThemeExtension<AppColors> {
   //* #F9F1DE color
   static const cardBgColor = Color(0xFFF9F1DE);
 
+  //* #C4C4C4 color
+  static const colorC4C4C4 = Color(0xFFC4C4C4);
+
   const AppColors({
     required this.bg,
     required this.text,

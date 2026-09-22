@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -35,7 +34,7 @@ class WeekDayLabelRow extends StatelessWidget {
                 label,
                 textAlign: TextAlign.center,
                 style: context.textTheme.body.text5Intrinsic128.semibold
-                    .copyWith(color: colors.text.muted),
+                    .copyWith(color: colors.text.base.whiteSecondary),
               ),
             ),
           ),
