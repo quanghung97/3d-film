@@ -7,14 +7,12 @@ import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/network/api_exception.dart';
-import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
 import 'package:lifelight/data/core/api_response.dart';
-import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
@@ -174,9 +172,7 @@ JournalGateBloc _gateBloc({required IJournalRepository journalRepository}) =>
     JournalGateBloc(
       journalRepository,
       _FakeSocialAuthService(),
-      _FakeAuthRepository(),
       TestAuthBloc(),
-      LocalAuthSessionStore(_InMemorySecureStore()),
       FakeAnalyticsService(),
     );
 
@@ -241,6 +237,14 @@ final class _FakeJournalRepository implements IJournalRepository {
   ApiException? getEntriesError;
 
   @override
+  Future<JournalPinStatus> getPinStatus() async {
+    if (getEntriesError?.code == 'VAL-001') {
+      return const JournalPinStatus(set: false, unlocked: false);
+    }
+    return const JournalPinStatus(set: true, unlocked: true);
+  }
+
+  @override
   Future<JournalEntryPage> getEntries({
     int page = 1,
     int limit = IJournalRepository.defaultPageSize,
@@ -269,7 +273,18 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> unlock({required String pin}) => throw UnimplementedError();
 
   @override
-  Future<void> resetPin({required String pin, required String confirmPin}) =>
+  Future<void> resetPin({
+    required String pin,
+    required String confirmPin,
+    required String resetToken,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  }) =>
       throw UnimplementedError();
 
   @override
@@ -299,27 +314,6 @@ final class _FakeJournalRepository implements IJournalRepository {
 }
 
 final class _FakeSocialAuthService implements ISocialAuthService {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
-
-final class _FakeAuthRepository implements IAuthRepository {
-  @override
-  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
-}
-
-final class _InMemorySecureStore implements SecureStore {
-  final _values = <String, String>{};
-
-  @override
-  Future<void> delete(String key) async => _values.remove(key);
-
-  @override
-  Future<String?> read(String key) async => _values[key];
-
-  @override
-  Future<void> write(String key, String value) async => _values[key] = value;
-
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

@@ -4,6 +4,7 @@ import { Test } from '@nestjs/testing';
 
 import { JournalController } from '@/modules/journal/controllers/journal.controller';
 import { JournalService } from '@/modules/journal/services/journal.service';
+import { JournalPinReauthService } from '@/modules/journal/services/journal-pin-reauth.service';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { PaginationQueryDto } from '@common/dto';
 import {
@@ -17,6 +18,7 @@ describe('JournalController', () => {
   let controller: JournalController;
   const journalService = {
     setPin: jest.fn(),
+    getPinStatus: jest.fn(),
     unlock: jest.fn(),
     resetPin: jest.fn(),
     changePin: jest.fn(),
@@ -32,7 +34,13 @@ describe('JournalController', () => {
     jest.clearAllMocks();
     const moduleRef = await Test.createTestingModule({
       controllers: [JournalController],
-      providers: [{ provide: JournalService, useValue: journalService }],
+      providers: [
+        { provide: JournalService, useValue: journalService },
+        {
+          provide: JournalPinReauthService,
+          useValue: { reauthenticate: jest.fn() },
+        },
+      ],
     })
       .overrideGuard(JwtAuthGuard)
       .useValue({ canActivate: () => true })
@@ -62,6 +70,18 @@ describe('JournalController', () => {
       const result = await controller.unlock(USER_ID, dto);
       expect(journalService.unlock).toHaveBeenCalledWith(USER_ID, dto);
       expect(result).toEqual({ unlocked: true });
+    });
+  });
+
+  describe('GET journal/pin/status', () => {
+    it('delegates to JournalService.getPinStatus with the caller id', async () => {
+      const expected = { set: true, unlocked: false, lockedUntil: null };
+      journalService.getPinStatus.mockResolvedValue(expected);
+
+      const result = await controller.getPinStatus(USER_ID);
+
+      expect(journalService.getPinStatus).toHaveBeenCalledWith(USER_ID);
+      expect(result).toBe(expected);
     });
   });
 

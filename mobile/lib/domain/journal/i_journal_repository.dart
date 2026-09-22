@@ -1,6 +1,7 @@
 import 'entities/journal_calendar_day.dart';
 import 'entities/journal_entry.dart';
 import 'entities/journal_entry_page.dart';
+import 'entities/journal_pin_status.dart';
 
 /// Domain operations currently supported by the Journal data slice (F04).
 ///
@@ -12,6 +13,9 @@ import 'entities/journal_entry_page.dart';
 abstract interface class IJournalRepository {
   /// Default number of journal entries requested by a page.
   static const defaultPageSize = 20;
+
+  /// Reads the server-owned journal PIN gate state.
+  Future<JournalPinStatus> getPinStatus();
 
   /// Sets the journal PIN for the first time.
   Future<void> setPin({required String pin, required String confirmPin});

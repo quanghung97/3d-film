@@ -15,6 +15,7 @@ import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
@@ -165,7 +166,23 @@ void main() {
       await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
 
       expect(bloc.state, isA<JournalGateUnlocked>());
-      expect(journalRepository.getEntriesCalls, 1);
+      expect(journalRepository.getPinStatusCalls, 1);
+      expect(journalRepository.getEntriesCalls, 0);
+    });
+
+    test('routes from PIN status data without reading journal entries', () async {
+      final journalRepository = _FakeJournalRepository(
+        pinStatus: const JournalPinStatus(set: true, unlocked: false),
+      );
+      final bloc = _bloc(journalRepository: journalRepository);
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalGateEvent.started());
+      await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+      expect(bloc.state, isA<JournalGateNeedUnlock>());
+      expect(journalRepository.getPinStatusCalls, 1);
+      expect(journalRepository.getEntriesCalls, 0);
     });
   });
 
@@ -756,9 +773,7 @@ JournalGateBloc _bloc({
   return JournalGateBloc(
     journalRepository ?? _FakeJournalRepository(),
     socialAuthService ?? _FakeSocialAuthService(),
-    authRepository ?? _FakeAuthRepository(),
     authBloc ?? _unauthenticatedAuthBloc(),
-    localAuthSession ?? LocalAuthSessionStore(_InMemorySecureStore()),
     analytics ?? FakeAnalyticsService(),
   );
 }
@@ -845,6 +860,7 @@ final class _FakeJournalRepository implements IJournalRepository {
     this.setPinError,
     this.resetPinError,
     this.unlockError,
+    this.pinStatus,
     Object? getEntriesError = _unset,
   }) : getEntriesError = identical(getEntriesError, _unset)
            ? _needSetPinError
@@ -860,6 +876,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   final ApiException? setPinError;
   final ApiException? resetPinError;
   final ApiException? unlockError;
+  final JournalPinStatus? pinStatus;
 
   /// The checking probe's outcome (`getEntries`). `null` means it succeeds
   /// (already unlocked); defaults to the "no PIN set" contract.
@@ -869,6 +886,32 @@ final class _FakeJournalRepository implements IJournalRepository {
   int resetPinCalls = 0;
   int unlockCalls = 0;
   int getEntriesCalls = 0;
+  int getPinStatusCalls = 0;
+
+  @override
+  Future<JournalPinStatus> getPinStatus() async {
+    getPinStatusCalls++;
+    if (pinStatus case final status?) return status;
+    final error = getEntriesError;
+    if (error == null) {
+      return const JournalPinStatus(set: true, unlocked: true);
+    }
+    if (error.code == AppErrorCodeConstants.validationFailed &&
+        error.meta['reason'] == 'journal_pin_required') {
+      return const JournalPinStatus(set: false, unlocked: false);
+    }
+    if (error.code == AppErrorCodeConstants.journalUnlockRequired) {
+      return const JournalPinStatus(set: true, unlocked: false);
+    }
+    if (error.code == AppErrorCodeConstants.journalTemporarilyLocked) {
+      return JournalPinStatus(
+        set: true,
+        unlocked: false,
+        lockedUntil: error.lockedUntil,
+      );
+    }
+    throw error;
+  }
 
   @override
   Future<void> setPin({required String pin, required String confirmPin}) async {
@@ -880,6 +923,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> resetPin({
     required String pin,
     required String confirmPin,
+    required String resetToken,
   }) async {
     resetPinCalls++;
     if (resetPinError != null) throw resetPinError!;
@@ -897,6 +941,13 @@ final class _FakeJournalRepository implements IJournalRepository {
     unlockCalls++;
     if (unlockError != null) throw unlockError!;
   }
+
+  @override
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  }) async =>
+      'reset-token';
 
   @override
   Future<JournalEntry> createEntry({required String body, String? title}) =>

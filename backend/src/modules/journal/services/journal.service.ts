@@ -21,6 +21,7 @@ import type {
   ChangePinDto,
   CreateJournalEntryDto,
   JournalEntryDto,
+  JournalPinStatusDto,
   ListJournalEntriesQueryDto,
   ResetPinDto,
   SetAiOptinDto,
@@ -70,6 +71,23 @@ export class JournalService {
     user.journalPinWrongAttempts = 0;
     await this.em.flush();
     return { set: true };
+  }
+
+  /** GET /journal/pin/status — report gate state without reading journal data. */
+  async getPinStatus(userId: string): Promise<JournalPinStatusDto> {
+    const user = await this.requireUser(userId);
+    const set = Boolean(user.journalPinHash);
+    const locked = set && this.isLocked(user);
+    const lockedUntil = locked
+      ? (user.journalPinLockedUntil?.toISOString() ?? null)
+      : null;
+    const unlocked =
+      set &&
+      !locked &&
+      !!user.journalPinUnlockedUntil &&
+      user.journalPinUnlockedUntil.getTime() > Date.now();
+
+    return { set, unlocked, lockedUntil };
   }
 
   /** Reset consumes the proof and updates the PIN in one conditional write. */

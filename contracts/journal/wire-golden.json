@@ -23,6 +23,11 @@
     "hasNextPage": true,
     "hasPrevPage": false
   },
+  "pinStatusUnlocked": {
+    "set": true,
+    "unlocked": true,
+    "lockedUntil": null
+  },
   "entryWithTitle": {
     "id": "<normalized>",
     "calendarDayId": "<normalized>",

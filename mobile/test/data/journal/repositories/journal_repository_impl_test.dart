@@ -5,6 +5,7 @@ import 'package:lifelight/data/journal/apis/journal_api.dart';
 import 'package:lifelight/data/journal/models/requests/create_journal_entry_request.dart';
 import 'package:lifelight/data/journal/models/requests/change_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/reset_pin_request.dart';
+import 'package:lifelight/data/journal/models/requests/reauth_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/set_ai_optin_request.dart';
 import 'package:lifelight/data/journal/models/requests/set_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/unlock_request.dart';
@@ -15,9 +16,12 @@ import 'package:lifelight/data/journal/models/responses/journal_delete_entry_res
 import 'package:lifelight/data/journal/models/responses/journal_entry_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_pin_change_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_pin_reset_response.dart';
+import 'package:lifelight/data/journal/models/responses/journal_pin_reauth_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_pin_set_response.dart';
+import 'package:lifelight/data/journal/models/responses/journal_pin_status_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_unlock_response.dart';
 import 'package:lifelight/data/journal/repositories/journal_repository_impl.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 
 import '../../../support/journal_wire_golden.dart';
 import '../../../support/journal_wire_golden_fixtures.dart';
@@ -60,7 +64,11 @@ void main() {
       final api = _FakeJournalApi();
       final repository = JournalRepositoryImpl(api);
 
-      await repository.resetPin(pin: '654321', confirmPin: '654321');
+      await repository.resetPin(
+        pin: '654321',
+        confirmPin: '654321',
+        resetToken: 'reset-token',
+      );
 
       expect(api.resetPinCalls, [('654321', '654321')]);
     });
@@ -167,6 +175,23 @@ void main() {
       await repository.getEntries(day: '2026-10-19');
 
       expect(api.getEntriesCalls, [(1, 20, '2026-10-19')]);
+    });
+
+    test('getPinStatus maps the gate response', () async {
+      final api = _FakeJournalApi()
+        ..pinStatusResponse = const ApiResponse<JournalPinStatusResponse>(
+          success: true,
+          message: 'OK',
+          data: JournalPinStatusResponse(set: true, unlocked: false),
+        );
+      final repository = JournalRepositoryImpl(api);
+
+      final status = await repository.getPinStatus();
+
+      expect(status, isA<JournalPinStatus>());
+      expect(status.set, isTrue);
+      expect(status.unlocked, isFalse);
+      expect(api.getPinStatusCalls, 1);
     });
 
     test('getCalendarMonth maps the golden calendarMonth list', () async {
@@ -299,17 +324,30 @@ final class _FakeJournalApi implements JournalApi {
   final setAiOptinCalls = <bool>[];
   Object? changePinShouldThrow;
   final getEntriesCalls = <(int, int, String?)>[];
+  int getPinStatusCalls = 0;
   final createEntryCalls = <(String, String?)>[];
   final updateEntryCalls = <(String, String, String?)>[];
   final deleteEntryCalls = <String>[];
 
   ApiResponse<JournalUnlockResponse>? unlockResponse;
+  ApiResponse<JournalPinStatusResponse>? pinStatusResponse;
   ApiResponse<List<JournalEntryResponse>>? entriesResponse;
   ApiResponse<List<JournalCalendarDayResponse>>? calendarResponse;
   JournalEntryResponse? createEntryResponse;
   JournalEntryResponse? updateEntryResponse;
   JournalAiOptinResponse? aiOptinResponse;
   bool getCalendarMonthShouldThrow = false;
+
+  @override
+  Future<ApiResponse<JournalPinStatusResponse>> getPinStatus() async {
+    getPinStatusCalls++;
+    return pinStatusResponse ??
+        const ApiResponse(
+          success: true,
+          message: 'OK',
+          data: JournalPinStatusResponse(set: true, unlocked: true),
+        );
+  }
 
   @override
   Future<ApiResponse<JournalPinSetResponse>> setPin(
@@ -332,6 +370,16 @@ final class _FakeJournalApi implements JournalApi {
         success: true,
         message: 'OK',
         data: JournalUnlockResponse(unlocked: true),
+      );
+
+  @override
+  Future<ApiResponse<JournalPinReauthResponse>> reauthenticatePin(
+    ReauthPinRequest request,
+  ) async =>
+      const ApiResponse(
+        success: true,
+        message: 'OK',
+        data: JournalPinReauthResponse(resetToken: 'reset-token'),
       );
 
   @override

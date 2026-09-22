@@ -4,6 +4,7 @@ import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
 
@@ -53,11 +54,18 @@ Future<void> _settle(
   fail('state never satisfied the predicate; last was ${bloc.state.step}');
 }
 
+Future<JournalChangePinBloc> _ready(_FakeJournalRepository repo) async {
+  final bloc = JournalChangePinBloc(repo);
+  bloc.add(const JournalChangePinEvent.started());
+  await _settle(bloc, (state) => !state.probing);
+  return bloc;
+}
+
 void main() {
   group('JournalChangePinBloc', () {
     test('walks current -> new -> confirm and calls changePin once', () async {
       final repo = _FakeJournalRepository();
-      final bloc = JournalChangePinBloc(repo);
+      final bloc = await _ready(repo);
       addTearDown(bloc.close);
 
       expect(bloc.state.step, JournalChangePinStep.current);
@@ -76,7 +84,7 @@ void main() {
       // to ask the server about. Re-entering the CURRENT pin again would be
       // busywork, so only the new/confirm pair is redone.
       final repo = _FakeJournalRepository();
-      final bloc = JournalChangePinBloc(repo);
+      final bloc = await _ready(repo);
       addTearDown(bloc.close);
 
       await _enter(bloc, '123456');
@@ -90,7 +98,7 @@ void main() {
 
     test('a wrong current PIN returns to the first step', () async {
       final repo = _FakeJournalRepository(changePinError: _wrongCurrentPin);
-      final bloc = JournalChangePinBloc(repo);
+      final bloc = await _ready(repo);
       addTearDown(bloc.close);
 
       await _enter(bloc, '000000');
@@ -109,7 +117,7 @@ void main() {
       final repo = _FakeJournalRepository(
         changePinError: _lockedError(lockedUntil),
       );
-      final bloc = JournalChangePinBloc(repo);
+      final bloc = await _ready(repo);
       addTearDown(bloc.close);
 
       await _enter(bloc, '111111');
@@ -123,7 +131,7 @@ void main() {
 
     test('delete removes the last digit of the step in progress', () async {
       final repo = _FakeJournalRepository();
-      final bloc = JournalChangePinBloc(repo);
+      final bloc = await _ready(repo);
       addTearDown(bloc.close);
 
       await _enter(bloc, '123');
@@ -136,7 +144,7 @@ void main() {
 
     test('ignores extra digits while a submit is in flight', () async {
       final repo = _FakeJournalRepository();
-      final bloc = JournalChangePinBloc(repo);
+      final bloc = await _ready(repo);
       addTearDown(bloc.close);
 
       await _enter(bloc, '123456');
@@ -158,6 +166,10 @@ final class _FakeJournalRepository implements IJournalRepository {
   final changePinCalls = <(String, String, String)>[];
 
   @override
+  Future<JournalPinStatus> getPinStatus() async =>
+      const JournalPinStatus(set: true, unlocked: true);
+
+  @override
   Future<void> changePin({
     required String currentPin,
     required String newPin,
@@ -175,7 +187,18 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> unlock({required String pin}) => throw UnimplementedError();
 
   @override
-  Future<void> resetPin({required String pin, required String confirmPin}) =>
+  Future<void> resetPin({
+    required String pin,
+    required String confirmPin,
+    required String resetToken,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  }) =>
       throw UnimplementedError();
 
   @override
