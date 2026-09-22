@@ -19,7 +19,7 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
         json['name_source'],
       ),
       avatarUrl: json['avatar_url'] as String?,
-      accessMode: json['access_mode'] as String?,
+      accessMode: $enumDecodeNullable(_$AccessModeEnumMap, json['access_mode']),
       gender: $enumDecodeNullable(_$GenderEnumMap, json['gender']),
       sexualOrientation: $enumDecodeNullable(
         _$SexualOrientationEnumMap,
@@ -67,6 +67,11 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
 const _$UserNameSourceEnumMap = {
   UserNameSource.socialDefault: 'social_default',
   UserNameSource.onboarding: 'onboarding',
+};
+
+const _$AccessModeEnumMap = {
+  AccessMode.journal: 'journal',
+  AccessMode.lifeMap: 'life_map',
 };
 
 const _$GenderEnumMap = {

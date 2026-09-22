@@ -75,12 +75,9 @@ class AppLifemapCta extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      isWestern ? 73.r : AppSpacing.lg,
-                      AppSpacing.lg,
-                      AppSpacing.lg,
-                      AppSpacing.lg,
-                    ),
+                    padding: EdgeInsets.all(
+                      20.r,
+                    ).copyWith(left: isWestern ? 73.r : 20.r),
                     child: Row(
                       children: [
                         if (!isWestern) ...[
@@ -95,7 +92,7 @@ class AppLifemapCta extends StatelessWidget {
                               Text(
                                 title,
                                 key: AppLifemapCtaKey.title,
-                                style: typography.title.medium.copyWith(
+                                style: typography.body.text2.semibold.copyWith(
                                   color: colors.text.accent,
                                 ),
                                 maxLines: 1,

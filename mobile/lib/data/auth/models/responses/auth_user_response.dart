@@ -1,5 +1,6 @@
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
@@ -37,8 +38,8 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// Profile image URL, when available.
     @JsonKey(name: 'avatar_url') String? avatarUrl,
 
-    /// Entry mode selected during onboarding (`journal` or `life_map`).
-    @JsonKey(name: 'access_mode') String? accessMode,
+    /// Entry mode selected during onboarding (`journal` or `life_map`); null before consent.
+    @JsonKey(name: 'access_mode') AccessMode? accessMode,
 
     // -------------------------------------------------------------------------
     // Onboarding profile

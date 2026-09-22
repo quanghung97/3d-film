@@ -20,7 +20,7 @@ mixin _$UserEntity {
  bool get isNewUser;/// Whether the user has completed the onboarding flow.
  bool get hasCompletedOnboarding;/// Preferred language stored for the user.
  String get language;/// Post-onboarding entry mode (`journal` or `life_map`); null beforehand.
- String? get accessMode;/// Optional contact email when the current domain source provides one.
+ AccessMode? get accessMode;/// Optional contact email when the current domain source provides one.
  String? get email;/// User-facing display name.
  String? get name;/// URL of the user's profile image, when available.
  String? get avatarUrl; Gender? get gender; SexualOrientation? get sexualOrientation; DateTime? get birthDate;/// Partial birthplace city from the canonical server snapshot.
@@ -72,7 +72,7 @@ abstract mixin class $UserEntityCopyWith<$Res>  {
   factory $UserEntityCopyWith(UserEntity value, $Res Function(UserEntity) _then) = _$UserEntityCopyWithImpl;
 @useResult
 $Res call({
- String id, bool isNewUser, bool hasCompletedOnboarding, String language, String? accessMode, String? email, String? name, String? avatarUrl, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge? birthTimeKnowledge, int? birthHour, int? birthMinute, List<OnboardingInterest>? interests, ReadingVoiceEnum? readingVoice, ReadingDepthEnum? readingLength, PaymentPlan plan, bool consentAccepted, UserNameSource? nameSource, DateTime? profileSubmittedAt, OnboardingCheckpoint? lastSubmittedCheckpoint, OnboardingCheckpoint? nextRequiredCheckpoint
+ String id, bool isNewUser, bool hasCompletedOnboarding, String language, AccessMode? accessMode, String? email, String? name, String? avatarUrl, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge? birthTimeKnowledge, int? birthHour, int? birthMinute, List<OnboardingInterest>? interests, ReadingVoiceEnum? readingVoice, ReadingDepthEnum? readingLength, PaymentPlan plan, bool consentAccepted, UserNameSource? nameSource, DateTime? profileSubmittedAt, OnboardingCheckpoint? lastSubmittedCheckpoint, OnboardingCheckpoint? nextRequiredCheckpoint
 });
 
 
@@ -96,7 +96,7 @@ as String,isNewUser: null == isNewUser ? _self.isNewUser : isNewUser // ignore: 
 as bool,hasCompletedOnboarding: null == hasCompletedOnboarding ? _self.hasCompletedOnboarding : hasCompletedOnboarding // ignore: cast_nullable_to_non_nullable
 as bool,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,accessMode: freezed == accessMode ? _self.accessMode : accessMode // ignore: cast_nullable_to_non_nullable
-as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as AccessMode?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable
@@ -203,7 +203,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  String? accessMode,  String? email,  String? name,  String? avatarUrl,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge? birthTimeKnowledge,  int? birthHour,  int? birthMinute,  List<OnboardingInterest>? interests,  ReadingVoiceEnum? readingVoice,  ReadingDepthEnum? readingLength,  PaymentPlan plan,  bool consentAccepted,  UserNameSource? nameSource,  DateTime? profileSubmittedAt,  OnboardingCheckpoint? lastSubmittedCheckpoint,  OnboardingCheckpoint? nextRequiredCheckpoint)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  AccessMode? accessMode,  String? email,  String? name,  String? avatarUrl,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge? birthTimeKnowledge,  int? birthHour,  int? birthMinute,  List<OnboardingInterest>? interests,  ReadingVoiceEnum? readingVoice,  ReadingDepthEnum? readingLength,  PaymentPlan plan,  bool consentAccepted,  UserNameSource? nameSource,  DateTime? profileSubmittedAt,  OnboardingCheckpoint? lastSubmittedCheckpoint,  OnboardingCheckpoint? nextRequiredCheckpoint)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserEntity() when $default != null:
 return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.accessMode,_that.email,_that.name,_that.avatarUrl,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.plan,_that.consentAccepted,_that.nameSource,_that.profileSubmittedAt,_that.lastSubmittedCheckpoint,_that.nextRequiredCheckpoint);case _:
@@ -224,7 +224,7 @@ return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.lang
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  String? accessMode,  String? email,  String? name,  String? avatarUrl,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge? birthTimeKnowledge,  int? birthHour,  int? birthMinute,  List<OnboardingInterest>? interests,  ReadingVoiceEnum? readingVoice,  ReadingDepthEnum? readingLength,  PaymentPlan plan,  bool consentAccepted,  UserNameSource? nameSource,  DateTime? profileSubmittedAt,  OnboardingCheckpoint? lastSubmittedCheckpoint,  OnboardingCheckpoint? nextRequiredCheckpoint)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  AccessMode? accessMode,  String? email,  String? name,  String? avatarUrl,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge? birthTimeKnowledge,  int? birthHour,  int? birthMinute,  List<OnboardingInterest>? interests,  ReadingVoiceEnum? readingVoice,  ReadingDepthEnum? readingLength,  PaymentPlan plan,  bool consentAccepted,  UserNameSource? nameSource,  DateTime? profileSubmittedAt,  OnboardingCheckpoint? lastSubmittedCheckpoint,  OnboardingCheckpoint? nextRequiredCheckpoint)  $default,) {final _that = this;
 switch (_that) {
 case _UserEntity():
 return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.accessMode,_that.email,_that.name,_that.avatarUrl,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.plan,_that.consentAccepted,_that.nameSource,_that.profileSubmittedAt,_that.lastSubmittedCheckpoint,_that.nextRequiredCheckpoint);case _:
@@ -244,7 +244,7 @@ return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.lang
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  String? accessMode,  String? email,  String? name,  String? avatarUrl,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge? birthTimeKnowledge,  int? birthHour,  int? birthMinute,  List<OnboardingInterest>? interests,  ReadingVoiceEnum? readingVoice,  ReadingDepthEnum? readingLength,  PaymentPlan plan,  bool consentAccepted,  UserNameSource? nameSource,  DateTime? profileSubmittedAt,  OnboardingCheckpoint? lastSubmittedCheckpoint,  OnboardingCheckpoint? nextRequiredCheckpoint)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  AccessMode? accessMode,  String? email,  String? name,  String? avatarUrl,  Gender? gender,  SexualOrientation? sexualOrientation,  DateTime? birthDate,  String? birthCity,  String? birthTimezone,  double? birthLatitude,  double? birthLongitude,  BirthTimeKnowledge? birthTimeKnowledge,  int? birthHour,  int? birthMinute,  List<OnboardingInterest>? interests,  ReadingVoiceEnum? readingVoice,  ReadingDepthEnum? readingLength,  PaymentPlan plan,  bool consentAccepted,  UserNameSource? nameSource,  DateTime? profileSubmittedAt,  OnboardingCheckpoint? lastSubmittedCheckpoint,  OnboardingCheckpoint? nextRequiredCheckpoint)?  $default,) {final _that = this;
 switch (_that) {
 case _UserEntity() when $default != null:
 return $default(_that.id,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.accessMode,_that.email,_that.name,_that.avatarUrl,_that.gender,_that.sexualOrientation,_that.birthDate,_that.birthCity,_that.birthTimezone,_that.birthLatitude,_that.birthLongitude,_that.birthTimeKnowledge,_that.birthHour,_that.birthMinute,_that.interests,_that.readingVoice,_that.readingLength,_that.plan,_that.consentAccepted,_that.nameSource,_that.profileSubmittedAt,_that.lastSubmittedCheckpoint,_that.nextRequiredCheckpoint);case _:
@@ -271,7 +271,7 @@ class _UserEntity implements UserEntity {
 /// Preferred language stored for the user.
 @override final  String language;
 /// Post-onboarding entry mode (`journal` or `life_map`); null beforehand.
-@override final  String? accessMode;
+@override final  AccessMode? accessMode;
 /// Optional contact email when the current domain source provides one.
 @override final  String? email;
 /// User-facing display name.
@@ -351,7 +351,7 @@ abstract mixin class _$UserEntityCopyWith<$Res> implements $UserEntityCopyWith<$
   factory _$UserEntityCopyWith(_UserEntity value, $Res Function(_UserEntity) _then) = __$UserEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String id, bool isNewUser, bool hasCompletedOnboarding, String language, String? accessMode, String? email, String? name, String? avatarUrl, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge? birthTimeKnowledge, int? birthHour, int? birthMinute, List<OnboardingInterest>? interests, ReadingVoiceEnum? readingVoice, ReadingDepthEnum? readingLength, PaymentPlan plan, bool consentAccepted, UserNameSource? nameSource, DateTime? profileSubmittedAt, OnboardingCheckpoint? lastSubmittedCheckpoint, OnboardingCheckpoint? nextRequiredCheckpoint
+ String id, bool isNewUser, bool hasCompletedOnboarding, String language, AccessMode? accessMode, String? email, String? name, String? avatarUrl, Gender? gender, SexualOrientation? sexualOrientation, DateTime? birthDate, String? birthCity, String? birthTimezone, double? birthLatitude, double? birthLongitude, BirthTimeKnowledge? birthTimeKnowledge, int? birthHour, int? birthMinute, List<OnboardingInterest>? interests, ReadingVoiceEnum? readingVoice, ReadingDepthEnum? readingLength, PaymentPlan plan, bool consentAccepted, UserNameSource? nameSource, DateTime? profileSubmittedAt, OnboardingCheckpoint? lastSubmittedCheckpoint, OnboardingCheckpoint? nextRequiredCheckpoint
 });
 
 
@@ -375,7 +375,7 @@ as String,isNewUser: null == isNewUser ? _self.isNewUser : isNewUser // ignore: 
 as bool,hasCompletedOnboarding: null == hasCompletedOnboarding ? _self.hasCompletedOnboarding : hasCompletedOnboarding // ignore: cast_nullable_to_non_nullable
 as bool,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,accessMode: freezed == accessMode ? _self.accessMode : accessMode // ignore: cast_nullable_to_non_nullable
-as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as AccessMode?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
 as String?,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String?,avatarUrl: freezed == avatarUrl ? _self.avatarUrl : avatarUrl // ignore: cast_nullable_to_non_nullable
 as String?,gender: freezed == gender ? _self.gender : gender // ignore: cast_nullable_to_non_nullable

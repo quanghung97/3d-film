@@ -3,13 +3,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
+import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/common/widgets/refresh_wrapper.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_header.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_rectification_cta.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
+import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_tabs.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -28,6 +34,8 @@ class HomeScreen extends StatelessWidget {
           previous != current && current is AuthAuthenticated,
       builder: (context, state) {
         final user = (state as AuthAuthenticated).user;
+        final accessMode = user.accessMode ?? AccessMode.journal;
+        final userInterests = user.interests;
 
         return Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -49,10 +57,24 @@ class HomeScreen extends StatelessWidget {
                         //* Transit Overview Section: ribbon heading and
                         //* today's transit rows.
                         const HomeTransitOverview(),
-                        //* Rectification CTA Section: the Home entry point
+
                         //* into Flow E.
                         32.verticalSpace,
                         const HomeRectificationCta(),
+                        //* Rectification CTA Section: the Home entry point
+
+                        //* Life Map CTA Section: shown only in Life Map access mode.
+                        if (accessMode.isLifeMap) ...[
+                          24.verticalSpace,
+                          AppLifemapCta(
+                            title: l10n.lifeMap,
+                            mode: AppAstrologyMode.western,
+                            onTap: () {},
+                          ),
+                          32.verticalSpace,
+
+                          const HomeLifeMapTabs(),
+                        ],
                         60.verticalSpace,
                       ],
                     ),

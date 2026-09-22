@@ -1,5 +1,6 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/entitlement_entity.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 
 part 'auth_session_entity.freezed.dart';
@@ -31,6 +32,6 @@ abstract class AuthSessionEntity with _$AuthSessionEntity {
     required EntitlementEntity entitlement,
 
     /// Post-onboarding entry mode (`journal` or `life_map`); null beforehand.
-    String? accessMode,
+    AccessMode? accessMode,
   }) = _AuthSessionEntity;
 }

@@ -1,6 +1,7 @@
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
@@ -23,7 +24,7 @@ abstract class UserEntity with _$UserEntity {
     required String language,
 
     /// Post-onboarding entry mode (`journal` or `life_map`); null beforehand.
-    String? accessMode,
+    AccessMode? accessMode,
 
     /// Optional contact email when the current domain source provides one.
     String? email,

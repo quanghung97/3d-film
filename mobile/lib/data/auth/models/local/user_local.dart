@@ -1,5 +1,6 @@
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:json_annotation/json_annotation.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_checkpoint.dart';
@@ -79,7 +80,9 @@ class UserLocal {
   final bool isNewUser;
   final bool hasCompletedOnboarding;
   final String language;
-  final String? accessMode;
+
+  /// Cached entry mode using the same `journal`/`life_map` wire values as the API.
+  final AccessMode? accessMode;
   final String? email;
   final String? name;
   final UserNameSource? nameSource;

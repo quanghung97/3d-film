@@ -261,6 +261,10 @@
     "description": "Fallback screen message for an unknown route",
     "placeholders": {"route": {"type": "String"}}
   },
+  "lifeMap": "Life Map",
+  "@lifeMap": {"description": "Title of the Life Map"},
+  "overview": "Overview",
+  "@overview": {"description": "Overview tab of the Life Map"},
 
   "bottomNavHome": "Home",
   "@bottomNavHome": {"description": "Bottom navigation Home label"},

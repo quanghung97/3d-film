@@ -25,12 +25,22 @@ class AppSegmentedTabs extends StatelessWidget {
     required this.items,
     required this.selectedIndex,
     required this.onChanged,
+    this.scrollable = false,
+    this.isTransparent = false,
+    this.needPro = false,
     super.key,
   });
 
   final List<AppSegmentedTabItem> items;
   final int selectedIndex;
   final ValueChanged<int> onChanged;
+
+  // Allow scrollable toggle by adding a `scrollable` parameter in the future if needed.
+  final bool scrollable;
+
+  final bool isTransparent;
+
+  final bool needPro;
 
   @override
   Widget build(BuildContext context) {
@@ -39,37 +49,71 @@ class AppSegmentedTabs extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(4.r),
       decoration: BoxDecoration(
-        color: const Color(0x0AFFFFFF).withValues(alpha: 0.04),
+        color: isTransparent
+            ? Colors.transparent
+            : const Color(0x0AFFFFFF).withValues(alpha: 0.04),
         borderRadius: BorderRadius.circular(AppRadius.xs),
-        border: Border.all(
-          color: colors.text.base.white.withValues(alpha: 0.1),
-        ),
+        border: isTransparent
+            ? null
+            : Border.all(color: colors.text.base.white.withValues(alpha: 0.1)),
       ),
-      child: Row(
-        children: [
-          for (var index = 0; index < items.length; index++) ...[
-            Expanded(
-              child: _AppSegmentedTab(
-                key: items[index].itemKey,
-                label: items[index].label,
-                isActive: index == selectedIndex,
-                onTap: () => onChanged(index),
+      width: double.infinity,
+      child: scrollable
+          ? SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (var index = 0; index < items.length; index++) ...[
+                    _AppSegmentedTab(
+                      key: items[index].itemKey,
+                      label: items[index].label,
+                      isActive: index == selectedIndex,
+                      onTap: () => onChanged(index),
+                    ),
+                    if (index < items.length - 1)
+                      Container(
+                        width: 8.w,
+                        alignment: .center,
+                        child: Container(
+                          alignment: .center,
+                          height: 21.h,
+                          width: 0.5.w,
+                          decoration: BoxDecoration(
+                            color: colors.text.base.white,
+                          ),
+                        ),
+                      ),
+                  ],
+                ],
               ),
+            )
+          : Row(
+              children: [
+                for (var index = 0; index < items.length; index++) ...[
+                  Expanded(
+                    child: _AppSegmentedTab(
+                      key: items[index].itemKey,
+                      label: items[index].label,
+                      isActive: index == selectedIndex,
+                      onTap: () => onChanged(index),
+                    ),
+                  ),
+                  if (index < items.length - 1)
+                    Container(
+                      width: 9.w,
+                      alignment: .center,
+                      child: Container(
+                        alignment: .center,
+                        height: 23.h,
+                        width: 1.w,
+                        decoration: BoxDecoration(
+                          color: colors.text.base.white,
+                        ),
+                      ),
+                    ),
+                ],
+              ],
             ),
-            if (index < items.length - 1)
-              Container(
-                width: 9.w,
-                alignment: .center,
-                child: Container(
-                  alignment: .center,
-                  height: 23.h,
-                  width: 1.w,
-                  decoration: BoxDecoration(color: colors.text.base.white),
-                ),
-              ),
-          ],
-        ],
-      ),
     );
   }
 }
@@ -95,22 +139,25 @@ class _AppSegmentedTab extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.xxs),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.xxs),
-        child: SizedBox(
-          height: 44.h,
+        child: Container(
+          alignment: Alignment.center,
           child: Stack(
-            fit: StackFit.expand,
-            alignment: Alignment.center,
             children: [
-              if (isActive)
-                Assets.images.imageJournalButtonOrnateBg.image(
-                  fit: BoxFit.contain,
-                ),
-              Center(
+              Positioned.fill(
+                child: isActive
+                    ? Assets.images.imageJournalButtonOrnateBg.image(
+                        fit: BoxFit.fill,
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
                 child: Text(
                   label,
                   style: context.textTheme.body.text4Intrinsic.copyWith(
                     color: colors.text.base.white,
                   ),
+                  textAlign: TextAlign.center,
                 ),
               ),
             ],

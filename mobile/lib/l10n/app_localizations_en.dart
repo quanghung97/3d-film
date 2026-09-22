@@ -293,6 +293,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get lifeMap => 'Life Map';
+
+  @override
+  String get overview => 'Overview';
+
+  @override
   String get bottomNavHome => 'Home';
 
   @override

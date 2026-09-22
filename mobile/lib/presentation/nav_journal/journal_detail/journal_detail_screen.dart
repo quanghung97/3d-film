@@ -181,7 +181,6 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
                         label: l10n.journalDetailEditCta,
                         onPressed: _handleEdit,
                       ),
-                      16.verticalSpace,
                     ],
                   ),
                 ),

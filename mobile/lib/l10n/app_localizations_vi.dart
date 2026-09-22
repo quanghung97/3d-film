@@ -293,6 +293,12 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get lifeMap => 'Bản đồ cuộc đời';
+
+  @override
+  String get overview => 'Tổng quan';
+
+  @override
   String get bottomNavHome => 'Trang chủ';
 
   @override

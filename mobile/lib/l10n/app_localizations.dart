@@ -542,6 +542,18 @@ abstract class AppLocalizations {
   /// **'Not found: {route}'**
   String routeNotFound(String route);
 
+  /// Title of the Life Map
+  ///
+  /// In en, this message translates to:
+  /// **'Life Map'**
+  String get lifeMap;
+
+  /// Overview tab of the Life Map
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
+
   /// Bottom navigation Home label
   ///
   /// In en, this message translates to:

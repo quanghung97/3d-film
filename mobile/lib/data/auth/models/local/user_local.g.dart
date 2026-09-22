@@ -11,7 +11,7 @@ UserLocal _$UserLocalFromJson(Map<String, dynamic> json) => UserLocal(
   isNewUser: json['is_new_user'] as bool? ?? false,
   hasCompletedOnboarding: json['has_completed_onboarding'] as bool? ?? false,
   language: json['language'] as String? ?? 'en',
-  accessMode: json['access_mode'] as String?,
+  accessMode: $enumDecodeNullable(_$AccessModeEnumMap, json['access_mode']),
   email: json['email'] as String?,
   name: json['name'] as String?,
   nameSource: $enumDecodeNullable(_$UserNameSourceEnumMap, json['name_source']),
@@ -65,7 +65,7 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
   'is_new_user': instance.isNewUser,
   'has_completed_onboarding': instance.hasCompletedOnboarding,
   'language': instance.language,
-  'access_mode': instance.accessMode,
+  'access_mode': _$AccessModeEnumMap[instance.accessMode],
   'email': instance.email,
   'name': instance.name,
   'name_source': _$UserNameSourceEnumMap[instance.nameSource],
@@ -93,6 +93,11 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
       _$OnboardingCheckpointEnumMap[instance.lastSubmittedCheckpoint],
   'next_required_checkpoint':
       _$OnboardingCheckpointEnumMap[instance.nextRequiredCheckpoint],
+};
+
+const _$AccessModeEnumMap = {
+  AccessMode.journal: 'journal',
+  AccessMode.lifeMap: 'life_map',
 };
 
 const _$UserNameSourceEnumMap = {

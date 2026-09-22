@@ -76,4 +76,10 @@ abstract final class HomeKey {
   static const rectificationQuotaToastMessage = ValueKey<String>(
     'home.rectificationQuotaToastMessage',
   );
+
+  //* Life map Tab keys.
+  static const overviewTab = ValueKey<String>('home.lifeMap.overviewTab');
+
+  static ValueKey<String> lifeMapValues(String name) =>
+      ValueKey<String>('home.lifeMap.${name}Tab');
 }

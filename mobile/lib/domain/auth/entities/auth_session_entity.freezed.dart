@@ -24,7 +24,7 @@ mixin _$AuthSessionEntity {
  bool get hasCompletedOnboarding;/// Preferred language returned for the authenticated user.
  String get language;/// Current subscription tier and interpretation preferences.
  EntitlementEntity get entitlement;/// Post-onboarding entry mode (`journal` or `life_map`); null beforehand.
- String? get accessMode;
+ AccessMode? get accessMode;
 /// Create a copy of AuthSessionEntity
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -60,7 +60,7 @@ abstract mixin class $AuthSessionEntityCopyWith<$Res>  {
   factory $AuthSessionEntityCopyWith(AuthSessionEntity value, $Res Function(AuthSessionEntity) _then) = _$AuthSessionEntityCopyWithImpl;
 @useResult
 $Res call({
- String accessToken, String refreshToken, UserEntity user, bool isNewUser, bool hasCompletedOnboarding, String language, EntitlementEntity entitlement, String? accessMode
+ String accessToken, String refreshToken, UserEntity user, bool isNewUser, bool hasCompletedOnboarding, String language, EntitlementEntity entitlement, AccessMode? accessMode
 });
 
 
@@ -87,7 +87,7 @@ as bool,hasCompletedOnboarding: null == hasCompletedOnboarding ? _self.hasComple
 as bool,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
 as EntitlementEntity,accessMode: freezed == accessMode ? _self.accessMode : accessMode // ignore: cast_nullable_to_non_nullable
-as String?,
+as AccessMode?,
   ));
 }
 /// Create a copy of AuthSessionEntity
@@ -190,7 +190,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  String refreshToken,  UserEntity user,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  EntitlementEntity entitlement,  String? accessMode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  String refreshToken,  UserEntity user,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  EntitlementEntity entitlement,  AccessMode? accessMode)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AuthSessionEntity() when $default != null:
 return $default(_that.accessToken,_that.refreshToken,_that.user,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.entitlement,_that.accessMode);case _:
@@ -211,7 +211,7 @@ return $default(_that.accessToken,_that.refreshToken,_that.user,_that.isNewUser,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  String refreshToken,  UserEntity user,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  EntitlementEntity entitlement,  String? accessMode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  String refreshToken,  UserEntity user,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  EntitlementEntity entitlement,  AccessMode? accessMode)  $default,) {final _that = this;
 switch (_that) {
 case _AuthSessionEntity():
 return $default(_that.accessToken,_that.refreshToken,_that.user,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.entitlement,_that.accessMode);case _:
@@ -231,7 +231,7 @@ return $default(_that.accessToken,_that.refreshToken,_that.user,_that.isNewUser,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  String refreshToken,  UserEntity user,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  EntitlementEntity entitlement,  String? accessMode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  String refreshToken,  UserEntity user,  bool isNewUser,  bool hasCompletedOnboarding,  String language,  EntitlementEntity entitlement,  AccessMode? accessMode)?  $default,) {final _that = this;
 switch (_that) {
 case _AuthSessionEntity() when $default != null:
 return $default(_that.accessToken,_that.refreshToken,_that.user,_that.isNewUser,_that.hasCompletedOnboarding,_that.language,_that.entitlement,_that.accessMode);case _:
@@ -265,7 +265,7 @@ class _AuthSessionEntity implements AuthSessionEntity {
 /// Current subscription tier and interpretation preferences.
 @override final  EntitlementEntity entitlement;
 /// Post-onboarding entry mode (`journal` or `life_map`); null beforehand.
-@override final  String? accessMode;
+@override final  AccessMode? accessMode;
 
 /// Create a copy of AuthSessionEntity
 /// with the given fields replaced by the non-null parameter values.
@@ -299,7 +299,7 @@ abstract mixin class _$AuthSessionEntityCopyWith<$Res> implements $AuthSessionEn
   factory _$AuthSessionEntityCopyWith(_AuthSessionEntity value, $Res Function(_AuthSessionEntity) _then) = __$AuthSessionEntityCopyWithImpl;
 @override @useResult
 $Res call({
- String accessToken, String refreshToken, UserEntity user, bool isNewUser, bool hasCompletedOnboarding, String language, EntitlementEntity entitlement, String? accessMode
+ String accessToken, String refreshToken, UserEntity user, bool isNewUser, bool hasCompletedOnboarding, String language, EntitlementEntity entitlement, AccessMode? accessMode
 });
 
 
@@ -326,7 +326,7 @@ as bool,hasCompletedOnboarding: null == hasCompletedOnboarding ? _self.hasComple
 as bool,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,entitlement: null == entitlement ? _self.entitlement : entitlement // ignore: cast_nullable_to_non_nullable
 as EntitlementEntity,accessMode: freezed == accessMode ? _self.accessMode : accessMode // ignore: cast_nullable_to_non_nullable
-as String?,
+as AccessMode?,
   ));
 }
 

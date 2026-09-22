@@ -39,7 +39,18 @@ enum OnboardingInterest {
   @JsonValue('love')
   love,
   @JsonValue('spiritual')
-  spiritual,
+  spiritual;
+
+  static List<OnboardingInterest> lifeMapTabs(
+    List<OnboardingInterest> userInterests,
+  ) {
+    final prioritized = userInterests.toSet();
+
+    return [
+      ...userInterests,
+      ...values.where((interest) => !prioritized.contains(interest)),
+    ];
+  }
 }
 
 /// The user's explicit answer about knowing their exact birth time.
