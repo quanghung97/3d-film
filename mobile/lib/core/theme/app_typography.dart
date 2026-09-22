@@ -141,8 +141,13 @@ final class AppBodyTypography {
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+  // `height: 1` like every other base style — the design line-height lives on
+  // [text4Intrinsic]. This briefly read `1.1.h`, but `height` is a unitless
+  // multiplier rather than a dimension, so `.h` scaled it by screen height and
+  // produced 0.78 on a 390x844 surface: tighter than the 1 it replaced, and
+  // device-dependent. Use [text4Intrinsic] when you want the taller line.
   TextStyle get text4 => _text.bodyMedium!.copyWith(
-    height: 1.1.h,
+    height: 1,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );

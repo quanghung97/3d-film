@@ -7,6 +7,7 @@ import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_entry_list_card.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_load_failed.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -20,10 +21,12 @@ class JournalCalendarView extends StatelessWidget {
   const JournalCalendarView({
     required this.month,
     required this.calendarDays,
+    required this.calendarStatus,
     required this.selectedDay,
     required this.dayEntriesStatus,
     required this.dayEntries,
     required this.onDaySelected,
+    required this.onRetryCalendar,
     required this.onPrevMonth,
     required this.onNextMonth,
     super.key,
@@ -31,10 +34,12 @@ class JournalCalendarView extends StatelessWidget {
 
   final DateTime month;
   final List<JournalCalendarDay> calendarDays;
+  final AppBlocStatus calendarStatus;
   final DateTime? selectedDay;
   final AppBlocStatus dayEntriesStatus;
   final List<JournalEntry> dayEntries;
   final ValueChanged<DateTime> onDaySelected;
+  final VoidCallback onRetryCalendar;
   final VoidCallback onPrevMonth;
   final VoidCallback onNextMonth;
 
@@ -42,6 +47,19 @@ class JournalCalendarView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = context.appColors;
+
+    // The month grid is meaningless without its markers, so a failed load
+    // replaces it outright rather than drawing an empty calendar that looks
+    // like a month with no entries.
+    if (calendarStatus.isFailure) {
+      return JournalLoadFailed(
+        key: NavJournalKey.calendarError,
+        message: l10n.journalLoadFailedMessage,
+        retryLabel: l10n.journalRetryCta,
+        retryButtonKey: NavJournalKey.calendarRetryButton,
+        onRetry: onRetryCalendar,
+      );
+    }
 
     final hasJournalDays = calendarDays
         .where((d) => d.hasJournal)
@@ -88,6 +106,18 @@ class JournalCalendarView extends StatelessWidget {
   ) {
     if (dayEntriesStatus.isLoading) {
       return const Center(child: AppCircularProgress(size: 24));
+    }
+    // Before the empty check: a failed day read leaves `dayEntries` empty too,
+    // and telling the user "no entries on this day" when we simply could not
+    // fetch them is a lie they cannot act on.
+    if (dayEntriesStatus.isFailure) {
+      return JournalLoadFailed(
+        key: NavJournalKey.calendarError,
+        message: l10n.journalLoadFailedMessage,
+        retryLabel: l10n.journalRetryCta,
+        retryButtonKey: NavJournalKey.calendarRetryButton,
+        onRetry: () => onDaySelected(selectedDay!),
+      );
     }
     if (dayEntries.isEmpty) {
       return Text(

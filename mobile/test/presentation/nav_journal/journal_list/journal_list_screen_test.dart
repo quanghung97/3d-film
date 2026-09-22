@@ -4,7 +4,9 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
@@ -22,6 +24,24 @@ JournalEntry _entry(String id, {String? title}) => JournalEntry(
   entryTimestamp: DateTime(2026, 9, 19, 6, 45),
   createdAt: DateTime(2026, 9, 19, 6, 45),
   updatedAt: DateTime(2026, 9, 19, 6, 45),
+);
+
+/// The 15-minute idle re-lock (`journal.service.ts` `assertUnlocked()`).
+final _relockError = ApiException.fromResponse(
+  const ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(code: 'AUTH-013'),
+  ),
+);
+
+/// An ordinary failure — must render a recoverable error, not the PIN route.
+final _serverError = ApiException.fromResponse(
+  const ApiResponse<dynamic>(
+    success: false,
+    message: 'boom',
+    error: ApiError(code: 'SRV-001'),
+  ),
 );
 
 Widget _harness(JournalListBloc bloc) => ScreenUtilPlusInit(
@@ -67,6 +87,11 @@ GoRouter _listRouter(JournalListBloc bloc) => GoRouter(
       path: Routes.journalCompose,
       builder: (context, state) =>
           const Scaffold(body: Text('compose-route-placeholder')),
+    ),
+    GoRoute(
+      path: Routes.journalPin,
+      builder: (context, state) =>
+          const Scaffold(body: Text('pin-route-placeholder')),
     ),
   ],
 );
@@ -131,12 +156,15 @@ void main() {
     },
   );
 
-  testWidgets('shows the Chronicle List entries without any title (D-2)', (
+  testWidgets('shows the Chronicle List entries with their title', (
     tester,
   ) async {
+    // Supersedes audit D-2: the list and calendar cards are one widget now,
+    // and it renders the title on both surfaces (see
+    // journal_entry_list_card_test.dart).
     final repo = _FakeJournalRepository(
       entriesPage1: JournalEntryPage(
-        entries: [_entry('a', title: 'Should not render')],
+        entries: [_entry('a', title: 'Evening reflection')],
         page: 1,
         limit: 20,
         total: 1,
@@ -154,7 +182,7 @@ void main() {
 
     expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
     expect(find.byKey(NavJournalKey.entryCard('a')), findsOneWidget);
-    expect(find.text('Should not render'), findsNothing);
+    expect(find.text('Evening reflection'), findsOneWidget);
     expect(find.textContaining('Body preview for a'), findsOneWidget);
   });
 
@@ -267,18 +295,81 @@ void main() {
 
     expect(find.byKey(NavJournalKey.calendarDayEntriesEmpty), findsOneWidget);
   });
+
+  testWidgets('a re-locked list pushes the PIN route instead of a blank body', (
+    tester,
+  ) async {
+    final repo = _FakeJournalRepository(entriesError: _relockError);
+    final bloc = JournalListBloc(repo);
+    addTearDown(bloc.close);
+    final router = _listRouter(bloc);
+
+    await tester.pumpWidget(_routerHarness(bloc, router));
+    await tester.pumpAndSettle();
+
+    expect(find.text('pin-route-placeholder'), findsOneWidget);
+  });
+
+  testWidgets('an ordinary list failure shows an error with a retry button', (
+    tester,
+  ) async {
+    // Before this, `isFailure` fell through to SizedBox.shrink() — a blank
+    // body with nothing to tap and no way to recover.
+    final repo = _FakeJournalRepository(entriesError: _serverError);
+    final bloc = JournalListBloc(repo);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(NavJournalKey.listError), findsOneWidget);
+
+    final retry = find.byKey(NavJournalKey.listRetryButton);
+    expect(retry, findsOneWidget);
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    // The retry actually re-issues the request rather than only clearing.
+    expect(repo.getEntriesCalls, 2);
+  });
+
+  testWidgets('an ordinary calendar failure shows an error with a retry', (
+    tester,
+  ) async {
+    final repo = _FakeJournalRepository(calendarError: _serverError);
+    final bloc = JournalListBloc(repo);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(NavJournalKey.tabTimeWheel));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(NavJournalKey.calendarError), findsOneWidget);
+
+    await tester.tap(find.byKey(NavJournalKey.calendarRetryButton));
+    await tester.pumpAndSettle();
+    expect(repo.calendarMonthCalls, 2);
+  });
 }
 
 final class _FakeJournalRepository implements IJournalRepository {
   _FakeJournalRepository({
     this.entriesPage1,
+    this.entriesError,
+    this.calendarError,
     this.calendarDays = const [],
     this.dayEntries = const {},
   });
 
   final JournalEntryPage? entriesPage1;
+  final ApiException? entriesError;
+  final ApiException? calendarError;
   final List<JournalCalendarDay> calendarDays;
   final Map<String, List<JournalEntry>> dayEntries;
+
+  int getEntriesCalls = 0;
+  int calendarMonthCalls = 0;
 
   @override
   Future<JournalEntryPage> getEntries({
@@ -286,6 +377,8 @@ final class _FakeJournalRepository implements IJournalRepository {
     int limit = IJournalRepository.defaultPageSize,
     String? day,
   }) async {
+    if (day == null) getEntriesCalls++;
+    if (day == null && entriesError != null) throw entriesError!;
     if (day != null) {
       final entries = dayEntries[day] ?? const <JournalEntry>[];
       return JournalEntryPage(
@@ -311,8 +404,11 @@ final class _FakeJournalRepository implements IJournalRepository {
   }
 
   @override
-  Future<List<JournalCalendarDay>> getCalendarMonth(String month) async =>
-      calendarDays;
+  Future<List<JournalCalendarDay>> getCalendarMonth(String month) async {
+    calendarMonthCalls++;
+    if (calendarError != null) throw calendarError!;
+    return calendarDays;
+  }
 
   @override
   Future<void> setPin({required String pin, required String confirmPin}) =>

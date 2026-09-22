@@ -59,6 +59,18 @@
       }
     }
   },
+  "reauthRequiredError": {
+    "success": false,
+    "message": "Onboarding has already been completed for this account",
+    "data": null,
+    "error": {
+      "code": "AUTH-003",
+      "fields": {},
+      "meta": {
+        "reason": "reauth_required"
+      }
+    }
+  },
   "unlockRequiredError": {
     "success": false,
     "message": "Your journal is locked. Enter your PIN to continue",

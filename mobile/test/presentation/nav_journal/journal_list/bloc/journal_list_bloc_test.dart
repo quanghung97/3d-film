@@ -26,6 +26,26 @@ final _failure = ApiException.fromResponse(
   ),
 );
 
+/// The 15-minute idle re-lock (`journal.service.ts` `assertUnlocked()`).
+final _relockError = ApiException.fromResponse(
+  const ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(code: 'AUTH-013'),
+  ),
+);
+
+/// The other half of the re-lock contract: no PIN hash at all. Compose has
+/// always treated this as "needs the PIN screen" too, so the list must not
+/// recognise a narrower set of codes than compose does.
+final _pinRequiredError = ApiException.fromResponse(
+  const ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(code: 'VAL-001', meta: {'reason': 'journal_pin_required'}),
+  ),
+);
+
 void main() {
   group('JournalListBloc — Chronicle List', () {
     test('started loads the first page', () async {
@@ -204,6 +224,117 @@ void main() {
       expect(bloc.state.dayEntries.single.title, 'Moon notes');
     });
   });
+
+  /// Idling 15 minutes on the list re-locks the journal server-side, so the
+  /// next read throws AUTH-013. Treating that as an ordinary failure leaves
+  /// the user staring at a dead screen with no way back in; it has to raise
+  /// the same `unlockRequired` flag compose does, so the screen can push the
+  /// PIN route.
+  group('JournalListBloc — idle re-lock', () {
+    test('a re-locked first page asks for unlock instead of failing', () async {
+      final repo = _FakeJournalRepository(entriesError: _relockError);
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalListEvent.started());
+      await bloc.stream.firstWhere((s) => s.unlockRequired);
+
+      expect(bloc.state.unlockRequired, isTrue);
+      expect(bloc.state.status.isFailure, isFalse);
+    });
+
+    test('VAL-001 journal_pin_required also asks for unlock', () async {
+      // Compose recognises both codes; the list must not recognise fewer.
+      final repo = _FakeJournalRepository(entriesError: _pinRequiredError);
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalListEvent.started());
+      await bloc.stream.firstWhere((s) => s.unlockRequired);
+
+      expect(bloc.state.unlockRequired, isTrue);
+    });
+
+    test('an ordinary failure still surfaces as a failure', () async {
+      final repo = _FakeJournalRepository(entriesError: _failure);
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalListEvent.started());
+      await bloc.stream.firstWhere((s) => s.status.isFailure);
+
+      expect(bloc.state.unlockRequired, isFalse);
+      expect(bloc.state.error, _failure);
+    });
+
+    test('a re-locked calendar month asks for unlock', () async {
+      final repo = _FakeJournalRepository(calendarError: _relockError);
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
+      await bloc.stream.firstWhere((s) => s.unlockRequired);
+
+      expect(bloc.state.unlockRequired, isTrue);
+      expect(bloc.state.calendarStatus.isFailure, isFalse);
+    });
+
+    test('re-locked day entries ask for unlock', () async {
+      final repo = _FakeJournalRepository(dayEntriesError: _relockError);
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
+      await bloc.stream.firstWhere((s) => s.calendarStatus.isSuccess);
+
+      bloc.add(JournalListEvent.calendarDaySelected(DateTime(2026, 9, 12)));
+      await bloc.stream.firstWhere((s) => s.unlockRequired);
+
+      expect(bloc.state.unlockRequired, isTrue);
+      expect(bloc.state.dayEntriesStatus.isFailure, isFalse);
+    });
+
+    test(
+      'unlockAcknowledged clears the flag and retries only the failed surface',
+      () async {
+        // Reloading all three blindly would fire two extra requests the user
+        // never asked for — and on the chronicle tab, re-fetch a calendar
+        // month that was never opened.
+        final repo = _FakeJournalRepository(entriesError: _relockError);
+        final bloc = JournalListBloc(repo);
+        addTearDown(bloc.close);
+
+        bloc.add(const JournalListEvent.started());
+        await bloc.stream.firstWhere((s) => s.unlockRequired);
+        expect(repo.getEntriesCalls, 1);
+
+        bloc.add(const JournalListEvent.unlockAcknowledged());
+        await bloc.stream.firstWhere((s) => !s.unlockRequired);
+
+        expect(bloc.state.unlockRequired, isFalse);
+        expect(repo.getEntriesCalls, 2);
+        // The calendar was never the surface that failed — leave it alone.
+        expect(repo.calendarMonthCalls, isEmpty);
+        expect(repo.dayEntriesCalls, 0);
+      },
+    );
+
+    test('unlockAcknowledged after a calendar re-lock retries the calendar', () async {
+      final repo = _FakeJournalRepository(calendarError: _relockError);
+      final bloc = JournalListBloc(repo);
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
+      await bloc.stream.firstWhere((s) => s.unlockRequired);
+      expect(repo.calendarMonthCalls.length, 1);
+
+      bloc.add(const JournalListEvent.unlockAcknowledged());
+      await bloc.stream.firstWhere((s) => !s.unlockRequired);
+
+      expect(repo.calendarMonthCalls.length, 2);
+      expect(repo.getEntriesCalls, 0);
+    });
+  });
 }
 
 final class _FakeJournalRepository implements IJournalRepository {
@@ -211,6 +342,8 @@ final class _FakeJournalRepository implements IJournalRepository {
     this.entriesPage1,
     this.entriesPage2,
     this.entriesError,
+    this.dayEntriesError,
+    this.calendarError,
     this.calendarDays = const [],
     this.dayEntries = const {},
   });
@@ -218,10 +351,16 @@ final class _FakeJournalRepository implements IJournalRepository {
   final JournalEntryPage? entriesPage1;
   final JournalEntryPage? entriesPage2;
   final ApiException? entriesError;
+
+  /// Fails only the `?day=` read, leaving the plain list read healthy — the
+  /// three surfaces re-lock independently.
+  final ApiException? dayEntriesError;
+  final ApiException? calendarError;
   final List<JournalCalendarDay> calendarDays;
   final Map<String, List<JournalEntry>> dayEntries;
 
   int getEntriesCalls = 0;
+  int dayEntriesCalls = 0;
   final calendarMonthCalls = <String>[];
 
   @override
@@ -230,8 +369,13 @@ final class _FakeJournalRepository implements IJournalRepository {
     int limit = IJournalRepository.defaultPageSize,
     String? day,
   }) async {
-    getEntriesCalls++;
-    if (entriesError != null) throw entriesError!;
+    if (day != null) {
+      dayEntriesCalls++;
+      if (dayEntriesError != null) throw dayEntriesError!;
+    } else {
+      getEntriesCalls++;
+      if (entriesError != null) throw entriesError!;
+    }
     if (day != null) {
       final entries = dayEntries[day] ?? const <JournalEntry>[];
       return JournalEntryPage(
@@ -262,6 +406,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   @override
   Future<List<JournalCalendarDay>> getCalendarMonth(String month) async {
     calendarMonthCalls.add(month);
+    if (calendarError != null) throw calendarError!;
     return calendarDays;
   }
 

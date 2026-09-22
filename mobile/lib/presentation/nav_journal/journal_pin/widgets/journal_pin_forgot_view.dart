@@ -146,6 +146,9 @@ class JournalPinForgotView extends StatelessWidget {
     if (code == 'account_mismatch') {
       return l10n.journalReauthAccountMismatchError;
     }
+    if (code == 'reauth_expired') {
+      return l10n.journalReauthExpiredError;
+    }
     return l10n.apiErrorGeneric;
   }
 }

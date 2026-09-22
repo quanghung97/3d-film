@@ -34,5 +34,14 @@ abstract class JournalListState with _$JournalListState {
     @Default(AppBlocStatus.initial) AppBlocStatus dayEntriesStatus,
     @Default(<JournalEntry>[]) List<JournalEntry> dayEntries,
     ApiException? dayEntriesError,
+
+    /// True while an idle re-lock (`AUTH-013` / `VAL-001
+    /// journal_pin_required`) is pending acknowledgement. Mirrors
+    /// [JournalComposeState.unlockRequired]: the screen reacts by pushing
+    /// `Routes.journalPin` and clears it via `unlockAcknowledged` on return.
+    ///
+    /// Deliberately NOT a `status.failure` — a re-lock is recoverable and has
+    /// its own exit, whereas a failure renders the error block.
+    @Default(false) bool unlockRequired,
   }) = _JournalListState;
 }

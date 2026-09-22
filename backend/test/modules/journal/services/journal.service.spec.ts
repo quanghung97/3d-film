@@ -7,6 +7,10 @@ import { randomUUID } from 'node:crypto';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { JournalService } from '@/modules/journal/services/journal.service';
+import {
+  JOURNAL_PIN_LOCK_DURATION_MS,
+  JOURNAL_REAUTH_WINDOW_MS,
+} from '@/modules/journal/constants';
 import { HashService } from '@common/security/services/hash.service';
 import { AppException } from '@common/exceptions';
 import { User } from '@/modules/users/entities/user.entity';
@@ -26,6 +30,7 @@ function buildEm() {
       journalPinHash: undefined as string | undefined,
       journalPinLockedUntil: undefined as Date | undefined,
       journalPinWrongAttempts: 0,
+      journalReauthAt: undefined as Date | undefined,
       journalAiOptin: false,
     } as unknown as User,
     calendarDays: [] as Record<string, unknown>[],
@@ -303,8 +308,10 @@ describe('JournalService', () => {
       }
       expect(state.user.journalPinLockedUntil).toBeInstanceOf(Date);
 
-      // Re-auth (AuthService) clears the lock — here simulated before reset.
+      // Re-auth (AuthService.social()) clears the lock AND stamps the
+      // proof-of-reauth the gate below consumes — here simulated before reset.
       state.user.journalPinLockedUntil = undefined;
+      state.user.journalReauthAt = new Date();
 
       const res = await service.resetPin('user-uuid', {
         pin: '654321',
@@ -316,6 +323,102 @@ describe('JournalService', () => {
 
       const unlock = await service.unlock('user-uuid', { pin: '654321' });
       expect(unlock).toEqual({ unlocked: true });
+    });
+  });
+
+  /**
+   * resetPin() must prove a FRESH re-authentication, not merely a valid access
+   * token. Without this gate anyone holding a stolen token could overwrite the
+   * PIN without knowing the old one, leaving the journal's second factor
+   * enforced on the client only. The proof is `users.journal_reauth_at`,
+   * stamped by AuthService.social() (which re-verifies a live IdP id_token) and
+   * consumed one-shot here.
+   */
+  describe('reset-pin-requires-reauth', () => {
+    const NEW_PIN = { pin: '654321', confirmPin: '654321' };
+
+    beforeEach(async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+    });
+
+    it('refuses with AUTH-003 reauth_required when no re-auth was stamped', async () => {
+      const err = await service
+        .resetPin('user-uuid', NEW_PIN)
+        .catch((e: AppException) => e);
+
+      expect(err).toBeInstanceOf(AppException);
+      expect(err.code).toBe('AUTH-003');
+      expect(err.status).toBe(403);
+      expect(err.args?.reason).toBe('reauth_required');
+      // The PIN must survive a refused reset.
+      expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
+    });
+
+    it('refuses when the stamp is older than the 5-minute window', async () => {
+      state.user.journalReauthAt = new Date(
+        Date.now() - JOURNAL_REAUTH_WINDOW_MS - 1_000,
+      );
+
+      const err = await service
+        .resetPin('user-uuid', NEW_PIN)
+        .catch((e: AppException) => e);
+
+      expect(err.code).toBe('AUTH-003');
+      expect(err.args?.reason).toBe('reauth_required');
+      expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
+    });
+
+    it('accepts a stamp inside the window and consumes it', async () => {
+      state.user.journalReauthAt = new Date();
+
+      await expect(service.resetPin('user-uuid', NEW_PIN)).resolves.toEqual({
+        reset: true,
+      });
+      expect(state.user.journalPinHash).toBe('hash:654321');
+      expect(state.user.journalReauthAt).toBeUndefined();
+    });
+
+    it('is one-shot: an immediate second reset is refused', async () => {
+      state.user.journalReauthAt = new Date();
+      await service.resetPin('user-uuid', NEW_PIN);
+
+      const err = await service
+        .resetPin('user-uuid', { pin: '111222', confirmPin: '111222' })
+        .catch((e: AppException) => e);
+
+      expect(err.code).toBe('AUTH-003');
+      expect(err.args?.reason).toBe('reauth_required');
+      // The first reset's PIN stands; the refused second one changed nothing.
+      expect(state.user.journalPinHash).toBe('hash:654321');
+    });
+
+    it('Risk B: keeps the stamp when the reset fails validation, so a retry works', async () => {
+      const stamp = new Date();
+      state.user.journalReauthAt = stamp;
+
+      await expect(
+        service.resetPin('user-uuid', { pin: '654321', confirmPin: '000000' }),
+      ).rejects.toMatchObject({ code: 'VAL-001', status: 400 });
+
+      // A mismatch must not burn the one-shot proof — otherwise a typo would
+      // force the user through the whole IdP re-auth again.
+      expect(state.user.journalReauthAt).toBe(stamp);
+      await expect(service.resetPin('user-uuid', NEW_PIN)).resolves.toEqual({
+        reset: true,
+      });
+    });
+
+    it('checks the lock BEFORE the re-auth stamp, so a locked user still sees AUTH-004', async () => {
+      state.user.journalPinLockedUntil = new Date(
+        Date.now() + JOURNAL_PIN_LOCK_DURATION_MS,
+      );
+
+      const err = await service
+        .resetPin('user-uuid', NEW_PIN)
+        .catch((e: AppException) => e);
+
+      expect(err.code).toBe('AUTH-004');
+      expect(err.status).toBe(423);
     });
   });
 

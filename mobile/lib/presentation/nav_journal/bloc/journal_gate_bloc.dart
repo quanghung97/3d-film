@@ -184,6 +184,17 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
         emit(const JournalGateNeedUnlock());
         return;
       }
+      if (isReset &&
+          e.code == AppErrorCodeConstants.accessRestricted &&
+          e.meta['reason'] == 'reauth_required') {
+        // `resetPin` requires a re-auth stamped within the backend's 5-minute
+        // window (`journal.service.ts` `hasFreshReauth`). Falling through to
+        // needSetPin here would deadlock: nothing in that state can mint a new
+        // stamp, so every retry would hit the same 403. Send the user back to
+        // the one screen that can — re-auth.
+        emit(const JournalGateReauth(error: 'reauth_expired'));
+        return;
+      }
       emit(JournalGateNeedSetPin(isReset: isReset, error: e.code ?? 'error'));
     }
   }

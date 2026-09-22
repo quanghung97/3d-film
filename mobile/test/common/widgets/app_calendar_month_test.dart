@@ -3,11 +3,17 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/app_calendar_month/app_calendar_month.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
+// Localization delegates are required, not optional decoration: the weekday
+// header reads its labels from ARB (`journalCalendarWeekdaySu` …) via
+// `AppLocalizations.of(context)!`, which throws without them.
 Widget _wrap(Widget child) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     theme: AppTheme.western,
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: child),
   ),
 );

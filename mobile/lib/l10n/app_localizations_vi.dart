@@ -1114,6 +1114,10 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lượt đăng nhập này thuộc về một tài khoản khác. Hãy đăng nhập bằng tài khoản có nhật ký bạn muốn mở khóa.';
 
   @override
+  String get journalReauthExpiredError =>
+      'Lượt đăng nhập này đã quá hạn xác nhận. Hãy đăng nhập lại để đặt lại mã PIN.';
+
+  @override
   String get journalListTitle => 'Nhật Ký';
 
   @override
@@ -1134,6 +1138,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get journalEmptyCta => 'Viết nhật ký đầu tiên';
+
+  @override
+  String get journalLoadFailedMessage => 'Không tải được nhật ký của bạn.';
+
+  @override
+  String get journalRetryCta => 'Thử lại';
 
   @override
   String get journalCalendarWeekdaySu => 'CN';

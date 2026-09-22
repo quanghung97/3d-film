@@ -1,10 +1,10 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:lifelight/domain/journal/journal_unlock_failure.dart';
 
 part 'journal_compose_event.dart';
 part 'journal_compose_state.dart';
@@ -67,6 +67,12 @@ class JournalComposeBloc
     Emitter<JournalComposeState> emit,
   ) async {
     if (state.saveStatus.isLoading) return;
+    // `body` is the one required field (backend `CreateJournalEntryDto`; title
+    // is optional/nullable). The guard belongs here, not only in the screen's
+    // pre-save validation: the bloc owns the invariant, so any caller —
+    // including a future one that does not route through that screen — cannot
+    // POST an empty entry.
+    if (state.body.trim().isEmpty) return;
 
     emit(
       state.copyWith(
@@ -146,9 +152,5 @@ class JournalComposeBloc
     emit(state.copyWith(unlockRequired: false));
   }
 
-  bool _requiresUnlock(ApiException e) {
-    if (e.code == AppErrorCodeConstants.journalUnlockRequired) return true;
-    return e.code == AppErrorCodeConstants.validationFailed &&
-        e.meta['reason'] == 'journal_pin_required';
-  }
+  bool _requiresUnlock(ApiException e) => e.requiresJournalUnlock;
 }

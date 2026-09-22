@@ -11,6 +11,7 @@ import { JournalEntry } from '../entities/journal-entry.entity';
 import {
   JOURNAL_PIN_MAX_WRONG_ATTEMPTS,
   JOURNAL_PIN_LOCK_DURATION_MS,
+  JOURNAL_REAUTH_WINDOW_MS,
   JOURNAL_UNLOCK_IDLE_MS,
 } from '../constants';
 import type {
@@ -68,9 +69,11 @@ export class JournalService {
   }
 
   /**
-   * POST /journal/pin/reset — forgot-PIN recovery. Re-auth (handled by the JWT
-   * guard + AuthService clearing the lock) permits overwriting the PIN with a
-   * fresh one. Never leaks/recovers the old PIN.
+   * POST /journal/pin/reset — forgot-PIN recovery. Requires a FRESH re-auth
+   * (`users.journal_reauth_at`, stamped by AuthService.social()), not merely a
+   * valid access token: otherwise anyone holding a stolen token could overwrite
+   * the PIN without knowing the old one, and the journal's second factor would
+   * be enforced on the client only. Never leaks/recovers the old PIN.
    */
   async resetPin(userId: string, dto: ResetPinDto): Promise<{ reset: true }> {
     const user = await this.requireUser(userId);
@@ -80,10 +83,18 @@ export class JournalService {
     if (this.isLocked(user)) {
       throw this.lockedException(user);
     }
+    if (!this.hasFreshReauth(user)) {
+      throw new AppException('AUTH-003', 403, { reason: 'reauth_required' });
+    }
     if (dto.pin !== dto.confirmPin) {
       throw new AppException('VAL-001', 400, { reason: 'pin_mismatch' });
     }
     user.journalPinHash = await this.hashService.hashPassword(dto.pin);
+    // One-shot: consume the proof so a single re-auth cannot reset the PIN
+    // twice. Cleared ONLY here, on the success path after every validation —
+    // burning it on a `pin_mismatch` typo would force the user through the
+    // whole IdP re-auth again just to retry.
+    user.journalReauthAt = undefined;
     // Re-auth already cleared the lock; defensively clear it here too so reset
     // always yields an unlocked journal.
     user.journalPinLockedUntil = undefined;
@@ -327,6 +338,18 @@ export class JournalService {
     return (
       !!user.journalPinLockedUntil &&
       user.journalPinLockedUntil.getTime() > Date.now()
+    );
+  }
+
+  /**
+   * Whether the user re-authenticated recently enough for resetPin() to accept
+   * it. An absent stamp and an expired one are the same answer — a stale stamp
+   * proves nothing about who is holding the token now.
+   */
+  private hasFreshReauth(user: User): boolean {
+    return (
+      !!user.journalReauthAt &&
+      Date.now() - user.journalReauthAt.getTime() <= JOURNAL_REAUTH_WINDOW_MS
     );
   }
 

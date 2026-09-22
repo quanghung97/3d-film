@@ -130,20 +130,6 @@ class AppScaffold extends StatelessWidget {
             key: backgroundKey,
             fit: BoxFit.cover,
           ),
-          if (hasAppBar)
-            Padding(
-              padding: EdgeInsets.only(bottom: 16.h),
-              child: AppBarWrapper(
-                title: title,
-                description: subtitle,
-                trailing: trailing,
-                titleStyle:
-                    titleTextStyle ??
-                    context.textTheme.body.text1.medium.copyWith(
-                      color: context.appColors.text.base.white,
-                    ),
-              ),
-            ),
           SafeArea(
             child: Padding(
               padding: paddingAll ?? EdgeInsets.symmetric(horizontal: 20.w),

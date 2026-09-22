@@ -2000,6 +2000,12 @@ abstract class AppLocalizations {
   /// **'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.'**
   String get journalReauthAccountMismatchError;
 
+  /// Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window
+  ///
+  /// In en, this message translates to:
+  /// **'That sign-in took too long to confirm. Sign in again to reset your PIN.'**
+  String get journalReauthExpiredError;
+
   /// G-10 top-bar title
   ///
   /// In en, this message translates to:
@@ -2041,6 +2047,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write your first journal'**
   String get journalEmptyCta;
+
+  /// G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your journal.'**
+  String get journalLoadFailedMessage;
+
+  /// G-11/G-13 retry action on the load-failed block
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get journalRetryCta;
 
   /// Calendar weekday header abbreviation, Sunday
   ///

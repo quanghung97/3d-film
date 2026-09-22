@@ -101,7 +101,17 @@ void main() {
 
       expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
       await tester.tap(find.byKey(NavJournalKey.pinBackButton));
-      await tester.pumpAndSettle();
+      // Bounded pumps, not pumpAndSettle: popping back leaves the shell on
+      // its in-tab placeholder, whose AppCircularProgress repeats forever, so
+      // the tree never goes quiet and pumpAndSettle times out. Same reason as
+      // the last spec in this file.
+      //
+      // 20 frames is well past the pop transition, which is also what makes
+      // "without reopening the gate" a real assertion: a shell that re-pushed
+      // the route would have done so within this window.
+      for (var frame = 0; frame < 20; frame++) {
+        await tester.pump(const Duration(milliseconds: 32));
+      }
 
       expect(router.routeInformationProvider.value.uri.path, Routes.home);
       expect(find.byKey(NavJournalKey.pinScreen), findsNothing);

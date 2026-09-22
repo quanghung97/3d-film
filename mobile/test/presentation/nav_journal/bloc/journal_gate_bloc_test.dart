@@ -41,6 +41,16 @@ final _needUnlockError = ApiException.fromResponse(
   ),
 );
 
+/// `resetPin` refused because the re-auth proof is missing or older than the
+/// backend's 5-minute window — 403 AUTH-003, meta.reason == 'reauth_required'.
+final _reauthRequiredError = ApiException.fromResponse(
+  const ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(code: 'AUTH-003', meta: {'reason': 'reauth_required'}),
+  ),
+);
+
 ApiException _lockedError(DateTime lockedUntil) => ApiException.fromResponse(
   ApiResponse<dynamic>(
     success: false,
@@ -428,6 +438,99 @@ void main() {
         expect(journalRepository.setPinCalls, 0);
       },
     );
+
+    test(
+      'resetPin refused with AUTH-003 reauth_required returns to reauth, not needSetPin',
+      () async {
+        // The backend requires a re-auth stamped less than 5 minutes ago
+        // (journal.service.ts `hasFreshReauth`). If the user dawdles past that
+        // window, falling back to needSetPin would loop forever: every submit
+        // would hit the same 403 because nothing in that state can mint a new
+        // stamp. Only the reauth screen can, so that is where this must land.
+        final authBloc = await _authenticatedAuthBloc(userId: 'same-user');
+        final journalRepository = _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+          resetPinError: _reauthRequiredError,
+        );
+        final bloc = _bloc(
+          authBloc: authBloc,
+          authRepository: _FakeAuthRepository(session: _sessionFor('same-user')),
+          localAuthSession: LocalAuthSessionStore(_InMemorySecureStore()),
+          journalRepository: journalRepository,
+        )..add(const JournalGateEvent.started());
+        addTearDown(bloc.close);
+        addTearDown(authBloc.close);
+        await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+        bloc.add(const JournalGateEvent.forgotPinRequested());
+        await bloc.stream.firstWhere((s) => s is JournalGateReauth);
+        bloc.add(
+          const JournalGateEvent.reauthRequested(SocialAuthProvider.google),
+        );
+        await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere(
+          (s) => s is JournalGateReauth && !s.submitting,
+        );
+
+        expect(journalRepository.resetPinCalls, 1);
+        final state = bloc.state as JournalGateReauth;
+        expect(state.error, 'reauth_expired');
+      },
+    );
+
+    test('a non-reauth resetPin failure still surfaces on needSetPin', () async {
+      // Only the reauth_required case reroutes — an ordinary failure (network,
+      // server error) must keep the existing behaviour rather than bouncing
+      // the user back through a full IdP sign-in.
+      final authBloc = await _authenticatedAuthBloc(userId: 'same-user');
+      final journalRepository = _FakeJournalRepository(
+        getEntriesError: _needUnlockError,
+        resetPinError: ApiException.fromResponse(
+          const ApiResponse<dynamic>(
+            success: false,
+            message: '',
+            error: ApiError(code: 'SRV-001'),
+          ),
+        ),
+      );
+      final bloc = _bloc(
+        authBloc: authBloc,
+        authRepository: _FakeAuthRepository(session: _sessionFor('same-user')),
+        localAuthSession: LocalAuthSessionStore(_InMemorySecureStore()),
+        journalRepository: journalRepository,
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      addTearDown(authBloc.close);
+      await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+      bloc.add(const JournalGateEvent.forgotPinRequested());
+      await bloc.stream.firstWhere((s) => s is JournalGateReauth);
+      bloc.add(
+        const JournalGateEvent.reauthRequested(SocialAuthProvider.google),
+      );
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere(
+        (s) => s is JournalGateNeedSetPin && s.error != null,
+      );
+
+      final state = bloc.state as JournalGateNeedSetPin;
+      expect(state.error, 'SRV-001');
+      expect(state.isReset, isTrue);
+    });
   });
 }
 
@@ -527,6 +630,7 @@ AuthSessionEntity _sessionFor(String userId) => AuthSessionEntity(
 final class _FakeJournalRepository implements IJournalRepository {
   _FakeJournalRepository({
     this.setPinError,
+    this.resetPinError,
     this.unlockError,
     Object? getEntriesError = _unset,
   }) : getEntriesError = identical(getEntriesError, _unset)
@@ -541,6 +645,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   static const Object _unset = Object();
 
   final ApiException? setPinError;
+  final ApiException? resetPinError;
   final ApiException? unlockError;
 
   /// The checking probe's outcome (`getEntries`). `null` means it succeeds
@@ -564,6 +669,7 @@ final class _FakeJournalRepository implements IJournalRepository {
     required String confirmPin,
   }) async {
     resetPinCalls++;
+    if (resetPinError != null) throw resetPinError!;
   }
 
   @override

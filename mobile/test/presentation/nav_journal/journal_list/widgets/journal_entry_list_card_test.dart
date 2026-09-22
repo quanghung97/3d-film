@@ -22,20 +22,18 @@ Widget _wrap(Widget child) => ScreenUtilPlusInit(
 );
 
 void main() {
-  testWidgets('shows the body preview but never a title (audit D-2)', (
-    tester,
-  ) async {
+  testWidgets('shows the title above the body preview', (tester) async {
+    // Supersedes audit D-2 ("list card has no title"), which described the
+    // list and calendar cards while they were still two widgets. They are one
+    // widget now, and it shows the title on both surfaces.
     await tester.pumpWidget(
       _wrap(
-        JournalEntryListCard(
-          entry: _entry(title: 'Ignored title'),
-          onTap: () {},
-        ),
+        JournalEntryListCard(entry: _entry(title: 'A clear night'), onTap: () {}),
       ),
     );
 
+    expect(find.text('A clear night'), findsOneWidget);
     expect(find.textContaining('A quiet morning'), findsOneWidget);
-    expect(find.text('Ignored title'), findsNothing);
   });
 
   testWidgets('tapping the card reports a tap', (tester) async {

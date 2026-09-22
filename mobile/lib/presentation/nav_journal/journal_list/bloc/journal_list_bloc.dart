@@ -6,6 +6,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
+import 'package:lifelight/domain/journal/journal_unlock_failure.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
 
@@ -25,6 +26,7 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     on<JournalListLoadMoreRequested>(_onLoadMoreRequested);
     on<JournalListCalendarMonthChanged>(_onCalendarMonthChanged);
     on<JournalListCalendarDaySelected>(_onCalendarDaySelected);
+    on<JournalListUnlockAcknowledged>(_onUnlockAcknowledged);
   }
 
   final IJournalRepository _repository;
@@ -32,6 +34,11 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
   var _listVersion = 0;
   var _calendarVersion = 0;
   var _dayVersion = 0;
+
+  /// Which read hit the re-lock, so `unlockAcknowledged` retries that one
+  /// rather than reloading all three — a blind reload would fire requests the
+  /// user never asked for, including a calendar month never opened.
+  _RelockedSurface? _relockedSurface;
 
   static DateTime _monthOnly(DateTime value) =>
       DateTime(value.year, value.month);
@@ -96,6 +103,11 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
       );
     } on ApiException catch (error) {
       if (emit.isDone || requestVersion != _listVersion) return;
+      if (error.requiresJournalUnlock) {
+        _relockedSurface = _RelockedSurface.list;
+        emit(state.copyWith(isLoadingMore: false, unlockRequired: true));
+        return;
+      }
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
@@ -155,6 +167,17 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
       );
     } on ApiException catch (error) {
       if (emit.isDone || requestVersion != _listVersion) return;
+      if (error.requiresJournalUnlock) {
+        _relockedSurface = _RelockedSurface.list;
+        emit(
+          state.copyWith(
+            status: AppBlocStatus.initial,
+            isLoadingMore: false,
+            unlockRequired: true,
+          ),
+        );
+        return;
+      }
       emit(
         state.copyWith(
           status: AppBlocStatus.failure,
@@ -186,6 +209,16 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
       );
     } on ApiException catch (error) {
       if (emit.isDone || requestVersion != _calendarVersion) return;
+      if (error.requiresJournalUnlock) {
+        _relockedSurface = _RelockedSurface.calendar;
+        emit(
+          state.copyWith(
+            calendarStatus: AppBlocStatus.initial,
+            unlockRequired: true,
+          ),
+        );
+        return;
+      }
       emit(
         state.copyWith(
           calendarStatus: AppBlocStatus.failure,
@@ -214,6 +247,16 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
       );
     } on ApiException catch (error) {
       if (emit.isDone || requestVersion != _dayVersion) return;
+      if (error.requiresJournalUnlock) {
+        _relockedSurface = _RelockedSurface.dayEntries;
+        emit(
+          state.copyWith(
+            dayEntriesStatus: AppBlocStatus.initial,
+            unlockRequired: true,
+          ),
+        );
+        return;
+      }
       emit(
         state.copyWith(
           dayEntriesStatus: AppBlocStatus.failure,
@@ -222,4 +265,28 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
       );
     }
   }
+
+  Future<void> _onUnlockAcknowledged(
+    JournalListUnlockAcknowledged event,
+    Emitter<JournalListState> emit,
+  ) async {
+    final surface = _relockedSurface;
+    _relockedSurface = null;
+    emit(state.copyWith(unlockRequired: false));
+
+    switch (surface) {
+      case _RelockedSurface.list:
+        await _loadFirstPage(emit);
+      case _RelockedSurface.calendar:
+        await _loadCalendarMonth(emit, state.month);
+      case _RelockedSurface.dayEntries:
+        final day = state.selectedDay;
+        if (day != null) await _loadDayEntries(emit, day);
+      case null:
+        return;
+    }
+  }
 }
+
+/// Which read raised [JournalListState.unlockRequired].
+enum _RelockedSurface { list, calendar, dayEntries }

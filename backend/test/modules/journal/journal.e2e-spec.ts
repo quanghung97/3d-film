@@ -154,16 +154,38 @@ describe('Journal (e2e)', () => {
       .expect(423);
   });
 
+  it('POST /api/v1/journal/pin/reset without a fresh re-auth -> 403 (AUTH-003)', async () => {
+    // A valid access token alone must not be enough to overwrite the PIN —
+    // otherwise the journal's second factor is enforced on the client only.
+    const em = orm.em.fork();
+    const user = await em.findOne(User, { id: userId });
+    user.journalPinLockedUntil = undefined;
+    user.journalReauthAt = undefined;
+    await em.flush();
+
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/journal/pin/reset')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ pin: '654321', confirmPin: '654321' })
+      .expect(403);
+
+    expect(res.body.error.code).toBe('AUTH-003');
+    expect(res.body.error.meta.reason).toBe('reauth_required');
+    assertWireGolden('reauthRequiredError', res.body);
+  });
+
   it('POST /api/v1/journal/pin/reset (after re-auth) sets a new PIN -> 200', async () => {
     // resetPin deliberately refuses while the 3h lockout stands (423
     // AUTH-004): only AuthService.social(), which re-verifies a fresh IdP
     // id_token, may clear it — a bare refresh token must not, or a stolen
     // one could reset the lockout and brute-force the PIN (SRS FR-04.11,
-    // REQ-JOUR-001). This spec has no IdP mock bound, so it clears the lock
-    // the way that re-auth would, then exercises the reset itself.
+    // REQ-JOUR-001). This spec has no IdP mock bound, so it writes both
+    // effects of that re-auth — cleared lock and the proof-of-reauth stamp —
+    // then exercises the reset itself.
     const em = orm.em.fork();
     const user = await em.findOne(User, { id: userId });
     user.journalPinLockedUntil = undefined;
+    user.journalReauthAt = new Date();
     await em.flush();
 
     await request(app.getHttpServer())
@@ -178,6 +200,15 @@ describe('Journal (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ pin: '654321' })
       .expect(200);
+
+    // One-shot: the stamp was consumed, so a second reset on the same re-auth
+    // is refused. Without this, one stolen moment of re-auth would stay
+    // spendable for the whole 5-minute window.
+    await request(app.getHttpServer())
+      .post('/api/v1/journal/pin/reset')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ pin: '111222', confirmPin: '111222' })
+      .expect(403);
   });
 
   it('PATCH /api/v1/journal/ai-optin flips the opt-in -> 200', async () => {

@@ -1106,6 +1106,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.';
 
   @override
+  String get journalReauthExpiredError =>
+      'That sign-in took too long to confirm. Sign in again to reset your PIN.';
+
+  @override
   String get journalListTitle => 'Journal List';
 
   @override
@@ -1126,6 +1130,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journalEmptyCta => 'Write your first journal';
+
+  @override
+  String get journalLoadFailedMessage => 'We couldn\'t load your journal.';
+
+  @override
+  String get journalRetryCta => 'Try again';
 
   @override
   String get journalCalendarWeekdaySu => 'Su';
