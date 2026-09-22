@@ -16,6 +16,7 @@ import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
+import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_locked_content.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_updated_content.dart';
 import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
 
@@ -36,21 +37,12 @@ class JournalChangePinScreen extends StatelessWidget {
     return BlocConsumer<JournalChangePinBloc, JournalChangePinState>(
       listenWhen: (previous, current) =>
           previous.submitting != current.submitting ||
-          previous.isSuccess != current.isSuccess ||
-          previous.lockedUntil != current.lockedUntil,
+          previous.isSuccess != current.isSuccess,
       listener: (context, state) {
         if (state.submitting) {
           AppLoading.show();
         } else {
           AppLoading.dismiss(context);
-        }
-
-        if (state.lockedUntil != null) {
-          // Three wrong attempts locked the journal. The countdown lives on
-          // the PIN gate, which reads the deadline from its own probe — hand
-          // off there rather than rendering a second countdown here.
-          context.pushReplacement(Routes.journalPin);
-          return;
         }
 
         if (state.isSuccess) _showUpdatedDialog(context);
@@ -90,72 +82,105 @@ class JournalChangePinScreen extends StatelessWidget {
                   // pixels taller than its text metrics budget for, and a
                   // longer localization or larger text scale adds more, so the
                   // column scrolls rather than overflowing.
-                  child: Column(
-                    children: [
-                      AppPinHeader(
-                        title: _stepTitle(l10n, state.step),
-                        titleKey: NavProfileKey.changePinTitle,
-                        description: _stepDescription(l10n, state.step),
-                        descriptionKey: NavProfileKey.changePinDescription,
-                      ),
-                      8.verticalSpace,
-                      AppPinIndicator(
-                        key: NavProfileKey.changePinIndicator,
-                        value: state.pin,
-                        hasError: state.error != null,
-                      ),
-
-                      8.verticalSpace,
-                      Text(
-                        _errorMessage(l10n, state),
-                        key: NavProfileKey.changePinError,
-                        textAlign: TextAlign.center,
-                        style: context.textTheme.body.text4Intrinsic.semibold
-                            .copyWith(color: context.appColors.status.error)
-                            .fontNormal,
-                      ),
-                      // Figma `601:9553`: pin-dots end at y=421 and row-0
-                      // starts at y=497. The 76dp gap is the design's 48dp
-                      // plus the 28dp of padding its `keypad` frame carries
-                      // above row-0 — padding AppPinKeyboard does not
-                      // reproduce, since it renders the rows alone.
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
+                  child: state.probing
+                      // The probe decides between a keypad and a countdown.
+                      // Rendering the keypad first and swapping it out reads
+                      // as the screen changing its mind.
+                      ? const Center(child: AppCircularProgress(size: 28))
+                      : state.isLocked
+                      // A running lockout refuses `changePin` outright, so the
+                      // keypad is replaced rather than merely disabled: every
+                      // guess would be rejected by the backend, and a live
+                      // keypad invites the user to waste them.
+                      ? JournalChangePinLockedContent(
+                          remaining: state.lockRemaining ?? Duration.zero,
+                          // Replaced rather than stacked: backing out of
+                          // re-auth must not return to a change-PIN screen the
+                          // lockout still refuses.
+                          // `extra: true` opens the gate straight on "Reset
+                          // Your PIN". Without it the route probes, derives
+                          // the same AUTH-004, and shows this very countdown
+                          // again — the lockout is what the user is escaping.
+                          onForgotPin: () => context.pushReplacement(
+                            Routes.journalPin,
+                            extra: true,
+                          ),
+                          onBackHome: () => context.go(Routes.home),
+                        )
+                      : Column(
                           children: [
-                            AppPinKeyboard(
-                              key: NavProfileKey.changePinKeypad,
-                              enabled: !state.submitting,
-                              fill: AppPinKeyboardFill.elevated,
-                              numberKeys: numberKeys,
-                              deleteKey: NavProfileKey.changePinDelete,
-                              onNumberPressed: (digit) => bloc.add(
-                                JournalChangePinEvent.digitEntered(digit),
-                              ),
-                              onDeletePressed: () => bloc.add(
-                                const JournalChangePinEvent.deletePressed(),
-                              ),
+                            AppPinHeader(
+                              title: _stepTitle(l10n, state.step),
+                              titleKey: NavProfileKey.changePinTitle,
+                              description: _stepDescription(l10n, state.step),
+                              descriptionKey:
+                                  NavProfileKey.changePinDescription,
                             ),
-                            32.verticalSpace,
+                            8.verticalSpace,
+                            AppPinIndicator(
+                              key: NavProfileKey.changePinIndicator,
+                              value: state.pin,
+                              hasError: state.error != null,
+                            ),
+
+                            8.verticalSpace,
                             Text(
-                              l10n.journalPinRequiredHint,
-                              key: NavProfileKey.changePinHint,
+                              _errorMessage(l10n, state),
+                              key: NavProfileKey.changePinError,
                               textAlign: TextAlign.center,
-                              style: context.textTheme.body.text4
+                              style: context
+                                  .textTheme
+                                  .body
+                                  .text4Intrinsic
+                                  .semibold
                                   .copyWith(
-                                    color: context.appColors.text.base.white,
+                                    color: context.appColors.status.error,
                                   )
                                   .fontNormal,
                             ),
+                            // Figma `601:9553`: pin-dots end at y=421 and row-0
+                            // starts at y=497. The 76dp gap is the design's 48dp
+                            // plus the 28dp of padding its `keypad` frame carries
+                            // above row-0 — padding AppPinKeyboard does not
+                            // reproduce, since it renders the rows alone.
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  AppPinKeyboard(
+                                    key: NavProfileKey.changePinKeypad,
+                                    enabled: !state.submitting,
+                                    fill: AppPinKeyboardFill.elevated,
+                                    numberKeys: numberKeys,
+                                    deleteKey: NavProfileKey.changePinDelete,
+                                    onNumberPressed: (digit) => bloc.add(
+                                      JournalChangePinEvent.digitEntered(digit),
+                                    ),
+                                    onDeletePressed: () => bloc.add(
+                                      const JournalChangePinEvent.deletePressed(),
+                                    ),
+                                  ),
+                                  32.verticalSpace,
+                                  Text(
+                                    l10n.journalPinRequiredHint,
+                                    key: NavProfileKey.changePinHint,
+                                    textAlign: TextAlign.center,
+                                    style: context.textTheme.body.text4
+                                        .copyWith(
+                                          color:
+                                              context.appColors.text.base.white,
+                                        )
+                                        .fontNormal,
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Row-3 ends at y=749 and the hint starts at y=788:
+                            // 39dp, of which 27dp is the keypad frame's bottom
+                            // padding.
                           ],
                         ),
-                      ),
-
-                      // Row-3 ends at y=749 and the hint starts at y=788:
-                      // 39dp, of which 27dp is the keypad frame's bottom
-                      // padding.
-                    ],
-                  ),
                 ),
               ),
               Positioned(

@@ -13,6 +13,16 @@ abstract final class NavProfileKey {
     'profile.changePinDescription',
   );
   static const changePinHint = ValueKey<String>('profile.changePinHint');
+  static const changePinLocked = ValueKey<String>('profile.changePinLocked');
+  static const changePinLockedCountdown = ValueKey<String>(
+    'profile.changePinLockedCountdown',
+  );
+  static const changePinLockedBackHome = ValueKey<String>(
+    'profile.changePinLockedBackHome',
+  );
+  static const changePinLockedForgot = ValueKey<String>(
+    'profile.changePinLockedForgot',
+  );
   static const changePinSuccessModal = ValueKey<String>(
     'profile.changePinSuccessModal',
   );

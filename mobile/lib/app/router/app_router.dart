@@ -311,8 +311,16 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         path: Routes.journalPin,
         name: Routes.journalPin,
         builder: (context, state) => BlocProvider<JournalGateBloc>(
+          // `extra: true` opens straight on re-auth, for callers that already
+          // know the session is locked — Settings' change-PIN countdown sends
+          // the user here precisely to escape that lockout, and probing again
+          // would just re-derive `AUTH-004` and show them the same screen.
           create: (_) =>
-              sl<JournalGateBloc>()..add(const JournalGateEvent.started()),
+              sl<JournalGateBloc>()..add(
+                state.extra == true
+                    ? const JournalGateEvent.forgotPinRequested()
+                    : const JournalGateEvent.started(),
+              ),
           child: const JournalPinScreen(),
         ),
       ),
@@ -320,7 +328,9 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         path: Routes.journalChangePin,
         name: Routes.journalChangePin,
         builder: (context, state) => BlocProvider<JournalChangePinBloc>(
-          create: (_) => sl<JournalChangePinBloc>(),
+          create: (_) =>
+              sl<JournalChangePinBloc>()
+                ..add(const JournalChangePinEvent.started()),
           child: const JournalChangePinScreen(),
         ),
       ),

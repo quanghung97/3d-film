@@ -339,11 +339,17 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
     // nothing. The backend still demands a fresh IdP re-auth before
     // `resetPin` will write (Mục 2), so widening this weakens nothing.
     //
+    // `checking` is accepted for the route's own entry point: Settings pushes
+    // `Routes.journalPin` with `extra: true` to open straight on re-auth, and
+    // the bloc is still on its initial state at that moment. Probing first
+    // would only re-derive the `AUTH-004` the caller is trying to escape.
+    //
     // Still refused mid-set/confirm: the forgot flow ENDS in set-a-new-PIN,
     // so accepting it there would loop the user back to where they are.
     if (state is! JournalGateNeedUnlock &&
         state is! JournalGateLocked &&
-        state is! JournalGateUnlocked) {
+        state is! JournalGateUnlocked &&
+        state is! JournalGateChecking) {
       return;
     }
     _lockTimer?.cancel();

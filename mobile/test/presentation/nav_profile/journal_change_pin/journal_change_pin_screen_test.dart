@@ -179,7 +179,7 @@ void main() {
     );
   });
 
-  testWidgets('a lockout leaves the change-PIN flow for the gate', (
+  testWidgets('a lockout replaces the keypad with a countdown in place', (
     tester,
   ) async {
     await _pumpScreen(
@@ -190,12 +190,34 @@ void main() {
     await _tapPin(tester, '000000');
     await _tapPin(tester, '654321');
     await _tapPin(tester, '654321');
-    await tester.pumpAndSettle();
+    await tester.pump();
 
-    // AUTH-004 is the gate's business: the countdown lives on the journal PIN
-    // screen, so this flow hands off rather than rendering a second one.
-    expect(find.text(_journalPinPlaceholder), findsOneWidget);
-    expect(find.byKey(NavProfileKey.changePinScreen), findsNothing);
+    // The user arrived from Settings, so routing them to the journal's own
+    // locked screen would strand them in another feature. The countdown is
+    // rendered here instead, and the keypad goes away: during the lockout the
+    // backend refuses every guess, even a correct current PIN.
+    expect(find.byKey(NavProfileKey.changePinLocked), findsOneWidget);
+    expect(find.byKey(NavProfileKey.changePinKeypad), findsNothing);
+    expect(find.byKey(NavProfileKey.changePinScreen), findsOneWidget);
+
+    // Drain the bloc's 1s countdown timer so the binding sees no pending one.
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('an already-locked journal shows the countdown before any '
+      'digits are typed', (tester) async {
+    await _pumpScreen(
+      tester,
+      repo: _FakeJournalRepository(getEntriesError: _locked),
+    );
+    await tester.pump();
+
+    // The screen probes on open: without it the user would type all three
+    // PINs before being told the lockout is still running.
+    expect(find.byKey(NavProfileKey.changePinLocked), findsOneWidget);
+    expect(find.byKey(NavProfileKey.changePinKeypad), findsNothing);
+
+    await tester.pump(const Duration(seconds: 1));
   });
 
   testWidgets('the back button leaves without calling the API', (tester) async {
@@ -220,7 +242,6 @@ AppLocalizations _l10nOf(WidgetTester tester) => AppLocalizations.of(
 /// than on a route of its own.
 const _profileRoute = '/test-profile';
 const _profileScreenKey = ValueKey<String>('test.profileScreen');
-const _journalPinPlaceholder = 'journal-pin-route-placeholder';
 
 /// Mounts the screen on a real router so back/hand-off navigation is asserted
 /// on what is actually rendered, rather than on a callback the screen never
@@ -248,14 +269,11 @@ Future<void> _pumpScreen(
       GoRoute(
         path: Routes.journalChangePin,
         builder: (context, state) => BlocProvider<JournalChangePinBloc>(
-          create: (_) => JournalChangePinBloc(repo),
+          create: (_) =>
+              JournalChangePinBloc(repo)
+                ..add(const JournalChangePinEvent.started()),
           child: const JournalChangePinScreen(),
         ),
-      ),
-      GoRoute(
-        path: Routes.journalPin,
-        builder: (context, state) =>
-            const Scaffold(body: Text(_journalPinPlaceholder)),
       ),
     ],
   );
@@ -274,13 +292,21 @@ Future<void> _pumpScreen(
   await tester.pumpAndSettle();
 
   await tester.tap(find.byKey(const ValueKey<String>('test.openChangePin')));
+  // Two pumps, not one: the screen probes the session as it opens and renders
+  // a spinner until that answers, so the keypad is not mounted on frame one.
+  await tester.pumpAndSettle();
   await tester.pumpAndSettle();
 }
 
 final class _FakeJournalRepository implements IJournalRepository {
-  _FakeJournalRepository({this.changePinError});
+  _FakeJournalRepository({this.changePinError, this.getEntriesError});
 
   final ApiException? changePinError;
+
+  /// Answers the screen's opening probe — the cheapest endpoint behind the
+  /// same gate `changePin` sits behind.
+  final ApiException? getEntriesError;
+
   final changePinCalls = <(String, String, String)>[];
 
   @override
@@ -309,7 +335,18 @@ final class _FakeJournalRepository implements IJournalRepository {
     int page = 1,
     int limit = IJournalRepository.defaultPageSize,
     String? day,
-  }) => throw UnimplementedError();
+  }) async {
+    if (getEntriesError != null) throw getEntriesError!;
+    return const JournalEntryPage(
+      entries: [],
+      page: 1,
+      limit: 20,
+      total: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+    );
+  }
 
   @override
   Future<List<JournalCalendarDay>> getCalendarMonth(String month) =>

@@ -97,11 +97,11 @@ class JournalPinForgotView extends StatelessWidget {
                   ),
                   // Figma places the privacy warning below the sign-in action
                   // (y=616, after the button at y=548), not above it.
-                  32.verticalSpace,
+                  16.verticalSpace,
                   Text(
                     l10n.journalResetPinWarning,
                     textAlign: TextAlign.center,
-                    style: body.text4Intrinsic.copyWith(
+                    style: body.text5.copyWith(
                       color: context.appColors.text.base.white,
                     ),
                   ),

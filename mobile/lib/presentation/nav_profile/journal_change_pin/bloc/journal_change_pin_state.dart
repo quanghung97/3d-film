@@ -22,6 +22,7 @@ enum JournalChangePinError {
 @immutable
 class JournalChangePinState {
   const JournalChangePinState({
+    this.probing = true,
     this.step = JournalChangePinStep.current,
     this.pin = '',
     this.currentPin = '',
@@ -31,7 +32,14 @@ class JournalChangePinState {
     this.error,
     this.apiError,
     this.lockedUntil,
+    this.lockRemaining,
   });
+
+  /// True until the opening probe answers whether the journal is locked.
+  ///
+  /// Starts true so the keypad never renders first: showing it and then
+  /// swapping it for a countdown reads as the screen changing its mind.
+  final bool probing;
 
   /// The step being collected now.
   final JournalChangePinStep step;
@@ -52,10 +60,19 @@ class JournalChangePinState {
   /// backend's own localized message rather than generic copy.
   final ApiException? apiError;
 
-  /// Deadline from `AUTH-004`, for handing off to the locked screen.
+  /// Deadline from `AUTH-004`.
   final DateTime? lockedUntil;
 
+  /// Time left on [lockedUntil], ticked locally once a second rather than
+  /// re-fetched — the deadline is fixed, so polling for it would be waste.
+  final Duration? lockRemaining;
+
+  /// Whether the lockout is still running, and so the whole screen is a
+  /// countdown rather than a keypad.
+  bool get isLocked => lockedUntil != null;
+
   JournalChangePinState copyWith({
+    bool? probing,
     JournalChangePinStep? step,
     String? pin,
     String? currentPin,
@@ -65,8 +82,11 @@ class JournalChangePinState {
     JournalChangePinError? error,
     ApiException? apiError,
     DateTime? lockedUntil,
+    Duration? lockRemaining,
     bool clearError = false,
+    bool clearLock = false,
   }) => JournalChangePinState(
+    probing: probing ?? this.probing,
     step: step ?? this.step,
     pin: pin ?? this.pin,
     currentPin: currentPin ?? this.currentPin,
@@ -75,6 +95,7 @@ class JournalChangePinState {
     isSuccess: isSuccess ?? this.isSuccess,
     error: clearError ? null : (error ?? this.error),
     apiError: clearError ? null : (apiError ?? this.apiError),
-    lockedUntil: lockedUntil ?? this.lockedUntil,
+    lockedUntil: clearLock ? null : (lockedUntil ?? this.lockedUntil),
+    lockRemaining: clearLock ? null : (lockRemaining ?? this.lockRemaining),
   );
 }
