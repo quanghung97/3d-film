@@ -35,6 +35,7 @@ import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_
 import 'package:lifelight/presentation/nav_journal/journal_compose/journal_compose_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_detail/journal_detail_screen.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import '../core/analytics/fake_analytics_service.dart';
 
 const _boundary = ValueKey<String>('journalCompose.captureBoundary');
 
@@ -117,7 +118,7 @@ void main() {
       view.resetPadding();
     });
 
-    final bloc = JournalComposeBloc(_StubJournalRepository());
+    final bloc = JournalComposeBloc(_StubJournalRepository(), FakeAnalyticsService());
     addTearDown(bloc.close);
 
     // The three modal frames draw the ornate dialog over the detail screen.

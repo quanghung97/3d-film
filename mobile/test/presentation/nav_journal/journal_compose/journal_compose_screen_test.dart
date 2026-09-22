@@ -16,6 +16,7 @@ import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_
 import 'package:lifelight/presentation/nav_journal/journal_compose/journal_compose_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import '../../../core/analytics/fake_analytics_service.dart';
 
 final _pinRequiredError = ApiException.fromResponse(
   const ApiResponse<dynamic>(
@@ -215,7 +216,7 @@ Future<GoRouter> _pumpCompose(
         builder: (context, state) => MultiBlocProvider(
           providers: [
             BlocProvider<JournalComposeBloc>(
-              create: (_) => JournalComposeBloc(repository),
+              create: (_) => JournalComposeBloc(repository, FakeAnalyticsService()),
             ),
             BlocProvider<JournalListBloc>(
               create: (_) => JournalListBloc(repository),

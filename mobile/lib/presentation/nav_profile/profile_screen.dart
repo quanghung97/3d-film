@@ -14,7 +14,11 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'dart:async';
+
 import 'package:lifelight/app/di/injection.dart';
+import 'package:lifelight/core/analytics/analytics_events.dart';
+import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
@@ -210,6 +214,12 @@ class ProfileScreen extends StatelessWidget {
 
     try {
       await sl<IJournalRepository>().setAiOptin(enabled: enabled);
+      unawaited(
+        sl<IAnalyticsService>().logEvent(
+          AnalyticsEvents.aiJournalOptInChange,
+          parameters: {AnalyticsEvents.paramOptIn: enabled},
+        ),
+      );
       if (!context.mounted) return;
       // Re-read the user so the switch reflects what the server stored rather
       // than what we asked for.

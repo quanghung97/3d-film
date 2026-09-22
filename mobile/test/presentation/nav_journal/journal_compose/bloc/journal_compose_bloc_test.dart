@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/analytics/analytics_events.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response.dart';
@@ -7,6 +8,7 @@ import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
+import '../../../../core/analytics/fake_analytics_service.dart';
 
 final _pinRequiredError = ApiException.fromResponse(
   const ApiResponse<dynamic>(
@@ -46,10 +48,19 @@ JournalEntry _entry({
   updatedAt: DateTime.utc(2026),
 );
 
+/// Mục 9: create/update/delete each report the entry uuid and nothing else —
+/// never the body or title (privacy concern 2 in the plan).
+void _expectNoContent(FakeAnalyticsService analytics, String forbidden) {
+  expect(
+    analytics.events.map((e) => e.parameters.toString()).join(),
+    isNot(contains(forbidden)),
+  );
+}
+
 void main() {
   group('create mode', () {
     test('initial state is empty and not editing', () {
-      final bloc = JournalComposeBloc(_FakeJournalRepository());
+      final bloc = JournalComposeBloc(_FakeJournalRepository(), FakeAnalyticsService());
       addTearDown(bloc.close);
 
       expect(bloc.state.entryId, isNull);
@@ -59,7 +70,7 @@ void main() {
     });
 
     test('typing updates title/body draft', () async {
-      final bloc = JournalComposeBloc(_FakeJournalRepository());
+      final bloc = JournalComposeBloc(_FakeJournalRepository(), FakeAnalyticsService());
       addTearDown(bloc.close);
 
       bloc.add(const JournalComposeEvent.titleChanged('My day'));
@@ -74,7 +85,7 @@ void main() {
       final repo = _FakeJournalRepository(
         createResult: _entry(id: 'new-1', title: 'My day'),
       );
-      final bloc = JournalComposeBloc(repo);
+      final bloc = JournalComposeBloc(repo, FakeAnalyticsService());
       addTearDown(bloc.close);
 
       bloc.add(const JournalComposeEvent.titleChanged('My day'));
@@ -87,9 +98,84 @@ void main() {
       expect(bloc.state.savedEntry?.id, 'new-1');
     });
 
+    test('a create fires journal_entry_create with only the uuid', () async {
+      final analytics = FakeAnalyticsService();
+      final repo = _FakeJournalRepository(
+        createResult: _entry(id: 'new-1', title: 'My day'),
+      );
+      final bloc = JournalComposeBloc(repo, analytics);
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalComposeEvent.titleChanged('My day'));
+      bloc.add(const JournalComposeEvent.bodyChanged('Today was good.'));
+      bloc.add(const JournalComposeEvent.saveRequested());
+      await bloc.stream.firstWhere((s) => s.saveStatus.isSuccess);
+
+      expect(analytics.parametersOf(AnalyticsEvents.journalEntryCreate), {
+        AnalyticsEvents.paramEntryId: 'new-1',
+      });
+      expect(analytics.names, isNot(contains(AnalyticsEvents.journalEntryUpdate)));
+      // Privacy: the entry's text must never reach analytics.
+      _expectNoContent(analytics, 'Today was good.');
+      _expectNoContent(analytics, 'My day');
+    });
+
+    test('an edit fires journal_entry_update, not create', () async {
+      // The two are told apart by which repository call was made, not by the
+      // response — an id comes back either way.
+      final analytics = FakeAnalyticsService();
+      final repo = _FakeJournalRepository(
+        updateResult: _entry(id: 'existing-1', title: 'Edited'),
+      );
+      final bloc = JournalComposeBloc(repo, analytics);
+      addTearDown(bloc.close);
+
+      bloc.add(
+        JournalComposeEvent.started(entry: _entry(id: 'existing-1')),
+      );
+      bloc.add(const JournalComposeEvent.titleChanged('Edited'));
+      bloc.add(const JournalComposeEvent.bodyChanged('Changed body.'));
+      bloc.add(const JournalComposeEvent.saveRequested());
+      await bloc.stream.firstWhere((s) => s.saveStatus.isSuccess);
+
+      expect(analytics.parametersOf(AnalyticsEvents.journalEntryUpdate), {
+        AnalyticsEvents.paramEntryId: 'existing-1',
+      });
+      expect(analytics.names, isNot(contains(AnalyticsEvents.journalEntryCreate)));
+    });
+
+    test('a delete fires journal_entry_delete with the uuid', () async {
+      final analytics = FakeAnalyticsService();
+      final repo = _FakeJournalRepository();
+      final bloc = JournalComposeBloc(repo, analytics);
+      addTearDown(bloc.close);
+
+      bloc.add(JournalComposeEvent.started(entry: _entry(id: 'doomed-1')));
+      bloc.add(const JournalComposeEvent.deleteRequested());
+      await bloc.stream.firstWhere((s) => s.deleteStatus.isSuccess);
+
+      expect(analytics.parametersOf(AnalyticsEvents.journalEntryDelete), {
+        AnalyticsEvents.paramEntryId: 'doomed-1',
+      });
+    });
+
+    test('a failed save fires nothing', () async {
+      // Only completed actions are measured; a failure would inflate counts.
+      final analytics = FakeAnalyticsService();
+      final repo = _FakeJournalRepository(createError: _pinRequiredError);
+      final bloc = JournalComposeBloc(repo, analytics);
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalComposeEvent.bodyChanged('Draft.'));
+      bloc.add(const JournalComposeEvent.saveRequested());
+      await bloc.stream.firstWhere((s) => s.unlockRequired);
+
+      expect(analytics.names, isEmpty);
+    });
+
     test('saveRequested is a no-op when the body is blank', () async {
       final repo = _FakeJournalRepository();
-      final bloc = JournalComposeBloc(repo);
+      final bloc = JournalComposeBloc(repo, FakeAnalyticsService());
       addTearDown(bloc.close);
 
       bloc.add(const JournalComposeEvent.saveRequested());
@@ -103,7 +189,7 @@ void main() {
       'VAL-001 journal_pin_required keeps the draft and flags unlockRequired',
       () async {
         final repo = _FakeJournalRepository(createError: _pinRequiredError);
-        final bloc = JournalComposeBloc(repo);
+        final bloc = JournalComposeBloc(repo, FakeAnalyticsService());
         addTearDown(bloc.close);
 
         bloc.add(const JournalComposeEvent.titleChanged('My day'));
@@ -122,7 +208,7 @@ void main() {
       'AUTH-013 (re-lock mid-compose) keeps the draft and flags unlockRequired',
       () async {
         final repo = _FakeJournalRepository(createError: _unlockRequiredError);
-        final bloc = JournalComposeBloc(repo);
+        final bloc = JournalComposeBloc(repo, FakeAnalyticsService());
         addTearDown(bloc.close);
 
         bloc.add(const JournalComposeEvent.bodyChanged('Draft survives.'));
@@ -138,7 +224,7 @@ void main() {
       'unlockAcknowledged clears the flag without touching the draft',
       () async {
         final repo = _FakeJournalRepository(createError: _unlockRequiredError);
-        final bloc = JournalComposeBloc(repo);
+        final bloc = JournalComposeBloc(repo, FakeAnalyticsService());
         addTearDown(bloc.close);
 
         bloc.add(const JournalComposeEvent.bodyChanged('Draft survives.'));
@@ -155,7 +241,7 @@ void main() {
 
     test('an unrelated failure surfaces as a normal save failure', () async {
       final repo = _FakeJournalRepository(createError: _otherError);
-      final bloc = JournalComposeBloc(repo);
+      final bloc = JournalComposeBloc(repo, FakeAnalyticsService());
       addTearDown(bloc.close);
 
       bloc.add(const JournalComposeEvent.bodyChanged('Draft body.'));
@@ -169,7 +255,7 @@ void main() {
 
   group('edit mode', () {
     test('started(entry) hydrates the draft from the existing entry', () async {
-      final bloc = JournalComposeBloc(_FakeJournalRepository());
+      final bloc = JournalComposeBloc(_FakeJournalRepository(), FakeAnalyticsService());
       addTearDown(bloc.close);
 
       bloc.add(JournalComposeEvent.started(entry: _entry()));
@@ -185,7 +271,7 @@ void main() {
       final repo = _FakeJournalRepository(
         updateResult: _entry(body: 'edited body'),
       );
-      final bloc = JournalComposeBloc(repo);
+      final bloc = JournalComposeBloc(repo, FakeAnalyticsService());
       addTearDown(bloc.close);
 
       bloc.add(JournalComposeEvent.started(entry: _entry()));
@@ -200,7 +286,7 @@ void main() {
 
     test('deleteRequested deletes the entry on success', () async {
       final repo = _FakeJournalRepository();
-      final bloc = JournalComposeBloc(repo);
+      final bloc = JournalComposeBloc(repo, FakeAnalyticsService());
       addTearDown(bloc.close);
 
       bloc.add(JournalComposeEvent.started(entry: _entry()));
@@ -215,7 +301,7 @@ void main() {
       'deleteRequested re-locked mid-flow keeps the draft, flags unlock',
       () async {
         final repo = _FakeJournalRepository(deleteError: _unlockRequiredError);
-        final bloc = JournalComposeBloc(repo);
+        final bloc = JournalComposeBloc(repo, FakeAnalyticsService());
         addTearDown(bloc.close);
 
         bloc.add(JournalComposeEvent.started(entry: _entry()));

@@ -103,6 +103,13 @@ abstract final class AppConstants {
   /// Max number of the PIN setup
   static const int pinSetupMaxLength = 6;
 
+  /// Wrong journal-PIN attempts allowed before the 3-hour lockout.
+  ///
+  /// Mirrors the backend's `JOURNAL_PIN_MAX_WRONG_ATTEMPTS`; the server owns
+  /// the counter, so this is only used to turn its `attemptsLeft` back into a
+  /// "how many have failed so far" for analytics.
+  static const int journalPinMaxWrongAttempts = 3;
+
   //* PROFILE 
   // Profile avtar size
   static const double profileAvatarSize = 48;

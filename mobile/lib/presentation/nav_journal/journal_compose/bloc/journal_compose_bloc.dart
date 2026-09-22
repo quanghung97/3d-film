@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:lifelight/core/analytics/analytics_events.dart';
+import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
@@ -23,7 +27,8 @@ part 'journal_compose_state.dart';
 @injectable
 class JournalComposeBloc
     extends Bloc<JournalComposeEvent, JournalComposeState> {
-  JournalComposeBloc(this._repository) : super(const JournalComposeState()) {
+  JournalComposeBloc(this._repository, this._analytics)
+    : super(const JournalComposeState()) {
     on<JournalComposeStarted>(_onStarted);
     on<JournalComposeTitleChanged>(_onTitleChanged);
     on<JournalComposeBodyChanged>(_onBodyChanged);
@@ -33,6 +38,7 @@ class JournalComposeBloc
   }
 
   final IJournalRepository _repository;
+  final IAnalyticsService _analytics;
 
   void _onStarted(
     JournalComposeStarted event,
@@ -84,7 +90,8 @@ class JournalComposeBloc
 
     try {
       final title = state.title.trim().isEmpty ? null : state.title.trim();
-      final saved = state.entryId == null
+      final isCreate = state.entryId == null;
+      final saved = isCreate
           ? await _repository.createEntry(body: state.body.trim(), title: title)
           : await _repository.updateEntry(
               state.entryId!,
@@ -92,6 +99,16 @@ class JournalComposeBloc
               title: title,
             );
       if (emit.isDone) return;
+      // Distinguishes a new entry from an edit by which call was made, not by
+      // the response — the id is present either way.
+      unawaited(
+        _analytics.logEvent(
+          isCreate
+              ? AnalyticsEvents.journalEntryCreate
+              : AnalyticsEvents.journalEntryUpdate,
+          parameters: {AnalyticsEvents.paramEntryId: saved.id},
+        ),
+      );
       emit(
         state.copyWith(saveStatus: AppBlocStatus.success, savedEntry: saved),
       );
@@ -128,6 +145,12 @@ class JournalComposeBloc
     try {
       await _repository.deleteEntry(id);
       if (emit.isDone) return;
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.journalEntryDelete,
+          parameters: {AnalyticsEvents.paramEntryId: id},
+        ),
+      );
       emit(state.copyWith(deleteStatus: AppBlocStatus.success));
     } on ApiException catch (e) {
       if (emit.isDone) return;

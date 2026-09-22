@@ -51,6 +51,7 @@ import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/fake_rectification_repository.dart';
 import '../../support/fake_transit_repository.dart';
 import '../../support/notification_repository_test_stubs.dart';
+import '../../core/analytics/fake_analytics_service.dart';
 
 void main() {
   /// The rectification CTA resolves its destination through a cubit it pulls
@@ -387,6 +388,7 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
                     _UnusedJournalAuthRepository(),
                     TestAuthBloc(),
                     LocalAuthSessionStore(_InMemorySecureStore()),
+                    FakeAnalyticsService(),
                   )..add(const JournalGateEvent.started()),
                 ),
                 BlocProvider<JournalListBloc>(

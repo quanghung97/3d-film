@@ -409,7 +409,27 @@ Nếu chọn B thì mục 8 là task **docs-only** (chạy ở checkout chính, 
 
 ---
 
-## Mục 9 — Analytics: 7 event journal  🟡 P2 · `[MOBILE]`
+## Mục 9 — Analytics: 7 event journal  🟡 P2 · `[MOBILE]`  ✅ **XONG** (2026-09-22)
+
+**Đã verify:** `flutter analyze` sạch · `flutter test` **1123 pass / 0 fail**.
+
+`lib/core/analytics/`: `IAnalyticsService` + `FirebaseAnalyticsService`
+(`@LazySingleton(as:)`, theo pattern `SecureStore`) + `NoopAnalyticsService`; hằng số tên event/param
+ở `analytics_events.dart`. Test dùng `FakeAnalyticsService` ghi lại call.
+
+**Concern 1 — `fail_count`:** giải bằng Mục 6. Counter sống **server-side**, nên suy ngược từ
+`attemptsLeft`: `journalPinMaxWrongAttempts - attemptsLeft`. Tự đếm ở client sẽ reset khi restart
+→ báo thiếu. Response khoá (AUTH-004) không kèm `attemptsLeft` → **bỏ hẳn** param thay vì đoán 0.
+
+**Concern 2 — quyền riêng tư:** chỉ gửi `entry_id` (uuid). Có **2 test riêng** khẳng định không có
+mảnh nội dung nào (title/body) và **không có PIN** lọt vào params.
+
+**Analytics không được làm hỏng thứ nó đo:** `FirebaseAnalyticsService.logEvent` nuốt lỗi của
+chính nó (in debug khi `kDebugMode`), và mọi call site đều `unawaited` — một lần log lỗi không
+được phép làm fail việc unlock PIN hay lưu entry.
+
+`journal_pin_set` **chỉ** bắn khi đặt lần đầu, **không** bắn khi reset — reset là thay PIN của user
+đã activate rồi, tính vào Activation KPI sẽ thổi phồng số liệu.
 
 **Vấn đề:** `firebase_analytics: ^12.5.0` có trong `pubspec.yaml` nhưng `rg FirebaseAnalytics lib/`
 = **0 kết quả**. Repo chưa có analytics service nào. `10-event-tracking.md:86` dùng

@@ -14,6 +14,7 @@ import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_
 import 'package:lifelight/presentation/nav_journal/journal_detail/journal_detail_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import '../../../core/analytics/fake_analytics_service.dart';
 
 JournalEntry _entry() => JournalEntry(
   id: 'entry-1',
@@ -136,7 +137,7 @@ Future<GoRouter> _pumpDetail(
         builder: (context, state) => MultiBlocProvider(
           providers: [
             BlocProvider<JournalComposeBloc>(
-              create: (_) => JournalComposeBloc(repository),
+              create: (_) => JournalComposeBloc(repository, FakeAnalyticsService()),
             ),
             BlocProvider<JournalListBloc>(
               create: (_) => JournalListBloc(repository),

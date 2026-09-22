@@ -26,6 +26,7 @@ import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
 import '../../support/test_auth_bloc.dart';
+import '../../core/analytics/fake_analytics_service.dart';
 
 const _journalPinPlaceholderKey = ValueKey<String>('test.journalPinRoute');
 
@@ -209,6 +210,7 @@ JournalGateBloc _gateBloc({required IJournalRepository journalRepository}) =>
       _FakeAuthRepository(),
       TestAuthBloc(),
       LocalAuthSessionStore(_InMemorySecureStore()),
+      FakeAnalyticsService(),
     );
 
 GoRouter _router({JournalGateBloc? pinBloc}) => GoRouter(

@@ -28,6 +28,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import '../../../core/analytics/fake_analytics_service.dart';
 
 /// Checking-probe contract (`getEntries`), per
 /// `contracts/journal/wire-golden.json` / `journal.service.ts`.
@@ -289,6 +290,7 @@ JournalGateBloc _bloc({
     authRepository ?? _FakeAuthRepository(),
     authBloc ?? _unauthenticatedAuthBloc(),
     LocalAuthSessionStore(_InMemorySecureStore()),
+      FakeAnalyticsService(),
   );
 }
 

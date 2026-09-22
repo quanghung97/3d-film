@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/analytics/analytics_events.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
@@ -19,6 +20,7 @@ import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import '../../../core/analytics/fake_analytics_service.dart';
 
 /// Exact wire contract, per `contracts/journal/wire-golden.json` and
 /// `journal.service.ts` `assertUnlocked()`/`lockedException()`:
@@ -342,6 +344,138 @@ void main() {
     );
   });
 
+  group('analytics', () {
+    test('a first-time set fires journal_pin_set; a reset does not', () async {
+      // Activation KPI: a reset replaces an existing PIN, so counting it would
+      // inflate activation with users who were already activated.
+      final analytics = FakeAnalyticsService();
+      final bloc = _bloc(analytics: analytics)
+        ..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateSuccess);
+
+      expect(analytics.names, contains(AnalyticsEvents.journalPinSet));
+    });
+
+    test('a successful unlock reports success:true', () async {
+      final analytics = FakeAnalyticsService();
+      final bloc = _bloc(
+        analytics: analytics,
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateUnlocked);
+
+      expect(
+        analytics.parametersOf(AnalyticsEvents.journalUnlock),
+        {AnalyticsEvents.paramSuccess: true},
+      );
+    });
+
+    test('a wrong PIN derives fail_count from the server countdown', () async {
+      // attemptsLeft: 2 of a 3-attempt budget means ONE has failed. Counting
+      // locally instead would reset on restart and under-report.
+      final analytics = FakeAnalyticsService();
+      final bloc = _bloc(
+        analytics: analytics,
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+          unlockError: ApiException.fromResponse(
+            const ApiResponse<dynamic>(
+              success: false,
+              message: '',
+              error: ApiError(
+                code: 'VAL-001',
+                meta: {'reason': 'wrong_pin', 'attemptsLeft': 2},
+              ),
+            ),
+          ),
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere(
+        (s) => s is JournalGateNeedUnlock && s.error != null,
+      );
+
+      expect(analytics.parametersOf(AnalyticsEvents.journalUnlock), {
+        AnalyticsEvents.paramSuccess: false,
+        AnalyticsEvents.paramFailCount: 1,
+      });
+    });
+
+    test('a lockout fires journal_locked_3h alongside the failed unlock', () async {
+      final analytics = FakeAnalyticsService();
+      final bloc = _bloc(
+        analytics: analytics,
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+          unlockError: _lockedError(
+            DateTime.now().toUtc().add(const Duration(hours: 3)),
+          ),
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateLocked);
+
+      expect(analytics.names, contains(AnalyticsEvents.journalLocked3h));
+      // The locking response carries no attemptsLeft, so fail_count is
+      // omitted rather than guessed at.
+      expect(
+        analytics.parametersOf(AnalyticsEvents.journalUnlock),
+        {AnalyticsEvents.paramSuccess: false},
+      );
+    });
+
+    test('never logs the PIN itself', () async {
+      // The one thing that must never reach an analytics backend.
+      final analytics = FakeAnalyticsService();
+      final bloc = _bloc(analytics: analytics)
+        ..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateSuccess);
+
+      expect(
+        analytics.events.map((e) => e.parameters.toString()).join(),
+        isNot(contains('123456')),
+      );
+    });
+  });
+
   group('unlock attempts left', () {
     test('a wrong PIN carries attemptsLeft through to the state', () async {
       // The view reads it off the state's exception, so the countdown reaches
@@ -617,6 +751,7 @@ JournalGateBloc _bloc({
   IAuthRepository? authRepository,
   AuthBloc? authBloc,
   LocalAuthSessionStore? localAuthSession,
+  FakeAnalyticsService? analytics,
 }) {
   return JournalGateBloc(
     journalRepository ?? _FakeJournalRepository(),
@@ -624,6 +759,7 @@ JournalGateBloc _bloc({
     authRepository ?? _FakeAuthRepository(),
     authBloc ?? _unauthenticatedAuthBloc(),
     localAuthSession ?? LocalAuthSessionStore(_InMemorySecureStore()),
+    analytics ?? FakeAnalyticsService(),
   );
 }
 
