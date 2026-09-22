@@ -220,6 +220,105 @@ describe('TransitNewsService — in-day caching', () => {
   });
 });
 
+describe('TransitNewsService — reader mode', () => {
+  /**
+   * An explicit window so both users request the same key space; the derived
+   * 14-day window would still be identical, but pinning it keeps the expected
+   * key strings literal.
+   */
+  const WINDOW = {
+    from: '2026-09-14T00:00:00Z',
+    to: '2026-09-28T00:00:00Z',
+    timezone: 'Asia/Ho_Chi_Minh',
+  };
+
+  it(
+    'keys the cache by reader mode, so a western view can never be served ' +
+      'the vedic payload for the same window',
+    async () => {
+      const { service, em, vedicRest } = await setup(makeUser());
+      em.findOne.mockImplementation(
+        (_entity: unknown, filter: { id: string }) =>
+          Promise.resolve(
+            makeUser({
+              id: filter.id,
+              conversationMode: filter.id === 'w1' ? 'western' : 'vedic',
+            }),
+          ),
+      );
+
+      await service.getEvents('w1', WINDOW);
+      await service.getEvents('v1', WINDOW);
+
+      // One partner call per mode — the second user is NOT answered from the
+      // first user's cache entry.
+      expect(vedicRest.getPanchangaEvents).toHaveBeenCalledTimes(2);
+
+      const keys = [...(service as any).cache.keys()]
+        .filter((key: string) => key.startsWith('events|'))
+        .sort();
+      expect(keys).toEqual([
+        'events|[["from","2026-09-14T00:00:00Z"],["limit",100],["mode","vedic"],["timezone","Asia/Ho_Chi_Minh"],["to","2026-09-28T00:00:00Z"]]',
+        'events|[["from","2026-09-14T00:00:00Z"],["limit",100],["mode","western"],["timezone","Asia/Ho_Chi_Minh"],["to","2026-09-28T00:00:00Z"]]',
+      ]);
+    },
+  );
+
+  it('sends the user reader mode on the events partner query', async () => {
+    const { service, vedicRest } = await setup(
+      makeUser({ conversationMode: 'western' }),
+    );
+
+    await service.getEvents('u1', WINDOW);
+
+    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].mode).toBe('western');
+  });
+
+  it('sends the user reader mode on the aspects partner query', async () => {
+    const { service, vedicRest } = await setup(
+      makeUser({ conversationMode: 'vedic' }),
+    );
+
+    await service.getAspects('u1', WINDOW);
+
+    expect(vedicRest.getPanchangaAspects.mock.calls[0][0].mode).toBe('vedic');
+  });
+
+  it('getLatest inherits the user mode on both reads with no extra code path', async () => {
+    const { service, vedicRest } = await setup(
+      makeUser({ conversationMode: 'western' }),
+    );
+
+    await service.getLatest('u1');
+
+    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].mode).toBe('western');
+    expect(vedicRest.getPanchangaAspects.mock.calls[0][0].mode).toBe('western');
+  });
+
+  it('resolves mode from the same user load as the timezone — one findOne per read', async () => {
+    const { service, em } = await setup(
+      makeUser({ conversationMode: 'western' }),
+    );
+
+    await service.getEvents('u1');
+    expect(em.findOne).toHaveBeenCalledTimes(1);
+
+    await service.getAspects('u1');
+    expect(em.findOne).toHaveBeenCalledTimes(2);
+
+    await service.getLatest('u1');
+    expect(em.findOne).toHaveBeenCalledTimes(4);
+  });
+
+  it("falls back to vedic when the user row is missing — today's response, not a new default", async () => {
+    const { service, vedicRest } = await setup(null);
+
+    await service.getEvents('u1', WINDOW);
+
+    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].mode).toBe('vedic');
+  });
+});
+
 describe('TransitNewsService — stale fallback when the partner fails', () => {
   /**
    * An explicit window so the cache key stays identical across the simulated

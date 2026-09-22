@@ -1,10 +1,13 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 /**
  * One transiting planet's Gochara event, as served to clients.
  *
  * A passthrough of the partner's `PanchangaEvent`
- * (`@/modules/vedic/interfaces`) — no field is derived here.
+ * (`@/modules/vedic/interfaces`) — no field is derived here. The partner
+ * projects the reader's vocabulary: `nakshatra`/`nakshatraLord`/`pada` come
+ * back in vedic mode only, `lunarMansion`/`mansionLord`/`mansionQuarter` in
+ * western mode only — the other trio is absent, not empty.
  */
 export class TransitEventDto {
   @ApiProperty({ example: 'evt-moon-rohini-20260921' })
@@ -46,12 +49,27 @@ export class TransitEventDto {
   @ApiProperty({ example: 'Taurus' })
   sign!: string;
 
-  @ApiProperty({ example: 'Rohini' })
-  nakshatra!: string;
+  @ApiPropertyOptional({ example: 'Rohini', description: 'Vedic mode only' })
+  nakshatra?: string;
 
-  @ApiProperty({ example: 'Moon' })
-  nakshatraLord!: string;
+  @ApiPropertyOptional({ example: 'Moon', description: 'Vedic mode only' })
+  nakshatraLord?: string;
 
-  @ApiProperty({ example: 2 })
-  pada!: number;
+  @ApiPropertyOptional({ example: 2, description: 'Vedic mode only' })
+  pada?: number;
+
+  @ApiPropertyOptional({
+    example: 'Aldebaran',
+    description: 'Western mode only',
+  })
+  lunarMansion?: string;
+
+  @ApiPropertyOptional({
+    example: 'Moon',
+    description: 'Western mode only',
+  })
+  mansionLord?: string;
+
+  @ApiPropertyOptional({ example: 2, description: 'Western mode only' })
+  mansionQuarter?: number;
 }

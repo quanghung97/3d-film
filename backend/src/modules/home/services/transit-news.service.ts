@@ -9,6 +9,7 @@ import type {
 } from '@/modules/vedic/interfaces';
 
 import { VedicRestClient } from '@/modules/vedic/services/vedic-rest-client.service';
+import { ConversationMode } from '@/modules/conversation/enums';
 import { User } from '@/modules/users/entities/user.entity';
 
 import {
@@ -108,7 +109,7 @@ interface CacheEntry<T> {
 export class TransitNewsService {
   /**
    * Per-instance memo of partner payloads, keyed by the full query
-   * (`kind|from|to|timezone|filters`). Per-instance rather than shared: the
+   * (`kind|from|to|timezone|mode|filters`). Per-instance rather than shared: the
    * payload is small, deterministic, and cheap to re-derive, so a cold replica
    * costs one slow call rather than requiring new infrastructure.
    */
@@ -148,12 +149,16 @@ export class TransitNewsService {
    * Event-only read. Forwards the event filter set (`planets` / `excludePlanets`
    * / `eventTypes`) plus optional window overrides to the partner's `events`
    * endpoint. Empty is a valid state. Journal-mode users still see news.
+   *
+   * `mode` rides INSIDE the query object on purpose: `cacheKey()` serializes
+   * every defined entry, so the reader's vocabulary is part of the key and a
+   * western user can never be served the vedic projection of the same window.
    */
   async getEvents(
     userId: string,
     filters: TransitNewsEventFilters = {},
   ): Promise<TransitNewsEventsResponse> {
-    const userTz = await this.resolveTimezone(userId);
+    const { timezone: userTz, mode } = await this.resolveReader(userId);
     const { from, to, timezone } = this.resolveRange(filters, userTz);
     const asOf = new Date().toISOString();
 
@@ -161,6 +166,7 @@ export class TransitNewsService {
       from,
       to,
       timezone,
+      mode,
       planets: filters.planets,
       excludePlanets: filters.excludePlanets,
       eventTypes: filters.eventTypes,
@@ -177,13 +183,14 @@ export class TransitNewsService {
    * Aspect-only read. Forwards the aspect filter set (`aspectingPlanets` /
    * `aspectedPlanets` / `aspectTypes`) plus optional window overrides to the
    * partner's `aspects` endpoint. Empty is a valid state. Journal-mode users
-   * still see news.
+   * still see news. `mode` sits inside the query object for the same cache-key
+   * reason as `getEvents`.
    */
   async getAspects(
     userId: string,
     filters: TransitNewsAspectFilters = {},
   ): Promise<TransitNewsAspectsResponse> {
-    const userTz = await this.resolveTimezone(userId);
+    const { timezone: userTz, mode } = await this.resolveReader(userId);
     const { from, to, timezone } = this.resolveRange(filters, userTz);
     const asOf = new Date().toISOString();
 
@@ -191,6 +198,7 @@ export class TransitNewsService {
       from,
       to,
       timezone,
+      mode,
       aspectingPlanets: filters.aspectingPlanets,
       aspectedPlanets: filters.aspectedPlanets,
       aspectTypes: filters.aspectTypes,
@@ -344,10 +352,20 @@ export class TransitNewsService {
     };
   }
 
-  /** User's IANA timezone, falling back to UTC when the user is missing. */
-  private async resolveTimezone(userId: string): Promise<string> {
+  /**
+   * The reader's own tz + vocabulary mode, from ONE user load — `timezone` and
+   * `mode` are read off the same row rather than costing a second query.
+   * Missing user → UTC + vedic, i.e. exactly the response the partner served
+   * before `mode` existed.
+   */
+  private async resolveReader(
+    userId: string,
+  ): Promise<{ timezone: string; mode: ConversationMode }> {
     const user = await this.em.findOne(User, { id: userId });
-    return user?.timezone ?? 'UTC';
+    return {
+      timezone: user?.timezone ?? 'UTC',
+      mode: user?.conversationMode ?? ConversationMode.VEDIC,
+    };
   }
 
   /**
