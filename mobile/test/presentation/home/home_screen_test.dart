@@ -308,6 +308,34 @@ void main() {
     });
   }
 
+  testWidgets('Routes.journalTab opens Home on the Journal tab', (
+    tester,
+  ) async {
+    // What a practice-reminder notification deep-links to. Journal is a tab,
+    // not a screen, so the assertion is which page the shell lands on — a
+    // route constant matching proves nothing on its own.
+    _setViewport(tester);
+    await tester.pumpWidget(
+      _harness(
+        HomePageView(initialIndex: AppBottomNavDestination.journal.index),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
+      closeTo(AppBottomNavDestination.journal.index, 0.01),
+    );
+    expect(
+      find.byKey(
+        HomeKey.tabBody(AppBottomNavDestination.journal.name),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('selects a distant tab without activating intermediate tabs', (
     tester,
   ) async {

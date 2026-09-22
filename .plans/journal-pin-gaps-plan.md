@@ -456,7 +456,18 @@ không log PIN/số lượt dưới dạng khác. `entry_id` là uuid, chấp nh
 
 ---
 
-## Mục 10 — Notification route journal  🟡 P2 · `[MOBILE]` + `[DOCS]`
+## Mục 10 — Notification route journal  🟡 P2 · `[MOBILE]` + `[DOCS]`  ✅ **XONG** (2026-09-22)
+
+**Đã verify:** `flutter analyze` sạch · `flutter test` **1125 pass / 0 fail**.
+
+**Giải quyết concern 10.2 (đích đến):** journal là **tab** trong `HomePageView`, không phải route
+độc lập. Đã thêm `Routes.journalTab = '/journal'` → `_homeRoute(initialIndex: journal.index)`,
+**đúng khuôn `Routes.conversationList`** vốn đã làm y hệt cho tab Ask. Không cần đụng
+`HomePageControllerCubit` từ bên ngoài — `HomePageView` đã nhận `initialIndex`.
+`Routes.journalPin` là **gate**, không phải đích đến, nên không dùng ở đây.
+
+Có test khẳng định route **thật sự** mở đúng tab (assert `PageView.controller.page`), không chỉ
+so hằng số route với nhau — so hằng số thì đổi tên constant vẫn pass mà app vẫn sai.
 
 **Vấn đề:** `notification_route_mapper.dart:59` map `practiceReminder → null` với comment "No
 journal (S-05-01) route exists yet" — comment **đã lỗi thời** từ PR4/PR7 (`Routes.journalPin`,

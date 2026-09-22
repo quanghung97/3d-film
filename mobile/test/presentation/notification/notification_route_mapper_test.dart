@@ -43,9 +43,22 @@ void main() {
     );
   });
 
+  test('routes a practice reminder to the journal tab', () {
+    // The comment saying no journal route exists went stale at PR4/PR7.
+    // Journal is a TAB inside HomePageView, not a standalone screen, so the
+    // destination is a home route that opens on that tab — the same shape
+    // `Routes.conversationList` already uses for Ask. `Routes.journalPin` is
+    // the gate, not where the user wants to land.
+    expect(
+      NotificationRouteMapper.locationFor(
+        _notification(NotificationType.practiceReminder),
+      ),
+      Routes.journalTab,
+    );
+  });
+
   test('has no destination for types whose screen does not exist yet', () {
     for (final type in [
-      NotificationType.practiceReminder,
       NotificationType.synastryAnswered,
       NotificationType.synastryFailed,
       NotificationType.inspirational,

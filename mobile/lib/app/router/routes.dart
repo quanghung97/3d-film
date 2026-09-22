@@ -45,6 +45,14 @@ abstract final class Routes {
 
   static const String ahaMoment = '/aha-moment';
 
+  /// Home opened on the Journal tab.
+  ///
+  /// Journal is a tab inside `HomePageView`, not a standalone screen, so a
+  /// deep link has to land on the shell with that tab selected — the same
+  /// shape [conversationList] uses for Ask. Distinct from [journalPin], which
+  /// is the PIN gate rather than a destination.
+  static const String journalTab = '/journal';
+
   /// Flow G journal PIN gate (G-01..G-06): full-screen route, no bottom-nav
   /// in Figma (Q-8).
   static const String journalPin = '/journal-pin';
