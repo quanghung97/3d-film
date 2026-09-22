@@ -13,9 +13,11 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/conversation_list_screen.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
@@ -61,6 +63,12 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
     super.initState();
     _pageController = PageController(
       initialPage: context.read<HomePageControllerCubit>().state.page,
+    );
+
+    context.read<InterpretationDeepDiveBloc>().add(
+      const InterpretationDeepDiveEvent.started(
+        domain: InterpretationDomain.summary,
+      ),
     );
   }
 

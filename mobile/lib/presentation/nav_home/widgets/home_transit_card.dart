@@ -71,7 +71,7 @@ class HomeTransitCard extends StatelessWidget {
                       style: body.text3.semibold.copyWith(
                         color: colors.text.onPrimary,
                       ),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     SizedBox(height: 2.h),

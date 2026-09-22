@@ -52,22 +52,28 @@ abstract class TransitEventResponse with _$TransitEventResponse {
     required AstrologyPlanet planet,
 
     /// What the planet did, under `eventType`, in the engine's
-    /// `Title_Case` spelling (e.g. `"Nakshatra_Change"`). Kept as a string
-    /// because the engine owns this value set — [toEntity] narrows it, and
-    /// an unrecognised value stays renderable rather than failing parsing.
-    required String eventType,
-
-    /// The sign occupied after the event, under `sign`. Falls back to
-    /// [ZodiacSign.unknown] on an unrecognised value.
-    @JsonKey(unknownEnumValue: ZodiacSign.unknown) required ZodiacSign sign,
-
-    /// The nakshatra occupied after the event, under `nakshatra`.
-    required String nakshatra,
+    /// `Title_Case` spelling. An unrecognised value maps to
+    /// [TransitEventType.unknown] so it stays renderable rather than failing
+    /// the whole feed.
+    @JsonKey(unknownEnumValue: TransitEventType.unknown)
+    required TransitEventType eventType,
 
     /// When the event occurs, under `occursAtUtc`, as an ISO-8601 UTC
     /// timestamp. The `from` and `to` wire fields are position values, not
     /// timestamps, so they are intentionally not parsed as dates here.
     required String occursAtUtc,
+
+    /// The sign occupied after the event, under `sign`. Falls back to
+    /// [ZodiacSign.unknown] on an unrecognised value.
+    @JsonKey(unknownEnumValue: ZodiacSign.unknown) required ZodiacSign sign,
+
+    /// The Vedic nakshatra occupied after the event, under `nakshatra`.
+    /// Absent when the backend serves the Western projection.
+    String? nakshatra,
+
+    /// The Western lunar mansion occupied after the event, under
+    /// `lunarMansion`. Absent when the backend serves the Vedic projection.
+    String? lunarMansion,
   }) = _TransitEventResponse;
 
   factory TransitEventResponse.fromJson(Map<String, dynamic> json) =>
@@ -175,21 +181,9 @@ extension TransitEventResponseMapping on TransitEventResponse {
   TransitEvent toEntity() => TransitEvent(
     id: id,
     planet: planet,
-    type: _eventType,
+    type: eventType,
     sign: sign,
-    nakshatra: nakshatra,
+    nakshatra: nakshatra ?? lunarMansion ?? '',
     occursAt: DateTime.parse(occursAtUtc).toLocal(),
   );
-
-  /// Narrows the engine's `eventType` spelling, falling back to
-  /// [TransitEventType.unknown] so a value added upstream costs one
-  /// undescribed row rather than the whole feed.
-  TransitEventType get _eventType => switch (eventType) {
-    'Sign_Change' => TransitEventType.signChange,
-    'Nakshatra_Change' => TransitEventType.nakshatraChange,
-    'Pada_Change' => TransitEventType.padaChange,
-    'Retrograde' => TransitEventType.retrograde,
-    'Direct' => TransitEventType.direct,
-    _ => TransitEventType.unknown,
-  };
 }

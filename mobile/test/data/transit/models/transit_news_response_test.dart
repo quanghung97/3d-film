@@ -96,7 +96,9 @@ void main() {
     const cases = <String, TransitEventType>{
       'Sign_Change': TransitEventType.signChange,
       'Nakshatra_Change': TransitEventType.nakshatraChange,
+      'Lunar_Mansion_Change': TransitEventType.lunarMansionChange,
       'Pada_Change': TransitEventType.padaChange,
+      'Quarter_Change': TransitEventType.quarterChange,
       'Retrograde': TransitEventType.retrograde,
       'Direct': TransitEventType.direct,
     };
@@ -111,6 +113,20 @@ void main() {
 
       expect(response.toEntities().single.type, entry.value);
     }
+  });
+
+  test('parses western-mode events with lunarMansion instead of nakshatra', () {
+    final westernEvent = eventJson(eventType: 'Lunar_Mansion_Change')
+      ..remove('nakshatra')
+      ..['lunarMansion'] = 'The Weaver';
+
+    final response = parse(events: <dynamic>[westernEvent]);
+
+    expect(response.toEntities().single.nakshatra, 'The Weaver');
+    expect(
+      response.toEntities().single.type,
+      TransitEventType.lunarMansionChange,
+    );
   });
 
   test('keeps an unrecognised event type as a row rather than dropping the '

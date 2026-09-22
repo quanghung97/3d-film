@@ -11,18 +11,31 @@ part 'transit_event.freezed.dart';
 /// whole feed — a new event kind must not blank out Home.
 enum TransitEventType {
   /// The planet moved into a new zodiac sign.
+  @JsonValue('Sign_Change')
   signChange,
 
   /// The planet moved into a new nakshatra.
+  @JsonValue('Nakshatra_Change')
   nakshatraChange,
 
+  /// The planet moved into a new lunar mansion in the Western projection.
+  @JsonValue('Lunar_Mansion_Change')
+  lunarMansionChange,
+
   /// The planet moved into a new pada of its nakshatra.
+  @JsonValue('Pada_Change')
   padaChange,
 
+  /// The planet moved into a new quarter in the Western projection.
+  @JsonValue('Quarter_Change')
+  quarterChange,
+
   /// The planet turned retrograde.
+  @JsonValue('Retrograde')
   retrograde,
 
   /// The planet resumed direct motion.
+  @JsonValue('Direct')
   direct,
 
   /// An event kind this build does not know how to describe.

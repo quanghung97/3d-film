@@ -29,7 +29,7 @@ final class AppThemeAssets extends ThemeExtension<AppThemeAssets> {
     ),
     AppAstrologyMode.vedic => AppThemeAssets(
       mode: mode,
-      backgroundImage: Assets.images.imageVedicBackground,
+      backgroundImage: Assets.images.imageOnboardingBackground,
       rectificationIntroIllustration:
           Assets.images.imageRectificationIntroVedic,
     ),

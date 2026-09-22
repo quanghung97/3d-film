@@ -157,13 +157,24 @@ extension on TransitEvent {
           l10n.homeTransitReadingWesternSignChange(sign.displayName(l10n)),
         (
           AppAstrologyMode.western,
-          TransitEventType.nakshatraChange || TransitEventType.padaChange,
+          TransitEventType.nakshatraChange ||
+              TransitEventType.lunarMansionChange ||
+              TransitEventType.padaChange ||
+              TransitEventType.quarterChange,
         ) =>
           l10n.homeTransitReadingWesternWithinSign(sign.displayName(l10n)),
         (_, TransitEventType.signChange) => l10n.homeTransitReadingSignChange,
-        (_, TransitEventType.nakshatraChange) =>
+        (
+          _,
+          TransitEventType.nakshatraChange ||
+              TransitEventType.lunarMansionChange,
+        ) =>
           l10n.homeTransitReadingNakshatraChange,
-        (_, TransitEventType.padaChange) => l10n.homeTransitReadingPadaChange,
+        (
+          _,
+          TransitEventType.padaChange || TransitEventType.quarterChange,
+        ) =>
+          l10n.homeTransitReadingPadaChange,
         (_, TransitEventType.retrograde) => l10n.homeTransitReadingRetrograde,
         (_, TransitEventType.direct) => l10n.homeTransitReadingDirect,
         (_, TransitEventType.unknown) => l10n.homeTransitReadingUnknown,

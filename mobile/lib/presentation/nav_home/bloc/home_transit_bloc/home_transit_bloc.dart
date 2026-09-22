@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
@@ -71,10 +72,11 @@ class HomeTransitBloc extends Bloc<HomeTransitEvent, HomeTransitState> {
               .toList(growable: false),
         ),
       );
-    } on ApiException {
+    } on ApiException catch (e) {
       if (emit.isDone) return;
       // No rows alongside a failure: Home hides the section rather than
       // rendering a partially-filled list under a heading.
+      appTalker.error(e.displayErrorWithNull);
       emit(state.copyWith(status: AppBlocStatus.failure));
     }
   }
