@@ -10,6 +10,7 @@ import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -65,9 +66,17 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
       initialPage: context.read<HomePageControllerCubit>().state.page,
     );
 
+    final user = context.read<AuthBloc>().state.user;
+
+    if (user == null) {
+      AppToast.error(message: l10n.userNotAuthenticated);
+      return;
+    }
+
     context.read<InterpretationDeepDiveBloc>().add(
-      const InterpretationDeepDiveEvent.started(
+      InterpretationDeepDiveEvent.started(
         domain: InterpretationDomain.summary,
+        user: user,
       ),
     );
   }

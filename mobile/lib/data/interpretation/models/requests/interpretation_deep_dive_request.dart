@@ -1,4 +1,6 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
@@ -12,17 +14,20 @@ final class InterpretationDeepDiveRequest {
     required this.domain,
     required this.scope,
     required this.date,
+    this.mode,
   });
 
   /// Creates the current Home request: the selected [domain], a fixed daily
   /// scope, and the local device date serialized as `yyyy-MM-dd`.
-  factory InterpretationDeepDiveRequest.forDomain(
+  factory InterpretationDeepDiveRequest.fromUser(
     InterpretationDomain domain, {
+    required UserEntity userEntity,
     DateTime? now,
   }) => InterpretationDeepDiveRequest(
     domain: domain,
     scope: InterpretationTimeScope.day,
     date: (now ?? DateTime.now()).toYYYYMMDD(),
+    mode: userEntity.mode,
   );
 
   /// Requested interpretation topic under the `domain` query key.
@@ -34,6 +39,11 @@ final class InterpretationDeepDiveRequest {
   /// Local device calendar date under the `date` query key, formatted as
   /// `yyyy-MM-dd`.
   final String date;
+
+  /// Optional astrology system under the `mode` query key (`vedic` or
+  /// `western`). When absent, the backend applies its default.
+  @JsonKey(includeIfNull: false)
+  final ConversationMode? mode;
 
   Map<String, dynamic> toJson() => _$InterpretationDeepDiveRequestToJson(this);
 }

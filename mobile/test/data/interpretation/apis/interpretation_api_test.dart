@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/interpretation/apis/interpretation_api.dart';
 import 'package:lifelight/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
+import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
 void main() {
@@ -31,8 +33,16 @@ void main() {
     );
 
     final response = await api.getInterpretation(
-      InterpretationDeepDiveRequest.forDomain(
+      InterpretationDeepDiveRequest.fromUser(
         InterpretationDomain.career,
+        userEntity: const UserEntity(
+          readingVoice: ReadingVoiceEnum.beginnerFriendly,
+          readingLength: ReadingDepthEnum.brief,
+          id: '',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: '',
+        ),
         now: DateTime(2026, 9, 22),
       ),
     );

@@ -41,6 +41,8 @@ import '../../data/conversation/datasources/conversation_stream_data_source.dart
 import '../../data/conversation/repositories/conversation_repository_impl.dart'
     as _i111;
 import '../../data/interpretation/apis/interpretation_api.dart' as _i816;
+import '../../data/interpretation/datasources/interpretation_stream_data_source.dart'
+    as _i732;
 import '../../data/interpretation/repositories/interpretation_repository_impl.dart'
     as _i61;
 import '../../data/journal/apis/journal_api.dart' as _i478;
@@ -252,9 +254,6 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i454.NotificationListBloc>(
       () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
     );
-    gh.lazySingleton<_i261.IInterpretationRepository>(
-      () => _i61.InterpretationRepositoryImpl(gh<_i816.InterpretationApi>()),
-    );
     gh.factory<_i988.InterpretationPreferencesBloc>(
       () => _i988.InterpretationPreferencesBloc(
         gh<_i242.IInterpretationPreferencesRepository>(),
@@ -272,13 +271,13 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i571.SecureStore>(),
       ),
     );
-    gh.factory<_i1046.InterpretationDeepDiveBloc>(
-      () => _i1046.InterpretationDeepDiveBloc(
-        gh<_i261.IInterpretationRepository>(),
-      ),
-    );
     gh.factory<_i809.ConversationStreamDataSource>(
       () => _i809.ConversationStreamDataSource(
+        gh<_i361.Dio>(instanceName: 'dio.main'),
+      ),
+    );
+    gh.factory<_i732.InterpretationStreamDataSource>(
+      () => _i732.InterpretationStreamDataSource(
         gh<_i361.Dio>(instanceName: 'dio.main'),
       ),
     );
@@ -330,6 +329,12 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i541.LocalAuthSessionStore>(),
       ),
     );
+    gh.lazySingleton<_i261.IInterpretationRepository>(
+      () => _i61.InterpretationRepositoryImpl(
+        gh<_i816.InterpretationApi>(),
+        gh<_i732.InterpretationStreamDataSource>(),
+      ),
+    );
     gh.lazySingleton<_i138.AuthBloc>(
       () => _i138.AuthBloc(
         gh<_i367.IAuthRepository>(),
@@ -365,6 +370,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i396.IClientMessageIdGenerator>(),
         _ownerUserId,
         _authBloc,
+      ),
+    );
+    gh.factory<_i1046.InterpretationDeepDiveBloc>(
+      () => _i1046.InterpretationDeepDiveBloc(
+        gh<_i261.IInterpretationRepository>(),
       ),
     );
     gh.factory<_i507.LoginBloc>(

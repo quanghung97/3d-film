@@ -63,6 +63,7 @@ _AuthUserResponse _$AuthUserResponseFromJson(Map<String, dynamic> json) =>
         _$OnboardingCheckpointEnumMap,
         json['next_required_checkpoint'],
       ),
+      mode: $enumDecodeNullable(_$ConversationModeEnumMap, json['mode']),
     );
 
 const _$UserNameSourceEnumMap = {
@@ -129,4 +130,9 @@ const _$OnboardingCheckpointEnumMap = {
   OnboardingCheckpoint.preferences: 'preferences',
   OnboardingCheckpoint.readingLength: 'readingLength',
   OnboardingCheckpoint.consent: 'consent',
+};
+
+const _$ConversationModeEnumMap = {
+  ConversationMode.western: 'western',
+  ConversationMode.vedic: 'vedic',
 };

@@ -50,6 +50,10 @@ export interface GetInterpretationArgs {
   language?: string;
 }
 
+type InterpretationTextDeltaHandler = (
+  content: string,
+) => void | Promise<void>;
+
 /**
  * F05 life-map interpretations + AHA_MOMENT (Wave-2).
  *
@@ -80,6 +84,7 @@ export class LifeMapService {
   async getOrGenerate(
     userId: string,
     args: GetInterpretationArgs,
+    onTextDelta?: InterpretationTextDeltaHandler,
   ): Promise<Interpretation> {
     const user = await this.em.findOne(User, { id: userId });
     if (!user) {
@@ -176,7 +181,7 @@ export class LifeMapService {
       personaId,
       language,
       scopeContext: this.buildScopeContext(args.domain, args.scope, scopeDate),
-    });
+    }, onTextDelta);
 
     const now = new Date();
     const interpretation = this.em.create(
@@ -451,7 +456,7 @@ export class LifeMapService {
     /** LLM response language; defaults to the user profile language. */
     language?: string;
     scopeContext?: string;
-  }): Promise<string> {
+  }, onTextDelta?: InterpretationTextDeltaHandler): Promise<string> {
     const { userId, user, topic, mode, personaId, language, scopeContext } =
       params;
 
@@ -492,11 +497,14 @@ export class LifeMapService {
     };
 
     let fullText = '';
+    const scopePrefix = scopeContext ? `${scopeContext}\n\n` : '';
+    if (scopePrefix && onTextDelta) await onTextDelta(scopePrefix);
     try {
       const stream: AsyncIterable<DeepDiveEvent> = this.vedic.deepDive(request);
       for await (const ev of stream) {
         if (ev.kind === 'text_delta') {
           fullText += ev.event.content;
+          if (onTextDelta) await onTextDelta(ev.event.content);
         }
       }
     } catch {
@@ -508,7 +516,7 @@ export class LifeMapService {
     // If a scope context was supplied (interpretation path), fold it in as a
     // leading instruction. AHA moments omit it (no date framing).
     if (scopeContext) {
-      fullText = `${scopeContext}\n\n${fullText}`;
+      fullText = `${scopePrefix}${fullText}`;
     }
     return fullText;
   }

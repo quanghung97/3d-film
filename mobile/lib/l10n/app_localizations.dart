@@ -3248,6 +3248,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to Settings'**
   String get journalBackToSettings;
+
+  /// No description provided for @userNotAuthenticated.
+  ///
+  /// In en, this message translates to:
+  /// **'User not authenticated'**
+  String get userNotAuthenticated;
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
@@ -93,7 +94,18 @@ abstract class UserEntity with _$UserEntity {
     /// Server-provided resume hint retained for transport compatibility.
     /// Mobile navigation uses [computedNextRequiredCheckpoint] instead.
     OnboardingCheckpoint? nextRequiredCheckpoint,
+
+    ConversationMode? mode,
   }) = _UserEntity;
+
+  factory UserEntity.empty() => const UserEntity(
+    readingVoice: ReadingVoiceEnum.beginnerFriendly,
+    readingLength: ReadingDepthEnum.brief,
+    id: '',
+    isNewUser: false,
+    hasCompletedOnboarding: true,
+    language: '',
+  );
 }
 
 extension UserEntityDefaults on UserEntity {

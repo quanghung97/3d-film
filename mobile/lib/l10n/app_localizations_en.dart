@@ -1819,4 +1819,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journalBackToSettings => 'Back to Settings';
+
+  @override
+  String get userNotAuthenticated => 'User not authenticated';
 }

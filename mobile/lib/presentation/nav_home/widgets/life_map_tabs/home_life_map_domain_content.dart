@@ -18,8 +18,6 @@ class HomeLifeMapDomainContent extends StatelessWidget {
     return BlocBuilder<InterpretationDeepDiveBloc, InterpretationDeepDiveState>(
       buildWhen: (previous, current) => previous != current,
       builder: (context, state) {
-        final currentInterpretation = state.currentInterpretation;
-
         return SizedBox(
           key: HomeKey.lifeMapDomainContent,
           width: double.infinity,
@@ -49,7 +47,8 @@ class HomeLifeMapDomainContent extends StatelessWidget {
                 ).copyWith(bottom: 104.h, top: 16.h),
                 width: double.infinity,
                 child: AppStreamingMarkdown(
-                  text: currentInterpretation?.content ?? '',
+                  text: state.currentContent,
+                  isStreaming: state.isBusy,
                   revealText: false,
                   styleSheet: _markdownStyle(context),
                 ),

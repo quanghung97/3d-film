@@ -11,6 +11,10 @@ abstract class InterpretationDeepDiveState with _$InterpretationDeepDiveState {
 
     /// Mapping of interpretation domains to their latest successful interpretations.
     Map<InterpretationDomain, Interpretation>? mapInterpretation,
+
+    /// Partial Markdown accumulated for domains whose SSE stream is active.
+    @Default(<InterpretationDomain, String>{})
+    Map<InterpretationDomain, String> streamingContent,
   }) = _InterpretationDeepDiveState;
 }
 
@@ -31,4 +35,8 @@ extension InterpretationDeepDiveStateX on InterpretationDeepDiveState {
       return null;
     }
   }
+
+  /// Content rendered immediately while the current interpretation streams.
+  String get currentContent =>
+      streamingContent[domain] ?? currentInterpretation?.content ?? '';
 }

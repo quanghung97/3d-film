@@ -92,13 +92,15 @@ extension InterpretationDeepDiveEventPatterns on InterpretationDeepDiveEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( InterpretationDeepDiveStarted value)?  started,TResult Function( InterpretationDeepDiveRefreshed value)?  refreshed,TResult Function( InterpretationDeepDiveDomainChanged value)?  domainChanged,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( InterpretationDeepDiveStarted value)?  started,TResult Function( InterpretationDeepDiveRefreshed value)?  refreshed,TResult Function( InterpretationDeepDiveDomainChanged value)?  domainChanged,TResult Function( InterpretationDeepDiveStreamEventReceived value)?  streamEventReceived,TResult Function( InterpretationDeepDiveStreamFailed value)?  streamFailed,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case InterpretationDeepDiveStarted() when started != null:
 return started(_that);case InterpretationDeepDiveRefreshed() when refreshed != null:
 return refreshed(_that);case InterpretationDeepDiveDomainChanged() when domainChanged != null:
-return domainChanged(_that);case _:
+return domainChanged(_that);case InterpretationDeepDiveStreamEventReceived() when streamEventReceived != null:
+return streamEventReceived(_that);case InterpretationDeepDiveStreamFailed() when streamFailed != null:
+return streamFailed(_that);case _:
   return orElse();
 
 }
@@ -116,13 +118,15 @@ return domainChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( InterpretationDeepDiveStarted value)  started,required TResult Function( InterpretationDeepDiveRefreshed value)  refreshed,required TResult Function( InterpretationDeepDiveDomainChanged value)  domainChanged,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( InterpretationDeepDiveStarted value)  started,required TResult Function( InterpretationDeepDiveRefreshed value)  refreshed,required TResult Function( InterpretationDeepDiveDomainChanged value)  domainChanged,required TResult Function( InterpretationDeepDiveStreamEventReceived value)  streamEventReceived,required TResult Function( InterpretationDeepDiveStreamFailed value)  streamFailed,}){
 final _that = this;
 switch (_that) {
 case InterpretationDeepDiveStarted():
 return started(_that);case InterpretationDeepDiveRefreshed():
 return refreshed(_that);case InterpretationDeepDiveDomainChanged():
-return domainChanged(_that);}
+return domainChanged(_that);case InterpretationDeepDiveStreamEventReceived():
+return streamEventReceived(_that);case InterpretationDeepDiveStreamFailed():
+return streamFailed(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -136,13 +140,15 @@ return domainChanged(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( InterpretationDeepDiveStarted value)?  started,TResult? Function( InterpretationDeepDiveRefreshed value)?  refreshed,TResult? Function( InterpretationDeepDiveDomainChanged value)?  domainChanged,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( InterpretationDeepDiveStarted value)?  started,TResult? Function( InterpretationDeepDiveRefreshed value)?  refreshed,TResult? Function( InterpretationDeepDiveDomainChanged value)?  domainChanged,TResult? Function( InterpretationDeepDiveStreamEventReceived value)?  streamEventReceived,TResult? Function( InterpretationDeepDiveStreamFailed value)?  streamFailed,}){
 final _that = this;
 switch (_that) {
 case InterpretationDeepDiveStarted() when started != null:
 return started(_that);case InterpretationDeepDiveRefreshed() when refreshed != null:
 return refreshed(_that);case InterpretationDeepDiveDomainChanged() when domainChanged != null:
-return domainChanged(_that);case _:
+return domainChanged(_that);case InterpretationDeepDiveStreamEventReceived() when streamEventReceived != null:
+return streamEventReceived(_that);case InterpretationDeepDiveStreamFailed() when streamFailed != null:
+return streamFailed(_that);case _:
   return null;
 
 }
@@ -159,12 +165,14 @@ return domainChanged(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( InterpretationDomain domain)?  started,TResult Function( InterpretationDomain domain)?  refreshed,TResult Function( InterpretationDomain domain)?  domainChanged,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( InterpretationDomain domain,  UserEntity user)?  started,TResult Function( InterpretationDomain domain,  UserEntity user)?  refreshed,TResult Function( InterpretationDomain domain,  UserEntity user)?  domainChanged,TResult Function( InterpretationDomain domain,  InterpretationStreamEvent event)?  streamEventReceived,TResult Function( InterpretationDomain domain,  Object error)?  streamFailed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case InterpretationDeepDiveStarted() when started != null:
-return started(_that.domain);case InterpretationDeepDiveRefreshed() when refreshed != null:
-return refreshed(_that.domain);case InterpretationDeepDiveDomainChanged() when domainChanged != null:
-return domainChanged(_that.domain);case _:
+return started(_that.domain,_that.user);case InterpretationDeepDiveRefreshed() when refreshed != null:
+return refreshed(_that.domain,_that.user);case InterpretationDeepDiveDomainChanged() when domainChanged != null:
+return domainChanged(_that.domain,_that.user);case InterpretationDeepDiveStreamEventReceived() when streamEventReceived != null:
+return streamEventReceived(_that.domain,_that.event);case InterpretationDeepDiveStreamFailed() when streamFailed != null:
+return streamFailed(_that.domain,_that.error);case _:
   return orElse();
 
 }
@@ -182,12 +190,14 @@ return domainChanged(_that.domain);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( InterpretationDomain domain)  started,required TResult Function( InterpretationDomain domain)  refreshed,required TResult Function( InterpretationDomain domain)  domainChanged,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( InterpretationDomain domain,  UserEntity user)  started,required TResult Function( InterpretationDomain domain,  UserEntity user)  refreshed,required TResult Function( InterpretationDomain domain,  UserEntity user)  domainChanged,required TResult Function( InterpretationDomain domain,  InterpretationStreamEvent event)  streamEventReceived,required TResult Function( InterpretationDomain domain,  Object error)  streamFailed,}) {final _that = this;
 switch (_that) {
 case InterpretationDeepDiveStarted():
-return started(_that.domain);case InterpretationDeepDiveRefreshed():
-return refreshed(_that.domain);case InterpretationDeepDiveDomainChanged():
-return domainChanged(_that.domain);}
+return started(_that.domain,_that.user);case InterpretationDeepDiveRefreshed():
+return refreshed(_that.domain,_that.user);case InterpretationDeepDiveDomainChanged():
+return domainChanged(_that.domain,_that.user);case InterpretationDeepDiveStreamEventReceived():
+return streamEventReceived(_that.domain,_that.event);case InterpretationDeepDiveStreamFailed():
+return streamFailed(_that.domain,_that.error);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -201,12 +211,14 @@ return domainChanged(_that.domain);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( InterpretationDomain domain)?  started,TResult? Function( InterpretationDomain domain)?  refreshed,TResult? Function( InterpretationDomain domain)?  domainChanged,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( InterpretationDomain domain,  UserEntity user)?  started,TResult? Function( InterpretationDomain domain,  UserEntity user)?  refreshed,TResult? Function( InterpretationDomain domain,  UserEntity user)?  domainChanged,TResult? Function( InterpretationDomain domain,  InterpretationStreamEvent event)?  streamEventReceived,TResult? Function( InterpretationDomain domain,  Object error)?  streamFailed,}) {final _that = this;
 switch (_that) {
 case InterpretationDeepDiveStarted() when started != null:
-return started(_that.domain);case InterpretationDeepDiveRefreshed() when refreshed != null:
-return refreshed(_that.domain);case InterpretationDeepDiveDomainChanged() when domainChanged != null:
-return domainChanged(_that.domain);case _:
+return started(_that.domain,_that.user);case InterpretationDeepDiveRefreshed() when refreshed != null:
+return refreshed(_that.domain,_that.user);case InterpretationDeepDiveDomainChanged() when domainChanged != null:
+return domainChanged(_that.domain,_that.user);case InterpretationDeepDiveStreamEventReceived() when streamEventReceived != null:
+return streamEventReceived(_that.domain,_that.event);case InterpretationDeepDiveStreamFailed() when streamFailed != null:
+return streamFailed(_that.domain,_that.error);case _:
   return null;
 
 }
@@ -218,10 +230,11 @@ return domainChanged(_that.domain);case _:
 
 
 class InterpretationDeepDiveStarted implements InterpretationDeepDiveEvent {
-  const InterpretationDeepDiveStarted({required this.domain});
+  const InterpretationDeepDiveStarted({required this.domain, required this.user});
   
 
 @override final  InterpretationDomain domain;
+ final  UserEntity user;
 
 /// Create a copy of InterpretationDeepDiveEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +246,18 @@ $InterpretationDeepDiveStartedCopyWith<InterpretationDeepDiveStarted> get copyWi
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveStarted&&(identical(other.domain, domain) || other.domain == domain));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveStarted&&(identical(other.domain, domain) || other.domain == domain)&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,domain);
+    return Object.hash(runtimeType,domain,user);
 }
 
 @override
 String toString() {
-    return 'InterpretationDeepDiveEvent.started(domain: $domain)';
+    return 'InterpretationDeepDiveEvent.started(domain: $domain, user: $user)';
 }
 
 
@@ -255,11 +268,11 @@ abstract mixin class $InterpretationDeepDiveStartedCopyWith<$Res> implements $In
   factory $InterpretationDeepDiveStartedCopyWith(InterpretationDeepDiveStarted value, $Res Function(InterpretationDeepDiveStarted) _then) = _$InterpretationDeepDiveStartedCopyWithImpl;
 @override @useResult
 $Res call({
- InterpretationDomain domain
+ InterpretationDomain domain, UserEntity user
 });
 
 
-
+$UserEntityCopyWith<$Res> get user;
 
 }
 /// @nodoc
@@ -272,24 +285,35 @@ class _$InterpretationDeepDiveStartedCopyWithImpl<$Res>
 
 /// Create a copy of InterpretationDeepDiveEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? domain = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? domain = null,Object? user = null,}) {
   return _then(InterpretationDeepDiveStarted(
 domain: null == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
-as InterpretationDomain,
+as InterpretationDomain,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserEntity,
   ));
 }
 
-
+/// Create a copy of InterpretationDeepDiveEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserEntityCopyWith<$Res> get user {
+  
+  return $UserEntityCopyWith<$Res>(_self.user, (value) {
+    return _then(_self.copyWith(user: value));
+  });
+}
 }
 
 /// @nodoc
 
 
 class InterpretationDeepDiveRefreshed implements InterpretationDeepDiveEvent {
-  const InterpretationDeepDiveRefreshed({required this.domain});
+  const InterpretationDeepDiveRefreshed({required this.domain, required this.user});
   
 
 @override final  InterpretationDomain domain;
+ final  UserEntity user;
 
 /// Create a copy of InterpretationDeepDiveEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -301,18 +325,18 @@ $InterpretationDeepDiveRefreshedCopyWith<InterpretationDeepDiveRefreshed> get co
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveRefreshed&&(identical(other.domain, domain) || other.domain == domain));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveRefreshed&&(identical(other.domain, domain) || other.domain == domain)&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,domain);
+    return Object.hash(runtimeType,domain,user);
 }
 
 @override
 String toString() {
-    return 'InterpretationDeepDiveEvent.refreshed(domain: $domain)';
+    return 'InterpretationDeepDiveEvent.refreshed(domain: $domain, user: $user)';
 }
 
 
@@ -323,11 +347,11 @@ abstract mixin class $InterpretationDeepDiveRefreshedCopyWith<$Res> implements $
   factory $InterpretationDeepDiveRefreshedCopyWith(InterpretationDeepDiveRefreshed value, $Res Function(InterpretationDeepDiveRefreshed) _then) = _$InterpretationDeepDiveRefreshedCopyWithImpl;
 @override @useResult
 $Res call({
- InterpretationDomain domain
+ InterpretationDomain domain, UserEntity user
 });
 
 
-
+$UserEntityCopyWith<$Res> get user;
 
 }
 /// @nodoc
@@ -340,24 +364,35 @@ class _$InterpretationDeepDiveRefreshedCopyWithImpl<$Res>
 
 /// Create a copy of InterpretationDeepDiveEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? domain = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? domain = null,Object? user = null,}) {
   return _then(InterpretationDeepDiveRefreshed(
 domain: null == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
-as InterpretationDomain,
+as InterpretationDomain,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserEntity,
   ));
 }
 
-
+/// Create a copy of InterpretationDeepDiveEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserEntityCopyWith<$Res> get user {
+  
+  return $UserEntityCopyWith<$Res>(_self.user, (value) {
+    return _then(_self.copyWith(user: value));
+  });
+}
 }
 
 /// @nodoc
 
 
 class InterpretationDeepDiveDomainChanged implements InterpretationDeepDiveEvent {
-  const InterpretationDeepDiveDomainChanged({required this.domain});
+  const InterpretationDeepDiveDomainChanged({required this.domain, required this.user});
   
 
 @override final  InterpretationDomain domain;
+ final  UserEntity user;
 
 /// Create a copy of InterpretationDeepDiveEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -369,18 +404,18 @@ $InterpretationDeepDiveDomainChangedCopyWith<InterpretationDeepDiveDomainChanged
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveDomainChanged&&(identical(other.domain, domain) || other.domain == domain));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveDomainChanged&&(identical(other.domain, domain) || other.domain == domain)&&(identical(other.user, user) || other.user == user));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,domain);
+    return Object.hash(runtimeType,domain,user);
 }
 
 @override
 String toString() {
-    return 'InterpretationDeepDiveEvent.domainChanged(domain: $domain)';
+    return 'InterpretationDeepDiveEvent.domainChanged(domain: $domain, user: $user)';
 }
 
 
@@ -391,11 +426,11 @@ abstract mixin class $InterpretationDeepDiveDomainChangedCopyWith<$Res> implemen
   factory $InterpretationDeepDiveDomainChangedCopyWith(InterpretationDeepDiveDomainChanged value, $Res Function(InterpretationDeepDiveDomainChanged) _then) = _$InterpretationDeepDiveDomainChangedCopyWithImpl;
 @override @useResult
 $Res call({
- InterpretationDomain domain
+ InterpretationDomain domain, UserEntity user
 });
 
 
-
+$UserEntityCopyWith<$Res> get user;
 
 }
 /// @nodoc
@@ -408,10 +443,159 @@ class _$InterpretationDeepDiveDomainChangedCopyWithImpl<$Res>
 
 /// Create a copy of InterpretationDeepDiveEvent
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? domain = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? domain = null,Object? user = null,}) {
   return _then(InterpretationDeepDiveDomainChanged(
 domain: null == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
-as InterpretationDomain,
+as InterpretationDomain,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as UserEntity,
+  ));
+}
+
+/// Create a copy of InterpretationDeepDiveEvent
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$UserEntityCopyWith<$Res> get user {
+  
+  return $UserEntityCopyWith<$Res>(_self.user, (value) {
+    return _then(_self.copyWith(user: value));
+  });
+}
+}
+
+/// @nodoc
+
+
+class InterpretationDeepDiveStreamEventReceived implements InterpretationDeepDiveEvent {
+  const InterpretationDeepDiveStreamEventReceived({required this.domain, required this.event});
+  
+
+@override final  InterpretationDomain domain;
+ final  InterpretationStreamEvent event;
+
+/// Create a copy of InterpretationDeepDiveEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$InterpretationDeepDiveStreamEventReceivedCopyWith<InterpretationDeepDiveStreamEventReceived> get copyWith => _$InterpretationDeepDiveStreamEventReceivedCopyWithImpl<InterpretationDeepDiveStreamEventReceived>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveStreamEventReceived&&(identical(other.domain, domain) || other.domain == domain)&&(identical(other.event, event) || other.event == event));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,domain,event);
+}
+
+@override
+String toString() {
+    return 'InterpretationDeepDiveEvent.streamEventReceived(domain: $domain, event: $event)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $InterpretationDeepDiveStreamEventReceivedCopyWith<$Res> implements $InterpretationDeepDiveEventCopyWith<$Res> {
+  factory $InterpretationDeepDiveStreamEventReceivedCopyWith(InterpretationDeepDiveStreamEventReceived value, $Res Function(InterpretationDeepDiveStreamEventReceived) _then) = _$InterpretationDeepDiveStreamEventReceivedCopyWithImpl;
+@override @useResult
+$Res call({
+ InterpretationDomain domain, InterpretationStreamEvent event
+});
+
+
+
+
+}
+/// @nodoc
+class _$InterpretationDeepDiveStreamEventReceivedCopyWithImpl<$Res>
+    implements $InterpretationDeepDiveStreamEventReceivedCopyWith<$Res> {
+  _$InterpretationDeepDiveStreamEventReceivedCopyWithImpl(this._self, this._then);
+
+  final InterpretationDeepDiveStreamEventReceived _self;
+  final $Res Function(InterpretationDeepDiveStreamEventReceived) _then;
+
+/// Create a copy of InterpretationDeepDiveEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? domain = null,Object? event = null,}) {
+  return _then(InterpretationDeepDiveStreamEventReceived(
+domain: null == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
+as InterpretationDomain,event: null == event ? _self.event : event // ignore: cast_nullable_to_non_nullable
+as InterpretationStreamEvent,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class InterpretationDeepDiveStreamFailed implements InterpretationDeepDiveEvent {
+  const InterpretationDeepDiveStreamFailed({required this.domain, required this.error});
+  
+
+@override final  InterpretationDomain domain;
+ final  Object error;
+
+/// Create a copy of InterpretationDeepDiveEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$InterpretationDeepDiveStreamFailedCopyWith<InterpretationDeepDiveStreamFailed> get copyWith => _$InterpretationDeepDiveStreamFailedCopyWithImpl<InterpretationDeepDiveStreamFailed>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveStreamFailed&&(identical(other.domain, domain) || other.domain == domain)&&const DeepCollectionEquality().equals(other.error, error));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,domain,const DeepCollectionEquality().hash(error));
+}
+
+@override
+String toString() {
+    return 'InterpretationDeepDiveEvent.streamFailed(domain: $domain, error: $error)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $InterpretationDeepDiveStreamFailedCopyWith<$Res> implements $InterpretationDeepDiveEventCopyWith<$Res> {
+  factory $InterpretationDeepDiveStreamFailedCopyWith(InterpretationDeepDiveStreamFailed value, $Res Function(InterpretationDeepDiveStreamFailed) _then) = _$InterpretationDeepDiveStreamFailedCopyWithImpl;
+@override @useResult
+$Res call({
+ InterpretationDomain domain, Object error
+});
+
+
+
+
+}
+/// @nodoc
+class _$InterpretationDeepDiveStreamFailedCopyWithImpl<$Res>
+    implements $InterpretationDeepDiveStreamFailedCopyWith<$Res> {
+  _$InterpretationDeepDiveStreamFailedCopyWithImpl(this._self, this._then);
+
+  final InterpretationDeepDiveStreamFailed _self;
+  final $Res Function(InterpretationDeepDiveStreamFailed) _then;
+
+/// Create a copy of InterpretationDeepDiveEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? domain = null,Object? error = null,}) {
+  return _then(InterpretationDeepDiveStreamFailed(
+domain: null == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
+as InterpretationDomain,error: null == error ? _self.error : error ,
   ));
 }
 
@@ -424,7 +608,8 @@ mixin _$InterpretationDeepDiveState {
 /// Async state of the current interpretation request.
  AppBlocStatus get status;/// Domain currently represented by [interpretation].
  InterpretationDomain? get domain;/// Mapping of interpretation domains to their latest successful interpretations.
- Map<InterpretationDomain, Interpretation>? get mapInterpretation;
+ Map<InterpretationDomain, Interpretation>? get mapInterpretation;/// Partial Markdown accumulated for domains whose SSE stream is active.
+ Map<InterpretationDomain, String> get streamingContent;
 /// Create a copy of InterpretationDeepDiveState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -436,20 +621,20 @@ $InterpretationDeepDiveStateCopyWith<InterpretationDeepDiveState> get copyWith =
 @override
 bool operator ==(Object other) {
   final _this = this as InterpretationDeepDiveState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.domain, _this.domain) || other.domain == _this.domain)&&const DeepCollectionEquality().equals(other.mapInterpretation, _this.mapInterpretation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.domain, _this.domain) || other.domain == _this.domain)&&const DeepCollectionEquality().equals(other.mapInterpretation, _this.mapInterpretation)&&const DeepCollectionEquality().equals(other.streamingContent, _this.streamingContent));
 }
 
 
 @override
 int get hashCode {
   final _this = this as InterpretationDeepDiveState;
-  return Object.hash(runtimeType,_this.status,_this.domain,const DeepCollectionEquality().hash(_this.mapInterpretation));
+  return Object.hash(runtimeType,_this.status,_this.domain,const DeepCollectionEquality().hash(_this.mapInterpretation),const DeepCollectionEquality().hash(_this.streamingContent));
 }
 
 @override
 String toString() {
   final _this = this as InterpretationDeepDiveState;
-  return 'InterpretationDeepDiveState(status: ${_this.status}, domain: ${_this.domain}, mapInterpretation: ${_this.mapInterpretation})';
+  return 'InterpretationDeepDiveState(status: ${_this.status}, domain: ${_this.domain}, mapInterpretation: ${_this.mapInterpretation}, streamingContent: ${_this.streamingContent})';
 }
 
 
@@ -460,7 +645,7 @@ abstract mixin class $InterpretationDeepDiveStateCopyWith<$Res>  {
   factory $InterpretationDeepDiveStateCopyWith(InterpretationDeepDiveState value, $Res Function(InterpretationDeepDiveState) _then) = _$InterpretationDeepDiveStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, InterpretationDomain? domain, Map<InterpretationDomain, Interpretation>? mapInterpretation
+ AppBlocStatus status, InterpretationDomain? domain, Map<InterpretationDomain, Interpretation>? mapInterpretation, Map<InterpretationDomain, String> streamingContent
 });
 
 
@@ -477,12 +662,13 @@ class _$InterpretationDeepDiveStateCopyWithImpl<$Res>
 
 /// Create a copy of InterpretationDeepDiveState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? domain = freezed,Object? mapInterpretation = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? domain = freezed,Object? mapInterpretation = freezed,Object? streamingContent = null,}) {
   return _then(InterpretationDeepDiveState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,domain: freezed == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
 as InterpretationDomain?,mapInterpretation: freezed == mapInterpretation ? _self.mapInterpretation : mapInterpretation // ignore: cast_nullable_to_non_nullable
-as Map<InterpretationDomain, Interpretation>?,
+as Map<InterpretationDomain, Interpretation>?,streamingContent: null == streamingContent ? _self.streamingContent : streamingContent // ignore: cast_nullable_to_non_nullable
+as Map<InterpretationDomain, String>,
   ));
 }
 
@@ -567,10 +753,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  InterpretationDomain? domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  InterpretationDomain? domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation,  Map<InterpretationDomain, String> streamingContent)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InterpretationDeepDiveState() when $default != null:
-return $default(_that.status,_that.domain,_that.mapInterpretation);case _:
+return $default(_that.status,_that.domain,_that.mapInterpretation,_that.streamingContent);case _:
   return orElse();
 
 }
@@ -588,10 +774,10 @@ return $default(_that.status,_that.domain,_that.mapInterpretation);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  InterpretationDomain? domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  InterpretationDomain? domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation,  Map<InterpretationDomain, String> streamingContent)  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationDeepDiveState():
-return $default(_that.status,_that.domain,_that.mapInterpretation);case _:
+return $default(_that.status,_that.domain,_that.mapInterpretation,_that.streamingContent);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -608,10 +794,10 @@ return $default(_that.status,_that.domain,_that.mapInterpretation);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  InterpretationDomain? domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  InterpretationDomain? domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation,  Map<InterpretationDomain, String> streamingContent)?  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationDeepDiveState() when $default != null:
-return $default(_that.status,_that.domain,_that.mapInterpretation);case _:
+return $default(_that.status,_that.domain,_that.mapInterpretation,_that.streamingContent);case _:
   return null;
 
 }
@@ -623,7 +809,7 @@ return $default(_that.status,_that.domain,_that.mapInterpretation);case _:
 
 
 class _InterpretationDeepDiveState implements InterpretationDeepDiveState {
-  const _InterpretationDeepDiveState({this.status = AppBlocStatus.initial, this.domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation}): _mapInterpretation = mapInterpretation;
+  const _InterpretationDeepDiveState({this.status = AppBlocStatus.initial, this.domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation,  Map<InterpretationDomain, String> streamingContent = const <InterpretationDomain, String>{}}): _mapInterpretation = mapInterpretation,_streamingContent = streamingContent;
   
 
 /// Async state of the current interpretation request.
@@ -641,6 +827,15 @@ class _InterpretationDeepDiveState implements InterpretationDeepDiveState {
   return EqualUnmodifiableMapView(value);
 }
 
+/// Partial Markdown accumulated for domains whose SSE stream is active.
+ final  Map<InterpretationDomain, String> _streamingContent;
+/// Partial Markdown accumulated for domains whose SSE stream is active.
+@override@JsonKey() Map<InterpretationDomain, String> get streamingContent {
+  if (_streamingContent is EqualUnmodifiableMapView) return _streamingContent;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_streamingContent);
+}
+
 
 /// Create a copy of InterpretationDeepDiveState
 /// with the given fields replaced by the non-null parameter values.
@@ -652,18 +847,18 @@ _$InterpretationDeepDiveStateCopyWith<_InterpretationDeepDiveState> get copyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InterpretationDeepDiveState&&(identical(other.status, status) || other.status == status)&&(identical(other.domain, domain) || other.domain == domain)&&const DeepCollectionEquality().equals(other.mapInterpretation, _mapInterpretation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InterpretationDeepDiveState&&(identical(other.status, status) || other.status == status)&&(identical(other.domain, domain) || other.domain == domain)&&const DeepCollectionEquality().equals(other.mapInterpretation, _mapInterpretation)&&const DeepCollectionEquality().equals(other.streamingContent, _streamingContent));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,domain,const DeepCollectionEquality().hash(_mapInterpretation));
+    return Object.hash(runtimeType,status,domain,const DeepCollectionEquality().hash(_mapInterpretation),const DeepCollectionEquality().hash(_streamingContent));
 }
 
 @override
 String toString() {
-    return 'InterpretationDeepDiveState(status: $status, domain: $domain, mapInterpretation: $mapInterpretation)';
+    return 'InterpretationDeepDiveState(status: $status, domain: $domain, mapInterpretation: $mapInterpretation, streamingContent: $streamingContent)';
 }
 
 
@@ -674,7 +869,7 @@ abstract mixin class _$InterpretationDeepDiveStateCopyWith<$Res> implements $Int
   factory _$InterpretationDeepDiveStateCopyWith(_InterpretationDeepDiveState value, $Res Function(_InterpretationDeepDiveState) _then) = __$InterpretationDeepDiveStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, InterpretationDomain? domain, Map<InterpretationDomain, Interpretation>? mapInterpretation
+ AppBlocStatus status, InterpretationDomain? domain, Map<InterpretationDomain, Interpretation>? mapInterpretation, Map<InterpretationDomain, String> streamingContent
 });
 
 
@@ -691,12 +886,13 @@ class __$InterpretationDeepDiveStateCopyWithImpl<$Res>
 
 /// Create a copy of InterpretationDeepDiveState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? domain = freezed,Object? mapInterpretation = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? domain = freezed,Object? mapInterpretation = freezed,Object? streamingContent = null,}) {
   return _then(_InterpretationDeepDiveState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,domain: freezed == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
 as InterpretationDomain?,mapInterpretation: freezed == mapInterpretation ? _self._mapInterpretation : mapInterpretation // ignore: cast_nullable_to_non_nullable
-as Map<InterpretationDomain, Interpretation>?,
+as Map<InterpretationDomain, Interpretation>?,streamingContent: null == streamingContent ? _self._streamingContent : streamingContent // ignore: cast_nullable_to_non_nullable
+as Map<InterpretationDomain, String>,
   ));
 }
 
