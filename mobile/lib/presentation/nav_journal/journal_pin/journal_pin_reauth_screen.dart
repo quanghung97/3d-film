@@ -5,7 +5,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
+import 'package:lifelight/common/widgets/loading/app_loading.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -30,6 +32,21 @@ class JournalPinReauthScreen extends StatelessWidget {
             if (context.mounted) context.pop();
           });
         }
+
+        if (state.isSubmitting) {
+          AppLoading.show();
+        } else {
+          AppLoading.dismiss(context);
+          if (state.hasError) {
+            final error = state.error!;
+            AppToast.show(
+              message: error.meta['reason'] == 'account_mismatch'
+                  ? l10n.journalReauthAccountMismatchError
+                  : error.displayError(l10n),
+              type: AppToastType.error,
+            );
+          }
+        }
       },
       builder: (context, state) {
         final busy = state.isSubmitting;
@@ -48,16 +65,10 @@ class JournalPinReauthScreen extends StatelessWidget {
                 ),
               ),
               child: SafeArea(
-                child: Column(
+                bottom: false,
+                child: Stack(
                   children: [
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24.w),
-                      child: AppBarWrapper(
-                        title: '',
-                        onBack: busy ? () {} : () => context.pop(),
-                      ),
-                    ),
-                    Expanded(
+                    SizedBox.expand(
                       child: SingleChildScrollView(
                         padding: EdgeInsets.all(24.w),
                         child: Column(
@@ -106,10 +117,7 @@ class JournalPinReauthScreen extends StatelessWidget {
                                   ? null
                                   : () => signIn(SocialAuthProvider.facebook),
                             ),
-                            if (busy) ...[
-                              24.verticalSpace,
-                              const AppCircularProgress(size: 24),
-                            ],
+
                             if (error != null) ...[
                               16.verticalSpace,
                               Text(
@@ -126,6 +134,14 @@ class JournalPinReauthScreen extends StatelessWidget {
                             ],
                           ],
                         ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 16.w,
+                      top: 0,
+                      child: AppBarWrapper(
+                        title: '',
+                        onBack: busy ? () {} : () => context.pop(),
                       ),
                     ),
                   ],

@@ -721,6 +721,84 @@ void main() {
 
   group('delete account', () {
     test(
+      'lets the server remove push tokens during account deletion',
+      () async {
+        final events = <String>[];
+        final push = _RecordingPushNotificationService();
+        final userRepository = _DeleteAccountUserRepository(
+          onDelete: () => events.add('delete'),
+        );
+        final bloc = _bloc(
+          userRepository: userRepository,
+          pushNotificationService: push,
+        );
+        const user = UserEntity(
+          id: 'user-1',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'vi',
+        );
+
+        bloc.add(const AuthEvent.loginSucceeded(user));
+        await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+        bloc.add(const AuthEvent.deleteAccount());
+        await bloc.stream.firstWhere((state) => state is AuthUnauthenticated);
+
+        expect(events, ['delete']);
+        expect(push.unregisterCalls, 0);
+        await bloc.close();
+      },
+    );
+
+    test(
+      'ignores a late session-expired event after a successful deletion',
+      () async {
+        final deletion = _PendingDeleteAccountUserRepository();
+        final bloc = _bloc(userRepository: deletion);
+        const user = UserEntity(
+          id: 'user-1',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'vi',
+        );
+        final unauthenticatedStates = <AuthState>[];
+        final subscription = bloc.stream
+            .where((state) => state is AuthUnauthenticated)
+            .listen(unauthenticatedStates.add);
+
+        bloc.add(const AuthEvent.loginSucceeded(user));
+        await bloc.stream.firstWhere((state) => state is AuthAuthenticated);
+        bloc.add(const AuthEvent.deleteAccount());
+        await deletion.started.future;
+
+        bloc.add(
+          const AuthEvent.sessionExpired(
+            AppErrorCodeConstants.invalidSession,
+          ),
+        );
+        bloc.add(const AuthEvent.deleteAccount());
+        deletion.completed.complete();
+        await bloc.stream.firstWhere(
+          (state) =>
+              state is AuthUnauthenticated &&
+              state.reason == AppErrorCodeConstants.deleteAccountReason,
+        );
+        await Future<void>.delayed(Duration.zero);
+
+        expect(unauthenticatedStates, hasLength(1));
+        expect(deletion.deleteCalls, 1);
+        expect(
+          unauthenticatedStates.single,
+          const AuthState.unauthenticated(
+            reason: AppErrorCodeConstants.deleteAccountReason,
+          ),
+        );
+        await subscription.cancel();
+        await bloc.close();
+      },
+    );
+
+    test(
       'always calls the remote delete endpoint, even without a local token session',
       () async {
         final userRepository = _DeleteAccountUserRepository();
@@ -1212,9 +1290,10 @@ final class _UnusedUserRepository implements IUserRepository {
 }
 
 final class _DeleteAccountUserRepository implements IUserRepository {
-  _DeleteAccountUserRepository({this.error});
+  _DeleteAccountUserRepository({this.error, this.onDelete});
 
   final ApiException? error;
+  final void Function()? onDelete;
   int deleteCalls = 0;
 
   @override
@@ -1223,7 +1302,24 @@ final class _DeleteAccountUserRepository implements IUserRepository {
   @override
   Future<void> deleteAccount() async {
     deleteCalls++;
+    onDelete?.call();
     if (error != null) throw error!;
+  }
+}
+
+final class _PendingDeleteAccountUserRepository implements IUserRepository {
+  final started = Completer<void>();
+  final completed = Completer<void>();
+  int deleteCalls = 0;
+
+  @override
+  Future<UserEntity> fetchMe() => throw UnimplementedError();
+
+  @override
+  Future<void> deleteAccount() async {
+    deleteCalls++;
+    started.complete();
+    await completed.future;
   }
 }
 

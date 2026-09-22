@@ -92,7 +92,8 @@ class ProfileScreen extends StatelessWidget {
           listener: _authDeleteAccountStatusListener,
         ),
         BlocListener<AuthBloc, AuthState>(
-          listenWhen: (previous, current) => previous.user != current.user,
+          listenWhen: (previous, current) =>
+              previous.user != current.user && current is AuthAuthenticated,
           listener: _authUserChangeListener,
         ),
         BlocListener<AppLanguageBloc, AppLanguageState>(
