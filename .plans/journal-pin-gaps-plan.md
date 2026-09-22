@@ -1,5 +1,5 @@
 ---
-status: draft
+status: complete
 feature: Journal PIN — vá 10 khoảng trống docs↔code (mục 2–11)
 date: 2026-09-22
 worktree: mobile/.claude/worktrees/journal-pin-gaps (branch `worktree-journal-pin-gaps`, base `develop` @ 8ab65bb)
@@ -523,6 +523,23 @@ flutter test integration_test/journal_flow_journey_test.dart -d <device-id>
 ```
 
 Gate trước khi tuyên bố xong: chạy `verification-before-completion` — có output thật rồi mới khẳng định.
+
+## Kết quả cuối (2026-09-22)
+
+**Toàn bộ mục 2–11 đã xong.** Verify lần cuối:
+- backend: `npm test` **1244 pass / 0 fail**, `npm run test:e2e -- journal` **16/16**, `tsc` sạch
+- mobile: `flutter analyze` sạch, `flutter test` **1125 pass / 0 fail**
+  (điểm xuất phát của nhánh: 1046 pass / **31 fail**)
+
+**Nợ kỹ thuật còn lại — đã ghi vào docs, KHÔNG âm thầm bỏ qua:**
+1. **Mục 7 Phần B** — `calendar_days.has_event` không có producer; cần CR ở module `rectification`.
+2. **Dialog N-LEGAL-02 thiếu design Figma** (audit D-9) — đã dựng bằng ornamental dialog + copy SRS,
+   có TODO trong code.
+3. **Marker `hasEvent` trên day-cell thiếu design** — parse rồi, chưa vẽ, có test ghim.
+4. **`AUTH-009…012/014` thiếu trong `backend-business-error-codes.md`** — ngoài phạm vi journal.
+5. **`AUTH-003` đa nghĩa**, message i18n sai cho nhánh journal — client phải đọc `meta.reason`.
+6. **Pop khỏi route PIN bị re-push một lần** (`journal_shell_screen.dart:47`) — có test ghim; nếu
+   user thấy nháy màn thì cần xem lại.
 
 ## Câu hỏi còn treo (sẽ hỏi đúng lúc, không chặn khởi động)
 
