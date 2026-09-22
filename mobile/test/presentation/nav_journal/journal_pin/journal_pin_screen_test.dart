@@ -111,6 +111,51 @@ void main() {
     expect(find.byKey(NavJournalKey.forgotPinButton), findsNothing);
   });
 
+  testWidgets('a wrong PIN shows the R-01 attempts-left countdown', (
+    tester,
+  ) async {
+    // Without this the first warning a user gets is the 3-hour lockout.
+    final authBloc = await _authenticatedAuthBloc();
+    addTearDown(authBloc.close);
+    final bloc = _bloc(
+      authBloc: authBloc,
+      journalRepository: _FakeJournalRepository(
+        getEntriesError: _needUnlockError,
+        unlockError: ApiException.fromResponse(
+          const ApiResponse<dynamic>(
+            success: false,
+            message: '',
+            error: ApiError(
+              code: 'VAL-001',
+              meta: {'reason': 'wrong_pin', 'attemptsLeft': 2},
+            ),
+          ),
+        ),
+      ),
+    )..add(const JournalGateEvent.started());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpAndSettle();
+
+    // Nothing to warn about before an attempt is made.
+    expect(find.byKey(NavJournalKey.pinAttemptsLeft), findsNothing);
+
+    for (final digit in [1, 2, 3, 4, 5, 6]) {
+      await tester.tap(find.byKey(NavJournalKey.pinDigit(digit)));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    final countdown = find.byKey(NavJournalKey.pinAttemptsLeft);
+    expect(countdown, findsOneWidget);
+    expect(tester.widget<Text>(countdown).data, contains('2'));
+
+    // A wrong PIN also raises an AppToast, whose 3s auto-dismiss timer the
+    // test binding flags if it outlives the tree. Let it expire.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets(
     'entering a matching 6-digit PIN twice sets the PIN and shows the success modal',
     (tester) async {

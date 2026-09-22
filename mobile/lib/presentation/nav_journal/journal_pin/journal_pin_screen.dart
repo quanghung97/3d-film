@@ -105,6 +105,7 @@ class JournalPinScreen extends StatelessWidget {
                     description: l10n.journalEnterPinDescription,
                     pin: state.pin,
                     hasError: state.error != null,
+                    attemptsLeft: state.error?.attemptsLeft,
                     fill: AppPinKeyboardFill.elevated,
                     showHint: false,
                   ),

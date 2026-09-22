@@ -2000,6 +2000,12 @@ abstract class AppLocalizations {
   /// **'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.'**
   String get journalReauthAccountMismatchError;
 
+  /// R-01 countdown under the PIN dots after a wrong attempt
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attempt left} other{{count} attempts left}}'**
+  String journalPinAttemptsLeft(num count);
+
   /// S-07-01 AI opt-in row title
   ///
   /// In en, this message translates to:

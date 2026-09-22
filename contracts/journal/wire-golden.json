@@ -93,7 +93,21 @@
       "code": "VAL-001",
       "fields": {},
       "meta": {
-        "reason": "wrong_current_pin"
+        "reason": "wrong_current_pin",
+        "attemptsLeft": 2
+      }
+    }
+  },
+  "wrongPinError": {
+    "success": false,
+    "message": "Invalid data",
+    "data": null,
+    "error": {
+      "code": "VAL-001",
+      "fields": {},
+      "meta": {
+        "reason": "wrong_pin",
+        "attemptsLeft": 2
       }
     }
   }

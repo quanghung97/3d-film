@@ -342,6 +342,40 @@ void main() {
     );
   });
 
+  group('unlock attempts left', () {
+    test('a wrong PIN carries attemptsLeft through to the state', () async {
+      // The view reads it off the state's exception, so the countdown reaches
+      // the screen without a parallel field to keep in sync.
+      final wrongPin = ApiException.fromResponse(
+        const ApiResponse<dynamic>(
+          success: false,
+          message: '',
+          error: ApiError(
+            code: 'VAL-001',
+            meta: {'reason': 'wrong_pin', 'attemptsLeft': 2},
+          ),
+        ),
+      );
+      final bloc = _bloc(
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+          unlockError: wrongPin,
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere(
+        (s) => s is JournalGateNeedUnlock && s.error != null,
+      );
+
+      expect((bloc.state as JournalGateNeedUnlock).error?.attemptsLeft, 2);
+    });
+  });
+
   group('forgot PIN / re-auth', () {
     test('forgotPinRequested from needUnlock goes to reauth', () async {
       final bloc = _bloc(

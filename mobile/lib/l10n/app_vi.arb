@@ -434,6 +434,8 @@
   "@journalPinWrongError": {"description": "Shown on G-04 after a wrong-PIN unlock attempt"},
   "journalReauthAccountMismatchError": "Lượt đăng nhập này thuộc về một tài khoản khác. Hãy đăng nhập bằng tài khoản có nhật ký bạn muốn mở khóa.",
   "@journalReauthAccountMismatchError": {"description": "Shown on G-06 when the re-authenticated identity differs from the signed-in account"},
+  "journalPinAttemptsLeft": "{count, plural, other{Còn {count} lần thử}}",
+  "@journalPinAttemptsLeft": {"description": "R-01 countdown under the PIN dots after a wrong attempt", "placeholders": {"count": {"type": "num", "format": "compact"}}},
   "journalAiOptinTitle": "Cho The Priest đọc nhật ký",
   "@journalAiOptinTitle": {"description": "S-07-01 AI opt-in row title"},
   "journalAiOptinSubtitle": "Cá nhân hóa luận giải dựa trên điều bạn viết.",

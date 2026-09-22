@@ -236,6 +236,17 @@ class ApiException implements Exception {
     return raw is String ? DateTime.tryParse(raw) : null;
   }
 
+  /// How many PIN attempts remain before the journal locks (R-01), from a
+  /// `VAL-001` wrong-PIN refusal.
+  ///
+  /// `null` means "no countdown to show", NOT zero — the locking response is
+  /// `AUTH-004` and carries [lockedUntil] instead, so a caller that treated
+  /// null as 0 would claim the user is out of tries on every other error too.
+  int? get attemptsLeft {
+    final raw = meta['attemptsLeft'];
+    return raw is int ? raw : null;
+  }
+
   /// True only for `AI-001`/`aiUnavailable` — the retryable subset of
   /// [ApiExceptionKind.server], which also holds the non-retryable
   /// `SRV-001`. Callers that must distinguish the two (e.g. the

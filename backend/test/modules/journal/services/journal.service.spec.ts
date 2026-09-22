@@ -255,6 +255,54 @@ describe('JournalService', () => {
     });
   });
 
+  /**
+   * R-01: the user is told how many tries remain BEFORE the 3-hour lockout
+   * lands. Without it the first warning they get is the lockout itself.
+   */
+  describe('unlock-wrong-pin-attempts-left', () => {
+    it('counts down attemptsLeft, then omits it once locked', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+
+      const first = await service
+        .unlock('user-uuid', { pin: '111111' })
+        .catch((e: AppException) => e);
+      expect(first.code).toBe('VAL-001');
+      expect(first.args?.attemptsLeft).toBe(2);
+
+      const second = await service
+        .unlock('user-uuid', { pin: '222222' })
+        .catch((e: AppException) => e);
+      expect(second.args?.attemptsLeft).toBe(1);
+
+      // The third attempt IS the lockout: AUTH-004 carries the deadline
+      // instead, and an `attemptsLeft: 0` would be a contradiction — there is
+      // no attempt left to make.
+      const third = await service
+        .unlock('user-uuid', { pin: '333333' })
+        .catch((e: AppException) => e);
+      expect(third.code).toBe('AUTH-004');
+      expect(third.args?.attemptsLeft).toBeUndefined();
+      expect(third.args?.lockedUntil).toBeDefined();
+    });
+
+    it('reports the same countdown for a wrong current PIN on change', async () => {
+      // changePin shares the budget, so it must share the countdown too —
+      // otherwise the number shown in Profile contradicts the one on the gate.
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+
+      const err = await service
+        .changePin('user-uuid', {
+          currentPin: '000000',
+          newPin: '654321',
+          confirmNewPin: '654321',
+        })
+        .catch((e: AppException) => e);
+
+      expect(err.args?.reason).toBe('wrong_current_pin');
+      expect(err.args?.attemptsLeft).toBe(2);
+    });
+  });
+
   describe('unlock-wrong-pin-persisted-counter', () => {
     it('MED-16: persists the wrong-attempt counter on the user row, not an in-process Map', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });

@@ -639,6 +639,8 @@
   "@journalPinWrongError": {"description": "Shown on G-04 after a wrong-PIN unlock attempt"},
   "journalReauthAccountMismatchError": "That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.",
   "@journalReauthAccountMismatchError": {"description": "Shown on G-06 when the re-authenticated identity differs from the signed-in account"},
+  "journalPinAttemptsLeft": "{count, plural, =1{1 attempt left} other{{count} attempts left}}",
+  "@journalPinAttemptsLeft": {"description": "R-01 countdown under the PIN dots after a wrong attempt", "placeholders": {"count": {"type": "num", "format": "compact"}}},
   "journalAiOptinTitle": "Let The Priest read your journal",
   "@journalAiOptinTitle": {"description": "S-07-01 AI opt-in row title"},
   "journalAiOptinSubtitle": "Personalizes readings with what you write.",

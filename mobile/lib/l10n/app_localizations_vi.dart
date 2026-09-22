@@ -1114,6 +1114,21 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lượt đăng nhập này thuộc về một tài khoản khác. Hãy đăng nhập bằng tài khoản có nhật ký bạn muốn mở khóa.';
 
   @override
+  String journalPinAttemptsLeft(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $countString lần thử',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get journalAiOptinTitle => 'Cho The Priest đọc nhật ký';
 
   @override

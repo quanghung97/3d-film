@@ -433,13 +433,23 @@ describe('Journal (e2e)', () => {
     it('captures the AUTH-004 locked error body', async () => {
       // Three wrong attempts trip the lockout; the third response is the one
       // that must carry the deadline the client renders a countdown from.
-      for (const pin of ['111111', '222222']) {
-        await request(app.getHttpServer())
-          .post('/api/v1/journal/unlock')
-          .set('Authorization', `Bearer ${wireToken}`)
-          .send({ pin })
-          .expect(401);
-      }
+      const wrong = await request(app.getHttpServer())
+        .post('/api/v1/journal/unlock')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .send({ pin: '111111' })
+        .expect(401);
+
+      // R-01 countdown: the client renders "N attempts left" off this, so the
+      // field has to survive on the wire, not just exist in the service.
+      expect(wrong.body.error.meta.attemptsLeft).toBe(2);
+      assertWireGolden('wrongPinError', wrong.body);
+
+      await request(app.getHttpServer())
+        .post('/api/v1/journal/unlock')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .send({ pin: '222222' })
+        .expect(401);
+
       const locked = await request(app.getHttpServer())
         .post('/api/v1/journal/unlock')
         .set('Authorization', `Bearer ${wireToken}`)

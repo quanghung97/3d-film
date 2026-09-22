@@ -298,7 +298,24 @@ MOBILE — `flutter-compose-ui-widgets`, `flutter-write-bloc-state`, `flutter-se
 
 ---
 
-## Mục 6 — `attemptsLeft` khi nhập sai PIN  🟡 P2 · `[BE]` + `[MOBILE]`
+## Mục 6 — `attemptsLeft` khi nhập sai PIN  🟡 P2 · `[BE]` + `[MOBILE]`  ✅ **XONG** (2026-09-22)
+
+**Đã verify:** backend 1242 pass / 0 fail · e2e journal 16/16 · `tsc` sạch ·
+mobile `flutter analyze` sạch · `flutter test` **1112 pass / 0 fail**.
+
+**Đặt ở `registerWrongPin()`** (helper dùng chung từ Mục 4) → `unlock()` **và** `changePin()`
+cùng có countdown mà không phải sửa hai chỗ. Nếu để riêng thì số hiển thị ở Profile có thể
+mâu thuẫn với số ở gate — cùng một budget mà hai con số khác nhau.
+
+**Không gửi `attemptsLeft: 0`:** lần sai thứ 3 **là** lockout, ném AUTH-004 kèm `lockedUntil`.
+`attemptsLeft: 0` sẽ tự mâu thuẫn — không còn lượt nào để "còn lại". Mobile getter trả `null`
+nghĩa là "không có countdown để hiện", **không** phải "hết lượt"; có doc comment nói rõ.
+
+**Bug `copyWith` nuốt `meta` (plan §3.0.2) đã được sửa từ trước** — vẫn thêm test regression
+(`attemptsLeft survives copyWith`) vì đó là lỗi câm: getter rỗng trông như "backend không gửi".
+
+**Dùng lại kênh `error.meta`** có sẵn (dựng cho `lockedUntil` ở PR3), không thêm kênh mới.
+Golden `wrongPinError` (mới) + `wrongCurrentPinError` (cập nhật) đều chụp từ response thật.
 
 **Vấn đề:** `unlock()` trả VAL-001 `{reason:'wrong_pin'}` không kèm số lượt còn lại. User bị khoá
 3h mà không có cảnh báo nào trước đó. R-01 nói rõ "giảm lượt thử".

@@ -1106,6 +1106,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.';
 
   @override
+  String journalPinAttemptsLeft(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString attempts left',
+      one: '1 attempt left',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get journalAiOptinTitle => 'Let The Priest read your journal';
 
   @override

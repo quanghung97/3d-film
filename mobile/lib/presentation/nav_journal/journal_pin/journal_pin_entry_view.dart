@@ -24,6 +24,7 @@ class JournalPinEntryView extends StatelessWidget {
     required this.showHint,
     super.key,
     this.appBarTitle,
+    this.attemptsLeft,
   });
 
   final String? appBarTitle;
@@ -31,6 +32,10 @@ class JournalPinEntryView extends StatelessWidget {
   final String description;
   final String pin;
   final bool hasError;
+
+  /// R-01 countdown from the backend's `VAL-001` refusal. `null` renders
+  /// nothing — it means "no countdown available", never zero attempts.
+  final int? attemptsLeft;
   final AppPinKeyboardFill fill;
   final bool showHint;
 
@@ -91,6 +96,17 @@ class JournalPinEntryView extends StatelessWidget {
                     value: pin,
                     hasError: hasError,
                   ),
+                  if (attemptsLeft != null) ...[
+                    8.verticalSpace,
+                    Text(
+                      l10n.journalPinAttemptsLeft(attemptsLeft!),
+                      key: NavJournalKey.pinAttemptsLeft,
+                      textAlign: TextAlign.center,
+                      style: context.textTheme.body.text4Intrinsic.copyWith(
+                        color: context.appColors.status.error,
+                      ),
+                    ),
+                  ],
                   // Figma `860:9050` stacks these at fixed gaps rather than
                   // pushing the keypad to the bottom; a Spacer here (inherited
                   // from the old pin_setup screen) put the keypad 73dp too low.

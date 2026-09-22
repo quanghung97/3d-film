@@ -419,7 +419,16 @@ export class JournalService {
     }
     user.journalPinWrongAttempts = attempts;
     await this.em.flush();
-    throw new AppException('VAL-001', 401, { reason });
+    // R-01: tell the client how many tries remain BEFORE the 3h lockout, so
+    // the first warning is not the lockout itself. Reuses the existing
+    // `error.meta` channel (built for AUTH-004's `lockedUntil`) rather than
+    // adding a second one. Not sent on the locking throw above: AUTH-004
+    // carries the deadline instead, and `attemptsLeft: 0` would be a
+    // contradiction — there is no attempt left to make.
+    throw new AppException('VAL-001', 401, {
+      reason,
+      attemptsLeft: JOURNAL_PIN_MAX_WRONG_ATTEMPTS - attempts,
+    });
   }
 
   /**

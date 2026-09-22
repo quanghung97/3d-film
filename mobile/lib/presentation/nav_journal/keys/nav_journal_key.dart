@@ -15,6 +15,9 @@ abstract final class NavJournalKey {
 
   static const pinDelete = ValueKey<String>('journal.pinDelete');
   static const forgotPinButton = ValueKey<String>('journal.forgotPinButton');
+
+  /// R-01 "N attempts left" countdown under the PIN dots.
+  static const pinAttemptsLeft = ValueKey<String>('journal.pinAttemptsLeft');
   static const lockedCountdown = ValueKey<String>('journal.lockedCountdown');
   static const lockedBackHome = ValueKey<String>('journal.lockedBackHome');
   static const reauthGoogleButton = ValueKey<String>(
