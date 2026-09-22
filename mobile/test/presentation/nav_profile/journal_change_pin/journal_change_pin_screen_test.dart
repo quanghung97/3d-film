@@ -10,6 +10,7 @@ import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
@@ -303,11 +304,23 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   final ApiException? changePinError;
 
-  /// Answers the screen's opening probe — the cheapest endpoint behind the
-  /// same gate `changePin` sits behind.
+  /// Answers the screen's opening PIN-status probe.
   final ApiException? getEntriesError;
 
   final changePinCalls = <(String, String, String)>[];
+
+  @override
+  Future<JournalPinStatus> getPinStatus() async {
+    final error = getEntriesError;
+    if (error?.code == 'AUTH-004') {
+      return JournalPinStatus(
+        set: true,
+        unlocked: false,
+        lockedUntil: error!.lockedUntil,
+      );
+    }
+    return const JournalPinStatus(set: true, unlocked: true);
+  }
 
   @override
   Future<void> changePin({
@@ -327,7 +340,18 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> unlock({required String pin}) => throw UnimplementedError();
 
   @override
-  Future<void> resetPin({required String pin, required String confirmPin}) =>
+  Future<void> resetPin({
+    required String pin,
+    required String confirmPin,
+    required String resetToken,
+  }) =>
+      throw UnimplementedError();
+
+  @override
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  }) =>
       throw UnimplementedError();
 
   @override

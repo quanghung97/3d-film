@@ -7,6 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { JournalService } from '@/modules/journal/services/journal.service';
+import { JournalPinReauthService } from '@/modules/journal/services/journal-pin-reauth.service';
 import {
   JOURNAL_PIN_LOCK_DURATION_MS,
   JOURNAL_REAUTH_WINDOW_MS,
@@ -185,6 +186,7 @@ async function buildService(em: unknown) {
       JournalService,
       { provide: EntityManager, useValue: em },
       { provide: HashService, useValue: hashService },
+      { provide: JournalPinReauthService, useValue: { verify: jest.fn() } },
     ],
   }).compile();
   return moduleRef.get(JournalService);
@@ -226,6 +228,52 @@ describe('JournalService', () => {
       await expect(
         service.setPin('user-uuid', { pin: PIN, confirmPin: '000000' }),
       ).rejects.toMatchObject({ code: 'VAL-001', status: 400 });
+    });
+  });
+
+  describe('pin-status', () => {
+    it('reports an account without a PIN as unset and locked-free', async () => {
+      await expect(service.getPinStatus('user-uuid')).resolves.toEqual({
+        set: false,
+        unlocked: false,
+        lockedUntil: null,
+      });
+    });
+
+    it('reports the active unlock window without extending it', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      const before = state.user.journalPinUnlockedUntil;
+
+      await expect(service.getPinStatus('user-uuid')).resolves.toEqual({
+        set: true,
+        unlocked: true,
+        lockedUntil: null,
+      });
+
+      expect(state.user.journalPinUnlockedUntil).toBe(before);
+    });
+
+    it('reports a set PIN that needs unlocking after the idle window', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      state.user.journalPinUnlockedUntil = new Date(Date.now() - 1000);
+
+      await expect(service.getPinStatus('user-uuid')).resolves.toEqual({
+        set: true,
+        unlocked: false,
+        lockedUntil: null,
+      });
+    });
+
+    it('reports the lockout deadline without allowing the PIN through', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      const lockedUntil = new Date(Date.now() + 60_000);
+      state.user.journalPinLockedUntil = lockedUntil;
+
+      const status = await service.getPinStatus('user-uuid');
+
+      expect(status.set).toBe(true);
+      expect(status.unlocked).toBe(false);
+      expect(status.lockedUntil).toBe(lockedUntil.toISOString());
     });
   });
 

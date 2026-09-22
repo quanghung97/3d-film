@@ -18,6 +18,7 @@ import 'package:lifelight/data/journal/models/responses/journal_entry_response.d
 import 'package:lifelight/data/journal/models/responses/journal_pin_change_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_pin_reset_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_pin_set_response.dart';
+import 'package:lifelight/data/journal/models/responses/journal_pin_status_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_unlock_response.dart';
 import 'package:retrofit/retrofit.dart';
 
@@ -35,6 +36,10 @@ abstract class JournalApi {
   Future<ApiResponse<JournalPinSetResponse>> setPin(
     @Body() SetPinRequest request,
   );
+
+  /// Reads the journal PIN gate state without reading journal entries.
+  @GET('/journal/pin/status')
+  Future<ApiResponse<JournalPinStatusResponse>> getPinStatus();
 
   /// Unlocks the journal session with the PIN.
   @POST('/journal/unlock')

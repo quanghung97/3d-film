@@ -73,6 +73,26 @@ void main() {
     expect(response.meta?.hasPrevPage, metaJson['hasPrevPage']);
   });
 
+  test('getPinStatus decodes the PIN gate response', () async {
+    final adapter = _RecordingAdapter(
+      responseBody: {
+        'success': true,
+        'message': 'OK',
+        'data': golden['pinStatusUnlocked'],
+      },
+    );
+    final api = JournalApi(
+      Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+        ..httpClientAdapter = adapter,
+    );
+
+    final response = await api.getPinStatus();
+
+    expect(response.data?.set, isTrue);
+    expect(response.data?.unlocked, isTrue);
+    expect(response.data?.lockedUntil, isNull);
+  });
+
   test('getCalendarMonth decodes the golden calendarMonth list', () async {
     final adapter = _RecordingAdapter(
       responseBody: {

@@ -22,26 +22,10 @@ part 'journal_gate_state.dart';
 ///
 /// ## What "checking" actually does
 ///
-/// It probes a guarded journal endpoint (`getEntries(page: 1, limit: 1)`)
-/// and reads the outcome off `ApiException`, per
-/// `contracts/journal/wire-golden.json` / `journal.service.ts`
-/// `assertUnlocked()`:
-/// - success → [JournalGateUnlocked]
-/// - `VAL-001` / `reason: journal_pin_required` → [JournalGateNeedSetPin]
-///   (no hash set yet)
-/// - `AUTH-013` → [JournalGateNeedUnlock] (hash set, session not unlocked —
-///   an ordinary re-lock, e.g. after the 15-minute idle window)
-/// - `AUTH-004` → [JournalGateLocked] (too many wrong attempts; `lockedUntil`
-///   comes off the exception)
-///
-/// This used to be unsafe: `assertUnlocked()` threw `AUTH-001` for the
-/// "not unlocked yet" case, which is also the code
-/// `AppErrorCodeConstants.requiresForceLogout` uses — so probing before
-/// unlock force-logged the whole app out. The backend now throws the
-/// dedicated `AUTH-013` for that case (deliberately excluded from
-/// `requiresForceLogout`, mapped to `ApiExceptionKind.locked` rather than
-/// `unauthorized`), so the probe is safe. See the regression test asserting
-/// AUTH-013 never reaches a logout path.
+/// It reads the un-gated `GET /journal/pin/status` endpoint. The response
+/// explicitly carries whether a PIN exists, whether the sliding unlock window
+/// is active, and any lockout deadline, so checking the gate never fetches
+/// journal content or relies on error codes from a content endpoint.
 @injectable
 class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
   JournalGateBloc(
@@ -75,30 +59,24 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
   ) async {
     emit(const JournalGateChecking());
     try {
-      await _journalRepository.getEntries(limit: 1);
+      final status = await _journalRepository.getPinStatus();
       if (emit.isDone) return;
-      emit(const JournalGateUnlocked());
-    } on ApiException catch (e) {
-      if (emit.isDone) return;
-      if (e.code == AppErrorCodeConstants.journalUnlockRequired) {
-        emit(const JournalGateNeedUnlock());
-        return;
-      }
-      if (e.code == AppErrorCodeConstants.journalTemporarilyLocked) {
-        _startLockCountdown(e.lockedUntil ?? DateTime.now().toUtc(), emit);
-        return;
-      }
-      if (e.code == AppErrorCodeConstants.validationFailed &&
-          e.meta['reason'] == 'journal_pin_required') {
+      if (!status.set) {
         emit(const JournalGateNeedSetPin());
         return;
       }
-      // An ambiguous/unexpected failure (network hiccup, AUTH-001 dead
-      // session already handled globally by `TokenInterceptor`, ...)
-      // defaults to the set-PIN screen rather than getting stuck on
-      // `checking`. If a PIN turns out to already be set, `setPin`'s own
-      // `journal_pin_already_set` response reconciles this — see
-      // `_submitPin`.
+      final lockedUntil = status.lockedUntil;
+      if (lockedUntil != null) {
+        _startLockCountdown(lockedUntil, emit);
+        return;
+      }
+      if (!status.unlocked) {
+        emit(const JournalGateNeedUnlock());
+        return;
+      }
+      emit(const JournalGateUnlocked());
+    } on ApiException catch (e) {
+      if (emit.isDone) return;
       emit(JournalGateNetworkError(error: e));
     }
   }

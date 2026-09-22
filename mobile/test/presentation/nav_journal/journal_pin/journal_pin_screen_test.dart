@@ -19,6 +19,7 @@ import 'package:lifelight/domain/auth/i_auth_repository.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
@@ -29,7 +30,7 @@ import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_scree
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import '../../../core/analytics/fake_analytics_service.dart';
 
-/// Checking-probe contract (`getEntries`), per
+/// Checking-probe contract (`getPinStatus`), per
 /// `contracts/journal/wire-golden.json` / `journal.service.ts`.
 final _needUnlockError = ApiException.fromResponse(
   const ApiResponse<dynamic>(
@@ -271,15 +272,12 @@ void main() {
 JournalGateBloc _bloc({
   IJournalRepository? journalRepository,
   ISocialAuthService? socialAuthService,
-  IAuthRepository? authRepository,
   AuthBloc? authBloc,
 }) {
   return JournalGateBloc(
     journalRepository ?? _FakeJournalRepository(),
     socialAuthService ?? _FakeSocialAuthService(),
-    authRepository ?? _FakeAuthRepository(),
     authBloc ?? _unauthenticatedAuthBloc(),
-    LocalAuthSessionStore(_InMemorySecureStore()),
     FakeAnalyticsService(),
   );
 }
@@ -371,6 +369,29 @@ final class _FakeJournalRepository implements IJournalRepository {
   int unlockCalls = 0;
 
   @override
+  Future<JournalPinStatus> getPinStatus() async {
+    final error = getEntriesError;
+    if (error == null) {
+      return const JournalPinStatus(set: true, unlocked: true);
+    }
+    if (error.code == 'VAL-001' &&
+        error.meta['reason'] == 'journal_pin_required') {
+      return const JournalPinStatus(set: false, unlocked: false);
+    }
+    if (error.code == 'AUTH-013') {
+      return const JournalPinStatus(set: true, unlocked: false);
+    }
+    if (error.code == 'AUTH-004') {
+      return JournalPinStatus(
+        set: true,
+        unlocked: false,
+        lockedUntil: error.lockedUntil,
+      );
+    }
+    throw error;
+  }
+
+  @override
   Future<void> setPin({required String pin, required String confirmPin}) async {
     setPinCalls++;
   }
@@ -379,6 +400,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> resetPin({
     required String pin,
     required String confirmPin,
+    required String resetToken,
   }) async {}
 
   @override
@@ -386,6 +408,13 @@ final class _FakeJournalRepository implements IJournalRepository {
     unlockCalls++;
     if (unlockError != null) throw unlockError!;
   }
+
+  @override
+  Future<String> reauthenticatePin({
+    required String provider,
+    required String idToken,
+  }) async =>
+      'reset-token';
 
   @override
   Future<void> changePin({

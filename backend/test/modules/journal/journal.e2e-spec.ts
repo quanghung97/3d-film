@@ -100,6 +100,19 @@ describe('Journal (e2e)', () => {
     assertWireGolden('pinRequiredError', res.body);
   });
 
+  it('GET /api/v1/journal/pin/status reports the unset gate without probing entries', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/journal/pin/status')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+
+    expect(res.body.data).toEqual({
+      set: false,
+      unlocked: false,
+      lockedUntil: null,
+    });
+  });
+
   it('POST /api/v1/journal/pin rejects a mismatch -> 400 (VAL-001)', async () => {
     await request(app.getHttpServer())
       .post('/api/v1/journal/pin')
@@ -115,6 +128,8 @@ describe('Journal (e2e)', () => {
       .send({ pin: PIN, confirmPin: PIN })
       .expect(200);
 
+    await expectPinStatus({ set: true, unlocked: true, lockedUntil: null });
+
     const created = await request(app.getHttpServer())
       .post('/api/v1/journal/entries')
       .set('Authorization', `Bearer ${token}`)
@@ -129,6 +144,14 @@ describe('Journal (e2e)', () => {
     expect(Array.isArray(list.body.data)).toBe(true);
     expect(list.body.data.length).toBeGreaterThanOrEqual(1);
   });
+
+  async function expectPinStatus(expected: Record<string, unknown>) {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/journal/pin/status')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(res.body.data).toEqual(expected);
+  }
 
   it('POST /api/v1/journal/unlock locks after 3 wrong attempts -> 423, and stays locked', async () => {
     await request(app.getHttpServer())
@@ -361,6 +384,15 @@ describe('Journal (e2e)', () => {
       assertWireGolden('entriesPageMeta', list.body.meta);
     });
 
+    it('captures the PIN status response', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/v1/journal/pin/status')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .expect(200);
+
+      assertWireGolden('pinStatusUnlocked', res.body.data);
+    });
+
     it('captures the calendar month markers', async () => {
       const month = new Date().toISOString().slice(0, 7);
       const res = await request(app.getHttpServer())
@@ -421,6 +453,16 @@ describe('Journal (e2e)', () => {
 
       expect(res.body.error.code).toBe('AUTH-013');
       assertWireGolden('unlockRequiredError', res.body);
+
+      const status = await request(app.getHttpServer())
+        .get('/api/v1/journal/pin/status')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .expect(200);
+      expect(status.body.data).toEqual({
+        set: true,
+        unlocked: false,
+        lockedUntil: null,
+      });
 
       // Re-unlock so the locked-error spec below starts from a clean counter.
       await request(app.getHttpServer())

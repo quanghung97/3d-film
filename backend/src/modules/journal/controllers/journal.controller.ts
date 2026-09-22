@@ -32,6 +32,7 @@ import {
   ReauthPinDto,
   SetAiOptinDto,
   SetPinDto,
+  JournalPinStatusDto,
   UnlockDto,
   UpdateJournalEntryDto,
 } from '../dto';
@@ -75,6 +76,14 @@ export class JournalController {
     @Body() dto: SetPinDto,
   ): Promise<{ set: true }> {
     return this.journalService.setPin(userId, dto);
+  }
+
+  @Get('pin/status')
+  @ApiOperation({ summary: 'Read the current journal PIN gate status' })
+  @ApiResponse({ status: 200, type: JournalPinStatusDto })
+  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
+  getPinStatus(@CurrentUserId() userId: string): Promise<JournalPinStatusDto> {
+    return this.journalService.getPinStatus(userId);
   }
 
   @Post('unlock')

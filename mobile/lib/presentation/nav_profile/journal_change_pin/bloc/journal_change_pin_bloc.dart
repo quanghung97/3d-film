@@ -36,9 +36,8 @@ class JournalChangePinBloc
   /// Probes the session so a running lockout is reported before the user
   /// types anything.
   ///
-  /// `getEntries` is the cheapest endpoint behind the same gate `changePin`
-  /// sits behind — a locked journal answers `AUTH-004` with its deadline. Any
-  /// other refusal is ignored: this screen's job is the PIN, and a missing
+  /// `getPinStatus` reports a lockout without requiring journal content access.
+  /// Any other status is ignored: this screen's job is the PIN, and a missing
   /// PIN or an expired unlock window are both fine here (a PIN can be changed
   /// while the reading session has idled out).
   Future<void> _onStarted(
@@ -46,15 +45,16 @@ class JournalChangePinBloc
     Emitter<JournalChangePinState> emit,
   ) async {
     try {
-      await _repository.getEntries(limit: 1);
+      final status = await _repository.getPinStatus();
       if (emit.isDone) return;
-      emit(state.copyWith(probing: false));
-    } on ApiException catch (e) {
-      if (emit.isDone) return;
-      if (e.code == AppErrorCodeConstants.journalTemporarilyLocked) {
-        _startLockCountdown(e.lockedUntil, emit);
-        return;
+      final lockedUntil = status.lockedUntil;
+      if (lockedUntil != null) {
+        _startLockCountdown(lockedUntil, emit);
+      } else {
+        emit(state.copyWith(probing: false));
       }
+    } on ApiException {
+      if (emit.isDone) return;
       emit(state.copyWith(probing: false));
     }
   }

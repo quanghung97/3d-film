@@ -12,9 +12,11 @@ import 'package:lifelight/data/journal/models/requests/unlock_request.dart';
 import 'package:lifelight/data/journal/models/requests/update_journal_entry_request.dart';
 import 'package:lifelight/data/journal/models/responses/journal_calendar_day_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_entry_response.dart';
+import 'package:lifelight/data/journal/models/responses/journal_pin_status_response.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
+import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 
 /// Backend-backed implementation of the Journal repository contract.
@@ -23,6 +25,15 @@ class JournalRepositoryImpl implements IJournalRepository {
   JournalRepositoryImpl(this._api);
 
   final JournalApi _api;
+
+  @override
+  Future<JournalPinStatus> getPinStatus() async {
+    try {
+      return (await _api.getPinStatus()).requireData().toEntity();
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
 
   @override
   Future<void> setPin({required String pin, required String confirmPin}) async {
