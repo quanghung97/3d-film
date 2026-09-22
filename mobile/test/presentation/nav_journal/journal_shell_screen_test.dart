@@ -140,7 +140,24 @@ void main() {
     // resolving before the pop, then pop back into the shell.
     journalRepository.getEntriesError = null;
     router.pop();
-    await tester.pumpAndSettle();
+    // Bounded pumps rather than pumpAndSettle: the shell re-probes the gate on
+    // return, and the list it then renders drives its own load, so the tree
+    // does not reliably go quiet.
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 32));
+    }
+
+    // The shell re-probed on return and the gate reports an unlocked session.
+    expect(gateBloc.state, isA<JournalGateUnlocked>());
+
+    // Pop the route the shell re-pushed while the probe was still in flight:
+    // `_openPinGate` had already been entered for the pre-pop NeedSetPin, so
+    // its `await context.push(...)` resolves and re-opens once before the
+    // unlocked state lands. With the gate settled, the tab shows the list.
+    router.pop();
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 32));
+    }
 
     expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
   });

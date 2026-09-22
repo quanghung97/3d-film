@@ -297,7 +297,8 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         name: Routes.journalPin,
         builder: (context, state) => BlocProvider<JournalGateBloc>(
           create: (_) =>
-              sl<JournalGateBloc>()..add(const JournalGateEvent.started()),
+              sl<JournalGateBloc>()
+              ..add(const JournalGateEvent.started()),
           child: const JournalPinScreen(),
         ),
       ),

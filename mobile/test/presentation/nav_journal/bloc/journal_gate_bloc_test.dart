@@ -199,7 +199,9 @@ void main() {
       await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
 
       final state = bloc.state as JournalGateNeedSetPin;
-      expect(state.error, isNotNull);
+      expect(state.error, isA<ApiException>());
+      expect(state.error?.code, AppErrorCodeConstants.validationFailed);
+      expect(state.error?.meta['reason'], 'pin_mismatch');
       expect(state.pin, isEmpty);
     });
 
@@ -305,7 +307,9 @@ void main() {
         );
 
         final state = bloc.state as JournalGateNeedUnlock;
-        expect(state.error, isNotNull);
+        expect(state.error, isA<ApiException>());
+        expect(state.error?.code, AppErrorCodeConstants.validationFailed);
+        expect(state.error?.meta['reason'], 'wrong_pin');
         expect(state.pin, isEmpty);
       },
     );
@@ -383,7 +387,10 @@ void main() {
           (s) => s is JournalGateReauth && s.error != null,
         );
 
+        final state = bloc.state as JournalGateReauth;
         expect(authRepository.loginCalls, 1);
+        expect(state.error, isA<ApiException>());
+        expect(state.error?.message, 'account_mismatch');
         // The mismatched session must never be adopted.
         expect(authBloc.state.user?.id, 'current-user');
       },
@@ -481,7 +488,10 @@ void main() {
 
         expect(journalRepository.resetPinCalls, 1);
         final state = bloc.state as JournalGateReauth;
-        expect(state.error, 'reauth_expired');
+        // The refusal is carried through as the real exception, so the view
+        // can match on the wire contract and localize it.
+        expect(state.error?.code, AppErrorCodeConstants.accessRestricted);
+        expect(state.error?.meta['reason'], 'reauth_required');
       },
     );
 
@@ -528,7 +538,7 @@ void main() {
       );
 
       final state = bloc.state as JournalGateNeedSetPin;
-      expect(state.error, 'SRV-001');
+      expect(state.error?.code, 'SRV-001');
       expect(state.isReset, isTrue);
     });
   });

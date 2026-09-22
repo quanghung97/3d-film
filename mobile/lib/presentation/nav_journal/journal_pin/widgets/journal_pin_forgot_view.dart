@@ -6,6 +6,8 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/app_back_button.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -142,13 +144,18 @@ class JournalPinForgotView extends StatelessWidget {
     );
   }
 
-  String _errorMessage(String code) {
-    if (code == 'account_mismatch') {
+  String _errorMessage(ApiException error) {
+    if (error.message == 'account_mismatch') {
       return l10n.journalReauthAccountMismatchError;
     }
-    if (code == 'reauth_expired') {
+    // The re-auth proof expired (or was never stamped) — matched on the wire
+    // contract rather than a sentinel message, since this one is a real
+    // backend 403. `displayError` would fall back to the generic AUTH-003
+    // copy, which reads as an onboarding/entitlement problem.
+    if (error.code == AppErrorCodeConstants.accessRestricted &&
+        error.meta['reason'] == 'reauth_required') {
       return l10n.journalReauthExpiredError;
     }
-    return l10n.apiErrorGeneric;
+    return error.displayError(l10n);
   }
 }

@@ -40,11 +40,14 @@ class JournalPinHeader extends StatelessWidget {
           ),
         ),
         12.verticalSpace,
-        Text(
-          description,
-          textAlign: TextAlign.center,
-          style: context.textTheme.body.text4Intrinsic.copyWith(
-            color: context.appColors.text.base.white,
+        SizedBox(
+          height: 40.h,
+          child: Text(
+            description,
+            textAlign: TextAlign.center,
+            style: context.textTheme.body.text4Intrinsic.copyWith(
+              color: context.appColors.text.base.white,
+            ),
           ),
         ),
       ],

@@ -121,11 +121,13 @@ class ApiException implements Exception {
     String? errorMessage,
     String? code,
     Map<String, List<String>>? fields,
+    Map<String, dynamic>? meta,
   }) => ApiException._(
     message: errorMessage ?? '',
     errorCode: errorCode ?? 0,
     code: code,
     fields: fields ?? const {},
+    meta: meta ?? const {},
     kind: ApiExceptionKind.client,
   );
 
@@ -178,6 +180,11 @@ class ApiException implements Exception {
     if (code == AppErrorCodeConstants.storeClaimInvalid &&
         kind == ApiExceptionKind.server) {
       return l10n.apiErrorPaymentGatewayUnavailable;
+    }
+
+    final localizedJournalMessage = _localizedJournalMessageForMeta(l10n);
+    if (localizedJournalMessage != null) {
+      return localizedJournalMessage;
     }
 
     final localizedCodeMessage = _localizedMessageForCode(l10n, code);
@@ -414,6 +421,16 @@ class ApiException implements Exception {
 
       AppErrorCodeConstants.internalServerError => l10n.apiErrorServer,
 
+      _ => null,
+    };
+  }
+
+  String? _localizedJournalMessageForMeta(AppLocalizations l10n) {
+    if (code != AppErrorCodeConstants.validationFailed) return null;
+
+    return switch (meta['reason']) {
+      'wrong_pin' => l10n.journalPinWrongError,
+      'pin_mismatch' => l10n.journalPinMismatchError,
       _ => null,
     };
   }

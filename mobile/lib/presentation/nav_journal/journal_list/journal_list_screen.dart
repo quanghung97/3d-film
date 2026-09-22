@@ -69,7 +69,7 @@ class _JournalListScreenState extends State<JournalListScreen> {
     JournalListBloc bloc,
   ) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w),
+      padding: EdgeInsets.symmetric(horizontal: 8.w),
       child: Column(
         key: NavJournalKey.listScreen,
         children: [

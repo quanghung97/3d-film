@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
+import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -221,6 +222,12 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(NavJournalKey.reauthError), findsOneWidget);
+      final toast = tester.widget<Text>(find.byKey(AppToastKey.message));
+      expect(
+        toast.data,
+        'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.',
+      );
+      await tester.pump(const Duration(seconds: 3));
     },
   );
 }
