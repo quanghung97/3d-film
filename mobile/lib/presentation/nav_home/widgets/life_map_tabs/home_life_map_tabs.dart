@@ -17,56 +17,63 @@ class HomeLifeMapTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AuthBloc, AuthState>(
-      buildWhen: (previous, current) => previous != current,
+    return BlocBuilder<InterpretationDeepDiveBloc, InterpretationDeepDiveState>(
+      buildWhen: (previous, current) => previous.domain != current.domain,
       builder: (context, state) {
-        final user = state.user;
-        final isPro = user?.isPro ?? false;
-        final userInterests = user?.interests ?? [];
-        final lifeMapTabs = InterpretationDomain.lifeMapTabs(userInterests);
+        final currentDomain = state.domain ?? InterpretationDomain.summary;
 
-        return BlocSelector<
-          InterpretationDeepDiveBloc,
-          InterpretationDeepDiveState,
-          InterpretationDomain
-        >(
-          selector: (state) {
-            return state.domain ?? InterpretationDomain.summary;
-          },
-          builder: (context, domain) {
-            return AppSegmentedTabs(
-              scrollable: true,
-              isTransparent: true,
-              items: [
-                for (final interest in lifeMapTabs)
-                  AppSegmentedTabItem(
-                    label: interest.displayName(l10n),
-                    itemKey: HomeKey.lifeMapValues(interest.name),
-                    needPro: _getNeedPro(
+        return BlocBuilder<AuthBloc, AuthState>(
+          buildWhen: (previous, current) => previous != current,
+          builder: (context, state) {
+            final user = state.user;
+            final isPro = user?.isPro ?? false;
+            final userInterests = user?.interests ?? [];
+            final lifeMapTabs = InterpretationDomain.lifeMapTabs(userInterests);
+
+            return BlocSelector<
+              InterpretationDeepDiveBloc,
+              InterpretationDeepDiveState,
+              InterpretationDomain
+            >(
+              selector: (state) {
+                return state.domain ?? InterpretationDomain.summary;
+              },
+              builder: (context, domain) {
+                return AppSegmentedTabs(
+                  scrollable: true,
+                  isTransparent: true,
+                  items: [
+                    for (final interest in lifeMapTabs)
+                      AppSegmentedTabItem(
+                        label: interest.displayName(l10n),
+                        itemKey: HomeKey.lifeMapValues(interest.name),
+                        needPro: _getNeedPro(
+                          isPro: isPro,
+                          userInterests: userInterests,
+                          interest: interest,
+                        ),
+                      ),
+                  ],
+                  selectedIndex: lifeMapTabs.indexOf(currentDomain),
+                  onChanged: (index) async {
+                    final interest = lifeMapTabs[index];
+                    final needPro = _getNeedPro(
                       isPro: isPro,
                       userInterests: userInterests,
                       interest: interest,
-                    ),
-                  ),
-              ],
-              selectedIndex: lifeMapTabs.indexOf(domain),
-              onChanged: (index) async {
-                final interest = lifeMapTabs[index];
-                final needPro = _getNeedPro(
-                  isPro: isPro,
-                  userInterests: userInterests,
-                  interest: interest,
-                );
-                if (needPro) {
-                  context.push(Routes.paywall).then((val) {
-                    if (val == true) {
-                      onTabChanged(interest);
-                    }
-                  });
+                    );
+                    if (needPro) {
+                      context.push(Routes.paywall).then((val) {
+                        if (val == true) {
+                          onTabChanged(interest);
+                        }
+                      });
 
-                  return;
-                }
-                onTabChanged(interest);
+                      return;
+                    }
+                    onTabChanged(interest);
+                  },
+                );
               },
             );
           },

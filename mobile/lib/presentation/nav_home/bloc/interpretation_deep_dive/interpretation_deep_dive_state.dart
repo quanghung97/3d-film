@@ -9,8 +9,8 @@ abstract class InterpretationDeepDiveState with _$InterpretationDeepDiveState {
     /// Domain currently represented by [interpretation].
     InterpretationDomain? domain,
 
-    /// Latest successful interpretation, retained during same-domain refresh.
-    Interpretation? interpretation,
+    /// Mapping of interpretation domains to their latest successful interpretations.
+    Map<InterpretationDomain, Interpretation>? mapInterpretation,
   }) = _InterpretationDeepDiveState;
 }
 
@@ -20,5 +20,15 @@ extension InterpretationDeepDiveStateX on InterpretationDeepDiveState {
       status == AppBlocStatus.loading || status == AppBlocStatus.refreshing;
 
   /// Whether a successful interpretation is available to render.
-  bool get hasData => status == AppBlocStatus.success && interpretation != null;
+  bool get hasData =>
+      status == AppBlocStatus.success &&
+      (mapInterpretation?.containsKey(domain) ?? false);
+
+  Interpretation? get currentInterpretation {
+    try {
+      return mapInterpretation?[domain];
+    } catch (_) {
+      return null;
+    }
+  }
 }

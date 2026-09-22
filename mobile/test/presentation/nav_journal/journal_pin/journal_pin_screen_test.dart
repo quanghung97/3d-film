@@ -237,10 +237,10 @@ void main() {
     expect(bloc.state, isA<JournalGateNeedUnlock>());
   });
 
-  testWidgets('forgot-PIN signs the user out so they can re-authenticate', (
+  testWidgets('forgot-PIN re-authenticates in place before resetting', (
     tester,
   ) async {
-    final authBloc = await _authenticatedAuthBloc(userId: 'current-user');
+    final authBloc = await _authenticatedAuthBloc(userId: 'reauth-user');
     addTearDown(authBloc.close);
     final bloc = _bloc(
       authBloc: authBloc,
@@ -254,16 +254,17 @@ void main() {
 
     await tester.tap(find.byKey(NavJournalKey.forgotPinButton));
     await tester.pumpAndSettle();
-    expect(find.byKey(NavJournalKey.signinToResetPinButton), findsOneWidget);
+    expect(find.byKey(NavJournalKey.reauthGoogleButton), findsOneWidget);
+    expect(find.byKey(NavJournalKey.reauthFacebookButton), findsOneWidget);
 
-    await tester.tap(find.byKey(NavJournalKey.signinToResetPinButton));
-    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavJournalKey.reauthGoogleButton));
+    await bloc.stream.firstWhere((state) => state is JournalGateNeedSetPin);
+    await tester.pump();
 
-    // Resetting the PIN needs a fresh IdP sign-in. Signing out is the whole
-    // job — the router's unauthenticated redirect takes it from there, so the
-    // screen picks no provider of its own.
-    await authBloc.stream.firstWhere((state) => state.user == null);
-    expect(authBloc.state.user, isNull);
+    final state = bloc.state as JournalGateNeedSetPin;
+    expect(state.isReset, isTrue);
+    expect(authBloc.state.user?.id, 'reauth-user');
+    expect(find.byKey(NavJournalKey.pinKeypad), findsOneWidget);
   });
 }
 
@@ -279,19 +280,22 @@ JournalGateBloc _bloc({
     authRepository ?? _FakeAuthRepository(),
     authBloc ?? _unauthenticatedAuthBloc(),
     LocalAuthSessionStore(_InMemorySecureStore()),
-      FakeAnalyticsService(),
+    FakeAnalyticsService(),
   );
 }
 
-Widget _harness(JournalGateBloc bloc, {AuthBloc? authBloc}) => ScreenUtilPlusInit(
+Widget _harness(
+  JournalGateBloc bloc, {
+  AuthBloc? authBloc,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     navigatorKey: rootNavigatorKey,
     theme: AppTheme.western,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    // The forgot-PIN view signs the user out through `AuthBloc`; in the app
-    // it is provided far above this screen.
+    // The forgot-PIN view adopts the re-authenticated session through the
+    // app-scoped `AuthBloc`; in the app it is provided far above this screen.
     home: MultiBlocProvider(
       providers: [
         BlocProvider<JournalGateBloc>.value(value: bloc),
@@ -303,7 +307,6 @@ Widget _harness(JournalGateBloc bloc, {AuthBloc? authBloc}) => ScreenUtilPlusIni
 );
 
 AuthBloc _unauthenticatedAuthBloc() => AuthBloc(
-  // Not the "unused" one: the forgot-PIN spec really signs out through here.
   _FakeAuthRepository(),
   LocalAuthSessionStore(_InMemorySecureStore()),
   _UnusedUserRepository(),
@@ -455,7 +458,6 @@ final class _FakeAuthRepository implements IAuthRepository {
     String? fullName,
   }) async => _sessionFor('reauth-user');
 }
-
 
 final class _UnusedUserRepository implements IUserRepository {
   @override

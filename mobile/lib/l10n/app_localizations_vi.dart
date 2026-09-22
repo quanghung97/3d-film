@@ -1099,9 +1099,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get journalForgotPin => 'Quên mã PIN?';
 
   @override
-  String get journalSigninToResetPinButton => 'Đăng nhập để đặt lại PIN';
-
-  @override
   String get journalResetPinAppBarTitle => 'Đặt lại mã sổ ghi';
 
   @override

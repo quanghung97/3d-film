@@ -10,12 +10,14 @@ class SocialLoginButton extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.onPressed,
+    this.buttonKey,
     super.key,
   });
 
   final String label;
   final SvgGenImage icon;
   final VoidCallback? onPressed;
+  final Key? buttonKey;
 
   @override
   Widget build(BuildContext context) {
@@ -25,6 +27,7 @@ class SocialLoginButton extends StatelessWidget {
       child: AppButton(
         variant: AppButtonVariant.outline,
         onPressed: onPressed,
+        buttonKey: buttonKey,
         leading: icon.svg(width: 20.r, height: 20.r),
         label: label,
       ),

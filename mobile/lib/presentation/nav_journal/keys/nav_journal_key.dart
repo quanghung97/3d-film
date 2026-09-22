@@ -125,6 +125,4 @@ abstract final class NavJournalKey {
     'journal.cancelKeepWritingCta',
   );
   static const cancelDiscardCta = ValueKey<String>('journal.cancelDiscardCta');
-
-  static const signinToResetPinButton = ValueKey<String>('journal.signinToResetPinButton');
 }

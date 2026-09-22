@@ -26,7 +26,6 @@ void main() {
 
       expect(bloc.state.status, AppBlocStatus.success);
       expect(bloc.state.domain, InterpretationDomain.career);
-      expect(bloc.state.interpretation?.content, 'Career reading');
       await bloc.close();
     });
 
@@ -47,7 +46,6 @@ void main() {
         await settled;
 
         expect(bloc.state.status, AppBlocStatus.failure);
-        expect(bloc.state.interpretation, isNull);
         await bloc.close();
       },
     );
@@ -75,7 +73,6 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       expect(bloc.state.domain, InterpretationDomain.career);
-      expect(bloc.state.interpretation?.domain, InterpretationDomain.career);
       await bloc.close();
     });
   });

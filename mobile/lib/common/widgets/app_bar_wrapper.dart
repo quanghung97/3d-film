@@ -20,6 +20,7 @@ class AppBarWrapper extends StatelessWidget {
     this.hasLeading = true,
     this.padding,
     this.needCenterTitle = true,
+    this.backButtonKey,
     super.key,
   });
 
@@ -40,6 +41,7 @@ class AppBarWrapper extends StatelessWidget {
   final EdgeInsetsGeometry? padding;
 
   final bool needCenterTitle;
+  final Key? backButtonKey;
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +57,7 @@ class AppBarWrapper extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: AppBackButton(
-                key: AppBarWrapperKey.backButton,
+                key: backButtonKey ?? AppBarWrapperKey.backButton,
                 onPressed: onBack,
               ),
             ),

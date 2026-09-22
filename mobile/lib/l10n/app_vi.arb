@@ -427,7 +427,6 @@
   "@journalLockedBackHome": {"description": "G-05 primary action"},
   "journalForgotPin": "Quên mã PIN?",
   "@journalForgotPin": {"description": "Link shown on G-04/G-05 to start forgot-PIN re-auth"},
-  "journalSigninToResetPinButton": "Đăng nhập để đặt lại PIN",
   "journalResetPinAppBarTitle": "Đặt lại mã sổ ghi",
   "@journalResetPinAppBarTitle": {"description": "G-06 app bar title"},
   "journalResetPinTitle": "Đặt lại mã PIN của bạn",

@@ -27,19 +27,18 @@ void main() {
     });
   });
 
-  testWidgets('signing in to reset the PIN signs the user out', (tester) async {
+  testWidgets('offers provider buttons for re-authentication', (tester) async {
     final authBloc = TestAuthBloc();
     addTearDown(authBloc.close);
 
     await _pumpForgotView(tester, authBloc);
 
-    await tester.tap(find.byKey(NavJournalKey.signinToResetPinButton));
-    await tester.pumpAndSettle();
-
-    // Resetting the PIN needs a fresh IdP sign-in, and the login screen is
-    // already reached by the unauthenticated redirect — so signing out is the
-    // whole job. Navigating here as well would race that redirect.
-    expect(authBloc.dispatchedEvents.whereType<AuthLoggedOut>(), hasLength(1));
+    expect(find.byKey(NavJournalKey.reauthGoogleButton), findsOneWidget);
+    expect(find.byKey(NavJournalKey.reauthFacebookButton), findsOneWidget);
+    // Apple is intentionally platform-gated; Google and Facebook are the
+    // provider buttons available on the host running this widget suite.
+    expect(find.byKey(NavJournalKey.reauthAppleButton), findsNothing);
+    expect(authBloc.dispatchedEvents.whereType<AuthLoggedOut>(), isEmpty);
   });
 
   testWidgets('the back button returns to the previous screen', (tester) async {
@@ -54,7 +53,7 @@ void main() {
     // The route is gone, so the previous screen is showing again. Asserted on
     // the forgot view's own button rather than the previous screen's key,
     // which stays in the tree while merely covered.
-    expect(find.byKey(NavJournalKey.signinToResetPinButton), findsNothing);
+    expect(find.byKey(NavJournalKey.reauthGoogleButton), findsNothing);
     expect(find.byKey(_previousScreenKey), findsOneWidget);
     // Backing out is not a sign-out: the user changed their mind about
     // resetting, and their session is untouched.
@@ -64,8 +63,8 @@ void main() {
 
 Future<void> _pumpForgotView(WidgetTester tester, TestAuthBloc authBloc) async {
   final router = GoRouter(
-    // The view reads the context-free global `l10n`, which resolves through
-    // `rootNavigatorKey` — without it the build throws on a null context.
+    // Keep the same root navigator setup as the app route while exercising
+    // the local-context localization lookup used by the view.
     navigatorKey: rootNavigatorKey,
     initialLocation: '/previous',
     routes: [

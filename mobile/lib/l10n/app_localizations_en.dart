@@ -1091,9 +1091,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalForgotPin => 'Forgot PIN?';
 
   @override
-  String get journalSigninToResetPinButton => 'Sign in to reset';
-
-  @override
   String get journalResetPinAppBarTitle => 'Reset Ledger Code';
 
   @override

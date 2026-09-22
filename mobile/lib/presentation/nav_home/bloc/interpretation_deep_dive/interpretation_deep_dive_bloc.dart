@@ -50,16 +50,14 @@ class InterpretationDeepDiveBloc
     bool isRefresh = false,
   }) async {
     final requestVersion = ++_requestVersion;
-    final keepCurrentInterpretation = state.domain == domain;
-    emit(
-      state.copyWith(
-        status: isRefresh && keepCurrentInterpretation
-            ? AppBlocStatus.refreshing
-            : AppBlocStatus.loading,
-        domain: domain,
-        interpretation: keepCurrentInterpretation ? state.interpretation : null,
-      ),
-    );
+
+    //* If exist data for the current domain, return directly without reloading.
+    if ((state.mapInterpretation ?? {}).containsKey(domain)) {
+      emit(state.copyWith(status: AppBlocStatus.success, domain: domain));
+      return;
+    }
+
+    emit(state.copyWith(status: AppBlocStatus.loading, domain: domain));
 
     try {
       final interpretation = await _repository.getDeepDive(domain: domain);
@@ -68,7 +66,10 @@ class InterpretationDeepDiveBloc
         state.copyWith(
           status: AppBlocStatus.success,
           domain: domain,
-          interpretation: interpretation,
+          mapInterpretation: {
+            ...?state.mapInterpretation,
+            domain: interpretation,
+          },
         ),
       );
     } on ApiException {
@@ -77,9 +78,7 @@ class InterpretationDeepDiveBloc
         state.copyWith(
           status: AppBlocStatus.failure,
           domain: domain,
-          interpretation: keepCurrentInterpretation
-              ? state.interpretation
-              : null,
+          mapInterpretation: state.mapInterpretation,
         ),
       );
     }

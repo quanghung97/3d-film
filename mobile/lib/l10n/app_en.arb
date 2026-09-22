@@ -631,7 +631,6 @@
   "@journalLockedBackHome": {"description": "G-05 primary action"},
   "journalForgotPin": "Forgot PIN?",
   "@journalForgotPin": {"description": "Link shown on G-04/G-05 to start forgot-PIN re-auth"},
-  "journalSigninToResetPinButton": "Sign in to reset",
   "journalResetPinAppBarTitle": "Reset Ledger Code",
   "@journalResetPinAppBarTitle": {"description": "G-06 app bar title"},
   "journalResetPinTitle": "Reset Your PIN",

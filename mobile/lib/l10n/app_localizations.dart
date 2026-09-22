@@ -1976,12 +1976,6 @@ abstract class AppLocalizations {
   /// **'Forgot PIN?'**
   String get journalForgotPin;
 
-  /// No description provided for @journalSigninToResetPinButton.
-  ///
-  /// In en, this message translates to:
-  /// **'Sign in to reset'**
-  String get journalSigninToResetPinButton;
-
   /// G-06 app bar title
   ///
   /// In en, this message translates to:

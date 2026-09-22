@@ -24,6 +24,11 @@ abstract final class HomeKey {
   /// The scrolling body of the Home tab.
   static const homeContent = ValueKey<String>('home.homeContent');
 
+  /// The rendered interpretation card in the Life Map tab.
+  static const lifeMapDomainContent = ValueKey<String>(
+    'home.lifeMap.domainContent',
+  );
+
   /// The ribbon heading above the transit list.
   static const transitOverviewBanner = ValueKey<String>(
     'home.transitOverviewBanner',

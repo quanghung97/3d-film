@@ -423,8 +423,8 @@ mixin _$InterpretationDeepDiveState {
 
 /// Async state of the current interpretation request.
  AppBlocStatus get status;/// Domain currently represented by [interpretation].
- InterpretationDomain? get domain;/// Latest successful interpretation, retained during same-domain refresh.
- Interpretation? get interpretation;
+ InterpretationDomain? get domain;/// Mapping of interpretation domains to their latest successful interpretations.
+ Map<InterpretationDomain, Interpretation>? get mapInterpretation;
 /// Create a copy of InterpretationDeepDiveState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -436,20 +436,20 @@ $InterpretationDeepDiveStateCopyWith<InterpretationDeepDiveState> get copyWith =
 @override
 bool operator ==(Object other) {
   final _this = this as InterpretationDeepDiveState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.domain, _this.domain) || other.domain == _this.domain)&&(identical(other.interpretation, _this.interpretation) || other.interpretation == _this.interpretation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is InterpretationDeepDiveState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.domain, _this.domain) || other.domain == _this.domain)&&const DeepCollectionEquality().equals(other.mapInterpretation, _this.mapInterpretation));
 }
 
 
 @override
 int get hashCode {
   final _this = this as InterpretationDeepDiveState;
-  return Object.hash(runtimeType,_this.status,_this.domain,_this.interpretation);
+  return Object.hash(runtimeType,_this.status,_this.domain,const DeepCollectionEquality().hash(_this.mapInterpretation));
 }
 
 @override
 String toString() {
   final _this = this as InterpretationDeepDiveState;
-  return 'InterpretationDeepDiveState(status: ${_this.status}, domain: ${_this.domain}, interpretation: ${_this.interpretation})';
+  return 'InterpretationDeepDiveState(status: ${_this.status}, domain: ${_this.domain}, mapInterpretation: ${_this.mapInterpretation})';
 }
 
 
@@ -460,11 +460,11 @@ abstract mixin class $InterpretationDeepDiveStateCopyWith<$Res>  {
   factory $InterpretationDeepDiveStateCopyWith(InterpretationDeepDiveState value, $Res Function(InterpretationDeepDiveState) _then) = _$InterpretationDeepDiveStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, InterpretationDomain? domain, Interpretation? interpretation
+ AppBlocStatus status, InterpretationDomain? domain, Map<InterpretationDomain, Interpretation>? mapInterpretation
 });
 
 
-$InterpretationCopyWith<$Res>? get interpretation;
+
 
 }
 /// @nodoc
@@ -477,27 +477,15 @@ class _$InterpretationDeepDiveStateCopyWithImpl<$Res>
 
 /// Create a copy of InterpretationDeepDiveState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? domain = freezed,Object? interpretation = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? domain = freezed,Object? mapInterpretation = freezed,}) {
   return _then(InterpretationDeepDiveState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,domain: freezed == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
-as InterpretationDomain?,interpretation: freezed == interpretation ? _self.interpretation : interpretation // ignore: cast_nullable_to_non_nullable
-as Interpretation?,
+as InterpretationDomain?,mapInterpretation: freezed == mapInterpretation ? _self.mapInterpretation : mapInterpretation // ignore: cast_nullable_to_non_nullable
+as Map<InterpretationDomain, Interpretation>?,
   ));
 }
-/// Create a copy of InterpretationDeepDiveState
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$InterpretationCopyWith<$Res>? get interpretation {
-    if (_self.interpretation == null) {
-    return null;
-  }
 
-  return $InterpretationCopyWith<$Res>(_self.interpretation!, (value) {
-    return _then(_self.copyWith(interpretation: value));
-  });
-}
 }
 
 
@@ -579,10 +567,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  InterpretationDomain? domain,  Interpretation? interpretation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  InterpretationDomain? domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InterpretationDeepDiveState() when $default != null:
-return $default(_that.status,_that.domain,_that.interpretation);case _:
+return $default(_that.status,_that.domain,_that.mapInterpretation);case _:
   return orElse();
 
 }
@@ -600,10 +588,10 @@ return $default(_that.status,_that.domain,_that.interpretation);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  InterpretationDomain? domain,  Interpretation? interpretation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  InterpretationDomain? domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation)  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationDeepDiveState():
-return $default(_that.status,_that.domain,_that.interpretation);case _:
+return $default(_that.status,_that.domain,_that.mapInterpretation);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -620,10 +608,10 @@ return $default(_that.status,_that.domain,_that.interpretation);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  InterpretationDomain? domain,  Interpretation? interpretation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  InterpretationDomain? domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation)?  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationDeepDiveState() when $default != null:
-return $default(_that.status,_that.domain,_that.interpretation);case _:
+return $default(_that.status,_that.domain,_that.mapInterpretation);case _:
   return null;
 
 }
@@ -635,15 +623,24 @@ return $default(_that.status,_that.domain,_that.interpretation);case _:
 
 
 class _InterpretationDeepDiveState implements InterpretationDeepDiveState {
-  const _InterpretationDeepDiveState({this.status = AppBlocStatus.initial, this.domain, this.interpretation});
+  const _InterpretationDeepDiveState({this.status = AppBlocStatus.initial, this.domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation}): _mapInterpretation = mapInterpretation;
   
 
 /// Async state of the current interpretation request.
 @override@JsonKey() final  AppBlocStatus status;
 /// Domain currently represented by [interpretation].
 @override final  InterpretationDomain? domain;
-/// Latest successful interpretation, retained during same-domain refresh.
-@override final  Interpretation? interpretation;
+/// Mapping of interpretation domains to their latest successful interpretations.
+ final  Map<InterpretationDomain, Interpretation>? _mapInterpretation;
+/// Mapping of interpretation domains to their latest successful interpretations.
+@override Map<InterpretationDomain, Interpretation>? get mapInterpretation {
+  final value = _mapInterpretation;
+  if (value == null) return null;
+  if (_mapInterpretation is EqualUnmodifiableMapView) return _mapInterpretation;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
 
 /// Create a copy of InterpretationDeepDiveState
 /// with the given fields replaced by the non-null parameter values.
@@ -655,18 +652,18 @@ _$InterpretationDeepDiveStateCopyWith<_InterpretationDeepDiveState> get copyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InterpretationDeepDiveState&&(identical(other.status, status) || other.status == status)&&(identical(other.domain, domain) || other.domain == domain)&&(identical(other.interpretation, interpretation) || other.interpretation == interpretation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _InterpretationDeepDiveState&&(identical(other.status, status) || other.status == status)&&(identical(other.domain, domain) || other.domain == domain)&&const DeepCollectionEquality().equals(other.mapInterpretation, _mapInterpretation));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,domain,interpretation);
+    return Object.hash(runtimeType,status,domain,const DeepCollectionEquality().hash(_mapInterpretation));
 }
 
 @override
 String toString() {
-    return 'InterpretationDeepDiveState(status: $status, domain: $domain, interpretation: $interpretation)';
+    return 'InterpretationDeepDiveState(status: $status, domain: $domain, mapInterpretation: $mapInterpretation)';
 }
 
 
@@ -677,11 +674,11 @@ abstract mixin class _$InterpretationDeepDiveStateCopyWith<$Res> implements $Int
   factory _$InterpretationDeepDiveStateCopyWith(_InterpretationDeepDiveState value, $Res Function(_InterpretationDeepDiveState) _then) = __$InterpretationDeepDiveStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, InterpretationDomain? domain, Interpretation? interpretation
+ AppBlocStatus status, InterpretationDomain? domain, Map<InterpretationDomain, Interpretation>? mapInterpretation
 });
 
 
-@override $InterpretationCopyWith<$Res>? get interpretation;
+
 
 }
 /// @nodoc
@@ -694,28 +691,16 @@ class __$InterpretationDeepDiveStateCopyWithImpl<$Res>
 
 /// Create a copy of InterpretationDeepDiveState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? domain = freezed,Object? interpretation = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? domain = freezed,Object? mapInterpretation = freezed,}) {
   return _then(_InterpretationDeepDiveState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,domain: freezed == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
-as InterpretationDomain?,interpretation: freezed == interpretation ? _self.interpretation : interpretation // ignore: cast_nullable_to_non_nullable
-as Interpretation?,
+as InterpretationDomain?,mapInterpretation: freezed == mapInterpretation ? _self._mapInterpretation : mapInterpretation // ignore: cast_nullable_to_non_nullable
+as Map<InterpretationDomain, Interpretation>?,
   ));
 }
 
-/// Create a copy of InterpretationDeepDiveState
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$InterpretationCopyWith<$Res>? get interpretation {
-    if (_self.interpretation == null) {
-    return null;
-  }
 
-  return $InterpretationCopyWith<$Res>(_self.interpretation!, (value) {
-    return _then(_self.copyWith(interpretation: value));
-  });
-}
 }
 
 // dart format on
