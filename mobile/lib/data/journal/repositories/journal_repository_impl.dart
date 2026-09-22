@@ -2,6 +2,7 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/journal/apis/journal_api.dart';
+import 'package:lifelight/data/journal/models/requests/change_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/create_journal_entry_request.dart';
 import 'package:lifelight/data/journal/models/requests/reset_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/set_pin_request.dart';
@@ -52,6 +53,25 @@ class JournalRepositoryImpl implements IJournalRepository {
     try {
       (await _api.resetPin(
         ResetPinRequest(pin: pin, confirmPin: confirmPin),
+      )).requireData();
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> changePin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  }) async {
+    try {
+      (await _api.changePin(
+        ChangePinRequest(
+          currentPin: currentPin,
+          newPin: newPin,
+          confirmNewPin: confirmNewPin,
+        ),
       )).requireData();
     } catch (error, stackTrace) {
       throw ApiException.error(error, stackTrace);

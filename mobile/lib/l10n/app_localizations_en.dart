@@ -1106,6 +1106,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.';
 
   @override
+  String get journalChangePinTitle => 'Change journal PIN';
+
+  @override
+  String get journalChangePinCurrentStep => 'Enter your current PIN';
+
+  @override
+  String get journalChangePinNewStep => 'Enter a new PIN';
+
+  @override
+  String get journalChangePinConfirmStep => 'Re-enter the new PIN';
+
+  @override
+  String get journalChangePinMismatchError =>
+      'Those PINs do not match. Enter the new PIN again.';
+
+  @override
+  String get journalChangePinWrongCurrentError =>
+      'That is not your current PIN.';
+
+  @override
+  String get journalChangePinSuccess => 'Your journal PIN has been changed.';
+
+  @override
+  String get journalChangePinForgotCta => 'Forgot your PIN?';
+
+  @override
   String get journalReauthExpiredError =>
       'That sign-in took too long to confirm. Sign in again to reset your PIN.';
 

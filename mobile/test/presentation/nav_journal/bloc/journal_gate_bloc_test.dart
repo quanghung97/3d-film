@@ -358,6 +358,39 @@ void main() {
       expect(bloc.state, isA<JournalGateReauth>());
     });
 
+    test('forgotPinRequested from an UNLOCKED session goes to reauth', () async {
+      // Entry point: Profile → change-PIN sheet → "Forgot your PIN?". The
+      // session is unlocked there (the user is deep in the app), so gating on
+      // needUnlock/locked alone would make that link silently do nothing.
+      final bloc = _bloc(
+        journalRepository: _FakeJournalRepository(getEntriesError: null),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateUnlocked);
+
+      bloc.add(const JournalGateEvent.forgotPinRequested());
+      await bloc.stream.firstWhere((s) => s is JournalGateReauth);
+
+      expect(bloc.state, isA<JournalGateReauth>());
+    });
+
+    test('forgotPinRequested is ignored mid-set-PIN', () async {
+      // Still guarded: the forgot flow ENDS in set-a-new-PIN, so accepting it
+      // from there would loop the user back to where they already are.
+      final bloc = _bloc(
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needSetPinError,
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+      bloc.add(const JournalGateEvent.forgotPinRequested());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state, isA<JournalGateNeedSetPin>());
+    });
+
     test(
       'reauth with a DIFFERENT account does not adopt the session and reports a mismatch',
       () async {
@@ -681,6 +714,13 @@ final class _FakeJournalRepository implements IJournalRepository {
     resetPinCalls++;
     if (resetPinError != null) throw resetPinError!;
   }
+
+  @override
+  Future<void> changePin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> unlock({required String pin}) async {

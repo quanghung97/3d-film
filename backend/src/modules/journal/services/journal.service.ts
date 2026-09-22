@@ -17,6 +17,7 @@ import {
 import type {
   CalendarDayDto,
   CalendarMonthQueryDto,
+  ChangePinDto,
   CreateJournalEntryDto,
   JournalEntryDto,
   ListJournalEntriesQueryDto,
@@ -108,6 +109,55 @@ export class JournalService {
     return { reset: true };
   }
 
+  /**
+   * PATCH /journal/pin — change the PIN (UC-JOUR-W-03).
+   *
+   * Proves knowledge of the CURRENT PIN instead of a fresh re-auth, so unlike
+   * `resetPin()` it needs no re-auth stamp. It is therefore a second
+   * PIN-guessing surface and shares `unlock()`'s lockout budget via
+   * `registerWrongPin()`.
+   *
+   * Deliberately does NOT touch `journalPinUnlockedUntil` (S-07-01 §4a):
+   * changing a PIN is not a re-authentication, so the session the user is
+   * already in continues exactly as it was.
+   */
+  async changePin(
+    userId: string,
+    dto: ChangePinDto,
+  ): Promise<{ changed: true }> {
+    const user = await this.requireUser(userId);
+    if (!user.journalPinHash) {
+      throw new AppException('VAL-001', 400, {
+        reason: 'journal_pin_required',
+      });
+    }
+    // Before the hash comparison: a locked journal is a hard gate, and
+    // comparing first would leak one bit per request during the lockout.
+    if (this.isLocked(user)) {
+      throw this.lockedException(user);
+    }
+
+    const matches = await this.hashService.comparePassword(
+      dto.currentPin,
+      user.journalPinHash,
+    );
+    if (!matches) {
+      await this.registerWrongPin(user, 'wrong_current_pin');
+    }
+
+    // After the current-PIN check, so a typo in the confirmation field is not
+    // a way to probe whether the current PIN was right. It is the caller's own
+    // mistake, not a guess, so it never costs a lockout attempt.
+    if (dto.newPin !== dto.confirmNewPin) {
+      throw new AppException('VAL-001', 400, { reason: 'pin_mismatch' });
+    }
+
+    user.journalPinHash = await this.hashService.hashPassword(dto.newPin);
+    user.journalPinWrongAttempts = 0;
+    await this.em.flush();
+    return { changed: true };
+  }
+
   /** POST /journal/unlock — unlock the journal session with the PIN. */
   async unlock(userId: string, dto: UnlockDto): Promise<{ unlocked: true }> {
     const user = await this.requireUser(userId);
@@ -125,21 +175,7 @@ export class JournalService {
       user.journalPinHash,
     );
     if (!matches) {
-      // MED-16: the counter lives on the user row (`journal_pin_wrong_attempts`)
-      // instead of a process-local Map — survives a restart and is shared
-      // across instances.
-      const attempts = user.journalPinWrongAttempts + 1;
-      if (attempts >= JOURNAL_PIN_MAX_WRONG_ATTEMPTS) {
-        user.journalPinLockedUntil = new Date(
-          Date.now() + JOURNAL_PIN_LOCK_DURATION_MS,
-        );
-        user.journalPinWrongAttempts = 0;
-        await this.em.flush();
-        throw this.lockedException(user);
-      }
-      user.journalPinWrongAttempts = attempts;
-      await this.em.flush();
-      throw new AppException('VAL-001', 401, { reason: 'wrong_pin' });
+      await this.registerWrongPin(user, 'wrong_pin');
     }
 
     // Correct PIN — clear any accumulated attempts and grant a sliding unlock
@@ -339,6 +375,36 @@ export class JournalService {
       !!user.journalPinLockedUntil &&
       user.journalPinLockedUntil.getTime() > Date.now()
     );
+  }
+
+  /**
+   * Records one wrong PIN guess and always throws — never returns.
+   *
+   * Shared by `unlock()` and `changePin()` on purpose: they are two doors onto
+   * the same secret, so they must draw from ONE budget. With a counter each,
+   * an attacker would get `JOURNAL_PIN_MAX_WRONG_ATTEMPTS` tries per door
+   * instead of in total.
+   *
+   * MED-16: the counter lives on the user row (`journal_pin_wrong_attempts`)
+   * rather than a process-local Map, so it survives a restart and is shared
+   * across instances.
+   *
+   * @param reason the VAL-001 discriminator for the caller's surface
+   *   (`wrong_pin` for unlock, `wrong_current_pin` for change).
+   */
+  private async registerWrongPin(user: User, reason: string): Promise<never> {
+    const attempts = user.journalPinWrongAttempts + 1;
+    if (attempts >= JOURNAL_PIN_MAX_WRONG_ATTEMPTS) {
+      user.journalPinLockedUntil = new Date(
+        Date.now() + JOURNAL_PIN_LOCK_DURATION_MS,
+      );
+      user.journalPinWrongAttempts = 0;
+      await this.em.flush();
+      throw this.lockedException(user);
+    }
+    user.journalPinWrongAttempts = attempts;
+    await this.em.flush();
+    throw new AppException('VAL-001', 401, { reason });
   }
 
   /**

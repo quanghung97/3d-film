@@ -422,6 +422,127 @@ describe('JournalService', () => {
     });
   });
 
+  /**
+   * UC-JOUR-W-03 change PIN. Distinct from resetPin: it proves knowledge of the
+   * CURRENT pin rather than a fresh re-auth, so it is a second PIN-guessing
+   * surface and must share unlock()'s lockout budget — a separate counter
+   * would hand an attacker 6 tries instead of 3.
+   */
+  describe('change-pin', () => {
+    const NEW = { newPin: '654321', confirmNewPin: '654321' };
+
+    beforeEach(async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+    });
+
+    it('replaces the hash with the correct current PIN', async () => {
+      await expect(
+        service.changePin('user-uuid', { currentPin: PIN, ...NEW }),
+      ).resolves.toEqual({ changed: true });
+
+      expect(state.user.journalPinHash).toBe('hash:654321');
+      await expect(
+        service.unlock('user-uuid', { pin: '654321' }),
+      ).resolves.toEqual({ unlocked: true });
+    });
+
+    it('S-07-01 §4a: leaves the unlock window untouched', async () => {
+      // Changing the PIN is not a re-authentication — the session the user is
+      // already in stays exactly as unlocked (or as close to expiry) as it was.
+      const before = new Date(Date.now() + 60_000);
+      state.user.journalPinUnlockedUntil = before;
+
+      await service.changePin('user-uuid', { currentPin: PIN, ...NEW });
+
+      expect(state.user.journalPinUnlockedUntil).toBe(before);
+    });
+
+    it('rejects a wrong current PIN and counts the attempt', async () => {
+      await expect(
+        service.changePin('user-uuid', { currentPin: '000000', ...NEW }),
+      ).rejects.toMatchObject({
+        code: 'VAL-001',
+        args: { reason: 'wrong_current_pin' },
+      });
+
+      expect(state.user.journalPinWrongAttempts).toBe(1);
+      // The PIN must survive a refused change.
+      expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
+    });
+
+    it('shares unlock()\'s counter, so mixed attempts still lock at 3', async () => {
+      // Two wrong unlocks + one wrong change = 3 wrong guesses total. If
+      // changePin kept its own counter the attacker would get six.
+      await expect(
+        service.unlock('user-uuid', { pin: '111111' }),
+      ).rejects.toMatchObject({ code: 'VAL-001' });
+      await expect(
+        service.unlock('user-uuid', { pin: '222222' }),
+      ).rejects.toMatchObject({ code: 'VAL-001' });
+
+      await expect(
+        service.changePin('user-uuid', { currentPin: '333333', ...NEW }),
+      ).rejects.toMatchObject({ code: 'AUTH-004', status: 423 });
+
+      expect(state.user.journalPinLockedUntil).toBeInstanceOf(Date);
+      expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
+    });
+
+    it('refuses while locked without comparing the PIN', async () => {
+      state.user.journalPinLockedUntil = new Date(
+        Date.now() + JOURNAL_PIN_LOCK_DURATION_MS,
+      );
+      hashService.comparePassword.mockClear();
+
+      await expect(
+        service.changePin('user-uuid', { currentPin: PIN, ...NEW }),
+      ).rejects.toMatchObject({ code: 'AUTH-004', status: 423 });
+
+      // Not even a hash comparison: a locked journal is a hard gate.
+      expect(hashService.comparePassword).not.toHaveBeenCalled();
+    });
+
+    it('rejects when the new PIN and its confirmation differ', async () => {
+      await expect(
+        service.changePin('user-uuid', {
+          currentPin: PIN,
+          newPin: '654321',
+          confirmNewPin: '000000',
+        }),
+      ).rejects.toMatchObject({
+        code: 'VAL-001',
+        args: { reason: 'pin_mismatch' },
+      });
+
+      expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
+      // A mismatch is the caller's typo, not a wrong-PIN guess — it must not
+      // burn an attempt from the lockout budget.
+      expect(state.user.journalPinWrongAttempts).toBe(0);
+    });
+
+    it('rejects when no PIN has been set yet', async () => {
+      state.user.journalPinHash = undefined;
+
+      await expect(
+        service.changePin('user-uuid', { currentPin: PIN, ...NEW }),
+      ).rejects.toMatchObject({
+        code: 'VAL-001',
+        args: { reason: 'journal_pin_required' },
+      });
+    });
+
+    it('clears accumulated wrong attempts on success', async () => {
+      await expect(
+        service.unlock('user-uuid', { pin: '111111' }),
+      ).rejects.toMatchObject({ code: 'VAL-001' });
+      expect(state.user.journalPinWrongAttempts).toBe(1);
+
+      await service.changePin('user-uuid', { currentPin: PIN, ...NEW });
+
+      expect(state.user.journalPinWrongAttempts).toBe(0);
+    });
+  });
+
   describe('create-entry-no-backdate', () => {
     it('sets entryTimestamp to now and rejects a past client timestamp (VAL-001)', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });

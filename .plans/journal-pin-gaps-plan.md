@@ -180,7 +180,30 @@ hiện tại của compose (`:148`) chỉ check `journalUnlockRequired`; cần �
 
 ---
 
-## Mục 4 — Đổi mã PIN (UC-JOUR-W-03)  🟠 P1 · `[BE]` + `[MOBILE]`
+## Mục 4 — Đổi mã PIN (UC-JOUR-W-03)  🟠 P1 · `[BE]` + `[MOBILE]`  ✅ **XONG** (2026-09-22)
+
+**Đã verify:** backend `npm test` 1237 pass / 0 fail · `npm run test:e2e -- journal` 16/16 ·
+`npx tsc --noEmit` sạch · `db:schema:dump` không có drift bảng `users` (mục này **không** thêm cột —
+dùng lại counter sẵn có) · mobile `flutter analyze` sạch · `flutter test` **1104 pass / 0 fail**.
+
+**Quyết định của user (2026-09-22):**
+- **4.11** → mở rộng `_onForgotPinRequested` chấp nhận thêm `JournalGateUnlocked`. Vẫn **từ chối**
+  khi đang ở `needSetPin`/`confirmPin` (luồng forgot **kết thúc** ở set-PIN, chấp nhận ở đó sẽ
+  loop). Backend vẫn đòi re-auth tươi (Mục 2) nên nới chỗ này không làm yếu bảo mật.
+- **Lockout** → **dùng chung một counter** với `unlock()`. Đã trích nhánh đếm-sai thành
+  `registerWrongPin(user, reason)`; nếu tách riêng attacker có 6 lượt thay vì 3. Có test riêng:
+  2 lần sai `unlock` + 1 lần sai `changePin` = khoá.
+
+**Thứ tự kiểm tra trong `changePin()`** (quan trọng, có test cho từng bước):
+`requireUser` → chưa có hash → VAL-001 → `isLocked` → AUTH-004 (**không** so hash — tránh rò rỉ
+1 bit/request khi đang khoá) → so `currentPin` → sai thì `registerWrongPin` → `newPin===confirmNewPin`
+(sau bước trên, để lỗi gõ nhầm ô xác nhận không dùng được để dò PIN cũ, và **không** tốn lượt) →
+ghi hash mới, reset counter, **không đụng** `journalPinUnlockedUntil` (S-07-01 §4a).
+
+**Sheet đổi PIN:** 3 bước **tuần tự trên một sheet** (bàn phím số chỉ nhập được 1 trường tại một
+thời điểm → 3 ô cùng lúc sẽ có 2 ô chết). Sai xác nhận → chỉ nhập lại cặp new/confirm; sai PIN hiện
+tại → về bước 1 và xoá sạch. Khoá → đóng sheet, đẩy sang `Routes.journalPin` (countdown sống ở đó,
+không dựng countdown thứ hai).
 
 **Vấn đề:** `profile_screen.dart:180` `_onJournalPinPressed` là `// TODO` rỗng — row "Journal
 Security PIN / Change PIN" đang hiển thị nhưng **bấm không làm gì**. Backend không có endpoint nào

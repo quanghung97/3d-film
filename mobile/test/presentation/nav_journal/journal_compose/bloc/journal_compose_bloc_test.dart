@@ -310,6 +310,13 @@ final class _FakeJournalRepository implements IJournalRepository {
       throw UnimplementedError();
 
   @override
+  Future<void> changePin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  }) => throw UnimplementedError();
+
+  @override
   Future<void> setPin({required String pin, required String confirmPin}) =>
       throw UnimplementedError();
 

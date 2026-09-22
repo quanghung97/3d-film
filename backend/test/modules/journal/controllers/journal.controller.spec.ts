@@ -19,6 +19,7 @@ describe('JournalController', () => {
     setPin: jest.fn(),
     unlock: jest.fn(),
     resetPin: jest.fn(),
+    changePin: jest.fn(),
     getEntries: jest.fn(),
     getCalendarMonth: jest.fn(),
     createEntry: jest.fn(),
@@ -71,6 +72,20 @@ describe('JournalController', () => {
       const result = await controller.resetPin(USER_ID, dto);
       expect(journalService.resetPin).toHaveBeenCalledWith(USER_ID, dto);
       expect(result).toEqual({ reset: true });
+    });
+  });
+
+  describe('PATCH journal/pin', () => {
+    it('delegates to JournalService.changePin with the caller id and dto', async () => {
+      const dto = {
+        currentPin: '123456',
+        newPin: '654321',
+        confirmNewPin: '654321',
+      };
+      journalService.changePin.mockResolvedValue({ changed: true });
+      const result = await controller.changePin(USER_ID, dto);
+      expect(journalService.changePin).toHaveBeenCalledWith(USER_ID, dto);
+      expect(result).toEqual({ changed: true });
     });
   });
 

@@ -299,7 +299,19 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
     JournalGateForgotPinRequested event,
     Emitter<JournalGateState> emit,
   ) {
-    if (state is! JournalGateNeedUnlock && state is! JournalGateLocked) return;
+    // `unlocked` is accepted too, for the Profile → change-PIN → "Forgot your
+    // PIN?" entry point: the user is deep in the app with a live session, so
+    // gating on needUnlock/locked alone would make that link silently do
+    // nothing. The backend still demands a fresh IdP re-auth before
+    // `resetPin` will write (Mục 2), so widening this weakens nothing.
+    //
+    // Still refused mid-set/confirm: the forgot flow ENDS in set-a-new-PIN,
+    // so accepting it there would loop the user back to where they are.
+    if (state is! JournalGateNeedUnlock &&
+        state is! JournalGateLocked &&
+        state is! JournalGateUnlocked) {
+      return;
+    }
     _lockTimer?.cancel();
     emit(const JournalGateReauth());
   }

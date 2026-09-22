@@ -3,6 +3,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/journal/apis/journal_api.dart';
 import 'package:lifelight/data/journal/models/requests/create_journal_entry_request.dart';
+import 'package:lifelight/data/journal/models/requests/change_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/reset_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/set_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/unlock_request.dart';
@@ -11,6 +12,7 @@ import 'package:lifelight/data/journal/models/responses/journal_ai_optin_respons
 import 'package:lifelight/data/journal/models/responses/journal_calendar_day_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_delete_entry_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_entry_response.dart';
+import 'package:lifelight/data/journal/models/responses/journal_pin_change_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_pin_reset_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_pin_set_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_unlock_response.dart';
@@ -60,6 +62,72 @@ void main() {
       await repository.resetPin(pin: '654321', confirmPin: '654321');
 
       expect(api.resetPinCalls, [('654321', '654321')]);
+    });
+
+    test('changePin sends the field names the backend golden captured', () async {
+      // Read from the captured contract rather than hand-typed strings: a
+      // backend rename would otherwise only surface as a runtime 400.
+      final golden = journalGolden('changePinRequest');
+      final api = _FakeJournalApi();
+      final repository = JournalRepositoryImpl(api);
+
+      await repository.changePin(
+        currentPin: golden['currentPin'] as String,
+        newPin: golden['newPin'] as String,
+        confirmNewPin: golden['confirmNewPin'] as String,
+      );
+
+      expect(api.changePinCalls, [
+        (
+          golden['currentPin'] as String,
+          golden['newPin'] as String,
+          golden['confirmNewPin'] as String,
+        ),
+      ]);
+      // The request model must serialize to exactly the captured wire shape.
+      expect(
+        ChangePinRequest(
+          currentPin: golden['currentPin'] as String,
+          newPin: golden['newPin'] as String,
+          confirmNewPin: golden['confirmNewPin'] as String,
+        ).toJson(),
+        golden,
+      );
+    });
+
+    test('changePin surfaces a wrong-current-PIN refusal as an ApiException', () async {
+      final golden = journalGolden('wrongCurrentPinError');
+      final api = _FakeJournalApi()
+        ..changePinShouldThrow = ApiException.fromResponse(
+          ApiResponse<dynamic>(
+            success: false,
+            message: golden['message'] as String,
+            error: ApiError(
+              code: (golden['error'] as Map<String, dynamic>)['code'] as String,
+              meta:
+                  (golden['error'] as Map<String, dynamic>)['meta']
+                      as Map<String, dynamic>,
+            ),
+          ),
+        );
+      final repository = JournalRepositoryImpl(api);
+
+      await expectLater(
+        repository.changePin(
+          currentPin: '000000',
+          newPin: '112233',
+          confirmNewPin: '112233',
+        ),
+        throwsA(
+          isA<ApiException>()
+              .having((e) => e.code, 'code', 'VAL-001')
+              .having(
+                (e) => e.meta['reason'],
+                'meta.reason',
+                'wrong_current_pin',
+              ),
+        ),
+      );
     });
 
     test('getEntries maps entries and the golden entriesPageMeta onto the '
@@ -187,6 +255,8 @@ void main() {
 final class _FakeJournalApi implements JournalApi {
   final setPinCalls = <(String, String)>[];
   final resetPinCalls = <(String, String)>[];
+  final changePinCalls = <(String, String, String)>[];
+  Object? changePinShouldThrow;
   final getEntriesCalls = <(int, int, String?)>[];
   final createEntryCalls = <(String, String?)>[];
   final updateEntryCalls = <(String, String, String?)>[];
@@ -232,6 +302,23 @@ final class _FakeJournalApi implements JournalApi {
       success: true,
       message: 'OK',
       data: JournalPinResetResponse(reset: true),
+    );
+  }
+
+  @override
+  Future<ApiResponse<JournalPinChangeResponse>> changePin(
+    ChangePinRequest request,
+  ) async {
+    changePinCalls.add((
+      request.currentPin,
+      request.newPin,
+      request.confirmNewPin,
+    ));
+    if (changePinShouldThrow != null) throw changePinShouldThrow!;
+    return const ApiResponse(
+      success: true,
+      message: 'OK',
+      data: JournalPinChangeResponse(changed: true),
     );
   }
 

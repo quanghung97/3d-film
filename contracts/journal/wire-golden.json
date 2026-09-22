@@ -5,6 +5,11 @@
       "hasJournal": true
     }
   ],
+  "changePinRequest": {
+    "currentPin": "654321",
+    "newPin": "112233",
+    "confirmNewPin": "112233"
+  },
   "createEntryRequest": {
     "body": "wire body",
     "title": "Wire title"
@@ -78,6 +83,18 @@
     "error": {
       "code": "AUTH-013",
       "fields": {}
+    }
+  },
+  "wrongCurrentPinError": {
+    "success": false,
+    "message": "Invalid data",
+    "data": null,
+    "error": {
+      "code": "VAL-001",
+      "fields": {},
+      "meta": {
+        "reason": "wrong_current_pin"
+      }
     }
   }
 }

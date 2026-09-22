@@ -92,6 +92,8 @@ import '../../presentation/nav_journal/journal_compose/bloc/journal_compose_bloc
     as _i95;
 import '../../presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart'
     as _i118;
+import '../../presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart'
+    as _i1038;
 import '../../presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart'
     as _i988;
 import '../../presentation/notification/bloc/notification_list_bloc.dart'
@@ -271,6 +273,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i118.JournalListBloc>(
       () => _i118.JournalListBloc(gh<_i794.IJournalRepository>()),
+    );
+    gh.factory<_i1038.JournalChangePinBloc>(
+      () => _i1038.JournalChangePinBloc(gh<_i794.IJournalRepository>()),
     );
     gh.factory<_i742.AddressSearchBloc>(
       () => _i742.AddressSearchBloc(gh<_i669.IBirthPlaceRepository>()),

@@ -2000,6 +2000,54 @@ abstract class AppLocalizations {
   /// **'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.'**
   String get journalReauthAccountMismatchError;
 
+  /// S-07-01 change-PIN sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Change journal PIN'**
+  String get journalChangePinTitle;
+
+  /// Change-PIN sheet, step 1 of 3
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current PIN'**
+  String get journalChangePinCurrentStep;
+
+  /// Change-PIN sheet, step 2 of 3
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a new PIN'**
+  String get journalChangePinNewStep;
+
+  /// Change-PIN sheet, step 3 of 3
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter the new PIN'**
+  String get journalChangePinConfirmStep;
+
+  /// Change-PIN sheet: the confirmation did not match the new PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Those PINs do not match. Enter the new PIN again.'**
+  String get journalChangePinMismatchError;
+
+  /// Change-PIN sheet: VAL-001 wrong_current_pin
+  ///
+  /// In en, this message translates to:
+  /// **'That is not your current PIN.'**
+  String get journalChangePinWrongCurrentError;
+
+  /// Change-PIN sheet: confirmation after a successful change
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal PIN has been changed.'**
+  String get journalChangePinSuccess;
+
+  /// Change-PIN sheet: link to the forgot-PIN re-auth flow
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your PIN?'**
+  String get journalChangePinForgotCta;
+
   /// Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window
   ///
   /// In en, this message translates to:

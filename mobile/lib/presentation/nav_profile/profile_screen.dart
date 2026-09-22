@@ -14,6 +14,9 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/app/di/injection.dart';
+import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
+import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_sheet.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/app_current_version.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/bottom_sheet/language_bottom_sheet.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
@@ -177,8 +180,39 @@ class ProfileScreen extends StatelessWidget {
   }
   // TODO: Navigate to reading depth settings.
 
+  /// S-07-01 §4a — change the journal PIN without leaving Profile.
+  ///
+  /// The sheet owns its own [JournalChangePinBloc]: the change is a one-shot
+  /// interaction, so nothing outside it needs the state, and closing the sheet
+  /// disposes it.
   void _onJournalPinPressed(BuildContext context) {
-    // TODO: Navigate to journal PIN settings.
+    AppBottomSheet.show(
+      context: context,
+      builder: (sheetContext) => BlocProvider<JournalChangePinBloc>(
+        create: (_) => sl<JournalChangePinBloc>(),
+        child: JournalChangePinSheet(
+          onChanged: () {
+            Navigator.of(sheetContext).pop();
+            AppToast.show(message: l10n.journalChangePinSuccess);
+          },
+          onLocked: (_) {
+            // Three wrong attempts locked the journal. The countdown lives on
+            // the PIN gate, which reads the deadline from its own probe — so
+            // hand off there rather than rendering a second countdown here.
+            Navigator.of(sheetContext).pop();
+            context.push(Routes.journalPin);
+          },
+          onForgotPin: () {
+            // The gate route owns the forgot-PIN flow (re-auth → set a new
+            // PIN). Its own probe resolves the session state on arrival, and
+            // `_onForgotPinRequested` accepts an unlocked session precisely so
+            // this entry point works.
+            Navigator.of(sheetContext).pop();
+            context.push(Routes.journalPin);
+          },
+        ),
+      ),
+    );
   }
 
   void _onLanguagePressed(BuildContext context) {

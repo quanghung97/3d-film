@@ -23,6 +23,7 @@ import { CurrentUserId } from '@common/decorators';
 import { JournalService } from '../services/journal.service';
 import {
   CalendarMonthQueryDto,
+  ChangePinDto,
   CreateJournalEntryDto,
   JournalEntryIdParamDto,
   ListJournalEntriesQueryDto,
@@ -78,6 +79,32 @@ export class JournalController {
     @Body() dto: UnlockDto,
   ): Promise<{ unlocked: true }> {
     return this.journalService.unlock(userId, dto);
+  }
+
+  @Patch('pin')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Change the journal PIN, proving knowledge of the current one',
+  })
+  @ApiResponse({ status: 200, description: 'PIN changed; session stays open' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'VAL-001 — no PIN set yet, or the new PIN and confirmation differ',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'VAL-001 — wrong current PIN (counts toward the lockout)',
+  })
+  @ApiResponse({
+    status: 423,
+    description: 'AUTH-004 — journal locked after 3 wrong attempts',
+  })
+  changePin(
+    @CurrentUserId() userId: string,
+    @Body() dto: ChangePinDto,
+  ): Promise<{ changed: true }> {
+    return this.journalService.changePin(userId, dto);
   }
 
   @Post('pin/reset')

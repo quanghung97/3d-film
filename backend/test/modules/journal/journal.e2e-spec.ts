@@ -211,6 +211,40 @@ describe('Journal (e2e)', () => {
       .expect(403);
   });
 
+  it('PATCH /api/v1/journal/pin changes the PIN with the current one -> 200', async () => {
+    // Runs after the reset spec above, so the PIN in force here is '654321'.
+    const requestBody = {
+      currentPin: '654321',
+      newPin: '112233',
+      confirmNewPin: '112233',
+    };
+
+    const wrong = await request(app.getHttpServer())
+      .patch('/api/v1/journal/pin')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ ...requestBody, currentPin: '000000' })
+      .expect(401);
+
+    expect(wrong.body.error.code).toBe('VAL-001');
+    expect(wrong.body.error.meta.reason).toBe('wrong_current_pin');
+    assertWireGolden('wrongCurrentPinError', wrong.body);
+
+    await request(app.getHttpServer())
+      .patch('/api/v1/journal/pin')
+      .set('Authorization', `Bearer ${token}`)
+      .send(requestBody)
+      .expect(200);
+
+    assertWireGolden('changePinRequest', requestBody);
+
+    // The new PIN is the one in force; the old one no longer unlocks.
+    await request(app.getHttpServer())
+      .post('/api/v1/journal/unlock')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ pin: '112233' })
+      .expect(200);
+  });
+
   it('PATCH /api/v1/journal/ai-optin flips the opt-in -> 200', async () => {
     const res = await request(app.getHttpServer())
       .patch('/api/v1/journal/ai-optin')

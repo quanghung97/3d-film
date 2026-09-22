@@ -1114,6 +1114,32 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lượt đăng nhập này thuộc về một tài khoản khác. Hãy đăng nhập bằng tài khoản có nhật ký bạn muốn mở khóa.';
 
   @override
+  String get journalChangePinTitle => 'Đổi mã PIN nhật ký';
+
+  @override
+  String get journalChangePinCurrentStep => 'Nhập mã PIN hiện tại';
+
+  @override
+  String get journalChangePinNewStep => 'Nhập mã PIN mới';
+
+  @override
+  String get journalChangePinConfirmStep => 'Nhập lại mã PIN mới';
+
+  @override
+  String get journalChangePinMismatchError =>
+      'Hai mã PIN không khớp. Hãy nhập lại mã PIN mới.';
+
+  @override
+  String get journalChangePinWrongCurrentError =>
+      'Đây không phải mã PIN hiện tại của bạn.';
+
+  @override
+  String get journalChangePinSuccess => 'Đã đổi mã PIN nhật ký của bạn.';
+
+  @override
+  String get journalChangePinForgotCta => 'Quên mã PIN?';
+
+  @override
   String get journalReauthExpiredError =>
       'Lượt đăng nhập này đã quá hạn xác nhận. Hãy đăng nhập lại để đặt lại mã PIN.';
 
