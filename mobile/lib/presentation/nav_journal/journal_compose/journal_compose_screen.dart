@@ -9,7 +9,6 @@ import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
@@ -149,6 +148,11 @@ class _JournalComposeScreenState extends State<JournalComposeScreen> {
   }
 
   void _validateBodyAndTitleAndSave() {
+    // Localizations come from `context`, not the context-free global `l10n`:
+    // that one resolves through `rootNavigatorKey.currentCtx!`, which is null
+    // whenever this screen is mounted outside the running app — i.e. in every
+    // widget test, where it threw before reaching the toast.
+    final l10n = AppLocalizations.of(context)!;
     final bloc = context.read<JournalComposeBloc>();
     final state = bloc.state;
     if (state.body.trim().isEmpty) {

@@ -13,6 +13,9 @@ class SettingsTile extends StatelessWidget {
     this.showPro = false,
     this.destructive = false,
     this.showChevron = true,
+    this.switchValue,
+    this.onSwitchChanged,
+    this.switchKey,
     super.key,
   });
 
@@ -24,6 +27,19 @@ class SettingsTile extends StatelessWidget {
   final bool showPro;
   final bool destructive;
   final bool showChevron;
+
+  /// Renders a trailing switch instead of the chevron when non-null. A row
+  /// that toggles in place has no destination, so the chevron would promise
+  /// navigation that never happens.
+  final bool? switchValue;
+
+  /// Called with the requested value. The caller owns the state: some toggles
+  /// must confirm (REQ-JOUR-003 consent) or roll back on an API failure, so
+  /// this widget never flips [switchValue] on its own.
+  final ValueChanged<bool>? onSwitchChanged;
+
+  /// Key for the switch itself, supplied by the owning feature for tests.
+  final Key? switchKey;
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +79,14 @@ class SettingsTile extends StatelessWidget {
               const AppCardSelectProBadge(selected: false),
             ],
 
-            if (showChevron) ...[
+            if (switchValue != null) ...[
+              8.horizontalSpace,
+              Switch.adaptive(
+                key: switchKey,
+                value: switchValue!,
+                onChanged: onSwitchChanged,
+              ),
+            ] else if (showChevron) ...[
               8.horizontalSpace,
               Icon(
                 Icons.chevron_right,

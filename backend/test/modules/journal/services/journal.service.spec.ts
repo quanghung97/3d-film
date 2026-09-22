@@ -7,6 +7,10 @@ import { randomUUID } from 'node:crypto';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
 
 import { JournalService } from '@/modules/journal/services/journal.service';
+import {
+  JOURNAL_PIN_LOCK_DURATION_MS,
+  JOURNAL_REAUTH_WINDOW_MS,
+} from '@/modules/journal/constants';
 import { HashService } from '@common/security/services/hash.service';
 import { AppException } from '@common/exceptions';
 import { User } from '@/modules/users/entities/user.entity';
@@ -26,6 +30,7 @@ function buildEm() {
       journalPinHash: undefined as string | undefined,
       journalPinLockedUntil: undefined as Date | undefined,
       journalPinWrongAttempts: 0,
+      journalReauthAt: undefined as Date | undefined,
       journalAiOptin: false,
     } as unknown as User,
     calendarDays: [] as Record<string, unknown>[],
@@ -82,6 +87,17 @@ function buildEm() {
           ) {
             return false;
           }
+          // The month query matches a day that carries EITHER marker, so the
+          // fake has to honour `$or` — filtering on hasJournal alone would
+          // hide exactly the event-only day these specs are about.
+          const or = where.$or as
+            | Array<Record<string, unknown>>
+            | undefined;
+          if (or && !or.some((clause) =>
+            Object.entries(clause).every(([k, v]) => c[k] === v),
+          )) {
+            return false;
+          }
           const t = (c.day as Date).getTime();
           if (range.$gte && t < range.$gte.getTime()) return false;
           if (range.$lt && t >= range.$lt.getTime()) return false;
@@ -130,7 +146,10 @@ function buildEm() {
         ...data,
       };
       if (entity === CalendarDay) {
-        state.calendarDays.push(instance);
+        // Real MikroORM applies the schema's `default: false` for columns the
+        // caller omits; this fake has to do the same, or an absent flag reads
+        // as `undefined` where production would read `false`.
+        state.calendarDays.push({ hasEvent: false, hasAlert: false, ...instance });
       } else if (entity === JournalEntry) {
         state.entries.push(instance);
       }
@@ -250,6 +269,54 @@ describe('JournalService', () => {
     });
   });
 
+  /**
+   * R-01: the user is told how many tries remain BEFORE the 3-hour lockout
+   * lands. Without it the first warning they get is the lockout itself.
+   */
+  describe('unlock-wrong-pin-attempts-left', () => {
+    it('counts down attemptsLeft, then omits it once locked', async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+
+      const first = await service
+        .unlock('user-uuid', { pin: '111111' })
+        .catch((e: AppException) => e);
+      expect(first.code).toBe('VAL-001');
+      expect(first.args?.attemptsLeft).toBe(2);
+
+      const second = await service
+        .unlock('user-uuid', { pin: '222222' })
+        .catch((e: AppException) => e);
+      expect(second.args?.attemptsLeft).toBe(1);
+
+      // The third attempt IS the lockout: AUTH-004 carries the deadline
+      // instead, and an `attemptsLeft: 0` would be a contradiction — there is
+      // no attempt left to make.
+      const third = await service
+        .unlock('user-uuid', { pin: '333333' })
+        .catch((e: AppException) => e);
+      expect(third.code).toBe('AUTH-004');
+      expect(third.args?.attemptsLeft).toBeUndefined();
+      expect(third.args?.lockedUntil).toBeDefined();
+    });
+
+    it('reports the same countdown for a wrong current PIN on change', async () => {
+      // changePin shares the budget, so it must share the countdown too —
+      // otherwise the number shown in Profile contradicts the one on the gate.
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+
+      const err = await service
+        .changePin('user-uuid', {
+          currentPin: '000000',
+          newPin: '654321',
+          confirmNewPin: '654321',
+        })
+        .catch((e: AppException) => e);
+
+      expect(err.args?.reason).toBe('wrong_current_pin');
+      expect(err.args?.attemptsLeft).toBe(2);
+    });
+  });
+
   describe('unlock-wrong-pin-persisted-counter', () => {
     it('MED-16: persists the wrong-attempt counter on the user row, not an in-process Map', async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
@@ -303,8 +370,10 @@ describe('JournalService', () => {
       }
       expect(state.user.journalPinLockedUntil).toBeInstanceOf(Date);
 
-      // Re-auth (AuthService) clears the lock — here simulated before reset.
+      // Re-auth (AuthService.social()) clears the lock AND stamps the
+      // proof-of-reauth the gate below consumes — here simulated before reset.
       state.user.journalPinLockedUntil = undefined;
+      state.user.journalReauthAt = new Date();
 
       const res = await service.resetPin('user-uuid', {
         pin: '654321',
@@ -316,6 +385,223 @@ describe('JournalService', () => {
 
       const unlock = await service.unlock('user-uuid', { pin: '654321' });
       expect(unlock).toEqual({ unlocked: true });
+    });
+  });
+
+  /**
+   * resetPin() must prove a FRESH re-authentication, not merely a valid access
+   * token. Without this gate anyone holding a stolen token could overwrite the
+   * PIN without knowing the old one, leaving the journal's second factor
+   * enforced on the client only. The proof is `users.journal_reauth_at`,
+   * stamped by AuthService.social() (which re-verifies a live IdP id_token) and
+   * consumed one-shot here.
+   */
+  describe('reset-pin-requires-reauth', () => {
+    const NEW_PIN = { pin: '654321', confirmPin: '654321' };
+
+    beforeEach(async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+    });
+
+    it('refuses with AUTH-003 reauth_required when no re-auth was stamped', async () => {
+      const err = await service
+        .resetPin('user-uuid', NEW_PIN)
+        .catch((e: AppException) => e);
+
+      expect(err).toBeInstanceOf(AppException);
+      expect(err.code).toBe('AUTH-003');
+      expect(err.status).toBe(403);
+      expect(err.args?.reason).toBe('reauth_required');
+      // The PIN must survive a refused reset.
+      expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
+    });
+
+    it('refuses when the stamp is older than the 5-minute window', async () => {
+      state.user.journalReauthAt = new Date(
+        Date.now() - JOURNAL_REAUTH_WINDOW_MS - 1_000,
+      );
+
+      const err = await service
+        .resetPin('user-uuid', NEW_PIN)
+        .catch((e: AppException) => e);
+
+      expect(err.code).toBe('AUTH-003');
+      expect(err.args?.reason).toBe('reauth_required');
+      expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
+    });
+
+    it('accepts a stamp inside the window and consumes it', async () => {
+      state.user.journalReauthAt = new Date();
+
+      await expect(service.resetPin('user-uuid', NEW_PIN)).resolves.toEqual({
+        reset: true,
+      });
+      expect(state.user.journalPinHash).toBe('hash:654321');
+      expect(state.user.journalReauthAt).toBeUndefined();
+    });
+
+    it('is one-shot: an immediate second reset is refused', async () => {
+      state.user.journalReauthAt = new Date();
+      await service.resetPin('user-uuid', NEW_PIN);
+
+      const err = await service
+        .resetPin('user-uuid', { pin: '111222', confirmPin: '111222' })
+        .catch((e: AppException) => e);
+
+      expect(err.code).toBe('AUTH-003');
+      expect(err.args?.reason).toBe('reauth_required');
+      // The first reset's PIN stands; the refused second one changed nothing.
+      expect(state.user.journalPinHash).toBe('hash:654321');
+    });
+
+    it('Risk B: keeps the stamp when the reset fails validation, so a retry works', async () => {
+      const stamp = new Date();
+      state.user.journalReauthAt = stamp;
+
+      await expect(
+        service.resetPin('user-uuid', { pin: '654321', confirmPin: '000000' }),
+      ).rejects.toMatchObject({ code: 'VAL-001', status: 400 });
+
+      // A mismatch must not burn the one-shot proof — otherwise a typo would
+      // force the user through the whole IdP re-auth again.
+      expect(state.user.journalReauthAt).toBe(stamp);
+      await expect(service.resetPin('user-uuid', NEW_PIN)).resolves.toEqual({
+        reset: true,
+      });
+    });
+
+    it('checks the lock BEFORE the re-auth stamp, so a locked user still sees AUTH-004', async () => {
+      state.user.journalPinLockedUntil = new Date(
+        Date.now() + JOURNAL_PIN_LOCK_DURATION_MS,
+      );
+
+      const err = await service
+        .resetPin('user-uuid', NEW_PIN)
+        .catch((e: AppException) => e);
+
+      expect(err.code).toBe('AUTH-004');
+      expect(err.status).toBe(423);
+    });
+  });
+
+  /**
+   * UC-JOUR-W-03 change PIN. Distinct from resetPin: it proves knowledge of the
+   * CURRENT pin rather than a fresh re-auth, so it is a second PIN-guessing
+   * surface and must share unlock()'s lockout budget — a separate counter
+   * would hand an attacker 6 tries instead of 3.
+   */
+  describe('change-pin', () => {
+    const NEW = { newPin: '654321', confirmNewPin: '654321' };
+
+    beforeEach(async () => {
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+    });
+
+    it('replaces the hash with the correct current PIN', async () => {
+      await expect(
+        service.changePin('user-uuid', { currentPin: PIN, ...NEW }),
+      ).resolves.toEqual({ changed: true });
+
+      expect(state.user.journalPinHash).toBe('hash:654321');
+      await expect(
+        service.unlock('user-uuid', { pin: '654321' }),
+      ).resolves.toEqual({ unlocked: true });
+    });
+
+    it('S-07-01 §4a: leaves the unlock window untouched', async () => {
+      // Changing the PIN is not a re-authentication — the session the user is
+      // already in stays exactly as unlocked (or as close to expiry) as it was.
+      const before = new Date(Date.now() + 60_000);
+      state.user.journalPinUnlockedUntil = before;
+
+      await service.changePin('user-uuid', { currentPin: PIN, ...NEW });
+
+      expect(state.user.journalPinUnlockedUntil).toBe(before);
+    });
+
+    it('rejects a wrong current PIN and counts the attempt', async () => {
+      await expect(
+        service.changePin('user-uuid', { currentPin: '000000', ...NEW }),
+      ).rejects.toMatchObject({
+        code: 'VAL-001',
+        args: { reason: 'wrong_current_pin' },
+      });
+
+      expect(state.user.journalPinWrongAttempts).toBe(1);
+      // The PIN must survive a refused change.
+      expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
+    });
+
+    it('shares unlock()\'s counter, so mixed attempts still lock at 3', async () => {
+      // Two wrong unlocks + one wrong change = 3 wrong guesses total. If
+      // changePin kept its own counter the attacker would get six.
+      await expect(
+        service.unlock('user-uuid', { pin: '111111' }),
+      ).rejects.toMatchObject({ code: 'VAL-001' });
+      await expect(
+        service.unlock('user-uuid', { pin: '222222' }),
+      ).rejects.toMatchObject({ code: 'VAL-001' });
+
+      await expect(
+        service.changePin('user-uuid', { currentPin: '333333', ...NEW }),
+      ).rejects.toMatchObject({ code: 'AUTH-004', status: 423 });
+
+      expect(state.user.journalPinLockedUntil).toBeInstanceOf(Date);
+      expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
+    });
+
+    it('refuses while locked without comparing the PIN', async () => {
+      state.user.journalPinLockedUntil = new Date(
+        Date.now() + JOURNAL_PIN_LOCK_DURATION_MS,
+      );
+      hashService.comparePassword.mockClear();
+
+      await expect(
+        service.changePin('user-uuid', { currentPin: PIN, ...NEW }),
+      ).rejects.toMatchObject({ code: 'AUTH-004', status: 423 });
+
+      // Not even a hash comparison: a locked journal is a hard gate.
+      expect(hashService.comparePassword).not.toHaveBeenCalled();
+    });
+
+    it('rejects when the new PIN and its confirmation differ', async () => {
+      await expect(
+        service.changePin('user-uuid', {
+          currentPin: PIN,
+          newPin: '654321',
+          confirmNewPin: '000000',
+        }),
+      ).rejects.toMatchObject({
+        code: 'VAL-001',
+        args: { reason: 'pin_mismatch' },
+      });
+
+      expect(state.user.journalPinHash).toBe(`hash:${PIN}`);
+      // A mismatch is the caller's typo, not a wrong-PIN guess — it must not
+      // burn an attempt from the lockout budget.
+      expect(state.user.journalPinWrongAttempts).toBe(0);
+    });
+
+    it('rejects when no PIN has been set yet', async () => {
+      state.user.journalPinHash = undefined;
+
+      await expect(
+        service.changePin('user-uuid', { currentPin: PIN, ...NEW }),
+      ).rejects.toMatchObject({
+        code: 'VAL-001',
+        args: { reason: 'journal_pin_required' },
+      });
+    });
+
+    it('clears accumulated wrong attempts on success', async () => {
+      await expect(
+        service.unlock('user-uuid', { pin: '111111' }),
+      ).rejects.toMatchObject({ code: 'VAL-001' });
+      expect(state.user.journalPinWrongAttempts).toBe(1);
+
+      await service.changePin('user-uuid', { currentPin: PIN, ...NEW });
+
+      expect(state.user.journalPinWrongAttempts).toBe(0);
     });
   });
 
@@ -422,13 +708,46 @@ describe('JournalService', () => {
     });
   });
 
-  describe('ai-optin-toggle', () => {
-    it('flips users.journal_ai_optin without any vedic dependency', async () => {
+  /**
+   * REQ-JOUR-003. The endpoint takes an explicit `enabled` rather than
+   * flipping whatever it finds: a blind toggle desynchronises the moment two
+   * devices (or a retried request) act on a stale view, and consent is
+   * precisely the flag that must never end up the opposite of what the user
+   * chose.
+   */
+  describe('ai-optin', () => {
+    beforeEach(async () => {
       await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
-      const first = await service.toggleAiOptin('user-uuid');
-      expect(first.journalAiOptin).toBe(true);
-      const second = await service.toggleAiOptin('user-uuid');
-      expect(second.journalAiOptin).toBe(false);
+    });
+
+    it('sets the flag to the requested value', async () => {
+      await expect(
+        service.setAiOptin('user-uuid', { enabled: true }),
+      ).resolves.toEqual({ journalAiOptin: true });
+      expect(state.user.journalAiOptin).toBe(true);
+
+      await expect(
+        service.setAiOptin('user-uuid', { enabled: false }),
+      ).resolves.toEqual({ journalAiOptin: false });
+      expect(state.user.journalAiOptin).toBe(false);
+    });
+
+    it('is idempotent: enabling twice leaves it enabled', async () => {
+      await service.setAiOptin('user-uuid', { enabled: true });
+      await expect(
+        service.setAiOptin('user-uuid', { enabled: true }),
+      ).resolves.toEqual({ journalAiOptin: true });
+    });
+
+    it('requires an unlocked journal (AUTH-013)', async () => {
+      // Consent ABOUT journal content is gated behind journal access — the
+      // reason this endpoint lives in the journal module at all.
+      state.user.journalPinUnlockedUntil = new Date(Date.now() - 1000);
+
+      await expect(
+        service.setAiOptin('user-uuid', { enabled: true }),
+      ).rejects.toMatchObject({ code: 'AUTH-013', status: 401 });
+      expect(state.user.journalAiOptin).toBe(false);
     });
   });
 
@@ -654,8 +973,48 @@ describe('JournalService', () => {
       const result = await service.getCalendarMonth('user-uuid', { month });
 
       expect(result).toEqual([
-        { day: day.toISOString().slice(0, 10), hasJournal: true },
+        { day: day.toISOString().slice(0, 10), hasJournal: true, hasEvent: false },
       ]);
+    });
+
+    it('includes a day that only has an event, and reports both markers', async () => {
+      // UC-JOUR-S-02 puts journal and events on ONE axis. A hard
+      // `hasJournal: true` filter made an event-only day invisible, so the
+      // client could never draw it however it wanted to.
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      state.calendarDays.push({
+        id: 'cal-event-only',
+        userId: 'user-uuid',
+        day: new Date(Date.UTC(2026, 8, 7)),
+        hasJournal: false,
+        hasEvent: true,
+      });
+
+      const result = await service.getCalendarMonth('user-uuid', {
+        month: '2026-09',
+      });
+
+      expect(result).toEqual([
+        { day: '2026-09-07', hasJournal: false, hasEvent: true },
+      ]);
+    });
+
+    it('omits a day carrying neither marker', async () => {
+      // Widening the filter must not turn it into "return every row".
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      state.calendarDays.push({
+        id: 'cal-empty',
+        userId: 'user-uuid',
+        day: new Date(Date.UTC(2026, 8, 9)),
+        hasJournal: false,
+        hasEvent: false,
+      });
+
+      const result = await service.getCalendarMonth('user-uuid', {
+        month: '2026-09',
+      });
+
+      expect(result).toEqual([]);
     });
 
     it('returns the month ascending by day and omits days without a journal', async () => {

@@ -14,7 +14,9 @@ import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/journal_compose_screen.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import '../../../core/analytics/fake_analytics_service.dart';
 
 final _pinRequiredError = ApiException.fromResponse(
   const ApiResponse<dynamic>(
@@ -90,6 +92,12 @@ void main() {
     final repo = _FakeJournalRepository(createResult: _entry());
     await _pumpCompose(tester, repository: repo);
 
+    // Both fields: the screen refuses to save with an empty title
+    // (`journalTitleCannotBeEmpty`), not just an empty body.
+    await tester.enterText(
+      find.byKey(NavJournalKey.composeTitleField),
+      'A good day',
+    );
     await tester.enterText(
       find.byKey(NavJournalKey.composeBodyField),
       'Today was good.',
@@ -108,6 +116,10 @@ void main() {
       final repo = _FakeJournalRepository(createError: _pinRequiredError);
       final router = await _pumpCompose(tester, repository: repo);
 
+      await tester.enterText(
+        find.byKey(NavJournalKey.composeTitleField),
+        'Draft title',
+      );
       await tester.enterText(
         find.byKey(NavJournalKey.composeBodyField),
         'Draft body.',
@@ -198,8 +210,18 @@ Future<GoRouter> _pumpCompose(
       ),
       GoRoute(
         path: Routes.journalCompose,
-        builder: (context, state) => BlocProvider<JournalComposeBloc>(
-          create: (_) => JournalComposeBloc(repository),
+        // Both blocs are ancestors in production (the Home ShellRoute owns
+        // JournalListBloc); the screen tells the list to refresh after a
+        // successful save, so the harness has to supply it too.
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider<JournalComposeBloc>(
+              create: (_) => JournalComposeBloc(repository, FakeAnalyticsService()),
+            ),
+            BlocProvider<JournalListBloc>(
+              create: (_) => JournalListBloc(repository),
+            ),
+          ],
           child: JournalComposeScreen(entry: entry),
         ),
       ),
@@ -263,23 +285,40 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<List<JournalCalendarDay>> getCalendarMonth(String month) =>
       throw UnimplementedError();
 
+  // Reached after a successful save: the screen asks the list to refresh.
   @override
   Future<JournalEntryPage> getEntries({
     int page = 1,
     int limit = IJournalRepository.defaultPageSize,
     String? day,
-  }) => throw UnimplementedError();
+  }) async => const JournalEntryPage(
+    entries: [],
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPrevPage: false,
+  );
 
   @override
   Future<void> resetPin({required String pin, required String confirmPin}) =>
       throw UnimplementedError();
 
   @override
+  Future<void> changePin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  }) => throw UnimplementedError();
+
+  @override
   Future<void> setPin({required String pin, required String confirmPin}) =>
       throw UnimplementedError();
 
   @override
-  Future<bool> toggleAiOptin() => throw UnimplementedError();
+  Future<bool> setAiOptin({required bool enabled}) =>
+      throw UnimplementedError();
 
   @override
   Future<void> unlock({required String pin}) => throw UnimplementedError();

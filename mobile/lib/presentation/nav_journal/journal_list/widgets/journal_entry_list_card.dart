@@ -8,9 +8,17 @@ import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
-/// Chronicle List row (G-10): date · time · body preview. Per audit D-2, the
-/// list card never shows [JournalEntry.title] — that only appears on
-/// [JournalEntryCalendarCard].
+/// Journal entry row: heading · time · body preview. Used by BOTH the
+/// Chronicle List (G-10) and the calendar's selected-day entries (G-13) —
+/// the two cards were one widget as of "feat: update journal CRUD".
+///
+/// The heading is [JournalEntry.title], falling back to the first line of
+/// [JournalEntry.body] when the title is null (Q-15). The fallback is
+/// client-side only: the backend returns `title: null` truthfully, and every
+/// entry written before the title column exists has one.
+///
+/// This supersedes audit D-2 ("list card has no title"), which described the
+/// two cards while they were still separate.
 class JournalEntryListCard extends StatelessWidget {
   const JournalEntryListCard({
     required this.entry,
@@ -20,6 +28,15 @@ class JournalEntryListCard extends StatelessWidget {
 
   final JournalEntry entry;
   final VoidCallback onTap;
+
+  /// Q-15: title when present, otherwise the first line of the body. A title
+  /// that is present but blank is treated as absent — a whitespace-only
+  /// heading would render as an empty row.
+  String get _heading {
+    final title = entry.title?.trim();
+    if (title != null && title.isNotEmpty) return title;
+    return entry.body.split('\n').first.trim();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +67,9 @@ class JournalEntryListCard extends StatelessWidget {
                       child: TextGradient(
                         gradient: AppGradients.primaryBorder,
                         child: Text(
-                          entry.title ?? '',
+                          _heading,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: body.text4Medium.copyWith(
                             color: colors.text.darkBlue.primary,
                           ),

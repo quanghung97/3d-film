@@ -39,4 +39,11 @@ export interface CanonicalUserSnapshot {
   last_submitted_checkpoint: string | null;
   next_required_checkpoint: NextRequiredCheckpoint;
   is_pro: boolean;
+  /**
+   * REQ-JOUR-003 — whether The Priest may read journal entries for context.
+   * Additive: older clients ignore it. Without it the Profile toggle has no
+   * way to learn its own state after a reinstall, and would render `false`
+   * for a user who had opted in.
+   */
+  journal_ai_optin: boolean;
 }

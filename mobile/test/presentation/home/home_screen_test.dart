@@ -14,8 +14,11 @@ import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/auth/datasources/local_auth_session_store.dart';
+import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/auth_session_entity.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/auth/i_auth_repository.dart';
+import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_page.dart';
@@ -48,6 +51,7 @@ import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/fake_rectification_repository.dart';
 import '../../support/fake_transit_repository.dart';
 import '../../support/notification_repository_test_stubs.dart';
+import '../../core/analytics/fake_analytics_service.dart';
 
 void main() {
   /// The rectification CTA resolves its destination through a cubit it pulls
@@ -72,6 +76,12 @@ void main() {
     // container once `JournalGateBloc` (provided above) reaches unlocked.
     sl.registerFactory<JournalListBloc>(
       () => JournalListBloc(_UnlockedJournalRepository()),
+    );
+    // The profile tab's PreferencesSection resolves this from the container
+    // directly (not from an ancestor provider), so selecting that tab needs it
+    // registered even though this suite asserts nothing about its contents.
+    sl.registerFactory<UserProfileBloc>(
+      () => UserProfileBloc(_UnusedUserRepository()),
     );
   });
 
@@ -298,6 +308,34 @@ void main() {
     });
   }
 
+  testWidgets('Routes.journalTab opens Home on the Journal tab', (
+    tester,
+  ) async {
+    // What a practice-reminder notification deep-links to. Journal is a tab,
+    // not a screen, so the assertion is which page the shell lands on — a
+    // route constant matching proves nothing on its own.
+    _setViewport(tester);
+    await tester.pumpWidget(
+      _harness(
+        HomePageView(initialIndex: AppBottomNavDestination.journal.index),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
+      closeTo(AppBottomNavDestination.journal.index, 0.01),
+    );
+    expect(
+      find.byKey(
+        HomeKey.tabBody(AppBottomNavDestination.journal.name),
+        skipOffstage: false,
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('selects a distant tab without activating intermediate tabs', (
     tester,
   ) async {
@@ -365,18 +403,26 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
             create: (_) => NotificationBadgeCubit(
               _EmptyNotificationRepository(unreadCount),
             )..load(),
-            // The journal tab's in-tab shell reads this from the same
-            // ancestor position `HomePageView`'s ShellRoute provides it in
+            // The journal tab's in-tab shell reads both of these from the same
+            // ancestor position `HomePageView`'s ShellRoute provides them in
             // production (see `app_router.dart`); an always-unlocked probe
             // keeps this suite decoupled from Flow G's own gate tests.
-            child: BlocProvider<JournalGateBloc>(
-              create: (_) => JournalGateBloc(
-                _UnlockedJournalRepository(),
-                _UnusedSocialAuthService(),
-                _UnusedJournalAuthRepository(),
-                TestAuthBloc(),
-                LocalAuthSessionStore(_InMemorySecureStore()),
-              )..add(const JournalGateEvent.started()),
+            child: MultiBlocProvider(
+              providers: [
+                BlocProvider<JournalGateBloc>(
+                  create: (_) => JournalGateBloc(
+                    _UnlockedJournalRepository(),
+                    _UnusedSocialAuthService(),
+                    _UnusedJournalAuthRepository(),
+                    TestAuthBloc(),
+                    LocalAuthSessionStore(_InMemorySecureStore()),
+                    FakeAnalyticsService(),
+                  )..add(const JournalGateEvent.started()),
+                ),
+                BlocProvider<JournalListBloc>(
+                  create: (_) => JournalListBloc(_UnlockedJournalRepository()),
+                ),
+              ],
               child: child,
             ),
           ),
@@ -558,6 +604,13 @@ final class _UnlockedJournalRepository implements IJournalRepository {
       throw UnimplementedError();
 
   @override
+  Future<void> changePin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  }) => throw UnimplementedError();
+
+  @override
   Future<JournalEntry> createEntry({required String body, String? title}) =>
       throw UnimplementedError();
 
@@ -572,7 +625,8 @@ final class _UnlockedJournalRepository implements IJournalRepository {
   Future<void> deleteEntry(String id) => throw UnimplementedError();
 
   @override
-  Future<bool> toggleAiOptin() => throw UnimplementedError();
+  Future<bool> setAiOptin({required bool enabled}) =>
+      throw UnimplementedError();
 }
 
 final class _UnusedSocialAuthService implements ISocialAuthService {
@@ -597,6 +651,23 @@ final class _UnusedJournalAuthRepository implements IAuthRepository {
     String? authorizationCode,
     String? fullName,
   }) => throw UnimplementedError();
+}
+
+/// Satisfies [UserProfileBloc]'s constructor. `fetchMe` resolves rather than
+/// throwing — the profile tab legitimately loads a profile when mounted, and an
+/// `UnimplementedError` escapes the BLoC's `on ApiException` guard and fails
+/// the test. This suite asserts nothing about the profile's contents.
+final class _UnusedUserRepository implements IUserRepository {
+  @override
+  Future<UserEntity> fetchMe() async => const UserEntity(
+    id: 'test-user',
+    isNewUser: false,
+    hasCompletedOnboarding: true,
+    language: 'en',
+  );
+
+  @override
+  Future<void> deleteAccount() => throw UnimplementedError();
 }
 
 final class _InMemorySecureStore implements SecureStore {

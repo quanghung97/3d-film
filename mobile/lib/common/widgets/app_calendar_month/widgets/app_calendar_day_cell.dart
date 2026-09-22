@@ -105,12 +105,18 @@ class AppCalendarDayCell extends StatelessWidget {
                   style: context.textTheme.body.text4Normal140.fontNormal
                       .copyWith(color: textColor),
                 ),
+                // The box always reserves the marker's space so day numbers
+                // stay aligned whether or not the day has an entry, but the
+                // KEY goes on the star itself: a key on the reserved box is
+                // present even on days with no journal, which makes
+                // "no marker" untestable and misreports the day's state to
+                // anything selecting by key.
                 SizedBox(
-                  key: journalMarkerKey,
                   width: 12.w,
                   height: 12.w,
                   child: hasJournal
                       ? Assets.icons.iconJournalCalendarStar.image(
+                          key: journalMarkerKey,
                           fit: BoxFit.contain,
                         )
                       : null,

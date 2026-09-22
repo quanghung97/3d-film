@@ -28,6 +28,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import '../../../core/analytics/fake_analytics_service.dart';
 
 /// Checking-probe contract (`getEntries`), per
 /// `contracts/journal/wire-golden.json` / `journal.service.ts`.
@@ -109,6 +110,51 @@ void main() {
     // frame contains no such text node. The escape hatch lives on the locked
     // screen (`325:3072`), which is where the design puts it.
     expect(find.byKey(NavJournalKey.forgotPinButton), findsNothing);
+  });
+
+  testWidgets('a wrong PIN shows the R-01 attempts-left countdown', (
+    tester,
+  ) async {
+    // Without this the first warning a user gets is the 3-hour lockout.
+    final authBloc = await _authenticatedAuthBloc();
+    addTearDown(authBloc.close);
+    final bloc = _bloc(
+      authBloc: authBloc,
+      journalRepository: _FakeJournalRepository(
+        getEntriesError: _needUnlockError,
+        unlockError: ApiException.fromResponse(
+          const ApiResponse<dynamic>(
+            success: false,
+            message: '',
+            error: ApiError(
+              code: 'VAL-001',
+              meta: {'reason': 'wrong_pin', 'attemptsLeft': 2},
+            ),
+          ),
+        ),
+      ),
+    )..add(const JournalGateEvent.started());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpAndSettle();
+
+    // Nothing to warn about before an attempt is made.
+    expect(find.byKey(NavJournalKey.pinAttemptsLeft), findsNothing);
+
+    for (final digit in [1, 2, 3, 4, 5, 6]) {
+      await tester.tap(find.byKey(NavJournalKey.pinDigit(digit)));
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    final countdown = find.byKey(NavJournalKey.pinAttemptsLeft);
+    expect(countdown, findsOneWidget);
+    expect(tester.widget<Text>(countdown).data, contains('2'));
+
+    // A wrong PIN also raises an AppToast, whose 3s auto-dismiss timer the
+    // test binding flags if it outlives the tree. Let it expire.
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
   });
 
   testWidgets(
@@ -244,6 +290,7 @@ JournalGateBloc _bloc({
     authRepository ?? _FakeAuthRepository(),
     authBloc ?? _unauthenticatedAuthBloc(),
     LocalAuthSessionStore(_InMemorySecureStore()),
+      FakeAnalyticsService(),
   );
 }
 
@@ -340,6 +387,13 @@ final class _FakeJournalRepository implements IJournalRepository {
   }
 
   @override
+  Future<void> changePin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  }) => throw UnimplementedError();
+
+  @override
   Future<JournalEntry> createEntry({required String body, String? title}) =>
       throw UnimplementedError();
 
@@ -369,7 +423,8 @@ final class _FakeJournalRepository implements IJournalRepository {
   }
 
   @override
-  Future<bool> toggleAiOptin() => throw UnimplementedError();
+  Future<bool> setAiOptin({required bool enabled}) =>
+      throw UnimplementedError();
 
   @override
   Future<JournalEntry> updateEntry(

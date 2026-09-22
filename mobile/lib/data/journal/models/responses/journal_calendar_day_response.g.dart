@@ -11,8 +11,13 @@ _JournalCalendarDayResponse _$JournalCalendarDayResponseFromJson(
 ) => _JournalCalendarDayResponse(
   day: json['day'] as String,
   hasJournal: json['hasJournal'] as bool,
+  hasEvent: json['hasEvent'] as bool? ?? false,
 );
 
 Map<String, dynamic> _$JournalCalendarDayResponseToJson(
   _JournalCalendarDayResponse instance,
-) => <String, dynamic>{'day': instance.day, 'hasJournal': instance.hasJournal};
+) => <String, dynamic>{
+  'day': instance.day,
+  'hasJournal': instance.hasJournal,
+  'hasEvent': instance.hasEvent,
+};

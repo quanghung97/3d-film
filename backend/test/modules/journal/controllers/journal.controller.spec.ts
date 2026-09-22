@@ -19,12 +19,13 @@ describe('JournalController', () => {
     setPin: jest.fn(),
     unlock: jest.fn(),
     resetPin: jest.fn(),
+    changePin: jest.fn(),
     getEntries: jest.fn(),
     getCalendarMonth: jest.fn(),
     createEntry: jest.fn(),
     updateEntry: jest.fn(),
     deleteEntry: jest.fn(),
-    toggleAiOptin: jest.fn(),
+    setAiOptin: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -71,6 +72,20 @@ describe('JournalController', () => {
       const result = await controller.resetPin(USER_ID, dto);
       expect(journalService.resetPin).toHaveBeenCalledWith(USER_ID, dto);
       expect(result).toEqual({ reset: true });
+    });
+  });
+
+  describe('PATCH journal/pin', () => {
+    it('delegates to JournalService.changePin with the caller id and dto', async () => {
+      const dto = {
+        currentPin: '123456',
+        newPin: '654321',
+        confirmNewPin: '654321',
+      };
+      journalService.changePin.mockResolvedValue({ changed: true });
+      const result = await controller.changePin(USER_ID, dto);
+      expect(journalService.changePin).toHaveBeenCalledWith(USER_ID, dto);
+      expect(result).toEqual({ changed: true });
     });
   });
 
@@ -151,10 +166,11 @@ describe('JournalController', () => {
   });
 
   describe('PATCH journal/ai-optin', () => {
-    it('delegates to JournalService.toggleAiOptin with the caller id', async () => {
-      journalService.toggleAiOptin.mockResolvedValue({ journalAiOptin: true });
-      const result = await controller.toggleAiOptin(USER_ID);
-      expect(journalService.toggleAiOptin).toHaveBeenCalledWith(USER_ID);
+    it('delegates to JournalService.setAiOptin with the caller id and dto', async () => {
+      const dto = { enabled: true };
+      journalService.setAiOptin.mockResolvedValue({ journalAiOptin: true });
+      const result = await controller.setAiOptin(USER_ID, dto);
+      expect(journalService.setAiOptin).toHaveBeenCalledWith(USER_ID, dto);
       expect(result).toEqual({ journalAiOptin: true });
     });
   });

@@ -87,6 +87,11 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// `is_pro` entitlement flag; defaults to false only when absent.
     @JsonKey(name: 'is_pro') @Default(false) bool isPro,
 
+    /// REQ-JOUR-003 — whether The Priest may read journal entries for context.
+    /// Defaults to false only when absent (older backends), which matches the
+    /// column default.
+    @JsonKey(name: 'journal_ai_optin') @Default(false) bool journalAiOptin,
+
     /// `consent_accepted` is true only after both mandatory consents commit.
     @JsonKey(name: 'consent_accepted') @Default(false) bool consentAccepted,
 
@@ -134,6 +139,7 @@ extension AuthUserResponseMapping on AuthUserResponse {
       readingVoice: readingVoice,
       readingLength: readingLength,
       plan: isPro ? PaymentPlan.pro : PaymentPlan.free,
+      journalAiOptin: journalAiOptin,
       consentAccepted: consentAccepted,
       profileSubmittedAt: profileSubmittedAt,
       lastSubmittedCheckpoint: lastSubmittedCheckpoint,

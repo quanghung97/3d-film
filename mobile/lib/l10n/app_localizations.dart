@@ -2012,6 +2012,102 @@ abstract class AppLocalizations {
   /// **'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.'**
   String get journalReauthAccountMismatchError;
 
+  /// R-01 countdown under the PIN dots after a wrong attempt
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attempt left} other{{count} attempts left}}'**
+  String journalPinAttemptsLeft(num count);
+
+  /// S-07-01 AI opt-in row title
+  ///
+  /// In en, this message translates to:
+  /// **'Let The Priest read your journal'**
+  String get journalAiOptinTitle;
+
+  /// S-07-01 AI opt-in row subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Personalizes readings with what you write.'**
+  String get journalAiOptinSubtitle;
+
+  /// N-LEGAL-02 consent dialog title (REQ-JOUR-003)
+  ///
+  /// In en, this message translates to:
+  /// **'Let The Priest read your journal?'**
+  String get journalAiOptinConsentTitle;
+
+  /// N-LEGAL-02 consent dialog body, per srs/10-notifications.md
+  ///
+  /// In en, this message translates to:
+  /// **'Allow The Priest to read your journal to personalize your readings? You can turn this off at any time.'**
+  String get journalAiOptinConsentDescription;
+
+  /// N-LEGAL-02 consent dialog confirm action
+  ///
+  /// In en, this message translates to:
+  /// **'Allow'**
+  String get journalAiOptinConsentAccept;
+
+  /// N-LEGAL-02 consent dialog dismiss action
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get journalAiOptinConsentDecline;
+
+  /// S-07-01 change-PIN sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'Change journal PIN'**
+  String get journalChangePinTitle;
+
+  /// Change-PIN sheet, step 1 of 3
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your current PIN'**
+  String get journalChangePinCurrentStep;
+
+  /// Change-PIN sheet, step 2 of 3
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a new PIN'**
+  String get journalChangePinNewStep;
+
+  /// Change-PIN sheet, step 3 of 3
+  ///
+  /// In en, this message translates to:
+  /// **'Re-enter the new PIN'**
+  String get journalChangePinConfirmStep;
+
+  /// Change-PIN sheet: the confirmation did not match the new PIN
+  ///
+  /// In en, this message translates to:
+  /// **'Those PINs do not match. Enter the new PIN again.'**
+  String get journalChangePinMismatchError;
+
+  /// Change-PIN sheet: VAL-001 wrong_current_pin
+  ///
+  /// In en, this message translates to:
+  /// **'That is not your current PIN.'**
+  String get journalChangePinWrongCurrentError;
+
+  /// Change-PIN sheet: confirmation after a successful change
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal PIN has been changed.'**
+  String get journalChangePinSuccess;
+
+  /// Change-PIN sheet: link to the forgot-PIN re-auth flow
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your PIN?'**
+  String get journalChangePinForgotCta;
+
+  /// Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window
+  ///
+  /// In en, this message translates to:
+  /// **'That sign-in took too long to confirm. Sign in again to reset your PIN.'**
+  String get journalReauthExpiredError;
+
   /// G-10 top-bar title
   ///
   /// In en, this message translates to:
@@ -2053,6 +2149,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Write your first journal'**
   String get journalEmptyCta;
+
+  /// G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t load your journal.'**
+  String get journalLoadFailedMessage;
+
+  /// G-11/G-13 retry action on the load-failed block
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get journalRetryCta;
 
   /// Calendar weekday header abbreviation, Sunday
   ///

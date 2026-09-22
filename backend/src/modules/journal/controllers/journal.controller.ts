@@ -23,10 +23,12 @@ import { CurrentUserId } from '@common/decorators';
 import { JournalService } from '../services/journal.service';
 import {
   CalendarMonthQueryDto,
+  ChangePinDto,
   CreateJournalEntryDto,
   JournalEntryIdParamDto,
   ListJournalEntriesQueryDto,
   ResetPinDto,
+  SetAiOptinDto,
   SetPinDto,
   UnlockDto,
   UpdateJournalEntryDto,
@@ -78,6 +80,32 @@ export class JournalController {
     @Body() dto: UnlockDto,
   ): Promise<{ unlocked: true }> {
     return this.journalService.unlock(userId, dto);
+  }
+
+  @Patch('pin')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Change the journal PIN, proving knowledge of the current one',
+  })
+  @ApiResponse({ status: 200, description: 'PIN changed; session stays open' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'VAL-001 — no PIN set yet, or the new PIN and confirmation differ',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'VAL-001 — wrong current PIN (counts toward the lockout)',
+  })
+  @ApiResponse({
+    status: 423,
+    description: 'AUTH-004 — journal locked after 3 wrong attempts',
+  })
+  changePin(
+    @CurrentUserId() userId: string,
+    @Body() dto: ChangePinDto,
+  ): Promise<{ changed: true }> {
+    return this.journalService.changePin(userId, dto);
   }
 
   @Post('pin/reset')
@@ -163,13 +191,19 @@ export class JournalController {
   }
 
   @Patch('ai-optin')
-  @ApiOperation({ summary: 'Toggle AI journal read opt-in (no vedic call)' })
-  @ApiResponse({ status: 200, description: 'New journal_ai_optin value' })
-  @ApiResponse({ status: 400, description: 'VAL-001 — journal PIN required' })
-  @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
-  toggleAiOptin(
+  @ApiOperation({
+    summary: 'Set the AI journal-read opt-in to an explicit value (idempotent)',
+  })
+  @ApiResponse({ status: 200, description: 'The stored journal_ai_optin' })
+  @ApiResponse({
+    status: 400,
+    description: 'VAL-001 — journal PIN required, or `enabled` missing',
+  })
+  @ApiResponse({ status: 401, description: 'AUTH-013 — journal re-locked' })
+  setAiOptin(
     @CurrentUserId() userId: string,
+    @Body() dto: SetAiOptinDto,
   ): Promise<{ journalAiOptin: boolean }> {
-    return this.journalService.toggleAiOptin(userId);
+    return this.journalService.setAiOptin(userId, dto);
   }
 }

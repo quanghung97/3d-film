@@ -1120,6 +1120,71 @@ class AppLocalizationsVi extends AppLocalizations {
       'Lượt đăng nhập này thuộc về một tài khoản khác. Hãy đăng nhập bằng tài khoản có nhật ký bạn muốn mở khóa.';
 
   @override
+  String journalPinAttemptsLeft(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Còn $countString lần thử',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get journalAiOptinTitle => 'Cho The Priest đọc nhật ký';
+
+  @override
+  String get journalAiOptinSubtitle =>
+      'Cá nhân hóa luận giải dựa trên điều bạn viết.';
+
+  @override
+  String get journalAiOptinConsentTitle => 'Cho The Priest đọc nhật ký?';
+
+  @override
+  String get journalAiOptinConsentDescription =>
+      'Cho phép The Priest đọc nhật ký để cá nhân hóa luận giải? Bạn có thể tắt bất cứ lúc nào.';
+
+  @override
+  String get journalAiOptinConsentAccept => 'Cho phép';
+
+  @override
+  String get journalAiOptinConsentDecline => 'Để sau';
+
+  @override
+  String get journalChangePinTitle => 'Đổi mã PIN nhật ký';
+
+  @override
+  String get journalChangePinCurrentStep => 'Nhập mã PIN hiện tại';
+
+  @override
+  String get journalChangePinNewStep => 'Nhập mã PIN mới';
+
+  @override
+  String get journalChangePinConfirmStep => 'Nhập lại mã PIN mới';
+
+  @override
+  String get journalChangePinMismatchError =>
+      'Hai mã PIN không khớp. Hãy nhập lại mã PIN mới.';
+
+  @override
+  String get journalChangePinWrongCurrentError =>
+      'Đây không phải mã PIN hiện tại của bạn.';
+
+  @override
+  String get journalChangePinSuccess => 'Đã đổi mã PIN nhật ký của bạn.';
+
+  @override
+  String get journalChangePinForgotCta => 'Quên mã PIN?';
+
+  @override
+  String get journalReauthExpiredError =>
+      'Lượt đăng nhập này đã quá hạn xác nhận. Hãy đăng nhập lại để đặt lại mã PIN.';
+
+  @override
   String get journalListTitle => 'Nhật Ký';
 
   @override
@@ -1140,6 +1205,12 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get journalEmptyCta => 'Viết nhật ký đầu tiên';
+
+  @override
+  String get journalLoadFailedMessage => 'Không tải được nhật ký của bạn.';
+
+  @override
+  String get journalRetryCta => 'Thử lại';
 
   @override
   String get journalCalendarWeekdaySu => 'CN';

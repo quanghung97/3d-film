@@ -2,8 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/dio_scope.dart';
 import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/data/journal/models/requests/change_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/create_journal_entry_request.dart';
 import 'package:lifelight/data/journal/models/requests/reset_pin_request.dart';
+import 'package:lifelight/data/journal/models/requests/set_ai_optin_request.dart';
 import 'package:lifelight/data/journal/models/requests/set_pin_request.dart';
 import 'package:lifelight/data/journal/models/requests/unlock_request.dart';
 import 'package:lifelight/data/journal/models/requests/update_journal_entry_request.dart';
@@ -11,6 +13,7 @@ import 'package:lifelight/data/journal/models/responses/journal_ai_optin_respons
 import 'package:lifelight/data/journal/models/responses/journal_calendar_day_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_delete_entry_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_entry_response.dart';
+import 'package:lifelight/data/journal/models/responses/journal_pin_change_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_pin_reset_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_pin_set_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_unlock_response.dart';
@@ -41,6 +44,12 @@ abstract class JournalApi {
   @POST('/journal/pin/reset')
   Future<ApiResponse<JournalPinResetResponse>> resetPin(
     @Body() ResetPinRequest request,
+  );
+
+  /// Changes the PIN, proving knowledge of the current one (UC-JOUR-W-03).
+  @PATCH('/journal/pin')
+  Future<ApiResponse<JournalPinChangeResponse>> changePin(
+    @Body() ChangePinRequest request,
   );
 
   /// Lists journal entries, optionally narrowed to one calendar [day].
@@ -78,5 +87,7 @@ abstract class JournalApi {
 
   /// Toggles the user's AI journal read opt-in.
   @PATCH('/journal/ai-optin')
-  Future<ApiResponse<JournalAiOptinResponse>> toggleAiOptin();
+  Future<ApiResponse<JournalAiOptinResponse>> setAiOptin(
+    @Body() SetAiOptinRequest request,
+  );
 }

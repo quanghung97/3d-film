@@ -176,6 +176,14 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             ),
           ),
           GoRoute(
+            path: Routes.journalTab,
+            name: Routes.journalTab,
+            builder: (context, state) => _homeRoute(
+              initialIndex: AppBottomNavDestination.journal.index,
+              user: authBloc.state.user,
+            ),
+          ),
+          GoRoute(
             path: Routes.conversationDetail,
             name: Routes.conversationDetail,
             builder: (context, state) {

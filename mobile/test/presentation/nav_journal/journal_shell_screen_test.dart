@@ -26,6 +26,7 @@ import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
 import '../../support/test_auth_bloc.dart';
+import '../../core/analytics/fake_analytics_service.dart';
 
 const _journalPinPlaceholderKey = ValueKey<String>('test.journalPinRoute');
 
@@ -101,7 +102,17 @@ void main() {
 
       expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
       await tester.tap(find.byKey(NavJournalKey.pinBackButton));
-      await tester.pumpAndSettle();
+      // Bounded pumps, not pumpAndSettle: popping back leaves the shell on
+      // its in-tab placeholder, whose AppCircularProgress repeats forever, so
+      // the tree never goes quiet and pumpAndSettle times out. Same reason as
+      // the last spec in this file.
+      //
+      // 20 frames is well past the pop transition, which is also what makes
+      // "without reopening the gate" a real assertion: a shell that re-pushed
+      // the route would have done so within this window.
+      for (var frame = 0; frame < 20; frame++) {
+        await tester.pump(const Duration(milliseconds: 32));
+      }
 
       expect(router.routeInformationProvider.value.uri.path, Routes.home);
       expect(find.byKey(NavJournalKey.pinScreen), findsNothing);
@@ -130,7 +141,24 @@ void main() {
     // resolving before the pop, then pop back into the shell.
     journalRepository.getEntriesError = null;
     router.pop();
-    await tester.pumpAndSettle();
+    // Bounded pumps rather than pumpAndSettle: the shell re-probes the gate on
+    // return, and the list it then renders drives its own load, so the tree
+    // does not reliably go quiet.
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 32));
+    }
+
+    // The shell re-probed on return and the gate reports an unlocked session.
+    expect(gateBloc.state, isA<JournalGateUnlocked>());
+
+    // Pop the route the shell re-pushed while the probe was still in flight:
+    // `_openPinGate` had already been entered for the pre-pop NeedSetPin, so
+    // its `await context.push(...)` resolves and re-opens once before the
+    // unlocked state lands. With the gate settled, the tab shows the list.
+    router.pop();
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 32));
+    }
 
     expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
   });
@@ -182,6 +210,7 @@ JournalGateBloc _gateBloc({required IJournalRepository journalRepository}) =>
       _FakeAuthRepository(),
       TestAuthBloc(),
       LocalAuthSessionStore(_InMemorySecureStore()),
+      FakeAnalyticsService(),
     );
 
 GoRouter _router({JournalGateBloc? pinBloc}) => GoRouter(
@@ -266,6 +295,13 @@ final class _FakeJournalRepository implements IJournalRepository {
       throw UnimplementedError();
 
   @override
+  Future<void> changePin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  }) => throw UnimplementedError();
+
+  @override
   Future<JournalEntry> createEntry({required String body, String? title}) =>
       throw UnimplementedError();
 
@@ -280,7 +316,8 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> deleteEntry(String id) => throw UnimplementedError();
 
   @override
-  Future<bool> toggleAiOptin() => throw UnimplementedError();
+  Future<bool> setAiOptin({required bool enabled}) =>
+      throw UnimplementedError();
 }
 
 final class _FakeSocialAuthService implements ISocialAuthService {

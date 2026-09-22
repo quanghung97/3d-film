@@ -63,6 +63,14 @@ void main() {
       'clientMessageId': '550e8400-e29b-41d4-a716-446655440000',
       'message': 'What should I focus on next?',
       'language': 'en',
+      // `mode` is REQUIRED by `CreateConversationDto` (the conversation's
+      // astrology system is immutable after creation); `readingVoice` and
+      // `readingLength` are the optional client snapshot the server falls back
+      // to stored User values for. The repository defaults all three, so they
+      // belong on the wire even when the input omits them.
+      'mode': 'western',
+      'readingVoice': 'beginner_friendly',
+      'readingLength': 'brief',
       'currentLatitude': 10.8231,
       'currentLongitude': 106.6297,
     });

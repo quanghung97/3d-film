@@ -62,6 +62,13 @@ export class User extends BaseEntity {
   // Map in JournalService — lost on restart, not shared across instances).
   // Incremented/reset by JournalService.unlock()/setPin()/resetPin().
   journalPinWrongAttempts: number = 0;
+  // One-shot proof-of-reauth for forgot-PIN. ONLY AuthService.social() sets it
+  // (that branch has just re-verified a live IdP id_token); ONLY
+  // JournalService.resetPin() consumes it, clearing it on the success path so a
+  // single re-auth cannot reset the PIN twice. refresh() deliberately does NOT
+  // set it — see the SEC comment in auth.service.ts. A stamp older than
+  // JOURNAL_REAUTH_WINDOW_MS is treated as absent.
+  journalReauthAt?: Date;
   ahaConsumed: boolean = false;
   lastActiveAt?: Date;
   // ⬇ Wave-2 (F06 home) — additive flag set to true on first GET /home.
@@ -183,6 +190,11 @@ export const userSchema = new EntitySchema<User, BaseEntity>({
       type: 'integer',
       fieldName: 'journal_pin_wrong_attempts',
       default: 0,
+    },
+    journalReauthAt: {
+      type: 'Date',
+      fieldName: 'journal_reauth_at',
+      nullable: true,
     },
     ahaConsumed: {
       type: 'boolean',

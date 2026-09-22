@@ -2,9 +2,15 @@
   "calendarMonth": [
     {
       "day": "<day>",
-      "hasJournal": true
+      "hasJournal": true,
+      "hasEvent": false
     }
   ],
+  "changePinRequest": {
+    "currentPin": "654321",
+    "newPin": "112233",
+    "confirmNewPin": "112233"
+  },
   "createEntryRequest": {
     "body": "wire body",
     "title": "Wire title"
@@ -59,6 +65,18 @@
       }
     }
   },
+  "reauthRequiredError": {
+    "success": false,
+    "message": "Onboarding has already been completed for this account",
+    "data": null,
+    "error": {
+      "code": "AUTH-003",
+      "fields": {},
+      "meta": {
+        "reason": "reauth_required"
+      }
+    }
+  },
   "unlockRequiredError": {
     "success": false,
     "message": "Your journal is locked. Enter your PIN to continue",
@@ -66,6 +84,32 @@
     "error": {
       "code": "AUTH-013",
       "fields": {}
+    }
+  },
+  "wrongCurrentPinError": {
+    "success": false,
+    "message": "Invalid data",
+    "data": null,
+    "error": {
+      "code": "VAL-001",
+      "fields": {},
+      "meta": {
+        "reason": "wrong_current_pin",
+        "attemptsLeft": 2
+      }
+    }
+  },
+  "wrongPinError": {
+    "success": false,
+    "message": "Invalid data",
+    "data": null,
+    "error": {
+      "code": "VAL-001",
+      "fields": {},
+      "meta": {
+        "reason": "wrong_pin",
+        "attemptsLeft": 2
+      }
     }
   }
 }

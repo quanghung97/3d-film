@@ -18,7 +18,9 @@ mixin _$JournalCalendarDayResponse {
 
 /// Date-only, `YYYY-MM-DD`, under `day`.
  String get day;/// Whether at least one entry exists for [day], under `hasJournal`.
- bool get hasJournal;
+ bool get hasJournal;/// Whether a life event falls on [day], under `hasEvent`. Defaults to
+/// false when absent so an older backend still parses.
+ bool get hasEvent;
 /// Create a copy of JournalCalendarDayResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +34,20 @@ $JournalCalendarDayResponseCopyWith<JournalCalendarDayResponse> get copyWith => 
 @override
 bool operator ==(Object other) {
   final _this = this as JournalCalendarDayResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalCalendarDayResponse&&(identical(other.day, _this.day) || other.day == _this.day)&&(identical(other.hasJournal, _this.hasJournal) || other.hasJournal == _this.hasJournal));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalCalendarDayResponse&&(identical(other.day, _this.day) || other.day == _this.day)&&(identical(other.hasJournal, _this.hasJournal) || other.hasJournal == _this.hasJournal)&&(identical(other.hasEvent, _this.hasEvent) || other.hasEvent == _this.hasEvent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as JournalCalendarDayResponse;
-  return Object.hash(runtimeType,_this.day,_this.hasJournal);
+  return Object.hash(runtimeType,_this.day,_this.hasJournal,_this.hasEvent);
 }
 
 @override
 String toString() {
   final _this = this as JournalCalendarDayResponse;
-  return 'JournalCalendarDayResponse(day: ${_this.day}, hasJournal: ${_this.hasJournal})';
+  return 'JournalCalendarDayResponse(day: ${_this.day}, hasJournal: ${_this.hasJournal}, hasEvent: ${_this.hasEvent})';
 }
 
 
@@ -56,7 +58,7 @@ abstract mixin class $JournalCalendarDayResponseCopyWith<$Res>  {
   factory $JournalCalendarDayResponseCopyWith(JournalCalendarDayResponse value, $Res Function(JournalCalendarDayResponse) _then) = _$JournalCalendarDayResponseCopyWithImpl;
 @useResult
 $Res call({
- String day, bool hasJournal
+ String day, bool hasJournal, bool hasEvent
 });
 
 
@@ -73,10 +75,11 @@ class _$JournalCalendarDayResponseCopyWithImpl<$Res>
 
 /// Create a copy of JournalCalendarDayResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? day = null,Object? hasJournal = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? day = null,Object? hasJournal = null,Object? hasEvent = null,}) {
   return _then(JournalCalendarDayResponse(
 day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
 as String,hasJournal: null == hasJournal ? _self.hasJournal : hasJournal // ignore: cast_nullable_to_non_nullable
+as bool,hasEvent: null == hasEvent ? _self.hasEvent : hasEvent // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -162,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String day,  bool hasJournal)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String day,  bool hasJournal,  bool hasEvent)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _JournalCalendarDayResponse() when $default != null:
-return $default(_that.day,_that.hasJournal);case _:
+return $default(_that.day,_that.hasJournal,_that.hasEvent);case _:
   return orElse();
 
 }
@@ -183,10 +186,10 @@ return $default(_that.day,_that.hasJournal);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String day,  bool hasJournal)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String day,  bool hasJournal,  bool hasEvent)  $default,) {final _that = this;
 switch (_that) {
 case _JournalCalendarDayResponse():
-return $default(_that.day,_that.hasJournal);case _:
+return $default(_that.day,_that.hasJournal,_that.hasEvent);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +206,10 @@ return $default(_that.day,_that.hasJournal);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String day,  bool hasJournal)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String day,  bool hasJournal,  bool hasEvent)?  $default,) {final _that = this;
 switch (_that) {
 case _JournalCalendarDayResponse() when $default != null:
-return $default(_that.day,_that.hasJournal);case _:
+return $default(_that.day,_that.hasJournal,_that.hasEvent);case _:
   return null;
 
 }
@@ -218,13 +221,16 @@ return $default(_that.day,_that.hasJournal);case _:
 @JsonSerializable()
 
 class _JournalCalendarDayResponse implements JournalCalendarDayResponse {
-  const _JournalCalendarDayResponse({required this.day, required this.hasJournal});
+  const _JournalCalendarDayResponse({required this.day, required this.hasJournal, this.hasEvent = false});
   factory _JournalCalendarDayResponse.fromJson(Map<String, dynamic> json) => _$JournalCalendarDayResponseFromJson(json);
 
 /// Date-only, `YYYY-MM-DD`, under `day`.
 @override final  String day;
 /// Whether at least one entry exists for [day], under `hasJournal`.
 @override final  bool hasJournal;
+/// Whether a life event falls on [day], under `hasEvent`. Defaults to
+/// false when absent so an older backend still parses.
+@override@JsonKey() final  bool hasEvent;
 
 /// Create a copy of JournalCalendarDayResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -239,18 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalCalendarDayResponse&&(identical(other.day, day) || other.day == day)&&(identical(other.hasJournal, hasJournal) || other.hasJournal == hasJournal));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalCalendarDayResponse&&(identical(other.day, day) || other.day == day)&&(identical(other.hasJournal, hasJournal) || other.hasJournal == hasJournal)&&(identical(other.hasEvent, hasEvent) || other.hasEvent == hasEvent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,day,hasJournal);
+    return Object.hash(runtimeType,day,hasJournal,hasEvent);
 }
 
 @override
 String toString() {
-    return 'JournalCalendarDayResponse(day: $day, hasJournal: $hasJournal)';
+    return 'JournalCalendarDayResponse(day: $day, hasJournal: $hasJournal, hasEvent: $hasEvent)';
 }
 
 
@@ -261,7 +267,7 @@ abstract mixin class _$JournalCalendarDayResponseCopyWith<$Res> implements $Jour
   factory _$JournalCalendarDayResponseCopyWith(_JournalCalendarDayResponse value, $Res Function(_JournalCalendarDayResponse) _then) = __$JournalCalendarDayResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String day, bool hasJournal
+ String day, bool hasJournal, bool hasEvent
 });
 
 
@@ -278,10 +284,11 @@ class __$JournalCalendarDayResponseCopyWithImpl<$Res>
 
 /// Create a copy of JournalCalendarDayResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? day = null,Object? hasJournal = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? day = null,Object? hasJournal = null,Object? hasEvent = null,}) {
   return _then(_JournalCalendarDayResponse(
 day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
 as String,hasJournal: null == hasJournal ? _self.hasJournal : hasJournal // ignore: cast_nullable_to_non_nullable
+as bool,hasEvent: null == hasEvent ? _self.hasEvent : hasEvent // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

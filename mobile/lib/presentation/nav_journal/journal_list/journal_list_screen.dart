@@ -7,7 +7,6 @@ import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -17,6 +16,7 @@ import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_lis
 import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_calendar_view.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_list_content.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_list_empty_state.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_load_failed.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// G-10..G-13: Chronicle List + Time Wheel. Rendered **in-tab** — Figma draws
@@ -40,11 +40,34 @@ class _JournalListScreenState extends State<JournalListScreen> {
 
   void _gotToJournalCompose() => context.push(Routes.journalCompose);
 
+  /// Same shape as `journal_compose_screen.dart`: send the user to the PIN
+  /// screen, then tell the bloc to retry the read that re-locked.
+  Future<void> _handleUnlockRequired() async {
+    await context.push<void>(Routes.journalPin);
+    if (!mounted) return;
+    context.read<JournalListBloc>().add(
+      const JournalListEvent.unlockAcknowledged(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final bloc = context.read<JournalListBloc>();
 
+    return BlocListener<JournalListBloc, JournalListState>(
+      listenWhen: (previous, current) =>
+          !previous.unlockRequired && current.unlockRequired,
+      listener: (context, state) => _handleUnlockRequired(),
+      child: _buildBody(context, l10n, bloc),
+    );
+  }
+
+  Widget _buildBody(
+    BuildContext context,
+    AppLocalizations l10n,
+    JournalListBloc bloc,
+  ) {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 8.w),
       child: Column(
@@ -104,10 +127,12 @@ class _JournalListScreenState extends State<JournalListScreen> {
                 JournalListTab.calendar => JournalCalendarView(
                   month: state.month,
                   calendarDays: state.calendarDays,
+                  calendarStatus: state.calendarStatus,
                   selectedDay: state.selectedDay,
                   dayEntriesStatus: state.dayEntriesStatus,
                   dayEntries: state.dayEntries,
-
+                  onRetryCalendar: () =>
+                      bloc.add(const JournalListEvent.refreshed()),
                   onDaySelected: (day) =>
                       bloc.add(JournalListEvent.calendarDaySelected(day)),
                   onPrevMonth: () =>
@@ -137,6 +162,11 @@ class _ChronicleBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Resolved from `context`, not the context-free global `l10n`: that one
+    // reads through `rootNavigatorKey.currentCtx`, which is null whenever this
+    // widget is mounted outside the real app — i.e. in every widget test.
+    final l10n = AppLocalizations.of(context)!;
+
     if (state.status.isLoading && state.entries.isEmpty) {
       return const Center(child: AppCircularProgress(size: 28));
     }
@@ -162,6 +192,16 @@ class _ChronicleBody extends StatelessWidget {
         description: l10n.journalEmptyDescription,
         ctaLabel: l10n.journalEmptyCta,
         onCta: gotToJournalCompose,
+      );
+    }
+    if (state.status.isFailure) {
+      // Previously `SizedBox.shrink()` — a blank body with nothing to tap.
+      return JournalLoadFailed(
+        key: NavJournalKey.listError,
+        message: l10n.journalLoadFailedMessage,
+        retryLabel: l10n.journalRetryCta,
+        retryButtonKey: NavJournalKey.listRetryButton,
+        onRetry: () => bloc.add(const JournalListEvent.refreshed()),
       );
     }
     return const SizedBox.shrink();

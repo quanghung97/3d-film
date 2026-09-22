@@ -243,6 +243,15 @@ export class AuthService {
               shouldFlush = true;
             }
 
+            // …and stamps the proof-of-reauth that JournalService.resetPin()
+            // consumes one-shot. This branch has just re-verified a live IdP
+            // id_token, which is exactly the freshness resetPin() needs before
+            // it will overwrite a PIN without the old one. Written on every
+            // successful social re-auth, not only when a lock was cleared —
+            // forgetting the PIN does not require having been locked out.
+            owner.journalReauthAt = now;
+            shouldFlush = true;
+
             // Stamp lastUsedAt on every legitimate re-auth.
             existingIdentity.lastUsedAt = now;
             shouldFlush = true;

@@ -12,7 +12,9 @@ import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_detail/journal_detail_screen.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import '../../../core/analytics/fake_analytics_service.dart';
 
 JournalEntry _entry() => JournalEntry(
   id: 'entry-1',
@@ -58,7 +60,11 @@ void main() {
     expect(repo.getEntriesCalls, 0);
   });
 
-  testWidgets('the more button opens the delete-confirm modal', (tester) async {
+  testWidgets('the more button opens the overflow menu, whose Delete item '
+      'opens the confirm modal', (tester) async {
+    // Deleting is deliberately two gestures: the "more" button only opens the
+    // overflow menu, and the G-20 confirm modal appears after its Delete item
+    // is chosen. Tapping "more" alone must NOT show the modal.
     await _pumpDetail(
       tester,
       repository: _FakeJournalRepository(),
@@ -66,6 +72,12 @@ void main() {
     );
 
     await tester.tap(find.byKey(NavJournalKey.detailMoreButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(NavJournalKey.detailDeleteMenuItem), findsOneWidget);
+    expect(find.byKey(NavJournalKey.deleteConfirmModal), findsNothing);
+
+    await tester.tap(find.byKey(NavJournalKey.detailDeleteMenuItem));
     await tester.pumpAndSettle();
 
     expect(find.byKey(NavJournalKey.deleteConfirmModal), findsOneWidget);
@@ -77,6 +89,8 @@ void main() {
     await _pumpDetail(tester, repository: repo, entry: _entry());
 
     await tester.tap(find.byKey(NavJournalKey.detailMoreButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavJournalKey.detailDeleteMenuItem));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(NavJournalKey.deleteConfirmCta));
     await tester.pumpAndSettle();
@@ -117,8 +131,18 @@ Future<GoRouter> _pumpDetail(
       ),
       GoRoute(
         path: Routes.journalDetail,
-        builder: (context, state) => BlocProvider<JournalComposeBloc>(
-          create: (_) => JournalComposeBloc(repository),
+        // Both blocs are ancestors in production (the Home ShellRoute owns
+        // JournalListBloc); the screen tells the list to refresh after a
+        // delete, so the harness has to supply it too.
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider<JournalComposeBloc>(
+              create: (_) => JournalComposeBloc(repository, FakeAnalyticsService()),
+            ),
+            BlocProvider<JournalListBloc>(
+              create: (_) => JournalListBloc(repository),
+            ),
+          ],
           child: JournalDetailScreen(entry: state.extra! as JournalEntry),
         ),
       ),
@@ -172,6 +196,10 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<List<JournalCalendarDay>> getCalendarMonth(String month) =>
       throw UnimplementedError();
 
+  // Returns an empty page rather than throwing: the detail screen tells the
+  // list to refresh after a successful delete, so this IS reached in the
+  // delete specs. `getEntriesCalls` still proves the screen never fetches to
+  // render the entry it was handed.
   @override
   Future<JournalEntryPage> getEntries({
     int page = 1,
@@ -179,7 +207,15 @@ final class _FakeJournalRepository implements IJournalRepository {
     String? day,
   }) async {
     getEntriesCalls++;
-    throw UnimplementedError();
+    return const JournalEntryPage(
+      entries: [],
+      page: 1,
+      limit: 20,
+      total: 0,
+      totalPages: 0,
+      hasNextPage: false,
+      hasPrevPage: false,
+    );
   }
 
   @override
@@ -187,11 +223,19 @@ final class _FakeJournalRepository implements IJournalRepository {
       throw UnimplementedError();
 
   @override
+  Future<void> changePin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  }) => throw UnimplementedError();
+
+  @override
   Future<void> setPin({required String pin, required String confirmPin}) =>
       throw UnimplementedError();
 
   @override
-  Future<bool> toggleAiOptin() => throw UnimplementedError();
+  Future<bool> setAiOptin({required bool enabled}) =>
+      throw UnimplementedError();
 
   @override
   Future<void> unlock({required String pin}) => throw UnimplementedError();

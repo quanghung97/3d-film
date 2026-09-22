@@ -25,4 +25,9 @@ sealed class JournalListEvent with _$JournalListEvent {
   /// A calendar day cell was tapped; loads that day's entries.
   const factory JournalListEvent.calendarDaySelected(DateTime day) =
       JournalListCalendarDaySelected;
+
+  /// The PIN route pushed by an `unlockRequired` re-lock has returned. Clears
+  /// the flag and retries only the read that re-locked.
+  const factory JournalListEvent.unlockAcknowledged() =
+      JournalListUnlockAcknowledged;
 }

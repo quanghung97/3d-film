@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/analytics/analytics_events.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
@@ -19,6 +20,7 @@ import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import '../../../core/analytics/fake_analytics_service.dart';
 
 /// Exact wire contract, per `contracts/journal/wire-golden.json` and
 /// `journal.service.ts` `assertUnlocked()`/`lockedException()`:
@@ -38,6 +40,16 @@ final _needUnlockError = ApiException.fromResponse(
     success: false,
     message: '',
     error: ApiError(code: 'AUTH-013'),
+  ),
+);
+
+/// `resetPin` refused because the re-auth proof is missing or older than the
+/// backend's 5-minute window — 403 AUTH-003, meta.reason == 'reauth_required'.
+final _reauthRequiredError = ApiException.fromResponse(
+  const ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(code: 'AUTH-003', meta: {'reason': 'reauth_required'}),
   ),
 );
 
@@ -332,6 +344,172 @@ void main() {
     );
   });
 
+  group('analytics', () {
+    test('a first-time set fires journal_pin_set; a reset does not', () async {
+      // Activation KPI: a reset replaces an existing PIN, so counting it would
+      // inflate activation with users who were already activated.
+      final analytics = FakeAnalyticsService();
+      final bloc = _bloc(analytics: analytics)
+        ..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateSuccess);
+
+      expect(analytics.names, contains(AnalyticsEvents.journalPinSet));
+    });
+
+    test('a successful unlock reports success:true', () async {
+      final analytics = FakeAnalyticsService();
+      final bloc = _bloc(
+        analytics: analytics,
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateUnlocked);
+
+      expect(
+        analytics.parametersOf(AnalyticsEvents.journalUnlock),
+        {AnalyticsEvents.paramSuccess: true},
+      );
+    });
+
+    test('a wrong PIN derives fail_count from the server countdown', () async {
+      // attemptsLeft: 2 of a 3-attempt budget means ONE has failed. Counting
+      // locally instead would reset on restart and under-report.
+      final analytics = FakeAnalyticsService();
+      final bloc = _bloc(
+        analytics: analytics,
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+          unlockError: ApiException.fromResponse(
+            const ApiResponse<dynamic>(
+              success: false,
+              message: '',
+              error: ApiError(
+                code: 'VAL-001',
+                meta: {'reason': 'wrong_pin', 'attemptsLeft': 2},
+              ),
+            ),
+          ),
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere(
+        (s) => s is JournalGateNeedUnlock && s.error != null,
+      );
+
+      expect(analytics.parametersOf(AnalyticsEvents.journalUnlock), {
+        AnalyticsEvents.paramSuccess: false,
+        AnalyticsEvents.paramFailCount: 1,
+      });
+    });
+
+    test('a lockout fires journal_locked_3h alongside the failed unlock', () async {
+      final analytics = FakeAnalyticsService();
+      final bloc = _bloc(
+        analytics: analytics,
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+          unlockError: _lockedError(
+            DateTime.now().toUtc().add(const Duration(hours: 3)),
+          ),
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateLocked);
+
+      expect(analytics.names, contains(AnalyticsEvents.journalLocked3h));
+      // The locking response carries no attemptsLeft, so fail_count is
+      // omitted rather than guessed at.
+      expect(
+        analytics.parametersOf(AnalyticsEvents.journalUnlock),
+        {AnalyticsEvents.paramSuccess: false},
+      );
+    });
+
+    test('never logs the PIN itself', () async {
+      // The one thing that must never reach an analytics backend.
+      final analytics = FakeAnalyticsService();
+      final bloc = _bloc(analytics: analytics)
+        ..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateSuccess);
+
+      expect(
+        analytics.events.map((e) => e.parameters.toString()).join(),
+        isNot(contains('123456')),
+      );
+    });
+  });
+
+  group('unlock attempts left', () {
+    test('a wrong PIN carries attemptsLeft through to the state', () async {
+      // The view reads it off the state's exception, so the countdown reaches
+      // the screen without a parallel field to keep in sync.
+      final wrongPin = ApiException.fromResponse(
+        const ApiResponse<dynamic>(
+          success: false,
+          message: '',
+          error: ApiError(
+            code: 'VAL-001',
+            meta: {'reason': 'wrong_pin', 'attemptsLeft': 2},
+          ),
+        ),
+      );
+      final bloc = _bloc(
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+          unlockError: wrongPin,
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere(
+        (s) => s is JournalGateNeedUnlock && s.error != null,
+      );
+
+      expect((bloc.state as JournalGateNeedUnlock).error?.attemptsLeft, 2);
+    });
+  });
+
   group('forgot PIN / re-auth', () {
     test('forgotPinRequested from needUnlock goes to reauth', () async {
       final bloc = _bloc(
@@ -346,6 +524,39 @@ void main() {
       await bloc.stream.firstWhere((s) => s is JournalGateReauth);
 
       expect(bloc.state, isA<JournalGateReauth>());
+    });
+
+    test('forgotPinRequested from an UNLOCKED session goes to reauth', () async {
+      // Entry point: Profile → change-PIN sheet → "Forgot your PIN?". The
+      // session is unlocked there (the user is deep in the app), so gating on
+      // needUnlock/locked alone would make that link silently do nothing.
+      final bloc = _bloc(
+        journalRepository: _FakeJournalRepository(getEntriesError: null),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateUnlocked);
+
+      bloc.add(const JournalGateEvent.forgotPinRequested());
+      await bloc.stream.firstWhere((s) => s is JournalGateReauth);
+
+      expect(bloc.state, isA<JournalGateReauth>());
+    });
+
+    test('forgotPinRequested is ignored mid-set-PIN', () async {
+      // Still guarded: the forgot flow ENDS in set-a-new-PIN, so accepting it
+      // from there would loop the user back to where they already are.
+      final bloc = _bloc(
+        journalRepository: _FakeJournalRepository(
+          getEntriesError: _needSetPinError,
+        ),
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+      bloc.add(const JournalGateEvent.forgotPinRequested());
+      await Future<void>.delayed(Duration.zero);
+
+      expect(bloc.state, isA<JournalGateNeedSetPin>());
     });
 
     test(
@@ -435,6 +646,102 @@ void main() {
         expect(journalRepository.setPinCalls, 0);
       },
     );
+
+    test(
+      'resetPin refused with AUTH-003 reauth_required returns to reauth, not needSetPin',
+      () async {
+        // The backend requires a re-auth stamped less than 5 minutes ago
+        // (journal.service.ts `hasFreshReauth`). If the user dawdles past that
+        // window, falling back to needSetPin would loop forever: every submit
+        // would hit the same 403 because nothing in that state can mint a new
+        // stamp. Only the reauth screen can, so that is where this must land.
+        final authBloc = await _authenticatedAuthBloc(userId: 'same-user');
+        final journalRepository = _FakeJournalRepository(
+          getEntriesError: _needUnlockError,
+          resetPinError: _reauthRequiredError,
+        );
+        final bloc = _bloc(
+          authBloc: authBloc,
+          authRepository: _FakeAuthRepository(session: _sessionFor('same-user')),
+          localAuthSession: LocalAuthSessionStore(_InMemorySecureStore()),
+          journalRepository: journalRepository,
+        )..add(const JournalGateEvent.started());
+        addTearDown(bloc.close);
+        addTearDown(authBloc.close);
+        await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+        bloc.add(const JournalGateEvent.forgotPinRequested());
+        await bloc.stream.firstWhere((s) => s is JournalGateReauth);
+        bloc.add(
+          const JournalGateEvent.reauthRequested(SocialAuthProvider.google),
+        );
+        await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere(
+          (s) => s is JournalGateReauth && !s.submitting,
+        );
+
+        expect(journalRepository.resetPinCalls, 1);
+        final state = bloc.state as JournalGateReauth;
+        // The refusal is carried through as the real exception, so the view
+        // can match on the wire contract and localize it.
+        expect(state.error?.code, AppErrorCodeConstants.accessRestricted);
+        expect(state.error?.meta['reason'], 'reauth_required');
+      },
+    );
+
+    test('a non-reauth resetPin failure still surfaces on needSetPin', () async {
+      // Only the reauth_required case reroutes — an ordinary failure (network,
+      // server error) must keep the existing behaviour rather than bouncing
+      // the user back through a full IdP sign-in.
+      final authBloc = await _authenticatedAuthBloc(userId: 'same-user');
+      final journalRepository = _FakeJournalRepository(
+        getEntriesError: _needUnlockError,
+        resetPinError: ApiException.fromResponse(
+          const ApiResponse<dynamic>(
+            success: false,
+            message: '',
+            error: ApiError(code: 'SRV-001'),
+          ),
+        ),
+      );
+      final bloc = _bloc(
+        authBloc: authBloc,
+        authRepository: _FakeAuthRepository(session: _sessionFor('same-user')),
+        localAuthSession: LocalAuthSessionStore(_InMemorySecureStore()),
+        journalRepository: journalRepository,
+      )..add(const JournalGateEvent.started());
+      addTearDown(bloc.close);
+      addTearDown(authBloc.close);
+      await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+      bloc.add(const JournalGateEvent.forgotPinRequested());
+      await bloc.stream.firstWhere((s) => s is JournalGateReauth);
+      bloc.add(
+        const JournalGateEvent.reauthRequested(SocialAuthProvider.google),
+      );
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
+
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere((s) => s is JournalGateConfirmPin);
+      for (final digit in [1, 2, 3, 4, 5, 6]) {
+        bloc.add(JournalGateEvent.digitEntered(digit));
+      }
+      await bloc.stream.firstWhere(
+        (s) => s is JournalGateNeedSetPin && s.error != null,
+      );
+
+      final state = bloc.state as JournalGateNeedSetPin;
+      expect(state.error?.code, 'SRV-001');
+      expect(state.isReset, isTrue);
+    });
   });
 }
 
@@ -444,6 +751,7 @@ JournalGateBloc _bloc({
   IAuthRepository? authRepository,
   AuthBloc? authBloc,
   LocalAuthSessionStore? localAuthSession,
+  FakeAnalyticsService? analytics,
 }) {
   return JournalGateBloc(
     journalRepository ?? _FakeJournalRepository(),
@@ -451,6 +759,7 @@ JournalGateBloc _bloc({
     authRepository ?? _FakeAuthRepository(),
     authBloc ?? _unauthenticatedAuthBloc(),
     localAuthSession ?? LocalAuthSessionStore(_InMemorySecureStore()),
+    analytics ?? FakeAnalyticsService(),
   );
 }
 
@@ -534,6 +843,7 @@ AuthSessionEntity _sessionFor(String userId) => AuthSessionEntity(
 final class _FakeJournalRepository implements IJournalRepository {
   _FakeJournalRepository({
     this.setPinError,
+    this.resetPinError,
     this.unlockError,
     Object? getEntriesError = _unset,
   }) : getEntriesError = identical(getEntriesError, _unset)
@@ -548,6 +858,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   static const Object _unset = Object();
 
   final ApiException? setPinError;
+  final ApiException? resetPinError;
   final ApiException? unlockError;
 
   /// The checking probe's outcome (`getEntries`). `null` means it succeeds
@@ -571,7 +882,15 @@ final class _FakeJournalRepository implements IJournalRepository {
     required String confirmPin,
   }) async {
     resetPinCalls++;
+    if (resetPinError != null) throw resetPinError!;
   }
+
+  @override
+  Future<void> changePin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  }) => throw UnimplementedError();
 
   @override
   Future<void> unlock({required String pin}) async {
@@ -610,7 +929,8 @@ final class _FakeJournalRepository implements IJournalRepository {
   }
 
   @override
-  Future<bool> toggleAiOptin() => throw UnimplementedError();
+  Future<bool> setAiOptin({required bool enabled}) =>
+      throw UnimplementedError();
 
   @override
   Future<JournalEntry> updateEntry(

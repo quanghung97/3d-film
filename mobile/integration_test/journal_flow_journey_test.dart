@@ -50,6 +50,7 @@ import '../test/support/conversation_repository_test_stubs.dart';
 import '../test/support/fake_rectification_repository.dart';
 import '../test/support/fake_transit_repository.dart';
 import '../test/support/notification_repository_test_stubs.dart';
+import '../test/core/analytics/fake_analytics_service.dart';
 
 /// End-to-end Flow G journey, driven through the real `buildAppRouter`/DI
 /// graph against the same [_JourneyJournalRepository] instance every
@@ -73,11 +74,12 @@ void main() {
         _UnusedJournalAuthRepository(),
         _JourneyAuthBloc(),
         LocalAuthSessionStore(_NoopSecureStore()),
+        FakeAnalyticsService(),
       ),
     );
     sl.registerFactory<JournalListBloc>(() => JournalListBloc(repository));
     sl.registerFactory<JournalComposeBloc>(
-      () => JournalComposeBloc(repository),
+      () => JournalComposeBloc(repository, FakeAnalyticsService()),
     );
     // `_homeRoute` mounts every tab eagerly reachable via the bottom nav, so
     // Home/Ask need real-enough fakes too, exactly as
@@ -305,6 +307,13 @@ final class _JourneyJournalRepository implements IJournalRepository {
       throw UnimplementedError();
 
   @override
+  Future<void> changePin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  }) => throw UnimplementedError();
+
+  @override
   Future<JournalEntry> createEntry({
     required String body,
     String? title,
@@ -336,7 +345,8 @@ final class _JourneyJournalRepository implements IJournalRepository {
   }
 
   @override
-  Future<bool> toggleAiOptin() => throw UnimplementedError();
+  Future<bool> setAiOptin({required bool enabled}) =>
+      throw UnimplementedError();
 }
 
 final class _NoopSecureStore implements SecureStore {

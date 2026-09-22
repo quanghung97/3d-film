@@ -15,6 +15,9 @@ abstract final class NavJournalKey {
 
   static const pinDelete = ValueKey<String>('journal.pinDelete');
   static const forgotPinButton = ValueKey<String>('journal.forgotPinButton');
+
+  /// R-01 "N attempts left" countdown under the PIN dots.
+  static const pinAttemptsLeft = ValueKey<String>('journal.pinAttemptsLeft');
   static const lockedCountdown = ValueKey<String>('journal.lockedCountdown');
   static const lockedBackHome = ValueKey<String>('journal.lockedBackHome');
   static const reauthGoogleButton = ValueKey<String>(
@@ -64,6 +67,15 @@ abstract final class NavJournalKey {
     'journal.calendarDayEntriesEmpty',
   );
 
+  /// Recoverable-error blocks. A re-lock routes to the PIN screen instead and
+  /// never renders these.
+  static const listError = ValueKey<String>('journal.listError');
+  static const listRetryButton = ValueKey<String>('journal.listRetryButton');
+  static const calendarError = ValueKey<String>('journal.calendarError');
+  static const calendarRetryButton = ValueKey<String>(
+    'journal.calendarRetryButton',
+  );
+
   // -- compose write/edit (G-14..G-16) --------------------------------------
   static const composeScreen = ValueKey<String>('journal.composeScreen');
   static const composeBackButton = ValueKey<String>(
@@ -86,6 +98,12 @@ abstract final class NavJournalKey {
   static const detailBody = ValueKey<String>('journal.detailBody');
   static const detailTimestamp = ValueKey<String>('journal.detailTimestamp');
   static const detailEditButton = ValueKey<String>('journal.detailEditButton');
+
+  /// Delete item inside the overflow menu the "more" button opens. Deleting
+  /// is a two-step gesture — menu, then the G-20 confirm modal.
+  static const detailDeleteMenuItem = ValueKey<String>(
+    'journal.detailDeleteMenuItem',
+  );
 
   // -- modals (G-20 delete-confirm, G-21 save-confirm, G-22 cancel) --------
   static const deleteConfirmModal = ValueKey<String>(

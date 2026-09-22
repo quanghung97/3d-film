@@ -344,6 +344,81 @@ void main() {
     );
   });
 
+  test('exposes attemptsLeft from a wrong-PIN VAL-001 body', () {
+    // R-01: the gate shows "N attempts left" so the 3-hour lockout is not the
+    // first warning the user gets.
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 401,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Invalid data',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'VAL-001',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{
+              'reason': 'wrong_pin',
+              'attemptsLeft': 2,
+            },
+          },
+        },
+      ),
+    );
+
+    expect(exception.attemptsLeft, 2);
+  });
+
+  test('attemptsLeft survives copyWith', () {
+    // Regression: copyWith once dropped `meta`, which silently emptied every
+    // typed getter reading through it. A cleared countdown looks like "no
+    // warning available" rather than a bug.
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 401,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Invalid data',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'VAL-001',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{
+              'reason': 'wrong_pin',
+              'attemptsLeft': 1,
+            },
+          },
+        },
+      ),
+    );
+
+    expect(exception.copyWith(message: 'rewritten').attemptsLeft, 1);
+  });
+
+  test('attemptsLeft is null when the backend omitted it', () {
+    // The locking throw (AUTH-004) carries `lockedUntil` instead, so a null
+    // here must read as "no countdown to show", never as zero attempts.
+    final exception = ApiException.error(
+      _dioException(
+        statusCode: 423,
+        data: <String, dynamic>{
+          'success': false,
+          'message': 'Locked',
+          'data': null,
+          'error': <String, dynamic>{
+            'code': 'AUTH-004',
+            'fields': <String, dynamic>{},
+            'meta': <String, dynamic>{
+              'lockedUntil': '2026-09-21T12:00:00.000Z',
+            },
+          },
+        },
+      ),
+    );
+
+    expect(exception.attemptsLeft, isNull);
+  });
+
   test('lockedUntil is null when the error carries no meta', () {
     final exception = ApiException.error(
       _dioException(

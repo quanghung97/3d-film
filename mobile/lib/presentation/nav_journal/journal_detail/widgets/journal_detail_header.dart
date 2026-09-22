@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
-import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
 class JournalDetailHeader extends StatefulWidget {
@@ -86,7 +86,9 @@ class _JournalDetailHeaderState extends State<JournalDetailHeader>
                   child: Material(
                     color: Colors.transparent,
                     child: _JournalDetailPopupMenu(
-                      deleteLabel: l10n.deleteJournalLabel,
+                      deleteLabel: AppLocalizations.of(
+                        context,
+                      )!.deleteJournalLabel,
                       onDeletePressed: () async {
                         await _hideMenu();
                         widget.onDeletePressed();
@@ -175,6 +177,7 @@ class _JournalDetailPopupMenu extends StatelessWidget {
         ],
       ),
       child: InkWell(
+        key: NavJournalKey.detailDeleteMenuItem,
         borderRadius: BorderRadius.circular(12.r),
         onTap: onDeletePressed,
         child: Padding(

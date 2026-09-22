@@ -15,6 +15,10 @@ abstract class JournalCalendarDayResponse with _$JournalCalendarDayResponse {
 
     /// Whether at least one entry exists for [day], under `hasJournal`.
     required bool hasJournal,
+
+    /// Whether a life event falls on [day], under `hasEvent`. Defaults to
+    /// false when absent so an older backend still parses.
+    @Default(false) bool hasEvent,
   }) = _JournalCalendarDayResponse;
 
   factory JournalCalendarDayResponse.fromJson(Map<String, dynamic> json) =>
@@ -24,5 +28,5 @@ abstract class JournalCalendarDayResponse with _$JournalCalendarDayResponse {
 extension JournalCalendarDayResponseMapping on JournalCalendarDayResponse {
   /// Converts the transport day marker into the domain calendar day.
   JournalCalendarDay toEntity() =>
-      JournalCalendarDay(day: day, hasJournal: hasJournal);
+      JournalCalendarDay(day: day, hasJournal: hasJournal, hasEvent: hasEvent);
 }

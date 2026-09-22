@@ -1112,6 +1112,72 @@ class AppLocalizationsEn extends AppLocalizations {
       'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.';
 
   @override
+  String journalPinAttemptsLeft(num count) {
+    final intl.NumberFormat countNumberFormat = intl.NumberFormat.compact(
+      locale: localeName,
+    );
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString attempts left',
+      one: '1 attempt left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get journalAiOptinTitle => 'Let The Priest read your journal';
+
+  @override
+  String get journalAiOptinSubtitle =>
+      'Personalizes readings with what you write.';
+
+  @override
+  String get journalAiOptinConsentTitle => 'Let The Priest read your journal?';
+
+  @override
+  String get journalAiOptinConsentDescription =>
+      'Allow The Priest to read your journal to personalize your readings? You can turn this off at any time.';
+
+  @override
+  String get journalAiOptinConsentAccept => 'Allow';
+
+  @override
+  String get journalAiOptinConsentDecline => 'Not now';
+
+  @override
+  String get journalChangePinTitle => 'Change journal PIN';
+
+  @override
+  String get journalChangePinCurrentStep => 'Enter your current PIN';
+
+  @override
+  String get journalChangePinNewStep => 'Enter a new PIN';
+
+  @override
+  String get journalChangePinConfirmStep => 'Re-enter the new PIN';
+
+  @override
+  String get journalChangePinMismatchError =>
+      'Those PINs do not match. Enter the new PIN again.';
+
+  @override
+  String get journalChangePinWrongCurrentError =>
+      'That is not your current PIN.';
+
+  @override
+  String get journalChangePinSuccess => 'Your journal PIN has been changed.';
+
+  @override
+  String get journalChangePinForgotCta => 'Forgot your PIN?';
+
+  @override
+  String get journalReauthExpiredError =>
+      'That sign-in took too long to confirm. Sign in again to reset your PIN.';
+
+  @override
   String get journalListTitle => 'Journal List';
 
   @override
@@ -1132,6 +1198,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journalEmptyCta => 'Write your first journal';
+
+  @override
+  String get journalLoadFailedMessage => 'We couldn\'t load your journal.';
+
+  @override
+  String get journalRetryCta => 'Try again';
 
   @override
   String get journalCalendarWeekdaySu => 'Su';

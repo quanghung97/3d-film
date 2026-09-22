@@ -842,6 +842,38 @@ describe('AuthService.social', () => {
       expect(user.journalPinLockedUntil).toBeUndefined();
       expect(txEm.flush).toHaveBeenCalled();
     });
+
+    it('stamps journalReauthAt on a successful social re-auth, proving freshness to resetPin()', async () => {
+      const identity = {
+        userId: 'user-uuid',
+        provider: 'google',
+        providerUserId: 'g-123',
+      };
+      // No active lock — the stamp is written on EVERY successful social
+      // re-auth, not only when there is a lock to clear. resetPin() consumes
+      // it as its one-shot proof of a live IdP verification.
+      const user = {
+        id: 'user-uuid',
+        email: 'a@example.com',
+        language: 'vi',
+        timezone: 'UTC',
+        deletedAt: undefined,
+        journalReauthAt: undefined,
+      };
+      const { em, txEm } = buildEm((entity, where) => {
+        const w = where as { providerUserId?: string; id?: string };
+        if (entity === UserOAuthIdentity && w.providerUserId === 'g-123')
+          return identity;
+        if (entity === User && w.id === 'user-uuid') return user;
+        return null;
+      });
+      const service = await buildService(em);
+
+      await service.social(baseDto);
+
+      expect(user.journalReauthAt).toBeInstanceOf(Date);
+      expect(txEm.flush).toHaveBeenCalled();
+    });
   });
 
   describe('refresh()', () => {
@@ -1079,6 +1111,7 @@ describe('AuthService.social', () => {
         language: 'vi',
         deletedAt: undefined,
         journalPinLockedUntil: lockedUntil,
+        journalReauthAt: undefined,
       };
       const { em } = buildEm(() => null);
       em.findOne.mockResolvedValue(mockUser);
@@ -1087,6 +1120,10 @@ describe('AuthService.social', () => {
       await service.refresh('old.refresh.token');
 
       expect(mockUser.journalPinLockedUntil).toBe(lockedUntil);
+      // Same reasoning for the resetPin() proof-of-reauth stamp: a silent
+      // token refresh must never mint the credential that lets the PIN be
+      // overwritten without knowing the old one.
+      expect(mockUser.journalReauthAt).toBeUndefined();
       expect(em.flush).not.toHaveBeenCalled();
     });
   });

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/core/analytics/analytics_events.dart';
+import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
@@ -50,6 +52,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
     this._authRepository,
     this._authBloc,
     this._localAuthSession,
+    this._analytics,
   ) : super(const JournalGateChecking()) {
     on<JournalGateStarted>(_onStarted);
     on<JournalGatePinDigitEntered>(_onDigitEntered);
@@ -65,6 +68,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
   final IAuthRepository _authRepository;
   final AuthBloc _authBloc;
   final LocalAuthSessionStore _localAuthSession;
+  final IAnalyticsService _analytics;
 
   Timer? _lockTimer;
 
@@ -180,6 +184,12 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
         await _journalRepository.setPin(pin: pin, confirmPin: pin);
       }
       if (emit.isDone) return;
+      if (!isReset) {
+        // Activation KPI (`10-event-tracking.md`). A reset replaces an
+        // existing PIN, so it is not an activation and deliberately does not
+        // fire here.
+        unawaited(_analytics.logEvent(AnalyticsEvents.journalPinSet));
+      }
       emit(const JournalGateSuccess());
     } on ApiException catch (e) {
       if (emit.isDone) return;
@@ -190,6 +200,17 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
         // set on another device in between) — reconcile instead of
         // surfacing a confusing "already set" failure.
         emit(const JournalGateNeedUnlock());
+        return;
+      }
+      if (isReset &&
+          e.code == AppErrorCodeConstants.accessRestricted &&
+          e.meta['reason'] == 'reauth_required') {
+        // `resetPin` requires a re-auth stamped within the backend's 5-minute
+        // window (`journal.service.ts` `hasFreshReauth`). Falling through to
+        // needSetPin here would deadlock: nothing in that state can mint a new
+        // stamp, so every retry would hit the same 403. Send the user back to
+        // the one screen that can — re-auth.
+        emit(JournalGateReauth(error: e));
         return;
       }
       emit(JournalGateNeedSetPin(isReset: isReset, error: e));
@@ -204,10 +225,32 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
     try {
       await _journalRepository.unlock(pin: pin);
       if (emit.isDone) return;
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.journalUnlock,
+          parameters: const {AnalyticsEvents.paramSuccess: true},
+        ),
+      );
       emit(const JournalGateUnlocked());
     } on ApiException catch (e) {
       if (emit.isDone) return;
+      unawaited(
+        _analytics.logEvent(
+          AnalyticsEvents.journalUnlock,
+          parameters: {
+            AnalyticsEvents.paramSuccess: false,
+            // Derived from the backend's countdown rather than tallied here:
+            // the counter is server-side and survives a restart, so a local
+            // tally would reset and under-report. Absent (e.g. on the locking
+            // response) means "unknown", not zero.
+            if (e.attemptsLeft case final left?)
+              AnalyticsEvents.paramFailCount:
+                  AppConstants.journalPinMaxWrongAttempts - left,
+          },
+        ),
+      );
       if (e.isLocked) {
+        unawaited(_analytics.logEvent(AnalyticsEvents.journalLocked3h));
         _startLockCountdown(e.lockedUntil ?? DateTime.now().toUtc(), emit);
         return;
       }
@@ -288,7 +331,19 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
     JournalGateForgotPinRequested event,
     Emitter<JournalGateState> emit,
   ) {
-    if (state is! JournalGateNeedUnlock && state is! JournalGateLocked) return;
+    // `unlocked` is accepted too, for the Profile → change-PIN → "Forgot your
+    // PIN?" entry point: the user is deep in the app with a live session, so
+    // gating on needUnlock/locked alone would make that link silently do
+    // nothing. The backend still demands a fresh IdP re-auth before
+    // `resetPin` will write (Mục 2), so widening this weakens nothing.
+    //
+    // Still refused mid-set/confirm: the forgot flow ENDS in set-a-new-PIN,
+    // so accepting it there would loop the user back to where they are.
+    if (state is! JournalGateNeedUnlock &&
+        state is! JournalGateLocked &&
+        state is! JournalGateUnlocked) {
+      return;
+    }
     _lockTimer?.cancel();
     emit(const JournalGateReauth());
   }

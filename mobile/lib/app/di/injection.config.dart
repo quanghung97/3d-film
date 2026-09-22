@@ -17,6 +17,8 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:isar_community/isar.dart' as _i214;
 
+import '../../core/analytics/firebase_analytics_service.dart' as _i630;
+import '../../core/analytics/i_analytics_service.dart' as _i644;
 import '../../core/auth/i_social_auth_service.dart' as _i791;
 import '../../core/auth/social_auth_module.dart' as _i90;
 import '../../core/bloc/app_language/app_language_bloc.dart' as _i313;
@@ -92,6 +94,8 @@ import '../../presentation/nav_journal/journal_compose/bloc/journal_compose_bloc
     as _i95;
 import '../../presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart'
     as _i118;
+import '../../presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart'
+    as _i1038;
 import '../../presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart'
     as _i988;
 import '../../presentation/notification/bloc/notification_list_bloc.dart'
@@ -153,6 +157,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i571.SecureStore>(
       () => _i571.FlutterSecureStore(gh<_i558.FlutterSecureStorage>()),
+    );
+    gh.lazySingleton<_i644.IAnalyticsService>(
+      () => _i630.FirebaseAnalyticsService(),
     );
     gh.lazySingleton<_i541.LocalAuthSessionStore>(
       () => _i541.LocalAuthSessionStore(gh<_i571.SecureStore>()),
@@ -266,11 +273,11 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i746.IOnboardingRepository>(
       () => _i733.OnboardingRepositoryImpl(gh<_i435.OnboardingApi>()),
     );
-    gh.factory<_i95.JournalComposeBloc>(
-      () => _i95.JournalComposeBloc(gh<_i794.IJournalRepository>()),
-    );
     gh.factory<_i118.JournalListBloc>(
       () => _i118.JournalListBloc(gh<_i794.IJournalRepository>()),
+    );
+    gh.factory<_i1038.JournalChangePinBloc>(
+      () => _i1038.JournalChangePinBloc(gh<_i794.IJournalRepository>()),
     );
     gh.factory<_i742.AddressSearchBloc>(
       () => _i742.AddressSearchBloc(gh<_i669.IBirthPlaceRepository>()),
@@ -282,6 +289,12 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i402.OnboardingBloc(
         gh<_i746.IOnboardingRepository>(),
         gh<_i541.LocalAuthSessionStore>(),
+      ),
+    );
+    gh.factory<_i95.JournalComposeBloc>(
+      () => _i95.JournalComposeBloc(
+        gh<_i794.IJournalRepository>(),
+        gh<_i644.IAnalyticsService>(),
       ),
     );
     gh.lazySingleton<_i393.PushNotificationService>(
@@ -324,6 +337,7 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i367.IAuthRepository>(),
         gh<_i138.AuthBloc>(),
         gh<_i541.LocalAuthSessionStore>(),
+        gh<_i644.IAnalyticsService>(),
       ),
     );
     gh.factory<_i778.UserProfileBloc>(

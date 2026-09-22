@@ -39,6 +39,7 @@ import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
+import '../core/analytics/fake_analytics_service.dart';
 
 const _boundary = ValueKey<String>('journalPin.captureBoundary');
 
@@ -127,6 +128,7 @@ void main() {
         _UnusedPaymentRepository(),
       ),
       LocalAuthSessionStore(_InMemorySecureStore()),
+      FakeAnalyticsService(),
     );
     addTearDown(bloc.close);
 

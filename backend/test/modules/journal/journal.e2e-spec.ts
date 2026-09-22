@@ -154,16 +154,38 @@ describe('Journal (e2e)', () => {
       .expect(423);
   });
 
+  it('POST /api/v1/journal/pin/reset without a fresh re-auth -> 403 (AUTH-003)', async () => {
+    // A valid access token alone must not be enough to overwrite the PIN —
+    // otherwise the journal's second factor is enforced on the client only.
+    const em = orm.em.fork();
+    const user = await em.findOne(User, { id: userId });
+    user.journalPinLockedUntil = undefined;
+    user.journalReauthAt = undefined;
+    await em.flush();
+
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/journal/pin/reset')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ pin: '654321', confirmPin: '654321' })
+      .expect(403);
+
+    expect(res.body.error.code).toBe('AUTH-003');
+    expect(res.body.error.meta.reason).toBe('reauth_required');
+    assertWireGolden('reauthRequiredError', res.body);
+  });
+
   it('POST /api/v1/journal/pin/reset (after re-auth) sets a new PIN -> 200', async () => {
     // resetPin deliberately refuses while the 3h lockout stands (423
     // AUTH-004): only AuthService.social(), which re-verifies a fresh IdP
     // id_token, may clear it — a bare refresh token must not, or a stolen
     // one could reset the lockout and brute-force the PIN (SRS FR-04.11,
-    // REQ-JOUR-001). This spec has no IdP mock bound, so it clears the lock
-    // the way that re-auth would, then exercises the reset itself.
+    // REQ-JOUR-001). This spec has no IdP mock bound, so it writes both
+    // effects of that re-auth — cleared lock and the proof-of-reauth stamp —
+    // then exercises the reset itself.
     const em = orm.em.fork();
     const user = await em.findOne(User, { id: userId });
     user.journalPinLockedUntil = undefined;
+    user.journalReauthAt = new Date();
     await em.flush();
 
     await request(app.getHttpServer())
@@ -178,15 +200,81 @@ describe('Journal (e2e)', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({ pin: '654321' })
       .expect(200);
+
+    // One-shot: the stamp was consumed, so a second reset on the same re-auth
+    // is refused. Without this, one stolen moment of re-auth would stay
+    // spendable for the whole 5-minute window.
+    await request(app.getHttpServer())
+      .post('/api/v1/journal/pin/reset')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ pin: '111222', confirmPin: '111222' })
+      .expect(403);
   });
 
-  it('PATCH /api/v1/journal/ai-optin flips the opt-in -> 200', async () => {
-    const res = await request(app.getHttpServer())
+  it('PATCH /api/v1/journal/pin changes the PIN with the current one -> 200', async () => {
+    // Runs after the reset spec above, so the PIN in force here is '654321'.
+    const requestBody = {
+      currentPin: '654321',
+      newPin: '112233',
+      confirmNewPin: '112233',
+    };
+
+    const wrong = await request(app.getHttpServer())
+      .patch('/api/v1/journal/pin')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ ...requestBody, currentPin: '000000' })
+      .expect(401);
+
+    expect(wrong.body.error.code).toBe('VAL-001');
+    expect(wrong.body.error.meta.reason).toBe('wrong_current_pin');
+    assertWireGolden('wrongCurrentPinError', wrong.body);
+
+    await request(app.getHttpServer())
+      .patch('/api/v1/journal/pin')
+      .set('Authorization', `Bearer ${token}`)
+      .send(requestBody)
+      .expect(200);
+
+    assertWireGolden('changePinRequest', requestBody);
+
+    // The new PIN is the one in force; the old one no longer unlocks.
+    await request(app.getHttpServer())
+      .post('/api/v1/journal/unlock')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ pin: '112233' })
+      .expect(200);
+  });
+
+  it('PATCH /api/v1/journal/ai-optin sets the opt-in idempotently -> 200', async () => {
+    const enable = await request(app.getHttpServer())
       .patch('/api/v1/journal/ai-optin')
       .set('Authorization', `Bearer ${token}`)
+      .send({ enabled: true })
       .expect(200);
-    expect(res.body.data).toHaveProperty('journalAiOptin');
-    expect(typeof res.body.data.journalAiOptin).toBe('boolean');
+    expect(enable.body.data.journalAiOptin).toBe(true);
+
+    // Idempotent: the same request twice leaves the same value, unlike the
+    // blind toggle this replaced.
+    const again = await request(app.getHttpServer())
+      .patch('/api/v1/journal/ai-optin')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ enabled: true })
+      .expect(200);
+    expect(again.body.data.journalAiOptin).toBe(true);
+
+    const disable = await request(app.getHttpServer())
+      .patch('/api/v1/journal/ai-optin')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ enabled: false })
+      .expect(200);
+    expect(disable.body.data.journalAiOptin).toBe(false);
+
+    // `enabled` is required — an empty body is a 400, not a silent no-op.
+    await request(app.getHttpServer())
+      .patch('/api/v1/journal/ai-optin')
+      .set('Authorization', `Bearer ${token}`)
+      .send({})
+      .expect(400);
   });
 
   /**
@@ -345,13 +433,23 @@ describe('Journal (e2e)', () => {
     it('captures the AUTH-004 locked error body', async () => {
       // Three wrong attempts trip the lockout; the third response is the one
       // that must carry the deadline the client renders a countdown from.
-      for (const pin of ['111111', '222222']) {
-        await request(app.getHttpServer())
-          .post('/api/v1/journal/unlock')
-          .set('Authorization', `Bearer ${wireToken}`)
-          .send({ pin })
-          .expect(401);
-      }
+      const wrong = await request(app.getHttpServer())
+        .post('/api/v1/journal/unlock')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .send({ pin: '111111' })
+        .expect(401);
+
+      // R-01 countdown: the client renders "N attempts left" off this, so the
+      // field has to survive on the wire, not just exist in the service.
+      expect(wrong.body.error.meta.attemptsLeft).toBe(2);
+      assertWireGolden('wrongPinError', wrong.body);
+
+      await request(app.getHttpServer())
+        .post('/api/v1/journal/unlock')
+        .set('Authorization', `Bearer ${wireToken}`)
+        .send({ pin: '222222' })
+        .expect(401);
+
       const locked = await request(app.getHttpServer())
         .post('/api/v1/journal/unlock')
         .set('Authorization', `Bearer ${wireToken}`)

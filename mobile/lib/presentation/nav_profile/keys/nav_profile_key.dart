@@ -1,0 +1,34 @@
+import 'package:flutter/foundation.dart';
+
+/// Widget test keys for the `nav_profile` feature. One key utility per
+/// feature — see `.agents/rules/testing.md`.
+abstract final class NavProfileKey {
+  // -- change journal PIN (UC-JOUR-W-03) ------------------------------------
+  static const changePinSheet = ValueKey<String>('profile.changePinSheet');
+  static const changePinTitle = ValueKey<String>('profile.changePinTitle');
+  static const changePinIndicator = ValueKey<String>(
+    'profile.changePinIndicator',
+  );
+  static const changePinKeypad = ValueKey<String>('profile.changePinKeypad');
+
+  static ValueKey<String> changePinDigit(int d) =>
+      ValueKey<String>('profile.changePinDigit.$d');
+
+  static const changePinDelete = ValueKey<String>('profile.changePinDelete');
+  static const changePinError = ValueKey<String>('profile.changePinError');
+  static const changePinForgotButton = ValueKey<String>(
+    'profile.changePinForgotButton',
+  );
+  static const changePinCloseButton = ValueKey<String>(
+    'profile.changePinCloseButton',
+  );
+
+  // -- AI journal-read opt-in (REQ-JOUR-003, N-LEGAL-02) --------------------
+  static const aiOptinSwitch = ValueKey<String>('profile.aiOptinSwitch');
+  static const aiOptinConsentAccept = ValueKey<String>(
+    'profile.aiOptinConsentAccept',
+  );
+  static const aiOptinConsentDecline = ValueKey<String>(
+    'profile.aiOptinConsentDecline',
+  );
+}

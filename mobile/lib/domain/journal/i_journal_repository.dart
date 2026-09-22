@@ -23,6 +23,18 @@ abstract interface class IJournalRepository {
   /// Forgot-PIN recovery: overwrites the PIN after re-authentication.
   Future<void> resetPin({required String pin, required String confirmPin});
 
+  /// Changes the PIN, proving knowledge of [currentPin] (UC-JOUR-W-03).
+  ///
+  /// A wrong [currentPin] throws `VAL-001` with `reason: wrong_current_pin`
+  /// and spends one of the three attempts shared with [unlock] before the
+  /// journal locks for 3 hours. The unlock session is left as-is: changing a
+  /// PIN is not a re-authentication (S-07-01 §4a).
+  Future<void> changePin({
+    required String currentPin,
+    required String newPin,
+    required String confirmNewPin,
+  });
+
   /// Lists the authenticated user's journal entries, newest first.
   ///
   /// [day] (`YYYY-MM-DD`) narrows the page to entries created that calendar
@@ -50,6 +62,12 @@ abstract interface class IJournalRepository {
   /// Hard-deletes a journal entry. No undo.
   Future<void> deleteEntry(String id);
 
-  /// Toggles the user's AI journal read opt-in and returns the new value.
-  Future<bool> toggleAiOptin();
+  /// Sets the AI journal-read opt-in to [enabled] and returns the stored
+  /// value (REQ-JOUR-003).
+  ///
+  /// Idempotent — the desired value is sent rather than a blind flip, so a
+  /// retry or a second device cannot land on the opposite of what the user
+  /// chose. Requires an unlocked journal: consent ABOUT journal content is
+  /// gated behind journal access, so a re-locked session throws `AUTH-013`.
+  Future<bool> setAiOptin({required bool enabled});
 }
