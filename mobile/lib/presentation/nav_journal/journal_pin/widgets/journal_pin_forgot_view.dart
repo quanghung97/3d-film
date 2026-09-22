@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/app_back_button.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -142,10 +143,10 @@ class JournalPinForgotView extends StatelessWidget {
     );
   }
 
-  String _errorMessage(String code) {
-    if (code == 'account_mismatch') {
+  String _errorMessage(ApiException error) {
+    if (error.message == 'account_mismatch') {
       return l10n.journalReauthAccountMismatchError;
     }
-    return l10n.apiErrorGeneric;
+    return error.displayError(l10n);
   }
 }

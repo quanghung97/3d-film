@@ -17,16 +17,17 @@ class RectificationIntroContent extends StatelessWidget {
 
     return Column(
       children: [
+        55.verticalSpace,
         SizedBox(
-          height: 266.h,
+          height: 232.h,
           child: Center(
             child: Padding(
               padding: EdgeInsets.all(AppSpacing.xl),
-              child:
-                  context.appThemeAssets.rectificationIntroIllustration.image(
-                key: RectificationKey.introIllustration,
-                fit: BoxFit.contain,
-              ),
+              child: context.appThemeAssets.rectificationIntroIllustration
+                  .image(
+                    key: RectificationKey.introIllustration,
+                    fit: BoxFit.contain,
+                  ),
             ),
           ),
         ),

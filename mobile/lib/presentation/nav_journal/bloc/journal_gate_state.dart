@@ -25,7 +25,7 @@ final class JournalGateNeedSetPin extends JournalGateState {
 
   final String pin;
   final bool isReset;
-  final String? error;
+  final ApiException? error;
   final bool submitting;
 }
 
@@ -43,7 +43,7 @@ final class JournalGateConfirmPin extends JournalGateState {
   final String firstPin;
   final String pin;
   final bool isReset;
-  final String? error;
+  final ApiException? error;
   final bool submitting;
 }
 
@@ -62,7 +62,7 @@ final class JournalGateNeedUnlock extends JournalGateState {
   });
 
   final String pin;
-  final String? error;
+  final ApiException? error;
   final bool submitting;
 }
 
@@ -81,7 +81,7 @@ final class JournalGateLocked extends JournalGateState {
 final class JournalGateReauth extends JournalGateState {
   const JournalGateReauth({this.error, this.submitting = false});
 
-  final String? error;
+  final ApiException? error;
   final bool submitting;
 }
 
@@ -89,4 +89,45 @@ final class JournalGateReauth extends JournalGateState {
 /// may render.
 final class JournalGateUnlocked extends JournalGateState {
   const JournalGateUnlocked();
+}
+
+final class JournalGateNetworkError extends JournalGateState {
+  const JournalGateNetworkError({required this.error});
+
+  final ApiException error;
+}
+
+extension JournalGateStateX on JournalGateState {
+  bool get isSubmitting =>
+      this is JournalGateNeedSetPin &&
+          (this as JournalGateNeedSetPin).submitting ||
+      this is JournalGateConfirmPin &&
+          (this as JournalGateConfirmPin).submitting ||
+      this is JournalGateNeedUnlock &&
+          (this as JournalGateNeedUnlock).submitting ||
+      this is JournalGateReauth && (this as JournalGateReauth).submitting;
+
+  bool get hasError =>
+      this is JournalGateNeedSetPin &&
+          (this as JournalGateNeedSetPin).error != null ||
+      this is JournalGateConfirmPin &&
+          (this as JournalGateConfirmPin).error != null ||
+      this is JournalGateNeedUnlock &&
+          (this as JournalGateNeedUnlock).error != null ||
+      this is JournalGateReauth && (this as JournalGateReauth).error != null ||
+      this is JournalGateNetworkError;
+
+  /// Get the structured error if any. The UI localizes it with
+  /// [ApiException.displayError] instead of showing a backend code.
+  ApiException? get error => this is JournalGateNeedSetPin
+      ? (this as JournalGateNeedSetPin).error
+      : this is JournalGateConfirmPin
+      ? (this as JournalGateConfirmPin).error
+      : this is JournalGateNeedUnlock
+      ? (this as JournalGateNeedUnlock).error
+      : this is JournalGateReauth
+      ? (this as JournalGateReauth).error
+      : this is JournalGateNetworkError
+      ? (this as JournalGateNetworkError).error
+      : null;
 }

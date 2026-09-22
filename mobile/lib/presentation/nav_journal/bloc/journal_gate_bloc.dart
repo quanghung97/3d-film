@@ -100,7 +100,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
       // `checking`. If a PIN turns out to already be set, `setPin`'s own
       // `journal_pin_already_set` response reconciles this — see
       // `_submitPin`.
-      emit(const JournalGateNeedSetPin());
+      emit(JournalGateNetworkError(error: e));
     }
   }
 
@@ -133,7 +133,15 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
           return;
         }
         if (pin != s.firstPin) {
-          emit(JournalGateNeedSetPin(isReset: s.isReset, error: 'mismatch'));
+          emit(
+            JournalGateNeedSetPin(
+              isReset: s.isReset,
+              error: ApiException.customError(
+                code: AppErrorCodeConstants.validationFailed,
+                meta: const {'reason': 'pin_mismatch'},
+              ),
+            ),
+          );
           return;
         }
         await _submitPin(pin: pin, isReset: s.isReset, emit: emit);
@@ -184,7 +192,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
         emit(const JournalGateNeedUnlock());
         return;
       }
-      emit(JournalGateNeedSetPin(isReset: isReset, error: e.code ?? 'error'));
+      emit(JournalGateNeedSetPin(isReset: isReset, error: e));
     }
   }
 
@@ -203,7 +211,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
         _startLockCountdown(e.lockedUntil ?? DateTime.now().toUtc(), emit);
         return;
       }
-      emit(JournalGateNeedUnlock(error: e.code ?? 'error'));
+      emit(JournalGateNeedUnlock(error: e));
     }
   }
 
@@ -313,7 +321,11 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
       final currentUserId = _authBloc.state.user?.id;
       if (currentUserId == null || session.user.id != currentUserId) {
         if (emit.isDone) return;
-        emit(const JournalGateReauth(error: 'account_mismatch'));
+        emit(
+          JournalGateReauth(
+            error: ApiException.customError(errorMessage: 'account_mismatch'),
+          ),
+        );
         return;
       }
 
@@ -329,7 +341,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
       emit(const JournalGateReauth());
     } on ApiException catch (e) {
       if (emit.isDone) return;
-      emit(JournalGateReauth(error: e.code ?? 'error'));
+      emit(JournalGateReauth(error: e));
     }
   }
 

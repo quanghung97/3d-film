@@ -150,6 +150,38 @@ void main() {
     );
   });
 
+  test('uses the specific localized message for journal PIN reasons', () {
+    final wrongPin = ApiException.fromResponse(
+      const ApiResponse<dynamic>(
+        success: false,
+        message: '',
+        error: ApiError(
+          code: AppErrorCodeConstants.validationFailed,
+          meta: {'reason': 'wrong_pin'},
+        ),
+      ),
+    );
+    final mismatch = ApiException.fromResponse(
+      const ApiResponse<dynamic>(
+        success: false,
+        message: '',
+        error: ApiError(
+          code: AppErrorCodeConstants.validationFailed,
+          meta: {'reason': 'pin_mismatch'},
+        ),
+      ),
+    );
+
+    expect(
+      wrongPin.displayError(AppLocalizationsEn()),
+      'Incorrect PIN. Please try again.',
+    );
+    expect(
+      mismatch.displayError(AppLocalizationsEn()),
+      'PINs don’t match. Please try again.',
+    );
+  });
+
   test('uses the backend message when the code has no app mapping', () {
     final exception = ApiException.error(
       _dioException(

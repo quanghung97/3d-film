@@ -3,7 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
+import 'package:lifelight/common/widgets/loading/app_loading.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_entry_view.dart';
@@ -26,6 +30,21 @@ class JournalPinScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<JournalGateBloc, JournalGateState>(
       listener: (context, state) {
+        if (state.isSubmitting) {
+          AppLoading.show();
+        } else {
+          AppLoading.dismiss(context);
+
+          if (state.hasError) {
+            AppToast.show(
+              message: state.error == null
+                  ? l10n.somethingWentWrong
+                  : _errorMessage(state.error!),
+              type: AppToastType.error,
+            );
+          }
+        }
+
         if (state is JournalGateSuccess) {
           AppDialogWrapper.showOrnamentalDialog<void>(
             context: context,
@@ -33,12 +52,15 @@ class JournalPinScreen extends StatelessWidget {
               key: NavJournalKey.successModal,
               onViewJournal: () {
                 Navigator.of(dialogCtx).pop();
-                context.read<JournalGateBloc>().add(
-                  const JournalGateEvent.successAcknowledged(),
-                );
               },
             ),
-          );
+          ).then((_) {
+            if (context.mounted) {
+              context.read<JournalGateBloc>().add(
+                const JournalGateEvent.successAcknowledged(),
+              );
+            }
+          });
         }
         if (state is JournalGateUnlocked && Navigator.of(context).canPop()) {
           context.pop();
@@ -90,6 +112,7 @@ class JournalPinScreen extends StatelessWidget {
                   JournalGateSuccess() ||
                   JournalGateChecking() ||
                   JournalGateSuccess() ||
+                  JournalGateNetworkError() ||
                   JournalGateUnlocked() => const SizedBox.expand(),
                 },
               ),
@@ -98,5 +121,12 @@ class JournalPinScreen extends StatelessWidget {
         );
       },
     );
+  }
+
+  String _errorMessage(ApiException error) {
+    if (error.message == 'account_mismatch') {
+      return l10n.journalReauthAccountMismatchError;
+    }
+    return error.displayError(l10n);
   }
 }

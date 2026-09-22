@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/journal_list_screen.dart';
-import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// In-tab shell for Flow G (Q-8: PIN screens never render inline — they are
 /// the full-screen pushed `Routes.journalPin`, not tab content). Reads the
@@ -59,6 +61,7 @@ class _JournalShellScreenState extends State<JournalShellScreen> {
     // instance, so this one has to re-probe to learn whether the session is
     // now unlocked.
     context.read<JournalGateBloc>().add(const JournalGateEvent.started());
+    context.read<JournalListBloc>().add(const JournalListEvent.started());
   }
 
   @override
@@ -68,16 +71,19 @@ class _JournalShellScreenState extends State<JournalShellScreen> {
         if (state is JournalGateUnlocked || state is JournalGateChecking) {
           return;
         }
+        if (state is JournalGateNetworkError) {
+          AppToast.show(
+            message: state.error.displayErrorWithNull,
+            type: AppToastType.error,
+          );
+
+          widget.goToPreviousPage();
+          return;
+        }
         _openPinGate(context);
       },
       builder: (context, state) {
-        if (state is JournalGateUnlocked) {
-          return const JournalListScreen();
-        }
-        return const Center(
-          key: NavJournalKey.shellLoading,
-          child: AppCircularProgress(size: 28),
-        );
+        return const JournalListScreen();
       },
     );
   }
