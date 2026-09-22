@@ -9,6 +9,7 @@ class HomeScaffold extends StatelessWidget {
     required this.selectedIndex,
     required this.onNavigationTap,
     this.backgroundKey,
+    this.busyIndex,
     super.key,
   });
 
@@ -23,6 +24,9 @@ class HomeScaffold extends StatelessWidget {
 
   /// Optional key forwarded to the background image for feature-level tests.
   final Key? backgroundKey;
+
+  /// Tab still resolving whether it can be opened — see [AppBottomNav.busyIndex].
+  final int? busyIndex;
 
   @override
   Widget build(BuildContext context) {
@@ -40,6 +44,7 @@ class HomeScaffold extends StatelessWidget {
       ),
       bottomNavigationBar: AppBottomNav(
         selectedIndex: selectedIndex,
+        busyIndex: busyIndex,
         onTap: onNavigationTap,
       ),
     );

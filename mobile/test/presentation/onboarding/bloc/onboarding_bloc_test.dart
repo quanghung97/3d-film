@@ -185,21 +185,21 @@ void main() {
     expect(
       const OnboardingState(
         currentPage: 5,
-        interests: <OnboardingInterest>[],
+        interests: <InterpretationDomain>[],
       ).canContinue,
       isFalse,
     );
     expect(
       const OnboardingState(
         currentPage: 5,
-        interests: <OnboardingInterest>[OnboardingInterest.career],
+        interests: <InterpretationDomain>[InterpretationDomain.career],
       ).canContinue,
       isTrue,
     );
     expect(
       const OnboardingState(
         currentPage: 6,
-        interests: <OnboardingInterest>[],
+        interests: <InterpretationDomain>[],
       ).canContinue,
       isFalse,
     );
@@ -416,14 +416,14 @@ void main() {
       ..add(const OnboardingEvent.pageChanged(5))
       ..add(
         const OnboardingEvent.interestToggled(
-          interest: OnboardingInterest.health,
+          interest: InterpretationDomain.health,
         ),
       )
       ..add(const OnboardingEvent.continueRequested());
     await _settleBloc();
 
     expect(repository.submissions, isEmpty);
-    expect(bloc.state.interests, [OnboardingInterest.health]);
+    expect(bloc.state.interests, [InterpretationDomain.health]);
     expect(bloc.state.currentPage, 6);
 
     await bloc.close();
@@ -434,7 +434,7 @@ void main() {
       onSubmit: (_) async => OnboardingSubmitResult.intermediate(
         _user(
           next: OnboardingCheckpoint.readingLength,
-          interests: const [OnboardingInterest.finance],
+          interests: const [InterpretationDomain.finance],
           readingVoice: ReadingVoiceEnum.practicalCoach,
         ),
       ),
@@ -445,7 +445,7 @@ void main() {
       ..add(const OnboardingEvent.pageChanged(6))
       ..add(
         const OnboardingEvent.interestToggled(
-          interest: OnboardingInterest.finance,
+          interest: InterpretationDomain.finance,
         ),
       )
       ..add(
@@ -458,7 +458,7 @@ void main() {
 
     final submission = repository.submissions.single;
     expect(submission.checkpoint, OnboardingCheckpoint.preferences);
-    expect(submission.selectedInterest, OnboardingInterest.finance);
+    expect(submission.selectedInterest, InterpretationDomain.finance);
     expect(submission.readingVoice, ReadingVoiceEnum.practicalCoach);
     expect(submission.readingLength, isNull);
     expect(bloc.state.currentPage, 7);
@@ -579,7 +579,7 @@ void main() {
       birthTimezone: 'Asia/Ho_Chi_Minh',
       birthLatitude: 21.0285,
       birthLongitude: 105.8542,
-      interests: const [OnboardingInterest.career],
+      interests: const [InterpretationDomain.career],
     );
     response.complete(OnboardingSubmitResult.intermediate(canonical));
     await _settleBloc();
@@ -590,7 +590,7 @@ void main() {
     expect(bloc.state.name, 'Canonical Linh');
     expect(bloc.state.birthCity, 'Hanoi');
     expect(bloc.state.birthPlace, isNull);
-    expect(bloc.state.interests, [OnboardingInterest.career]);
+    expect(bloc.state.interests, [InterpretationDomain.career]);
     expect(store.updatedUsers, [canonical]);
 
     await bloc.close();
@@ -688,7 +688,7 @@ void main() {
           _user(
             next: OnboardingCheckpoint.preferences,
             birthTimeKnowledge: BirthTimeKnowledge.unknown,
-            interests: const [OnboardingInterest.love],
+            interests: const [InterpretationDomain.love],
           ),
         ),
       );
@@ -706,7 +706,7 @@ void main() {
 
       expect(bloc.state.currentPage, 5);
       expect(bloc.state.birthTime, isNull);
-      expect(bloc.state.interests, [OnboardingInterest.love]);
+      expect(bloc.state.interests, [InterpretationDomain.love]);
 
       await bloc.close();
     },
@@ -738,7 +738,7 @@ void main() {
       final corrected = _user(
         next: OnboardingCheckpoint.readingLength,
         name: 'Corrected Linh',
-        interests: const [OnboardingInterest.finance],
+        interests: const [InterpretationDomain.finance],
         readingVoice: ReadingVoiceEnum.practicalCoach,
       );
       final repository = _ScriptedOnboardingRepository(
@@ -751,7 +751,7 @@ void main() {
           OnboardingEvent.initialized(
             user: _user(
               next: OnboardingCheckpoint.readingLength,
-              interests: const [OnboardingInterest.finance],
+              interests: const [InterpretationDomain.finance],
               readingVoice: ReadingVoiceEnum.practicalCoach,
             ),
           ),
@@ -766,7 +766,7 @@ void main() {
         OnboardingCheckpoint.profile,
       );
       expect(bloc.state.currentPage, 1);
-      expect(bloc.state.interests, [OnboardingInterest.finance]);
+      expect(bloc.state.interests, [InterpretationDomain.finance]);
       expect(bloc.state.readingVoice, ReadingVoiceEnum.practicalCoach);
 
       await bloc.close();
@@ -789,7 +789,7 @@ void main() {
 
       // An empty canonical list means "not answered yet", so it must not wipe
       // the preselected interest and leave Continue disabled at step 6.
-      expect(bloc.state.interests, [OnboardingInterest.spiritual]);
+      expect(bloc.state.interests, [InterpretationDomain.spiritual]);
 
       await bloc.close();
     },
@@ -877,7 +877,7 @@ UserEntity _user({
   BirthTimeKnowledge? birthTimeKnowledge,
   int? birthHour,
   int? birthMinute,
-  List<OnboardingInterest>? interests,
+  List<InterpretationDomain>? interests,
   ReadingVoiceEnum? readingVoice,
   ReadingDepthEnum? readingLength,
 }) {
@@ -900,7 +900,7 @@ UserEntity _user({
           ? BirthTimeKnowledge.unknown
           : null);
   final resolvedInterests =
-      interests ?? (preferencesCompleted ? const [OnboardingInterest.spiritual] : null);
+      interests ?? (preferencesCompleted ? const [InterpretationDomain.spiritual] : null);
   final resolvedReadingVoice =
       readingVoice ??
       (preferencesCompleted ? ReadingVoiceEnum.digitalSoulmate : null);

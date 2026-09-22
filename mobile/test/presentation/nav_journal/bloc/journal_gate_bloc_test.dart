@@ -384,7 +384,7 @@ void main() {
 
       expect(
         analytics.parametersOf(AnalyticsEvents.journalUnlock),
-        {AnalyticsEvents.paramSuccess: true},
+        {AnalyticsEvents.paramSuccess: 'true'},
       );
     });
 
@@ -419,7 +419,7 @@ void main() {
       );
 
       expect(analytics.parametersOf(AnalyticsEvents.journalUnlock), {
-        AnalyticsEvents.paramSuccess: false,
+        AnalyticsEvents.paramSuccess: 'false',
         AnalyticsEvents.paramFailCount: 1,
       });
     });
@@ -448,7 +448,7 @@ void main() {
       // omitted rather than guessed at.
       expect(
         analytics.parametersOf(AnalyticsEvents.journalUnlock),
-        {AnalyticsEvents.paramSuccess: false},
+        {AnalyticsEvents.paramSuccess: 'false'},
       );
     });
 

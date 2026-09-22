@@ -4,19 +4,26 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 
-/// Header used by G-01/G-02/G-04 (book/pin illustration + title +
-/// description). Relocated and parameterized from the former
-/// `pin_setup/widgets/pin_setup_header.dart` so G-01/G-02/G-04 can share it
-/// with per-screen copy instead of duplicating the layout.
-class JournalPinHeader extends StatelessWidget {
-  const JournalPinHeader({
+/// Book/pin illustration + title + description, shared by every PIN screen:
+/// the journal gate (G-01/G-02/G-04) and the change-PIN flow
+/// (UC-JOUR-W-03). Lives in `common/` because two features consume it.
+class AppPinHeader extends StatelessWidget {
+  const AppPinHeader({
     required this.title,
     required this.description,
     super.key,
+    this.titleKey,
+    this.descriptionKey,
   });
 
   final String title;
   final String description;
+
+  /// Supplied by the owning feature so its tests can select the copy that
+  /// changes per step (testing.md — shared widgets do not import feature
+  /// keys, and a key on this widget would not identify its children).
+  final Key? titleKey;
+  final Key? descriptionKey;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +42,7 @@ class JournalPinHeader extends StatelessWidget {
         8.verticalSpace,
         Text(
           title,
+          key: titleKey,
           style: context.textTheme.body.text1Intrinsic.copyWith(
             color: context.appColors.text.base.white,
           ),
@@ -44,6 +52,7 @@ class JournalPinHeader extends StatelessWidget {
           height: 40.h,
           child: Text(
             description,
+            key: descriptionKey,
             textAlign: TextAlign.center,
             style: context.textTheme.body.text4Intrinsic.copyWith(
               color: context.appColors.text.base.white,

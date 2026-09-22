@@ -16,8 +16,8 @@ abstract class OnboardingState with _$OnboardingState {
     @Default(BirthTimeKnowledge.known) BirthTimeKnowledge birthTimeKnowledge,
     TimeOfDay? birthTime,
     @Default(AppTimePickerPeriod.am) AppTimePickerPeriod birthTimePeriod,
-    @Default(<OnboardingInterest>[OnboardingInterest.spiritual])
-    List<OnboardingInterest> interests,
+    @Default(<InterpretationDomain>[InterpretationDomain.spiritual])
+    List<InterpretationDomain> interests,
     @Default(ReadingVoiceEnum.digitalSoulmate)
     ReadingVoiceEnum readingVoice,
     @Default(ReadingDepthEnum.brief)

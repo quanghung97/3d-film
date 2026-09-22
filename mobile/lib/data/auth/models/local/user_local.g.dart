@@ -35,7 +35,7 @@ UserLocal _$UserLocalFromJson(Map<String, dynamic> json) => UserLocal(
   birthHour: (json['birth_hour'] as num?)?.toInt(),
   birthMinute: (json['birth_minute'] as num?)?.toInt(),
   interests: (json['interests'] as List<dynamic>?)
-      ?.map((e) => $enumDecode(_$OnboardingInterestEnumMap, e))
+      ?.map((e) => $enumDecode(_$InterpretationDomainEnumMap, e))
       .toList(),
   readingVoice: $enumDecodeNullable(
     _$ReadingVoiceEnumEnumMap,
@@ -82,7 +82,7 @@ Map<String, dynamic> _$UserLocalToJson(UserLocal instance) => <String, dynamic>{
   'birth_hour': instance.birthHour,
   'birth_minute': instance.birthMinute,
   'interests': instance.interests
-      ?.map((e) => _$OnboardingInterestEnumMap[e]!)
+      ?.map((e) => _$InterpretationDomainEnumMap[e]!)
       .toList(),
   'reading_voice': _$ReadingVoiceEnumEnumMap[instance.readingVoice],
   'reading_length': _$ReadingDepthEnumEnumMap[instance.readingLength],
@@ -126,12 +126,13 @@ const _$BirthTimeKnowledgeEnumMap = {
   BirthTimeKnowledge.unknown: 'unknown',
 };
 
-const _$OnboardingInterestEnumMap = {
-  OnboardingInterest.health: 'health',
-  OnboardingInterest.career: 'career',
-  OnboardingInterest.finance: 'finance',
-  OnboardingInterest.love: 'love',
-  OnboardingInterest.spiritual: 'spiritual',
+const _$InterpretationDomainEnumMap = {
+  InterpretationDomain.summary: 'summary',
+  InterpretationDomain.health: 'health',
+  InterpretationDomain.career: 'career',
+  InterpretationDomain.finance: 'finance',
+  InterpretationDomain.love: 'love',
+  InterpretationDomain.spiritual: 'spiritual',
 };
 
 const _$ReadingVoiceEnumEnumMap = {

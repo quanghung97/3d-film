@@ -57,6 +57,14 @@ abstract final class Routes {
   /// in Figma (Q-8).
   static const String journalPin = '/journal-pin';
 
+  /// Change journal PIN (UC-JOUR-W-03), pushed from the Profile settings row.
+  ///
+  /// A full-screen route rather than a sheet: Figma `601:9553`/`601:9480`/
+  /// `860:9221` draw the three steps as the same chrome-free PIN screen the
+  /// gate uses. Distinct from [journalPin] — that one gates access, this one
+  /// rewrites the secret.
+  static const String journalChangePin = '/journal-change-pin';
+
   /// Flow G write/edit (G-14..G-16): full-screen route pushed from the list
   /// (new entry) or the detail screen (edit). Takes an optional
   /// `JournalEntry` `extra` — present for edit, absent for a new entry.

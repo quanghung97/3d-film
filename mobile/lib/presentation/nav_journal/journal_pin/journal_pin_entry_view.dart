@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/common/widgets/app_back_button.dart';
+import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/common/widgets/app_pin_indicator/app_pin_indicator.dart';
 import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_header.dart';
+import 'package:lifelight/common/widgets/app_pin_header/app_pin_header.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 
@@ -62,20 +62,6 @@ class JournalPinEntryView extends StatelessWidget {
           ),
         ),
 
-        if (appBarTitle case final appBarTitle?)
-          Positioned(
-            top: MediaQuery.of(context).padding.top + 16.h,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Text(
-                appBarTitle,
-                style: context.textTheme.body.text3Intrinsic.semibold.copyWith(
-                  color: context.appColors.text.base.white,
-                ),
-              ),
-            ),
-          ),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 24.w),
           height: double.infinity,
@@ -89,7 +75,7 @@ class JournalPinEntryView extends StatelessWidget {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  JournalPinHeader(title: title, description: description),
+                  AppPinHeader(title: title, description: description),
                   8.verticalSpace,
                   AppPinIndicator(
                     key: NavJournalKey.pinIndicator,
@@ -144,11 +130,13 @@ class JournalPinEntryView extends StatelessWidget {
           ),
         ),
         Positioned(
-          top: MediaQuery.of(context).padding.top + 16.h,
+          top: MediaQuery.of(context).padding.top,
           left: 24.w,
-          child: AppBackButton(
+          right: 0,
+          child: AppBarWrapper(
             key: NavJournalKey.pinBackButton,
-            onPressed: () => context.pop(false),
+            onBack: () => context.pop(false),
+            title: appBarTitle ?? '',
           ),
         ),
       ],

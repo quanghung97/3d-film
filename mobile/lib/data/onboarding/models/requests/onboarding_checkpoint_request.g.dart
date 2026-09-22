@@ -27,7 +27,7 @@ _OnboardingCheckpointRequestWire _$OnboardingCheckpointRequestWireFromJson(
   ),
   birthTime: json['birth_time'] as String?,
   selectedInterest: $enumDecodeNullable(
-    _$OnboardingInterestEnumMap,
+    _$InterpretationDomainEnumMap,
     json['selected_interest'],
   ),
   readingVoice: $enumDecodeNullable(
@@ -57,7 +57,8 @@ Map<String, dynamic> _$OnboardingCheckpointRequestWireToJson(
   'birth_time_knowledge':
       ?_$BirthTimeKnowledgeEnumMap[instance.birthTimeKnowledge],
   'birth_time': ?instance.birthTime,
-  'selected_interest': ?_$OnboardingInterestEnumMap[instance.selectedInterest],
+  'selected_interest':
+      ?_$InterpretationDomainEnumMap[instance.selectedInterest],
   'reading_voice': ?_$ReadingVoiceEnumEnumMap[instance.readingVoice],
   'reading_length': ?_$ReadingDepthEnumEnumMap[instance.readingLength],
   'tos_accepted': ?instance.tosAccepted,
@@ -96,12 +97,13 @@ const _$BirthTimeKnowledgeEnumMap = {
   BirthTimeKnowledge.unknown: 'unknown',
 };
 
-const _$OnboardingInterestEnumMap = {
-  OnboardingInterest.health: 'health',
-  OnboardingInterest.career: 'career',
-  OnboardingInterest.finance: 'finance',
-  OnboardingInterest.love: 'love',
-  OnboardingInterest.spiritual: 'spiritual',
+const _$InterpretationDomainEnumMap = {
+  InterpretationDomain.summary: 'summary',
+  InterpretationDomain.health: 'health',
+  InterpretationDomain.career: 'career',
+  InterpretationDomain.finance: 'finance',
+  InterpretationDomain.love: 'love',
+  InterpretationDomain.spiritual: 'spiritual',
 };
 
 const _$ReadingVoiceEnumEnumMap = {

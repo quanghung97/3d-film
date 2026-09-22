@@ -29,7 +29,7 @@ void main() {
       birthTimeKnowledge: BirthTimeKnowledge.known,
       birthHour: 16,
       birthMinute: 0,
-      interests: const [OnboardingInterest.career],
+      interests: const [InterpretationDomain.career],
       readingVoice: ReadingVoiceEnum.beginnerFriendly,
       readingLength: ReadingDepthEnum.brief,
       plan: PaymentPlan.pro,

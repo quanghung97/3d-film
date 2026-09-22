@@ -1,9 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/app/di/injection.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/scaffold/home_scaffold.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
@@ -49,16 +56,11 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
 
   bool isFirstBuild = true;
 
-  /// Guards the journal tab's re-check the same way [isFirstBuild] guards
-  /// the ask tab's: skip the very first visit, since `JournalGateBloc`
-  /// already probes once when the Home shell is created.
-  bool _journalFirstVisit = true;
-
   @override
   void initState() {
     super.initState();
     _pageController = PageController(
-      initialPage: context.read<HomePageControllerCubit>().state,
+      initialPage: context.read<HomePageControllerCubit>().state.page,
     );
   }
 
@@ -79,24 +81,76 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
       }
       isFirstBuild = false;
     }
+  }
 
-    if (index == AppBottomNavDestination.journal.index) {
-      if (!_journalFirstVisit) {
-        // Idle journal sessions re-lock after 15 minutes; re-probe on every
-        // return to the tab rather than trusting the last-seen state.
-        context.read<JournalGateBloc>().add(const JournalGateEvent.started());
+  /// Resolves the journal PIN gate *before* the tab is allowed to open.
+  ///
+  /// Idle journal sessions re-lock after 15 minutes, so every entry re-probes
+  /// rather than trusting the last-seen state. The page only changes once the
+  /// probe reports an unlocked session: a locked one sends the user to the PIN
+  /// route from wherever they are, so cancelling leaves them on the tab they
+  /// were already reading instead of on an empty journal.
+  Future<void> _openJournalTab() async {
+    final pages = context.read<HomePageControllerCubit>();
+    const journalIndex = AppBottomNavDestination.journal;
+    if (pages.state.busyIndex != null) return;
+    pages.markBusy(journalIndex.index);
+    try {
+      final gate = context.read<JournalGateBloc>();
+      gate.add(const JournalGateEvent.started());
+      final settled = await gate.stream.firstWhere(
+        (state) => state is! JournalGateChecking,
+      );
+      if (!mounted) return;
+
+      if (settled is JournalGateNetworkError) {
+        AppToast.show(
+          message: settled.error.displayErrorWithNull,
+          type: AppToastType.error,
+        );
+        return;
       }
-      _journalFirstVisit = false;
+
+      if (settled is! JournalGateUnlocked) {
+        // Cleared before the push, not after it: the PIN screen is now what
+        // the user is looking at, so a spinner still turning on the tab behind
+        // it would claim this tab is loading for as long as they take to type.
+        pages.clearBusy();
+
+        final unlocked = await context.push<bool>(Routes.journalPin);
+        if (!mounted || unlocked == false) return;
+
+        pages.markBusy(journalIndex.index);
+        // The pushed route resolves the gate through its own bloc instance,
+        // so this one has to re-probe to learn the outcome.
+        gate.add(const JournalGateEvent.started());
+        final afterPin = await gate.stream.firstWhere(
+          (state) => state is! JournalGateChecking,
+        );
+        if (!mounted || afterPin is! JournalGateUnlocked) return;
+      }
+
+      pages.selectPage(journalIndex.index);
+    } finally {
+      if (mounted) pages.clearBusy();
     }
+  }
+
+  void _onNavigationTap(int index) {
+    if (index == AppBottomNavDestination.journal.index) {
+      unawaited(_openJournalTab());
+      return;
+    }
+    context.read<HomePageControllerCubit>().selectPage(index);
   }
 
   void _gotoPreviousPage() {
     final cubit = context.read<HomePageControllerCubit>();
-    final currentIndex = cubit.state;
+    final currentIndex = cubit.state.page;
     if (currentIndex > 0) {
       cubit.selectPage(currentIndex - 1);
     }
-    _pageController.jumpToPage(cubit.state);
+    _pageController.jumpToPage(cubit.state.page);
   }
 
   @override
@@ -104,15 +158,16 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
     return BlocProvider<HomeTransitBloc>(
       create: (context) =>
           sl<HomeTransitBloc>()..add(const HomeTransitEvent.started()),
-      child: BlocConsumer<HomePageControllerCubit, int>(
-        listener: (context, index) {
+      child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
+        listenWhen: (previous, current) => previous.page != current.page,
+        listener: (context, state) {
           if (!_pageController.hasClients ||
-              _pageController.page?.round() == index) {
+              _pageController.page?.round() == state.page) {
             return;
           }
-          _pageController.jumpToPage(index);
+          _pageController.jumpToPage(state.page);
         },
-        builder: (context, selectedIndex) {
+        builder: (context, pageState) {
           final tabBodies = [
             KeyedSubtree(
               key: HomeKey.tabBody(AppBottomNavDestination.home.name),
@@ -153,8 +208,9 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
               onPageChanged: _onPageChanged,
               children: tabBodies,
             ),
-            selectedIndex: selectedIndex,
-            onNavigationTap: context.read<HomePageControllerCubit>().selectPage,
+            selectedIndex: pageState.page,
+            busyIndex: pageState.busyIndex,
+            onNavigationTap: _onNavigationTap,
             backgroundKey: HomeKey.background,
           );
         },

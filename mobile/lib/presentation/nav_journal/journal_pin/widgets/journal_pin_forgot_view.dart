@@ -1,17 +1,16 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
-import 'package:lifelight/common/widgets/app_back_button.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
+import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
-import 'package:lifelight/presentation/login/widgets/social_login_button.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
@@ -28,11 +27,6 @@ class JournalPinForgotView extends StatelessWidget {
   Widget build(BuildContext context) {
     final body = context.textTheme.body;
     final textColors = context.appColors.text;
-    final isSubmitting = state.submitting;
-
-    void dispatch(String provider) => context.read<JournalGateBloc>().add(
-      JournalGateEvent.reauthRequested(provider),
-    );
 
     return Stack(
       // fit.expand, not the default: a Stack sizes itself to its largest
@@ -44,14 +38,7 @@ class JournalPinForgotView extends StatelessWidget {
         Positioned.fill(
           child: Assets.images.pinSetupBackground.image(fit: BoxFit.cover),
         ),
-        Positioned(
-          top: MediaQuery.of(context).padding.top + 16.h,
-          left: 24.w,
-          child: AppBackButton(
-            key: NavJournalKey.pinBackButton,
-            onPressed: () => context.pop(false),
-          ),
-        ),
+
         SafeArea(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 24.w),
@@ -97,47 +84,41 @@ class JournalPinForgotView extends StatelessWidget {
                     ),
                   ],
                   16.verticalSpace,
-                  if (defaultTargetPlatform == TargetPlatform.iOS) ...[
-                    SocialLoginButton(
-                      key: NavJournalKey.reauthAppleButton,
-                      label: l10n.loginContinueWithApple,
-                      icon: Assets.icons.iconApple,
-                      onPressed: isSubmitting
-                          ? null
-                          : () => dispatch(SocialAuthProvider.apple),
+                  AppButton(
+                    buttonKey: NavJournalKey.signinToResetPinButton,
+                    label: l10n.journalSigninToResetPinButton,
+                    // Signing out is the whole job: resetting the PIN needs a
+                    // fresh IdP sign-in, and the router's unauthenticated
+                    // redirect already sends the user to Login. Navigating
+                    // here as well would race that redirect.
+                    onPressed: () => context.read<AuthBloc>().add(
+                      const AuthEvent.loggedOut(),
                     ),
-                    16.verticalSpace,
-                  ],
-                  SocialLoginButton(
-                    key: NavJournalKey.reauthGoogleButton,
-                    label: l10n.loginContinueWithGoogle,
-                    icon: Assets.icons.iconGoogle,
-                    onPressed: isSubmitting
-                        ? null
-                        : () => dispatch(SocialAuthProvider.google),
-                  ),
-                  16.verticalSpace,
-                  SocialLoginButton(
-                    key: NavJournalKey.reauthFacebookButton,
-                    label: l10n.loginContinueWithFacebook,
-                    icon: Assets.icons.iconAppFacebook,
-                    onPressed: isSubmitting
-                        ? null
-                        : () => dispatch(SocialAuthProvider.facebook),
                   ),
                   // Figma places the privacy warning below the sign-in action
                   // (y=616, after the button at y=548), not above it.
-                  16.verticalSpace,
+                  32.verticalSpace,
                   Text(
                     l10n.journalResetPinWarning,
                     textAlign: TextAlign.center,
                     style: body.text4Intrinsic.copyWith(
-                      color: context.appColors.status.error,
+                      color: context.appColors.text.base.white,
                     ),
                   ),
                 ],
               ),
             ),
+          ),
+        ),
+
+        Positioned(
+          top: MediaQuery.of(context).padding.top,
+          left: 24.w,
+          right: 0,
+          child: AppBarWrapper(
+            key: NavJournalKey.pinBackButton,
+            onBack: () => context.pop(false),
+            title: '',
           ),
         ),
       ],

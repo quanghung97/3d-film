@@ -4,8 +4,21 @@ import 'package:flutter/foundation.dart';
 /// feature — see `.agents/rules/testing.md`.
 abstract final class NavProfileKey {
   // -- change journal PIN (UC-JOUR-W-03) ------------------------------------
-  static const changePinSheet = ValueKey<String>('profile.changePinSheet');
+  static const changePinScreen = ValueKey<String>('profile.changePinScreen');
+  static const changePinBackButton = ValueKey<String>(
+    'profile.changePinBackButton',
+  );
   static const changePinTitle = ValueKey<String>('profile.changePinTitle');
+  static const changePinDescription = ValueKey<String>(
+    'profile.changePinDescription',
+  );
+  static const changePinHint = ValueKey<String>('profile.changePinHint');
+  static const changePinSuccessModal = ValueKey<String>(
+    'profile.changePinSuccessModal',
+  );
+  static const changePinSuccessCta = ValueKey<String>(
+    'profile.changePinSuccessCta',
+  );
   static const changePinIndicator = ValueKey<String>(
     'profile.changePinIndicator',
   );
@@ -16,9 +29,6 @@ abstract final class NavProfileKey {
 
   static const changePinDelete = ValueKey<String>('profile.changePinDelete');
   static const changePinError = ValueKey<String>('profile.changePinError');
-  static const changePinForgotButton = ValueKey<String>(
-    'profile.changePinForgotButton',
-  );
   static const changePinCloseButton = ValueKey<String>(
     'profile.changePinCloseButton',
   );

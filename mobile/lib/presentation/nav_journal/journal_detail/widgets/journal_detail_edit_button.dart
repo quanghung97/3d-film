@@ -3,6 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Bottom action that opens the journal composer in edit mode.
 class JournalDetailEditButton extends StatelessWidget {
@@ -26,6 +27,7 @@ class JournalDetailEditButton extends StatelessWidget {
         mainAxisAlignment: .center,
         children: [
           GestureDetector(
+            key: NavJournalKey.detailEditButton,
             onTap: onPressed,
             child: Assets.icons.iconJournalQuillTopbar.image(height: 30.h),
           ),

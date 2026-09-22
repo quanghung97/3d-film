@@ -1099,6 +1099,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get journalForgotPin => 'Quên mã PIN?';
 
   @override
+  String get journalSigninToResetPinButton => 'Đăng nhập để đặt lại PIN';
+
+  @override
   String get journalResetPinAppBarTitle => 'Đặt lại mã sổ ghi';
 
   @override
@@ -1161,18 +1164,25 @@ class AppLocalizationsVi extends AppLocalizations {
   String get journalChangePinCurrentStep => 'Nhập mã PIN hiện tại';
 
   @override
-  String get journalChangePinNewStep => 'Nhập mã PIN mới';
+  String get journalChangePinCurrentDescription =>
+      'Xác nhận đúng là bạn trước khi chọn mã PIN mới.';
 
   @override
-  String get journalChangePinConfirmStep => 'Nhập lại mã PIN mới';
+  String get journalChangePinUpdatedTitle => 'Đã cập nhật mã PIN nhật ký';
+
+  @override
+  String get journalChangePinUpdatedDescription =>
+      'Nhật ký của bạn giờ được bảo vệ bằng mã PIN mới.';
+
+  @override
+  String get journalChangePinUpdatedCta => 'Xong';
 
   @override
   String get journalChangePinMismatchError =>
       'Hai mã PIN không khớp. Hãy nhập lại mã PIN mới.';
 
   @override
-  String get journalChangePinWrongCurrentError =>
-      'Đây không phải mã PIN hiện tại của bạn.';
+  String get journalChangePinWrongCurrentError => 'Mã PIN hiện tại không khớp';
 
   @override
   String get journalChangePinSuccess => 'Đã đổi mã PIN nhật ký của bạn.';

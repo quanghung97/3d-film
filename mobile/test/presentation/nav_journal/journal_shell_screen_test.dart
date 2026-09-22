@@ -44,6 +44,7 @@ void main() {
 
   tearDown(sl.reset);
 
+
   testWidgets('unlocked gate renders the journal list in-tab', (tester) async {
     final gateBloc = _gateBloc(journalRepository: _FakeJournalRepository());
     addTearDown(gateBloc.close);
@@ -151,15 +152,10 @@ void main() {
     // The shell re-probed on return and the gate reports an unlocked session.
     expect(gateBloc.state, isA<JournalGateUnlocked>());
 
-    // Pop the route the shell re-pushed while the probe was still in flight:
-    // `_openPinGate` had already been entered for the pre-pop NeedSetPin, so
-    // its `await context.push(...)` resolves and re-opens once before the
-    // unlocked state lands. With the gate settled, the tab shows the list.
-    router.pop();
-    for (var frame = 0; frame < 20; frame++) {
-      await tester.pump(const Duration(milliseconds: 32));
-    }
-
+    // One pop is enough. The shell awaits its re-probe before acting on the
+    // result, so it no longer pushes a second copy of the route while the
+    // pre-pop state is still current — see `journal_shell_double_push_test`.
+    expect(find.byKey(_journalPinPlaceholderKey), findsNothing);
     expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
   });
 
@@ -193,6 +189,36 @@ void main() {
 
     expect(find.byKey(_journalPinPlaceholderKey), findsOneWidget);
   });
+
+  testWidgets('entering the tab pushes the PIN route exactly once', (
+    tester,
+  ) async {
+    final pushes = <String>[];
+    final gateBloc = _gateBloc(
+      journalRepository: _FakeJournalRepository(
+        getEntriesError: _needSetPinError,
+      ),
+    );
+    addTearDown(gateBloc.close);
+
+    // Production order: the gate lives on the Home ShellRoute and probes when
+    // that shell builds, so it has usually settled before the journal tab
+    // mounts. Both the post-frame callback in `initState` and the
+    // `BlocConsumer` listener then see a PIN-required state.
+    gateBloc.add(const JournalGateEvent.started());
+    await gateBloc.stream.firstWhere((s) => s is! JournalGateChecking);
+
+    await tester.pumpWidget(
+      _harness(_router(onPinRouteBuilt: () => pushes.add('pin')), gateBloc),
+    );
+    for (var frame = 0; frame < 20; frame++) {
+      await tester.pump(const Duration(milliseconds: 32));
+    }
+
+    // One tap on the tab must not stack two PIN screens: popping the top one
+    // would reveal a second, which reads as the back button doing nothing.
+    expect(pushes, ['pin']);
+  });
 }
 
 final _needSetPinError = ApiException.fromResponse(
@@ -213,7 +239,8 @@ JournalGateBloc _gateBloc({required IJournalRepository journalRepository}) =>
       FakeAnalyticsService(),
     );
 
-GoRouter _router({JournalGateBloc? pinBloc}) => GoRouter(
+GoRouter _router({JournalGateBloc? pinBloc, VoidCallback? onPinRouteBuilt}) =>
+    GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: '/home',
   routes: [
@@ -224,9 +251,18 @@ GoRouter _router({JournalGateBloc? pinBloc}) => GoRouter(
     ),
     GoRoute(
       path: Routes.journalPin,
-      builder: (context, state) => pinBloc == null
-          ? const Scaffold(key: _journalPinPlaceholderKey)
-          : BlocProvider.value(value: pinBloc, child: const JournalPinScreen()),
+      builder: (context, state) {
+        // Counts *route builds*, which is what a duplicate push produces —
+        // `findsOneWidget` on the screen key cannot see a second copy stacked
+        // underneath the first.
+        onPinRouteBuilt?.call();
+        return pinBloc == null
+            ? const Scaffold(key: _journalPinPlaceholderKey)
+            : BlocProvider.value(
+                value: pinBloc,
+                child: const JournalPinScreen(),
+              );
+      },
     ),
   ],
 );

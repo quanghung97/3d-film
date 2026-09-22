@@ -6,7 +6,6 @@ import 'package:lifelight/core/bloc/app_language/app_language_bloc_wrapper.dart'
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_depth_options.dart';
 import 'package:lifelight/presentation/onboarding/interests/onboarding_reading_voice_options.dart';
 
@@ -62,13 +61,13 @@ class PreferencesSection extends StatelessWidget {
                   showDivider: true,
                   onTap: onJournalPinPressed,
                 ),
-                SettingsTile(
-                  title: l10n.journalAiOptinTitle,
-                  subtitle: l10n.journalAiOptinSubtitle,
-                  switchKey: NavProfileKey.aiOptinSwitch,
-                  switchValue: user?.journalAiOptin ?? false,
-                  onSwitchChanged: onAiOptinChanged,
-                ),
+                // SettingsTile(
+                //   title: l10n.journalAiOptinTitle,
+                //   subtitle: l10n.journalAiOptinSubtitle,
+                //   switchKey: NavProfileKey.aiOptinSwitch,
+                //   switchValue: user?.journalAiOptin ?? false,
+                //   onSwitchChanged: onAiOptinChanged,
+                // ),
 
                 SettingsTile(
                   title: l10n.settingsLanguageTitle,

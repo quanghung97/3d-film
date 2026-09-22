@@ -29,7 +29,10 @@ enum SexualOrientation {
 }
 
 /// Life domains available for the onboarding interests step.
-enum OnboardingInterest {
+enum InterpretationDomain {
+  @JsonValue('summary')
+  summary,
+
   @JsonValue('health')
   health,
   @JsonValue('career')
@@ -41,14 +44,24 @@ enum OnboardingInterest {
   @JsonValue('spiritual')
   spiritual;
 
-  static List<OnboardingInterest> lifeMapTabs(
-    List<OnboardingInterest> userInterests,
+  static List<InterpretationDomain> get onboardingValues => [
+    health,
+    career,
+    finance,
+    love,
+    spiritual,
+  ];
+  static List<InterpretationDomain> lifeMapTabs(
+    List<InterpretationDomain> userInterests,
   ) {
     final prioritized = userInterests.toSet();
 
     return [
+      summary,
       ...userInterests,
-      ...values.where((interest) => !prioritized.contains(interest)),
+      ...values.where(
+        (interest) => !prioritized.contains(interest) && interest != summary,
+      ),
     ];
   }
 }

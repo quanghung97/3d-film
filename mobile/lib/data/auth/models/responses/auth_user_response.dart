@@ -76,7 +76,7 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     @JsonKey(name: 'birth_minute') int? birthMinute,
 
     /// One-element canonical interest list; unknown enum values fail parsing.
-    List<OnboardingInterest>? interests,
+    List<InterpretationDomain>? interests,
 
     /// Nullable `reading_voice` preference using its closed wire enum.
     @JsonKey(name: 'reading_voice') ReadingVoiceEnum? readingVoice,

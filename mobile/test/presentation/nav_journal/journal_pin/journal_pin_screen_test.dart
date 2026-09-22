@@ -4,7 +4,6 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/common/widgets/app_pin_keyboard/app_pin_keyboard.dart';
-import 'package:lifelight/common/widgets/keys/app_toast_key.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -238,44 +237,34 @@ void main() {
     expect(bloc.state, isA<JournalGateNeedUnlock>());
   });
 
-  testWidgets(
-    'forgot-PIN shows social re-auth options and surfaces the account-mismatch error',
-    (tester) async {
-      final authBloc = await _authenticatedAuthBloc(userId: 'current-user');
-      addTearDown(authBloc.close);
-      final authRepository = _FakeAuthRepository(
-        session: _sessionFor('other-user'),
-      );
-      final bloc = _bloc(
-        authBloc: authBloc,
-        authRepository: authRepository,
-        // Forgot-PIN is reachable from the locked screen, not from
-        // enter-pin: Figma `860:8765` has no such affordance, only
-        // `325:3072` does.
-        journalRepository: _FakeJournalRepository(
-          getEntriesError: _lockedError,
-        ),
-      )..add(const JournalGateEvent.started());
-      addTearDown(bloc.close);
-      await tester.pumpWidget(_harness(bloc));
-      await tester.pump(const Duration(milliseconds: 50));
+  testWidgets('forgot-PIN signs the user out so they can re-authenticate', (
+    tester,
+  ) async {
+    final authBloc = await _authenticatedAuthBloc(userId: 'current-user');
+    addTearDown(authBloc.close);
+    final bloc = _bloc(
+      authBloc: authBloc,
+      // Forgot-PIN is reachable from the locked screen, not from enter-pin:
+      // Figma `860:8765` has no such affordance, only `325:3072` does.
+      journalRepository: _FakeJournalRepository(getEntriesError: _lockedError),
+    )..add(const JournalGateEvent.started());
+    addTearDown(bloc.close);
+    await tester.pumpWidget(_harness(bloc, authBloc: authBloc));
+    await tester.pump(const Duration(milliseconds: 50));
 
-      await tester.tap(find.byKey(NavJournalKey.forgotPinButton));
-      await tester.pumpAndSettle();
-      expect(find.byKey(NavJournalKey.reauthGoogleButton), findsOneWidget);
+    await tester.tap(find.byKey(NavJournalKey.forgotPinButton));
+    await tester.pumpAndSettle();
+    expect(find.byKey(NavJournalKey.signinToResetPinButton), findsOneWidget);
 
-      await tester.tap(find.byKey(NavJournalKey.reauthGoogleButton));
-      await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavJournalKey.signinToResetPinButton));
+    await tester.pumpAndSettle();
 
-      expect(find.byKey(NavJournalKey.reauthError), findsOneWidget);
-      final toast = tester.widget<Text>(find.byKey(AppToastKey.message));
-      expect(
-        toast.data,
-        'That sign-in belongs to a different account. Sign in with the account whose journal you want to unlock.',
-      );
-      await tester.pump(const Duration(seconds: 3));
-    },
-  );
+    // Resetting the PIN needs a fresh IdP sign-in. Signing out is the whole
+    // job — the router's unauthenticated redirect takes it from there, so the
+    // screen picks no provider of its own.
+    await authBloc.stream.firstWhere((state) => state.user == null);
+    expect(authBloc.state.user, isNull);
+  });
 }
 
 JournalGateBloc _bloc({
@@ -294,19 +283,28 @@ JournalGateBloc _bloc({
   );
 }
 
-Widget _harness(JournalGateBloc bloc) => ScreenUtilPlusInit(
+Widget _harness(JournalGateBloc bloc, {AuthBloc? authBloc}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     navigatorKey: rootNavigatorKey,
     theme: AppTheme.western,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider.value(value: bloc, child: const JournalPinScreen()),
+    // The forgot-PIN view signs the user out through `AuthBloc`; in the app
+    // it is provided far above this screen.
+    home: MultiBlocProvider(
+      providers: [
+        BlocProvider<JournalGateBloc>.value(value: bloc),
+        if (authBloc != null) BlocProvider<AuthBloc>.value(value: authBloc),
+      ],
+      child: const JournalPinScreen(),
+    ),
   ),
 );
 
 AuthBloc _unauthenticatedAuthBloc() => AuthBloc(
-  _UnusedAuthRepository(),
+  // Not the "unused" one: the forgot-PIN spec really signs out through here.
+  _FakeAuthRepository(),
   LocalAuthSessionStore(_InMemorySecureStore()),
   _UnusedUserRepository(),
   _UnusedPaymentRepository(),
@@ -444,12 +442,8 @@ final class _FakeSocialAuthService implements ISocialAuthService {
 }
 
 final class _FakeAuthRepository implements IAuthRepository {
-  _FakeAuthRepository({this.session});
-
-  final AuthSessionEntity? session;
-
   @override
-  Future<void> logout() => throw UnimplementedError();
+  Future<void> logout() async {}
 
   @override
   Future<AuthSessionEntity> loginWithSocial({
@@ -459,23 +453,9 @@ final class _FakeAuthRepository implements IAuthRepository {
     String? timezone,
     String? authorizationCode,
     String? fullName,
-  }) async => session ?? _sessionFor('reauth-user');
+  }) async => _sessionFor('reauth-user');
 }
 
-final class _UnusedAuthRepository implements IAuthRepository {
-  @override
-  Future<void> logout() => throw UnimplementedError();
-
-  @override
-  Future<AuthSessionEntity> loginWithSocial({
-    required String provider,
-    required String idToken,
-    required String language,
-    String? timezone,
-    String? authorizationCode,
-    String? fullName,
-  }) => throw UnimplementedError();
-}
 
 final class _UnusedUserRepository implements IUserRepository {
   @override

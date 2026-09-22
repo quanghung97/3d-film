@@ -18,10 +18,10 @@ class OnboardingInterestsCard extends StatelessWidget {
   });
 
   /// Interests currently rendered as selected.
-  final List<OnboardingInterest> selected;
+  final List<InterpretationDomain> selected;
 
   /// Called when a chip is tapped.
-  final ValueChanged<OnboardingInterest> onInterestToggled;
+  final ValueChanged<InterpretationDomain> onInterestToggled;
 
   @override
   Widget build(BuildContext context) {
@@ -78,11 +78,11 @@ class OnboardingInterestsCard extends StatelessWidget {
                     spacing: 8.w,
                     runSpacing: 8.h,
                     children: [
-                      _interestOption(OnboardingInterest.health, 93, l10n),
-                      _interestOption(OnboardingInterest.career, 99, l10n),
-                      _interestOption(OnboardingInterest.finance, 94, l10n),
-                      _interestOption(OnboardingInterest.spiritual, 91, l10n),
-                      _interestOption(OnboardingInterest.love, 147, l10n),
+                      _interestOption(InterpretationDomain.health, 93, l10n),
+                      _interestOption(InterpretationDomain.career, 99, l10n),
+                      _interestOption(InterpretationDomain.finance, 94, l10n),
+                      _interestOption(InterpretationDomain.spiritual, 91, l10n),
+                      _interestOption(InterpretationDomain.love, 147, l10n),
                     ],
                   ),
                 ],
@@ -95,7 +95,7 @@ class OnboardingInterestsCard extends StatelessWidget {
   }
 
   Widget _interestOption(
-    OnboardingInterest value,
+    InterpretationDomain value,
     double width,
     AppLocalizations l10n,
   ) => OnboardingProfileOptionChip(

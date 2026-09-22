@@ -64,7 +64,7 @@ abstract class UserEntity with _$UserEntity {
     /// Birth minute: 0...59.
     int? birthMinute,
 
-    List<OnboardingInterest>? interests,
+    List<InterpretationDomain>? interests,
 
     ReadingVoiceEnum? readingVoice,
 

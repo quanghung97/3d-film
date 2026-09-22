@@ -40,6 +40,9 @@ import '../../data/conversation/datasources/conversation_stream_data_source.dart
     as _i809;
 import '../../data/conversation/repositories/conversation_repository_impl.dart'
     as _i111;
+import '../../data/interpretation/apis/interpretation_api.dart' as _i816;
+import '../../data/interpretation/repositories/interpretation_repository_impl.dart'
+    as _i61;
 import '../../data/journal/apis/journal_api.dart' as _i478;
 import '../../data/journal/repositories/journal_repository_impl.dart' as _i100;
 import '../../data/location/geolocator_location_adapter.dart' as _i1065;
@@ -71,6 +74,7 @@ import '../../domain/ask/i_ask_repository.dart' as _i704;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
 import '../../domain/conversation/i_conversation_cache.dart' as _i355;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
+import '../../domain/interpretation/i_interpretation_repository.dart' as _i261;
 import '../../domain/journal/i_journal_repository.dart' as _i794;
 import '../../domain/location/i_location_manager.dart' as _i442;
 import '../../domain/notification/i_notification_repository.dart' as _i886;
@@ -89,6 +93,8 @@ import '../../presentation/nav_conversation/conversation_list/bloc/conversation_
     as _i252;
 import '../../presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart'
     as _i751;
+import '../../presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart'
+    as _i1046;
 import '../../presentation/nav_journal/bloc/journal_gate_bloc.dart' as _i237;
 import '../../presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart'
     as _i95;
@@ -186,6 +192,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i668.ConversationApi>(
       () => _i668.ConversationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i816.InterpretationApi>(
+      () => _i816.InterpretationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i478.JournalApi>(
       () => _i478.JournalApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -243,6 +252,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i454.NotificationListBloc>(
       () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
     );
+    gh.lazySingleton<_i261.IInterpretationRepository>(
+      () => _i61.InterpretationRepositoryImpl(gh<_i816.InterpretationApi>()),
+    );
     gh.factory<_i988.InterpretationPreferencesBloc>(
       () => _i988.InterpretationPreferencesBloc(
         gh<_i242.IInterpretationPreferencesRepository>(),
@@ -258,6 +270,11 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i677.UserRepositoryImpl(
         gh<_i802.UserApi>(),
         gh<_i571.SecureStore>(),
+      ),
+    );
+    gh.factory<_i1046.InterpretationDeepDiveBloc>(
+      () => _i1046.InterpretationDeepDiveBloc(
+        gh<_i261.IInterpretationRepository>(),
       ),
     );
     gh.factory<_i809.ConversationStreamDataSource>(

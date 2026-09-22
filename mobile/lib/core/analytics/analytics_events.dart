@@ -33,6 +33,14 @@ abstract final class AnalyticsEvents {
 
   // ── Parameters ───────────────────────────────────────────────────────────
 
+  /// Encodes a flag for the wire.
+  ///
+  /// Firebase accepts only `String` and `num` parameters and enforces it with
+  /// a runtime assertion — passing a `bool` throws inside `logEvent`, and
+  /// because analytics failures are deliberately swallowed the event is simply
+  /// never recorded. Going through here keeps that mistake impossible.
+  static String flag({required bool value}) => value ? 'true' : 'false';
+
   static const paramSuccess = 'success';
 
   /// How many wrong attempts preceded this one, derived from the backend's

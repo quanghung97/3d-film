@@ -29,6 +29,19 @@ class FakeAnalyticsService implements IAnalyticsService {
 
   @override
   Future<void> logEvent(String name, {Map<String, Object>? parameters}) async {
+    // Firebase rejects anything that is not a String or a num, and does it
+    // with a runtime assertion the real service swallows — so a bad parameter
+    // type ships silently and the event is simply never recorded. Reproduce
+    // that constraint here, where it fails loudly instead.
+    parameters?.forEach((key, value) {
+      if (value is! String && value is! num) {
+        throw ArgumentError.value(
+          value,
+          key,
+          'analytics parameters must be String or num (Firebase constraint)',
+        );
+      }
+    });
     events.add(LoggedEvent(name, parameters));
   }
 }

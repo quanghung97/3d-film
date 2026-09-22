@@ -21,8 +21,6 @@ import 'package:lifelight/core/analytics/analytics_events.dart';
 import 'package:lifelight/core/analytics/i_analytics_service.dart';
 import 'package:lifelight/core/constants/app_error_code_constants.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_sheet.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/app_current_version.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/bottom_sheet/language_bottom_sheet.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
@@ -217,7 +215,9 @@ class ProfileScreen extends StatelessWidget {
       unawaited(
         sl<IAnalyticsService>().logEvent(
           AnalyticsEvents.aiJournalOptInChange,
-          parameters: {AnalyticsEvents.paramOptIn: enabled},
+          parameters: {
+            AnalyticsEvents.paramOptIn: AnalyticsEvents.flag(value: enabled),
+          },
         ),
       );
       if (!context.mounted) return;
@@ -236,39 +236,13 @@ class ProfileScreen extends StatelessWidget {
     }
   }
 
-  /// S-07-01 §4a — change the journal PIN without leaving Profile.
+  /// S-07-01 §4a — change the journal PIN.
   ///
-  /// The sheet owns its own [JournalChangePinBloc]: the change is a one-shot
-  /// interaction, so nothing outside it needs the state, and closing the sheet
-  /// disposes it.
+  /// A pushed full-screen route rather than a sheet: Figma `601:9553`/
+  /// `601:9480`/`860:9221` draw the three steps as the same chrome-free PIN
+  /// screen the gate uses, and the keypad needs the whole height.
   void _onJournalPinPressed(BuildContext context) {
-    AppBottomSheet.show(
-      context: context,
-      builder: (sheetContext) => BlocProvider<JournalChangePinBloc>(
-        create: (_) => sl<JournalChangePinBloc>(),
-        child: JournalChangePinSheet(
-          onChanged: () {
-            Navigator.of(sheetContext).pop();
-            AppToast.show(message: l10n.journalChangePinSuccess);
-          },
-          onLocked: (_) {
-            // Three wrong attempts locked the journal. The countdown lives on
-            // the PIN gate, which reads the deadline from its own probe — so
-            // hand off there rather than rendering a second countdown here.
-            Navigator.of(sheetContext).pop();
-            context.push(Routes.journalPin);
-          },
-          onForgotPin: () {
-            // The gate route owns the forgot-PIN flow (re-auth → set a new
-            // PIN). Its own probe resolves the session state on arrival, and
-            // `_onForgotPinRequested` accepts an unlocked session precisely so
-            // this entry point works.
-            Navigator.of(sheetContext).pop();
-            context.push(Routes.journalPin);
-          },
-        ),
-      ),
-    );
+    context.push(Routes.journalChangePin);
   }
 
   void _onLanguagePressed(BuildContext context) {

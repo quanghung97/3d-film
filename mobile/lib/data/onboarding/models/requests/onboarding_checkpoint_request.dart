@@ -62,7 +62,7 @@ final class OnboardingCheckpointRequest {
   final String? birthTime;
 
   /// `selected_interest` is exactly one allowed MVP interest for `preferences`.
-  final OnboardingInterest? selectedInterest;
+  final InterpretationDomain? selectedInterest;
 
   /// `reading_voice` is the closed preference value paired with the interest.
   final ReadingVoiceEnum? readingVoice;
@@ -203,7 +203,7 @@ class _OnboardingCheckpointRequestWire {
   @JsonKey(name: 'birth_time')
   final String? birthTime;
   @JsonKey(name: 'selected_interest')
-  final OnboardingInterest? selectedInterest;
+  final InterpretationDomain? selectedInterest;
   @JsonKey(name: 'reading_voice')
   final ReadingVoiceEnum? readingVoice;
   @JsonKey(name: 'reading_length')

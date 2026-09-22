@@ -348,6 +348,9 @@ class $AssetsImagesGen {
   /// Directory path: assets/images/journal
   $AssetsImagesJournalGen get journal => const $AssetsImagesJournalGen();
 
+  /// Directory path: assets/images/lifemap
+  $AssetsImagesLifemapGen get lifemap => const $AssetsImagesLifemapGen();
+
   /// File path: assets/images/notification_detail_parchment_background.webp
   AssetGenImage get notificationDetailParchmentBackground =>
       const AssetGenImage(
@@ -441,6 +444,22 @@ class $AssetsImagesJournalGen {
 
   /// List of all assets
   List<AssetGenImage> get values => [bookStar, sun];
+}
+
+class $AssetsImagesLifemapGen {
+  const $AssetsImagesLifemapGen();
+
+  /// File path: assets/images/lifemap/lifemap_carpet_decoration.webp
+  AssetGenImage get lifemapCarpetDecoration => const AssetGenImage(
+    'assets/images/lifemap/lifemap_carpet_decoration.webp',
+  );
+
+  /// File path: assets/images/lifemap/lifemap_sun.webp
+  AssetGenImage get lifemapSun =>
+      const AssetGenImage('assets/images/lifemap/lifemap_sun.webp');
+
+  /// List of all assets
+  List<AssetGenImage> get values => [lifemapCarpetDecoration, lifemapSun];
 }
 
 class $AssetsImagesRectificationGen {

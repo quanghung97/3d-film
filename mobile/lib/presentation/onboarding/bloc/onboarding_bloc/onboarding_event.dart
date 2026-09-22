@@ -37,8 +37,8 @@ sealed class OnboardingEvent with _$OnboardingEvent {
   ) = OnboardingBirthTimePeriodChanged;
 
   const factory OnboardingEvent.interestToggled({
-    OnboardingInterest? interest,
-    List<OnboardingInterest>? interests,
+    InterpretationDomain? interest,
+    List<InterpretationDomain>? interests,
   }) = OnboardingInterestToggled;
 
   const factory OnboardingEvent.readingVoiceChanged(

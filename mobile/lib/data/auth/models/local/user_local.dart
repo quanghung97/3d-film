@@ -97,7 +97,7 @@ class UserLocal {
   final BirthTimeKnowledge? birthTimeKnowledge;
   final int? birthHour;
   final int? birthMinute;
-  final List<OnboardingInterest>? interests;
+  final List<InterpretationDomain>? interests;
   final ReadingVoiceEnum? readingVoice;
   final ReadingDepthEnum? readingLength;
   final bool isPro;

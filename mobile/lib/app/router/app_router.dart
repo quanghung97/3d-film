@@ -14,6 +14,9 @@ import 'package:lifelight/domain/conversation/entities/conversation_accepted_see
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc/conversation_detail_bloc.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/conversation_detail_screen.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
+import 'package:lifelight/presentation/nav_profile/journal_change_pin/journal_change_pin_screen.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_depth_screen.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/settings/setting_reading_voice_screen.dart';
 import 'package:lifelight/presentation/notification/bloc/notification_list_bloc.dart';
@@ -78,6 +81,7 @@ const Set<String> _authenticatedReachable = {
   Routes.ahaMoment,
   Routes.componentAudit,
   Routes.journalPin,
+  Routes.journalChangePin,
   Routes.journalCompose,
   Routes.journalDetail,
   Routes.settingReadingVoice,
@@ -158,6 +162,9 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                   sl<JournalGateBloc>()..add(const JournalGateEvent.started()),
             ),
             BlocProvider<JournalListBloc>(create: (_) => sl<JournalListBloc>()),
+            BlocProvider<InterpretationDeepDiveBloc>(
+              create: (_) => sl<InterpretationDeepDiveBloc>(),
+            ),
           ],
           child: child,
         ),
@@ -305,9 +312,16 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         name: Routes.journalPin,
         builder: (context, state) => BlocProvider<JournalGateBloc>(
           create: (_) =>
-              sl<JournalGateBloc>()
-              ..add(const JournalGateEvent.started()),
+              sl<JournalGateBloc>()..add(const JournalGateEvent.started()),
           child: const JournalPinScreen(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.journalChangePin,
+        name: Routes.journalChangePin,
+        builder: (context, state) => BlocProvider<JournalChangePinBloc>(
+          create: (_) => sl<JournalChangePinBloc>(),
+          child: const JournalChangePinScreen(),
         ),
       ),
       GoRoute(

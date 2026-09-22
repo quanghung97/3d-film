@@ -54,7 +54,7 @@ void main() {
     expect(user.birthLongitude, 105.8542);
     expect(user.birthHour, 16);
     expect(user.birthMinute, 0);
-    expect(user.interests, [OnboardingInterest.career]);
+    expect(user.interests, [InterpretationDomain.career]);
     expect(user.plan == PaymentPlan.pro, isTrue);
     expect(user.consentAccepted, isFalse);
     expect(user.sexualOrientation, isNull);
@@ -76,7 +76,9 @@ void main() {
       'other',
       'preferNotToSay',
     ]);
-    expect(OnboardingInterest.values.map((value) => value.name), [
+    // `onboardingValues`, not `values`: the enum also carries `summary`, which
+    // is a life-map tab rather than one of F02's closed interest choices.
+    expect(InterpretationDomain.onboardingValues.map((value) => value.name), [
       'health',
       'career',
       'finance',

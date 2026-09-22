@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -10,6 +11,7 @@ import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
+import 'package:lifelight/shared/utils/date_time_formatters.dart';
 
 /// G-05 — journal locked after too many wrong PIN attempts, with a live
 /// countdown driven by [JournalGateBloc]'s local timer (never a re-fetch).
@@ -23,8 +25,7 @@ class JournalPinLockedView extends StatelessWidget {
     final body = context.textTheme.body;
     final textColors = context.appColors.text;
     final remaining = state.remaining;
-    final countdown =
-        '${remaining.inHours}h ${remaining.inMinutes.remainder(60)}m';
+    final countdown = remaining.toHHMMSS;
 
     return Stack(
       children: [
@@ -36,13 +37,6 @@ class JournalPinLockedView extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 24.w),
             child: Column(
               children: [
-                24.verticalSpace,
-                Text(
-                  l10n.journalLockedAppBarTitle,
-                  style: body.text3Intrinsic.semibold.copyWith(
-                    color: textColors.base.white,
-                  ),
-                ),
                 // Figma `325:3072`: the locked screen uses its own artwork
                 // (`image 82`, 130x168) — a padlocked book, not the open
                 // books of set-pin — starting 118dp below the top bar.
@@ -75,14 +69,6 @@ class JournalPinLockedView extends StatelessWidget {
                   ),
                 ),
                 16.verticalSpace,
-                Text(
-                  l10n.journalLockedDescription,
-                  textAlign: TextAlign.center,
-                  style: body.text4Intrinsic.copyWith(
-                    color: textColors.base.whiteSecondary,
-                  ),
-                ),
-                16.verticalSpace,
                 SizedBox(
                   width: double.infinity,
                   child: AppButton(
@@ -99,14 +85,35 @@ class JournalPinLockedView extends StatelessWidget {
                   ),
                   child: Text(
                     l10n.journalForgotPin,
-                    style: body.text3Intrinsic.copyWith(
+                    style: body.text4.copyWith(
                       color: textColors.base.white,
+                      decoration: TextDecoration.underline,
+                      decorationColor: textColors.base.white,
                     ),
+                  ),
+                ),
+                16.verticalSpace,
+                Text(
+                  l10n.journalLockedDescription,
+                  textAlign: TextAlign.center,
+                  style: body.text4Intrinsic.copyWith(
+                    color: textColors.base.whiteSecondary,
                   ),
                 ),
                 40.verticalSpace,
               ],
             ),
+          ),
+        ),
+
+        Positioned(
+          top: MediaQuery.of(context).padding.top,
+          left: 24.w,
+          right: 0,
+          child: AppBarWrapper(
+            key: NavJournalKey.pinBackButton,
+            onBack: () => context.pop(false),
+            title: l10n.journalLockedAppBarTitle,
           ),
         ),
       ],

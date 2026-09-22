@@ -6,12 +6,15 @@ void main() {
     final cubit = HomePageControllerCubit(initialPage: 1);
     addTearDown(cubit.close);
 
-    final states = expectLater(cubit.stream, emitsInOrder([3, 2]));
+    final states = expectLater(
+      cubit.stream.map((state) => state.page),
+      emitsInOrder([3, 2]),
+    );
     cubit.selectPage(3);
     cubit.pageChanged(2);
 
     await states;
-    expect(cubit.state, 2);
+    expect(cubit.state.page, 2);
   });
 
   test('does not emit when the page is already selected', () async {
@@ -27,6 +30,45 @@ void main() {
     await Future<void>.delayed(Duration.zero);
 
     expect(emissions, 0);
-    expect(cubit.state, 1);
+    expect(cubit.state.page, 1);
+  });
+
+  test('marks a tab busy without changing the selected page', () async {
+    final cubit = HomePageControllerCubit();
+    addTearDown(cubit.close);
+
+    // The journal tab probes its PIN gate before the page may change, so the
+    // bar shows progress on a tab that is not selected.
+    cubit.markBusy(2);
+    expect(cubit.state.busyIndex, 2);
+    expect(cubit.state.page, 0);
+
+    cubit.clearBusy();
+    expect(cubit.state.busyIndex, isNull);
+    expect(cubit.state.page, 0);
+  });
+
+  test('selecting a page clears the pending marker', () async {
+    final cubit = HomePageControllerCubit();
+    addTearDown(cubit.close);
+
+    cubit.markBusy(2);
+    cubit.selectPage(2);
+
+    // Arriving at the destination ends whatever was being resolved to get
+    // there — a spinner left turning would outlive its own request.
+    expect(cubit.state.page, 2);
+    expect(cubit.state.busyIndex, isNull);
+  });
+
+  test('a swipe keeps a pending marker for another tab', () async {
+    final cubit = HomePageControllerCubit();
+    addTearDown(cubit.close);
+
+    cubit.markBusy(2);
+    cubit.pageChanged(1);
+
+    expect(cubit.state.page, 1);
+    expect(cubit.state.busyIndex, 2);
   });
 }

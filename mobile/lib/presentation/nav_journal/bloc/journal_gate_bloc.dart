@@ -228,7 +228,9 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
       unawaited(
         _analytics.logEvent(
           AnalyticsEvents.journalUnlock,
-          parameters: const {AnalyticsEvents.paramSuccess: true},
+          parameters: {
+            AnalyticsEvents.paramSuccess: AnalyticsEvents.flag(value: true),
+          },
         ),
       );
       emit(const JournalGateUnlocked());
@@ -238,7 +240,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
         _analytics.logEvent(
           AnalyticsEvents.journalUnlock,
           parameters: {
-            AnalyticsEvents.paramSuccess: false,
+            AnalyticsEvents.paramSuccess: AnalyticsEvents.flag(value: false),
             // Derived from the backend's countdown rather than tallied here:
             // the counter is server-side and survives a restart, so a local
             // tally would reset and under-report. Absent (e.g. on the locking

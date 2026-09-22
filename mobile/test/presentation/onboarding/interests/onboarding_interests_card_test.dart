@@ -42,7 +42,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
             body: OnboardingInterestsCard(
-              selected: [OnboardingInterest.spiritual],
+              selected: [InterpretationDomain.spiritual],
               onInterestToggled: _noop,
             ),
           ),
@@ -81,7 +81,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: const Scaffold(
             body: OnboardingInterestsCard(
-              selected: [OnboardingInterest.spiritual],
+              selected: [InterpretationDomain.spiritual],
               onInterestToggled: _noop,
             ),
           ),
@@ -117,4 +117,4 @@ void main() {
   });
 }
 
-void _noop(OnboardingInterest interest) {}
+void _noop(InterpretationDomain interest) {}

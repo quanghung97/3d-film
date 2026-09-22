@@ -1091,6 +1091,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalForgotPin => 'Forgot PIN?';
 
   @override
+  String get journalSigninToResetPinButton => 'Sign in to reset';
+
+  @override
   String get journalResetPinAppBarTitle => 'Reset Ledger Code';
 
   @override
@@ -1154,10 +1157,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalChangePinCurrentStep => 'Enter your current PIN';
 
   @override
-  String get journalChangePinNewStep => 'Enter a new PIN';
+  String get journalChangePinCurrentDescription =>
+      'Confirm it\'s you before choosing a new PIN.';
 
   @override
-  String get journalChangePinConfirmStep => 'Re-enter the new PIN';
+  String get journalChangePinUpdatedTitle => 'Journal Password Updated';
+
+  @override
+  String get journalChangePinUpdatedDescription =>
+      'Your journal is now protected with your new password.';
+
+  @override
+  String get journalChangePinUpdatedCta => 'Done';
 
   @override
   String get journalChangePinMismatchError =>
@@ -1165,7 +1176,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journalChangePinWrongCurrentError =>
-      'That is not your current PIN.';
+      'Your current PIN is incorrect.';
 
   @override
   String get journalChangePinSuccess => 'Your journal PIN has been changed.';

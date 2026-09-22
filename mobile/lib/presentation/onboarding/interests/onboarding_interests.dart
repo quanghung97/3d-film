@@ -22,10 +22,10 @@ class OnboardingInterests extends StatelessWidget {
   final int totalSteps;
 
   /// Interests currently selected in the onboarding flow.
-  final List<OnboardingInterest> selected;
+  final List<InterpretationDomain> selected;
 
   /// Persists a toggled interest in the owning onboarding BLoC.
-  final ValueChanged<OnboardingInterest> onInterestToggled;
+  final ValueChanged<InterpretationDomain> onInterestToggled;
 
   @override
   Widget build(BuildContext context) {

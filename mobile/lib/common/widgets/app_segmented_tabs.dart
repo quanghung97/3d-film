@@ -7,7 +7,11 @@ import 'package:lifelight/gen/assets.gen.dart';
 
 /// One tab in an [AppSegmentedTabs] row.
 class AppSegmentedTabItem {
-  const AppSegmentedTabItem({required this.label, this.itemKey});
+  const AppSegmentedTabItem({
+    required this.label,
+    this.itemKey,
+    this.needPro = false,
+  });
 
   /// Localized tab label.
   final String label;
@@ -15,6 +19,9 @@ class AppSegmentedTabItem {
   /// Key supplied by the owning feature for test selection (testing.md —
   /// shared widgets accept explicit keys rather than importing feature keys).
   final Key? itemKey;
+
+  /// Whether this tab requires a Pro subscription.
+  final bool needPro;
 }
 
 /// A 2-tab ornate segmented control (N-1, Figma `view-selector` `332:9813`).
@@ -27,7 +34,6 @@ class AppSegmentedTabs extends StatelessWidget {
     required this.onChanged,
     this.scrollable = false,
     this.isTransparent = false,
-    this.needPro = false,
     super.key,
   });
 
@@ -39,8 +45,6 @@ class AppSegmentedTabs extends StatelessWidget {
   final bool scrollable;
 
   final bool isTransparent;
-
-  final bool needPro;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +73,7 @@ class AppSegmentedTabs extends StatelessWidget {
                       label: items[index].label,
                       isActive: index == selectedIndex,
                       onTap: () => onChanged(index),
+                      needPro: items[index].needPro,
                     ),
                     if (index < items.length - 1)
                       Container(
@@ -96,6 +101,7 @@ class AppSegmentedTabs extends StatelessWidget {
                       label: items[index].label,
                       isActive: index == selectedIndex,
                       onTap: () => onChanged(index),
+                      needPro: items[index].needPro,
                     ),
                   ),
                   if (index < items.length - 1)
@@ -123,12 +129,14 @@ class _AppSegmentedTab extends StatelessWidget {
     required this.label,
     required this.isActive,
     required this.onTap,
+    required this.needPro,
     super.key,
   });
 
   final String label;
   final bool isActive;
   final VoidCallback onTap;
+  final bool needPro;
 
   @override
   Widget build(BuildContext context) {
@@ -152,12 +160,35 @@ class _AppSegmentedTab extends StatelessWidget {
               ),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                child: Text(
-                  label,
-                  style: context.textTheme.body.text4Intrinsic.copyWith(
-                    color: colors.text.base.white,
-                  ),
-                  textAlign: TextAlign.center,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Flexible, not a bare Text: in the non-scrollable layout
+                    // each tab is an `Expanded`, so the Row gets a hard width
+                    // and a label that does not fit would overflow rather than
+                    // shrink. The lock keeps its intrinsic size — it is the
+                    // part that must stay legible.
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: context.textTheme.body.text4Intrinsic.copyWith(
+                          color: colors.text.base.white.withValues(
+                            alpha: needPro ? 0.5 : 1.0,
+                          ),
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (needPro)
+                      Padding(
+                        padding: EdgeInsets.only(left: 6.w),
+                        child: Assets.images.imageCardSelectLock.image(
+                          height: 16.h,
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ],

@@ -200,7 +200,7 @@ void main() {
             birthTimeKnowledge: BirthTimeKnowledge.known,
             birthHour: 4,
             birthMinute: 0,
-            interests: const [OnboardingInterest.health],
+            interests: const [InterpretationDomain.health],
             readingVoice: ReadingVoiceEnum.practicalCoach,
             nextRequiredCheckpoint: OnboardingCheckpoint.readingLength,
           ),
@@ -216,7 +216,7 @@ void main() {
             birthTimeKnowledge: BirthTimeKnowledge.known,
             birthHour: 4,
             birthMinute: 0,
-            interests: const [OnboardingInterest.health],
+            interests: const [InterpretationDomain.health],
             readingVoice: ReadingVoiceEnum.practicalCoach,
             readingLength: ReadingDepthEnum.brief,
             nextRequiredCheckpoint: OnboardingCheckpoint.consent,
@@ -307,7 +307,7 @@ void main() {
         preferencesSubmission.checkpoint,
         OnboardingCheckpoint.preferences,
       );
-      expect(preferencesSubmission.selectedInterest, OnboardingInterest.health);
+      expect(preferencesSubmission.selectedInterest, InterpretationDomain.health);
       expect(
         preferencesSubmission.readingVoice,
         ReadingVoiceEnum.practicalCoach,
@@ -409,7 +409,7 @@ UserEntity _incompleteUser({
   BirthTimeKnowledge? birthTimeKnowledge,
   int? birthHour,
   int? birthMinute,
-  List<OnboardingInterest>? interests,
+  List<InterpretationDomain>? interests,
   ReadingVoiceEnum? readingVoice,
   ReadingDepthEnum? readingLength,
 }) {

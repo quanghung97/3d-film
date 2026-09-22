@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/core/api_response.dart';
@@ -11,7 +13,7 @@ import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart';
-import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_sheet.dart';
+import 'package:lifelight/presentation/nav_profile/journal_change_pin/journal_change_pin_screen.dart';
 import 'package:lifelight/presentation/nav_profile/keys/nav_profile_key.dart';
 
 final _wrongCurrentPin = ApiException.fromResponse(
@@ -19,6 +21,19 @@ final _wrongCurrentPin = ApiException.fromResponse(
     success: false,
     message: '',
     error: ApiError(code: 'VAL-001', meta: {'reason': 'wrong_current_pin'}),
+  ),
+);
+
+final _locked = ApiException.fromResponse(
+  ApiResponse<dynamic>(
+    success: false,
+    message: '',
+    error: ApiError(
+      code: 'AUTH-004',
+      meta: {
+        'lockedUntil': DateTime.utc(2026, 9, 22, 18).toIso8601String(),
+      },
+    ),
   ),
 );
 
@@ -35,50 +50,94 @@ void main() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
     view.devicePixelRatio = 1.0;
-    view.physicalSize = const Size(390, 1400);
+    view.physicalSize = const Size(390, 1600);
     addTearDown(() {
       view.resetPhysicalSize();
       view.resetDevicePixelRatio();
     });
   });
 
-  testWidgets('walks the three steps and reports the change', (tester) async {
-    var changed = false;
-    final repo = _FakeJournalRepository();
-    await _pumpSheet(tester, repo: repo, onChanged: () => changed = true);
-
-    // Step 1 of 3 — the label tracks the step, so it is the behavioural proof
-    // that the sheet advanced rather than a key merely existing.
+  testWidgets('renders the Figma step-1 screen: current-PIN copy and the '
+      'unlock hint', (tester) async {
+    await _pumpScreen(tester, repo: _FakeJournalRepository());
     final l10n = _l10nOf(tester);
+
     expect(
       tester.widget<Text>(find.byKey(NavProfileKey.changePinTitle)).data,
       l10n.journalChangePinCurrentStep,
     );
+    expect(
+      tester.widget<Text>(find.byKey(NavProfileKey.changePinDescription)).data,
+      l10n.journalChangePinCurrentDescription,
+    );
+    // Figma `601:9624` — the hint sits under the keypad on all three steps.
+    expect(
+      tester.widget<Text>(find.byKey(NavProfileKey.changePinHint)).data,
+      l10n.journalPinRequiredHint,
+    );
+    expect(find.byKey(NavProfileKey.changePinBackButton), findsOneWidget);
+  });
+
+  testWidgets('walks the three steps with the Figma copy for each', (
+    tester,
+  ) async {
+    final repo = _FakeJournalRepository();
+    await _pumpScreen(tester, repo: repo);
+    final l10n = _l10nOf(tester);
 
     await _tapPin(tester, '123456');
+    // Figma `601:9480` — step 2 reuses the set-PIN copy verbatim.
     expect(
       tester.widget<Text>(find.byKey(NavProfileKey.changePinTitle)).data,
-      l10n.journalChangePinNewStep,
+      l10n.journalPinSetupTitle,
+    );
+    expect(
+      tester.widget<Text>(find.byKey(NavProfileKey.changePinDescription)).data,
+      l10n.journalPinSetupDescription,
     );
 
     await _tapPin(tester, '654321');
+    // Figma `860:9221`.
     expect(
       tester.widget<Text>(find.byKey(NavProfileKey.changePinTitle)).data,
-      l10n.journalChangePinConfirmStep,
+      l10n.journalPinConfirmTitle,
+    );
+    expect(
+      tester.widget<Text>(find.byKey(NavProfileKey.changePinDescription)).data,
+      l10n.journalPinConfirmDescription,
     );
 
     await _tapPin(tester, '654321');
     await tester.pumpAndSettle();
 
     expect(repo.changePinCalls, [('123456', '654321', '654321')]);
-    expect(changed, isTrue);
+  });
+
+  testWidgets('shows the success dialog and pops on Done', (tester) async {
+    await _pumpScreen(tester, repo: _FakeJournalRepository());
+
+    await _tapPin(tester, '123456');
+    await _tapPin(tester, '654321');
+    await _tapPin(tester, '654321');
+    await tester.pumpAndSettle();
+
+    // Figma `601:9760` — an ornamental dialog over Profile, not a toast.
+    expect(find.byKey(NavProfileKey.changePinSuccessModal), findsOneWidget);
+
+    await tester.tap(find.byKey(NavProfileKey.changePinSuccessCta));
+    await tester.pumpAndSettle();
+
+    // Dismissing the dialog leaves the flow entirely: the user is back on
+    // Profile, not on a spent PIN screen.
+    expect(find.byKey(NavProfileKey.changePinScreen), findsNothing);
+    expect(find.byKey(_profileScreenKey), findsOneWidget);
   });
 
   testWidgets('shows the mismatch error and returns to the new-PIN step', (
     tester,
   ) async {
     final repo = _FakeJournalRepository();
-    await _pumpSheet(tester, repo: repo);
+    await _pumpScreen(tester, repo: repo);
 
     await _tapPin(tester, '123456');
     await _tapPin(tester, '654321');
@@ -92,7 +151,7 @@ void main() {
     );
     expect(
       tester.widget<Text>(find.byKey(NavProfileKey.changePinTitle)).data,
-      l10n.journalChangePinNewStep,
+      l10n.journalPinSetupTitle,
     );
     expect(repo.changePinCalls, isEmpty);
   });
@@ -101,7 +160,7 @@ void main() {
     tester,
   ) async {
     final repo = _FakeJournalRepository(changePinError: _wrongCurrentPin);
-    await _pumpSheet(tester, repo: repo);
+    await _pumpScreen(tester, repo: repo);
 
     await _tapPin(tester, '000000');
     await _tapPin(tester, '654321');
@@ -120,54 +179,102 @@ void main() {
     );
   });
 
-  testWidgets('the forgot-PIN link reports out to the caller', (tester) async {
-    var forgot = false;
-    await _pumpSheet(
+  testWidgets('a lockout leaves the change-PIN flow for the gate', (
+    tester,
+  ) async {
+    await _pumpScreen(
       tester,
-      repo: _FakeJournalRepository(),
-      onForgotPin: () => forgot = true,
+      repo: _FakeJournalRepository(changePinError: _locked),
     );
 
-    await tester.tap(find.byKey(NavProfileKey.changePinForgotButton));
-    await tester.pump();
+    await _tapPin(tester, '000000');
+    await _tapPin(tester, '654321');
+    await _tapPin(tester, '654321');
+    await tester.pumpAndSettle();
 
-    expect(forgot, isTrue);
+    // AUTH-004 is the gate's business: the countdown lives on the journal PIN
+    // screen, so this flow hands off rather than rendering a second one.
+    expect(find.text(_journalPinPlaceholder), findsOneWidget);
+    expect(find.byKey(NavProfileKey.changePinScreen), findsNothing);
   });
+
+  testWidgets('the back button leaves without calling the API', (tester) async {
+    final repo = _FakeJournalRepository();
+    await _pumpScreen(tester, repo: repo);
+
+    await _tapPin(tester, '123456');
+    await tester.tap(find.byKey(NavProfileKey.changePinBackButton));
+    await tester.pumpAndSettle();
+
+    expect(repo.changePinCalls, isEmpty);
+    expect(find.byKey(_profileScreenKey), findsOneWidget);
+  });
+
 }
 
 AppLocalizations _l10nOf(WidgetTester tester) => AppLocalizations.of(
-  tester.element(find.byKey(NavProfileKey.changePinSheet)),
+  tester.element(find.byKey(NavProfileKey.changePinScreen)),
 )!;
 
-Future<void> _pumpSheet(
+/// Stands in for the Profile tab, which lives inside the home shell rather
+/// than on a route of its own.
+const _profileRoute = '/test-profile';
+const _profileScreenKey = ValueKey<String>('test.profileScreen');
+const _journalPinPlaceholder = 'journal-pin-route-placeholder';
+
+/// Mounts the screen on a real router so back/hand-off navigation is asserted
+/// on what is actually rendered, rather than on a callback the screen never
+/// uses.
+Future<void> _pumpScreen(
   WidgetTester tester, {
   required _FakeJournalRepository repo,
-  VoidCallback? onChanged,
-  VoidCallback? onForgotPin,
 }) async {
-  await tester.pumpWidget(
-    ScreenUtilPlusInit(
-      designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp(
-        theme: AppTheme.western,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: BlocProvider<JournalChangePinBloc>(
-              create: (_) => JournalChangePinBloc(repo),
-              child: JournalChangePinSheet(
-                onChanged: onChanged ?? () {},
-                onForgotPin: onForgotPin ?? () {},
-                onLocked: (_) {},
-              ),
+  final router = GoRouter(
+    initialLocation: _profileRoute,
+    routes: [
+      GoRoute(
+        path: _profileRoute,
+        builder: (context, state) => Scaffold(
+          key: _profileScreenKey,
+          body: Center(
+            child: TextButton(
+              key: const ValueKey<String>('test.openChangePin'),
+              onPressed: () => context.push(Routes.journalChangePin),
+              child: const Text('open'),
             ),
           ),
         ),
       ),
+      GoRoute(
+        path: Routes.journalChangePin,
+        builder: (context, state) => BlocProvider<JournalChangePinBloc>(
+          create: (_) => JournalChangePinBloc(repo),
+          child: const JournalChangePinScreen(),
+        ),
+      ),
+      GoRoute(
+        path: Routes.journalPin,
+        builder: (context, state) =>
+            const Scaffold(body: Text(_journalPinPlaceholder)),
+      ),
+    ],
+  );
+
+  await tester.pumpWidget(
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp.router(
+        theme: AppTheme.western,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: router,
+      ),
     ),
   );
-  await tester.pump();
+  await tester.pumpAndSettle();
+
+  await tester.tap(find.byKey(const ValueKey<String>('test.openChangePin')));
+  await tester.pumpAndSettle();
 }
 
 final class _FakeJournalRepository implements IJournalRepository {

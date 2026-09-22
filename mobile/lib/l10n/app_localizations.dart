@@ -1976,6 +1976,12 @@ abstract class AppLocalizations {
   /// **'Forgot PIN?'**
   String get journalForgotPin;
 
+  /// No description provided for @journalSigninToResetPinButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to reset'**
+  String get journalSigninToResetPinButton;
+
   /// G-06 app bar title
   ///
   /// In en, this message translates to:
@@ -2060,23 +2066,35 @@ abstract class AppLocalizations {
   /// **'Change journal PIN'**
   String get journalChangePinTitle;
 
-  /// Change-PIN sheet, step 1 of 3
+  /// Change-PIN step 1 of 3 title (Figma 601:9585)
   ///
   /// In en, this message translates to:
   /// **'Enter your current PIN'**
   String get journalChangePinCurrentStep;
 
-  /// Change-PIN sheet, step 2 of 3
+  /// Change-PIN step 1 of 3 description. Figma 601:9553 draws no description under this title; the slot is filled so the three steps do not shift vertically as the user advances
   ///
   /// In en, this message translates to:
-  /// **'Enter a new PIN'**
-  String get journalChangePinNewStep;
+  /// **'Confirm it\'s you before choosing a new PIN.'**
+  String get journalChangePinCurrentDescription;
 
-  /// Change-PIN sheet, step 3 of 3
+  /// Change-PIN success dialog title (Figma 601:9765)
   ///
   /// In en, this message translates to:
-  /// **'Re-enter the new PIN'**
-  String get journalChangePinConfirmStep;
+  /// **'Journal Password Updated'**
+  String get journalChangePinUpdatedTitle;
+
+  /// Change-PIN success dialog description (Figma 601:9766)
+  ///
+  /// In en, this message translates to:
+  /// **'Your journal is now protected with your new password.'**
+  String get journalChangePinUpdatedDescription;
+
+  /// Change-PIN success dialog CTA (Figma I743:10607;704:7250)
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get journalChangePinUpdatedCta;
 
   /// Change-PIN sheet: the confirmation did not match the new PIN
   ///
@@ -2087,7 +2105,7 @@ abstract class AppLocalizations {
   /// Change-PIN sheet: VAL-001 wrong_current_pin
   ///
   /// In en, this message translates to:
-  /// **'That is not your current PIN.'**
+  /// **'Your current PIN is incorrect.'**
   String get journalChangePinWrongCurrentError;
 
   /// Change-PIN sheet: confirmation after a successful change

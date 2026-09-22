@@ -485,6 +485,13 @@ export class JournalService {
         reason: 'journal_pin_required',
       });
     }
+    // Checked before the window: a locked-out journal must answer AUTH-004
+    // with its deadline, not AUTH-013. They route to different screens —
+    // AUTH-013 opens the PIN keypad, which a locked-out user cannot use, so
+    // reporting it here strands them on a keypad that refuses every guess.
+    if (this.isLocked(user)) {
+      throw this.lockedException(user);
+    }
     const unlocked =
       !!user.journalPinUnlockedUntil &&
       user.journalPinUnlockedUntil.getTime() > Date.now();

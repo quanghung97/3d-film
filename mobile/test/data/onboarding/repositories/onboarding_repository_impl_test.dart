@@ -131,7 +131,7 @@ OnboardingCheckpointSubmission _submission(OnboardingCheckpoint checkpoint) {
     birthLongitude: 105.8542,
     birthTimeKnowledge: BirthTimeKnowledge.known,
     birthTime: '16:00:00',
-    selectedInterest: OnboardingInterest.career,
+    selectedInterest: InterpretationDomain.career,
     readingVoice: ReadingVoiceEnum.beginnerFriendly,
     readingLength: ReadingDepthEnum.brief,
     tosAccepted: true,
