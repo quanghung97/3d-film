@@ -12,5 +12,18 @@ abstract class JournalCalendarDay with _$JournalCalendarDay {
 
     /// Whether at least one journal entry exists for [day].
     required bool hasJournal,
+
+    /// Whether a life event falls on [day] (UC-JOUR-S-02 — journal and events
+    /// share one axis).
+    ///
+    /// NOT RENDERED YET, on purpose. Two things are missing and neither is
+    /// this layer's to invent:
+    ///  - no marker design exists (Figma `341:10344` draws only the journal
+    ///    star), so there is nothing to draw;
+    ///  - the backend never writes `calendar_days.has_event`, so it is always
+    ///    `false` today.
+    /// Parsed now so the contract is honoured and the day cell can render it
+    /// the moment either gap closes.
+    @Default(false) bool hasEvent,
   }) = _JournalCalendarDay;
 }

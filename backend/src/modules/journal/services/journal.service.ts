@@ -294,15 +294,32 @@ export class JournalService {
     const start = new Date(Date.UTC(year, month - 1, 1));
     const end = new Date(Date.UTC(year, month, 1)); // exclusive
 
+    // UC-JOUR-S-02 puts journal entries and life events on ONE axis, so a day
+    // carrying EITHER marker belongs in the month. The previous hard
+    // `hasJournal: true` filter made an event-only day invisible to the
+    // client regardless of how it wanted to draw it.
+    //
+    // `hasAlert` is deliberately not matched or returned: F09 Alerts is Phase
+    // 2, and the column exists only for ERD parity (see the entity).
     const days = await this.em.find(
       CalendarDay,
-      { userId, day: { $gte: start, $lt: end }, hasJournal: true },
+      {
+        userId,
+        day: { $gte: start, $lt: end },
+        $or: [{ hasJournal: true }, { hasEvent: true }],
+      },
       { orderBy: { day: 'ASC' } },
     );
 
     return days.map((d) => ({
       day: this.dayString(d.day),
       hasJournal: d.hasJournal,
+      // Always false in practice today: nothing in `src/` writes
+      // `calendar_days.has_event`, and `life_events.calendar_day_id` is never
+      // populated either. The contract is opened now so the client can parse
+      // it, but the producer is genuinely missing — tracked as known debt
+      // rather than implied by an absent field.
+      hasEvent: d.hasEvent,
     }));
   }
 

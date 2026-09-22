@@ -17,7 +17,18 @@ mixin _$JournalCalendarDay {
 
 /// Date-only, `YYYY-MM-DD`, resolved server-side in the user's timezone.
  String get day;/// Whether at least one journal entry exists for [day].
- bool get hasJournal;
+ bool get hasJournal;/// Whether a life event falls on [day] (UC-JOUR-S-02 — journal and events
+/// share one axis).
+///
+/// NOT RENDERED YET, on purpose. Two things are missing and neither is
+/// this layer's to invent:
+///  - no marker design exists (Figma `341:10344` draws only the journal
+///    star), so there is nothing to draw;
+///  - the backend never writes `calendar_days.has_event`, so it is always
+///    `false` today.
+/// Parsed now so the contract is honoured and the day cell can render it
+/// the moment either gap closes.
+ bool get hasEvent;
 /// Create a copy of JournalCalendarDay
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -29,20 +40,20 @@ $JournalCalendarDayCopyWith<JournalCalendarDay> get copyWith => _$JournalCalenda
 @override
 bool operator ==(Object other) {
   final _this = this as JournalCalendarDay;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalCalendarDay&&(identical(other.day, _this.day) || other.day == _this.day)&&(identical(other.hasJournal, _this.hasJournal) || other.hasJournal == _this.hasJournal));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalCalendarDay&&(identical(other.day, _this.day) || other.day == _this.day)&&(identical(other.hasJournal, _this.hasJournal) || other.hasJournal == _this.hasJournal)&&(identical(other.hasEvent, _this.hasEvent) || other.hasEvent == _this.hasEvent));
 }
 
 
 @override
 int get hashCode {
   final _this = this as JournalCalendarDay;
-  return Object.hash(runtimeType,_this.day,_this.hasJournal);
+  return Object.hash(runtimeType,_this.day,_this.hasJournal,_this.hasEvent);
 }
 
 @override
 String toString() {
   final _this = this as JournalCalendarDay;
-  return 'JournalCalendarDay(day: ${_this.day}, hasJournal: ${_this.hasJournal})';
+  return 'JournalCalendarDay(day: ${_this.day}, hasJournal: ${_this.hasJournal}, hasEvent: ${_this.hasEvent})';
 }
 
 
@@ -53,7 +64,7 @@ abstract mixin class $JournalCalendarDayCopyWith<$Res>  {
   factory $JournalCalendarDayCopyWith(JournalCalendarDay value, $Res Function(JournalCalendarDay) _then) = _$JournalCalendarDayCopyWithImpl;
 @useResult
 $Res call({
- String day, bool hasJournal
+ String day, bool hasJournal, bool hasEvent
 });
 
 
@@ -70,10 +81,11 @@ class _$JournalCalendarDayCopyWithImpl<$Res>
 
 /// Create a copy of JournalCalendarDay
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? day = null,Object? hasJournal = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? day = null,Object? hasJournal = null,Object? hasEvent = null,}) {
   return _then(JournalCalendarDay(
 day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
 as String,hasJournal: null == hasJournal ? _self.hasJournal : hasJournal // ignore: cast_nullable_to_non_nullable
+as bool,hasEvent: null == hasEvent ? _self.hasEvent : hasEvent // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -159,10 +171,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String day,  bool hasJournal)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String day,  bool hasJournal,  bool hasEvent)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _JournalCalendarDay() when $default != null:
-return $default(_that.day,_that.hasJournal);case _:
+return $default(_that.day,_that.hasJournal,_that.hasEvent);case _:
   return orElse();
 
 }
@@ -180,10 +192,10 @@ return $default(_that.day,_that.hasJournal);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String day,  bool hasJournal)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String day,  bool hasJournal,  bool hasEvent)  $default,) {final _that = this;
 switch (_that) {
 case _JournalCalendarDay():
-return $default(_that.day,_that.hasJournal);case _:
+return $default(_that.day,_that.hasJournal,_that.hasEvent);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +212,10 @@ return $default(_that.day,_that.hasJournal);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String day,  bool hasJournal)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String day,  bool hasJournal,  bool hasEvent)?  $default,) {final _that = this;
 switch (_that) {
 case _JournalCalendarDay() when $default != null:
-return $default(_that.day,_that.hasJournal);case _:
+return $default(_that.day,_that.hasJournal,_that.hasEvent);case _:
   return null;
 
 }
@@ -215,13 +227,25 @@ return $default(_that.day,_that.hasJournal);case _:
 
 
 class _JournalCalendarDay implements JournalCalendarDay {
-  const _JournalCalendarDay({required this.day, required this.hasJournal});
+  const _JournalCalendarDay({required this.day, required this.hasJournal, this.hasEvent = false});
   
 
 /// Date-only, `YYYY-MM-DD`, resolved server-side in the user's timezone.
 @override final  String day;
 /// Whether at least one journal entry exists for [day].
 @override final  bool hasJournal;
+/// Whether a life event falls on [day] (UC-JOUR-S-02 — journal and events
+/// share one axis).
+///
+/// NOT RENDERED YET, on purpose. Two things are missing and neither is
+/// this layer's to invent:
+///  - no marker design exists (Figma `341:10344` draws only the journal
+///    star), so there is nothing to draw;
+///  - the backend never writes `calendar_days.has_event`, so it is always
+///    `false` today.
+/// Parsed now so the contract is honoured and the day cell can render it
+/// the moment either gap closes.
+@override@JsonKey() final  bool hasEvent;
 
 /// Create a copy of JournalCalendarDay
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +257,18 @@ _$JournalCalendarDayCopyWith<_JournalCalendarDay> get copyWith => __$JournalCale
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalCalendarDay&&(identical(other.day, day) || other.day == day)&&(identical(other.hasJournal, hasJournal) || other.hasJournal == hasJournal));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalCalendarDay&&(identical(other.day, day) || other.day == day)&&(identical(other.hasJournal, hasJournal) || other.hasJournal == hasJournal)&&(identical(other.hasEvent, hasEvent) || other.hasEvent == hasEvent));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,day,hasJournal);
+    return Object.hash(runtimeType,day,hasJournal,hasEvent);
 }
 
 @override
 String toString() {
-    return 'JournalCalendarDay(day: $day, hasJournal: $hasJournal)';
+    return 'JournalCalendarDay(day: $day, hasJournal: $hasJournal, hasEvent: $hasEvent)';
 }
 
 
@@ -255,7 +279,7 @@ abstract mixin class _$JournalCalendarDayCopyWith<$Res> implements $JournalCalen
   factory _$JournalCalendarDayCopyWith(_JournalCalendarDay value, $Res Function(_JournalCalendarDay) _then) = __$JournalCalendarDayCopyWithImpl;
 @override @useResult
 $Res call({
- String day, bool hasJournal
+ String day, bool hasJournal, bool hasEvent
 });
 
 
@@ -272,10 +296,11 @@ class __$JournalCalendarDayCopyWithImpl<$Res>
 
 /// Create a copy of JournalCalendarDay
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? day = null,Object? hasJournal = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? day = null,Object? hasJournal = null,Object? hasEvent = null,}) {
   return _then(_JournalCalendarDay(
 day: null == day ? _self.day : day // ignore: cast_nullable_to_non_nullable
 as String,hasJournal: null == hasJournal ? _self.hasJournal : hasJournal // ignore: cast_nullable_to_non_nullable
+as bool,hasEvent: null == hasEvent ? _self.hasEvent : hasEvent // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

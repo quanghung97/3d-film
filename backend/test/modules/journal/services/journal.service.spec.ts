@@ -87,6 +87,17 @@ function buildEm() {
           ) {
             return false;
           }
+          // The month query matches a day that carries EITHER marker, so the
+          // fake has to honour `$or` — filtering on hasJournal alone would
+          // hide exactly the event-only day these specs are about.
+          const or = where.$or as
+            | Array<Record<string, unknown>>
+            | undefined;
+          if (or && !or.some((clause) =>
+            Object.entries(clause).every(([k, v]) => c[k] === v),
+          )) {
+            return false;
+          }
           const t = (c.day as Date).getTime();
           if (range.$gte && t < range.$gte.getTime()) return false;
           if (range.$lt && t >= range.$lt.getTime()) return false;
@@ -135,7 +146,10 @@ function buildEm() {
         ...data,
       };
       if (entity === CalendarDay) {
-        state.calendarDays.push(instance);
+        // Real MikroORM applies the schema's `default: false` for columns the
+        // caller omits; this fake has to do the same, or an absent flag reads
+        // as `undefined` where production would read `false`.
+        state.calendarDays.push({ hasEvent: false, hasAlert: false, ...instance });
       } else if (entity === JournalEntry) {
         state.entries.push(instance);
       }
@@ -959,8 +973,48 @@ describe('JournalService', () => {
       const result = await service.getCalendarMonth('user-uuid', { month });
 
       expect(result).toEqual([
-        { day: day.toISOString().slice(0, 10), hasJournal: true },
+        { day: day.toISOString().slice(0, 10), hasJournal: true, hasEvent: false },
       ]);
+    });
+
+    it('includes a day that only has an event, and reports both markers', async () => {
+      // UC-JOUR-S-02 puts journal and events on ONE axis. A hard
+      // `hasJournal: true` filter made an event-only day invisible, so the
+      // client could never draw it however it wanted to.
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      state.calendarDays.push({
+        id: 'cal-event-only',
+        userId: 'user-uuid',
+        day: new Date(Date.UTC(2026, 8, 7)),
+        hasJournal: false,
+        hasEvent: true,
+      });
+
+      const result = await service.getCalendarMonth('user-uuid', {
+        month: '2026-09',
+      });
+
+      expect(result).toEqual([
+        { day: '2026-09-07', hasJournal: false, hasEvent: true },
+      ]);
+    });
+
+    it('omits a day carrying neither marker', async () => {
+      // Widening the filter must not turn it into "return every row".
+      await service.setPin('user-uuid', { pin: PIN, confirmPin: PIN });
+      state.calendarDays.push({
+        id: 'cal-empty',
+        userId: 'user-uuid',
+        day: new Date(Date.UTC(2026, 8, 9)),
+        hasJournal: false,
+        hasEvent: false,
+      });
+
+      const result = await service.getCalendarMonth('user-uuid', {
+        month: '2026-09',
+      });
+
+      expect(result).toEqual([]);
     });
 
     it('returns the month ascending by day and omits days without a journal', async () => {

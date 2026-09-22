@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/common/widgets/app_calendar_month/app_calendar_month.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
@@ -294,6 +295,58 @@ void main() {
     await tester.pump();
 
     expect(find.byKey(NavJournalKey.calendarDayEntriesEmpty), findsOneWidget);
+  });
+
+  testWidgets('an event-only day draws no marker yet (design pending)', (
+    tester,
+  ) async {
+    // Mục 7 Phần A opens the CONTRACT only. Two gaps keep the marker
+    // unrendered, and neither belongs to this layer:
+    //  - Figma `341:10344` draws only the journal star — no event marker
+    //    design exists;
+    //  - nothing on the backend writes `calendar_days.has_event`, so the flag
+    //    is always false in practice.
+    // This spec pins the decision so the gap stays visible: when a design
+    // lands, it should fail and be replaced by a real marker assertion.
+    final today = DateTime.now();
+    final eventDay = DateTime(today.year, today.month, 14);
+    final repo = _FakeJournalRepository(
+      entriesPage1: const JournalEntryPage(
+        entries: [],
+        page: 1,
+        limit: 20,
+        total: 0,
+        totalPages: 0,
+        hasNextPage: false,
+        hasPrevPage: false,
+      ),
+      calendarDays: [
+        JournalCalendarDay(
+          day:
+              '${eventDay.year}-${eventDay.month.toString().padLeft(2, '0')}-'
+              '${eventDay.day.toString().padLeft(2, '0')}',
+          hasJournal: false,
+          hasEvent: true,
+        ),
+      ],
+    );
+    final bloc = JournalListBloc(repo);
+    addTearDown(bloc.close);
+
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(NavJournalKey.tabTimeWheel));
+    await tester.pumpAndSettle();
+
+    // The day renders and is selectable; it simply carries no marker of its
+    // own. `hasJournalDays` is what drives the star, and an event-only day is
+    // deliberately absent from it.
+    final cell = find.byKey(NavJournalKey.calendarDay(eventDay));
+    expect(cell, findsOneWidget);
+    final month = tester.widget<AppCalendarMonth>(
+      find.byKey(NavJournalKey.calendarMonth),
+    );
+    expect(month.hasJournalDays, isEmpty);
   });
 
   testWidgets('a re-locked list pushes the PIN route instead of a blank body', (

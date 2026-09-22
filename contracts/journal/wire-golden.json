@@ -2,7 +2,8 @@
   "calendarMonth": [
     {
       "day": "<day>",
-      "hasJournal": true
+      "hasJournal": true,
+      "hasEvent": false
     }
   ],
   "changePinRequest": {

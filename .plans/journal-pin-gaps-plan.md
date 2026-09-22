@@ -336,7 +336,26 @@ Golden `wrongPinError` (mới) + `wrongCurrentPinError` (cập nhật) đều ch
 
 ---
 
-## Mục 7 — Calendar trả `hasEvent`  🟡 P2 · `[BE]` + `[MOBILE]`
+## Mục 7 — Calendar trả `hasEvent`  🟡 P2 · `[BE]` + `[MOBILE]`  ✅ **PHẦN A XONG** (2026-09-22)
+
+**Đã verify:** backend 1244 pass / 0 fail · e2e journal 16/16 · `tsc` sạch ·
+mobile `flutter analyze` sạch · `flutter test` **1114 pass / 0 fail**.
+
+**Phần A đã làm:** bỏ filter cứng `hasJournal: true` → `$or: [{hasJournal:true},{hasEvent:true}]`;
+`CalendarDayDto` trả thêm `hasEvent`; golden `calendarMonth` cập nhật. **Không** thêm `hasAlert`
+(F09 Phase 2 — giữ comment "ERD parity" ở entity). Có test chặn việc nới filter thành "trả mọi row":
+ngày không mang marker nào vẫn bị loại.
+
+**Phần B vẫn CHƯA làm (nợ đã biết, đã verify lại lần nữa):** `rg hasEvent src/` không có chỗ nào
+ghi — `calendar_days.has_event` và `life_events.calendar_day_id` đều không có producer. Nên
+`hasEvent` **luôn `false`** trên thực tế. Đã ghi rõ trong doc comment của DTO + service, không để
+field vắng mặt ngụ ý sai.
+
+**7.4 — parse nhưng CHƯA render (user chốt 2026-09-22):** Figma `341:10344` chỉ có marker sao cho
+journal, **không có** design cho marker event. `JournalCalendarDay.hasEvent` đã parse từ wire; day
+cell chưa vẽ gì thêm. Có widget test ghim quyết định này (`an event-only day draws no marker yet`)
+— khi có design, test đó **phải fail** và được thay bằng assertion marker thật. Đó là điểm của nó:
+giữ khoảng trống ở trạng thái nhìn thấy được, không phải quên.
 
 **Vấn đề:** UC-JOUR-S-02 yêu cầu "journal + alerts + events **trên cùng trục**". `CalendarDay`
 entity **có** `hasEvent`/`hasAlert`, nhưng `getCalendarMonth()` filter cứng `hasJournal: true` và

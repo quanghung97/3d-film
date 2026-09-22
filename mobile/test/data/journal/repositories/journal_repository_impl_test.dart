@@ -183,6 +183,33 @@ void main() {
       final days = await repository.getCalendarMonth('2026-10');
 
       expect(days.single.hasJournal, dayJson['hasJournal']);
+      // UC-JOUR-S-02: the contract carries both markers. Read from the golden
+      // so a backend rename fails here rather than silently parsing to false.
+      expect(dayJson.containsKey('hasEvent'), isTrue);
+      expect(days.single.hasEvent, dayJson['hasEvent']);
+    });
+
+    test('getCalendarMonth parses an event-only day', () async {
+      // The backend no longer filters these out, so the client has to survive
+      // a day with no journal entry on it.
+      final api = _FakeJournalApi()
+        ..calendarResponse = const ApiResponse<List<JournalCalendarDayResponse>>(
+          success: true,
+          message: 'OK',
+          data: [
+            JournalCalendarDayResponse(
+              day: '2026-10-07',
+              hasJournal: false,
+              hasEvent: true,
+            ),
+          ],
+        );
+      final repository = JournalRepositoryImpl(api);
+
+      final days = await repository.getCalendarMonth('2026-10');
+
+      expect(days.single.hasJournal, isFalse);
+      expect(days.single.hasEvent, isTrue);
     });
 
     test('createEntry sends body/title and returns the mapped entity', () async {
