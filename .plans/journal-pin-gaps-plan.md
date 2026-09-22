@@ -124,9 +124,32 @@ User yêu cầu sửa hết. Toàn bộ 14 fail trong `nav_journal` đều là r
 Toàn bộ mobile: **1072 pass / 17 fail** (baseline 1046/31) — `comm` xác nhận 17 fail còn lại là
 **tập con** của 31 fail gốc, **không phát sinh fail mới nào**.
 
-**17 fail còn lại — CHƯA sửa, ngoài phạm vi journal:** `app_scaffold` (2), `app_calendar_month` (4),
-`app_calendar_day_cell` (1), `app_typography` (1), `conversation_*` (3), `home_screen` (3),
-`rectification_*` (3). Cùng nguồn gốc `4977e1f` nhưng thuộc feature khác.
+---
+
+## Mục 3c — Dọn nốt 17 fail ngoài journal + merge `develop`  ✅ **XONG** (2026-09-22)
+
+**Merge `c09955a "fix: update pin flow"` từ develop.** 3 conflict:
+- `app_scaffold` — lấy bản develop (bỏ AppBarWrapper trùng **và** khôi phục `showGlowSpot`;
+  tôi đã sửa trùng lặp giống vậy nhưng làm mất glow spot).
+- `journal_gate_bloc` — giữ **cả hai**: develop đổi `error` từ `String` → `ApiException`;
+  nhánh reauth của Mục 2 nay truyền thẳng exception AUTH-003 thay vì sentinel `'reauth_expired'`.
+- `journal_pin_forgot_view` — theo khuôn `displayError(l10n)` của develop, nhưng case reauth
+  match theo `code` + `meta.reason` (nếu để `displayError` lo thì rơi vào copy AUTH-003 chung
+  chung, đọc như lỗi onboarding/entitlement).
+
+**Nguyên nhân 17 fail** (tất cả đều là regression `4977e1f`, không phải lỗi sản phẩm):
+
+| Nhóm | Nguyên nhân | Cách sửa |
+|---|---|---|
+| `app_typography` (1) | `text4` dùng `height: 1.1.h` — `height` là **tỉ lệ không đơn vị**, không phải kích thước, nên `.h` scale theo chiều cao màn hình → 1.1 thành **0.78**. Là style **duy nhất** trong 24 style dùng `.h` | Trả về `height: 1` như mọi base style; line-height thiết kế nằm ở `text4Intrinsic` |
+| `app_calendar_month` (4) | Nhãn thứ chuyển từ hardcode sang ARB → widget cần `AppLocalizations`, harness không cấp delegate | Thêm `localizationsDelegates`/`supportedLocales` |
+| `app_calendar_day_cell` (1) | Key gắn lên `SizedBox` **luôn tồn tại** (chỗ giữ layout), nên "không có marker" không thể test được | Chuyển key lên chính ảnh ngôi sao |
+| `app_scaffold` (2) | `AppBarWrapper` **render 2 lần** — bug UI thật, mọi màn dùng AppScaffold đều bị | Đã sửa qua merge develop |
+| `home_screen` (3) | Shell đọc `JournalListBloc` từ **widget tree** (không phải DI); `PreferencesSection` đọc `UserProfileBloc` từ DI | Cấp đủ cả hai; `fetchMe` trả giá trị thay vì throw (UnimplementedError lọt qua `on ApiException`) |
+| `conversation_*` (3) + `rectification_*` (3) | Kỳ vọng wire cũ: request nay có `mode`/`readingVoice`/`readingLength`. `mode` là **bắt buộc** ở `CreateConversationDto` | Cập nhật kỳ vọng theo contract BE |
+
+**Kết quả cuối:** toàn bộ mobile **1090 pass / 0 fail** (baseline nhánh 1046/31) ·
+`flutter analyze` sạch · backend 1228 pass / 0 fail · `tsc` sạch.
 
 **Vấn đề:** `JournalListBloc` có 4 khối `on ApiException catch` (`:97, :156, :187, :215`) chỉ
 `emit(failure)`. `journal_list_screen.dart` `_ChronicleBody` gặp `isFailure` → `SizedBox.shrink()`
