@@ -60,6 +60,7 @@ describe('PurgeExecutorService.purge', () => {
       }),
     };
 
+    txEm.execute = txEm.getConnection().execute;
     const em = {
       transactional: jest.fn((cb: (tx: unknown) => unknown) => cb(txEm)),
       findOne: jest.fn(() => Promise.resolve(row)),
@@ -67,6 +68,7 @@ describe('PurgeExecutorService.purge', () => {
       // The executor issues its phase SQL on the ambient EM (each phase is its
       // own short transaction), so the connection must be reachable here too.
       getConnection: txEm.getConnection,
+      execute: txEm.execute,
     };
     return {
       em,
@@ -97,6 +99,23 @@ describe('PurgeExecutorService.purge', () => {
     residue = {
       verify: jest.fn(() => Promise.resolve({ clean: true, residues: [] })),
     };
+  });
+
+  it('rejects synchronous deletion when purge is disabled', async () => {
+    const { em, deletedTables } = buildEm();
+    const service = await buildService(em, false);
+    await expect(service.purgeInTransaction(REQUEST_ID, em)).rejects.toThrow();
+    expect(deletedTables).toEqual([]);
+  });
+
+  it('uses the supplied transaction for erasure and residue certification', async () => {
+    const ambient = buildEm();
+    const tx = buildEm();
+    const service = await buildService(ambient.em);
+    await service.purgeInTransaction(REQUEST_ID, tx.em);
+    expect(ambient.deletedTables).toEqual([]);
+    expect(tx.usersDeleted()).toBe(true);
+    expect(residue.verify).toHaveBeenCalledWith(USER_ID, tx.em);
   });
 
   it('stamps infrastructure attribution BEFORE deleting any domain rows', async () => {
@@ -147,7 +166,9 @@ describe('PurgeExecutorService.purge', () => {
     const { em, usersDeleted, row } = buildEm();
     const service = await buildService(em);
 
-    await service.purge(REQUEST_ID);
+    await expect(service.purge(REQUEST_ID)).rejects.toThrow(
+      'residue check failed',
+    );
 
     expect(row.lastError ?? '').not.toMatch(/is not a function|undefined/);
     expect(usersDeleted()).toBe(false);
@@ -162,7 +183,9 @@ describe('PurgeExecutorService.purge', () => {
     const { em, row } = buildEm();
     const service = await buildService(em);
 
-    await service.purge(REQUEST_ID);
+    await expect(service.purge(REQUEST_ID)).rejects.toThrow(
+      'residue check failed',
+    );
 
     expect(row.state).not.toBe(DeletionRequestState.PURGED);
     expect(row.state).toBe(DeletionRequestState.RESIDUE_FAILED);

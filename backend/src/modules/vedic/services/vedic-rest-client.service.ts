@@ -231,7 +231,10 @@ export class VedicRestClient {
           504,
         );
       }
-      throw e;
+      throw new VedicRestError(
+        `core-vedic REST call failed: ${e instanceof Error ? e.message : String(e)}`,
+        503,
+      );
     }
   }
 

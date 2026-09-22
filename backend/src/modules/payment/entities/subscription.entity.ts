@@ -13,7 +13,8 @@ export type StoreBillingPeriod = 'monthly' | 'yearly';
  * INDEX (user_id, status) for active-subscription lookup.
  */
 export class Subscription extends BaseEntity {
-  userId!: string;
+  /** Legacy owner projection; permanent deletion deliberately clears it. */
+  userId?: string;
   planId!: string;
   provider!: PaymentProvider;
   providerSubscriptionId!: string;
@@ -143,7 +144,11 @@ export const subscriptionSchema = new EntitySchema<Subscription, BaseEntity>({
     },
   ],
   properties: {
-    userId: { type: 'string', fieldName: 'user_id' },
+    userId: {
+      type: 'string',
+      fieldName: 'user_id',
+      nullable: true,
+    },
     planId: { type: 'string', fieldName: 'plan_id' },
     provider: { type: 'string' },
     providerSubscriptionId: {

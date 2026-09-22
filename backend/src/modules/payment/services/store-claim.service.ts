@@ -349,7 +349,7 @@ export class StoreClaimService {
     );
 
     return {
-      ...this.toSubscriptionDto(subscription),
+      ...this.toSubscriptionDto(subscription, userId),
       snapshot: await this.paymentState.getSnapshot(userId),
     };
   }
@@ -967,10 +967,10 @@ export class StoreClaimService {
       .digest('hex');
   }
 
-  private toSubscriptionDto(subscription: Subscription) {
+  private toSubscriptionDto(subscription: Subscription, ownerId: string) {
     return {
       id: subscription.id,
-      userId: subscription.userId,
+      userId: subscription.userId ?? ownerId,
       planId: subscription.planId,
       provider: subscription.provider,
       providerSubscriptionId: subscription.providerSubscriptionId,

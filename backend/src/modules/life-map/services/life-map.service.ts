@@ -24,7 +24,9 @@ import { advisoryLockKeys } from '@common/sqs/helpers';
 import { NotificationType } from '@common/enums';
 import { User } from '@/modules/users/entities/user.entity';
 import { CustomerChartResolverService } from '@/modules/identity/services/customer-chart-resolver.service';
+import type { CustomerChartRef } from '@/modules/identity/interfaces';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
+import { VedicRestError } from '@/modules/vedic/services/vedic-rest-client.service';
 import { NotificationService } from '@/modules/notifications/services/notification.service';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 
@@ -453,7 +455,18 @@ export class LifeMapService {
     const { userId, user, topic, mode, personaId, language, scopeContext } =
       params;
 
-    const ref = await this.identity.getOrHeal(userId);
+    let ref: CustomerChartRef;
+    try {
+      ref = await this.identity.getOrHeal(userId);
+    } catch (error) {
+      // Customer/chart resolution uses the core-vedic REST surface. Treat its
+      // transport failures like the gRPC generation failures below, while
+      // preserving local/domain errors such as a missing chart (404).
+      if (error instanceof VedicRestError) {
+        throw new AppException('AI-001', 503);
+      }
+      throw error;
+    }
     // The engine's `DeepDiveRequest.mode` is the astrology-system axis
     // ('vedic' | 'western') — it has NO prose-style concept, so the user's
     // `preferredInterpretationStyle`/`length` stay lifelight-side caching

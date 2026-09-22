@@ -62,11 +62,14 @@ export class ResidueCheckerService {
    *          operator triaging a failed purge needs the whole picture in one
    *          pass rather than one item per re-run.
    */
-  async verify(userId: string): Promise<ResidueReport> {
+  async verify(
+    userId: string,
+    em: EntityManager = this.em,
+  ): Promise<ResidueReport> {
     const residues: Residue[] = [];
 
     for (const entry of this.checked) {
-      const found = await this.countFor(entry, userId);
+      const found = await this.countFor(entry, userId, em);
       if (found === null) {
         // The query itself failed. Treating that as "nothing found" would
         // certify an unpurged account — the worst failure this class has.
@@ -88,7 +91,7 @@ export class ResidueCheckerService {
       }
     }
 
-    const unresolved = await this.countUnresolvedInfrastructure();
+    const unresolved = await this.countUnresolvedInfrastructure(em);
     if (unresolved === null || unresolved > 0) {
       // Task 3a's rule, enforced in code: inability to resolve ownership is
       // NOT evidence that a row is non-user data. An unresolved row may belong
@@ -120,6 +123,7 @@ export class ResidueCheckerService {
   private async countFor(
     entry: DataDispositionEntry,
     userId: string,
+    em: EntityManager,
   ): Promise<number | null> {
     // Located by subject-set membership rather than a FK walk — the registry
     // states this one in prose, so it gets explicit SQL. The merge ledger is
@@ -132,6 +136,7 @@ export class ResidueCheckerService {
             OR "surviving_subject_id" IN (SELECT "quota_subject_id" FROM "users" WHERE "id" = ?)`,
         [userId, userId],
         entry.table,
+        em,
       );
     }
 
@@ -142,6 +147,7 @@ export class ResidueCheckerService {
       `SELECT count(*)::text AS count FROM "${entry.table}" WHERE ${predicate}`,
       [userId],
       entry.table,
+      em,
     );
   }
 
@@ -150,11 +156,10 @@ export class ResidueCheckerService {
     sql: string,
     params: unknown[],
     table: string,
+    em: EntityManager,
   ): Promise<number | null> {
     try {
-      const rows = await this.em
-        .getConnection()
-        .execute<{ count: string }[]>(sql, params);
+      const rows = await em.execute<{ count: string }[]>(sql, params);
       return Number(rows[0]?.count ?? 0);
     } catch (err) {
       this.logger.error(
@@ -257,9 +262,11 @@ export class ResidueCheckerService {
   }
 
   /** Infrastructure rows that MIGHT be attributable but were never resolved. */
-  private async countUnresolvedInfrastructure(): Promise<number | null> {
+  private async countUnresolvedInfrastructure(
+    em: EntityManager,
+  ): Promise<number | null> {
     try {
-      const rows = await this.em.getConnection().execute<{ count: string }[]>(
+      const rows = await em.execute<{ count: string }[]>(
         `SELECT (
            (SELECT count(*) FROM "outbox_messages" WHERE "subject_unresolved" = true)
          + (SELECT count(*) FROM "worker_failed_jobs" WHERE "subject_unresolved" = true)

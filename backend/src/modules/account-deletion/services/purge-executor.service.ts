@@ -1,4 +1,9 @@
-import { Inject, Injectable } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  ServiceUnavailableException,
+} from '@nestjs/common';
+import { LockMode } from '@mikro-orm/core';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
@@ -19,7 +24,7 @@ import { ResidueCheckerService } from './residue-checker.service';
 const TOMBSTONE_RETENTION_DAYS = 30;
 
 /**
- * The asynchronous purge: physically removes a deleted account's data, proves
+ * Physically removes an account's data in one transaction, proves
  * the removal is complete, and only then deletes the `users` row.
  *
  * Driven entirely by the data-disposition registry, so this class contains no
@@ -39,9 +44,8 @@ const TOMBSTONE_RETENTION_DAYS = 30;
  *    succeeds and silently orphans 33 tables. Ordering plus the residue gate
  *    is the entire safety mechanism.
  *
- * 3. IT NEVER REVERTS. A failed purge leaves the account inaccessible and the
- *    request in `residue_failed` for an operator. There is no path back to an
- *    active account.
+ * 3. FAILURE ROLLS BACK. The HTTP caller also rolls back session revocation;
+ *    a legacy worker request remains in its previously committed state.
  */
 @Injectable()
 export class PurgeExecutorService {
@@ -64,23 +68,36 @@ export class PurgeExecutorService {
       return;
     }
 
-    const request = await this.em.findOne(AccountDeletionRequest, {
-      id: deletionRequestId,
-    });
+    await this.em.transactional((tx) =>
+      this.purgeInTransaction(deletionRequestId, tx),
+    );
+  }
+
+  /** All SQL and certification use the caller's transaction; errors roll it back. */
+  async purgeInTransaction(
+    deletionRequestId: string,
+    em: EntityManager,
+  ): Promise<void> {
+    if (!this.config.accountDeletion?.purgeEnabled) {
+      throw new ServiceUnavailableException();
+    }
+    const request = await em.findOne(
+      AccountDeletionRequest,
+      {
+        id: deletionRequestId,
+      },
+      { lockMode: LockMode.PESSIMISTIC_WRITE, refresh: true },
+    );
     if (!request) {
-      // Terminal, not retryable: a missing request cannot appear later, and
-      // redriving would only fill the DLQ with an identifier we are deleting.
+      // A missing request cannot certify successful erasure.
       this.logger.error(
         `deletion request ${deletionRequestId} not found; nothing to purge`,
       );
-      return;
+      throw new Error('Deletion request not found');
     }
 
     // SQS is at-least-once. A redelivery after completion must do nothing.
-    if (
-      request.state === DeletionRequestState.PURGED ||
-      request.userId == null
-    ) {
+    if (request.state === DeletionRequestState.PURGED) {
       this.logger.info(
         `deletion request ${deletionRequestId} already purged; no-op`,
       );
@@ -88,50 +105,52 @@ export class PurgeExecutorService {
     }
 
     const userId = request.userId;
+    if (!userId) throw new Error('Unfinished deletion request has no user');
     request.state = DeletionRequestState.PURGING;
     request.attempts += 1;
-    await this.em.flush();
+    await em.flush();
 
     try {
       for (const phase of PURGE_PHASE_ORDER) {
-        await this.runPhase(phase, userId);
+        await this.runPhase(phase, userId, em);
       }
     } catch (err) {
       request.state = DeletionRequestState.FAILED;
       request.lastError =
         err instanceof Error ? err.message : String(err).slice(0, 500);
-      await this.em.flush();
       this.logger.error(
         `purge of request ${deletionRequestId} failed: ${request.lastError}`,
       );
-      // The account stays inaccessible. Never reverts to active.
-      return;
+      throw err;
     }
 
     // THE GATE. Everything above may have succeeded and still left data behind
     // — the database will not tell us. This is the only check that can.
-    const report = await this.residue.verify(userId);
+    const report = await this.residue.verify(userId, em);
     request.residueCheckedAt = new Date();
     if (!report.clean) {
       request.state = DeletionRequestState.RESIDUE_FAILED;
       request.lastError = `residue check found ${report.residues.length} finding(s)`;
-      await this.em.flush();
+      await em.flush();
       this.logger.error(
         `residue check FAILED for request ${deletionRequestId}; users row retained for triage`,
       );
-      return;
+      throw new Error('Account deletion residue check failed');
     }
 
     // Certified clean — now, and only now, the account record itself.
-    await this.deleteUsersRow(userId);
-    await this.tombstone(request);
+    await this.deleteUsersRow(userId, em);
+    await this.tombstone(request, em);
   }
 
   /**
-   * Run one phase of the registry's ordered plan. Each phase is its own short
-   * transaction so an interrupted purge can be resumed rather than restarted.
+   * Run one phase of the registry's ordered plan within the caller's transaction.
    */
-  private async runPhase(phase: PurgePhase, userId: string): Promise<void> {
+  private async runPhase(
+    phase: PurgePhase,
+    userId: string,
+    em: EntityManager,
+  ): Promise<void> {
     // Handled inside the deletion request transaction (Task 4), not here.
     if (phase === PurgePhase.SYNCHRONOUS_PRE_PURGE) return;
     // Not table work: the account is already non-active and sessions revoked.
@@ -141,7 +160,7 @@ export class PurgeExecutorService {
       return;
     }
     if (phase === PurgePhase.STAMP_INFRASTRUCTURE_ATTRIBUTION) {
-      await this.stampInfrastructureAttribution(userId);
+      await this.stampInfrastructureAttribution(userId, em);
       return;
     }
     if (phase === PurgePhase.TOMBSTONE_AND_SELF_CLEANUP) return;
@@ -154,7 +173,7 @@ export class PurgeExecutorService {
     ).sort((a, b) => (a.phaseOrder ?? 0) - (b.phaseOrder ?? 0));
 
     for (const entry of entries) {
-      await this.applyEntry(entry, userId);
+      await this.applyEntry(entry, userId, em);
     }
   }
 
@@ -166,8 +185,11 @@ export class PurgeExecutorService {
    * Idempotent: rows already stamped are skipped, so a resumed purge re-runs
    * this harmlessly.
    */
-  private async stampInfrastructureAttribution(userId: string): Promise<void> {
-    const conn = this.em.getConnection();
+  private async stampInfrastructureAttribution(
+    userId: string,
+    em: EntityManager,
+  ): Promise<void> {
+    const conn = em;
 
     for (const table of ['outbox_messages', 'worker_failed_jobs']) {
       // Direct: the payload carries the userId itself.
@@ -206,8 +228,9 @@ export class PurgeExecutorService {
   private async applyEntry(
     entry: DataDispositionEntry,
     userId: string,
+    em: EntityManager,
   ): Promise<void> {
-    const conn = this.em.getConnection();
+    const conn = em;
 
     if (entry.disposition === DataDisposition.RE_KEY) {
       // Only the user linkage is removed; the row survives for accounting.
@@ -296,17 +319,21 @@ export class PurgeExecutorService {
   }
 
   /** The last physical act. Nulls the single FK that references users. */
-  private async deleteUsersRow(userId: string): Promise<void> {
-    await this.em
-      .getConnection()
-      .execute(`DELETE FROM "users" WHERE "id" = ?`, [userId]);
+  private async deleteUsersRow(
+    userId: string,
+    em: EntityManager,
+  ): Promise<void> {
+    await em.execute(`DELETE FROM "users" WHERE "id" = ?`, [userId]);
   }
 
   /**
    * Reduce the request to a user-less tombstone: enough to keep the
    * idempotency guarantee and prove completion, nothing that identifies anyone.
    */
-  private async tombstone(request: AccountDeletionRequest): Promise<void> {
+  private async tombstone(
+    request: AccountDeletionRequest,
+    em: EntityManager,
+  ): Promise<void> {
     const completedAt = new Date();
     request.state = DeletionRequestState.PURGED;
     request.userId = null;
@@ -315,6 +342,6 @@ export class PurgeExecutorService {
     request.expiresAt = new Date(
       completedAt.getTime() + TOMBSTONE_RETENTION_DAYS * 24 * 60 * 60 * 1000,
     );
-    await this.em.flush();
+    await em.flush();
   }
 }

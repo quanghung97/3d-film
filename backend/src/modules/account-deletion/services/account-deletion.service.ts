@@ -7,6 +7,7 @@ import { DeviceToken } from '@/modules/notifications/entities/device-token.entit
 import { User } from '@/modules/users/entities/user.entity';
 import { UserActionStatus } from '@/modules/users/enums';
 import { AccountDeletionRequest } from '../entities/account-deletion-request.entity';
+import { PurgeExecutorService } from './purge-executor.service';
 import { RevocationEnqueueService } from './revocation-enqueue.service';
 import { AccountDeletionState, DeletionRequestState } from '../enums';
 import {
@@ -35,16 +36,9 @@ export interface DeletionAcceptedResponse extends Record<string, unknown> {
 }
 
 /**
- * The SYNCHRONOUS half of permanent account deletion.
- *
- * The contract: when this returns, the account is already unusable — not
- * "scheduled for deletion". Everything that makes it inaccessible happens here,
- * inside one transaction, before the client sees a response. Only the physical
- * removal of data is deferred to the async purge job.
- *
- * Deliberately NOT a purge: this service never deletes user content. It makes
- * the account permanently unreachable and hands the physical erasure to the
- * worker, so an HTTP request never depends on 24 tables being cleared.
+ * Permanent account deletion. Revocation, physical erasure and residue
+ * certification share one transaction. Success is returned only after commit;
+ * an erasure failure rolls back the account and session changes as well.
  */
 @Injectable()
 export class AccountDeletionService {
@@ -55,6 +49,7 @@ export class AccountDeletionService {
     @Inject(OUTBOX) private readonly outbox: OutboxWriter,
     @Inject(LINEAGE_DETACHER) private readonly lineage: LineageDetacher,
     private readonly revocation: RevocationEnqueueService,
+    private readonly purge: PurgeExecutorService,
     @InjectPinoLogger(AccountDeletionService.name)
     private readonly logger: PinoLogger,
   ) {}
@@ -79,7 +74,10 @@ export class AccountDeletionService {
       const existing = await tx.findOne(AccountDeletionRequest, {
         idempotencyKeyHash: keyHash,
       });
-      if (existing) return this.replay(existing);
+      if (existing) {
+        await this.purge.purgeInTransaction(existing.id, tx);
+        return this.replay(existing);
+      }
 
       // The soft-delete filter would hide an already-deleting user, and we must
       // see that row to decide whether this is a duplicate.
@@ -96,14 +94,14 @@ export class AccountDeletionService {
       //    critically must not enqueue a second purge.
       if (user.deletionState !== AccountDeletionState.ACTIVE) {
         const inFlight = await tx.findOne(AccountDeletionRequest, { userId });
-        if (inFlight) return this.replay(inFlight);
+        if (inFlight) {
+          await this.purge.purgeInTransaction(inFlight.id, tx);
+          return this.replay(inFlight);
+        }
         this.logger.warn(
           `account ${userId} is ${user.deletionState} with no deletion request; not re-enqueuing`,
         );
-        return {
-          status: UserActionStatus.ACCOUNT_DELETED,
-          deletionRequestId: '',
-        };
+        throw new Error('Deleting account has no deletion request');
       }
 
       // 3. Resolve the quota subject BEFORE anything can touch the identity
@@ -163,8 +161,9 @@ export class AccountDeletionService {
       //    impossible rather than merely delayed.
       await this.revocation.enqueueForUser(tx, userId, request.id, now);
 
-      // 10. Enqueue INSIDE the transaction so "account marked" and "purge owed"
-      //    commit atomically. The payload carries the request id ONLY — putting
+      // 10. Keep the existing durable job contract. Since erasure completes
+      //    before commit, its later delivery observes PURGED and is a no-op.
+      //    The payload carries the request id ONLY — putting
       //    the userId in a durable queue row would re-introduce the very
       //    identifier this operation exists to erase, and a failure would copy
       //    it into worker_failed_jobs.
@@ -173,15 +172,14 @@ export class AccountDeletionService {
       });
 
       await tx.flush();
+      await this.purge.purgeInTransaction(request.id, tx);
       return body;
     });
   }
 
   /**
-   * A duplicate request. While PENDING the stored body is returned verbatim;
-   * after purge `responseBody` has been cleared with the rest of the row's user
-   * linkage, so the reply is reconstructed from terminal state — truthful
-   * rather than invented.
+   * Reconstruct the response only after purge has completed. The tombstone
+   * retains the request id while removing the original response and user linkage.
    */
   private replay(request: AccountDeletionRequest): DeletionAcceptedResponse {
     const stored = request.responseBody as DeletionAcceptedResponse | null;

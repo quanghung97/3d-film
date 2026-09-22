@@ -404,12 +404,19 @@ describe('VedicRestClient', () => {
     expect(caught?.message).toContain('timed out');
   });
 
-  it('rethrows a non-timeout fetch error unchanged', async () => {
+  it('normalizes a non-timeout fetch error into a VedicRestError(503)', async () => {
     const networkError = new Error('network down');
     (global.fetch as jest.Mock).mockRejectedValue(networkError);
 
-    await expect(
-      service.findOrCreateCustomer({ name: 'Bob', gender: 'male' }),
-    ).rejects.toBe(networkError);
+    let caught: VedicRestError | undefined;
+    try {
+      await service.findOrCreateCustomer({ name: 'Bob', gender: 'male' });
+    } catch (err) {
+      caught = err as VedicRestError;
+    }
+
+    expect(caught).toBeInstanceOf(VedicRestError);
+    expect(caught?.status).toBe(503);
+    expect(caught?.message).toContain('network down');
   });
 });
