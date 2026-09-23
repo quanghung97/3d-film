@@ -537,6 +537,44 @@ describe('Synastry (e2e, F11)', () => {
     expect(open.body.data.dashaTimeline.points).toHaveLength(1);
   });
 
+  it('GET /api/v1/synastry/wallet exposes tier controls for Free, Pro, and locked users', async () => {
+    const free = await request(app.getHttpServer())
+      .get('/api/v1/synastry/wallet')
+      .set('Authorization', `Bearer ${tokens.free}`)
+      .expect(200);
+    expect(free.body.data).toMatchObject({
+      tier: 'free',
+      turnGrant: 1,
+      profileCap: 1,
+      contentLocked: false,
+      canCreateProfile: false,
+    });
+
+    const pro = await request(app.getHttpServer())
+      .get('/api/v1/synastry/wallet')
+      .set('Authorization', `Bearer ${tokens.pro}`)
+      .expect(200);
+    expect(pro.body.data).toMatchObject({
+      tier: 'pro',
+      turnGrant: 4,
+      profileCap: 4,
+      contentLocked: false,
+      canCreateProfile: true,
+    });
+
+    const locked = await request(app.getHttpServer())
+      .get('/api/v1/synastry/wallet')
+      .set('Authorization', `Bearer ${tokens.locked}`)
+      .expect(200);
+    expect(locked.body.data).toMatchObject({
+      tier: 'free',
+      turnGrant: 1,
+      profileCap: 1,
+      contentLocked: true,
+      canCreateProfile: false,
+    });
+  });
+
   it('POST /api/v1/synastry with a locked wallet → 401 AUTH-003', async () => {
     const res = await request(app.getHttpServer())
       .post('/api/v1/synastry')

@@ -6,13 +6,17 @@ import { AppException } from '@common/exceptions';
 import {
   ENTITLEMENT_READER,
   type EntitlementReader,
-  type EntitlementTier,
 } from '@common/security/entitlement-reader';
 
 import { SynastryWallet } from '../entities/synastry-wallet.entity';
 import { SynastryProfile } from '../entities/synastry-profile.entity';
 import { SynastryTurn } from '../entities/synastry-turn.entity';
-import { SynastryTurnStatus, SynastryProfileStatus } from '../enums';
+import {
+  SynastryTurnStatus,
+  SynastryProfileStatus,
+  SynastryTier,
+} from '../enums';
+import { SynastryWalletDto } from '../dto';
 import {
   SYNASTRY_FREE_PROFILE_CAP,
   SYNASTRY_FREE_TURN_CAP,
@@ -87,19 +91,39 @@ export class SynastryWalletService {
     return wallet;
   }
 
-  private async tier(userId: string): Promise<EntitlementTier> {
-    if (!this.entitlement) return 'free';
-    return this.entitlement.getTier(userId);
+  private async tier(userId: string): Promise<SynastryTier> {
+    if (!this.entitlement) return SynastryTier.FREE;
+    const tier = (await this.entitlement.getTier(userId)) as string;
+    return tier === SynastryTier.PRO ? SynastryTier.PRO : SynastryTier.FREE;
   }
 
   private async turnCap(userId: string): Promise<number> {
     const t = await this.tier(userId);
-    return t === 'free' ? SYNASTRY_FREE_TURN_CAP : SYNASTRY_PAID_TURN_CAP;
+    return t === SynastryTier.FREE
+      ? SYNASTRY_FREE_TURN_CAP
+      : SYNASTRY_PAID_TURN_CAP;
   }
 
   private async profileCap(userId: string): Promise<number> {
     const t = await this.tier(userId);
-    return t === 'free' ? SYNASTRY_FREE_PROFILE_CAP : SYNASTRY_PAID_PROFILE_CAP;
+    return t === SynastryTier.FREE
+      ? SYNASTRY_FREE_PROFILE_CAP
+      : SYNASTRY_PAID_PROFILE_CAP;
+  }
+
+  /** Returns the mobile-facing wallet controls and current accumulated balance. */
+  async getSnapshot(userId: string): Promise<SynastryWalletDto> {
+    const wallet = await this.ensureWallet(userId);
+    const tier = await this.tier(userId);
+    const turnGrant =
+      tier === SynastryTier.FREE
+        ? SYNASTRY_FREE_TURN_CAP
+        : SYNASTRY_PAID_TURN_CAP;
+    const profileCap =
+      tier === SynastryTier.FREE
+        ? SYNASTRY_FREE_PROFILE_CAP
+        : SYNASTRY_PAID_PROFILE_CAP;
+    return SynastryWalletDto.fromEntity(wallet, tier, turnGrant, profileCap);
   }
 
   /**

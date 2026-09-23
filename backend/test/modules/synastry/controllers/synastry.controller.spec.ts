@@ -28,9 +28,15 @@ describe('SynastryController', () => {
       openTurn: jest.fn().mockResolvedValue({ id: 't1' }),
     };
     wallet = {
-      ensureWallet: jest
-        .fn()
-        .mockResolvedValue({ id: 'w1', turnsRemaining: 0 }),
+      getSnapshot: jest.fn().mockResolvedValue({
+        turnsRemaining: 0,
+        turnGrant: 1,
+        profilesUsed: 0,
+        profileCap: 1,
+        tier: 'free',
+        canCreateProfile: true,
+        contentLocked: false,
+      }),
     };
 
     const moduleRef = await Test.createTestingModule({
@@ -79,7 +85,7 @@ describe('SynastryController', () => {
 
   it('GET /synastry/wallet delegates to ensureWallet', async () => {
     await controller.getWallet('u1');
-    expect(wallet.ensureWallet).toHaveBeenCalledWith('u1');
+    expect(wallet.getSnapshot).toHaveBeenCalledWith('u1');
   });
 
   it('propagates QUOTA-001 from sendTurn (→ 402 at the filter)', async () => {

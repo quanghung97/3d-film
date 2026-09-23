@@ -333,4 +333,60 @@ describe('SynastryWalletService', () => {
       );
     });
   });
+
+  describe('getSnapshot', () => {
+    it('returns Free controls and does not cap accumulated turns', async () => {
+      const wallet = makeWallet({ turnsRemaining: 9, profilesUsed: 0 });
+      em.findOne.mockResolvedValue(wallet);
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+
+      await expect(svc.getSnapshot('u1')).resolves.toMatchObject({
+        turnsRemaining: 9,
+        turnGrant: SYNASTRY_FREE_TURN_CAP,
+        profilesUsed: 0,
+        profileCap: SYNASTRY_FREE_PROFILE_CAP,
+        tier: 'free',
+        canCreateProfile: true,
+        contentLocked: false,
+        lastTopupAt: undefined,
+      });
+    });
+
+    it('returns Pro controls and allows a balance above the base grant', async () => {
+      const wallet = makeWallet({ turnsRemaining: 12, profilesUsed: 3 });
+      em.findOne.mockResolvedValue(wallet);
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+
+      await expect(svc.getSnapshot('u1')).resolves.toMatchObject({
+        turnsRemaining: 12,
+        turnGrant: SYNASTRY_PAID_TURN_CAP,
+        profilesUsed: 3,
+        profileCap: SYNASTRY_PAID_PROFILE_CAP,
+        tier: 'pro',
+        canCreateProfile: true,
+      });
+    });
+
+    it('normalizes an unsupported entitlement to Free and disables profile creation when locked', async () => {
+      const wallet = makeWallet({
+        turnsRemaining: 5,
+        profilesUsed: 0,
+        contentLocked: true,
+        lastTopupAt: new Date('2026-01-01T00:00:00.000Z'),
+      });
+      em.findOne.mockResolvedValue(wallet);
+      const reader = { getTier: jest.fn().mockResolvedValue('lifetime') };
+      const svc = new SynastryWalletService(em, reader as any);
+
+      await expect(svc.getSnapshot('u1')).resolves.toMatchObject({
+        turnsRemaining: 5,
+        turnGrant: SYNASTRY_FREE_TURN_CAP,
+        profileCap: SYNASTRY_FREE_PROFILE_CAP,
+        tier: 'free',
+        canCreateProfile: false,
+        contentLocked: true,
+        lastTopupAt: wallet.lastTopupAt,
+      });
+    });
+  });
 });

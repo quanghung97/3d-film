@@ -113,7 +113,7 @@ export class SynastryController {
   @ApiResponse({ status: 200, description: 'wallet pool state' })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   async getWallet(@CurrentUserId() userId: string): Promise<SynastryWalletDto> {
-    return SynastryWalletDto.fromEntity(await this.wallet.ensureWallet(userId));
+    return this.wallet.getSnapshot(userId);
   }
 
   @Post(':id/open')

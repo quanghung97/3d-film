@@ -6,3 +6,4 @@ export * from './synastry-dasha-window-preset.enum';
 export * from './synastry-relationship-intent.enum';
 export * from './synastry-profile-gender.enum';
 export * from './synastry-profile-orientation.enum';
+export * from './synastry-tier.enum';
