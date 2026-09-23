@@ -12,7 +12,7 @@ _InterpretationResponse _$InterpretationResponseFromJson(
   domain: $enumDecode(_$InterpretationDomainEnumMap, json['domain']),
   timeScope: $enumDecode(_$InterpretationTimeScopeEnumMap, json['timeScope']),
   scopeDate: json['scopeDate'] as String,
-  mode: $enumDecode(_$ConversationModeEnumMap, json['mode']),
+  mode: $enumDecode(_$AstrologyModeEnumMap, json['mode']),
   interpretationStyle: $enumDecode(
     _$ReadingVoiceEnumEnumMap,
     json['interpretationStyle'],
@@ -31,7 +31,7 @@ Map<String, dynamic> _$InterpretationResponseToJson(
   'domain': _$InterpretationDomainEnumMap[instance.domain]!,
   'timeScope': _$InterpretationTimeScopeEnumMap[instance.timeScope]!,
   'scopeDate': instance.scopeDate,
-  'mode': _$ConversationModeEnumMap[instance.mode]!,
+  'mode': _$AstrologyModeEnumMap[instance.mode]!,
   'interpretationStyle':
       _$ReadingVoiceEnumEnumMap[instance.interpretationStyle]!,
   'interpretationLength':
@@ -56,9 +56,9 @@ const _$InterpretationTimeScopeEnumMap = {
   InterpretationTimeScope.year: 'year',
 };
 
-const _$ConversationModeEnumMap = {
-  ConversationMode.western: 'western',
-  ConversationMode.vedic: 'vedic',
+const _$AstrologyModeEnumMap = {
+  AstrologyMode.western: 'western',
+  AstrologyMode.vedic: 'vedic',
 };
 
 const _$ReadingVoiceEnumEnumMap = {

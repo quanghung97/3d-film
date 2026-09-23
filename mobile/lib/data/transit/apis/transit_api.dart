@@ -15,8 +15,9 @@ abstract class TransitApi {
   @factoryMethod
   factory TransitApi(@Named(DioScope.main) Dio dio) = _TransitApi;
 
-  /// Latest panchanga transit news for the caller. The same content for
-  /// every user; an empty payload is a valid response.
+  /// Latest panchanga transit news in the reader's selected vocabulary.
   @GET('/transit-news/latest')
-  Future<ApiResponse<TransitNewsResponse>> getLatest();
+  Future<ApiResponse<TransitNewsResponse>> getLatest(
+    @Query('mode') String mode,
+  );
 }

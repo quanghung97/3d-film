@@ -1,6 +1,6 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
@@ -22,7 +22,7 @@ abstract class InterpretationResponse with _$InterpretationResponse {
     required String scopeDate,
 
     /// Astrology system used to generate the content (`vedic` or `western`).
-    required ConversationMode mode,
+    required AstrologyMode mode,
 
     /// User reading voice captured at generation time.
     required ReadingVoiceEnum interpretationStyle,

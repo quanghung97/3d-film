@@ -35,10 +35,8 @@ abstract class TransitNewsResponse with _$TransitNewsResponse {
 /// Wire shape of one `PanchangaEvent`
 /// (`backend/src/modules/vedic/interfaces/vedic-rest.interface.ts`).
 ///
-/// The partner returns richer facts than Home shows (`occursAtLocal`,
-/// `longitude`, `nakshatraLord`, `pada`, `timezone`, `from`, `to`); only the
-/// fields a row renders are modelled, so an unused field changing shape cannot
-/// break the feed.
+/// The partner provides positions before/after the event and mode-specific
+/// divisions/rulers for the detail reading; unrelated metadata is omitted.
 @freezed
 abstract class TransitEventResponse with _$TransitEventResponse {
   const factory TransitEventResponse({
@@ -67,13 +65,33 @@ abstract class TransitEventResponse with _$TransitEventResponse {
     /// [ZodiacSign.unknown] on an unrecognised value.
     @JsonKey(unknownEnumValue: ZodiacSign.unknown) required ZodiacSign sign,
 
+    /// Position before the event under `from`; not a time or necessarily a sign.
+    String? from,
+
+    /// Position after the event under `to`; not a time or necessarily a sign.
+    String? to,
+
     /// The Vedic nakshatra occupied after the event, under `nakshatra`.
     /// Absent when the backend serves the Western projection.
     String? nakshatra,
 
+    /// Vedic ruler under `nakshatraLord`; absent in Western projection.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    AstrologyPlanet? nakshatraLord,
+
+    /// Vedic division under `pada` (1–4); absent in Western projection.
+    int? pada,
+
     /// The Western lunar mansion occupied after the event, under
     /// `lunarMansion`. Absent when the backend serves the Vedic projection.
     String? lunarMansion,
+
+    /// Western lunar-mansion ruler under `mansionLord`; absent in Vedic mode.
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    AstrologyPlanet? mansionLord,
+
+    /// Western division under `mansionQuarter` (1–4); absent in Vedic mode.
+    int? mansionQuarter,
   }) = _TransitEventResponse;
 
   factory TransitEventResponse.fromJson(Map<String, dynamic> json) =>
@@ -184,6 +202,10 @@ extension TransitEventResponseMapping on TransitEventResponse {
     type: eventType,
     sign: sign,
     nakshatra: nakshatra ?? lunarMansion ?? '',
+    fromPosition: from,
+    toPosition: to,
+    ruler: nakshatraLord ?? mansionLord,
+    division: pada ?? mansionQuarter,
     occursAt: DateTime.parse(occursAtUtc).toLocal(),
   );
 }

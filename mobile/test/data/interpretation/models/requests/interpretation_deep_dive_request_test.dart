@@ -1,7 +1,7 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
@@ -33,7 +33,7 @@ void main() {
       final request = InterpretationDeepDiveRequest.fromUser(
         InterpretationDomain.finance,
         userEntity: const UserEntity(
-          mode: ConversationMode.western,
+          mode: AstrologyMode.western,
           id: '',
           isNewUser: false,
           hasCompletedOnboarding: true,

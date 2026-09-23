@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/app/di/injection.dart';
@@ -25,6 +26,9 @@ import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 import 'package:lifelight/presentation/nav_profile/profile_screen.dart';
+import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:lifelight/presentation/synastry/synastry_screen.dart';
 
 /// Post-auth landing screen.
 class HomePageView extends StatelessWidget {
@@ -173,8 +177,13 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider<HomeTransitBloc>(
-      create: (context) =>
-          sl<HomeTransitBloc>()..add(const HomeTransitEvent.started()),
+      create: (context) => sl<HomeTransitBloc>()
+        ..add(
+          HomeTransitEvent.started(
+            context.read<AuthBloc>().state.user?.mode ??
+                AstrologyMode.western,
+          ),
+        ),
       child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
         listenWhen: (previous, current) => previous.page != current.page,
         listener: (context, state) {
@@ -200,7 +209,24 @@ class _HomeScreenViewState extends State<_HomeScreenView> {
             ),
             KeyedSubtree(
               key: HomeKey.tabBody(AppBottomNavDestination.synastry.name),
-              child: const SizedBox.shrink(),
+              child: MultiBlocProvider(
+                providers: [
+                  BlocProvider<SynastryWorkflowBloc>(
+                    create: (context) => sl<SynastryWorkflowBloc>()
+                      ..add(
+                        SynastryWorkflowEvent.modeSelected(
+                          context.read<AuthBloc>().state.user?.mode ??
+                              AstrologyMode.western,
+                        ),
+                      )
+                      ..add(const SynastryWorkflowEvent.started()),
+                  ),
+                  BlocProvider<AddressSearchBloc>(
+                    create: (_) => sl<AddressSearchBloc>(),
+                  ),
+                ],
+                child: const SynastryScreen(),
+              ),
             ),
             KeyedSubtree(
               key: HomeKey.tabBody(AppBottomNavDestination.profile.name),

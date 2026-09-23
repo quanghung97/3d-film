@@ -62,9 +62,320 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String transitDetailEventMovementSign(
+    String planet,
+    String fromSign,
+    String toSign,
+  ) {
+    return '$planet moved from $fromSign to $toSign.';
+  }
+
+  @override
+  String transitDetailEventMovementSignUnknown(String planet, String toSign) {
+    return '$planet entered $toSign.';
+  }
+
+  @override
+  String transitDetailEventMovementRetrograde(String planet, String sign) {
+    return '$planet turned retrograde in $sign.';
+  }
+
+  @override
+  String transitDetailEventMovementDirect(String planet, String sign) {
+    return '$planet resumed direct motion in $sign.';
+  }
+
+  @override
+  String transitDetailEventMovementUnknown(String planet, String sign) {
+    return 'A transit change of $planet in $sign was recorded.';
+  }
+
+  @override
+  String transitDetailEventReadingRetrograde(String planet, String sign) {
+    return '$planet turned retrograde in $sign; its apparent direction of motion changed.';
+  }
+
+  @override
+  String transitDetailEventReadingDirect(String planet, String sign) {
+    return '$planet resumed direct motion in $sign; its apparent direction of motion changed.';
+  }
+
+  @override
+  String transitDetailEventReadingUnknown(String planet, String sign) {
+    return 'A transit change of $planet in $sign was recorded; its type is not yet recognized.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+  ) {
+    return '$planet moved from nakshatra $fromNakshatra to $toNakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+  ) {
+    return '$planet entered nakshatra $toNakshatra.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+    String sign,
+  ) {
+    return '$planet moved from $fromNakshatra to $toNakshatra in $sign. This marks a change in the way $planet is expressed, from themes of $fromNakshatra to $toNakshatra, while $sign remains the backdrop.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+    String sign,
+  ) {
+    return '$planet entered $toNakshatra in $sign, changing nakshatra within this sign.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraRuler(
+    String toNakshatra,
+    String ruler,
+  ) {
+    return '$toNakshatra is ruled by $ruler, adding themes associated with $ruler to the transit.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraPada(
+    String planet,
+    String pada,
+    String toNakshatra,
+  ) {
+    return '$planet is now in Pada $pada of $toNakshatra, adding the nuance of this division.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+  ) {
+    return '$planet moved from Pada $fromPada to Pada $toPada of $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPadaUnknown(
+    String planet,
+    String toPada,
+    String nakshatra,
+  ) {
+    return '$planet entered Pada $toPada of $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPadaNoNumber(
+    String planet,
+    String nakshatra,
+  ) {
+    return '$planet changed Pada within $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+    String sign,
+  ) {
+    return '$planet moved from Pada $fromPada to Pada $toPada of $nakshatra in $sign. This is a subtle change within the same nakshatra, shifting how themes of $nakshatra are expressed.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicPadaUnknown(
+    String planet,
+    String nakshatra,
+    String sign,
+  ) {
+    return '$planet changed Pada of $nakshatra in $sign, remaining within the same nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementWesternLunarMansion(
+    String planet,
+    String fromMansion,
+    String toMansion,
+  ) {
+    return '$planet moved from $fromMansion to $toMansion.';
+  }
+
+  @override
+  String transitDetailEventMovementWesternLunarMansionUnknown(
+    String planet,
+    String toMansion,
+  ) {
+    return '$planet entered Lunar Mansion $toMansion.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternLunarMansion(
+    String planet,
+    String fromMansion,
+    String toMansion,
+    String sign,
+  ) {
+    return '$planet moved from $fromMansion to $toMansion in $sign. The change shifts how $planet is expressed from themes of $fromMansion to $toMansion, while $sign remains the backdrop.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternLunarMansionUnknown(
+    String planet,
+    String toMansion,
+    String sign,
+  ) {
+    return '$planet entered Lunar Mansion $toMansion in $sign.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternLunarMansionRuler(
+    String toMansion,
+    String ruler,
+  ) {
+    return '$toMansion is associated with $ruler, adding related themes to this transit.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternLunarMansionQuarter(
+    String planet,
+    String quarter,
+    String toMansion,
+  ) {
+    return '$planet is now in Quarter $quarter of $toMansion, a new phase within this Lunar Mansion.';
+  }
+
+  @override
+  String transitDetailEventMovementWesternQuarter(
+    String planet,
+    String fromQuarter,
+    String toQuarter,
+    String lunarMansion,
+  ) {
+    return '$planet moved from Quarter $fromQuarter to Quarter $toQuarter of $lunarMansion.';
+  }
+
+  @override
+  String transitDetailEventMovementWesternQuarterUnknown(
+    String planet,
+    String toQuarter,
+    String lunarMansion,
+  ) {
+    return '$planet entered Quarter $toQuarter of $lunarMansion.';
+  }
+
+  @override
+  String transitDetailEventMovementWesternQuarterNoNumber(
+    String planet,
+    String lunarMansion,
+  ) {
+    return '$planet changed Quarter within $lunarMansion.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternQuarter(
+    String planet,
+    String fromQuarter,
+    String toQuarter,
+    String lunarMansion,
+    String sign,
+  ) {
+    return '$planet moved from Quarter $fromQuarter to Quarter $toQuarter of $lunarMansion in $sign. This is a change within the same Lunar Mansion, shifting how $lunarMansion is expressed.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternQuarterUnknown(
+    String planet,
+    String lunarMansion,
+    String sign,
+  ) {
+    return '$planet changed Quarter of $lunarMansion in $sign, remaining within the same Lunar Mansion.';
+  }
+
+  @override
+  String get transitDetailEventGuidance =>
+      'Observe changes in how you feel or respond, and take this shift as an invitation to reflect.';
+
+  @override
+  String transitDetailAspectReadingVedic(
+    String aspecting,
+    String aspectingSign,
+    String house,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign casts the $house Drishti on $aspected in $aspectedSign. The influence of $aspecting is directed toward themes represented by $aspected, in the context of $aspectingSign and $aspectedSign.';
+  }
+
+  @override
+  String transitDetailAspectReadingWestern(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+    String aspectType,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign have an equivalent $aspectType aspect. This wording is derived from their Vedic Drishti house relationship to support Western terminology; it is not an aspect calculated directly from ecliptic longitude.';
+  }
+
+  @override
+  String get transitDetailAspectGuidance =>
+      'Reflect on how these two influences interact. The peak marks the strongest moment of this Drishti relationship, not a guaranteed outcome.';
+
+  @override
+  String get transitDetailAspectTypeQuincunx => 'quincunx';
+
+  @override
+  String get transitDetailAspectTypeUnknown =>
+      'an unspecified equivalent aspect';
+
+  @override
   String homeTransitTimingHours(int count) {
     return 'Active next ${count}h';
   }
+
+  @override
+  String get transitDetailClose => 'Close transit detail';
+
+  @override
+  String get transitDetailWesternNorthNode => 'North Node';
+
+  @override
+  String get transitDetailWesternSouthNode => 'South Node';
+
+  @override
+  String get transitDetailReadingLabel => 'What this transit means';
+
+  @override
+  String get transitDetailGuidanceLabel => 'A gentle suggestion';
+
+  @override
+  String get transitDetailAspectTypeConjunction => 'conjunction';
+
+  @override
+  String get transitDetailAspectTypeSextile => 'sextile';
+
+  @override
+  String get transitDetailAspectTypeSquare => 'square';
+
+  @override
+  String get transitDetailAspectTypeTrine => 'trine';
+
+  @override
+  String get transitDetailAspectTypeOpposition => 'opposition';
 
   @override
   String homeTransitTimingMinutes(int count) {
@@ -1863,6 +2174,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get recoverCosmicAccessDescription =>
       'Already have a Pro plan from a previous installation or device? Click the button below to re-verify your purchases via your App Store ID.';
+
+  @override
+  String get synastryWindowOneYear => 'Next 1 year';
+
+  @override
+  String get synastryWindowThreeYears => 'Past 3 years and next 3 years';
+
+  @override
+  String get synastryWindowSevenYears => 'Next 7 years';
+
+  @override
+  String get synastryEmptyProfiles =>
+      'Add a partner to discover your compatibility.';
+
+  @override
+  String get synastryAddProfile => 'Add partner';
+
+  @override
+  String get synastryIntentLabel => 'Relationship intention';
+
+  @override
+  String get synastryIntentLove => 'Love';
+
+  @override
+  String get synastryIntentFriendship => 'Friendship';
+
+  @override
+  String get synastryIntentPartnership => 'Partnership';
+
+  @override
+  String get synastrySubmit => 'Explore compatibility';
+
+  @override
+  String synastryRemaining(int count) {
+    return 'Readings remaining: $count';
+  }
 
   @override
   String get welcomeToPro => 'Welcome to Lifelight Pro';

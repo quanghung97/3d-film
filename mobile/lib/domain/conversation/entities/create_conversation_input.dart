@@ -1,16 +1,5 @@
-import 'package:json_annotation/json_annotation.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
-
-/// Astrology calculation system used for the first conversation turn.
-enum ConversationMode {
-  /// Tropical/Western astrology calculations.
-  @JsonValue('western')
-  western,
-
-  /// Vedic astrology calculations.
-  @JsonValue('vedic')
-  vedic,
-}
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 
 /// Validated input for creating a conversation and its first user message.
 final class CreateConversationInput {
@@ -21,7 +10,7 @@ final class CreateConversationInput {
     required String clientMessageId,
     required String message,
     required String language,
-    ConversationMode mode = ConversationMode.western,
+    AstrologyMode mode = AstrologyMode.western,
     ReadingVoiceEnum readingVoice = ReadingVoiceEnum.beginnerFriendly,
     ReadingDepthEnum readingLength = ReadingDepthEnum.brief,
     double? currentLatitude,
@@ -113,7 +102,7 @@ final class CreateConversationInput {
   final String language;
 
   /// Required astrology system sent under the `mode` wire key.
-  final ConversationMode mode;
+  final AstrologyMode mode;
 
   /// Authenticated user's saved reading voice sent under `readingVoice`.
   final ReadingVoiceEnum readingVoice;

@@ -68,6 +68,41 @@ async function setup(user: any, vedicRestOverrides: Record<string, any> = {}) {
 }
 
 describe('TransitNewsService.getLatest', () => {
+  it('excludes Moon events and aspects in both directions from the latest response', async () => {
+    const { service, vedicRest } = await setup(makeUser(), {
+      getPanchangaEvents: jest.fn().mockResolvedValue([
+        { id: 'moon', planet: 'Moon' },
+        { id: 'sun', planet: 'Sun' },
+      ]),
+      getPanchangaAspects: jest.fn().mockResolvedValue([
+        makeAspect({ aspectingPlanet: 'Moon' }),
+        makeAspect({ aspectedPlanet: 'Moon' }),
+        makeAspect({ aspectingPlanet: 'Mars', aspectedPlanet: 'Venus' }),
+      ]),
+    });
+
+    const res = await service.getLatest('u1');
+
+    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].excludePlanets).toEqual(['Moon']);
+    expect(res.events.map((event) => event.id)).toEqual(['sun']);
+    expect(res.aspects).toHaveLength(1);
+    expect(res.aspects[0].aspectingPlanet).toBe('Mars');
+    expect(res.empty).toBe(false);
+  });
+
+  it('marks a latest feed with only Moon rows as empty', async () => {
+    const { service } = await setup(makeUser(), {
+      getPanchangaEvents: jest.fn().mockResolvedValue([{ id: 'moon', planet: 'Moon' }]),
+      getPanchangaAspects: jest.fn().mockResolvedValue([makeAspect({ aspectedPlanet: 'Moon' })]),
+    });
+
+    const res = await service.getLatest('u1');
+
+    expect(res.events).toEqual([]);
+    expect(res.aspects).toEqual([]);
+    expect(res.empty).toBe(true);
+  });
+
   it('returns events + aspects + asOf, empty=false on non-empty', async () => {
     const { service, vedicRest } = await setup(makeUser());
 
@@ -295,6 +330,26 @@ describe('TransitNewsService — reader mode', () => {
     expect(vedicRest.getPanchangaAspects.mock.calls[0][0].mode).toBe('western');
   });
 
+  it('getLatest lets the explicitly requested mode override the stored user mode on both partner reads', async () => {
+    const { service, vedicRest } = await setup(
+      makeUser({ conversationMode: 'vedic' }),
+    );
+
+    await service.getLatest('u1', 'western');
+
+    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].mode).toBe('western');
+    expect(vedicRest.getPanchangaAspects.mock.calls[0][0].mode).toBe('western');
+  });
+
+  it('defaults to western when the user has no saved mode', async () => {
+    const { service, vedicRest } = await setup(makeUser());
+
+    await service.getLatest('u1');
+
+    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].mode).toBe('western');
+    expect(vedicRest.getPanchangaAspects.mock.calls[0][0].mode).toBe('western');
+  });
+
   it('resolves mode from the same user load as the timezone — one findOne per read', async () => {
     const { service, em } = await setup(
       makeUser({ conversationMode: 'western' }),
@@ -310,12 +365,12 @@ describe('TransitNewsService — reader mode', () => {
     expect(em.findOne).toHaveBeenCalledTimes(4);
   });
 
-  it("falls back to vedic when the user row is missing — today's response, not a new default", async () => {
+  it('falls back to western when the user row is missing', async () => {
     const { service, vedicRest } = await setup(null);
 
     await service.getEvents('u1', WINDOW);
 
-    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].mode).toBe('vedic');
+    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].mode).toBe('western');
   });
 });
 

@@ -20,7 +20,7 @@ mixin _$CreateConversationRequest {
  String get clientMessageId;/// Non-blank first user message serialized under `message`.
  String get message;/// Language code selected for generation serialized under `language`.
  String get language;/// Required astrology system serialized under `mode` (`western` or `vedic`).
- ConversationMode get mode;/// Saved authenticated-user reading voice serialized under `readingVoice`.
+ AstrologyMode get mode;/// Saved authenticated-user reading voice serialized under `readingVoice`.
  ReadingVoiceEnum get readingVoice;/// Saved authenticated-user interpretation depth serialized under `readingLength`.
  ReadingDepthEnum get readingLength;/// Optional finite current latitude under `currentLatitude`.
 @JsonKey(includeIfNull: false) double? get currentLatitude;/// Optional finite current longitude under `currentLongitude`.
@@ -62,7 +62,7 @@ abstract mixin class $CreateConversationRequestCopyWith<$Res>  {
   factory $CreateConversationRequestCopyWith(CreateConversationRequest value, $Res Function(CreateConversationRequest) _then) = _$CreateConversationRequestCopyWithImpl;
 @useResult
 $Res call({
- String clientMessageId, String message, String language, ConversationMode mode, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength,@JsonKey(includeIfNull: false) double? currentLatitude,@JsonKey(includeIfNull: false) double? currentLongitude
+ String clientMessageId, String message, String language, AstrologyMode mode, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength,@JsonKey(includeIfNull: false) double? currentLatitude,@JsonKey(includeIfNull: false) double? currentLongitude
 });
 
 
@@ -85,7 +85,7 @@ clientMessageId: null == clientMessageId ? _self.clientMessageId : clientMessage
 as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as ConversationMode,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,readingLength: null == readingLength ? _self.readingLength : readingLength // ignore: cast_nullable_to_non_nullable
 as ReadingDepthEnum,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
 as double?,currentLongitude: freezed == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable
@@ -174,7 +174,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language,  ConversationMode mode,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language,  AstrologyMode mode,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateConversationRequest() when $default != null:
 return $default(_that.clientMessageId,_that.message,_that.language,_that.mode,_that.readingVoice,_that.readingLength,_that.currentLatitude,_that.currentLongitude);case _:
@@ -195,7 +195,7 @@ return $default(_that.clientMessageId,_that.message,_that.language,_that.mode,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language,  ConversationMode mode,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String clientMessageId,  String message,  String language,  AstrologyMode mode,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)  $default,) {final _that = this;
 switch (_that) {
 case _CreateConversationRequest():
 return $default(_that.clientMessageId,_that.message,_that.language,_that.mode,_that.readingVoice,_that.readingLength,_that.currentLatitude,_that.currentLongitude);case _:
@@ -215,7 +215,7 @@ return $default(_that.clientMessageId,_that.message,_that.language,_that.mode,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientMessageId,  String message,  String language,  ConversationMode mode,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String clientMessageId,  String message,  String language,  AstrologyMode mode,  ReadingVoiceEnum readingVoice,  ReadingDepthEnum readingLength, @JsonKey(includeIfNull: false)  double? currentLatitude, @JsonKey(includeIfNull: false)  double? currentLongitude)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateConversationRequest() when $default != null:
 return $default(_that.clientMessageId,_that.message,_that.language,_that.mode,_that.readingVoice,_that.readingLength,_that.currentLatitude,_that.currentLongitude);case _:
@@ -240,7 +240,7 @@ class _CreateConversationRequest implements CreateConversationRequest {
 /// Language code selected for generation serialized under `language`.
 @override final  String language;
 /// Required astrology system serialized under `mode` (`western` or `vedic`).
-@override final  ConversationMode mode;
+@override final  AstrologyMode mode;
 /// Saved authenticated-user reading voice serialized under `readingVoice`.
 @override final  ReadingVoiceEnum readingVoice;
 /// Saved authenticated-user interpretation depth serialized under `readingLength`.
@@ -285,7 +285,7 @@ abstract mixin class _$CreateConversationRequestCopyWith<$Res> implements $Creat
   factory _$CreateConversationRequestCopyWith(_CreateConversationRequest value, $Res Function(_CreateConversationRequest) _then) = __$CreateConversationRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String clientMessageId, String message, String language, ConversationMode mode, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength,@JsonKey(includeIfNull: false) double? currentLatitude,@JsonKey(includeIfNull: false) double? currentLongitude
+ String clientMessageId, String message, String language, AstrologyMode mode, ReadingVoiceEnum readingVoice, ReadingDepthEnum readingLength,@JsonKey(includeIfNull: false) double? currentLatitude,@JsonKey(includeIfNull: false) double? currentLongitude
 });
 
 
@@ -308,7 +308,7 @@ clientMessageId: null == clientMessageId ? _self.clientMessageId : clientMessage
 as String,message: null == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String,language: null == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as ConversationMode,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,readingVoice: null == readingVoice ? _self.readingVoice : readingVoice // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,readingLength: null == readingLength ? _self.readingLength : readingLength // ignore: cast_nullable_to_non_nullable
 as ReadingDepthEnum,currentLatitude: freezed == currentLatitude ? _self.currentLatitude : currentLatitude // ignore: cast_nullable_to_non_nullable
 as double?,currentLongitude: freezed == currentLongitude ? _self.currentLongitude : currentLongitude // ignore: cast_nullable_to_non_nullable

@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'entities/synastry_profile.dart';
 import 'entities/synastry_turn.dart';
 import 'entities/synastry_turn_page.dart';
@@ -16,7 +17,7 @@ abstract interface class ISynastryRepository {
   Future<SynastryTurn> submitTurn({
     required String profileId,
     required SynastryRelationshipIntent relationshipIntent,
-    SynastryAstrologyMode astrologyMode = SynastryAstrologyMode.western,
+    AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   });
   Future<SynastryTurn> openTurn(String turnId);

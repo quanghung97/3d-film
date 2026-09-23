@@ -17,6 +17,7 @@ import { LifeMapService } from '@/modules/life-map/services/life-map.service';
 import { TransitNewsService } from './transit-news.service';
 import { TransitNewsEventsQueryDto, TransitNewsAspectsQueryDto } from '../dto';
 import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
+import { ConversationMode } from '@/modules/conversation/enums';
 
 export type HeroKind = 'summary' | 'transit-news';
 
@@ -88,8 +89,8 @@ export class HomeService {
   }
 
   /** Direct transit-news passthrough (same shape for all users; empty is OK). */
-  getTransitNewsLatest(userId: string) {
-    return this.transitNews.getLatest(userId);
+  getTransitNewsLatest(userId: string, mode?: ConversationMode) {
+    return this.transitNews.getLatest(userId, mode);
   }
 
   /** Event-only transit-news passthrough — forwards event-scoped filters. */

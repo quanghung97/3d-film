@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/transit/entities/transit_feed.dart';
 
 /// Reads the panchanga transit feed Home's overview renders.
@@ -15,5 +16,5 @@ abstract interface class ITransitRepository {
   ///
   /// An empty feed is a valid answer, not a failure: it legitimately has
   /// nothing to report, and Home hides the section rather than erroring.
-  Future<TransitFeed> loadLatest();
+  Future<TransitFeed> loadLatest(AstrologyMode mode);
 }

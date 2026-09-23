@@ -209,7 +209,7 @@ Map<String, dynamic> _$SynastryPartnerInfoResponseToJson(
 _SynastryResultResponse _$SynastryResultResponseFromJson(
   Map<String, dynamic> json,
 ) => _SynastryResultResponse(
-  mode: $enumDecode(_$SynastryAstrologyModeEnumMap, json['mode']),
+  mode: $enumDecode(_$AstrologyModeEnumMap, json['mode']),
   partnerA: SynastryPartnerInfoResponse.fromJson(
     json['partnerA'] as Map<String, dynamic>,
   ),
@@ -227,14 +227,14 @@ _SynastryResultResponse _$SynastryResultResponseFromJson(
 Map<String, dynamic> _$SynastryResultResponseToJson(
   _SynastryResultResponse instance,
 ) => <String, dynamic>{
-  'mode': _$SynastryAstrologyModeEnumMap[instance.mode]!,
+  'mode': _$AstrologyModeEnumMap[instance.mode]!,
   'partnerA': instance.partnerA,
   'partnerB': instance.partnerB,
   'ashtaKoota': instance.ashtaKoota,
   'synastry': instance.synastry,
 };
 
-const _$SynastryAstrologyModeEnumMap = {
-  SynastryAstrologyMode.western: 'western',
-  SynastryAstrologyMode.vedic: 'vedic',
+const _$AstrologyModeEnumMap = {
+  AstrologyMode.western: 'western',
+  AstrologyMode.vedic: 'vedic',
 };

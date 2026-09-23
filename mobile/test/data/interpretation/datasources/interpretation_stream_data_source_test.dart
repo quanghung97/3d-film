@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/interpretation/datasources/interpretation_stream_data_source.dart';
 import 'package:lifelight/data/interpretation/models/requests/interpretation_deep_dive_request.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
@@ -144,7 +144,7 @@ InterpretationDeepDiveRequest _request() =>
     InterpretationDeepDiveRequest.fromUser(
       InterpretationDomain.summary,
       userEntity: const UserEntity(
-        mode: ConversationMode.western,
+        mode: AstrologyMode.western,
         id: '',
         isNewUser: false,
         hasCompletedOnboarding: true,

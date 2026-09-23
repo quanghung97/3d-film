@@ -71,5 +71,15 @@ abstract class TransitEvent with _$TransitEvent {
     /// When the event occurs, converted from the wire's UTC timestamp to the
     /// device-local time used for display.
     required DateTime occursAt,
+
+    /// Previous/new position values from the partner, not timestamps.
+    String? fromPosition,
+    String? toPosition,
+
+    /// Vedic nakshatra or Western lunar-mansion ruler, if supplied.
+    AstrologyPlanet? ruler,
+
+    /// Vedic pada or Western mansion quarter after the event, if supplied.
+    int? division,
   }) = _TransitEvent;
 }

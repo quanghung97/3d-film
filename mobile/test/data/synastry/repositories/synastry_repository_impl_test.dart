@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -60,7 +61,7 @@ void main() {
       final pending = await repository.submitTurn(
         profileId: 'p1',
         relationshipIntent: SynastryRelationshipIntent.partnership,
-        astrologyMode: SynastryAstrologyMode.vedic,
+        astrologyMode: AstrologyMode.vedic,
         windowPreset: SynastryWindowPreset.sevenYears,
       );
       expect(api.submitted?.toJson(), {
@@ -125,7 +126,7 @@ class _SynastryApi implements SynastryApi {
     id: 't1',
     profileId: 'p1',
     relationshipIntent: SynastryRelationshipIntent.partnership,
-    astrologyMode: SynastryAstrologyMode.vedic,
+    astrologyMode: AstrologyMode.vedic,
     dashaWindowPreset: SynastryWindowPreset.sevenYears,
     status: status,
     createdAt: DateTime.utc(2026, 9, 23),

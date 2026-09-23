@@ -15,30 +15,66 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$HomeTransitEvent {
 
-
+ AstrologyMode get mode;
+/// Create a copy of HomeTransitEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HomeTransitEventCopyWith<HomeTransitEvent> get copyWith => _$HomeTransitEventCopyWithImpl<HomeTransitEvent>(this as HomeTransitEvent, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitEvent);
+  final _this = this as HomeTransitEvent;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitEvent&&(identical(other.mode, _this.mode) || other.mode == _this.mode));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+  final _this = this as HomeTransitEvent;
+  return Object.hash(runtimeType,_this.mode);
+}
 
 @override
 String toString() {
-    return 'HomeTransitEvent()';
+  final _this = this as HomeTransitEvent;
+  return 'HomeTransitEvent(mode: ${_this.mode})';
 }
 
 
 }
 
 /// @nodoc
-class $HomeTransitEventCopyWith<$Res>  {
-$HomeTransitEventCopyWith(HomeTransitEvent _, $Res Function(HomeTransitEvent) __);
+abstract mixin class $HomeTransitEventCopyWith<$Res>  {
+  factory $HomeTransitEventCopyWith(HomeTransitEvent value, $Res Function(HomeTransitEvent) _then) = _$HomeTransitEventCopyWithImpl;
+@useResult
+$Res call({
+ AstrologyMode mode
+});
+
+
+
+
+}
+/// @nodoc
+class _$HomeTransitEventCopyWithImpl<$Res>
+    implements $HomeTransitEventCopyWith<$Res> {
+  _$HomeTransitEventCopyWithImpl(this._self, this._then);
+
+  final HomeTransitEvent _self;
+  final $Res Function(HomeTransitEvent) _then;
+
+/// Create a copy of HomeTransitEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? mode = null,}) {
+  return _then(_self.copyWith(
+mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,
+  ));
+}
+
 }
 
 
@@ -120,11 +156,11 @@ return refreshed(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( AstrologyMode mode)?  started,TResult Function( AstrologyMode mode)?  refreshed,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case HomeTransitStarted() when started != null:
-return started();case HomeTransitRefreshed() when refreshed != null:
-return refreshed();case _:
+return started(_that.mode);case HomeTransitRefreshed() when refreshed != null:
+return refreshed(_that.mode);case _:
   return orElse();
 
 }
@@ -142,11 +178,11 @@ return refreshed();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( AstrologyMode mode)  started,required TResult Function( AstrologyMode mode)  refreshed,}) {final _that = this;
 switch (_that) {
 case HomeTransitStarted():
-return started();case HomeTransitRefreshed():
-return refreshed();}
+return started(_that.mode);case HomeTransitRefreshed():
+return refreshed(_that.mode);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -160,11 +196,11 @@ return refreshed();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( AstrologyMode mode)?  started,TResult? Function( AstrologyMode mode)?  refreshed,}) {final _that = this;
 switch (_that) {
 case HomeTransitStarted() when started != null:
-return started();case HomeTransitRefreshed() when refreshed != null:
-return refreshed();case _:
+return started(_that.mode);case HomeTransitRefreshed() when refreshed != null:
+return refreshed(_that.mode);case _:
   return null;
 
 }
@@ -176,65 +212,137 @@ return refreshed();case _:
 
 
 class HomeTransitStarted implements HomeTransitEvent {
-  const HomeTransitStarted();
+  const HomeTransitStarted(this.mode);
   
 
+@override final  AstrologyMode mode;
 
-
+/// Create a copy of HomeTransitEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HomeTransitStartedCopyWith<HomeTransitStarted> get copyWith => _$HomeTransitStartedCopyWithImpl<HomeTransitStarted>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitStarted);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitStarted&&(identical(other.mode, mode) || other.mode == mode));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,mode);
+}
 
 @override
 String toString() {
-    return 'HomeTransitEvent.started()';
+    return 'HomeTransitEvent.started(mode: $mode)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $HomeTransitStartedCopyWith<$Res> implements $HomeTransitEventCopyWith<$Res> {
+  factory $HomeTransitStartedCopyWith(HomeTransitStarted value, $Res Function(HomeTransitStarted) _then) = _$HomeTransitStartedCopyWithImpl;
+@override @useResult
+$Res call({
+ AstrologyMode mode
+});
 
 
+
+
+}
+/// @nodoc
+class _$HomeTransitStartedCopyWithImpl<$Res>
+    implements $HomeTransitStartedCopyWith<$Res> {
+  _$HomeTransitStartedCopyWithImpl(this._self, this._then);
+
+  final HomeTransitStarted _self;
+  final $Res Function(HomeTransitStarted) _then;
+
+/// Create a copy of HomeTransitEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? mode = null,}) {
+  return _then(HomeTransitStarted(
+null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,
+  ));
+}
+
+
+}
 
 /// @nodoc
 
 
 class HomeTransitRefreshed implements HomeTransitEvent {
-  const HomeTransitRefreshed();
+  const HomeTransitRefreshed(this.mode);
   
 
+@override final  AstrologyMode mode;
 
-
+/// Create a copy of HomeTransitEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HomeTransitRefreshedCopyWith<HomeTransitRefreshed> get copyWith => _$HomeTransitRefreshedCopyWithImpl<HomeTransitRefreshed>(this, _$identity);
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitRefreshed);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HomeTransitRefreshed&&(identical(other.mode, mode) || other.mode == mode));
 }
 
 
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,mode);
+}
 
 @override
 String toString() {
-    return 'HomeTransitEvent.refreshed()';
+    return 'HomeTransitEvent.refreshed(mode: $mode)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $HomeTransitRefreshedCopyWith<$Res> implements $HomeTransitEventCopyWith<$Res> {
+  factory $HomeTransitRefreshedCopyWith(HomeTransitRefreshed value, $Res Function(HomeTransitRefreshed) _then) = _$HomeTransitRefreshedCopyWithImpl;
+@override @useResult
+$Res call({
+ AstrologyMode mode
+});
 
 
+
+
+}
+/// @nodoc
+class _$HomeTransitRefreshedCopyWithImpl<$Res>
+    implements $HomeTransitRefreshedCopyWith<$Res> {
+  _$HomeTransitRefreshedCopyWithImpl(this._self, this._then);
+
+  final HomeTransitRefreshed _self;
+  final $Res Function(HomeTransitRefreshed) _then;
+
+/// Create a copy of HomeTransitEvent
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? mode = null,}) {
+  return _then(HomeTransitRefreshed(
+null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,
+  ));
+}
+
+
+}
 
 /// @nodoc
 mixin _$HomeTransitState {

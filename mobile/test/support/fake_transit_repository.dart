@@ -1,4 +1,5 @@
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
@@ -33,6 +34,7 @@ class FakeTransitRepository implements ITransitRepository {
   Future<void>? pendingLoad;
 
   int loadCallCount = 0;
+  AstrologyMode? lastRequestedMode;
 
   static final defaultEvents = <TransitEvent>[
     TransitEvent(
@@ -88,8 +90,9 @@ class FakeTransitRepository implements ITransitRepository {
   ];
 
   @override
-  Future<TransitFeed> loadLatest() async {
+  Future<TransitFeed> loadLatest(AstrologyMode mode) async {
     loadCallCount++;
+    lastRequestedMode = mode;
     if (pendingLoad != null) await pendingLoad;
     final failure = this.failure;
     if (failure != null) throw failure;

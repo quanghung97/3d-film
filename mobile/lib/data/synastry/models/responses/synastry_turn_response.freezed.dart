@@ -20,7 +20,7 @@ mixin _$SynastryTurnResponse {
  String get id;/// Id of the partner profile paired with the caller's chart.
  String get profileId;/// Love, friendship or partnership, independent of [astrologyMode].
  SynastryRelationshipIntent get relationshipIntent;/// Western/Vedic calculation chosen for this turn.
- SynastryAstrologyMode get astrologyMode;/// Chosen 1y/3y/7y timeline window.
+ AstrologyMode get astrologyMode;/// Chosen 1y/3y/7y timeline window.
  SynastryWindowPreset get dashaWindowPreset;/// Pending, sealed, opened, locked or failed persisted lifecycle.
  SynastryTurnStatus get status;/// Server creation timestamp in ISO-8601.
  DateTime get createdAt;/// Current access projection: absent until an answer is available.
@@ -67,7 +67,7 @@ abstract mixin class $SynastryTurnResponseCopyWith<$Res>  {
   factory $SynastryTurnResponseCopyWith(SynastryTurnResponse value, $Res Function(SynastryTurnResponse) _then) = _$SynastryTurnResponseCopyWithImpl;
 @useResult
 $Res call({
- String id, String profileId, SynastryRelationshipIntent relationshipIntent, SynastryAstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset, SynastryTurnStatus status, DateTime createdAt, SynastryContentAccess? contentAccess, String? resultText, SynastryResultResponse? result, SynastryDashaTimelineResponse? dashaTimeline, DateTime? answeredAt, DateTime? envelopeOpenedAt
+ String id, String profileId, SynastryRelationshipIntent relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset, SynastryTurnStatus status, DateTime createdAt, SynastryContentAccess? contentAccess, String? resultText, SynastryResultResponse? result, SynastryDashaTimelineResponse? dashaTimeline, DateTime? answeredAt, DateTime? envelopeOpenedAt
 });
 
 
@@ -90,7 +90,7 @@ id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,profileId: null == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as String,relationshipIntent: null == relationshipIntent ? _self.relationshipIntent : relationshipIntent // ignore: cast_nullable_to_non_nullable
 as SynastryRelationshipIntent,astrologyMode: null == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
-as SynastryAstrologyMode,dashaWindowPreset: null == dashaWindowPreset ? _self.dashaWindowPreset : dashaWindowPreset // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,dashaWindowPreset: null == dashaWindowPreset ? _self.dashaWindowPreset : dashaWindowPreset // ignore: cast_nullable_to_non_nullable
 as SynastryWindowPreset,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SynastryTurnStatus,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,contentAccess: freezed == contentAccess ? _self.contentAccess : contentAccess // ignore: cast_nullable_to_non_nullable
@@ -208,7 +208,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String profileId,  SynastryRelationshipIntent relationshipIntent,  SynastryAstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset,  SynastryTurnStatus status,  DateTime createdAt,  SynastryContentAccess? contentAccess,  String? resultText,  SynastryResultResponse? result,  SynastryDashaTimelineResponse? dashaTimeline,  DateTime? answeredAt,  DateTime? envelopeOpenedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String profileId,  SynastryRelationshipIntent relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset,  SynastryTurnStatus status,  DateTime createdAt,  SynastryContentAccess? contentAccess,  String? resultText,  SynastryResultResponse? result,  SynastryDashaTimelineResponse? dashaTimeline,  DateTime? answeredAt,  DateTime? envelopeOpenedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryTurnResponse() when $default != null:
 return $default(_that.id,_that.profileId,_that.relationshipIntent,_that.astrologyMode,_that.dashaWindowPreset,_that.status,_that.createdAt,_that.contentAccess,_that.resultText,_that.result,_that.dashaTimeline,_that.answeredAt,_that.envelopeOpenedAt);case _:
@@ -229,7 +229,7 @@ return $default(_that.id,_that.profileId,_that.relationshipIntent,_that.astrolog
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String profileId,  SynastryRelationshipIntent relationshipIntent,  SynastryAstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset,  SynastryTurnStatus status,  DateTime createdAt,  SynastryContentAccess? contentAccess,  String? resultText,  SynastryResultResponse? result,  SynastryDashaTimelineResponse? dashaTimeline,  DateTime? answeredAt,  DateTime? envelopeOpenedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String profileId,  SynastryRelationshipIntent relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset,  SynastryTurnStatus status,  DateTime createdAt,  SynastryContentAccess? contentAccess,  String? resultText,  SynastryResultResponse? result,  SynastryDashaTimelineResponse? dashaTimeline,  DateTime? answeredAt,  DateTime? envelopeOpenedAt)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryTurnResponse():
 return $default(_that.id,_that.profileId,_that.relationshipIntent,_that.astrologyMode,_that.dashaWindowPreset,_that.status,_that.createdAt,_that.contentAccess,_that.resultText,_that.result,_that.dashaTimeline,_that.answeredAt,_that.envelopeOpenedAt);case _:
@@ -249,7 +249,7 @@ return $default(_that.id,_that.profileId,_that.relationshipIntent,_that.astrolog
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String profileId,  SynastryRelationshipIntent relationshipIntent,  SynastryAstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset,  SynastryTurnStatus status,  DateTime createdAt,  SynastryContentAccess? contentAccess,  String? resultText,  SynastryResultResponse? result,  SynastryDashaTimelineResponse? dashaTimeline,  DateTime? answeredAt,  DateTime? envelopeOpenedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String profileId,  SynastryRelationshipIntent relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset,  SynastryTurnStatus status,  DateTime createdAt,  SynastryContentAccess? contentAccess,  String? resultText,  SynastryResultResponse? result,  SynastryDashaTimelineResponse? dashaTimeline,  DateTime? answeredAt,  DateTime? envelopeOpenedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryTurnResponse() when $default != null:
 return $default(_that.id,_that.profileId,_that.relationshipIntent,_that.astrologyMode,_that.dashaWindowPreset,_that.status,_that.createdAt,_that.contentAccess,_that.resultText,_that.result,_that.dashaTimeline,_that.answeredAt,_that.envelopeOpenedAt);case _:
@@ -274,7 +274,7 @@ class _SynastryTurnResponse implements SynastryTurnResponse {
 /// Love, friendship or partnership, independent of [astrologyMode].
 @override final  SynastryRelationshipIntent relationshipIntent;
 /// Western/Vedic calculation chosen for this turn.
-@override final  SynastryAstrologyMode astrologyMode;
+@override final  AstrologyMode astrologyMode;
 /// Chosen 1y/3y/7y timeline window.
 @override final  SynastryWindowPreset dashaWindowPreset;
 /// Pending, sealed, opened, locked or failed persisted lifecycle.
@@ -329,7 +329,7 @@ abstract mixin class _$SynastryTurnResponseCopyWith<$Res> implements $SynastryTu
   factory _$SynastryTurnResponseCopyWith(_SynastryTurnResponse value, $Res Function(_SynastryTurnResponse) _then) = __$SynastryTurnResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String profileId, SynastryRelationshipIntent relationshipIntent, SynastryAstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset, SynastryTurnStatus status, DateTime createdAt, SynastryContentAccess? contentAccess, String? resultText, SynastryResultResponse? result, SynastryDashaTimelineResponse? dashaTimeline, DateTime? answeredAt, DateTime? envelopeOpenedAt
+ String id, String profileId, SynastryRelationshipIntent relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset, SynastryTurnStatus status, DateTime createdAt, SynastryContentAccess? contentAccess, String? resultText, SynastryResultResponse? result, SynastryDashaTimelineResponse? dashaTimeline, DateTime? answeredAt, DateTime? envelopeOpenedAt
 });
 
 
@@ -352,7 +352,7 @@ id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,profileId: null == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as String,relationshipIntent: null == relationshipIntent ? _self.relationshipIntent : relationshipIntent // ignore: cast_nullable_to_non_nullable
 as SynastryRelationshipIntent,astrologyMode: null == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
-as SynastryAstrologyMode,dashaWindowPreset: null == dashaWindowPreset ? _self.dashaWindowPreset : dashaWindowPreset // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,dashaWindowPreset: null == dashaWindowPreset ? _self.dashaWindowPreset : dashaWindowPreset // ignore: cast_nullable_to_non_nullable
 as SynastryWindowPreset,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as SynastryTurnStatus,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,contentAccess: freezed == contentAccess ? _self.contentAccess : contentAccess // ignore: cast_nullable_to_non_nullable

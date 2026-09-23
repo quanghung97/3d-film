@@ -19,6 +19,7 @@ class HomeTransitCard extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.timing,
+    this.onTap,
     super.key,
   });
 
@@ -44,65 +45,71 @@ class HomeTransitCard extends StatelessWidget {
   /// The event occurrence time, localized for the device.
   final String timing;
 
+  /// Opens the detail for this event/aspect when provided.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final body = context.textTheme.body;
 
-    return Stack(
+    return InkWell(
       key: cardKey,
-      children: [
-        const Positioned.fill(child: AppCardBg(isActive: true)),
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.lg,
-            vertical: 20.h,
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      title,
-                      key: titleKey,
-                      style: body.text3.semibold.copyWith(
-                        color: colors.text.onPrimary,
+      onTap: onTap,
+      child: Stack(
+        children: [
+          const Positioned.fill(child: AppCardBg(isActive: true)),
+          Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.lg,
+              vertical: 20.h,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        key: titleKey,
+                        style: body.text3.semibold.copyWith(
+                          color: colors.text.onPrimary,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      subtitle,
-                      key: subtitleKey,
-                      style: body.text4.copyWith(color: colors.text.muted),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
+                      SizedBox(height: 2.h),
+                      Text(
+                        subtitle,
+                        key: subtitleKey,
+                        style: body.text4.copyWith(color: colors.text.muted),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(width: AppSpacing.md),
-              // Figma sizes this column to its own copy rather than sharing
-              // the row.
-              ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 70.w),
-                child: Text(
-                  timing,
-                  key: timingKey,
-                  style: body.text5.copyWith(color: colors.text.muted),
-                  textAlign: TextAlign.right,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                SizedBox(width: AppSpacing.md),
+                // Figma sizes this column to its own copy rather than sharing
+                // the row.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: 70.w),
+                  child: Text(
+                    timing,
+                    key: timingKey,
+                    style: body.text5.copyWith(color: colors.text.muted),
+                    textAlign: TextAlign.right,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

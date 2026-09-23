@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -12,6 +13,16 @@ import 'package:lifelight/l10n/app_localizations.dart';
 /// astrology modes share one set of names; only the surrounding phrasing
 /// differs per mode.
 extension AstrologyPlanetX on AstrologyPlanet {
+  /// Western vocabulary uses the lunar node names; Vedic retains Rahu/Ketu.
+  String displayNameForMode(AppLocalizations l10n, AstrologyMode mode) =>
+      switch ((mode, this)) {
+        (AstrologyMode.western, AstrologyPlanet.rahu) =>
+          l10n.transitDetailWesternNorthNode,
+        (AstrologyMode.western, AstrologyPlanet.ketu) =>
+          l10n.transitDetailWesternSouthNode,
+        _ => displayName(l10n),
+      };
+
   /// This body's name in the caller's locale.
   String displayName(AppLocalizations l10n) => switch (this) {
     AstrologyPlanet.sun => l10n.astrologyPlanetSun,

@@ -10,6 +10,7 @@ import 'package:lifelight/common/widgets/app_chip.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/input/app_input.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
 import 'package:lifelight/common/widgets/progress/app_segmented_progress.dart';
@@ -356,7 +357,7 @@ final List<_AuditEntry> _auditEntries = [
         note: 'Its illustration deliberately bleeds past the card edge',
         build: (context) => const AppLifemapCta(
           title: 'Life map',
-          mode: AppAstrologyMode.western,
+          mode: AstrologyMode.western,
         ),
       ),
       _AuditState(
@@ -364,10 +365,10 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const AppLifemapCta(
           title: 'Rectification',
           subtitle: 'Cập nhật giờ sinh',
-          mode: AppAstrologyMode.western,
+          mode: AstrologyMode.western,
         ),
       ),
-      for (final mode in AppAstrologyMode.values)
+      for (final mode in AstrologyMode.values)
         _AuditState(
           label: '${mode.name}: Enabled',
           build: (context) =>

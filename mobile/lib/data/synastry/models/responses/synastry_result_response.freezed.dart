@@ -1818,7 +1818,7 @@ as List<SynastryTightConjunctionResponse>,
 @override
 @pragma('vm:prefer-inline')
 $SynastryLagnaComparisonResponseCopyWith<$Res> get lagnaComparison {
-
+  
   return $SynastryLagnaComparisonResponseCopyWith<$Res>(_self.lagnaComparison, (value) {
     return _then(_self.copyWith(lagnaComparison: value));
   });
@@ -2060,7 +2060,7 @@ as List<SynastryTightConjunctionResponse>,
 @override
 @pragma('vm:prefer-inline')
 $SynastryLagnaComparisonResponseCopyWith<$Res> get lagnaComparison {
-
+  
   return $SynastryLagnaComparisonResponseCopyWith<$Res>(_self.lagnaComparison, (value) {
     return _then(_self.copyWith(lagnaComparison: value));
   });
@@ -2437,7 +2437,7 @@ as String,
 @override
 @pragma('vm:prefer-inline')
 $SynastryBirthInfoResponseCopyWith<$Res> get birthInfo {
-
+  
   return $SynastryBirthInfoResponseCopyWith<$Res>(_self.birthInfo, (value) {
     return _then(_self.copyWith(birthInfo: value));
   });
@@ -2652,7 +2652,7 @@ as String,
 @override
 @pragma('vm:prefer-inline')
 $SynastryBirthInfoResponseCopyWith<$Res> get birthInfo {
-
+  
   return $SynastryBirthInfoResponseCopyWith<$Res>(_self.birthInfo, (value) {
     return _then(_self.copyWith(birthInfo: value));
   });
@@ -2664,7 +2664,7 @@ $SynastryBirthInfoResponseCopyWith<$Res> get birthInfo {
 mixin _$SynastryResultResponse {
 
 /// Core-vedic calculation mode for this result.
- SynastryAstrologyMode get mode;/// The first partner's birth and rising sign.
+ AstrologyMode get mode;/// The first partner's birth and rising sign.
  SynastryPartnerInfoResponse get partnerA;/// The second partner's birth and rising sign.
  SynastryPartnerInfoResponse get partnerB;/// Eight-factor compatibility score.
  SynastryAshtaKootaResponse get ashtaKoota;/// Chart comparison/overlay facts.
@@ -2706,7 +2706,7 @@ abstract mixin class $SynastryResultResponseCopyWith<$Res>  {
   factory $SynastryResultResponseCopyWith(SynastryResultResponse value, $Res Function(SynastryResultResponse) _then) = _$SynastryResultResponseCopyWithImpl;
 @useResult
 $Res call({
- SynastryAstrologyMode mode, SynastryPartnerInfoResponse partnerA, SynastryPartnerInfoResponse partnerB, SynastryAshtaKootaResponse ashtaKoota, SynastryFactsResponse synastry
+ AstrologyMode mode, SynastryPartnerInfoResponse partnerA, SynastryPartnerInfoResponse partnerB, SynastryAshtaKootaResponse ashtaKoota, SynastryFactsResponse synastry
 });
 
 
@@ -2726,7 +2726,7 @@ class _$SynastryResultResponseCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? mode = null,Object? partnerA = null,Object? partnerB = null,Object? ashtaKoota = null,Object? synastry = null,}) {
   return _then(SynastryResultResponse(
 mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as SynastryAstrologyMode,partnerA: null == partnerA ? _self.partnerA : partnerA // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,partnerA: null == partnerA ? _self.partnerA : partnerA // ignore: cast_nullable_to_non_nullable
 as SynastryPartnerInfoResponse,partnerB: null == partnerB ? _self.partnerB : partnerB // ignore: cast_nullable_to_non_nullable
 as SynastryPartnerInfoResponse,ashtaKoota: null == ashtaKoota ? _self.ashtaKoota : ashtaKoota // ignore: cast_nullable_to_non_nullable
 as SynastryAshtaKootaResponse,synastry: null == synastry ? _self.synastry : synastry // ignore: cast_nullable_to_non_nullable
@@ -2738,7 +2738,7 @@ as SynastryFactsResponse,
 @override
 @pragma('vm:prefer-inline')
 $SynastryPartnerInfoResponseCopyWith<$Res> get partnerA {
-
+  
   return $SynastryPartnerInfoResponseCopyWith<$Res>(_self.partnerA, (value) {
     return _then(_self.copyWith(partnerA: value));
   });
@@ -2747,7 +2747,7 @@ $SynastryPartnerInfoResponseCopyWith<$Res> get partnerA {
 @override
 @pragma('vm:prefer-inline')
 $SynastryPartnerInfoResponseCopyWith<$Res> get partnerB {
-
+  
   return $SynastryPartnerInfoResponseCopyWith<$Res>(_self.partnerB, (value) {
     return _then(_self.copyWith(partnerB: value));
   });
@@ -2756,7 +2756,7 @@ $SynastryPartnerInfoResponseCopyWith<$Res> get partnerB {
 @override
 @pragma('vm:prefer-inline')
 $SynastryAshtaKootaResponseCopyWith<$Res> get ashtaKoota {
-
+  
   return $SynastryAshtaKootaResponseCopyWith<$Res>(_self.ashtaKoota, (value) {
     return _then(_self.copyWith(ashtaKoota: value));
   });
@@ -2765,7 +2765,7 @@ $SynastryAshtaKootaResponseCopyWith<$Res> get ashtaKoota {
 @override
 @pragma('vm:prefer-inline')
 $SynastryFactsResponseCopyWith<$Res> get synastry {
-
+  
   return $SynastryFactsResponseCopyWith<$Res>(_self.synastry, (value) {
     return _then(_self.copyWith(synastry: value));
   });
@@ -2851,7 +2851,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SynastryAstrologyMode mode,  SynastryPartnerInfoResponse partnerA,  SynastryPartnerInfoResponse partnerB,  SynastryAshtaKootaResponse ashtaKoota,  SynastryFactsResponse synastry)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AstrologyMode mode,  SynastryPartnerInfoResponse partnerA,  SynastryPartnerInfoResponse partnerB,  SynastryAshtaKootaResponse ashtaKoota,  SynastryFactsResponse synastry)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryResultResponse() when $default != null:
 return $default(_that.mode,_that.partnerA,_that.partnerB,_that.ashtaKoota,_that.synastry);case _:
@@ -2872,7 +2872,7 @@ return $default(_that.mode,_that.partnerA,_that.partnerB,_that.ashtaKoota,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SynastryAstrologyMode mode,  SynastryPartnerInfoResponse partnerA,  SynastryPartnerInfoResponse partnerB,  SynastryAshtaKootaResponse ashtaKoota,  SynastryFactsResponse synastry)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AstrologyMode mode,  SynastryPartnerInfoResponse partnerA,  SynastryPartnerInfoResponse partnerB,  SynastryAshtaKootaResponse ashtaKoota,  SynastryFactsResponse synastry)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryResultResponse():
 return $default(_that.mode,_that.partnerA,_that.partnerB,_that.ashtaKoota,_that.synastry);case _:
@@ -2892,7 +2892,7 @@ return $default(_that.mode,_that.partnerA,_that.partnerB,_that.ashtaKoota,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SynastryAstrologyMode mode,  SynastryPartnerInfoResponse partnerA,  SynastryPartnerInfoResponse partnerB,  SynastryAshtaKootaResponse ashtaKoota,  SynastryFactsResponse synastry)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AstrologyMode mode,  SynastryPartnerInfoResponse partnerA,  SynastryPartnerInfoResponse partnerB,  SynastryAshtaKootaResponse ashtaKoota,  SynastryFactsResponse synastry)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryResultResponse() when $default != null:
 return $default(_that.mode,_that.partnerA,_that.partnerB,_that.ashtaKoota,_that.synastry);case _:
@@ -2911,7 +2911,7 @@ class _SynastryResultResponse implements SynastryResultResponse {
   factory _SynastryResultResponse.fromJson(Map<String, dynamic> json) => _$SynastryResultResponseFromJson(json);
 
 /// Core-vedic calculation mode for this result.
-@override final  SynastryAstrologyMode mode;
+@override final  AstrologyMode mode;
 /// The first partner's birth and rising sign.
 @override final  SynastryPartnerInfoResponse partnerA;
 /// The second partner's birth and rising sign.
@@ -2956,7 +2956,7 @@ abstract mixin class _$SynastryResultResponseCopyWith<$Res> implements $Synastry
   factory _$SynastryResultResponseCopyWith(_SynastryResultResponse value, $Res Function(_SynastryResultResponse) _then) = __$SynastryResultResponseCopyWithImpl;
 @override @useResult
 $Res call({
- SynastryAstrologyMode mode, SynastryPartnerInfoResponse partnerA, SynastryPartnerInfoResponse partnerB, SynastryAshtaKootaResponse ashtaKoota, SynastryFactsResponse synastry
+ AstrologyMode mode, SynastryPartnerInfoResponse partnerA, SynastryPartnerInfoResponse partnerB, SynastryAshtaKootaResponse ashtaKoota, SynastryFactsResponse synastry
 });
 
 
@@ -2976,7 +2976,7 @@ class __$SynastryResultResponseCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? mode = null,Object? partnerA = null,Object? partnerB = null,Object? ashtaKoota = null,Object? synastry = null,}) {
   return _then(_SynastryResultResponse(
 mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as SynastryAstrologyMode,partnerA: null == partnerA ? _self.partnerA : partnerA // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,partnerA: null == partnerA ? _self.partnerA : partnerA // ignore: cast_nullable_to_non_nullable
 as SynastryPartnerInfoResponse,partnerB: null == partnerB ? _self.partnerB : partnerB // ignore: cast_nullable_to_non_nullable
 as SynastryPartnerInfoResponse,ashtaKoota: null == ashtaKoota ? _self.ashtaKoota : ashtaKoota // ignore: cast_nullable_to_non_nullable
 as SynastryAshtaKootaResponse,synastry: null == synastry ? _self.synastry : synastry // ignore: cast_nullable_to_non_nullable
@@ -2989,7 +2989,7 @@ as SynastryFactsResponse,
 @override
 @pragma('vm:prefer-inline')
 $SynastryPartnerInfoResponseCopyWith<$Res> get partnerA {
-
+  
   return $SynastryPartnerInfoResponseCopyWith<$Res>(_self.partnerA, (value) {
     return _then(_self.copyWith(partnerA: value));
   });
@@ -2998,7 +2998,7 @@ $SynastryPartnerInfoResponseCopyWith<$Res> get partnerA {
 @override
 @pragma('vm:prefer-inline')
 $SynastryPartnerInfoResponseCopyWith<$Res> get partnerB {
-
+  
   return $SynastryPartnerInfoResponseCopyWith<$Res>(_self.partnerB, (value) {
     return _then(_self.copyWith(partnerB: value));
   });
@@ -3007,7 +3007,7 @@ $SynastryPartnerInfoResponseCopyWith<$Res> get partnerB {
 @override
 @pragma('vm:prefer-inline')
 $SynastryAshtaKootaResponseCopyWith<$Res> get ashtaKoota {
-
+  
   return $SynastryAshtaKootaResponseCopyWith<$Res>(_self.ashtaKoota, (value) {
     return _then(_self.copyWith(ashtaKoota: value));
   });
@@ -3016,7 +3016,7 @@ $SynastryAshtaKootaResponseCopyWith<$Res> get ashtaKoota {
 @override
 @pragma('vm:prefer-inline')
 $SynastryFactsResponseCopyWith<$Res> get synastry {
-
+  
   return $SynastryFactsResponseCopyWith<$Res>(_self.synastry, (value) {
     return _then(_self.copyWith(synastry: value));
   });

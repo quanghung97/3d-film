@@ -30,8 +30,6 @@ import '../../core/iap/iap_module.dart' as _i40;
 import '../../core/identifiers/client_message_id_generator.dart' as _i396;
 import '../../core/notifications/push_notification_service.dart' as _i393;
 import '../../core/storage/secure_store.dart' as _i571;
-import '../../data/ask/apis/ask_api.dart' as _i572;
-import '../../data/ask/repositories/ask_repository_impl.dart' as _i439;
 import '../../data/auth/apis/auth_api.dart' as _i555;
 import '../../data/auth/datasources/local_auth_session_store.dart' as _i541;
 import '../../data/auth/repositories/auth_repository_impl.dart' as _i388;
@@ -75,7 +73,6 @@ import '../../data/user/apis/user_api.dart' as _i802;
 import '../../data/user/repositories/interpretation_preferences_repository_impl.dart'
     as _i156;
 import '../../data/user/repositories/user_repository_iml.dart' as _i677;
-import '../../domain/ask/i_ask_repository.dart' as _i704;
 import '../../domain/auth/i_auth_repository.dart' as _i367;
 import '../../domain/conversation/i_conversation_cache.dart' as _i355;
 import '../../domain/conversation/i_conversation_repository.dart' as _i130;
@@ -128,6 +125,7 @@ import '../../presentation/rectification/bloc/rectification_screening_bloc/recti
     as _i108;
 import '../../presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart'
     as _i1021;
+import '../../presentation/synastry/bloc/synastry_workflow_bloc.dart' as _i817;
 import 'conversation_cache_module.dart' as _i659;
 import 'network_module.dart' as _i567;
 import 'vendor_module.dart' as _i320;
@@ -188,9 +186,6 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i741.AppLanguageManager>(),
       ),
       instanceName: 'dio.main',
-    );
-    gh.factory<_i572.AskApi>(
-      () => _i572.AskApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
@@ -268,9 +263,6 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i989.InterpretationPreferencesBloc(
         gh<_i242.IInterpretationPreferencesRepository>(),
       ),
-    );
-    gh.lazySingleton<_i704.IAskRepository>(
-      () => _i439.AskRepositoryImpl(gh<_i572.AskApi>()),
     );
     gh.factory<_i751.HomeTransitBloc>(
       () => _i751.HomeTransitBloc(gh<_i8.ITransitRepository>()),
@@ -361,6 +353,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i525.IIapService>(),
         gh<_i46.IPaymentRepository>(),
       ),
+    );
+    gh.factory<_i817.SynastryWorkflowBloc>(
+      () => _i817.SynastryWorkflowBloc(gh<_i63.ISynastryRepository>()),
     );
     gh.factory<_i778.UserProfileBloc>(
       () => _i778.UserProfileBloc(gh<_i553.IUserRepository>()),

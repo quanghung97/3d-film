@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
@@ -13,9 +14,9 @@ class TransitRepositoryImpl implements ITransitRepository {
   final TransitApi _api;
 
   @override
-  Future<TransitFeed> loadLatest() async {
+  Future<TransitFeed> loadLatest(AstrologyMode mode) async {
     try {
-      final response = (await _api.getLatest()).requireData();
+      final response = (await _api.getLatest(mode.name)).requireData();
       return TransitFeed(
         events: response.toEntities(),
         aspects: response.toAspects(),

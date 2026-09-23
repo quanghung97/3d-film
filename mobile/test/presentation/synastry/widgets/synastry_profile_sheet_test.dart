@@ -1,0 +1,129 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_profile_sheet.dart';
+
+void main() {
+  testWidgets('requires complete birthplace and time before saving a profile', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    CreateSynastryProfile? saved;
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(search, (value, _) => saved = value));
+
+    expect(
+      tester.widget<InkWell>(find.byKey(SynastryKey.saveProfile)).onTap,
+      isNull,
+    );
+    await tester.enterText(find.byKey(SynastryKey.profileName), 'Anjali');
+    await tester.enterText(find.byKey(SynastryKey.profileBirthCity), 'Paris');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    await tester.tap(find.byKey(SynastryKey.addressResult(7)));
+    await tester.pump();
+    tester.testTextInput.hide();
+    await tester.pump();
+    await tester.ensureVisible(
+      find.byKey(SynastryKey.intent(SynastryProfileGender.female.name)),
+    );
+    expect(
+      tester.widget<InkWell>(find.byKey(SynastryKey.saveProfile)).onTap,
+      isNull,
+    );
+
+    await tester.tap(
+      find.byKey(SynastryKey.intent(SynastryProfileGender.female.name)),
+    );
+    await tester.tap(find.byKey(SynastryKey.profileBirthDate));
+    await tester.pump();
+    await tester.tap(find.byKey(SynastryKey.profileBirthTime));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(SynastryKey.saveProfile));
+    await tester.tap(find.byKey(SynastryKey.saveProfile));
+
+    expect(saved?.timezone, 'Europe/Paris');
+    expect(saved?.latitude, 48.8566);
+    expect(saved?.longitude, 2.3522);
+  });
+
+  testWidgets('selects the window in the same sheet below the birthplace', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SynastryWindowPreset? selected;
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(search, (_, preset) => selected = preset));
+    expect(find.byKey(SynastryKey.profileRange), findsOneWidget);
+    await tester.tap(find.byKey(SynastryKey.profileRange));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(SynastryKey.rangeDropdown));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(SynastryKey.profileName), 'Anjali');
+    await tester.enterText(find.byKey(SynastryKey.profileBirthCity), 'Paris');
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump();
+    await tester.tap(find.byKey(SynastryKey.addressResult(7)));
+    tester.testTextInput.hide();
+    await tester.pump();
+    await tester.ensureVisible(
+      find.byKey(SynastryKey.intent(SynastryProfileGender.female.name)),
+    );
+    await tester.tap(
+      find.byKey(SynastryKey.intent(SynastryProfileGender.female.name)),
+    );
+    await tester.tap(find.byKey(SynastryKey.profileBirthDate));
+    await tester.tap(find.byKey(SynastryKey.profileBirthTime));
+    await tester.pump();
+    await tester.ensureVisible(find.byKey(SynastryKey.saveProfile));
+    await tester.tap(find.byKey(SynastryKey.saveProfile));
+    expect(selected, SynastryWindowPreset.sevenYears);
+  });
+}
+
+Widget _harness(
+  AddressSearchBloc search,
+  void Function(CreateSynastryProfile, SynastryWindowPreset) onSave,
+) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (_, _) => MaterialApp(
+    theme: AppTheme.western,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: BlocProvider.value(
+      value: search,
+      child: Scaffold(body: SynastryProfileSheet(onSave: onSave)),
+    ),
+  ),
+);
+
+final class _BirthPlaces implements IBirthPlaceRepository {
+  @override
+  Future<List<BirthPlaceEntity>> searchCities(String query) async => [
+    const BirthPlaceEntity(
+      placeId: 7,
+      displayName: 'Paris, France',
+      latitude: 48.8566,
+      longitude: 2.3522,
+      city: 'Paris',
+      country: 'France',
+      timezone: 'Europe/Paris',
+    ),
+  ];
+}

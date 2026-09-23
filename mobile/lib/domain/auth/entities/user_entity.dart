@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
@@ -95,7 +95,7 @@ abstract class UserEntity with _$UserEntity {
     /// Mobile navigation uses [computedNextRequiredCheckpoint] instead.
     OnboardingCheckpoint? nextRequiredCheckpoint,
 
-    ConversationMode? mode,
+    AstrologyMode? mode,
   }) = _UserEntity;
 
   factory UserEntity.empty() => const UserEntity(

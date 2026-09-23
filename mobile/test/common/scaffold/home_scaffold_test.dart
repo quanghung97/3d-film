@@ -3,7 +3,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/scaffold/home_scaffold.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/core/theme/app_astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -31,7 +31,7 @@ void main() {
           // rendered image came from the theme extension, not a hardcoded
           // reference to Assets.images.imageOnboardingBackground.
           themeAssets: AppThemeAssets(
-            mode: AppAstrologyMode.western,
+            mode: AstrologyMode.western,
             backgroundImage: Assets.images.imageWelcomeBackground,
             rectificationIntroIllustration:
                 Assets.images.imageRectificationIntroWestern,

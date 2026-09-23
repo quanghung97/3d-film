@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -25,7 +26,11 @@ class HomeScreen extends StatelessWidget {
   Future<void> _onRefresh(BuildContext context) async {
     final transitBloc = context.read<HomeTransitBloc>();
     final completer = transitBloc.stream.where((state) => !state.isBusy).first;
-    transitBloc.add(const HomeTransitEvent.refreshed());
+    transitBloc.add(
+      HomeTransitEvent.refreshed(
+        context.read<AuthBloc>().state.user?.mode ?? AstrologyMode.western,
+      ),
+    );
     await completer;
   }
 
@@ -84,7 +89,7 @@ class HomeScreen extends StatelessWidget {
                           24.verticalSpace,
                           AppLifemapCta(
                             title: l10n.lifeMap,
-                            mode: AppAstrologyMode.western,
+                            mode: AstrologyMode.western,
                             onTap: () {},
                           ),
                           32.verticalSpace,

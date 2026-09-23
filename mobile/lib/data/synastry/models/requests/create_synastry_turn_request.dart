@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 
@@ -15,7 +16,7 @@ abstract class CreateSynastryTurnRequest with _$CreateSynastryTurnRequest {
     required SynastryRelationshipIntent relationshipIntent,
 
     /// Explicit engine system; the server defaults to western if omitted.
-    required SynastryAstrologyMode astrologyMode,
+    required AstrologyMode astrologyMode,
 
     /// Turn-level `1y`, `3y` or `7y`; the engine interprets actual dates.
     required SynastryWindowPreset dashaWindowPreset,

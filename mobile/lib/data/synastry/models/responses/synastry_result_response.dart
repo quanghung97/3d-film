@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 
@@ -192,7 +193,7 @@ abstract class SynastryPartnerInfoResponse with _$SynastryPartnerInfoResponse {
 abstract class SynastryResultResponse with _$SynastryResultResponse {
   const factory SynastryResultResponse({
     /// Core-vedic calculation mode for this result.
-    required SynastryAstrologyMode mode,
+    required AstrologyMode mode,
 
     /// The first partner's birth and rising sign.
     required SynastryPartnerInfoResponse partnerA,

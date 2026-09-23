@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -479,8 +480,8 @@ Widget _routedHarness(GoRouter router, {PaymentPlan plan = PaymentPlan.pro}) =>
             ),
           ),
           child: BlocProvider<HomeTransitBloc>(
-            create: (_) =>
-                sl<HomeTransitBloc>()..add(const HomeTransitEvent.started()),
+            create: (_) => sl<HomeTransitBloc>()
+              ..add(const HomeTransitEvent.started(AstrologyMode.western)),
             child: BlocProvider<NotificationBadgeCubit>(
               create: (_) =>
                   NotificationBadgeCubit(_EmptyNotificationRepository(0))

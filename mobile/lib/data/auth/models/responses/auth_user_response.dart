@@ -1,4 +1,4 @@
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
@@ -108,7 +108,7 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     OnboardingCheckpoint? nextRequiredCheckpoint,
 
     /// Nullable `mode` for the conversation.
-    @JsonKey(name: 'mode') ConversationMode? mode,
+    @JsonKey(name: 'mode') AstrologyMode? mode,
   }) = _AuthUserResponse;
 
   factory AuthUserResponse.fromJson(Map<String, dynamic> json) =>

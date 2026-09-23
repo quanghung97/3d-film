@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
@@ -11,6 +12,23 @@ import '../../../support/fake_transit_repository.dart';
 
 void main() {
   group('HomeTransitBloc', () {
+    test('passes the chosen mode to the feed, including a refresh', () async {
+      final repository = FakeTransitRepository();
+      final bloc = HomeTransitBloc(repository);
+
+      await _dispatchAndWait(
+        bloc,
+        const HomeTransitEvent.started(AstrologyMode.vedic),
+      );
+      expect(repository.lastRequestedMode, AstrologyMode.vedic);
+
+      await _dispatchAndWait(
+        bloc,
+        const HomeTransitEvent.refreshed(AstrologyMode.western),
+      );
+      expect(repository.lastRequestedMode, AstrologyMode.western);
+      await bloc.close();
+    });
     test('starts with nothing loaded, so Home can show placeholders before '
         'the first request resolves', () async {
       final bloc = HomeTransitBloc(FakeTransitRepository());
@@ -26,7 +44,7 @@ void main() {
       final bloc = HomeTransitBloc(repository);
       final loaded = _waitForSettledState(bloc);
 
-      bloc.add(const HomeTransitEvent.started());
+      bloc.add(const HomeTransitEvent.started(AstrologyMode.western));
       await Future<void>.delayed(Duration.zero);
       expect(bloc.state.status, AppBlocStatus.loading);
 
@@ -39,7 +57,10 @@ void main() {
     test('exposes the loaded events', () async {
       final bloc = HomeTransitBloc(FakeTransitRepository());
 
-      await _dispatchAndWait(bloc, const HomeTransitEvent.started());
+      await _dispatchAndWait(
+        bloc,
+        const HomeTransitEvent.started(AstrologyMode.western),
+      );
 
       expect(bloc.state.status, AppBlocStatus.success);
       expect(bloc.state.events.map((event) => event.id), [
@@ -59,7 +80,10 @@ void main() {
       );
       final bloc = HomeTransitBloc(repository);
 
-      await _dispatchAndWait(bloc, const HomeTransitEvent.started());
+      await _dispatchAndWait(
+        bloc,
+        const HomeTransitEvent.started(AstrologyMode.western),
+      );
 
       expect(
         bloc.state.events,
@@ -76,7 +100,10 @@ void main() {
       );
       final bloc = HomeTransitBloc(repository);
 
-      await _dispatchAndWait(bloc, const HomeTransitEvent.started());
+      await _dispatchAndWait(
+        bloc,
+        const HomeTransitEvent.started(AstrologyMode.western),
+      );
 
       expect(bloc.state.status, AppBlocStatus.success);
       expect(bloc.state.events, isEmpty);
@@ -89,7 +116,10 @@ void main() {
       final repository = FakeTransitRepository();
       final bloc = HomeTransitBloc(repository);
 
-      await _dispatchAndWait(bloc, const HomeTransitEvent.started());
+      await _dispatchAndWait(
+        bloc,
+        const HomeTransitEvent.started(AstrologyMode.western),
+      );
 
       expect(bloc.state.aspects.map((aspect) => aspect.pairKey), [
         'Moon:Mercury:7th House',
@@ -115,7 +145,10 @@ void main() {
       );
       final bloc = HomeTransitBloc(repository);
 
-      await _dispatchAndWait(bloc, const HomeTransitEvent.started());
+      await _dispatchAndWait(
+        bloc,
+        const HomeTransitEvent.started(AstrologyMode.western),
+      );
 
       expect(
         bloc.state.aspects,
@@ -135,7 +168,10 @@ void main() {
         ..failure = ApiException.customError(errorMessage: 'boom');
       final bloc = HomeTransitBloc(repository);
 
-      await _dispatchAndWait(bloc, const HomeTransitEvent.started());
+      await _dispatchAndWait(
+        bloc,
+        const HomeTransitEvent.started(AstrologyMode.western),
+      );
 
       expect(bloc.state.status, AppBlocStatus.failure);
       expect(bloc.state.events, isEmpty);
@@ -150,8 +186,8 @@ void main() {
       final loaded = _waitForSettledState(bloc);
 
       bloc
-        ..add(const HomeTransitEvent.started())
-        ..add(const HomeTransitEvent.started());
+        ..add(const HomeTransitEvent.started(AstrologyMode.western))
+        ..add(const HomeTransitEvent.started(AstrologyMode.western));
       gate.complete();
       await loaded;
 
@@ -165,10 +201,16 @@ void main() {
         final repository = FakeTransitRepository();
         final bloc = HomeTransitBloc(repository);
 
-        await _dispatchAndWait(bloc, const HomeTransitEvent.started());
+        await _dispatchAndWait(
+          bloc,
+          const HomeTransitEvent.started(AstrologyMode.western),
+        );
         expect(repository.loadCallCount, 1);
 
-        await _dispatchAndWait(bloc, const HomeTransitEvent.refreshed());
+        await _dispatchAndWait(
+          bloc,
+          const HomeTransitEvent.refreshed(AstrologyMode.western),
+        );
 
         expect(repository.loadCallCount, 2);
         await bloc.close();

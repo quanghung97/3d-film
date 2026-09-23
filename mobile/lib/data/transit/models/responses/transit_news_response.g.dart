@@ -56,8 +56,22 @@ _TransitEventResponse _$TransitEventResponseFromJson(
     json['sign'],
     unknownValue: ZodiacSign.unknown,
   ),
+  from: json['from'] as String?,
+  to: json['to'] as String?,
   nakshatra: json['nakshatra'] as String?,
+  nakshatraLord: $enumDecodeNullable(
+    _$AstrologyPlanetEnumMap,
+    json['nakshatraLord'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
+  pada: (json['pada'] as num?)?.toInt(),
   lunarMansion: json['lunarMansion'] as String?,
+  mansionLord: $enumDecodeNullable(
+    _$AstrologyPlanetEnumMap,
+    json['mansionLord'],
+    unknownValue: AstrologyPlanet.unknown,
+  ),
+  mansionQuarter: (json['mansionQuarter'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$TransitEventResponseToJson(
@@ -68,8 +82,14 @@ Map<String, dynamic> _$TransitEventResponseToJson(
   'eventType': _$TransitEventTypeEnumMap[instance.eventType]!,
   'occursAtUtc': instance.occursAtUtc,
   'sign': _$ZodiacSignEnumMap[instance.sign]!,
+  'from': instance.from,
+  'to': instance.to,
   'nakshatra': instance.nakshatra,
+  'nakshatraLord': _$AstrologyPlanetEnumMap[instance.nakshatraLord],
+  'pada': instance.pada,
   'lunarMansion': instance.lunarMansion,
+  'mansionLord': _$AstrologyPlanetEnumMap[instance.mansionLord],
+  'mansionQuarter': instance.mansionQuarter,
 };
 
 const _$AstrologyPlanetEnumMap = {

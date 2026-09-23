@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
@@ -33,7 +34,7 @@ class HomeTransitBloc extends Bloc<HomeTransitEvent, HomeTransitState> {
     Emitter<HomeTransitState> emit,
   ) async {
     if (state.hasData || state.isBusy) return;
-    await _load(emit);
+    await _load(emit, mode: event.mode);
   }
 
   /// Handles an explicit pull-to-refresh. Unlike [HomeTransitStarted], this
@@ -42,11 +43,12 @@ class HomeTransitBloc extends Bloc<HomeTransitEvent, HomeTransitState> {
     HomeTransitRefreshed event,
     Emitter<HomeTransitState> emit,
   ) async {
-    await _load(emit, isRefresh: true);
+    await _load(emit, mode: event.mode, isRefresh: true);
   }
 
   Future<void> _load(
     Emitter<HomeTransitState> emit, {
+    required AstrologyMode mode,
     bool isRefresh = false,
   }) async {
     emit(
@@ -56,7 +58,7 @@ class HomeTransitBloc extends Bloc<HomeTransitEvent, HomeTransitState> {
     );
 
     try {
-      final feed = await _repository.loadLatest();
+      final feed = await _repository.loadLatest(mode);
       if (emit.isDone) return;
       emit(
         state.copyWith(
@@ -76,7 +78,9 @@ class HomeTransitBloc extends Bloc<HomeTransitEvent, HomeTransitState> {
       if (emit.isDone) return;
       // No rows alongside a failure: Home hides the section rather than
       // rendering a partially-filled list under a heading.
-      appTalker.error(e.displayErrorWithNull);
+      // This section hides failed feeds rather than rendering a localized
+      // error. Logging the typed failure must not depend on a mounted router.
+      appTalker.error(e.toString());
       emit(state.copyWith(status: AppBlocStatus.failure));
     }
   }

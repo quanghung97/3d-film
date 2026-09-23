@@ -1,4 +1,5 @@
 export * from './transit-news-events-query.dto';
+export * from './transit-news-latest-query.dto';
 export * from './transit-news-aspects-query.dto';
 export * from './transit-event.dto';
 export * from './transit-aspect.dto';

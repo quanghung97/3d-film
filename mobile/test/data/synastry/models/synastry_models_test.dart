@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/synastry/models/requests/create_synastry_turn_request.dart';
 import 'package:lifelight/data/synastry/models/requests/create_synastry_profile_request.dart';
@@ -12,7 +13,7 @@ void main() {
     'serializes separate intent, astrology mode and every window preset',
     () {
       for (final intent in SynastryRelationshipIntent.values) {
-        for (final mode in SynastryAstrologyMode.values) {
+        for (final mode in AstrologyMode.values) {
           for (final window in SynastryWindowPreset.values) {
             final request = CreateSynastryTurnRequest(
               profileId: 'p1',

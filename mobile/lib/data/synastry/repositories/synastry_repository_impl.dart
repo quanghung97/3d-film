@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
@@ -74,7 +75,7 @@ class SynastryRepositoryImpl implements ISynastryRepository {
   Future<SynastryTurn> submitTurn({
     required String profileId,
     required SynastryRelationshipIntent relationshipIntent,
-    SynastryAstrologyMode astrologyMode = SynastryAstrologyMode.western,
+    AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) async {
     try {

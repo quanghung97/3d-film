@@ -19,7 +19,7 @@ mixin _$CreateSynastryTurnRequest {
 /// Identifier of a partner profile owned by the current user.
  String get profileId;/// Love, friendship or partnership; never conflated with astrology mode.
  SynastryRelationshipIntent get relationshipIntent;/// Explicit engine system; the server defaults to western if omitted.
- SynastryAstrologyMode get astrologyMode;/// Turn-level `1y`, `3y` or `7y`; the engine interprets actual dates.
+ AstrologyMode get astrologyMode;/// Turn-level `1y`, `3y` or `7y`; the engine interprets actual dates.
  SynastryWindowPreset get dashaWindowPreset;
 /// Create a copy of CreateSynastryTurnRequest
 /// with the given fields replaced by the non-null parameter values.
@@ -58,7 +58,7 @@ abstract mixin class $CreateSynastryTurnRequestCopyWith<$Res>  {
   factory $CreateSynastryTurnRequestCopyWith(CreateSynastryTurnRequest value, $Res Function(CreateSynastryTurnRequest) _then) = _$CreateSynastryTurnRequestCopyWithImpl;
 @useResult
 $Res call({
- String profileId, SynastryRelationshipIntent relationshipIntent, SynastryAstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset
+ String profileId, SynastryRelationshipIntent relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset
 });
 
 
@@ -80,7 +80,7 @@ class _$CreateSynastryTurnRequestCopyWithImpl<$Res>
 profileId: null == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as String,relationshipIntent: null == relationshipIntent ? _self.relationshipIntent : relationshipIntent // ignore: cast_nullable_to_non_nullable
 as SynastryRelationshipIntent,astrologyMode: null == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
-as SynastryAstrologyMode,dashaWindowPreset: null == dashaWindowPreset ? _self.dashaWindowPreset : dashaWindowPreset // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,dashaWindowPreset: null == dashaWindowPreset ? _self.dashaWindowPreset : dashaWindowPreset // ignore: cast_nullable_to_non_nullable
 as SynastryWindowPreset,
   ));
 }
@@ -166,7 +166,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  SynastryAstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateSynastryTurnRequest() when $default != null:
 return $default(_that.profileId,_that.relationshipIntent,_that.astrologyMode,_that.dashaWindowPreset);case _:
@@ -187,7 +187,7 @@ return $default(_that.profileId,_that.relationshipIntent,_that.astrologyMode,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  SynastryAstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset)  $default,) {final _that = this;
 switch (_that) {
 case _CreateSynastryTurnRequest():
 return $default(_that.profileId,_that.relationshipIntent,_that.astrologyMode,_that.dashaWindowPreset);case _:
@@ -207,7 +207,7 @@ return $default(_that.profileId,_that.relationshipIntent,_that.astrologyMode,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  SynastryAstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String profileId,  SynastryRelationshipIntent relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset dashaWindowPreset)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateSynastryTurnRequest() when $default != null:
 return $default(_that.profileId,_that.relationshipIntent,_that.astrologyMode,_that.dashaWindowPreset);case _:
@@ -230,7 +230,7 @@ class _CreateSynastryTurnRequest implements CreateSynastryTurnRequest {
 /// Love, friendship or partnership; never conflated with astrology mode.
 @override final  SynastryRelationshipIntent relationshipIntent;
 /// Explicit engine system; the server defaults to western if omitted.
-@override final  SynastryAstrologyMode astrologyMode;
+@override final  AstrologyMode astrologyMode;
 /// Turn-level `1y`, `3y` or `7y`; the engine interprets actual dates.
 @override final  SynastryWindowPreset dashaWindowPreset;
 
@@ -269,7 +269,7 @@ abstract mixin class _$CreateSynastryTurnRequestCopyWith<$Res> implements $Creat
   factory _$CreateSynastryTurnRequestCopyWith(_CreateSynastryTurnRequest value, $Res Function(_CreateSynastryTurnRequest) _then) = __$CreateSynastryTurnRequestCopyWithImpl;
 @override @useResult
 $Res call({
- String profileId, SynastryRelationshipIntent relationshipIntent, SynastryAstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset
+ String profileId, SynastryRelationshipIntent relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset dashaWindowPreset
 });
 
 
@@ -291,7 +291,7 @@ class __$CreateSynastryTurnRequestCopyWithImpl<$Res>
 profileId: null == profileId ? _self.profileId : profileId // ignore: cast_nullable_to_non_nullable
 as String,relationshipIntent: null == relationshipIntent ? _self.relationshipIntent : relationshipIntent // ignore: cast_nullable_to_non_nullable
 as SynastryRelationshipIntent,astrologyMode: null == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
-as SynastryAstrologyMode,dashaWindowPreset: null == dashaWindowPreset ? _self.dashaWindowPreset : dashaWindowPreset // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,dashaWindowPreset: null == dashaWindowPreset ? _self.dashaWindowPreset : dashaWindowPreset // ignore: cast_nullable_to_non_nullable
 as SynastryWindowPreset,
   ));
 }

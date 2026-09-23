@@ -681,7 +681,7 @@ as List<SynastryDashaEventResponse>?,
 @override
 @pragma('vm:prefer-inline')
 $SynastryDashaSignalsResponseCopyWith<$Res> get signals {
-
+  
   return $SynastryDashaSignalsResponseCopyWith<$Res>(_self.signals, (value) {
     return _then(_self.copyWith(signals: value));
   });
@@ -938,7 +938,7 @@ as List<SynastryDashaEventResponse>?,
 @override
 @pragma('vm:prefer-inline')
 $SynastryDashaSignalsResponseCopyWith<$Res> get signals {
-
+  
   return $SynastryDashaSignalsResponseCopyWith<$Res>(_self.signals, (value) {
     return _then(_self.copyWith(signals: value));
   });

@@ -62,9 +62,319 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String transitDetailEventMovementSign(
+    String planet,
+    String fromSign,
+    String toSign,
+  ) {
+    return '$planet vừa chuyển từ $fromSign sang $toSign.';
+  }
+
+  @override
+  String transitDetailEventMovementSignUnknown(String planet, String toSign) {
+    return '$planet vừa bước vào $toSign.';
+  }
+
+  @override
+  String transitDetailEventMovementRetrograde(String planet, String sign) {
+    return '$planet vừa bắt đầu nghịch hành trong $sign.';
+  }
+
+  @override
+  String transitDetailEventMovementDirect(String planet, String sign) {
+    return '$planet vừa trở lại thuận hành trong $sign.';
+  }
+
+  @override
+  String transitDetailEventMovementUnknown(String planet, String sign) {
+    return 'Đã ghi nhận thay đổi vận trình của $planet trong $sign.';
+  }
+
+  @override
+  String transitDetailEventReadingRetrograde(String planet, String sign) {
+    return '$planet vừa bắt đầu nghịch hành trong $sign; chuyển động biểu kiến đã thay đổi hướng.';
+  }
+
+  @override
+  String transitDetailEventReadingDirect(String planet, String sign) {
+    return '$planet vừa trở lại thuận hành trong $sign; chuyển động biểu kiến đã thay đổi hướng.';
+  }
+
+  @override
+  String transitDetailEventReadingUnknown(String planet, String sign) {
+    return 'Đã ghi nhận thay đổi vận trình của $planet trong $sign; loại sự kiện này chưa được nhận diện.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+  ) {
+    return '$planet vừa chuyển từ nakshatra $fromNakshatra sang $toNakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+  ) {
+    return '$planet vừa bước vào nakshatra $toNakshatra.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+    String sign,
+  ) {
+    return '$planet vừa chuyển từ $fromNakshatra sang $toNakshatra trong $sign. Sự dịch chuyển này đánh dấu thay đổi trong sắc thái mà $planet biểu hiện, từ các chủ đề của $fromNakshatra sang $toNakshatra, trong khi nền ảnh hưởng của $sign vẫn được duy trì.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+    String sign,
+  ) {
+    return '$planet vừa bước vào $toNakshatra trong $sign, thay đổi nakshatra trong cùng một cung.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraRuler(
+    String toNakshatra,
+    String ruler,
+  ) {
+    return '$toNakshatra được $ruler chủ quản, bổ sung các chủ đề gắn với $ruler vào bối cảnh của transit.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicNakshatraPada(
+    String planet,
+    String pada,
+    String toNakshatra,
+  ) {
+    return '$planet hiện bước vào Pada $pada của $toNakshatra, bổ sung sắc thái của phân đoạn này vào cách transit biểu hiện.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+  ) {
+    return '$planet vừa chuyển từ Pada $fromPada sang Pada $toPada của $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPadaUnknown(
+    String planet,
+    String toPada,
+    String nakshatra,
+  ) {
+    return '$planet vừa bước vào Pada $toPada của $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementVedicPadaNoNumber(
+    String planet,
+    String nakshatra,
+  ) {
+    return '$planet vừa chuyển Pada trong $nakshatra.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+    String sign,
+  ) {
+    return '$planet vừa chuyển từ Pada $fromPada sang Pada $toPada của $nakshatra trong $sign. Đây là sự thay đổi tinh tế bên trong cùng một nakshatra, làm dịch chuyển cách các chủ đề của $nakshatra được biểu hiện.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicPadaUnknown(
+    String planet,
+    String nakshatra,
+    String sign,
+  ) {
+    return '$planet vừa chuyển Pada của $nakshatra trong $sign, vẫn ở trong cùng một nakshatra.';
+  }
+
+  @override
+  String transitDetailEventMovementWesternLunarMansion(
+    String planet,
+    String fromMansion,
+    String toMansion,
+  ) {
+    return '$planet vừa chuyển từ $fromMansion sang $toMansion.';
+  }
+
+  @override
+  String transitDetailEventMovementWesternLunarMansionUnknown(
+    String planet,
+    String toMansion,
+  ) {
+    return '$planet vừa bước vào Lunar Mansion $toMansion.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternLunarMansion(
+    String planet,
+    String fromMansion,
+    String toMansion,
+    String sign,
+  ) {
+    return '$planet vừa chuyển từ $fromMansion sang $toMansion trong $sign. Sự dịch chuyển này thay đổi sắc thái biểu hiện của $planet từ các chủ đề của $fromMansion sang $toMansion, trong khi ảnh hưởng nền của $sign vẫn được duy trì.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternLunarMansionUnknown(
+    String planet,
+    String toMansion,
+    String sign,
+  ) {
+    return '$planet vừa bước vào Lunar Mansion $toMansion trong $sign.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternLunarMansionRuler(
+    String toMansion,
+    String ruler,
+  ) {
+    return '$toMansion gắn với $ruler, bổ sung các chủ đề tương ứng vào bối cảnh của transit.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternLunarMansionQuarter(
+    String planet,
+    String quarter,
+    String toMansion,
+  ) {
+    return '$planet hiện bước vào Quarter $quarter của $toMansion, thể hiện giai đoạn mới bên trong Lunar Mansion này.';
+  }
+
+  @override
+  String transitDetailEventMovementWesternQuarter(
+    String planet,
+    String fromQuarter,
+    String toQuarter,
+    String lunarMansion,
+  ) {
+    return '$planet vừa chuyển từ Quarter $fromQuarter sang Quarter $toQuarter của $lunarMansion.';
+  }
+
+  @override
+  String transitDetailEventMovementWesternQuarterUnknown(
+    String planet,
+    String toQuarter,
+    String lunarMansion,
+  ) {
+    return '$planet vừa bước vào Quarter $toQuarter của $lunarMansion.';
+  }
+
+  @override
+  String transitDetailEventMovementWesternQuarterNoNumber(
+    String planet,
+    String lunarMansion,
+  ) {
+    return '$planet vừa chuyển Quarter trong $lunarMansion.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternQuarter(
+    String planet,
+    String fromQuarter,
+    String toQuarter,
+    String lunarMansion,
+    String sign,
+  ) {
+    return '$planet vừa chuyển từ Quarter $fromQuarter sang Quarter $toQuarter của $lunarMansion trong $sign. Đây là sự thay đổi bên trong cùng một Lunar Mansion, làm dịch chuyển cách ảnh hưởng của $lunarMansion được biểu hiện.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternQuarterUnknown(
+    String planet,
+    String lunarMansion,
+    String sign,
+  ) {
+    return '$planet vừa chuyển Quarter của $lunarMansion trong $sign, vẫn ở trong cùng một Lunar Mansion.';
+  }
+
+  @override
+  String get transitDetailEventGuidance =>
+      'Quan sát điều đang thay đổi trong cách bạn cảm nhận hoặc phản ứng, và xem sự dịch chuyển này như một gợi ý để chiêm nghiệm.';
+
+  @override
+  String transitDetailAspectReadingVedic(
+    String aspecting,
+    String aspectingSign,
+    String house,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign chiếu Drishti thứ $house tới $aspected ở $aspectedSign. Ảnh hưởng của $aspecting được hướng tới các chủ đề do $aspected đại diện, trong bối cảnh của $aspectingSign và $aspectedSign.';
+  }
+
+  @override
+  String transitDetailAspectReadingWestern(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+    String aspectType,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign có dạng tương đương với góc $aspectType. Cách gọi này được quy đổi từ quan hệ Drishti để hỗ trợ cách đọc theo thuật ngữ phương Tây, không phải aspect được tính trực tiếp từ kinh độ hoàng đạo.';
+  }
+
+  @override
+  String get transitDetailAspectGuidance =>
+      'Chiêm nghiệm cách hai ảnh hưởng này tương tác với nhau. Mốc mạnh nhất thể hiện thời điểm liên hệ đạt mức mạnh nhất trong mô hình Drishti, không phải sự bảo đảm về một kết quả cụ thể.';
+
+  @override
+  String get transitDetailAspectTypeQuincunx => 'quincunx';
+
+  @override
+  String get transitDetailAspectTypeUnknown => 'một góc tương đương';
+
+  @override
   String homeTransitTimingHours(int count) {
     return 'Còn hiệu lực $count giờ';
   }
+
+  @override
+  String get transitDetailClose => 'Đóng chi tiết vận trình';
+
+  @override
+  String get transitDetailWesternNorthNode => 'Nút Bắc';
+
+  @override
+  String get transitDetailWesternSouthNode => 'Nút Nam';
+
+  @override
+  String get transitDetailReadingLabel => 'Luận giải vận trình';
+
+  @override
+  String get transitDetailGuidanceLabel => 'Gợi ý chiêm nghiệm';
+
+  @override
+  String get transitDetailAspectTypeConjunction => 'trùng tụ';
+
+  @override
+  String get transitDetailAspectTypeSextile => 'lục hợp';
+
+  @override
+  String get transitDetailAspectTypeSquare => 'vuông góc';
+
+  @override
+  String get transitDetailAspectTypeTrine => 'tam hợp';
+
+  @override
+  String get transitDetailAspectTypeOpposition => 'đối đỉnh';
 
   @override
   String homeTransitTimingMinutes(int count) {
@@ -104,7 +414,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String homeTransitAspectWesternQuincunx(String aspecting, String aspected) {
-    return '$aspecting bán xung $aspected';
+    return '$aspecting quincunx $aspected';
   }
 
   @override
@@ -1860,6 +2170,42 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get recoverCosmicAccessDescription =>
       'Bạn đã có gói Pro trên một thiết bị hay lần cài đặt trước? Nhấn nút bên dưới để xác minh lại các giao dịch mua bằng tài khoản App Store của bạn.';
+
+  @override
+  String get synastryWindowOneYear => '1 năm tới';
+
+  @override
+  String get synastryWindowThreeYears => '3 năm quá khứ và 3 năm tới';
+
+  @override
+  String get synastryWindowSevenYears => '7 năm tới';
+
+  @override
+  String get synastryEmptyProfiles =>
+      'Thêm người để khám phá sự tương hợp của hai bạn.';
+
+  @override
+  String get synastryAddProfile => 'Thêm người';
+
+  @override
+  String get synastryIntentLabel => 'Mục tiêu tương hợp';
+
+  @override
+  String get synastryIntentLove => 'Tình yêu';
+
+  @override
+  String get synastryIntentFriendship => 'Bạn bè';
+
+  @override
+  String get synastryIntentPartnership => 'Đối tác';
+
+  @override
+  String get synastrySubmit => 'Khám phá tương hợp';
+
+  @override
+  String synastryRemaining(int count) {
+    return 'Số lượt còn lại: $count';
+  }
 
   @override
   String get welcomeToPro => 'Chào mừng bạn đến với Lifelight Pro';

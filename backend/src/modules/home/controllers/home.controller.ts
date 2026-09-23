@@ -14,6 +14,7 @@ import {
   TransitNewsAspectsQueryDto,
   TransitNewsAspectsResponseDto,
   TransitNewsEventsQueryDto,
+  TransitNewsLatestQueryDto,
   TransitNewsLatestResponseDto,
 } from '../dto';
 
@@ -55,8 +56,11 @@ export class HomeController {
     type: TransitNewsLatestResponseDto,
     description: '{ events, aspects, asOf, empty } — empty → {empty:true}',
   })
-  async getTransitNewsLatest(@CurrentUserId() userId: string) {
-    return this.homeService.getTransitNewsLatest(userId);
+  async getTransitNewsLatest(
+    @CurrentUserId() userId: string,
+    @Query() query: TransitNewsLatestQueryDto,
+  ) {
+    return this.homeService.getTransitNewsLatest(userId, query.mode);
   }
 
   @Get('transit-news/events')

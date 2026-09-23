@@ -334,11 +334,17 @@ mixin _$TransitEventResponse {
 /// timestamps, so they are intentionally not parsed as dates here.
  String get occursAtUtc;/// The sign occupied after the event, under `sign`. Falls back to
 /// [ZodiacSign.unknown] on an unrecognised value.
-@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get sign;/// The Vedic nakshatra occupied after the event, under `nakshatra`.
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get sign;/// Position before the event under `from`; not a time or necessarily a sign.
+ String? get from;/// Position after the event under `to`; not a time or necessarily a sign.
+ String? get to;/// The Vedic nakshatra occupied after the event, under `nakshatra`.
 /// Absent when the backend serves the Western projection.
- String? get nakshatra;/// The Western lunar mansion occupied after the event, under
+ String? get nakshatra;/// Vedic ruler under `nakshatraLord`; absent in Western projection.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? get nakshatraLord;/// Vedic division under `pada` (1–4); absent in Western projection.
+ int? get pada;/// The Western lunar mansion occupied after the event, under
 /// `lunarMansion`. Absent when the backend serves the Vedic projection.
- String? get lunarMansion;
+ String? get lunarMansion;/// Western lunar-mansion ruler under `mansionLord`; absent in Vedic mode.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? get mansionLord;/// Western division under `mansionQuarter` (1–4); absent in Vedic mode.
+ int? get mansionQuarter;
 /// Create a copy of TransitEventResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -352,20 +358,20 @@ $TransitEventResponseCopyWith<TransitEventResponse> get copyWith => _$TransitEve
 @override
 bool operator ==(Object other) {
   final _this = this as TransitEventResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransitEventResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.eventType, _this.eventType) || other.eventType == _this.eventType)&&(identical(other.occursAtUtc, _this.occursAtUtc) || other.occursAtUtc == _this.occursAtUtc)&&(identical(other.sign, _this.sign) || other.sign == _this.sign)&&(identical(other.nakshatra, _this.nakshatra) || other.nakshatra == _this.nakshatra)&&(identical(other.lunarMansion, _this.lunarMansion) || other.lunarMansion == _this.lunarMansion));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TransitEventResponse&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.planet, _this.planet) || other.planet == _this.planet)&&(identical(other.eventType, _this.eventType) || other.eventType == _this.eventType)&&(identical(other.occursAtUtc, _this.occursAtUtc) || other.occursAtUtc == _this.occursAtUtc)&&(identical(other.sign, _this.sign) || other.sign == _this.sign)&&(identical(other.from, _this.from) || other.from == _this.from)&&(identical(other.to, _this.to) || other.to == _this.to)&&(identical(other.nakshatra, _this.nakshatra) || other.nakshatra == _this.nakshatra)&&(identical(other.nakshatraLord, _this.nakshatraLord) || other.nakshatraLord == _this.nakshatraLord)&&(identical(other.pada, _this.pada) || other.pada == _this.pada)&&(identical(other.lunarMansion, _this.lunarMansion) || other.lunarMansion == _this.lunarMansion)&&(identical(other.mansionLord, _this.mansionLord) || other.mansionLord == _this.mansionLord)&&(identical(other.mansionQuarter, _this.mansionQuarter) || other.mansionQuarter == _this.mansionQuarter));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TransitEventResponse;
-  return Object.hash(runtimeType,_this.id,_this.planet,_this.eventType,_this.occursAtUtc,_this.sign,_this.nakshatra,_this.lunarMansion);
+  return Object.hash(runtimeType,_this.id,_this.planet,_this.eventType,_this.occursAtUtc,_this.sign,_this.from,_this.to,_this.nakshatra,_this.nakshatraLord,_this.pada,_this.lunarMansion,_this.mansionLord,_this.mansionQuarter);
 }
 
 @override
 String toString() {
   final _this = this as TransitEventResponse;
-  return 'TransitEventResponse(id: ${_this.id}, planet: ${_this.planet}, eventType: ${_this.eventType}, occursAtUtc: ${_this.occursAtUtc}, sign: ${_this.sign}, nakshatra: ${_this.nakshatra}, lunarMansion: ${_this.lunarMansion})';
+  return 'TransitEventResponse(id: ${_this.id}, planet: ${_this.planet}, eventType: ${_this.eventType}, occursAtUtc: ${_this.occursAtUtc}, sign: ${_this.sign}, from: ${_this.from}, to: ${_this.to}, nakshatra: ${_this.nakshatra}, nakshatraLord: ${_this.nakshatraLord}, pada: ${_this.pada}, lunarMansion: ${_this.lunarMansion}, mansionLord: ${_this.mansionLord}, mansionQuarter: ${_this.mansionQuarter})';
 }
 
 
@@ -376,7 +382,7 @@ abstract mixin class $TransitEventResponseCopyWith<$Res>  {
   factory $TransitEventResponseCopyWith(TransitEventResponse value, $Res Function(TransitEventResponse) _then) = _$TransitEventResponseCopyWithImpl;
 @useResult
 $Res call({
- String id,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planet,@JsonKey(unknownEnumValue: TransitEventType.unknown) TransitEventType eventType, String occursAtUtc,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, String? nakshatra, String? lunarMansion
+ String id,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planet,@JsonKey(unknownEnumValue: TransitEventType.unknown) TransitEventType eventType, String occursAtUtc,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, String? from, String? to, String? nakshatra,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? nakshatraLord, int? pada, String? lunarMansion,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? mansionLord, int? mansionQuarter
 });
 
 
@@ -393,16 +399,22 @@ class _$TransitEventResponseCopyWithImpl<$Res>
 
 /// Create a copy of TransitEventResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? planet = null,Object? eventType = null,Object? occursAtUtc = null,Object? sign = null,Object? nakshatra = freezed,Object? lunarMansion = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? planet = null,Object? eventType = null,Object? occursAtUtc = null,Object? sign = null,Object? from = freezed,Object? to = freezed,Object? nakshatra = freezed,Object? nakshatraLord = freezed,Object? pada = freezed,Object? lunarMansion = freezed,Object? mansionLord = freezed,Object? mansionQuarter = freezed,}) {
   return _then(TransitEventResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
 as AstrologyPlanet,eventType: null == eventType ? _self.eventType : eventType // ignore: cast_nullable_to_non_nullable
 as TransitEventType,occursAtUtc: null == occursAtUtc ? _self.occursAtUtc : occursAtUtc // ignore: cast_nullable_to_non_nullable
 as String,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
-as ZodiacSign,nakshatra: freezed == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
-as String?,lunarMansion: freezed == lunarMansion ? _self.lunarMansion : lunarMansion // ignore: cast_nullable_to_non_nullable
-as String?,
+as ZodiacSign,from: freezed == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
+as String?,to: freezed == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
+as String?,nakshatra: freezed == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
+as String?,nakshatraLord: freezed == nakshatraLord ? _self.nakshatraLord : nakshatraLord // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet?,pada: freezed == pada ? _self.pada : pada // ignore: cast_nullable_to_non_nullable
+as int?,lunarMansion: freezed == lunarMansion ? _self.lunarMansion : lunarMansion // ignore: cast_nullable_to_non_nullable
+as String?,mansionLord: freezed == mansionLord ? _self.mansionLord : mansionLord // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet?,mansionQuarter: freezed == mansionQuarter ? _self.mansionQuarter : mansionQuarter // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 
@@ -487,10 +499,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String occursAtUtc, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  String? nakshatra,  String? lunarMansion)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String occursAtUtc, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  String? from,  String? to,  String? nakshatra, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? nakshatraLord,  int? pada,  String? lunarMansion, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? mansionLord,  int? mansionQuarter)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TransitEventResponse() when $default != null:
-return $default(_that.id,_that.planet,_that.eventType,_that.occursAtUtc,_that.sign,_that.nakshatra,_that.lunarMansion);case _:
+return $default(_that.id,_that.planet,_that.eventType,_that.occursAtUtc,_that.sign,_that.from,_that.to,_that.nakshatra,_that.nakshatraLord,_that.pada,_that.lunarMansion,_that.mansionLord,_that.mansionQuarter);case _:
   return orElse();
 
 }
@@ -508,10 +520,10 @@ return $default(_that.id,_that.planet,_that.eventType,_that.occursAtUtc,_that.si
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String occursAtUtc, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  String? nakshatra,  String? lunarMansion)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String occursAtUtc, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  String? from,  String? to,  String? nakshatra, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? nakshatraLord,  int? pada,  String? lunarMansion, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? mansionLord,  int? mansionQuarter)  $default,) {final _that = this;
 switch (_that) {
 case _TransitEventResponse():
-return $default(_that.id,_that.planet,_that.eventType,_that.occursAtUtc,_that.sign,_that.nakshatra,_that.lunarMansion);case _:
+return $default(_that.id,_that.planet,_that.eventType,_that.occursAtUtc,_that.sign,_that.from,_that.to,_that.nakshatra,_that.nakshatraLord,_that.pada,_that.lunarMansion,_that.mansionLord,_that.mansionQuarter);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -528,10 +540,10 @@ return $default(_that.id,_that.planet,_that.eventType,_that.occursAtUtc,_that.si
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String occursAtUtc, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  String? nakshatra,  String? lunarMansion)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet, @JsonKey(unknownEnumValue: TransitEventType.unknown)  TransitEventType eventType,  String occursAtUtc, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  String? from,  String? to,  String? nakshatra, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? nakshatraLord,  int? pada,  String? lunarMansion, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet? mansionLord,  int? mansionQuarter)?  $default,) {final _that = this;
 switch (_that) {
 case _TransitEventResponse() when $default != null:
-return $default(_that.id,_that.planet,_that.eventType,_that.occursAtUtc,_that.sign,_that.nakshatra,_that.lunarMansion);case _:
+return $default(_that.id,_that.planet,_that.eventType,_that.occursAtUtc,_that.sign,_that.from,_that.to,_that.nakshatra,_that.nakshatraLord,_that.pada,_that.lunarMansion,_that.mansionLord,_that.mansionQuarter);case _:
   return null;
 
 }
@@ -543,7 +555,7 @@ return $default(_that.id,_that.planet,_that.eventType,_that.occursAtUtc,_that.si
 @JsonSerializable()
 
 class _TransitEventResponse implements TransitEventResponse {
-  const _TransitEventResponse({required this.id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.planet, @JsonKey(unknownEnumValue: TransitEventType.unknown) required this.eventType, required this.occursAtUtc, @JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.sign, this.nakshatra, this.lunarMansion});
+  const _TransitEventResponse({required this.id, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.planet, @JsonKey(unknownEnumValue: TransitEventType.unknown) required this.eventType, required this.occursAtUtc, @JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.sign, this.from, this.to, this.nakshatra, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) this.nakshatraLord, this.pada, this.lunarMansion, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) this.mansionLord, this.mansionQuarter});
   factory _TransitEventResponse.fromJson(Map<String, dynamic> json) => _$TransitEventResponseFromJson(json);
 
 /// Stable event identifier under `id`.
@@ -564,12 +576,24 @@ class _TransitEventResponse implements TransitEventResponse {
 /// The sign occupied after the event, under `sign`. Falls back to
 /// [ZodiacSign.unknown] on an unrecognised value.
 @override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign sign;
+/// Position before the event under `from`; not a time or necessarily a sign.
+@override final  String? from;
+/// Position after the event under `to`; not a time or necessarily a sign.
+@override final  String? to;
 /// The Vedic nakshatra occupied after the event, under `nakshatra`.
 /// Absent when the backend serves the Western projection.
 @override final  String? nakshatra;
+/// Vedic ruler under `nakshatraLord`; absent in Western projection.
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet? nakshatraLord;
+/// Vedic division under `pada` (1–4); absent in Western projection.
+@override final  int? pada;
 /// The Western lunar mansion occupied after the event, under
 /// `lunarMansion`. Absent when the backend serves the Vedic projection.
 @override final  String? lunarMansion;
+/// Western lunar-mansion ruler under `mansionLord`; absent in Vedic mode.
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet? mansionLord;
+/// Western division under `mansionQuarter` (1–4); absent in Vedic mode.
+@override final  int? mansionQuarter;
 
 /// Create a copy of TransitEventResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -584,18 +608,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransitEventResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.eventType, eventType) || other.eventType == eventType)&&(identical(other.occursAtUtc, occursAtUtc) || other.occursAtUtc == occursAtUtc)&&(identical(other.sign, sign) || other.sign == sign)&&(identical(other.nakshatra, nakshatra) || other.nakshatra == nakshatra)&&(identical(other.lunarMansion, lunarMansion) || other.lunarMansion == lunarMansion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TransitEventResponse&&(identical(other.id, id) || other.id == id)&&(identical(other.planet, planet) || other.planet == planet)&&(identical(other.eventType, eventType) || other.eventType == eventType)&&(identical(other.occursAtUtc, occursAtUtc) || other.occursAtUtc == occursAtUtc)&&(identical(other.sign, sign) || other.sign == sign)&&(identical(other.from, from) || other.from == from)&&(identical(other.to, to) || other.to == to)&&(identical(other.nakshatra, nakshatra) || other.nakshatra == nakshatra)&&(identical(other.nakshatraLord, nakshatraLord) || other.nakshatraLord == nakshatraLord)&&(identical(other.pada, pada) || other.pada == pada)&&(identical(other.lunarMansion, lunarMansion) || other.lunarMansion == lunarMansion)&&(identical(other.mansionLord, mansionLord) || other.mansionLord == mansionLord)&&(identical(other.mansionQuarter, mansionQuarter) || other.mansionQuarter == mansionQuarter));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,planet,eventType,occursAtUtc,sign,nakshatra,lunarMansion);
+    return Object.hash(runtimeType,id,planet,eventType,occursAtUtc,sign,from,to,nakshatra,nakshatraLord,pada,lunarMansion,mansionLord,mansionQuarter);
 }
 
 @override
 String toString() {
-    return 'TransitEventResponse(id: $id, planet: $planet, eventType: $eventType, occursAtUtc: $occursAtUtc, sign: $sign, nakshatra: $nakshatra, lunarMansion: $lunarMansion)';
+    return 'TransitEventResponse(id: $id, planet: $planet, eventType: $eventType, occursAtUtc: $occursAtUtc, sign: $sign, from: $from, to: $to, nakshatra: $nakshatra, nakshatraLord: $nakshatraLord, pada: $pada, lunarMansion: $lunarMansion, mansionLord: $mansionLord, mansionQuarter: $mansionQuarter)';
 }
 
 
@@ -606,7 +630,7 @@ abstract mixin class _$TransitEventResponseCopyWith<$Res> implements $TransitEve
   factory _$TransitEventResponseCopyWith(_TransitEventResponse value, $Res Function(_TransitEventResponse) _then) = __$TransitEventResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planet,@JsonKey(unknownEnumValue: TransitEventType.unknown) TransitEventType eventType, String occursAtUtc,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, String? nakshatra, String? lunarMansion
+ String id,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planet,@JsonKey(unknownEnumValue: TransitEventType.unknown) TransitEventType eventType, String occursAtUtc,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, String? from, String? to, String? nakshatra,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? nakshatraLord, int? pada, String? lunarMansion,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet? mansionLord, int? mansionQuarter
 });
 
 
@@ -623,16 +647,22 @@ class __$TransitEventResponseCopyWithImpl<$Res>
 
 /// Create a copy of TransitEventResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? planet = null,Object? eventType = null,Object? occursAtUtc = null,Object? sign = null,Object? nakshatra = freezed,Object? lunarMansion = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? planet = null,Object? eventType = null,Object? occursAtUtc = null,Object? sign = null,Object? from = freezed,Object? to = freezed,Object? nakshatra = freezed,Object? nakshatraLord = freezed,Object? pada = freezed,Object? lunarMansion = freezed,Object? mansionLord = freezed,Object? mansionQuarter = freezed,}) {
   return _then(_TransitEventResponse(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
 as AstrologyPlanet,eventType: null == eventType ? _self.eventType : eventType // ignore: cast_nullable_to_non_nullable
 as TransitEventType,occursAtUtc: null == occursAtUtc ? _self.occursAtUtc : occursAtUtc // ignore: cast_nullable_to_non_nullable
 as String,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
-as ZodiacSign,nakshatra: freezed == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
-as String?,lunarMansion: freezed == lunarMansion ? _self.lunarMansion : lunarMansion // ignore: cast_nullable_to_non_nullable
-as String?,
+as ZodiacSign,from: freezed == from ? _self.from : from // ignore: cast_nullable_to_non_nullable
+as String?,to: freezed == to ? _self.to : to // ignore: cast_nullable_to_non_nullable
+as String?,nakshatra: freezed == nakshatra ? _self.nakshatra : nakshatra // ignore: cast_nullable_to_non_nullable
+as String?,nakshatraLord: freezed == nakshatraLord ? _self.nakshatraLord : nakshatraLord // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet?,pada: freezed == pada ? _self.pada : pada // ignore: cast_nullable_to_non_nullable
+as int?,lunarMansion: freezed == lunarMansion ? _self.lunarMansion : lunarMansion // ignore: cast_nullable_to_non_nullable
+as String?,mansionLord: freezed == mansionLord ? _self.mansionLord : mansionLord // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet?,mansionQuarter: freezed == mansionQuarter ? _self.mansionQuarter : mansionQuarter // ignore: cast_nullable_to_non_nullable
+as int?,
   ));
 }
 

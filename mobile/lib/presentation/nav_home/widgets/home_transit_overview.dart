@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
-import 'package:lifelight/core/theme/app_astrology_mode.dart';
+import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
@@ -14,6 +15,8 @@ import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_tran
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_card.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_card_placeholder.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_detail_bottom_sheet.dart';
+import 'package:lifelight/presentation/nav_home/widgets/transit_detail_reading.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_ribbon.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
@@ -55,11 +58,26 @@ class HomeTransitOverview extends StatelessWidget {
                   subtitleKey: HomeKey.transitCardSubtitle(event.id),
                   timingKey: HomeKey.transitCardTiming(event.id),
                   title: l10n.homeTransitTitle(
-                    event.planet.displayName(l10n),
+                    event.planet.displayNameForMode(l10n, mode),
                     event.positionIn(l10n, mode),
                   ),
                   subtitle: event.reading(l10n, mode),
                   timing: event.timing(locale: Localizations.localeOf(context)),
+                  onTap: () => AppBottomSheet.show<void>(
+                    context: context,
+                    builder: (sheetContext) => TransitDetailBottomSheet(
+                      event: event,
+                      title: l10n.homeTransitTitle(
+                        event.planet.displayNameForMode(l10n, mode),
+                        event.positionIn(l10n, mode),
+                      ),
+                      summary: event.detailSummary(l10n, mode),
+                      timing: event.timing(
+                        locale: Localizations.localeOf(context),
+                      ),
+                      onClose: () => Navigator.of(sheetContext).pop(),
+                    ),
+                  ),
                 ),
                 SizedBox(height: AppSpacing.md),
               ],
@@ -88,6 +106,24 @@ class HomeTransitOverview extends StatelessWidget {
                     l10n,
                     mode,
                     locale: Localizations.localeOf(context),
+                  ),
+                  onTap: () => AppBottomSheet.show<void>(
+                    context: context,
+                    builder: (sheetContext) => TransitDetailBottomSheet(
+                      aspect: aspect,
+                      title: aspect.title(
+                        l10n,
+                        mode,
+                        locale: Localizations.localeOf(context),
+                      ),
+                      summary: aspect.positions(l10n, mode),
+                      timing: aspect.timing(
+                        l10n,
+                        mode,
+                        locale: Localizations.localeOf(context),
+                      ),
+                      onClose: () => Navigator.of(sheetContext).pop(),
+                    ),
                   ),
                 ),
                 SizedBox(height: AppSpacing.md),
@@ -135,10 +171,10 @@ extension on TransitEvent {
   ///
   /// Sign names are localized; nakshatra names stay as the engine spells
   /// them, being Sanskrit proper nouns with no Vietnamese equivalent.
-  String positionIn(AppLocalizations l10n, AppAstrologyMode mode) =>
+  String positionIn(AppLocalizations l10n, AstrologyMode mode) =>
       switch (mode) {
-        AppAstrologyMode.western => sign.displayName(l10n),
-        AppAstrologyMode.vedic =>
+        AstrologyMode.western => sign.displayName(l10n),
+        AstrologyMode.vedic =>
           type == TransitEventType.signChange
               ? sign.displayName(l10n)
               : nakshatra,
@@ -151,34 +187,32 @@ extension on TransitEvent {
   /// Western collapses the sub-sign events (nakshatra, pada) into movement
   /// through the sign, because naming a division that system does not use
   /// would read as jargon rather than a reading.
-  String reading(AppLocalizations l10n, AppAstrologyMode mode) =>
-      switch ((mode, type)) {
-        (AppAstrologyMode.western, TransitEventType.signChange) =>
-          l10n.homeTransitReadingWesternSignChange(sign.displayName(l10n)),
-        (
-          AppAstrologyMode.western,
-          TransitEventType.nakshatraChange ||
-              TransitEventType.lunarMansionChange ||
-              TransitEventType.padaChange ||
-              TransitEventType.quarterChange,
-        ) =>
-          l10n.homeTransitReadingWesternWithinSign(sign.displayName(l10n)),
-        (_, TransitEventType.signChange) => l10n.homeTransitReadingSignChange,
-        (
-          _,
-          TransitEventType.nakshatraChange ||
-              TransitEventType.lunarMansionChange,
-        ) =>
-          l10n.homeTransitReadingNakshatraChange,
-        (
-          _,
-          TransitEventType.padaChange || TransitEventType.quarterChange,
-        ) =>
-          l10n.homeTransitReadingPadaChange,
-        (_, TransitEventType.retrograde) => l10n.homeTransitReadingRetrograde,
-        (_, TransitEventType.direct) => l10n.homeTransitReadingDirect,
-        (_, TransitEventType.unknown) => l10n.homeTransitReadingUnknown,
-      };
+  String reading(AppLocalizations l10n, AstrologyMode mode) => switch ((
+    mode,
+    type,
+  )) {
+    (AstrologyMode.western, TransitEventType.signChange) =>
+      l10n.homeTransitReadingWesternSignChange(sign.displayName(l10n)),
+    (
+      AstrologyMode.western,
+      TransitEventType.nakshatraChange ||
+          TransitEventType.lunarMansionChange ||
+          TransitEventType.padaChange ||
+          TransitEventType.quarterChange,
+    ) =>
+      l10n.homeTransitReadingWesternWithinSign(sign.displayName(l10n)),
+    (_, TransitEventType.signChange) => l10n.homeTransitReadingSignChange,
+    (
+      _,
+      TransitEventType.nakshatraChange || TransitEventType.lunarMansionChange,
+    ) =>
+      l10n.homeTransitReadingNakshatraChange,
+    (_, TransitEventType.padaChange || TransitEventType.quarterChange) =>
+      l10n.homeTransitReadingPadaChange,
+    (_, TransitEventType.retrograde) => l10n.homeTransitReadingRetrograde,
+    (_, TransitEventType.direct) => l10n.homeTransitReadingDirect,
+    (_, TransitEventType.unknown) => l10n.homeTransitReadingUnknown,
+  };
 
   /// Displays the event's occurrence time. The backend's `from`/`to` values
   /// are the old/new positions, so they cannot be used as a duration window.
@@ -195,17 +229,17 @@ extension on TransitAspect {
   /// `3rd`, not `3th`, and `gen_l10n` has no `selectordinal`.
   String title(
     AppLocalizations l10n,
-    AppAstrologyMode mode, {
+    AstrologyMode mode, {
     required Locale locale,
   }) {
     final aspecting = aspectingPlanet
-        .displayName(l10n)
+        .displayNameForMode(l10n, mode)
         .withRetrograde(aspectingRetrograde);
     final aspected = aspectedPlanet
-        .displayName(l10n)
+        .displayNameForMode(l10n, mode)
         .withRetrograde(aspectedRetrograde);
 
-    if (mode == AppAstrologyMode.vedic) {
+    if (mode == AstrologyMode.vedic) {
       return l10n.homeTransitAspectVedicTitle(
         aspecting,
         aspectHouse.toLocalizedOrdinal(locale: locale),
@@ -241,16 +275,16 @@ extension on TransitAspect {
   /// is read. Vedic names each planet's own sign, because Drishti is
   /// directional — the casting planet is not interchangeable with the
   /// receiving one.
-  String positions(AppLocalizations l10n, AppAstrologyMode mode) =>
+  String positions(AppLocalizations l10n, AstrologyMode mode) =>
       switch (mode) {
-        AppAstrologyMode.western => l10n.homeTransitAspectWesternSubtitle(
+        AstrologyMode.western => l10n.homeTransitAspectWesternSubtitle(
           aspectingSign.displayName(l10n),
           aspectedSign.displayName(l10n),
         ),
-        AppAstrologyMode.vedic => l10n.homeTransitAspectVedicSubtitle(
-          aspectingPlanet.displayName(l10n),
+        AstrologyMode.vedic => l10n.homeTransitAspectVedicSubtitle(
+          aspectingPlanet.displayNameForMode(l10n, mode),
           aspectingSign.displayName(l10n),
-          aspectedPlanet.displayName(l10n),
+          aspectedPlanet.displayNameForMode(l10n, mode),
           aspectedSign.displayName(l10n),
         ),
       };
@@ -263,13 +297,13 @@ extension on TransitAspect {
   /// performed. Vedic keeps "Exact", where that is the engine's own meaning.
   String timing(
     AppLocalizations l10n,
-    AppAstrologyMode mode, {
+    AstrologyMode mode, {
     required Locale locale,
   }) {
     final time = exactAt.toLocalizedTime(locale: locale);
     return switch (mode) {
-      AppAstrologyMode.western => l10n.homeTransitAspectWesternPeak(time),
-      AppAstrologyMode.vedic => l10n.homeTransitAspectVedicExact(time),
+      AstrologyMode.western => l10n.homeTransitAspectWesternPeak(time),
+      AstrologyMode.vedic => l10n.homeTransitAspectVedicExact(time),
     };
   }
 }

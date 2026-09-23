@@ -188,11 +188,393 @@ abstract class AppLocalizations {
   /// **'Moving through {sign}'**
   String homeTransitReadingWesternWithinSign(String sign);
 
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from {fromSign} to {toSign}.'**
+  String transitDetailEventMovementSign(
+    String planet,
+    String fromSign,
+    String toSign,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} entered {toSign}.'**
+  String transitDetailEventMovementSignUnknown(String planet, String toSign);
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} turned retrograde in {sign}.'**
+  String transitDetailEventMovementRetrograde(String planet, String sign);
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} resumed direct motion in {sign}.'**
+  String transitDetailEventMovementDirect(String planet, String sign);
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'A transit change of {planet} in {sign} was recorded.'**
+  String transitDetailEventMovementUnknown(String planet, String sign);
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} turned retrograde in {sign}; its apparent direction of motion changed.'**
+  String transitDetailEventReadingRetrograde(String planet, String sign);
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} resumed direct motion in {sign}; its apparent direction of motion changed.'**
+  String transitDetailEventReadingDirect(String planet, String sign);
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'A transit change of {planet} in {sign} was recorded; its type is not yet recognized.'**
+  String transitDetailEventReadingUnknown(String planet, String sign);
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from nakshatra {fromNakshatra} to {toNakshatra}.'**
+  String transitDetailEventMovementVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} entered nakshatra {toNakshatra}.'**
+  String transitDetailEventMovementVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from {fromNakshatra} to {toNakshatra} in {sign}. This marks a change in the way {planet} is expressed, from themes of {fromNakshatra} to {toNakshatra}, while {sign} remains the backdrop.'**
+  String transitDetailEventReadingVedicNakshatra(
+    String planet,
+    String fromNakshatra,
+    String toNakshatra,
+    String sign,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} entered {toNakshatra} in {sign}, changing nakshatra within this sign.'**
+  String transitDetailEventReadingVedicNakshatraUnknown(
+    String planet,
+    String toNakshatra,
+    String sign,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{toNakshatra} is ruled by {ruler}, adding themes associated with {ruler} to the transit.'**
+  String transitDetailEventReadingVedicNakshatraRuler(
+    String toNakshatra,
+    String ruler,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is now in Pada {pada} of {toNakshatra}, adding the nuance of this division.'**
+  String transitDetailEventReadingVedicNakshatraPada(
+    String planet,
+    String pada,
+    String toNakshatra,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from Pada {fromPada} to Pada {toPada} of {nakshatra}.'**
+  String transitDetailEventMovementVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} entered Pada {toPada} of {nakshatra}.'**
+  String transitDetailEventMovementVedicPadaUnknown(
+    String planet,
+    String toPada,
+    String nakshatra,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} changed Pada within {nakshatra}.'**
+  String transitDetailEventMovementVedicPadaNoNumber(
+    String planet,
+    String nakshatra,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from Pada {fromPada} to Pada {toPada} of {nakshatra} in {sign}. This is a subtle change within the same nakshatra, shifting how themes of {nakshatra} are expressed.'**
+  String transitDetailEventReadingVedicPada(
+    String planet,
+    String fromPada,
+    String toPada,
+    String nakshatra,
+    String sign,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} changed Pada of {nakshatra} in {sign}, remaining within the same nakshatra.'**
+  String transitDetailEventReadingVedicPadaUnknown(
+    String planet,
+    String nakshatra,
+    String sign,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from {fromMansion} to {toMansion}.'**
+  String transitDetailEventMovementWesternLunarMansion(
+    String planet,
+    String fromMansion,
+    String toMansion,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} entered Lunar Mansion {toMansion}.'**
+  String transitDetailEventMovementWesternLunarMansionUnknown(
+    String planet,
+    String toMansion,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from {fromMansion} to {toMansion} in {sign}. The change shifts how {planet} is expressed from themes of {fromMansion} to {toMansion}, while {sign} remains the backdrop.'**
+  String transitDetailEventReadingWesternLunarMansion(
+    String planet,
+    String fromMansion,
+    String toMansion,
+    String sign,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} entered Lunar Mansion {toMansion} in {sign}.'**
+  String transitDetailEventReadingWesternLunarMansionUnknown(
+    String planet,
+    String toMansion,
+    String sign,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{toMansion} is associated with {ruler}, adding related themes to this transit.'**
+  String transitDetailEventReadingWesternLunarMansionRuler(
+    String toMansion,
+    String ruler,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is now in Quarter {quarter} of {toMansion}, a new phase within this Lunar Mansion.'**
+  String transitDetailEventReadingWesternLunarMansionQuarter(
+    String planet,
+    String quarter,
+    String toMansion,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from Quarter {fromQuarter} to Quarter {toQuarter} of {lunarMansion}.'**
+  String transitDetailEventMovementWesternQuarter(
+    String planet,
+    String fromQuarter,
+    String toQuarter,
+    String lunarMansion,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} entered Quarter {toQuarter} of {lunarMansion}.'**
+  String transitDetailEventMovementWesternQuarterUnknown(
+    String planet,
+    String toQuarter,
+    String lunarMansion,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} changed Quarter within {lunarMansion}.'**
+  String transitDetailEventMovementWesternQuarterNoNumber(
+    String planet,
+    String lunarMansion,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from Quarter {fromQuarter} to Quarter {toQuarter} of {lunarMansion} in {sign}. This is a change within the same Lunar Mansion, shifting how {lunarMansion} is expressed.'**
+  String transitDetailEventReadingWesternQuarter(
+    String planet,
+    String fromQuarter,
+    String toQuarter,
+    String lunarMansion,
+    String sign,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} changed Quarter of {lunarMansion} in {sign}, remaining within the same Lunar Mansion.'**
+  String transitDetailEventReadingWesternQuarterUnknown(
+    String planet,
+    String lunarMansion,
+    String sign,
+  );
+
+  /// No description provided for @transitDetailEventGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Observe changes in how you feel or respond, and take this shift as an invitation to reflect.'**
+  String get transitDetailEventGuidance;
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} casts the {house} Drishti on {aspected} in {aspectedSign}. The influence of {aspecting} is directed toward themes represented by {aspected}, in the context of {aspectingSign} and {aspectedSign}.'**
+  String transitDetailAspectReadingVedic(
+    String aspecting,
+    String aspectingSign,
+    String house,
+    String aspected,
+    String aspectedSign,
+  );
+
+  /// Deterministic transit reading from structured partner data
+  ///
+  /// In en, this message translates to:
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} have an equivalent {aspectType} aspect. This wording is derived from their Vedic Drishti house relationship to support Western terminology; it is not an aspect calculated directly from ecliptic longitude.'**
+  String transitDetailAspectReadingWestern(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+    String aspectType,
+  );
+
+  /// No description provided for @transitDetailAspectGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflect on how these two influences interact. The peak marks the strongest moment of this Drishti relationship, not a guaranteed outcome.'**
+  String get transitDetailAspectGuidance;
+
+  /// No description provided for @transitDetailAspectTypeQuincunx.
+  ///
+  /// In en, this message translates to:
+  /// **'quincunx'**
+  String get transitDetailAspectTypeQuincunx;
+
+  /// No description provided for @transitDetailAspectTypeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'an unspecified equivalent aspect'**
+  String get transitDetailAspectTypeUnknown;
+
   /// Remaining window at the end of a Home transit card, in hours
   ///
   /// In en, this message translates to:
   /// **'Active next {count}h'**
   String homeTransitTimingHours(int count);
+
+  /// Accessibility label of the transit detail sheet close button
+  ///
+  /// In en, this message translates to:
+  /// **'Close transit detail'**
+  String get transitDetailClose;
+
+  /// No description provided for @transitDetailWesternNorthNode.
+  ///
+  /// In en, this message translates to:
+  /// **'North Node'**
+  String get transitDetailWesternNorthNode;
+
+  /// No description provided for @transitDetailWesternSouthNode.
+  ///
+  /// In en, this message translates to:
+  /// **'South Node'**
+  String get transitDetailWesternSouthNode;
+
+  /// No description provided for @transitDetailReadingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What this transit means'**
+  String get transitDetailReadingLabel;
+
+  /// No description provided for @transitDetailGuidanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'A gentle suggestion'**
+  String get transitDetailGuidanceLabel;
+
+  /// No description provided for @transitDetailAspectTypeConjunction.
+  ///
+  /// In en, this message translates to:
+  /// **'conjunction'**
+  String get transitDetailAspectTypeConjunction;
+
+  /// No description provided for @transitDetailAspectTypeSextile.
+  ///
+  /// In en, this message translates to:
+  /// **'sextile'**
+  String get transitDetailAspectTypeSextile;
+
+  /// No description provided for @transitDetailAspectTypeSquare.
+  ///
+  /// In en, this message translates to:
+  /// **'square'**
+  String get transitDetailAspectTypeSquare;
+
+  /// No description provided for @transitDetailAspectTypeTrine.
+  ///
+  /// In en, this message translates to:
+  /// **'trine'**
+  String get transitDetailAspectTypeTrine;
+
+  /// No description provided for @transitDetailAspectTypeOpposition.
+  ///
+  /// In en, this message translates to:
+  /// **'opposition'**
+  String get transitDetailAspectTypeOpposition;
 
   /// Remaining window at the end of a Home transit card when under an hour is left
   ///
@@ -3302,6 +3684,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Already have a Pro plan from a previous installation or device? Click the button below to re-verify your purchases via your App Store ID.'**
   String get recoverCosmicAccessDescription;
+
+  /// No description provided for @synastryWindowOneYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 1 year'**
+  String get synastryWindowOneYear;
+
+  /// No description provided for @synastryWindowThreeYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Past 3 years and next 3 years'**
+  String get synastryWindowThreeYears;
+
+  /// No description provided for @synastryWindowSevenYears.
+  ///
+  /// In en, this message translates to:
+  /// **'Next 7 years'**
+  String get synastryWindowSevenYears;
+
+  /// No description provided for @synastryEmptyProfiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a partner to discover your compatibility.'**
+  String get synastryEmptyProfiles;
+
+  /// No description provided for @synastryAddProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Add partner'**
+  String get synastryAddProfile;
+
+  /// No description provided for @synastryIntentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Relationship intention'**
+  String get synastryIntentLabel;
+
+  /// No description provided for @synastryIntentLove.
+  ///
+  /// In en, this message translates to:
+  /// **'Love'**
+  String get synastryIntentLove;
+
+  /// No description provided for @synastryIntentFriendship.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendship'**
+  String get synastryIntentFriendship;
+
+  /// No description provided for @synastryIntentPartnership.
+  ///
+  /// In en, this message translates to:
+  /// **'Partnership'**
+  String get synastryIntentPartnership;
+
+  /// No description provided for @synastrySubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore compatibility'**
+  String get synastrySubmit;
+
+  /// No description provided for @synastryRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Readings remaining: {count}'**
+  String synastryRemaining(int count);
 
   /// Message shown to the user when they successfully purchase a Pro plan.
   ///

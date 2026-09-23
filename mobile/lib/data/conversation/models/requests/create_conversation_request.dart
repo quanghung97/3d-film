@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
@@ -19,7 +20,7 @@ abstract class CreateConversationRequest with _$CreateConversationRequest {
     required String language,
 
     /// Required astrology system serialized under `mode` (`western` or `vedic`).
-    required ConversationMode mode,
+    required AstrologyMode mode,
 
     /// Saved authenticated-user reading voice serialized under `readingVoice`.
     required ReadingVoiceEnum readingVoice,

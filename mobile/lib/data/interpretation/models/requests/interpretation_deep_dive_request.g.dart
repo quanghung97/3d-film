@@ -12,7 +12,7 @@ InterpretationDeepDiveRequest _$InterpretationDeepDiveRequestFromJson(
   domain: $enumDecode(_$InterpretationDomainEnumMap, json['domain']),
   scope: $enumDecode(_$InterpretationTimeScopeEnumMap, json['scope']),
   date: json['date'] as String,
-  mode: $enumDecodeNullable(_$ConversationModeEnumMap, json['mode']),
+  mode: $enumDecodeNullable(_$AstrologyModeEnumMap, json['mode']),
 );
 
 Map<String, dynamic> _$InterpretationDeepDiveRequestToJson(
@@ -21,7 +21,7 @@ Map<String, dynamic> _$InterpretationDeepDiveRequestToJson(
   'domain': _$InterpretationDomainEnumMap[instance.domain]!,
   'scope': _$InterpretationTimeScopeEnumMap[instance.scope]!,
   'date': instance.date,
-  'mode': ?_$ConversationModeEnumMap[instance.mode],
+  'mode': ?_$AstrologyModeEnumMap[instance.mode],
 };
 
 const _$InterpretationDomainEnumMap = {
@@ -40,7 +40,7 @@ const _$InterpretationTimeScopeEnumMap = {
   InterpretationTimeScope.year: 'year',
 };
 
-const _$ConversationModeEnumMap = {
-  ConversationMode.western: 'western',
-  ConversationMode.vedic: 'vedic',
+const _$AstrologyModeEnumMap = {
+  AstrologyMode.western: 'western',
+  AstrologyMode.vedic: 'vedic',
 };

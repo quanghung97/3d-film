@@ -20,7 +20,7 @@ mixin _$InterpretationResponse {
  InterpretationDomain get domain;/// Returned horizon under `timeScope` (`day`, `week`, `month`, `year`).
  InterpretationTimeScope get timeScope;/// Date-only cache key returned under `scopeDate` as `yyyy-MM-dd`.
  String get scopeDate;/// Astrology system used to generate the content (`vedic` or `western`).
- ConversationMode get mode;/// User reading voice captured at generation time.
+ AstrologyMode get mode;/// User reading voice captured at generation time.
  ReadingVoiceEnum get interpretationStyle;/// User reading depth captured at generation time.
  ReadingDepthEnum get interpretationLength;/// Decrypted interpretation text returned by the backend.
  String get content;/// ISO-8601 UTC generation timestamp returned by the backend.
@@ -62,7 +62,7 @@ abstract mixin class $InterpretationResponseCopyWith<$Res>  {
   factory $InterpretationResponseCopyWith(InterpretationResponse value, $Res Function(InterpretationResponse) _then) = _$InterpretationResponseCopyWithImpl;
 @useResult
 $Res call({
- InterpretationDomain domain, InterpretationTimeScope timeScope, String scopeDate, ConversationMode mode, ReadingVoiceEnum interpretationStyle, ReadingDepthEnum interpretationLength, String content, DateTime generatedAt
+ InterpretationDomain domain, InterpretationTimeScope timeScope, String scopeDate, AstrologyMode mode, ReadingVoiceEnum interpretationStyle, ReadingDepthEnum interpretationLength, String content, DateTime generatedAt
 });
 
 
@@ -85,7 +85,7 @@ domain: null == domain ? _self.domain : domain // ignore: cast_nullable_to_non_n
 as InterpretationDomain,timeScope: null == timeScope ? _self.timeScope : timeScope // ignore: cast_nullable_to_non_nullable
 as InterpretationTimeScope,scopeDate: null == scopeDate ? _self.scopeDate : scopeDate // ignore: cast_nullable_to_non_nullable
 as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as ConversationMode,interpretationStyle: null == interpretationStyle ? _self.interpretationStyle : interpretationStyle // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,interpretationStyle: null == interpretationStyle ? _self.interpretationStyle : interpretationStyle // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,interpretationLength: null == interpretationLength ? _self.interpretationLength : interpretationLength // ignore: cast_nullable_to_non_nullable
 as ReadingDepthEnum,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,generatedAt: null == generatedAt ? _self.generatedAt : generatedAt // ignore: cast_nullable_to_non_nullable
@@ -174,7 +174,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( InterpretationDomain domain,  InterpretationTimeScope timeScope,  String scopeDate,  ConversationMode mode,  ReadingVoiceEnum interpretationStyle,  ReadingDepthEnum interpretationLength,  String content,  DateTime generatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( InterpretationDomain domain,  InterpretationTimeScope timeScope,  String scopeDate,  AstrologyMode mode,  ReadingVoiceEnum interpretationStyle,  ReadingDepthEnum interpretationLength,  String content,  DateTime generatedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _InterpretationResponse() when $default != null:
 return $default(_that.domain,_that.timeScope,_that.scopeDate,_that.mode,_that.interpretationStyle,_that.interpretationLength,_that.content,_that.generatedAt);case _:
@@ -195,7 +195,7 @@ return $default(_that.domain,_that.timeScope,_that.scopeDate,_that.mode,_that.in
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( InterpretationDomain domain,  InterpretationTimeScope timeScope,  String scopeDate,  ConversationMode mode,  ReadingVoiceEnum interpretationStyle,  ReadingDepthEnum interpretationLength,  String content,  DateTime generatedAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( InterpretationDomain domain,  InterpretationTimeScope timeScope,  String scopeDate,  AstrologyMode mode,  ReadingVoiceEnum interpretationStyle,  ReadingDepthEnum interpretationLength,  String content,  DateTime generatedAt)  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationResponse():
 return $default(_that.domain,_that.timeScope,_that.scopeDate,_that.mode,_that.interpretationStyle,_that.interpretationLength,_that.content,_that.generatedAt);case _:
@@ -215,7 +215,7 @@ return $default(_that.domain,_that.timeScope,_that.scopeDate,_that.mode,_that.in
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( InterpretationDomain domain,  InterpretationTimeScope timeScope,  String scopeDate,  ConversationMode mode,  ReadingVoiceEnum interpretationStyle,  ReadingDepthEnum interpretationLength,  String content,  DateTime generatedAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( InterpretationDomain domain,  InterpretationTimeScope timeScope,  String scopeDate,  AstrologyMode mode,  ReadingVoiceEnum interpretationStyle,  ReadingDepthEnum interpretationLength,  String content,  DateTime generatedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _InterpretationResponse() when $default != null:
 return $default(_that.domain,_that.timeScope,_that.scopeDate,_that.mode,_that.interpretationStyle,_that.interpretationLength,_that.content,_that.generatedAt);case _:
@@ -240,7 +240,7 @@ class _InterpretationResponse implements InterpretationResponse {
 /// Date-only cache key returned under `scopeDate` as `yyyy-MM-dd`.
 @override final  String scopeDate;
 /// Astrology system used to generate the content (`vedic` or `western`).
-@override final  ConversationMode mode;
+@override final  AstrologyMode mode;
 /// User reading voice captured at generation time.
 @override final  ReadingVoiceEnum interpretationStyle;
 /// User reading depth captured at generation time.
@@ -285,7 +285,7 @@ abstract mixin class _$InterpretationResponseCopyWith<$Res> implements $Interpre
   factory _$InterpretationResponseCopyWith(_InterpretationResponse value, $Res Function(_InterpretationResponse) _then) = __$InterpretationResponseCopyWithImpl;
 @override @useResult
 $Res call({
- InterpretationDomain domain, InterpretationTimeScope timeScope, String scopeDate, ConversationMode mode, ReadingVoiceEnum interpretationStyle, ReadingDepthEnum interpretationLength, String content, DateTime generatedAt
+ InterpretationDomain domain, InterpretationTimeScope timeScope, String scopeDate, AstrologyMode mode, ReadingVoiceEnum interpretationStyle, ReadingDepthEnum interpretationLength, String content, DateTime generatedAt
 });
 
 
@@ -308,7 +308,7 @@ domain: null == domain ? _self.domain : domain // ignore: cast_nullable_to_non_n
 as InterpretationDomain,timeScope: null == timeScope ? _self.timeScope : timeScope // ignore: cast_nullable_to_non_nullable
 as InterpretationTimeScope,scopeDate: null == scopeDate ? _self.scopeDate : scopeDate // ignore: cast_nullable_to_non_nullable
 as String,mode: null == mode ? _self.mode : mode // ignore: cast_nullable_to_non_nullable
-as ConversationMode,interpretationStyle: null == interpretationStyle ? _self.interpretationStyle : interpretationStyle // ignore: cast_nullable_to_non_nullable
+as AstrologyMode,interpretationStyle: null == interpretationStyle ? _self.interpretationStyle : interpretationStyle // ignore: cast_nullable_to_non_nullable
 as ReadingVoiceEnum,interpretationLength: null == interpretationLength ? _self.interpretationLength : interpretationLength // ignore: cast_nullable_to_non_nullable
 as ReadingDepthEnum,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
 as String,generatedAt: null == generatedAt ? _self.generatedAt : generatedAt // ignore: cast_nullable_to_non_nullable

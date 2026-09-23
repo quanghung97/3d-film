@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
@@ -519,7 +520,7 @@ void main() {
         await _settle();
 
         final input = repository.createdInputs.single;
-        expect(input.mode, ConversationMode.western);
+        expect(input.mode, AstrologyMode.western);
         expect(input.readingVoice, ReadingVoiceEnum.warmFriend);
         expect(input.readingLength, ReadingDepthEnum.deep);
       },

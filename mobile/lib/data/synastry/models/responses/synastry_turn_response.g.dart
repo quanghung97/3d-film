@@ -15,10 +15,7 @@ _SynastryTurnResponse _$SynastryTurnResponseFromJson(
     _$SynastryRelationshipIntentEnumMap,
     json['relationshipIntent'],
   ),
-  astrologyMode: $enumDecode(
-    _$SynastryAstrologyModeEnumMap,
-    json['astrologyMode'],
-  ),
+  astrologyMode: $enumDecode(_$AstrologyModeEnumMap, json['astrologyMode']),
   dashaWindowPreset: $enumDecode(
     _$SynastryWindowPresetEnumMap,
     json['dashaWindowPreset'],
@@ -53,7 +50,7 @@ Map<String, dynamic> _$SynastryTurnResponseToJson(
   'profileId': instance.profileId,
   'relationshipIntent':
       _$SynastryRelationshipIntentEnumMap[instance.relationshipIntent]!,
-  'astrologyMode': _$SynastryAstrologyModeEnumMap[instance.astrologyMode]!,
+  'astrologyMode': _$AstrologyModeEnumMap[instance.astrologyMode]!,
   'dashaWindowPreset':
       _$SynastryWindowPresetEnumMap[instance.dashaWindowPreset]!,
   'status': _$SynastryTurnStatusEnumMap[instance.status]!,
@@ -72,9 +69,9 @@ const _$SynastryRelationshipIntentEnumMap = {
   SynastryRelationshipIntent.partnership: 'partnership',
 };
 
-const _$SynastryAstrologyModeEnumMap = {
-  SynastryAstrologyMode.western: 'western',
-  SynastryAstrologyMode.vedic: 'vedic',
+const _$AstrologyModeEnumMap = {
+  AstrologyMode.western: 'western',
+  AstrologyMode.vedic: 'vedic',
 };
 
 const _$SynastryWindowPresetEnumMap = {

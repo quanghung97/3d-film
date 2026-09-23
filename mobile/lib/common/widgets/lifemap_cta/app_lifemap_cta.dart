@@ -1,7 +1,7 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/keys/app_lifemap_cta_key.dart';
-import 'package:lifelight/common/widgets/lifemap_cta/app_astrology_mode.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/widgets/app_lifemap_cta_illustration.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
@@ -9,7 +9,6 @@ import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 
-export 'app_astrology_mode.dart';
 
 /// The life-map / rectification call-to-action card (Figma `lifemap-cta-vedic`
 /// and `western-mode`).
@@ -22,14 +21,14 @@ class AppLifemapCta extends StatelessWidget {
   const AppLifemapCta({
     required this.title,
     this.subtitle,
-    this.mode = AppAstrologyMode.vedic,
+    this.mode = AstrologyMode.vedic,
     this.onTap,
     super.key,
   });
 
   final String title;
   final String? subtitle;
-  final AppAstrologyMode mode;
+  final AstrologyMode mode;
   final VoidCallback? onTap;
 
   /// Dim applied while the card cannot be tapped.
@@ -40,7 +39,7 @@ class AppLifemapCta extends StatelessWidget {
     final colors = context.appColors;
     final typography = AppTypography.of(context);
     final borderRadius = BorderRadius.circular(AppRadius.xxs);
-    final isWestern = mode == AppAstrologyMode.western;
+    final isWestern = mode == AstrologyMode.western;
 
     return Opacity(
       // A null [onTap] already swallows the gesture; dimming makes that

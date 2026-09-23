@@ -12,7 +12,7 @@ _CreateConversationRequest _$CreateConversationRequestFromJson(
   clientMessageId: json['clientMessageId'] as String,
   message: json['message'] as String,
   language: json['language'] as String,
-  mode: $enumDecode(_$ConversationModeEnumMap, json['mode']),
+  mode: $enumDecode(_$AstrologyModeEnumMap, json['mode']),
   readingVoice: $enumDecode(_$ReadingVoiceEnumEnumMap, json['readingVoice']),
   readingLength: $enumDecode(_$ReadingDepthEnumEnumMap, json['readingLength']),
   currentLatitude: (json['currentLatitude'] as num?)?.toDouble(),
@@ -25,16 +25,16 @@ Map<String, dynamic> _$CreateConversationRequestToJson(
   'clientMessageId': instance.clientMessageId,
   'message': instance.message,
   'language': instance.language,
-  'mode': _$ConversationModeEnumMap[instance.mode]!,
+  'mode': _$AstrologyModeEnumMap[instance.mode]!,
   'readingVoice': _$ReadingVoiceEnumEnumMap[instance.readingVoice]!,
   'readingLength': _$ReadingDepthEnumEnumMap[instance.readingLength]!,
   'currentLatitude': ?instance.currentLatitude,
   'currentLongitude': ?instance.currentLongitude,
 };
 
-const _$ConversationModeEnumMap = {
-  ConversationMode.western: 'western',
-  ConversationMode.vedic: 'vedic',
+const _$AstrologyModeEnumMap = {
+  AstrologyMode.western: 'western',
+  AstrologyMode.vedic: 'vedic',
 };
 
 const _$ReadingVoiceEnumEnumMap = {

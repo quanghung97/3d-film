@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
@@ -46,6 +48,98 @@ void main() {
     expect(find.byKey(HomeKey.transitCardPlaceholder(0)), findsNothing);
     expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
     expect(find.byKey(HomeKey.transitCard('evt-sun')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens the selected event in a dismissible detail sheet with '
+      'a reading based on its event type and sign', (tester) async {
+    _setViewport(tester);
+    await tester.pumpWidget(
+      _harness(FakeTransitRepository(), theme: AppTheme.western),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(HomeKey.transitCard('evt-moon')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(HomeKey.transitDetailSheet), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitDetailTitle)).data,
+      'Moon in Taurus',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitDetailInterpretation)).data,
+      contains('Moon'),
+    );
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitDetailGuidance)).data,
+      isNotEmpty,
+    );
+    await tester.tap(find.byKey(HomeKey.transitDetailClose));
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.transitDetailSheet), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
+  });
+
+  testWidgets('reads the selected aspect as directional Drishti in Vedic '
+      'mode, without pretending it is a western longitude aspect', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(
+      _harness(FakeTransitRepository(), theme: AppTheme.vedic),
+    );
+    await tester.pumpAndSettle();
+    final aspect = FakeTransitRepository.defaultAspects.first;
+
+    await tester.ensureVisible(
+      find.byKey(HomeKey.transitAspectCard(aspect.identityKey)),
+    );
+    await tester.tap(find.byKey(HomeKey.transitAspectCard(aspect.identityKey)));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitDetailTitle)).data,
+      "Moon's 7th aspect on Mercury",
+    );
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitDetailSummary)).data,
+      contains('Aries'),
+    );
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitDetailInterpretation)).data,
+      contains('Mercury'),
+    );
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitDetailTiming)).data,
+      contains('Exact'),
+    );
+  });
+
+  testWidgets('localizes the reading and keeps it scrollable at large text '
+      'scale on a short screen', (tester) async {
+    _setViewport(tester);
+    tester.view.physicalSize = const Size(390, 600);
+    await tester.pumpWidget(
+      _harness(
+        FakeTransitRepository(),
+        theme: AppTheme.western,
+        locale: const Locale('vi'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(HomeKey.transitCard('evt-sun')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitDetailTitle)).data,
+      'Mặt Trời ở Xử Nữ',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitDetailInterpretation)).data,
+      contains('Mặt Trời'),
+    );
+    expect(find.byKey(HomeKey.transitDetailScrollable), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -169,7 +263,12 @@ void main() {
       ..failure = ApiException.customError(errorMessage: 'boom');
 
     await tester.pumpWidget(_harness(repository));
-    await tester.pumpAndSettle();
+    // The placeholder shimmer repeats indefinitely until the async failure
+    // lands; pumpAndSettle can time out before that transition is observed.
+    for (var attempt = 0; attempt < 20; attempt++) {
+      await tester.pump(const Duration(milliseconds: 50));
+      if (find.byKey(HomeKey.transitOverviewBanner).evaluate().isEmpty) break;
+    }
 
     expect(find.byKey(HomeKey.transitOverviewBanner), findsNothing);
     expect(tester.takeException(), isNull);
@@ -422,13 +521,19 @@ void main() {
         findsOneWidget,
         reason: 'events keep their own slots',
       );
+      for (
+        var index = 0;
+        index < ITransitRepository.homeOverviewLimit;
+        index++
+      ) {
+        expect(
+          find.byKey(HomeKey.transitAspectCard(crowded[index].identityKey)),
+          findsOneWidget,
+        );
+      }
       expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is Stack &&
-              widget.key.toString().contains('home.transitAspectCard.Pair:'),
-        ),
-        findsNWidgets(ITransitRepository.homeOverviewLimit),
+        find.byKey(HomeKey.transitAspectCard(crowded.last.identityKey)),
+        findsNothing,
       );
     });
   });
@@ -452,10 +557,12 @@ Widget _harness(
     locale: locale,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
+    navigatorKey: rootNavigatorKey,
     home: Scaffold(
       body: BlocProvider<HomeTransitBloc>(
         create: (_) =>
-            HomeTransitBloc(repository)..add(const HomeTransitEvent.started()),
+            HomeTransitBloc(repository)
+              ..add(const HomeTransitEvent.started(AstrologyMode.western)),
         child: const SingleChildScrollView(child: HomeTransitOverview()),
       ),
     ),

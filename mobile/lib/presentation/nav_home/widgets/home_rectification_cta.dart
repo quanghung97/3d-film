@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -45,7 +46,7 @@ class _HomeRectificationCtaView extends StatelessWidget {
       listener: (context, state) => _handle(context, state, l10n),
       builder: (context, state) => AppLifemapCta(
         key: HomeKey.rectificationCta,
-        mode: AppAstrologyMode.western,
+        mode: AstrologyMode.western,
         title: l10n.homeRectificationCtaTitle,
         subtitle: l10n.homeRectificationCtaSubtitle,
         // Ignoring the tap while one is in flight, rather than hiding or

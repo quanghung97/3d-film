@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/data/synastry/models/responses/synastry_dasha_timeline_response.dart';
 import 'package:lifelight/data/synastry/models/responses/synastry_result_response.dart';
@@ -19,7 +20,7 @@ abstract class SynastryTurnResponse with _$SynastryTurnResponse {
     required SynastryRelationshipIntent relationshipIntent,
 
     /// Western/Vedic calculation chosen for this turn.
-    required SynastryAstrologyMode astrologyMode,
+    required AstrologyMode astrologyMode,
 
     /// Chosen 1y/3y/7y timeline window.
     required SynastryWindowPreset dashaWindowPreset,

@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 
 /// Relationship context selected independently of the astrology engine.
 enum SynastryRelationshipIntent {
@@ -8,14 +9,6 @@ enum SynastryRelationshipIntent {
   friendship,
   @JsonValue('partnership')
   partnership,
-}
-
-/// Calculation system for this reading.
-enum SynastryAstrologyMode {
-  @JsonValue('western')
-  western,
-  @JsonValue('vedic')
-  vedic,
 }
 
 /// Engine-owned window selection; never infer the actual date boundaries.
@@ -122,7 +115,7 @@ final class SynastryTurn {
   final String id;
   final String profileId;
   final SynastryRelationshipIntent relationshipIntent;
-  final SynastryAstrologyMode astrologyMode;
+  final AstrologyMode astrologyMode;
   final SynastryWindowPreset dashaWindowPreset;
   final SynastryTurnStatus status;
   final DateTime createdAt;
@@ -144,7 +137,7 @@ final class SynastryCompatibilityResult {
     required this.synastry,
   });
 
-  final SynastryAstrologyMode mode;
+  final AstrologyMode mode;
   final SynastryPartnerInfo partnerA;
   final SynastryPartnerInfo partnerB;
   final SynastryAshtaKoota ashtaKoota;

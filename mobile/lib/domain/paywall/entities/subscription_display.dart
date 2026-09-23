@@ -1,4 +1,4 @@
-import 'package:lifelight/core/theme/app_astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 
@@ -40,18 +40,18 @@ extension SubscriptionStatusX on StoreSubscriptionStatus {
   };
 }
 
-extension SubscriptionProFeaturesX on AppAstrologyMode {
+extension SubscriptionProFeaturesX on AstrologyMode {
   /// The Pro benefits listed under `INCLUDED PRO FEATURES`. The two Figma
   /// columns name different benefits, so this is the one place where the
   /// mode changes copy rather than artwork.
   List<String> proFeatures(AppLocalizations l10n) => switch (this) {
-    AppAstrologyMode.western => [
+    AstrologyMode.western => [
       l10n.proAskPriestDaily,
       l10n.proExplorePersonalProfiles,
       l10n.proDiscoverSynastry,
       l10n.proFreeBirthChartRectification,
     ],
-    AppAstrologyMode.vedic => [
+    AstrologyMode.vedic => [
       l10n.vedicProUnlimitedAudioReadings,
       l10n.vedicProDeepBirthChartInsights,
       l10n.vedicProPriorityAstrologerSupport,

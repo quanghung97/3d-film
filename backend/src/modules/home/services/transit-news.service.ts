@@ -40,6 +40,7 @@ export interface TransitNewsEventFilters {
   from?: string;
   to?: string;
   timezone?: string;
+  mode?: ConversationMode;
   page?: number;
   limit?: number;
 }
@@ -52,6 +53,7 @@ export interface TransitNewsAspectFilters {
   from?: string;
   to?: string;
   timezone?: string;
+  mode?: ConversationMode;
   page?: number;
   limit?: number;
 }
@@ -132,16 +134,30 @@ export class TransitNewsService {
    * and payload on every view. The filterable `getEvents`/`getAspects` reads
    * are unaffected and keep their own `limit`.
    */
-  async getLatest(userId: string): Promise<TransitNewsResponse> {
+  async getLatest(
+    userId: string,
+    mode?: ConversationMode,
+  ): Promise<TransitNewsResponse> {
     const [events, aspects] = await Promise.all([
-      this.getEvents(userId, { limit: TRANSIT_NEWS_LATEST_LIMIT }),
-      this.getAspects(userId, { limit: TRANSIT_NEWS_LATEST_LIMIT }),
+      this.getEvents(userId, {
+        limit: TRANSIT_NEWS_LATEST_LIMIT,
+        mode,
+        excludePlanets: ['Moon'],
+      }),
+      this.getAspects(userId, { limit: TRANSIT_NEWS_LATEST_LIMIT, mode }),
     ]);
+    // Keep the public latest feed Moon-free even when a partner fails to
+    // honor the exclusion or supplies Moon on either side of a Drishti pair.
+    const visibleEvents = events.events.filter((event) => event.planet !== 'Moon');
+    const visibleAspects = aspects.aspects.filter(
+      (aspect) =>
+        aspect.aspectingPlanet !== 'Moon' && aspect.aspectedPlanet !== 'Moon',
+    );
     return {
-      events: events.events,
-      aspects: aspects.aspects,
+      events: visibleEvents,
+      aspects: visibleAspects,
       asOf: events.asOf,
-      empty: events.empty && aspects.empty,
+      empty: visibleEvents.length === 0 && visibleAspects.length === 0,
     };
   }
 
@@ -166,7 +182,7 @@ export class TransitNewsService {
       from,
       to,
       timezone,
-      mode,
+      mode: filters.mode ?? mode,
       planets: filters.planets,
       excludePlanets: filters.excludePlanets,
       eventTypes: filters.eventTypes,
@@ -198,7 +214,7 @@ export class TransitNewsService {
       from,
       to,
       timezone,
-      mode,
+      mode: filters.mode ?? mode,
       aspectingPlanets: filters.aspectingPlanets,
       aspectedPlanets: filters.aspectedPlanets,
       aspectTypes: filters.aspectTypes,
@@ -355,8 +371,7 @@ export class TransitNewsService {
   /**
    * The reader's own tz + vocabulary mode, from ONE user load — `timezone` and
    * `mode` are read off the same row rather than costing a second query.
-   * Missing user → UTC + vedic, i.e. exactly the response the partner served
-   * before `mode` existed.
+   * Missing user → UTC + western, matching the mobile default.
    */
   private async resolveReader(
     userId: string,
@@ -364,7 +379,7 @@ export class TransitNewsService {
     const user = await this.em.findOne(User, { id: userId });
     return {
       timezone: user?.timezone ?? 'UTC',
-      mode: user?.conversationMode ?? ConversationMode.VEDIC,
+      mode: user?.conversationMode ?? ConversationMode.WESTERN,
     };
   }
 

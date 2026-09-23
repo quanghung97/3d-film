@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -79,6 +81,28 @@ void main() {
       reason: 'western never calls a drishti timing "exact"',
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens a transit detail from the decoded backend payload, then '
+      'returns to the same Home row', (tester) async {
+    final api = await register(FakeTransitApi());
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(HomeKey.transitCard('evt-moon')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.transitDetailSheet), findsOneWidget);
+    expect(
+      tester.widget<Text>(find.byKey(HomeKey.transitDetailInterpretation)).data,
+      contains('Moon'),
+    );
+    expect(api.callCount, 1, reason: 'opening detail must reuse the Home feed');
+    expect(api.lastRequestedMode, AstrologyMode.western);
+
+    await tester.tap(find.byKey(HomeKey.transitDetailClose));
+    await tester.pumpAndSettle();
+    expect(find.byKey(HomeKey.transitDetailSheet), findsNothing);
+    expect(find.byKey(HomeKey.transitCard('evt-moon')), findsOneWidget);
   });
 
   testWidgets('still renders when the backend predates the derived aspect '
@@ -221,11 +245,13 @@ Widget _harness({ThemeData? theme, Locale? locale}) => ScreenUtilPlusInit(
     locale: locale ?? const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
+    navigatorKey: rootNavigatorKey,
     home: Scaffold(
       body: SingleChildScrollView(
         child: BlocProvider<HomeTransitBloc>(
           create: (_) =>
-              sl<HomeTransitBloc>()..add(const HomeTransitEvent.started()),
+              sl<HomeTransitBloc>()
+                ..add(const HomeTransitEvent.started(AstrologyMode.western)),
           child: const HomeTransitOverview(),
         ),
       ),

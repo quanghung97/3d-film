@@ -1,6 +1,6 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
@@ -43,7 +43,7 @@ final class InterpretationDeepDiveRequest {
   /// Optional astrology system under the `mode` query key (`vedic` or
   /// `western`). When absent, the backend applies its default.
   @JsonKey(includeIfNull: false)
-  final ConversationMode? mode;
+  final AstrologyMode? mode;
 
   Map<String, dynamic> toJson() => _$InterpretationDeepDiveRequestToJson(this);
 }

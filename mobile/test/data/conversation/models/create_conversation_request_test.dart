@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/conversation/models/requests/create_conversation_request.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
@@ -9,7 +10,7 @@ void main() {
       clientMessageId: '550e8400-e29b-41d4-a716-446655440000',
       message: 'What should I focus on next?',
       language: 'en',
-      mode: ConversationMode.vedic,
+      mode: AstrologyMode.vedic,
       readingVoice: ReadingVoiceEnum.warmFriend,
       readingLength: ReadingDepthEnum.deep,
       currentLatitude: 10.8231,
