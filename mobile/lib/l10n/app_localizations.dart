@@ -3751,6 +3751,126 @@ abstract class AppLocalizations {
   /// **'Readings remaining: {count}'**
   String synastryRemaining(int count);
 
+  /// No description provided for @synastryScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart Compatibility'**
+  String get synastryScreenTitle;
+
+  /// No description provided for @synastryScreenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare two birth charts under Kundli Milan guidelines to see your celestial alignments.'**
+  String get synastryScreenSubtitle;
+
+  /// No description provided for @synastryOwnChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chart'**
+  String get synastryOwnChartLabel;
+
+  /// No description provided for @synastryPartnerChartLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Their chart'**
+  String get synastryPartnerChartLabel;
+
+  /// No description provided for @synastryAddChartAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get synastryAddChartAction;
+
+  /// No description provided for @synastryFeatureCompatibilityPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility points'**
+  String get synastryFeatureCompatibilityPoints;
+
+  /// No description provided for @synastryFeaturePlanetaryConjunctions.
+  ///
+  /// In en, this message translates to:
+  /// **'Planetary conjunctions'**
+  String get synastryFeaturePlanetaryConjunctions;
+
+  /// No description provided for @synastryFeatureKarmicBonding.
+  ///
+  /// In en, this message translates to:
+  /// **'Spiritual and karmic bonding indicators'**
+  String get synastryFeatureKarmicBonding;
+
+  /// No description provided for @synastryFeatureSealedRemedies.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed Astrologic remedies by The Priest'**
+  String get synastryFeatureSealedRemedies;
+
+  /// No description provided for @synastryHistoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Partners you\'ve checked'**
+  String get synastryHistoryTitle;
+
+  /// Free-tier saved-partner cap; tapping this opens the paywall
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached the {count}-profile limit on the Free plan. Upgrade to add more.'**
+  String synastryProfileCapFree(int count);
+
+  /// Pro-tier saved-partner cap; informational only, must not imply a purchasable slot
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ve reached the {count}-profile limit on the Pro plan.'**
+  String synastryProfileCapPro(int count);
+
+  /// No description provided for @synastryReadingPendingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing'**
+  String get synastryReadingPendingLabel;
+
+  /// No description provided for @synastrySheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a new person'**
+  String get synastrySheetTitle;
+
+  /// No description provided for @synastrySheetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter birth details accurately for precise Ashtakoota compatibility calculations.'**
+  String get synastrySheetSubtitle;
+
+  /// No description provided for @synastryBirthDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of birth'**
+  String get synastryBirthDateLabel;
+
+  /// No description provided for @synastryBirthTimeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Time of birth'**
+  String get synastryBirthTimeLabel;
+
+  /// No description provided for @synastrySaveProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Save partner'**
+  String get synastrySaveProfile;
+
+  /// No description provided for @synastryPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing compatibility...'**
+  String get synastryPendingTitle;
+
+  /// No description provided for @synastryPendingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The Priest is reading both birth charts. You\'ll be notified when it\'s ready.'**
+  String get synastryPendingSubtitle;
+
   /// Message shown to the user when they successfully purchase a Pro plan.
   ///
   /// In en, this message translates to:

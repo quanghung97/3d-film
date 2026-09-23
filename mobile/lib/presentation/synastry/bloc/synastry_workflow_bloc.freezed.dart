@@ -685,7 +685,14 @@ String toString() {
 /// @nodoc
 mixin _$SynastryWorkflowState {
 
- AppBlocStatus get status; List<SynastryProfile> get profiles; SynastryWallet? get wallet; String? get selectedProfileId; SynastryRelationshipIntent? get relationshipIntent; AstrologyMode get astrologyMode; SynastryWindowPreset get windowPreset; bool get isSubmitting; SynastryTurn? get pendingTurn; ApiException? get error;
+/// Loading the tab's partners, wallet and paired readings.
+ AppBlocStatus get status;/// Sending one reading request; independent of [status] and
+/// [createProfileStatus] because all three can be in flight separately.
+ AppBlocStatus get submitStatus;/// Saving a new partner from the one-step sheet.
+ AppBlocStatus get createProfileStatus; List<SynastryProfile> get profiles; SynastryWallet? get wallet; String? get selectedProfileId; SynastryRelationshipIntent? get relationshipIntent; AstrologyMode get astrologyMode; SynastryWindowPreset get windowPreset;/// Newest reading per partner id, paired client-side for the F-03 list.
+ Map<String, SynastryTurn> get latestTurns;/// Id of the partner the last creation saved, so the sheet closes only
+/// after the API confirmed it.
+ String? get profileCreatedId; SynastryTurn? get pendingTurn; ApiException? get error;
 /// Create a copy of SynastryWorkflowState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -697,20 +704,20 @@ $SynastryWorkflowStateCopyWith<SynastryWorkflowState> get copyWith => _$Synastry
 @override
 bool operator ==(Object other) {
   final _this = this as SynastryWorkflowState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryWorkflowState&&(identical(other.status, _this.status) || other.status == _this.status)&&const DeepCollectionEquality().equals(other.profiles, _this.profiles)&&(identical(other.wallet, _this.wallet) || other.wallet == _this.wallet)&&(identical(other.selectedProfileId, _this.selectedProfileId) || other.selectedProfileId == _this.selectedProfileId)&&(identical(other.relationshipIntent, _this.relationshipIntent) || other.relationshipIntent == _this.relationshipIntent)&&(identical(other.astrologyMode, _this.astrologyMode) || other.astrologyMode == _this.astrologyMode)&&(identical(other.windowPreset, _this.windowPreset) || other.windowPreset == _this.windowPreset)&&(identical(other.isSubmitting, _this.isSubmitting) || other.isSubmitting == _this.isSubmitting)&&(identical(other.pendingTurn, _this.pendingTurn) || other.pendingTurn == _this.pendingTurn)&&(identical(other.error, _this.error) || other.error == _this.error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryWorkflowState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.submitStatus, _this.submitStatus) || other.submitStatus == _this.submitStatus)&&(identical(other.createProfileStatus, _this.createProfileStatus) || other.createProfileStatus == _this.createProfileStatus)&&const DeepCollectionEquality().equals(other.profiles, _this.profiles)&&(identical(other.wallet, _this.wallet) || other.wallet == _this.wallet)&&(identical(other.selectedProfileId, _this.selectedProfileId) || other.selectedProfileId == _this.selectedProfileId)&&(identical(other.relationshipIntent, _this.relationshipIntent) || other.relationshipIntent == _this.relationshipIntent)&&(identical(other.astrologyMode, _this.astrologyMode) || other.astrologyMode == _this.astrologyMode)&&(identical(other.windowPreset, _this.windowPreset) || other.windowPreset == _this.windowPreset)&&const DeepCollectionEquality().equals(other.latestTurns, _this.latestTurns)&&(identical(other.profileCreatedId, _this.profileCreatedId) || other.profileCreatedId == _this.profileCreatedId)&&(identical(other.pendingTurn, _this.pendingTurn) || other.pendingTurn == _this.pendingTurn)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 
 @override
 int get hashCode {
   final _this = this as SynastryWorkflowState;
-  return Object.hash(runtimeType,_this.status,const DeepCollectionEquality().hash(_this.profiles),_this.wallet,_this.selectedProfileId,_this.relationshipIntent,_this.astrologyMode,_this.windowPreset,_this.isSubmitting,_this.pendingTurn,_this.error);
+  return Object.hash(runtimeType,_this.status,_this.submitStatus,_this.createProfileStatus,const DeepCollectionEquality().hash(_this.profiles),_this.wallet,_this.selectedProfileId,_this.relationshipIntent,_this.astrologyMode,_this.windowPreset,const DeepCollectionEquality().hash(_this.latestTurns),_this.profileCreatedId,_this.pendingTurn,_this.error);
 }
 
 @override
 String toString() {
   final _this = this as SynastryWorkflowState;
-  return 'SynastryWorkflowState(status: ${_this.status}, profiles: ${_this.profiles}, wallet: ${_this.wallet}, selectedProfileId: ${_this.selectedProfileId}, relationshipIntent: ${_this.relationshipIntent}, astrologyMode: ${_this.astrologyMode}, windowPreset: ${_this.windowPreset}, isSubmitting: ${_this.isSubmitting}, pendingTurn: ${_this.pendingTurn}, error: ${_this.error})';
+  return 'SynastryWorkflowState(status: ${_this.status}, submitStatus: ${_this.submitStatus}, createProfileStatus: ${_this.createProfileStatus}, profiles: ${_this.profiles}, wallet: ${_this.wallet}, selectedProfileId: ${_this.selectedProfileId}, relationshipIntent: ${_this.relationshipIntent}, astrologyMode: ${_this.astrologyMode}, windowPreset: ${_this.windowPreset}, latestTurns: ${_this.latestTurns}, profileCreatedId: ${_this.profileCreatedId}, pendingTurn: ${_this.pendingTurn}, error: ${_this.error})';
 }
 
 
@@ -721,7 +728,7 @@ abstract mixin class $SynastryWorkflowStateCopyWith<$Res>  {
   factory $SynastryWorkflowStateCopyWith(SynastryWorkflowState value, $Res Function(SynastryWorkflowState) _then) = _$SynastryWorkflowStateCopyWithImpl;
 @useResult
 $Res call({
- AppBlocStatus status, List<SynastryProfile> profiles, SynastryWallet? wallet, String? selectedProfileId, SynastryRelationshipIntent? relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset windowPreset, bool isSubmitting, SynastryTurn? pendingTurn, ApiException? error
+ AppBlocStatus status, AppBlocStatus submitStatus, AppBlocStatus createProfileStatus, List<SynastryProfile> profiles, SynastryWallet? wallet, String? selectedProfileId, SynastryRelationshipIntent? relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset windowPreset, Map<String, SynastryTurn> latestTurns, String? profileCreatedId, SynastryTurn? pendingTurn, ApiException? error
 });
 
 
@@ -738,17 +745,20 @@ class _$SynastryWorkflowStateCopyWithImpl<$Res>
 
 /// Create a copy of SynastryWorkflowState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? profiles = null,Object? wallet = freezed,Object? selectedProfileId = freezed,Object? relationshipIntent = freezed,Object? astrologyMode = null,Object? windowPreset = null,Object? isSubmitting = null,Object? pendingTurn = freezed,Object? error = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? submitStatus = null,Object? createProfileStatus = null,Object? profiles = null,Object? wallet = freezed,Object? selectedProfileId = freezed,Object? relationshipIntent = freezed,Object? astrologyMode = null,Object? windowPreset = null,Object? latestTurns = null,Object? profileCreatedId = freezed,Object? pendingTurn = freezed,Object? error = freezed,}) {
   return _then(SynastryWorkflowState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppBlocStatus,submitStatus: null == submitStatus ? _self.submitStatus : submitStatus // ignore: cast_nullable_to_non_nullable
+as AppBlocStatus,createProfileStatus: null == createProfileStatus ? _self.createProfileStatus : createProfileStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,profiles: null == profiles ? _self.profiles : profiles // ignore: cast_nullable_to_non_nullable
 as List<SynastryProfile>,wallet: freezed == wallet ? _self.wallet : wallet // ignore: cast_nullable_to_non_nullable
 as SynastryWallet?,selectedProfileId: freezed == selectedProfileId ? _self.selectedProfileId : selectedProfileId // ignore: cast_nullable_to_non_nullable
 as String?,relationshipIntent: freezed == relationshipIntent ? _self.relationshipIntent : relationshipIntent // ignore: cast_nullable_to_non_nullable
 as SynastryRelationshipIntent?,astrologyMode: null == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
 as AstrologyMode,windowPreset: null == windowPreset ? _self.windowPreset : windowPreset // ignore: cast_nullable_to_non_nullable
-as SynastryWindowPreset,isSubmitting: null == isSubmitting ? _self.isSubmitting : isSubmitting // ignore: cast_nullable_to_non_nullable
-as bool,pendingTurn: freezed == pendingTurn ? _self.pendingTurn : pendingTurn // ignore: cast_nullable_to_non_nullable
+as SynastryWindowPreset,latestTurns: null == latestTurns ? _self.latestTurns : latestTurns // ignore: cast_nullable_to_non_nullable
+as Map<String, SynastryTurn>,profileCreatedId: freezed == profileCreatedId ? _self.profileCreatedId : profileCreatedId // ignore: cast_nullable_to_non_nullable
+as String?,pendingTurn: freezed == pendingTurn ? _self.pendingTurn : pendingTurn // ignore: cast_nullable_to_non_nullable
 as SynastryTurn?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as ApiException?,
   ));
@@ -835,10 +845,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  bool isSubmitting,  SynastryTurn? pendingTurn,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  AppBlocStatus submitStatus,  AppBlocStatus createProfileStatus,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  Map<String, SynastryTurn> latestTurns,  String? profileCreatedId,  SynastryTurn? pendingTurn,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryWorkflowState() when $default != null:
-return $default(_that.status,_that.profiles,_that.wallet,_that.selectedProfileId,_that.relationshipIntent,_that.astrologyMode,_that.windowPreset,_that.isSubmitting,_that.pendingTurn,_that.error);case _:
+return $default(_that.status,_that.submitStatus,_that.createProfileStatus,_that.profiles,_that.wallet,_that.selectedProfileId,_that.relationshipIntent,_that.astrologyMode,_that.windowPreset,_that.latestTurns,_that.profileCreatedId,_that.pendingTurn,_that.error);case _:
   return orElse();
 
 }
@@ -856,10 +866,10 @@ return $default(_that.status,_that.profiles,_that.wallet,_that.selectedProfileId
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  bool isSubmitting,  SynastryTurn? pendingTurn,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  AppBlocStatus submitStatus,  AppBlocStatus createProfileStatus,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  Map<String, SynastryTurn> latestTurns,  String? profileCreatedId,  SynastryTurn? pendingTurn,  ApiException? error)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryWorkflowState():
-return $default(_that.status,_that.profiles,_that.wallet,_that.selectedProfileId,_that.relationshipIntent,_that.astrologyMode,_that.windowPreset,_that.isSubmitting,_that.pendingTurn,_that.error);case _:
+return $default(_that.status,_that.submitStatus,_that.createProfileStatus,_that.profiles,_that.wallet,_that.selectedProfileId,_that.relationshipIntent,_that.astrologyMode,_that.windowPreset,_that.latestTurns,_that.profileCreatedId,_that.pendingTurn,_that.error);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -876,10 +886,10 @@ return $default(_that.status,_that.profiles,_that.wallet,_that.selectedProfileId
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  bool isSubmitting,  SynastryTurn? pendingTurn,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  AppBlocStatus submitStatus,  AppBlocStatus createProfileStatus,  List<SynastryProfile> profiles,  SynastryWallet? wallet,  String? selectedProfileId,  SynastryRelationshipIntent? relationshipIntent,  AstrologyMode astrologyMode,  SynastryWindowPreset windowPreset,  Map<String, SynastryTurn> latestTurns,  String? profileCreatedId,  SynastryTurn? pendingTurn,  ApiException? error)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryWorkflowState() when $default != null:
-return $default(_that.status,_that.profiles,_that.wallet,_that.selectedProfileId,_that.relationshipIntent,_that.astrologyMode,_that.windowPreset,_that.isSubmitting,_that.pendingTurn,_that.error);case _:
+return $default(_that.status,_that.submitStatus,_that.createProfileStatus,_that.profiles,_that.wallet,_that.selectedProfileId,_that.relationshipIntent,_that.astrologyMode,_that.windowPreset,_that.latestTurns,_that.profileCreatedId,_that.pendingTurn,_that.error);case _:
   return null;
 
 }
@@ -891,10 +901,16 @@ return $default(_that.status,_that.profiles,_that.wallet,_that.selectedProfileId
 
 
 class _SynastryWorkflowState implements SynastryWorkflowState {
-  const _SynastryWorkflowState({this.status = AppBlocStatus.initial,  List<SynastryProfile> profiles = const <SynastryProfile>[], this.wallet, this.selectedProfileId, this.relationshipIntent, this.astrologyMode = AstrologyMode.western, this.windowPreset = SynastryWindowPreset.threeYears, this.isSubmitting = false, this.pendingTurn, this.error}): _profiles = profiles;
+  const _SynastryWorkflowState({this.status = AppBlocStatus.initial, this.submitStatus = AppBlocStatus.initial, this.createProfileStatus = AppBlocStatus.initial,  List<SynastryProfile> profiles = const <SynastryProfile>[], this.wallet, this.selectedProfileId, this.relationshipIntent, this.astrologyMode = AstrologyMode.western, this.windowPreset = SynastryWindowPreset.threeYears,  Map<String, SynastryTurn> latestTurns = const <String, SynastryTurn>{}, this.profileCreatedId, this.pendingTurn, this.error}): _profiles = profiles,_latestTurns = latestTurns;
   
 
+/// Loading the tab's partners, wallet and paired readings.
 @override@JsonKey() final  AppBlocStatus status;
+/// Sending one reading request; independent of [status] and
+/// [createProfileStatus] because all three can be in flight separately.
+@override@JsonKey() final  AppBlocStatus submitStatus;
+/// Saving a new partner from the one-step sheet.
+@override@JsonKey() final  AppBlocStatus createProfileStatus;
  final  List<SynastryProfile> _profiles;
 @override@JsonKey() List<SynastryProfile> get profiles {
   if (_profiles is EqualUnmodifiableListView) return _profiles;
@@ -907,7 +923,18 @@ class _SynastryWorkflowState implements SynastryWorkflowState {
 @override final  SynastryRelationshipIntent? relationshipIntent;
 @override@JsonKey() final  AstrologyMode astrologyMode;
 @override@JsonKey() final  SynastryWindowPreset windowPreset;
-@override@JsonKey() final  bool isSubmitting;
+/// Newest reading per partner id, paired client-side for the F-03 list.
+ final  Map<String, SynastryTurn> _latestTurns;
+/// Newest reading per partner id, paired client-side for the F-03 list.
+@override@JsonKey() Map<String, SynastryTurn> get latestTurns {
+  if (_latestTurns is EqualUnmodifiableMapView) return _latestTurns;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_latestTurns);
+}
+
+/// Id of the partner the last creation saved, so the sheet closes only
+/// after the API confirmed it.
+@override final  String? profileCreatedId;
 @override final  SynastryTurn? pendingTurn;
 @override final  ApiException? error;
 
@@ -921,18 +948,18 @@ _$SynastryWorkflowStateCopyWith<_SynastryWorkflowState> get copyWith => __$Synas
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryWorkflowState&&(identical(other.status, status) || other.status == status)&&const DeepCollectionEquality().equals(other.profiles, _profiles)&&(identical(other.wallet, wallet) || other.wallet == wallet)&&(identical(other.selectedProfileId, selectedProfileId) || other.selectedProfileId == selectedProfileId)&&(identical(other.relationshipIntent, relationshipIntent) || other.relationshipIntent == relationshipIntent)&&(identical(other.astrologyMode, astrologyMode) || other.astrologyMode == astrologyMode)&&(identical(other.windowPreset, windowPreset) || other.windowPreset == windowPreset)&&(identical(other.isSubmitting, isSubmitting) || other.isSubmitting == isSubmitting)&&(identical(other.pendingTurn, pendingTurn) || other.pendingTurn == pendingTurn)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryWorkflowState&&(identical(other.status, status) || other.status == status)&&(identical(other.submitStatus, submitStatus) || other.submitStatus == submitStatus)&&(identical(other.createProfileStatus, createProfileStatus) || other.createProfileStatus == createProfileStatus)&&const DeepCollectionEquality().equals(other.profiles, _profiles)&&(identical(other.wallet, wallet) || other.wallet == wallet)&&(identical(other.selectedProfileId, selectedProfileId) || other.selectedProfileId == selectedProfileId)&&(identical(other.relationshipIntent, relationshipIntent) || other.relationshipIntent == relationshipIntent)&&(identical(other.astrologyMode, astrologyMode) || other.astrologyMode == astrologyMode)&&(identical(other.windowPreset, windowPreset) || other.windowPreset == windowPreset)&&const DeepCollectionEquality().equals(other.latestTurns, _latestTurns)&&(identical(other.profileCreatedId, profileCreatedId) || other.profileCreatedId == profileCreatedId)&&(identical(other.pendingTurn, pendingTurn) || other.pendingTurn == pendingTurn)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,status,const DeepCollectionEquality().hash(_profiles),wallet,selectedProfileId,relationshipIntent,astrologyMode,windowPreset,isSubmitting,pendingTurn,error);
+    return Object.hash(runtimeType,status,submitStatus,createProfileStatus,const DeepCollectionEquality().hash(_profiles),wallet,selectedProfileId,relationshipIntent,astrologyMode,windowPreset,const DeepCollectionEquality().hash(_latestTurns),profileCreatedId,pendingTurn,error);
 }
 
 @override
 String toString() {
-    return 'SynastryWorkflowState(status: $status, profiles: $profiles, wallet: $wallet, selectedProfileId: $selectedProfileId, relationshipIntent: $relationshipIntent, astrologyMode: $astrologyMode, windowPreset: $windowPreset, isSubmitting: $isSubmitting, pendingTurn: $pendingTurn, error: $error)';
+    return 'SynastryWorkflowState(status: $status, submitStatus: $submitStatus, createProfileStatus: $createProfileStatus, profiles: $profiles, wallet: $wallet, selectedProfileId: $selectedProfileId, relationshipIntent: $relationshipIntent, astrologyMode: $astrologyMode, windowPreset: $windowPreset, latestTurns: $latestTurns, profileCreatedId: $profileCreatedId, pendingTurn: $pendingTurn, error: $error)';
 }
 
 
@@ -943,7 +970,7 @@ abstract mixin class _$SynastryWorkflowStateCopyWith<$Res> implements $SynastryW
   factory _$SynastryWorkflowStateCopyWith(_SynastryWorkflowState value, $Res Function(_SynastryWorkflowState) _then) = __$SynastryWorkflowStateCopyWithImpl;
 @override @useResult
 $Res call({
- AppBlocStatus status, List<SynastryProfile> profiles, SynastryWallet? wallet, String? selectedProfileId, SynastryRelationshipIntent? relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset windowPreset, bool isSubmitting, SynastryTurn? pendingTurn, ApiException? error
+ AppBlocStatus status, AppBlocStatus submitStatus, AppBlocStatus createProfileStatus, List<SynastryProfile> profiles, SynastryWallet? wallet, String? selectedProfileId, SynastryRelationshipIntent? relationshipIntent, AstrologyMode astrologyMode, SynastryWindowPreset windowPreset, Map<String, SynastryTurn> latestTurns, String? profileCreatedId, SynastryTurn? pendingTurn, ApiException? error
 });
 
 
@@ -960,17 +987,20 @@ class __$SynastryWorkflowStateCopyWithImpl<$Res>
 
 /// Create a copy of SynastryWorkflowState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? profiles = null,Object? wallet = freezed,Object? selectedProfileId = freezed,Object? relationshipIntent = freezed,Object? astrologyMode = null,Object? windowPreset = null,Object? isSubmitting = null,Object? pendingTurn = freezed,Object? error = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? submitStatus = null,Object? createProfileStatus = null,Object? profiles = null,Object? wallet = freezed,Object? selectedProfileId = freezed,Object? relationshipIntent = freezed,Object? astrologyMode = null,Object? windowPreset = null,Object? latestTurns = null,Object? profileCreatedId = freezed,Object? pendingTurn = freezed,Object? error = freezed,}) {
   return _then(_SynastryWorkflowState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppBlocStatus,submitStatus: null == submitStatus ? _self.submitStatus : submitStatus // ignore: cast_nullable_to_non_nullable
+as AppBlocStatus,createProfileStatus: null == createProfileStatus ? _self.createProfileStatus : createProfileStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,profiles: null == profiles ? _self._profiles : profiles // ignore: cast_nullable_to_non_nullable
 as List<SynastryProfile>,wallet: freezed == wallet ? _self.wallet : wallet // ignore: cast_nullable_to_non_nullable
 as SynastryWallet?,selectedProfileId: freezed == selectedProfileId ? _self.selectedProfileId : selectedProfileId // ignore: cast_nullable_to_non_nullable
 as String?,relationshipIntent: freezed == relationshipIntent ? _self.relationshipIntent : relationshipIntent // ignore: cast_nullable_to_non_nullable
 as SynastryRelationshipIntent?,astrologyMode: null == astrologyMode ? _self.astrologyMode : astrologyMode // ignore: cast_nullable_to_non_nullable
 as AstrologyMode,windowPreset: null == windowPreset ? _self.windowPreset : windowPreset // ignore: cast_nullable_to_non_nullable
-as SynastryWindowPreset,isSubmitting: null == isSubmitting ? _self.isSubmitting : isSubmitting // ignore: cast_nullable_to_non_nullable
-as bool,pendingTurn: freezed == pendingTurn ? _self.pendingTurn : pendingTurn // ignore: cast_nullable_to_non_nullable
+as SynastryWindowPreset,latestTurns: null == latestTurns ? _self._latestTurns : latestTurns // ignore: cast_nullable_to_non_nullable
+as Map<String, SynastryTurn>,profileCreatedId: freezed == profileCreatedId ? _self.profileCreatedId : profileCreatedId // ignore: cast_nullable_to_non_nullable
+as String?,pendingTurn: freezed == pendingTurn ? _self.pendingTurn : pendingTurn // ignore: cast_nullable_to_non_nullable
 as SynastryTurn?,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as ApiException?,
   ));

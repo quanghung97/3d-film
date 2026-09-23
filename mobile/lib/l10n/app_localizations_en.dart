@@ -2212,5 +2212,74 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get synastryScreenTitle => 'Chart Compatibility';
+
+  @override
+  String get synastryScreenSubtitle =>
+      'Compare two birth charts under Kundli Milan guidelines to see your celestial alignments.';
+
+  @override
+  String get synastryOwnChartLabel => 'Your chart';
+
+  @override
+  String get synastryPartnerChartLabel => 'Their chart';
+
+  @override
+  String get synastryAddChartAction => 'Add';
+
+  @override
+  String get synastryFeatureCompatibilityPoints => 'Compatibility points';
+
+  @override
+  String get synastryFeaturePlanetaryConjunctions => 'Planetary conjunctions';
+
+  @override
+  String get synastryFeatureKarmicBonding =>
+      'Spiritual and karmic bonding indicators';
+
+  @override
+  String get synastryFeatureSealedRemedies =>
+      'Sealed Astrologic remedies by The Priest';
+
+  @override
+  String get synastryHistoryTitle => 'Partners you\'ve checked';
+
+  @override
+  String synastryProfileCapFree(int count) {
+    return 'You\'ve reached the $count-profile limit on the Free plan. Upgrade to add more.';
+  }
+
+  @override
+  String synastryProfileCapPro(int count) {
+    return 'You\'ve reached the $count-profile limit on the Pro plan.';
+  }
+
+  @override
+  String get synastryReadingPendingLabel => 'Analyzing';
+
+  @override
+  String get synastrySheetTitle => 'Add a new person';
+
+  @override
+  String get synastrySheetSubtitle =>
+      'Enter birth details accurately for precise Ashtakoota compatibility calculations.';
+
+  @override
+  String get synastryBirthDateLabel => 'Date of birth';
+
+  @override
+  String get synastryBirthTimeLabel => 'Time of birth';
+
+  @override
+  String get synastrySaveProfile => 'Save partner';
+
+  @override
+  String get synastryPendingTitle => 'Analyzing compatibility...';
+
+  @override
+  String get synastryPendingSubtitle =>
+      'The Priest is reading both birth charts. You\'ll be notified when it\'s ready.';
+
+  @override
   String get welcomeToPro => 'Welcome to Lifelight Pro';
 }

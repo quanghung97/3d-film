@@ -28,15 +28,25 @@ class SynastryScreen extends StatelessWidget {
     final bloc = context.read<SynastryWorkflowBloc>();
     await AppBottomSheet.show<void>(
       context: context,
-      builder: (sheetContext) => BlocProvider.value(
-        value: context.read<AddressSearchBloc>(),
-        child: SynastryProfileSheet(
-          onSave: (input, window) {
-            bloc
+      builder: (_) => MultiBlocProvider(
+        providers: [
+          BlocProvider.value(value: context.read<AddressSearchBloc>()),
+          BlocProvider.value(value: bloc),
+        ],
+        // Creation is asynchronous, so the sheet closes on the confirmed
+        // result rather than on the tap: a rejected save keeps the entered
+        // birth data on screen next to its error.
+        child: BlocListener<SynastryWorkflowBloc, SynastryWorkflowState>(
+          listenWhen: (previous, current) =>
+              previous.profileCreatedId != current.profileCreatedId &&
+              current.profileCreatedId != null,
+          listener: (listenerContext, _) =>
+              Navigator.of(listenerContext).pop(),
+          child: SynastryProfileSheet(
+            onSave: (input, window) => bloc
               ..add(SynastryWorkflowEvent.windowSelected(window))
-              ..add(SynastryWorkflowEvent.profileCreated(input));
-            Navigator.of(sheetContext).pop();
-          },
+              ..add(SynastryWorkflowEvent.profileCreated(input)),
+          ),
         ),
       ),
     );

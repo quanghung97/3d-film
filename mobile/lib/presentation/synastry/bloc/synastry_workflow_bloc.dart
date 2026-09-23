@@ -32,7 +32,6 @@ class SynastryWorkflowBloc
 
   final ISynastryRepository _repository;
   var _loadVersion = 0;
-  bool _submitting = false;
 
   Future<void> _onLoad(
     SynastryWorkflowEvent event,
@@ -50,11 +49,14 @@ class SynastryWorkflowBloc
       final profiles = profilesAndWallet[0] as List<SynastryProfile>;
       final wallet = profilesAndWallet[1] as SynastryWallet;
       final selectedId = state.selectedProfileId;
+      final latestTurns = await _loadLatestTurns();
+      if (emit.isDone || requestVersion != _loadVersion) return;
       emit(
         state.copyWith(
           status: AppBlocStatus.success,
           profiles: profiles,
           wallet: wallet,
+          latestTurns: latestTurns,
           selectedProfileId:
               profiles.any(
                 (p) =>
@@ -77,6 +79,26 @@ class SynastryWorkflowBloc
           error: ApiException.error(error, stackTrace),
         ),
       );
+    }
+  }
+
+  /// Newest reading per partner, paired from the first page of readings.
+  ///
+  /// The list is a supporting detail of the partner list, so a failure here
+  /// leaves the partners and wallet usable rather than failing the whole tab.
+  Future<Map<String, SynastryTurn>> _loadLatestTurns() async {
+    try {
+      final page = await _repository.getTurns();
+      final latest = <String, SynastryTurn>{};
+      for (final turn in page.turns) {
+        final current = latest[turn.profileId];
+        if (current == null || turn.createdAt.isAfter(current.createdAt)) {
+          latest[turn.profileId] = turn;
+        }
+      }
+      return latest;
+    } on Object {
+      return const {};
     }
   }
 
@@ -112,13 +134,12 @@ class SynastryWorkflowBloc
     SynastryWorkflowSubmissionRequested event,
     Emitter<SynastryWorkflowState> emit,
   ) async {
-    if (_submitting || !state.canSubmit) return;
+    if (state.isSubmitting || !state.canSubmit) return;
     final profileId = state.selectedProfileId!;
     final intent = state.relationshipIntent!;
     final mode = state.astrologyMode;
     final window = state.windowPreset;
-    _submitting = true;
-    emit(state.copyWith(isSubmitting: true, error: null));
+    emit(state.copyWith(submitStatus: AppBlocStatus.loading, error: null));
     try {
       final pending = await _repository.submitTurn(
         profileId: profileId,
@@ -127,20 +148,23 @@ class SynastryWorkflowBloc
         windowPreset: window,
       );
       if (emit.isDone) return;
-      emit(state.copyWith(isSubmitting: false, pendingTurn: pending));
+      emit(
+        state.copyWith(
+          submitStatus: AppBlocStatus.success,
+          pendingTurn: pending,
+        ),
+      );
     } on ApiException catch (error) {
       if (emit.isDone) return;
-      emit(state.copyWith(isSubmitting: false, error: error));
+      emit(state.copyWith(submitStatus: AppBlocStatus.failure, error: error));
     } catch (error, stackTrace) {
       if (emit.isDone) return;
       emit(
         state.copyWith(
-          isSubmitting: false,
+          submitStatus: AppBlocStatus.failure,
           error: ApiException.error(error, stackTrace),
         ),
       );
-    } finally {
-      _submitting = false;
     }
   }
 
@@ -148,23 +172,43 @@ class SynastryWorkflowBloc
     SynastryWorkflowProfileCreated event,
     Emitter<SynastryWorkflowState> emit,
   ) async {
+    if (state.isCreatingProfile) return;
+    emit(
+      state.copyWith(
+        createProfileStatus: AppBlocStatus.loading,
+        profileCreatedId: null,
+        error: null,
+      ),
+    );
     try {
       final profile = await _repository.createProfile(event.input);
       if (emit.isDone) return;
       emit(
         state.copyWith(
+          createProfileStatus: AppBlocStatus.success,
           profiles: [profile, ...state.profiles],
           selectedProfileId: profile.id,
+          profileCreatedId: profile.id,
           wallet: await _repository.getWallet(),
           error: null,
         ),
       );
     } on ApiException catch (error) {
       if (emit.isDone) return;
-      emit(state.copyWith(error: error));
+      emit(
+        state.copyWith(
+          createProfileStatus: AppBlocStatus.failure,
+          error: error,
+        ),
+      );
     } catch (error, stackTrace) {
       if (emit.isDone) return;
-      emit(state.copyWith(error: ApiException.error(error, stackTrace)));
+      emit(
+        state.copyWith(
+          createProfileStatus: AppBlocStatus.failure,
+          error: ApiException.error(error, stackTrace),
+        ),
+      );
     }
   }
 

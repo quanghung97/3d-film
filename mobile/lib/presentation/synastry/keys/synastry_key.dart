@@ -24,8 +24,29 @@ abstract final class SynastryKey {
   static const lettersEmpty = ValueKey<String>('synastry.lettersEmpty');
   static const lettersLoading = ValueKey<String>('synastry.lettersLoading');
 
+  // F-01 tab shell and chart pair.
+  static const title = ValueKey<String>('synastry.title');
+  static const subtitle = ValueKey<String>('synastry.subtitle');
+  static const ownChart = ValueKey<String>('synastry.ownChart');
+  static const partnerChart = ValueKey<String>('synastry.partnerChart');
+  static const featurePanel = ValueKey<String>('synastry.featurePanel');
+
+  // F-03 saved partner list.
+  static const profileList = ValueKey<String>('synastry.profileList');
+  static const profileListHeading = ValueKey<String>(
+    'synastry.profileListHeading',
+  );
+  static const profileCapBanner = ValueKey<String>('synastry.profileCapBanner');
+
+  // F-05 pending.
+  static const pendingTitle = ValueKey<String>('synastry.pendingTitle');
+
   static ValueKey<String> profile(String id) =>
       ValueKey<String>('synastry.profile.$id');
+
+  /// Status line of one saved partner row in the F-03 list.
+  static ValueKey<String> profileStatus(String id) =>
+      ValueKey<String>('synastry.profileStatus.$id');
   static ValueKey<String> intent(String id) =>
       ValueKey<String>('synastry.intent.$id');
   static ValueKey<String> addressResult(int id) =>

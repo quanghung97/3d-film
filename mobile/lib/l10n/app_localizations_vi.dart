@@ -2208,5 +2208,74 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get synastryScreenTitle => 'Tương hợp bản đồ sao';
+
+  @override
+  String get synastryScreenSubtitle =>
+      'So sánh hai bản đồ sao theo nguyên tắc Kundli Milan để thấy sự hòa hợp thiên thể của bạn.';
+
+  @override
+  String get synastryOwnChartLabel => 'Bản đồ sao của bạn';
+
+  @override
+  String get synastryPartnerChartLabel => 'Bản đồ sao của họ';
+
+  @override
+  String get synastryAddChartAction => 'Thêm';
+
+  @override
+  String get synastryFeatureCompatibilityPoints => 'Điểm tương hợp';
+
+  @override
+  String get synastryFeaturePlanetaryConjunctions => 'Sự hội hợp hành tinh';
+
+  @override
+  String get synastryFeatureKarmicBonding =>
+      'Các chỉ số gắn kết tâm linh và nghiệp duyên';
+
+  @override
+  String get synastryFeatureSealedRemedies =>
+      'Các liệu pháp chiêm tinh được niêm phong bởi The Priest';
+
+  @override
+  String get synastryHistoryTitle => 'Người đã xem tương hợp';
+
+  @override
+  String synastryProfileCapFree(int count) {
+    return 'Bạn đã đạt giới hạn $count người của gói Free. Nâng cấp để thêm người mới.';
+  }
+
+  @override
+  String synastryProfileCapPro(int count) {
+    return 'Bạn đã đạt giới hạn $count người của gói Pro.';
+  }
+
+  @override
+  String get synastryReadingPendingLabel => 'Đang phân tích';
+
+  @override
+  String get synastrySheetTitle => 'Thêm người mới';
+
+  @override
+  String get synastrySheetSubtitle =>
+      'Nhập chính xác thông tin sinh để tính toán tương hợp Ashtakoota chuẩn xác.';
+
+  @override
+  String get synastryBirthDateLabel => 'Ngày sinh';
+
+  @override
+  String get synastryBirthTimeLabel => 'Giờ sinh';
+
+  @override
+  String get synastrySaveProfile => 'Lưu người này';
+
+  @override
+  String get synastryPendingTitle => 'Đang phân tích tương hợp...';
+
+  @override
+  String get synastryPendingSubtitle =>
+      'The Priest đang đọc hai bản đồ sao. Bạn sẽ nhận thông báo khi hoàn tất.';
+
+  @override
   String get welcomeToPro => 'Chào mừng bạn đến với Lifelight Pro';
 }
