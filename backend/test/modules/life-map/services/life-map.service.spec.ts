@@ -163,6 +163,41 @@ describe('LifeMapService', () => {
   });
 
   describe('getOrGenerate — cache + generation', () => {
+    it('forwards each generated text delta to the streaming caller', async () => {
+      entitlement.getTier.mockResolvedValue('pro');
+      em.findOne.mockImplementation((entity: any) => {
+        if (entity === User)
+          return Promise.resolve(user({ accessMode: 'life_map' }));
+        if (entity === Interpretation) return Promise.resolve(null);
+        return Promise.resolve(null);
+      });
+      vedic.deepDive.mockReturnValue(
+        deepDiveStream([
+          { kind: 'text_delta', event: { content: 'first' } },
+          { kind: 'text_delta', event: { content: ' second' } },
+        ]),
+      );
+      const deltas: string[] = [];
+
+      await service.getOrGenerate(
+        'u1',
+        {
+          domain: InterpretationDomain.SUMMARY,
+          scope: TimeScope.DAY,
+          date: new Date('2026-09-22'),
+        },
+        (content) => {
+          deltas.push(content);
+        },
+      );
+
+      expect(deltas).toEqual([
+        'Focus this day interpretation for the summary domain on the period beginning 2026-09-22.\n\n',
+        'first',
+        ' second',
+      ]);
+    });
+
     it('cache miss → deepDive called with mapped topic + customerId; result persisted; second call returns cached (no 2nd deepDive)', async () => {
       entitlement.getTier.mockResolvedValue('pro');
       em.findOne.mockImplementation((entity: any) => {

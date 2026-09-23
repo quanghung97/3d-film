@@ -16,8 +16,8 @@ abstract class InterpretationApi {
   factory InterpretationApi(@Named(DioScope.main) Dio dio) = _InterpretationApi;
 
   /// Gets a cached-or-generated interpretation for one domain. The shared
-  /// Dio interceptor supplies `Accept-Language`; mode, persona, and language
-  /// are intentionally omitted from this current mobile request.
+  /// Dio interceptor supplies `Accept-Language`; reading style and length are
+  /// resolved from the authenticated user by the backend.
   @GET('/interpretations')
   Future<ApiResponse<InterpretationResponse>> getInterpretation(
     @Queries() InterpretationDeepDiveRequest request,

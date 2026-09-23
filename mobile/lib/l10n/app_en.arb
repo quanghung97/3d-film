@@ -1066,5 +1066,7 @@
   "journalResetSuccessTitle": "Your PIN Has Been Reset",
   "journalResetSuccessDescription": "Your new PIN is ready. You can now open your journal with it.",
   "journalResetSuccessSettingsDescription": "Your journal PIN has been updated. Use your new PIN the next time you unlock your journal.",
-  "journalBackToSettings": "Back to Settings"
+  "journalBackToSettings": "Back to Settings",
+
+  "userNotAuthenticated": "User not authenticated"
 }

@@ -1,3 +1,4 @@
+import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
@@ -105,6 +106,9 @@ abstract class AuthUserResponse with _$AuthUserResponse {
     /// Nullable authoritative `next_required_checkpoint`; never inferred locally.
     @JsonKey(name: 'next_required_checkpoint')
     OnboardingCheckpoint? nextRequiredCheckpoint,
+
+    /// Nullable `mode` for the conversation.
+    @JsonKey(name: 'mode') ConversationMode? mode,
   }) = _AuthUserResponse;
 
   factory AuthUserResponse.fromJson(Map<String, dynamic> json) =>
@@ -144,6 +148,7 @@ extension AuthUserResponseMapping on AuthUserResponse {
       profileSubmittedAt: profileSubmittedAt,
       lastSubmittedCheckpoint: lastSubmittedCheckpoint,
       nextRequiredCheckpoint: nextRequiredCheckpoint,
+      mode: mode,
     );
   }
 }

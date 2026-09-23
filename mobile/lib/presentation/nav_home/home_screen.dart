@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/common/widgets/refresh_wrapper.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -32,8 +33,14 @@ class HomeScreen extends StatelessWidget {
     BuildContext context,
     InterpretationDomain interest,
   ) {
+    final user = context.read<AuthBloc>().state.user;
+    if (user == null) {
+      AppToast.error(message: l10n.userNotAuthenticated);
+      return;
+    }
+
     context.read<InterpretationDeepDiveBloc>().add(
-      InterpretationDeepDiveEvent.domainChanged(domain: interest),
+      InterpretationDeepDiveEvent.domainChanged(domain: interest, user: user),
     );
   }
 

@@ -1828,4 +1828,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get journalBackToSettings => 'Quay lại Cài đặt';
+
+  @override
+  String get userNotAuthenticated => 'Người dùng chưa xác thực';
 }

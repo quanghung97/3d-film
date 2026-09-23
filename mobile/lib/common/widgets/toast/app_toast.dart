@@ -171,6 +171,22 @@ class AppToast extends StatelessWidget {
     );
   }
 
+  static void error({
+    required String message,
+    String? title,
+
+    Duration duration = const Duration(seconds: 3),
+    Key? messageKey,
+  }) {
+    show(
+      message: message,
+      title: title,
+      type: AppToastType.error,
+      duration: duration,
+      messageKey: messageKey,
+    );
+  }
+
   TextStyle _titleTextStyle(BuildContext context) => context
       .textTheme
       .body

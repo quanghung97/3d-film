@@ -5,7 +5,11 @@ import { Test } from '@nestjs/testing';
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { InterpretationController } from '@/modules/life-map/controllers/interpretation.controller';
 import { LifeMapService } from '@/modules/life-map/services/life-map.service';
-import { InterpretationDomain, TimeScope } from '@/modules/life-map/enums';
+import {
+  InterpretationDomain,
+  LifeMapMode,
+  TimeScope,
+} from '@/modules/life-map/enums';
 
 describe('InterpretationController', () => {
   let controller: InterpretationController;
@@ -66,5 +70,62 @@ describe('InterpretationController', () => {
     expect(args.scope).toBe(TimeScope.MONTH);
     expect(args.date.toISOString().slice(0, 10)).toBe('2026-08-22');
     expect(service.getOrGenerate).toHaveBeenCalledWith('u1', args);
+  });
+
+  it('streams text deltas before the terminal interpretation', async () => {
+    service.getOrGenerate.mockImplementationOnce(
+      async (_userId: string, _args: unknown, onTextDelta: Function) => {
+        await onTextDelta('first');
+        await onTextDelta(' second');
+        return {
+          domain: InterpretationDomain.SUMMARY,
+          timeScope: TimeScope.DAY,
+          scopeDate: new Date('2026-09-22T00:00:00.000Z'),
+          mode: LifeMapMode.WESTERN,
+          interpretationStyle: 'beginner_friendly',
+          interpretationLength: 'brief',
+          content: 'first second',
+          generatedAt: new Date('2026-09-22T08:00:00.000Z'),
+        };
+      },
+    );
+    const writes: string[] = [];
+    const listeners = new Map<string, Function>();
+    const response = {
+      writableEnded: false,
+      destroyed: false,
+      writeHead: jest.fn(),
+      write: jest.fn((chunk: string) => {
+        writes.push(chunk);
+        return true;
+      }),
+      end: jest.fn(),
+      on: jest.fn((event: string, listener: Function) => {
+        listeners.set(event, listener);
+      }),
+      once: jest.fn(),
+      removeListener: jest.fn(),
+    };
+
+    await controller.streamInterpretation(
+      'u1',
+      {
+        domain: InterpretationDomain.SUMMARY,
+        scope: TimeScope.DAY,
+        date: '2026-09-22',
+        mode: LifeMapMode.WESTERN,
+      },
+      response as any,
+    );
+
+    expect(response.writeHead).toHaveBeenCalledWith(
+      200,
+      expect.objectContaining({ 'Content-Type': 'text/event-stream' }),
+    );
+    expect(writes[1]).toContain('"kind":"text_delta"');
+    expect(writes[2]).toContain('"content":" second"');
+    expect(writes[3]).toContain('"kind":"done"');
+    expect(response.end).toHaveBeenCalled();
+    expect(listeners.has('close')).toBe(true);
   });
 });

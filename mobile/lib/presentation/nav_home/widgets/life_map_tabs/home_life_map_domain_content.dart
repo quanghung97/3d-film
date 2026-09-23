@@ -7,6 +7,7 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/gen/assets.gen.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 
@@ -18,8 +19,6 @@ class HomeLifeMapDomainContent extends StatelessWidget {
     return BlocBuilder<InterpretationDeepDiveBloc, InterpretationDeepDiveState>(
       buildWhen: (previous, current) => previous != current,
       builder: (context, state) {
-        final currentInterpretation = state.currentInterpretation;
-
         return SizedBox(
           key: HomeKey.lifeMapDomainContent,
           width: double.infinity,
@@ -49,8 +48,13 @@ class HomeLifeMapDomainContent extends StatelessWidget {
                 ).copyWith(bottom: 104.h, top: 16.h),
                 width: double.infinity,
                 child: AppStreamingMarkdown(
-                  text: currentInterpretation?.content ?? '',
-                  revealText: false,
+                  text: state.currentContent,
+                  isStreaming: state.isBusy,
+                  revealText: state.isBusy,
+                  waitingLabel: AppLocalizations.of(
+                    context,
+                  )!.conversationDetailChartGuidanceLabel,
+                  indicatorColor: context.appColors.text.onPrimary,
                   styleSheet: _markdownStyle(context),
                 ),
               ),

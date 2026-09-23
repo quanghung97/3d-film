@@ -753,5 +753,7 @@
   "journalResetSuccessTitle": "Đã đặt lại mã PIN",
   "journalResetSuccessDescription": "Mã PIN mới đã sẵn sàng. Bạn có thể dùng mã này để mở nhật ký.",
   "journalResetSuccessSettingsDescription": "Mã PIN nhật ký đã được cập nhật. Hãy dùng mã PIN mới trong lần mở khóa nhật ký tiếp theo.",
-  "journalBackToSettings": "Quay lại Cài đặt"
+  "journalBackToSettings": "Quay lại Cài đặt",
+
+  "userNotAuthenticated": "Người dùng chưa xác thực"
 }
