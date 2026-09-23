@@ -1,5 +1,4 @@
 import { Injectable } from '@nestjs/common';
-import { EntityManager } from '@mikro-orm/postgresql';
 import { I18nService } from 'nestjs-i18n';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
 
@@ -7,8 +6,6 @@ import { SqsJob } from '@common/sqs/decorators';
 import { SqsJobHandler } from '@common/sqs/interfaces';
 import { FirebaseService } from '@common/firebase/firebase.service';
 import { DeviceTokenService } from '@/modules/notifications/services/device-token.service';
-import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
-import { SYNASTRY_TEASER_MAX } from '@/modules/synastry/constants';
 
 const DEAD_TOKEN_CODES = new Set([
   'messaging/registration-token-not-registered',
@@ -43,11 +40,8 @@ export type SendNotificationCommand = {
   /**
    * IDENTIFIERS + PRIMITIVES ONLY — never AI/user-generated content. This
    * payload is durable (SQS) and a terminal failure copies it verbatim into
-   * the unencrypted `worker_failed_jobs.payload` column, so content must be
-   * loaded by the handler at send time instead. `turnId` (a synastry turn id)
-   * is the one recognized content-bearing identifier today: when present,
-   * `handle()` resolves the narrative preview from `synastry_turns.result_text`
-   * (encrypted at rest) and merges it into `args` before localizing.
+   * the unencrypted `worker_failed_jobs.payload` column. Synastry carries only
+   * a turn identifier; the push does not include any reading content.
    */
   args: Record<string, unknown>;
   /**
@@ -99,34 +93,13 @@ export class SendNotificationJob implements SqsJobHandler {
     private readonly firebase: FirebaseService,
     private readonly deviceTokenService: DeviceTokenService,
     private readonly i18n: I18nService,
-    private readonly em: EntityManager,
     @InjectPinoLogger(SendNotificationJob.name)
     private readonly logger: PinoLogger,
   ) {}
 
   async handle(payload: SendNotificationCommand): Promise<void> {
-    const { firebase, deviceTokenService, i18n, em, logger } = this;
-    const { userId, lang, titleKey, bodyKey, data } = payload;
-    let { args } = payload;
-
-    // Synastry notifications carry only `turnId` (an identifier) in the
-    // durable payload — resolve the narrative preview from its encrypted
-    // source HERE, at send time, so the content never sits in SQS / DLQ.
-    if (typeof args.turnId === 'string') {
-      const turn = await em.findOne(SynastryTurn, { id: args.turnId });
-      if (!turn) {
-        // Source row missing/deleted by send time: terminal no-op — log and
-        // ack (return normally), do NOT throw (would retry → DLQ).
-        logger.warn(
-          `notification: synastry turn ${args.turnId} not found — skipping send`,
-        );
-        return;
-      }
-      args = {
-        ...args,
-        preview: (turn.resultText ?? '').slice(0, SYNASTRY_TEASER_MAX),
-      };
-    }
+    const { firebase, deviceTokenService, i18n } = this;
+    const { userId, lang, titleKey, bodyKey, data, args } = payload;
 
     // 1. Localize title/body from the i18n keys carried in the command (in-memory).
     const title = i18n.translate<string, string>(titleKey, { lang, args });

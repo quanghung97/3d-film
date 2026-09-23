@@ -211,7 +211,12 @@ describe('NotificationService', () => {
       expect(dispatch).toHaveBeenCalledWith(
         'notification',
         expect.objectContaining({
-          data: expect.objectContaining({ turnId: 'turn-9' }),
+          data: {
+            type: NotificationType.SYNASTRY_ANSWERED,
+            notificationId: 'notif-2',
+            turnId: 'turn-9',
+          },
+          args: { turnId: 'turn-9' },
         }),
         { lane: 'normal' },
       );

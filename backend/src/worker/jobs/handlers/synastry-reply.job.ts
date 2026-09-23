@@ -131,9 +131,8 @@ export class SynastryReplyJob implements SqsJobHandler {
         type: NotificationType.SYNASTRY_ANSWERED,
         titleKey: 'notifications.synastry-answered.title',
         bodyKey: 'notifications.synastry-answered.body',
-        // IDENTIFIER ONLY — the narrative is CONTENT and must not ride the
-        // durable SQS payload. The notification worker resolves the preview
-        // from `synastry_turns.result_text` at send time.
+        // IDENTIFIER ONLY — sealed reading content must never be sent in a
+        // push, whether the recipient has Free or Pro access.
         args: { turnId: turn.id },
       });
     } catch (err) {

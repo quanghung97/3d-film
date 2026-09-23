@@ -189,8 +189,8 @@ export class NotificationService {
     dto.type = entity.type;
 
     // Strip the internal i18n snapshot (titleKey/bodyKey/args) from the
-    // client-facing extras. `args` is the interpolation bag (may carry preview
-    // text etc.) and is not forwarded as-is, but its `turnId` is the deep-link
+    // client-facing extras. `args` is the interpolation bag and is not
+    // forwarded as-is, but its `turnId` is the deep-link
     // identifier the client needs to route with, so it's merged into the
     // extras (an explicit caller-set `data.turnId` wins). Omit `data` entirely
     // when nothing remains.

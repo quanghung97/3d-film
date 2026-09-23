@@ -95,9 +95,8 @@ describe('SynastryReplyJob', () => {
     expect(turn.answeredAt).toBeDefined();
     expect(wallet.refund).not.toHaveBeenCalled();
     expect(outbox.enqueue).not.toHaveBeenCalled();
-    // The narrative CONTENT must never ride in the durable SQS payload — only
-    // the turnId (an identifier) goes; the notification worker resolves the
-    // preview from the encrypted source at send time.
+    // The sealed narrative never rides in the SQS payload or the push body;
+    // only the turn identifier is passed for in-app navigation.
     expect(notifications.sendToUser).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'u1',
@@ -105,6 +104,9 @@ describe('SynastryReplyJob', () => {
         args: { turnId: 't1' },
       }),
     );
+    expect(
+      JSON.stringify(notifications.sendToUser.mock.calls[0][0]),
+    ).not.toContain('Hello world');
   });
 
   it('success after a Pro entitlement drop persists the answer as locked', async () => {
@@ -118,9 +120,13 @@ describe('SynastryReplyJob', () => {
     };
     const user: any = { id: 'u1', language: 'en' };
     const vedic = {
-      compatibilityNarrative: jest.fn().mockReturnValue(
-        narrativeStream([{ kind: 'text_delta', event: { content: 'Hello' } }]),
-      ),
+      compatibilityNarrative: jest
+        .fn()
+        .mockReturnValue(
+          narrativeStream([
+            { kind: 'text_delta', event: { content: 'Hello' } },
+          ]),
+        ),
     };
     const synastryWallet = { id: 'w1', contentLocked: true };
     const em = makeEm(turn, user, synastryWallet);
@@ -147,9 +153,13 @@ describe('SynastryReplyJob', () => {
       { id: 'w1', contentLocked: false },
     );
     const vedic = {
-      compatibilityNarrative: jest.fn().mockReturnValue(
-        narrativeStream([{ kind: 'text_delta', event: { content: 'Hello' } }]),
-      ),
+      compatibilityNarrative: jest
+        .fn()
+        .mockReturnValue(
+          narrativeStream([
+            { kind: 'text_delta', event: { content: 'Hello' } },
+          ]),
+        ),
     };
 
     await build(em, vedic).handle({ turnId: 't1' });

@@ -17,11 +17,11 @@
   },
   "synastry-answered": {
     "title": "Bài xem bói Cung hoàng đạo",
-    "body": "Bài xem bói cặp đôi của bạn đã sẵn sàng: {{preview}}…"
+    "body": "Bài xem tương hợp của bạn đã sẵn sàng. Mở lá thư để xem nội dung."
   },
   "synastry-failed": {
     "title": "Không thể tạo bài xem bói Cung hoàng đạo",
-    "body": "Lần này chúng tôi chưa tạo được bài xem bói cặp đôi cho \"{{preview}}\". Lượt synastry của bạn đã được hoàn lại vào hồ bơi."
+    "body": "Lần này chúng tôi chưa tạo được bài xem tương hợp. Lượt xem Synastry của bạn đã được hoàn lại."
   },
   "aha-moment-ready": {
     "title": "Góc nhìn đầu tiên đã sẵn sàng",

@@ -17,11 +17,11 @@
   },
   "synastry-answered": {
     "title": "Your Synastry Reading",
-    "body": "Your compatibility reading is ready: {{preview}}…"
+    "body": "Your compatibility reading is ready. Open your letter to see it."
   },
   "synastry-failed": {
     "title": "Your Synastry Reading Couldn't Be Generated",
-    "body": "We couldn't generate your compatibility reading for \"{{preview}}\" this time. Your synastry turn has been returned to your pool."
+    "body": "We couldn't generate your compatibility reading this time. Your synastry turn has been returned to your pool."
   },
   "aha-moment-ready": {
     "title": "Your First Insight Is Ready",
