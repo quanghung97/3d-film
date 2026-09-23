@@ -126,6 +126,58 @@ class SynastryScreen extends StatelessWidget {
                 child: SynastryFeaturePanel(),
               )
             else ...[
+              // F-04 runs chart pair -> goal -> CTA once a partner is chosen,
+              // and keeps the saved list underneath. With none chosen there is
+              // nothing to aim at, so only the list shows.
+              if (state.selectedProfileId != null) ...[
+                Text(
+                  l10n.synastryIntentLabel,
+                  style: typography.body.compact.copyWith(
+                    color: colors.text.base.white,
+                  ),
+                ),
+                SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: 8.w,
+                  runSpacing: 8.h,
+                  children: [
+                    for (final intent in SynastryRelationshipIntent.values)
+                      KeyedSubtree(
+                        key: SynastryKey.intent(intent.name),
+                        child: AppChip(
+                          label: switch (intent) {
+                            SynastryRelationshipIntent.love =>
+                              l10n.synastryIntentLove,
+                            SynastryRelationshipIntent.friendship =>
+                              l10n.synastryIntentFriendship,
+                            SynastryRelationshipIntent.partnership =>
+                              l10n.synastryIntentPartnership,
+                          },
+                          selected: state.relationshipIntent == intent,
+                          // These chips sit on the tab's dark ground, not on
+                          // a light sheet like the chip's default assumes.
+                          unselectedLabelColor: colors.text.base.white,
+                          onTap: () => context.read<SynastryWorkflowBloc>().add(
+                            SynastryWorkflowEvent.intentSelected(intent),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                SizedBox(height: AppSpacing.xl),
+                AppButton(
+                  label: l10n.synastrySubmit,
+                  buttonKey: SynastryKey.submit,
+                  size: AppButtonSize.l,
+                  enabled: state.canSubmit,
+                  onPressed: state.canSubmit
+                      ? () => context.read<SynastryWorkflowBloc>().add(
+                          const SynastryWorkflowEvent.submissionRequested(),
+                        )
+                      : null,
+                ),
+                SizedBox(height: AppSpacing.xl),
+              ],
               SynastryProfileList(
                 state: state,
                 onSelect: (id) => context.read<SynastryWorkflowBloc>().add(
@@ -139,51 +191,6 @@ class SynastryScreen extends StatelessWidget {
                 buttonKey: SynastryKey.lettersButton,
                 variant: AppButtonVariant.link,
                 onPressed: () => context.push(Routes.synastryLetters),
-              ),
-            ],
-            if (state.profiles.isNotEmpty) ...[
-              SizedBox(height: AppSpacing.xl),
-              Text(
-                l10n.synastryIntentLabel,
-                style: typography.body.compact.copyWith(
-                  color: colors.text.base.white,
-                ),
-              ),
-              Wrap(
-                spacing: 8.w,
-                runSpacing: 8.h,
-                children: [
-                  for (final intent in SynastryRelationshipIntent.values)
-                    KeyedSubtree(
-                      key: SynastryKey.intent(intent.name),
-                      child: AppChip(
-                        label: switch (intent) {
-                          SynastryRelationshipIntent.love =>
-                            l10n.synastryIntentLove,
-                          SynastryRelationshipIntent.friendship =>
-                            l10n.synastryIntentFriendship,
-                          SynastryRelationshipIntent.partnership =>
-                            l10n.synastryIntentPartnership,
-                        },
-                        selected: state.relationshipIntent == intent,
-                        onTap: () => context.read<SynastryWorkflowBloc>().add(
-                          SynastryWorkflowEvent.intentSelected(intent),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-              SizedBox(height: AppSpacing.xl),
-              AppButton(
-                label: l10n.synastrySubmit,
-                buttonKey: SynastryKey.submit,
-                size: AppButtonSize.l,
-                enabled: state.canSubmit,
-                onPressed: state.canSubmit
-                    ? () => context.read<SynastryWorkflowBloc>().add(
-                        const SynastryWorkflowEvent.submissionRequested(),
-                      )
-                    : null,
               ),
             ],
             if (wallet != null)

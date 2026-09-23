@@ -138,6 +138,37 @@ void main() {
       expect(partnerCell.data, 'Anjali');
     });
 
+    testWidgets('the goal chips appear only once a partner is selected', (
+      tester,
+    ) async {
+      await _mount(tester, _Repository()..withProfiles = true);
+
+      expect(
+        find.byKey(SynastryKey.intent('love')),
+        findsNothing,
+        reason: 'no partner is selected yet, so there is nothing to aim at',
+      );
+
+      await tester.tap(find.byKey(SynastryKey.profile('p1')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(SynastryKey.intent('love')), findsOneWidget);
+    });
+
+    testWidgets('a selected partner puts the CTA above the saved list', (
+      tester,
+    ) async {
+      await _mount(tester, _Repository()..withProfiles = true);
+      await tester.tap(find.byKey(SynastryKey.profile('p1')));
+      await tester.pumpAndSettle();
+
+      // F-04 runs chart pair -> goal -> CTA, with the saved list below it.
+      final cta = tester.getRect(find.byKey(SynastryKey.submit));
+      final list = tester.getRect(find.byKey(SynastryKey.profileListHeading));
+
+      expect(cta.top, lessThan(list.top));
+    });
+
     testWidgets('the reading starts only once a partner and intent are set', (
       tester,
     ) async {
@@ -145,14 +176,21 @@ void main() {
         tester,
         _Repository()..withProfiles = true);
 
-      await _revealSubmit(tester);
       expect(
-        tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap,
-        isNull,
+        find.byKey(SynastryKey.submit),
+        findsNothing,
+        reason: 'the CTA arrives with the goal, once a partner is selected',
       );
 
       await tester.tap(find.byKey(SynastryKey.profile('p1')));
       await tester.pumpAndSettle();
+      await _revealSubmit(tester);
+      expect(
+        tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap,
+        isNull,
+        reason: 'a partner without a goal cannot start a reading',
+      );
+
       await tester.tap(find.byKey(SynastryKey.intent('love')));
       await tester.pumpAndSettle();
       await _revealSubmit(tester);

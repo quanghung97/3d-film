@@ -53,9 +53,13 @@ void main() {
     bloc.add(const SynastryWorkflowEvent.started());
     await tester.pumpAndSettle();
 
-    await _revealSubmit(tester);
-    expect(tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap, isNull);
+    expect(
+      find.byKey(SynastryKey.submit),
+      findsNothing,
+      reason: 'F-04 only offers the CTA once a partner is selected',
+    );
     await tester.tap(find.byKey(SynastryKey.profile('p1')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(SynastryKey.intent('love')));
     await tester.pumpAndSettle();
     await _revealSubmit(tester);
@@ -83,8 +87,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<InkWell>(find.byKey(SynastryKey.profile('p1'))).onTap, isNull);
-    await _revealSubmit(tester);
-    expect(tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap, isNull);
+    expect(
+      find.byKey(SynastryKey.submit),
+      findsNothing,
+      reason: 'a locked partner cannot be selected, so no CTA is offered',
+    );
   });
 }
 
