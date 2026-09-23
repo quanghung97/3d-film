@@ -1,6 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
-import { SynastryCompatibilityType } from '../enums';
+import {
+  SynastryAstrologyMode,
+  SynastryDashaWindowPreset,
+  SynastryRelationshipIntent,
+} from '../enums';
 
 /** `POST /synastry` body — spend a turn against a saved partner profile. */
 export class CreateTurnDto {
@@ -9,11 +13,27 @@ export class CreateTurnDto {
   @IsNotEmpty()
   profileId!: string;
 
+  @ApiProperty({
+    enum: SynastryRelationshipIntent,
+    example: SynastryRelationshipIntent.LOVE,
+  })
+  @IsEnum(SynastryRelationshipIntent)
+  relationshipIntent!: SynastryRelationshipIntent;
+
   @ApiPropertyOptional({
-    enum: SynastryCompatibilityType,
-    example: SynastryCompatibilityType.VEDIC,
+    enum: SynastryAstrologyMode,
+    default: SynastryAstrologyMode.WESTERN,
   })
   @IsOptional()
-  @IsEnum(SynastryCompatibilityType)
-  compatibilityType?: SynastryCompatibilityType;
+  @IsEnum(SynastryAstrologyMode)
+  astrologyMode: SynastryAstrologyMode = SynastryAstrologyMode.WESTERN;
+
+  @ApiPropertyOptional({
+    enum: SynastryDashaWindowPreset,
+    default: SynastryDashaWindowPreset.THREE_YEARS,
+  })
+  @IsOptional()
+  @IsEnum(SynastryDashaWindowPreset)
+  dashaWindowPreset: SynastryDashaWindowPreset =
+    SynastryDashaWindowPreset.THREE_YEARS;
 }

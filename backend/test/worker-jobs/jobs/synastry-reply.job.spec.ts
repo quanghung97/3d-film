@@ -61,7 +61,7 @@ describe('SynastryReplyJob', () => {
       userId: 'u1',
       status: SynastryTurnStatus.PENDING,
       compatibilityId: 'comp-1',
-      compatibilityType: 'vedic',
+      astrologyMode: 'vedic',
     };
     const user: any = { id: 'u1', language: 'en' };
     const em = makeEm(turn, user);
@@ -106,7 +106,7 @@ describe('SynastryReplyJob', () => {
       userId: 'u1',
       status: SynastryTurnStatus.PENDING,
       compatibilityId: 'comp-1',
-      compatibilityType: 'vedic',
+      astrologyMode: 'vedic',
     };
     const user: any = { id: 'u1', language: 'en' };
     const em = makeEm(turn, user);

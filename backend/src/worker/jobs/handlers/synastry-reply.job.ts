@@ -77,7 +77,7 @@ export class SynastryReplyJob implements SqsJobHandler {
     try {
       const request = {
         compatibilityId: turn.compatibilityId,
-        mode: turn.compatibilityType as 'vedic' | 'western',
+        mode: turn.astrologyMode as 'vedic' | 'western',
         language,
       };
       for await (const ev of this.vedic.compatibilityNarrative(request)) {

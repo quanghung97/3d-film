@@ -8,7 +8,7 @@ import { SynastryProfile } from '@/modules/synastry/entities/synastry-profile.en
 import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
 import {
   SynastryTurnStatus,
-  SynastryCompatibilityType,
+  SynastryAstrologyMode,
 } from '@/modules/synastry/enums';
 import {
   SYNASTRY_TEASER_MAX,
@@ -121,7 +121,9 @@ describe('SynastryService', () => {
     it('success: spends, computes compatibility, persists a pending turn, dispatches', async () => {
       const dto = {
         profileId: 'p1',
-        compatibilityType: SynastryCompatibilityType.VEDIC,
+        relationshipIntent: 'love',
+        astrologyMode: SynastryAstrologyMode.VEDIC,
+        dashaWindowPreset: '3y',
       };
       const result = await service.sendTurn('u1', dto);
 
@@ -239,6 +241,31 @@ describe('SynastryService', () => {
       expect(result.result?.ashtaKoota.scores).toHaveLength(8);
       expect(result.result?.ashtaKoota.maxTotal).toBe(36);
       expect(result.dashaTimeline).toBeDefined();
+    });
+
+    it('persists the selected relationship intent, current astrology mode, and reading range', async () => {
+      await service.sendTurn('u1', {
+        profileId: 'p1',
+        relationshipIntent: 'love',
+        astrologyMode: 'western',
+        dashaWindowPreset: '7y',
+      });
+
+      expect(vedic.createCompatibility).toHaveBeenCalledWith(
+        expect.objectContaining({ mode: 'western' }),
+      );
+      expect(vedic.getDashaTimeline).toHaveBeenCalledWith(
+        expect.objectContaining({ windowPreset: '7y', mode: 'western' }),
+      );
+      expect(em.create).toHaveBeenCalledWith(
+        SynastryTurn,
+        expect.objectContaining({
+          relationshipIntent: 'love',
+          astrologyMode: 'western',
+          dashaWindowPreset: '7y',
+        }),
+        expect.anything(),
+      );
     });
 
     it('keeps the turn valid when dasha timeline fails (best-effort)', async () => {
@@ -372,7 +399,9 @@ describe('SynastryService', () => {
       id: 't1',
       userId: 'u1',
       profileId: 'p1',
-      compatibilityType: 'vedic',
+      relationshipIntent: 'love',
+      astrologyMode: 'vedic',
+      dashaWindowPreset: '3y',
       status: SynastryTurnStatus.ANSWERED_SEALED,
       resultText: 'secret full answer for the sealed turn',
       createdAt: new Date('2024-01-01'),
@@ -381,7 +410,9 @@ describe('SynastryService', () => {
       id: 't2',
       userId: 'u1',
       profileId: 'p1',
-      compatibilityType: 'vedic',
+      relationshipIntent: 'love',
+      astrologyMode: 'vedic',
+      dashaWindowPreset: '3y',
       status: SynastryTurnStatus.ANSWERED_OPENED,
       resultText: 'revealed answer',
       createdAt: new Date('2024-01-02'),

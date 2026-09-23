@@ -16,8 +16,12 @@ import type {
 import { SynastryWalletService } from './synastry-wallet.service';
 import { SynastryProfile } from '../entities/synastry-profile.entity';
 import { SynastryTurn } from '../entities/synastry-turn.entity';
-import { SynastryTurnStatus, SynastryCompatibilityType } from '../enums';
-import { SynastryProfileGender } from '../enums';
+import {
+  SynastryAstrologyMode,
+  SynastryDashaWindowPreset,
+  SynastryProfileGender,
+  SynastryTurnStatus,
+} from '../enums';
 import {
   CreateProfileDto,
   CreateTurnDto,
@@ -71,8 +75,9 @@ export class SynastryService {
     // Spend first (AUTH-003 / QUOTA-001 thrown here before any external call).
     const wallet = await this.wallet.spend(userId);
 
-    const compatibilityType =
-      dto.compatibilityType ?? SynastryCompatibilityType.VEDIC;
+    const astrologyMode = dto.astrologyMode ?? SynastryAstrologyMode.WESTERN;
+    const dashaWindowPreset =
+      dto.dashaWindowPreset ?? SynastryDashaWindowPreset.THREE_YEARS;
 
     // core-vedic only accepts `sexualOrientation` when `gender === 'other'`
     // (vedic-partner-rest-api.md §3 / SDK proto); forwarding it for any other
@@ -105,7 +110,7 @@ export class SynastryService {
           gender: profile.gender as PartnerGender,
           ...orientation,
         },
-        mode: compatibilityType,
+        mode: astrologyMode,
       }));
     } catch (e) {
       // Compatibility is the primary payload; chart resolution or the external
@@ -136,8 +141,8 @@ export class SynastryService {
       dashaTimeline = await this.vedic.getDashaTimeline({
         partnerAChartId: ref.chartId,
         partnerBChartId: bChart.id,
-        mode: compatibilityType,
-        windowPreset: '3y',
+        mode: astrologyMode,
+        windowPreset: dashaWindowPreset,
       });
     } catch (e) {
       this.logger.warn(`synastry dasha timeline skipped: ${e}`);
@@ -150,7 +155,9 @@ export class SynastryService {
         walletId: wallet.id,
         profileId: profile.id,
         compatibilityId,
-        compatibilityType,
+        relationshipIntent: dto.relationshipIntent,
+        astrologyMode,
+        dashaWindowPreset,
         status: SynastryTurnStatus.PENDING,
         result,
         dashaTimeline,

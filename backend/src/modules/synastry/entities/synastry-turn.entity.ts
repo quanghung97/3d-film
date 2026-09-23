@@ -1,7 +1,12 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
 import { EncryptedType } from '@common/database/encrypted.type';
-import { SynastryTurnStatus } from '../enums';
+import {
+  SynastryAstrologyMode,
+  SynastryDashaWindowPreset,
+  SynastryRelationshipIntent,
+  SynastryTurnStatus,
+} from '../enums';
 
 /**
  * SYNASTRY_TURN — one synastry request, answered asynchronously by the
@@ -13,17 +18,19 @@ import { SynastryTurnStatus } from '../enums';
  * No DB-level FK — `wallet_id`/`profile_id` are uuid columns with indexes only
  * (FK convention). `compatibility_id` is core-vedic's saved pairing id.
  *
- * `result` (structured ashtaKoota + synastry from `/partner/compatibility`) and
- * `dashaTimeline` (best-effort) are stored as plaintext jsonb — they are
- * compatibility scores, not PII, and are safe to return (unlike the encrypted
- * `resultText` narrative).
+ * `relationshipIntent`, `astrologyMode`, and `dashaWindowPreset` snapshot the
+ * user's request. The structured result/timeline remain JSONB; response access
+ * is controlled separately from persistence.
  */
 export class SynastryTurn extends BaseEntity {
   userId!: string;
   walletId!: string;
   profileId!: string;
   compatibilityId!: string;
-  compatibilityType!: string;
+  relationshipIntent!: SynastryRelationshipIntent;
+  astrologyMode: SynastryAstrologyMode = SynastryAstrologyMode.WESTERN;
+  dashaWindowPreset: SynastryDashaWindowPreset =
+    SynastryDashaWindowPreset.THREE_YEARS;
   status: SynastryTurnStatus = SynastryTurnStatus.PENDING;
   /** Encrypted at rest (PRIN-006) — never returned as plaintext to a client. */
   resultText?: string;
@@ -48,9 +55,19 @@ export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
     walletId: { type: 'uuid', fieldName: 'wallet_id' },
     profileId: { type: 'uuid', fieldName: 'profile_id' },
     compatibilityId: { type: 'text', fieldName: 'compatibility_id' },
-    compatibilityType: {
+    relationshipIntent: {
       type: 'string',
-      fieldName: 'compatibility_type',
+      fieldName: 'relationship_intent',
+    },
+    astrologyMode: {
+      type: 'string',
+      fieldName: 'astrology_mode',
+      default: SynastryAstrologyMode.WESTERN,
+    },
+    dashaWindowPreset: {
+      type: 'string',
+      fieldName: 'dasha_window_preset',
+      default: SynastryDashaWindowPreset.THREE_YEARS,
     },
     status: {
       type: 'string',

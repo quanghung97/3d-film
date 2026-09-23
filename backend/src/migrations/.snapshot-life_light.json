@@ -8356,6 +8356,23 @@
           "enumItems": [],
           "mappedType": "datetime"
         },
+        "astrology_mode": {
+          "name": "astrology_mode",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": "'western'",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
         "compatibility_id": {
           "name": "compatibility_id",
           "type": "text",
@@ -8372,23 +8389,6 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "text"
-        },
-        "compatibility_type": {
-          "name": "compatibility_type",
-          "type": "varchar(255)",
-          "unsigned": false,
-          "autoincrement": false,
-          "primary": false,
-          "nullable": false,
-          "unique": false,
-          "length": 255,
-          "precision": null,
-          "scale": null,
-          "default": null,
-          "comment": null,
-          "collation": null,
-          "enumItems": [],
-          "mappedType": "string"
         },
         "created_at": {
           "name": "created_at",
@@ -8441,6 +8441,23 @@
           "enumItems": [],
           "mappedType": "json"
         },
+        "dasha_window_preset": {
+          "name": "dasha_window_preset",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": "'3y'",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
         "deleted_at": {
           "name": "deleted_at",
           "type": "timestamptz(6)",
@@ -8491,6 +8508,23 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "uuid"
+        },
+        "relationship_intent": {
+          "name": "relationship_intent",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
         },
         "result": {
           "name": "result",
