@@ -53,10 +53,12 @@ void main() {
     bloc.add(const SynastryWorkflowEvent.started());
     await tester.pumpAndSettle();
 
+    await _revealSubmit(tester);
     expect(tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap, isNull);
     await tester.tap(find.byKey(SynastryKey.profile('p1')));
     await tester.tap(find.byKey(SynastryKey.intent('love')));
     await tester.pumpAndSettle();
+    await _revealSubmit(tester);
     expect(tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap, isNotNull);
     await tester.tap(find.byKey(SynastryKey.submit));
     await tester.pump();
@@ -81,8 +83,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.widget<InkWell>(find.byKey(SynastryKey.profile('p1'))).onTap, isNull);
+    await _revealSubmit(tester);
     expect(tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap, isNull);
   });
+}
+
+
+/// The CTA sits below the fold once the screen carries Figma's top band, so
+/// bring it into the tree before reading it.
+Future<void> _revealSubmit(WidgetTester tester) async {
+  await tester.dragUntilVisible(
+    find.byKey(SynastryKey.submit),
+    find.byKey(SynastryKey.screen),
+    const Offset(0, -200),
+  );
+  await tester.pumpAndSettle();
 }
 
 Widget _harness(SynastryWorkflowBloc bloc, AddressSearchBloc search) =>

@@ -41,6 +41,22 @@ void main() {
 
       expect(find.byKey(SynastryKey.profileSheet), findsOneWidget);
     });
+
+    testWidgets('leaves the Figma top-bar gap above the title', (tester) async {
+      await _mount(tester, _Repository());
+
+      final screen = tester.getRect(find.byKey(SynastryKey.screen));
+      final title = tester.getRect(find.byKey(SynastryKey.title));
+
+      // Figma stacks a 44pt status bar and a 63pt top bar above the content
+      // frame's own 12pt padding. SafeArea covers the status bar, so the top
+      // bar's 63pt has to be spacing the screen supplies itself.
+      expect(
+        title.top - screen.top,
+        greaterThanOrEqualTo(70),
+        reason: 'the title must clear the Figma top-bar band',
+      );
+    });
   });
 
   group('F-03 saved partners', () {

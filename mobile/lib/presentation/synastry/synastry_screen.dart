@@ -22,6 +22,10 @@ import 'package:lifelight/presentation/synastry/widgets/synastry_feature_panel.d
 import 'package:lifelight/presentation/synastry/widgets/synastry_profile_list.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_profile_sheet.dart';
 
+/// Height of Figma's `top-bar` frame (`I412:4401;393:2361`), which sits
+/// between the status bar and the content column and renders empty.
+const _figmaTopBarHeight = 63.0;
+
 /// Synastry tab: saved partner, relationship intent and submitted readings.
 class SynastryScreen extends StatelessWidget {
   const SynastryScreen({super.key});
@@ -82,9 +86,12 @@ class SynastryScreen extends StatelessWidget {
 
         return ListView(
           key: SynastryKey.screen,
+          // Figma stacks a 44pt status bar and a 63pt top bar above the
+          // content frame's own 12pt padding. `SafeArea` already covers the
+          // status bar, so the top bar's band is spacing this screen supplies.
           padding: EdgeInsets.fromLTRB(
             AppSpacing.lg,
-            AppSpacing.md,
+            AppSpacing.md + _figmaTopBarHeight,
             AppSpacing.lg,
             AppSpacing.xl,
           ),
