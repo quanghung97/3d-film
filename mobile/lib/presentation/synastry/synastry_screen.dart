@@ -13,11 +13,13 @@ import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
-import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_chart_pair.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_feature_panel.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_profile_list.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_profile_sheet.dart';
 
 /// Synastry tab: saved partner, relationship intent and submitted readings.
@@ -52,6 +54,17 @@ class SynastryScreen extends StatelessWidget {
     );
   }
 
+  /// The selected partner, resolved from [state.selectedProfileId], or null
+  /// when none is selected.
+  SynastryProfile? _selectedProfile(SynastryWorkflowState state) {
+    final id = state.selectedProfileId;
+    if (id == null) return null;
+    for (final profile in state.profiles) {
+      if (profile.id == id) return profile;
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -59,97 +72,91 @@ class SynastryScreen extends StatelessWidget {
     final typography = AppTypography.of(context);
 
     return BlocBuilder<SynastryWorkflowBloc, SynastryWorkflowState>(
-        builder: (context, state) {
-          if (state.status.isLoading && state.profiles.isEmpty) {
-            return const Center(
-              child: AppCircularProgress(key: SynastryKey.loading),
-            );
-          }
-          final wallet = state.wallet;
-          return ListView(
-            key: SynastryKey.screen,
-            padding: EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-            children: [
-              SizedBox(height: AppSpacing.xl),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.bottomNavSynastry,
-                      style: typography.title.medium.copyWith(
-                        color: colors.text.base.white,
-                      ),
-                    ),
-                  ),
-                  AppButton(
-                    label: l10n.bottomNavSynastry,
-                    buttonKey: SynastryKey.lettersButton,
-                    variant: AppButtonVariant.link,
-                    onPressed: () => context.push(Routes.synastryLetters),
-                  ),
-                ],
+      builder: (context, state) {
+        if (state.status.isLoading && state.profiles.isEmpty) {
+          return const Center(
+            child: AppCircularProgress(key: SynastryKey.loading),
+          );
+        }
+        final wallet = state.wallet;
+
+        return ListView(
+          key: SynastryKey.screen,
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.md,
+            AppSpacing.lg,
+            AppSpacing.xl,
+          ),
+          children: [
+            Text(
+              l10n.synastryScreenTitle,
+              key: SynastryKey.title,
+              textAlign: TextAlign.center,
+              style: typography.body.text1Intrinsic.medium.copyWith(
+                color: colors.text.base.white,
               ),
+            ),
+            SizedBox(height: AppSpacing.sm),
+            Text(
+              l10n.synastryScreenSubtitle,
+              key: SynastryKey.subtitle,
+              textAlign: TextAlign.center,
+              style: typography.body.text5Intrinsic128.copyWith(
+                color: colors.text.base.whiteSecondary,
+              ),
+            ),
+            SizedBox(height: AppSpacing.xl),
+            SynastryChartPair(
+              partner: _selectedProfile(state),
+              canAddPartner: wallet?.canCreateProfile == true,
+              onAddPartner: () => _addProfile(context),
+            ),
+            SizedBox(height: AppSpacing.xl),
+            if (state.profiles.isEmpty)
+              const KeyedSubtree(
+                key: SynastryKey.emptyProfiles,
+                child: SynastryFeaturePanel(),
+              )
+            else ...[
+              SynastryProfileList(
+                state: state,
+                onSelect: (id) => context.read<SynastryWorkflowBloc>().add(
+                  SynastryWorkflowEvent.profileSelected(id),
+                ),
+              ),
+              // Figma has no frame for this entry, but S-10-02 is only
+              // reachable from here and from a notification, so keep it.
+              AppButton(
+                label: l10n.bottomNavSynastry,
+                buttonKey: SynastryKey.lettersButton,
+                variant: AppButtonVariant.link,
+                onPressed: () => context.push(Routes.synastryLetters),
+              ),
+            ],
+            if (state.profiles.isNotEmpty) ...[
               SizedBox(height: AppSpacing.xl),
-              if (state.profiles.isEmpty)
-                Text(
-                  l10n.synastryEmptyProfiles,
-                  key: SynastryKey.emptyProfiles,
-                  style: typography.body.compact.copyWith(
-                    color: colors.text.base.whiteSecondary,
-                  ),
-                )
-              else
-                ...state.profiles.map(
-                  (profile) => Padding(
-                    padding: EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: AppButton(
-                      label: profile.name,
-                      buttonKey: SynastryKey.profile(profile.id),
-                      variant: state.selectedProfileId == profile.id
-                          ? AppButtonVariant.primary
-                          : AppButtonVariant.secondary,
-                      enabled: profile.status == SynastryProfileStatus.active,
-                      onPressed: profile.status == SynastryProfileStatus.active
-                          ? () => context.read<SynastryWorkflowBloc>().add(
-                                SynastryWorkflowEvent.profileSelected(profile.id),
-                              )
-                          : null,
-                    ),
-                  ),
+              Text(
+                l10n.synastryIntentLabel,
+                style: typography.body.compact.copyWith(
+                  color: colors.text.base.white,
                 ),
-              if (wallet?.canCreateProfile == true)
-                Padding(
-                  padding: EdgeInsets.only(top: AppSpacing.md),
-                  child: AppButton(
-                    label: l10n.synastryAddProfile,
-                    buttonKey: SynastryKey.addProfile,
-                    variant: AppButtonVariant.outline,
-                    onPressed: () => _addProfile(context),
-                  ),
-                ),
-              if (wallet?.tier == SynastryTier.free &&
-                  wallet?.canCreateProfile == false &&
-                  state.profiles.isEmpty)
-                AppButton(
-                  label: l10n.synastryAddProfile,
-                  buttonKey: SynastryKey.addProfile,
-                  onPressed: () => _addProfile(context),
-                ),
-              if (state.profiles.isNotEmpty) ...[
-                SizedBox(height: AppSpacing.xl),
-                Text(l10n.synastryIntentLabel,
-                    style: typography.body.compact.copyWith(
-                      color: colors.text.base.white,
-                    )),
-                Wrap(spacing: 8.w, runSpacing: 8.h, children: [
+              ),
+              Wrap(
+                spacing: 8.w,
+                runSpacing: 8.h,
+                children: [
                   for (final intent in SynastryRelationshipIntent.values)
                     KeyedSubtree(
                       key: SynastryKey.intent(intent.name),
                       child: AppChip(
                         label: switch (intent) {
-                          SynastryRelationshipIntent.love => l10n.synastryIntentLove,
-                          SynastryRelationshipIntent.friendship => l10n.synastryIntentFriendship,
-                          SynastryRelationshipIntent.partnership => l10n.synastryIntentPartnership,
+                          SynastryRelationshipIntent.love =>
+                            l10n.synastryIntentLove,
+                          SynastryRelationshipIntent.friendship =>
+                            l10n.synastryIntentFriendship,
+                          SynastryRelationshipIntent.partnership =>
+                            l10n.synastryIntentPartnership,
                         },
                         selected: state.relationshipIntent == intent,
                         onTap: () => context.read<SynastryWorkflowBloc>().add(
@@ -157,42 +164,44 @@ class SynastryScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                ]),
-                SizedBox(height: AppSpacing.xl),
-                AppButton(
-                  label: l10n.synastrySubmit,
-                  buttonKey: SynastryKey.submit,
-                  enabled: state.canSubmit,
-                  onPressed: state.canSubmit
-                      ? () => context.read<SynastryWorkflowBloc>().add(
-                          const SynastryWorkflowEvent.submissionRequested(),
-                        )
-                      : null,
-                ),
-              ],
-              if (wallet != null)
-                Padding(
-                  padding: EdgeInsets.only(top: AppSpacing.lg),
-                  child: Text(
-                    l10n.synastryRemaining(wallet.turnsRemaining),
-                    style: typography.body.compact.copyWith(
-                      color: colors.text.base.whiteSecondary,
-                    ),
-                  ),
-                ),
-          if (state.isSubmitting || state.pendingTurn != null)
-                const AppCircularProgress(key: SynastryKey.pending),
-              if (state.error != null)
-                Text(
-                  state.error!.displayError(l10n),
-                  key: SynastryKey.error,
-                  style: typography.body.compact.copyWith(
-                    color: colors.status.error,
-                  ),
-                ),
+                ],
+              ),
+              SizedBox(height: AppSpacing.xl),
+              AppButton(
+                label: l10n.synastrySubmit,
+                buttonKey: SynastryKey.submit,
+                size: AppButtonSize.l,
+                enabled: state.canSubmit,
+                onPressed: state.canSubmit
+                    ? () => context.read<SynastryWorkflowBloc>().add(
+                        const SynastryWorkflowEvent.submissionRequested(),
+                      )
+                    : null,
+              ),
             ],
-          );
-        },
+            if (wallet != null)
+              Padding(
+                padding: EdgeInsets.only(top: AppSpacing.lg),
+                child: Text(
+                  l10n.synastryRemaining(wallet.turnsRemaining),
+                  style: typography.body.compact.copyWith(
+                    color: colors.text.base.whiteSecondary,
+                  ),
+                ),
+              ),
+            if (state.isSubmitting || state.pendingTurn != null)
+              const AppCircularProgress(key: SynastryKey.pending),
+            if (state.error != null)
+              Text(
+                state.error!.displayError(l10n),
+                key: SynastryKey.error,
+                style: typography.body.compact.copyWith(
+                  color: colors.status.error,
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
