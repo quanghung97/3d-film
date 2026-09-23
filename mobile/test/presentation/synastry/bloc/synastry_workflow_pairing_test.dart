@@ -51,6 +51,50 @@ void main() {
     expect(ready.latestTurnFor('p1'), isNull);
   });
 
+  test('finds a partner whose newest reading is beyond the first page', () async {
+    final repository = _SynastryRepository()..paginate = true;
+    final bloc = SynastryWorkflowBloc(repository);
+    addTearDown(bloc.close);
+
+    bloc.add(const SynastryWorkflowEvent.started());
+    final ready = await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+    expect(
+      ready.latestTurnFor('p3')?.id,
+      't-p3',
+      reason: 'p3 only appears on page 2, so page 1 alone cannot pair it',
+    );
+    expect(ready.latestTurnFor('p1')?.id, 't-new');
+  });
+
+  test('stops scanning reading pages at the bound', () async {
+    final repository = _SynastryRepository()..endlessPages = true;
+    final bloc = SynastryWorkflowBloc(repository);
+    addTearDown(bloc.close);
+
+    bloc.add(const SynastryWorkflowEvent.started());
+    await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+    expect(
+      repository.pagesFetched.length,
+      lessThanOrEqualTo(5),
+      reason: 'a server that always reports another page must not loop',
+    );
+  });
+
+  test('keeps partners already paired when a later page fails', () async {
+    final repository = _SynastryRepository()..failOnPage = 2;
+    final bloc = SynastryWorkflowBloc(repository);
+    addTearDown(bloc.close);
+
+    bloc.add(const SynastryWorkflowEvent.started());
+    final ready = await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+    expect(ready.latestTurnFor('p1')?.id, 't-new');
+    expect(ready.latestTurnFor('p3'), isNull);
+    expect(ready.profiles, hasLength(3));
+  });
+
   test('creation reports in-flight then success so the sheet can wait', () async {
     final repository = _SynastryRepository();
     final gate = Completer<SynastryProfile>();
@@ -128,7 +172,11 @@ SynastryTurn _turn(
 
 final class _SynastryRepository implements ISynastryRepository {
   bool turnsFail = false;
+  bool paginate = false;
+  bool endlessPages = false;
+  int? failOnPage;
   bool createFails = false;
+  final pagesFetched = <int>[];
   Future<SynastryProfile>? createFuture;
 
   SynastryProfile get createdProfile => _profile('p-new', 'Thanh Ha');
@@ -155,6 +203,46 @@ final class _SynastryRepository implements ISynastryRepository {
   Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) async {
     if (turnsFail) {
       throw ApiException.customError(errorMessage: 'turns unavailable');
+    }
+    if (page == failOnPage) {
+      throw ApiException.customError(errorMessage: 'page unavailable');
+    }
+    if (endlessPages) {
+      pagesFetched.add(page);
+      return const SynastryTurnPage(turns: [], hasNextPage: true);
+    }
+    if (failOnPage != null) {
+      pagesFetched.add(page);
+      return SynastryTurnPage(
+        turns: [
+          _turn('t-new', 'p1', SynastryTurnStatus.answeredSealed,
+              DateTime.utc(2026, 9, 20)),
+        ],
+        hasNextPage: true,
+      );
+    }
+    if (paginate) {
+      pagesFetched.add(page);
+      if (page == 1) {
+        return SynastryTurnPage(
+          turns: [
+            _turn('t-new', 'p1', SynastryTurnStatus.answeredSealed,
+                DateTime.utc(2026, 9, 20)),
+            _turn('t-p2', 'p2', SynastryTurnStatus.pending,
+                DateTime.utc(2026, 9, 18)),
+          ],
+          hasNextPage: true,
+        );
+      }
+      return SynastryTurnPage(
+        turns: [
+          _turn('t-old', 'p1', SynastryTurnStatus.answeredOpened,
+              DateTime.utc(2026, 8)),
+          _turn('t-p3', 'p3', SynastryTurnStatus.answeredOpened,
+              DateTime.utc(2026, 7)),
+        ],
+        hasNextPage: false,
+      );
     }
     return SynastryTurnPage(
       turns: [

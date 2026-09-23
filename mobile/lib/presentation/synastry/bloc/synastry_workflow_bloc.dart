@@ -30,6 +30,11 @@ class SynastryWorkflowBloc
     on<SynastryWorkflowSubmissionHandled>(_onSubmissionHandled);
   }
 
+  /// Upper bound on the reading pages scanned to pair partners with their
+  /// newest reading. The profile cap is small, so this covers far more
+  /// readings than a partner list can need.
+  static const _maxPairingPages = 5;
+
   final ISynastryRepository _repository;
   var _loadVersion = 0;
 
@@ -82,23 +87,34 @@ class SynastryWorkflowBloc
     }
   }
 
-  /// Newest reading per partner, paired from the first page of readings.
+  /// Newest reading per partner, paired across the paginated reading list.
   ///
-  /// The list is a supporting detail of the partner list, so a failure here
-  /// leaves the partners and wallet usable rather than failing the whole tab.
+  /// A partner's only reading can sit well past the first page once other
+  /// partners accumulate newer ones, so this follows `hasNextPage` instead of
+  /// pairing from page one alone. The scan is bounded by
+  /// [_maxPairingPages]; beyond that a partner simply has no paired reading
+  /// rather than the tab issuing unbounded requests.
+  ///
+  /// The pairing is a supporting detail of the partner list, so a failure
+  /// here leaves the partners and wallet usable rather than failing the tab.
   Future<Map<String, SynastryTurn>> _loadLatestTurns() async {
+    final latest = <String, SynastryTurn>{};
     try {
-      final page = await _repository.getTurns();
-      final latest = <String, SynastryTurn>{};
-      for (final turn in page.turns) {
-        final current = latest[turn.profileId];
-        if (current == null || turn.createdAt.isAfter(current.createdAt)) {
-          latest[turn.profileId] = turn;
+      for (var page = 1; page <= _maxPairingPages; page++) {
+        final result = await _repository.getTurns(page: page);
+        for (final turn in result.turns) {
+          final current = latest[turn.profileId];
+          if (current == null || turn.createdAt.isAfter(current.createdAt)) {
+            latest[turn.profileId] = turn;
+          }
         }
+        if (!result.hasNextPage) break;
       }
       return latest;
     } on Object {
-      return const {};
+      // Keep whatever pages already resolved; a later page failing should not
+      // discard the partners this scan already paired.
+      return latest;
     }
   }
 
