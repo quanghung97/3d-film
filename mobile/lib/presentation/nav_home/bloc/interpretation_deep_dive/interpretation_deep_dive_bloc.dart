@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
@@ -61,15 +63,22 @@ class InterpretationDeepDiveBloc
   }) async {
     final requestVersion = ++_requestVersion;
 
+    final streamingContent = {...state.streamingContent}..remove(domain);
+    emit(
+      state.copyWith(
+        status: AppBlocStatus.loading,
+        domain: domain,
+        streamingContent: streamingContent,
+      ),
+    );
     await _cancelStream();
+    if (emit.isDone || isClosed || requestVersion != _requestVersion) return;
 
     //* If exist data for the current domain, return directly without reloading.
-    if ((state.mapInterpretation ?? {}).containsKey(domain)) {
+    if (!isRefresh && (state.mapInterpretation ?? {}).containsKey(domain)) {
       emit(state.copyWith(status: AppBlocStatus.success, domain: domain));
       return;
     }
-
-    emit(state.copyWith(status: AppBlocStatus.loading, domain: domain));
 
     final streamVersion = ++_streamVersion;
     final stream = _repository.streamDeepDive(domain: domain, user: user);
@@ -109,6 +118,9 @@ class InterpretationDeepDiveBloc
     switch (event.event) {
       case InterpretationTextDeltaStreamEvent(:final content):
         final current = state.streamingContent[event.domain] ?? '';
+        if (kDebugMode && current.isEmpty) {
+          appTalker.debug('[Interpretation SSE] first text_delta');
+        }
         emit(
           state.copyWith(
             status: AppBlocStatus.loading,
@@ -120,6 +132,7 @@ class InterpretationDeepDiveBloc
           ),
         );
       case InterpretationDoneStreamEvent(:final interpretation):
+        if (kDebugMode) appTalker.debug('[Interpretation SSE] done');
         final streamingContent = {...state.streamingContent}
           ..remove(event.domain);
         emit(
@@ -134,7 +147,8 @@ class InterpretationDeepDiveBloc
           ),
         );
         await _cancelStream();
-      case InterpretationErrorStreamEvent():
+      case InterpretationErrorStreamEvent(:final code):
+        if (kDebugMode) appTalker.debug('[Interpretation SSE] error: $code');
         emit(
           state.copyWith(status: AppBlocStatus.failure, domain: event.domain),
         );
@@ -147,6 +161,11 @@ class InterpretationDeepDiveBloc
     Emitter<InterpretationDeepDiveState> emit,
   ) async {
     if (emit.isDone) return;
+    if (kDebugMode) {
+      appTalker.debug(
+        '[Interpretation SSE] stream failed: ${event.error.runtimeType}',
+      );
+    }
     emit(state.copyWith(status: AppBlocStatus.failure, domain: event.domain));
     await _cancelStream();
   }

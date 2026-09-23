@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,6 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/data/interpretation/apis/interpretation_api.dart';
+import 'package:lifelight/data/interpretation/datasources/interpretation_stream_data_source.dart';
+import 'package:lifelight/data/interpretation/repositories/interpretation_repository_impl.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
@@ -37,6 +44,8 @@ void main() {
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.western,
           home: Scaffold(
             body: BlocProvider.value(
@@ -84,6 +93,8 @@ void main() {
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.western,
           home: Scaffold(
             body: BlocProvider.value(
@@ -122,9 +133,21 @@ void main() {
   testWidgets('renders the first interpretation delta before SSE completes', (
     tester,
   ) async {
-    final streamController = StreamController<InterpretationStreamEvent>();
-    final repository = _FakeInterpretationRepository(
-      streamController: streamController,
+    final streamController = StreamController<Uint8List>();
+    final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1'))
+      ..httpClientAdapter = _SseAdapter(streamController.stream);
+    Object? transportError;
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onError: (error, handler) {
+          transportError = error;
+          handler.next(error);
+        },
+      ),
+    );
+    final repository = InterpretationRepositoryImpl(
+      InterpretationApi(dio),
+      InterpretationStreamDataSource(dio),
     );
     final bloc = InterpretationDeepDiveBloc(repository)
       ..add(
@@ -133,15 +156,20 @@ void main() {
           user: UserEntity.empty(),
         ),
       );
-    addTearDown(() async {
-      await streamController.close();
-      await bloc.close();
-    });
+    addTearDown(
+      () => tester.runAsync(() async {
+        dio.close(force: true);
+        unawaited(streamController.close());
+        await bloc.close().timeout(const Duration(seconds: 3));
+      }),
+    );
 
     await tester.pumpWidget(
       ScreenUtilPlusInit(
         designSize: const Size(390, 844),
         builder: (context, _) => MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           theme: AppTheme.western,
           home: Scaffold(
             body: BlocProvider.value(
@@ -154,29 +182,97 @@ void main() {
     );
     await tester.pump();
 
+    expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownKey.caret), findsOneWidget);
+
     streamController.add(
-      const InterpretationTextDeltaStreamEvent(
-        sequence: 1,
-        content: 'Streaming first chunk',
+      Uint8List.fromList(
+        utf8.encode(
+          ': heartbeat\n\nid: 1\ndata: {"sequence":1,"kind":"text_delta",'
+          '"content":"Streaming first chunk"}\n\n',
+        ),
       ),
     );
     await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(transportError, isNull);
+    expect(bloc.state.isBusy, isTrue);
+    expect(bloc.state.currentContent, 'Streaming first chunk');
+    for (
+      var frame = 0;
+      frame < 10 && find.byKey(AppStreamingMarkdownKey.body).evaluate().isEmpty;
+      frame++
+    ) {
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+
+    final partial = tester.widget<MarkdownBody>(
+      find.byKey(AppStreamingMarkdownKey.body),
+    );
+    expect(partial.data, isNotEmpty);
+    expect(partial.data.length, lessThan('Streaming first chunk'.length));
+    await tester.pump(const Duration(seconds: 2));
 
     final markdown = tester.widget<MarkdownBody>(
       find.byKey(AppStreamingMarkdownKey.body),
     );
     expect(markdown.data, contains('Streaming first chunk'));
+    streamController.add(
+      Uint8List.fromList(
+        utf8.encode(
+          'id: 2\ndata: {"sequence":2,"kind":"done","interpretation":{'
+          '"domain":"summary","timeScope":"day","scopeDate":"2026-09-23",'
+          '"mode":"western","interpretationStyle":"beginner_friendly",'
+          '"interpretationLength":"brief","content":"Streaming first chunk",'
+          '"generatedAt":"2026-09-23T00:00:00Z"}}\n\n',
+        ),
+      ),
+    );
+    unawaited(streamController.close());
+    for (var frame = 0; frame < 30 && bloc.state.isBusy; frame++) {
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+    expect(bloc.state.isBusy, isFalse);
+    await tester.pump();
+    expect(find.byKey(AppStreamingMarkdownKey.caret), findsNothing);
+    expect(
+      tester
+          .widget<MarkdownBody>(find.byKey(AppStreamingMarkdownKey.body))
+          .data,
+      'Streaming first chunk',
+    );
   });
 }
 
+final class _SseAdapter implements HttpClientAdapter {
+  _SseAdapter(this.bytes);
+  final Stream<Uint8List> bytes;
+
+  @override
+  Future<ResponseBody> fetch(
+    RequestOptions options,
+    Stream<Uint8List>? requestStream,
+    Future<void>? cancelFuture,
+  ) async {
+    expectSync(options.path, '/interpretations/stream');
+    return ResponseBody(
+      bytes,
+      200,
+      headers: {
+        Headers.contentTypeHeader: ['text/event-stream'],
+      },
+    );
+  }
+
+  @override
+  void close({bool force = false}) {}
+}
+
 final class _FakeInterpretationRepository implements IInterpretationRepository {
-  _FakeInterpretationRepository({
-    this.longContent = false,
-    this.streamController,
-  });
+  _FakeInterpretationRepository({this.longContent = false});
 
   final bool longContent;
-  final StreamController<InterpretationStreamEvent>? streamController;
 
   @override
   Future<Interpretation> getDeepDive({
@@ -206,8 +302,6 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
     required InterpretationDomain domain,
     required UserEntity user,
   }) {
-    final controller = streamController;
-    if (controller != null) return controller.stream;
     return Stream.value(
       InterpretationDoneStreamEvent(
         sequence: 1,

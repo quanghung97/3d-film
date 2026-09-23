@@ -15,6 +15,48 @@ import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/in
 
 void main() {
   group('InterpretationDeepDiveBloc', () {
+    test(
+      'a delayed cancellation cannot overwrite the newest domain stream',
+      () async {
+        final cancelGate = Completer<void>();
+        final first = StreamController<InterpretationStreamEvent>(
+          onCancel: () => cancelGate.future,
+        );
+        final latest = StreamController<InterpretationStreamEvent>();
+        final repository = _FakeInterpretationRepository()
+          ..streamFactory = (domain) => domain == InterpretationDomain.summary
+              ? first.stream
+              : latest.stream;
+        final bloc = InterpretationDeepDiveBloc(repository);
+        bloc.add(
+          InterpretationDeepDiveEvent.started(
+            domain: InterpretationDomain.summary,
+            user: UserEntity.empty(),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          InterpretationDeepDiveEvent.domainChanged(
+            domain: InterpretationDomain.health,
+            user: UserEntity.empty(),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        bloc.add(
+          InterpretationDeepDiveEvent.domainChanged(
+            domain: InterpretationDomain.career,
+            user: UserEntity.empty(),
+          ),
+        );
+        await Future<void>.delayed(Duration.zero);
+        cancelGate.complete();
+        await Future<void>.delayed(Duration.zero);
+        expect(bloc.state.domain, InterpretationDomain.career);
+        await bloc.close();
+        await first.close();
+        await latest.close();
+      },
+    );
     test('loads a selected domain and exposes the generated content', () async {
       final bloc = InterpretationDeepDiveBloc(_FakeInterpretationRepository());
 
@@ -141,6 +183,8 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
   ApiException? failure;
   final pendingByDomain = <InterpretationDomain, Future<void>>{};
   StreamController<InterpretationStreamEvent>? streamController;
+  Stream<InterpretationStreamEvent> Function(InterpretationDomain)?
+  streamFactory;
 
   @override
   Future<Interpretation> getDeepDive({
@@ -159,6 +203,7 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
     required InterpretationDomain domain,
     required UserEntity user,
   }) {
+    if (streamFactory != null) return streamFactory!(domain);
     final failure = this.failure;
     if (failure != null) {
       return Stream<InterpretationStreamEvent>.error(failure);
