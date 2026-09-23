@@ -78,6 +78,9 @@ void main() {
   testWidgets('a Synastry turn link reaches its registered letters route', (
     tester,
   ) async {
+    _registerNotificationBadgeCubit();
+    _registerConversationListBloc();
+    addTearDown(sl.reset);
     final authBloc = _TestAuthBloc();
     final router = buildAppRouter(authBloc);
     addTearDown(authBloc.close);
