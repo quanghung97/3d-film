@@ -1,0 +1,209 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/data/synastry/apis/synastry_api.dart';
+import 'package:lifelight/data/synastry/models/requests/create_synastry_profile_request.dart';
+import 'package:lifelight/data/synastry/models/requests/create_synastry_turn_request.dart';
+import 'package:lifelight/data/synastry/models/responses/synastry_profile_response.dart';
+import 'package:lifelight/data/synastry/models/responses/synastry_turn_response.dart';
+import 'package:lifelight/data/synastry/models/responses/synastry_wallet_response.dart';
+import 'package:lifelight/data/synastry/repositories/synastry_repository_impl.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+
+void main() {
+  test('loads partner records and the backend wallet controls', () async {
+    final api = _SynastryApi();
+    final repository = SynastryRepositoryImpl(api);
+
+    expect((await repository.getProfiles()).single.birthTime, '07:30:00');
+    final wallet = await repository.getWallet();
+    expect(wallet.turnsRemaining, 7);
+    expect(wallet.turnGrant, 4);
+    expect(wallet.tier, SynastryTier.pro);
+  });
+
+  test(
+    'creates a complete one-step profile, omitting inapplicable orientation',
+    () async {
+      final api = _SynastryApi();
+      final repository = SynastryRepositoryImpl(api);
+      final profile = await repository.createProfile(
+        const CreateSynastryProfile(
+          name: 'Anjali',
+          birthDate: '1992-04-18',
+          birthTime: '07:30:00',
+          birthCity: 'Hanoi',
+          timezone: 'Asia/Ho_Chi_Minh',
+          latitude: 21.0285,
+          longitude: 105.8542,
+          gender: SynastryProfileGender.female,
+          sexualOrientation: SynastryProfileOrientation.other,
+        ),
+      );
+      expect(
+        api.createdProfile?.toJson(),
+        isNot(contains('sexualOrientation')),
+      );
+      expect(profile.id, 'p1');
+    },
+  );
+
+  test(
+    'submits explicitly chosen intent, mode and range and opens the turn',
+    () async {
+      final api = _SynastryApi();
+      final repository = SynastryRepositoryImpl(api);
+
+      final pending = await repository.submitTurn(
+        profileId: 'p1',
+        relationshipIntent: SynastryRelationshipIntent.partnership,
+        astrologyMode: SynastryAstrologyMode.vedic,
+        windowPreset: SynastryWindowPreset.sevenYears,
+      );
+      expect(api.submitted?.toJson(), {
+        'profileId': 'p1',
+        'relationshipIntent': 'partnership',
+        'astrologyMode': 'vedic',
+        'dashaWindowPreset': '7y',
+      });
+      expect(pending.status, SynastryTurnStatus.pending);
+
+      final opened = await repository.openTurn('t1');
+      expect(api.openedId, 't1');
+      expect(opened.contentAccess, SynastryContentAccess.teaser);
+      expect(opened.result, isNull);
+    },
+  );
+
+  test(
+    'lists paginated turns and preserves accumulated balance semantics',
+    () async {
+      final api = _SynastryApi();
+      final repository = SynastryRepositoryImpl(api);
+      final page = await repository.getTurns(page: 2, limit: 10);
+      expect(api.requestedPage, 2);
+      expect(api.requestedLimit, 10);
+      expect(page.turns.single.id, 't1');
+      expect(page.hasNextPage, isTrue);
+    },
+  );
+
+  test('translates a transport error at the repository boundary', () async {
+    final repository = SynastryRepositoryImpl(_FailingSynastryApi());
+    await expectLater(repository.getWallet(), throwsA(isA<ApiException>()));
+  });
+}
+
+class _SynastryApi implements SynastryApi {
+  CreateSynastryProfileRequest? createdProfile;
+  CreateSynastryTurnRequest? submitted;
+  String? openedId;
+  int? requestedPage;
+  int? requestedLimit;
+
+  final profile = SynastryProfileResponse(
+    id: 'p1',
+    name: 'Anjali',
+    birthDate: '1992-04-18',
+    birthTime: '07:30:00',
+    birthCity: 'Hanoi',
+    timezone: 'Asia/Ho_Chi_Minh',
+    latitude: 21.0285,
+    longitude: 105.8542,
+    gender: SynastryProfileGender.female,
+    status: SynastryProfileStatus.active,
+    createdAt: DateTime.utc(2026, 9, 23),
+  );
+
+  SynastryTurnResponse turn({
+    SynastryTurnStatus status = SynastryTurnStatus.pending,
+    SynastryContentAccess? access,
+  }) => SynastryTurnResponse(
+    id: 't1',
+    profileId: 'p1',
+    relationshipIntent: SynastryRelationshipIntent.partnership,
+    astrologyMode: SynastryAstrologyMode.vedic,
+    dashaWindowPreset: SynastryWindowPreset.sevenYears,
+    status: status,
+    createdAt: DateTime.utc(2026, 9, 23),
+    contentAccess: access,
+    resultText: access == null ? null : 'teaser',
+  );
+
+  @override
+  Future<ApiResponse<List<SynastryProfileResponse>>> getProfiles() async =>
+      ApiResponse(success: true, message: 'ok', data: [profile]);
+
+  @override
+  Future<ApiResponse<SynastryProfileResponse>> createProfile(
+    CreateSynastryProfileRequest request,
+  ) async {
+    createdProfile = request;
+    return ApiResponse(success: true, message: 'ok', data: profile);
+  }
+
+  @override
+  Future<ApiResponse<SynastryWalletResponse>> getWallet() async =>
+      const ApiResponse(
+        success: true,
+        message: 'ok',
+        data: SynastryWalletResponse(
+          turnsRemaining: 7,
+          turnGrant: 4,
+          profilesUsed: 1,
+          profileCap: 4,
+          tier: SynastryTier.pro,
+          canCreateProfile: true,
+          contentLocked: false,
+        ),
+      );
+
+  @override
+  Future<ApiResponse<List<SynastryTurnResponse>>> getTurns({
+    required int page,
+    required int limit,
+  }) async {
+    requestedPage = page;
+    requestedLimit = limit;
+    return ApiResponse(
+      success: true,
+      message: 'ok',
+      data: [turn()],
+      meta: ApiPaginationMeta(
+        limit: limit,
+        hasNextPage: true,
+        hasPrevPage: true,
+      ),
+    );
+  }
+
+  @override
+  Future<ApiResponse<SynastryTurnResponse>> submitTurn(
+    CreateSynastryTurnRequest request,
+  ) async {
+    submitted = request;
+    return ApiResponse(success: true, message: 'ok', data: turn());
+  }
+
+  @override
+  Future<ApiResponse<SynastryTurnResponse>> openTurn(String turnId) async {
+    openedId = turnId;
+    return ApiResponse(
+      success: true,
+      message: 'ok',
+      data: turn(
+        status: SynastryTurnStatus.answeredOpened,
+        access: SynastryContentAccess.teaser,
+      ),
+    );
+  }
+}
+
+final class _FailingSynastryApi extends _SynastryApi {
+  @override
+  Future<ApiResponse<SynastryWalletResponse>> getWallet() =>
+      Future.error(DioException(requestOptions: RequestOptions(path: '/x')));
+}

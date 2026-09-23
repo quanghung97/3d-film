@@ -1,0 +1,356 @@
+import 'package:json_annotation/json_annotation.dart';
+
+/// Relationship context selected independently of the astrology engine.
+enum SynastryRelationshipIntent {
+  @JsonValue('love')
+  love,
+  @JsonValue('friendship')
+  friendship,
+  @JsonValue('partnership')
+  partnership,
+}
+
+/// Calculation system for this reading.
+enum SynastryAstrologyMode {
+  @JsonValue('western')
+  western,
+  @JsonValue('vedic')
+  vedic,
+}
+
+/// Engine-owned window selection; never infer the actual date boundaries.
+enum SynastryWindowPreset {
+  @JsonValue('1y')
+  oneYear,
+  @JsonValue('3y')
+  threeYears,
+  @JsonValue('7y')
+  sevenYears,
+}
+
+/// Persistence lifecycle of one asynchronous reading.
+enum SynastryTurnStatus {
+  @JsonValue('pending')
+  pending,
+  @JsonValue('answered_sealed')
+  answeredSealed,
+  @JsonValue('answered_opened')
+  answeredOpened,
+  @JsonValue('answered_locked')
+  answeredLocked,
+  @JsonValue('failed')
+  failed,
+}
+
+/// What the current user is allowed to render for one reading.
+enum SynastryContentAccess {
+  @JsonValue('sealed')
+  sealed,
+  @JsonValue('teaser')
+  teaser,
+  @JsonValue('full')
+  full,
+  @JsonValue('locked')
+  locked,
+}
+
+enum SynastryDashaEventKind {
+  @JsonValue('aspect')
+  aspect,
+  @JsonValue('station')
+  station,
+  @JsonValue('ingress')
+  ingress,
+  @JsonValue('nakshatra_change')
+  nakshatraChange,
+  @JsonValue('pada_change')
+  padaChange,
+}
+
+enum SynastryDashaGranularity {
+  @JsonValue('year')
+  year,
+  @JsonValue('month')
+  month,
+}
+
+enum SynastryDashaTag {
+  @JsonValue('supportive')
+  supportive,
+  @JsonValue('neutral')
+  neutral,
+  @JsonValue('caution')
+  caution,
+}
+
+enum SynastryPartnerLabel {
+  @JsonValue('A')
+  a,
+  @JsonValue('B')
+  b,
+}
+
+enum SynastryLordRelationship {
+  @JsonValue('same')
+  same,
+  @JsonValue('friend')
+  friend,
+  @JsonValue('enemy')
+  enemy,
+  @JsonValue('neutral')
+  neutral,
+}
+
+/// Backend-projected Synastry turn. Protected fields are absent until authorized.
+final class SynastryTurn {
+  const SynastryTurn({
+    required this.id,
+    required this.profileId,
+    required this.relationshipIntent,
+    required this.astrologyMode,
+    required this.dashaWindowPreset,
+    required this.status,
+    required this.createdAt,
+    this.contentAccess,
+    this.resultText,
+    this.result,
+    this.dashaTimeline,
+    this.answeredAt,
+    this.envelopeOpenedAt,
+  });
+
+  final String id;
+  final String profileId;
+  final SynastryRelationshipIntent relationshipIntent;
+  final SynastryAstrologyMode astrologyMode;
+  final SynastryWindowPreset dashaWindowPreset;
+  final SynastryTurnStatus status;
+  final DateTime createdAt;
+  final SynastryContentAccess? contentAccess;
+  final String? resultText;
+  final SynastryCompatibilityResult? result;
+  final SynastryDashaTimeline? dashaTimeline;
+  final DateTime? answeredAt;
+  final DateTime? envelopeOpenedAt;
+}
+
+/// Compatibility score and chart overlay facts granted only to Pro.
+final class SynastryCompatibilityResult {
+  const SynastryCompatibilityResult({
+    required this.mode,
+    required this.partnerA,
+    required this.partnerB,
+    required this.ashtaKoota,
+    required this.synastry,
+  });
+
+  final SynastryAstrologyMode mode;
+  final SynastryPartnerInfo partnerA;
+  final SynastryPartnerInfo partnerB;
+  final SynastryAshtaKoota ashtaKoota;
+  final SynastryFacts synastry;
+}
+
+final class SynastryPartnerInfo {
+  const SynastryPartnerInfo({required this.birthInfo, required this.ascSign});
+
+  final SynastryBirthInfo birthInfo;
+  final String ascSign;
+}
+
+final class SynastryBirthInfo {
+  const SynastryBirthInfo({
+    required this.date,
+    required this.time,
+    required this.place,
+    required this.latitude,
+    required this.longitude,
+    required this.timezone,
+  });
+
+  final String date;
+  final String time;
+  final String place;
+  final double latitude;
+  final double longitude;
+  final String timezone;
+}
+
+final class SynastryAshtaKoota {
+  const SynastryAshtaKoota({
+    required this.scores,
+    required this.total,
+    required this.maxTotal,
+  });
+
+  final List<SynastryKootaScore> scores;
+  final int total;
+  final int maxTotal;
+}
+
+final class SynastryKootaScore {
+  const SynastryKootaScore({
+    required this.factor,
+    required this.score,
+    required this.maxScore,
+    required this.detail,
+  });
+
+  final String factor;
+  final num score;
+  final num maxScore;
+  final String detail;
+}
+
+final class SynastryFacts {
+  const SynastryFacts({
+    required this.lagnaComparison,
+    required this.houseOverlay,
+    required this.crossAspects,
+    required this.tightConjunctions,
+  });
+
+  final SynastryLagnaComparison lagnaComparison;
+  final List<SynastryHouseOverlay> houseOverlay;
+  final List<SynastryCrossAspect> crossAspects;
+  final List<SynastryTightConjunction> tightConjunctions;
+}
+
+final class SynastryLagnaComparison {
+  const SynastryLagnaComparison({
+    required this.signA,
+    required this.signB,
+    required this.sameSign,
+    required this.lordRelationship,
+  });
+
+  final String signA;
+  final String signB;
+  final bool sameSign;
+  final SynastryLordRelationship lordRelationship;
+}
+
+final class SynastryHouseOverlay {
+  const SynastryHouseOverlay({
+    required this.planet,
+    required this.ownerLabel,
+    required this.houseInPartnerChart,
+  });
+
+  final String planet;
+  final SynastryPartnerLabel ownerLabel;
+  final int houseInPartnerChart;
+}
+
+final class SynastryCrossAspect {
+  const SynastryCrossAspect({
+    required this.fromPlanet,
+    required this.fromOwner,
+    required this.toHouseInOtherChart,
+    required this.toOwner,
+    required this.houseCount,
+    required this.strength,
+  });
+
+  final String fromPlanet;
+  final SynastryPartnerLabel fromOwner;
+  final int toHouseInOtherChart;
+  final SynastryPartnerLabel toOwner;
+  final int houseCount;
+  final String strength;
+}
+
+final class SynastryTightConjunction {
+  const SynastryTightConjunction({
+    required this.planetA,
+    required this.planetB,
+    required this.sign,
+    required this.orbDegrees,
+  });
+
+  final String planetA;
+  final String planetB;
+  final String sign;
+  final double orbDegrees;
+}
+
+/// Date boundaries are returned by core-vedic; the preset is not a date span.
+final class SynastryDashaTimeline {
+  const SynastryDashaTimeline({
+    required this.windowPreset,
+    required this.granularity,
+    required this.anchorDate,
+    required this.from,
+    required this.to,
+    required this.points,
+    this.mergedCount,
+  });
+
+  final SynastryWindowPreset windowPreset;
+  final SynastryDashaGranularity granularity;
+  final String anchorDate;
+  final String from;
+  final String to;
+  final List<SynastryDashaPoint> points;
+  final int? mergedCount;
+}
+
+final class SynastryDashaPoint {
+  const SynastryDashaPoint({
+    required this.startDate,
+    required this.endDate,
+    required this.representativeDate,
+    required this.mahaLordA,
+    required this.antarLordA,
+    required this.pratyantarLordA,
+    required this.mahaLordB,
+    required this.antarLordB,
+    required this.pratyantarLordB,
+    required this.tag,
+    required this.score,
+    required this.signals,
+    this.events,
+  });
+
+  final String startDate;
+  final String endDate;
+  final String representativeDate;
+  final String mahaLordA;
+  final String antarLordA;
+  final String pratyantarLordA;
+  final String mahaLordB;
+  final String antarLordB;
+  final String pratyantarLordB;
+  final SynastryDashaTag tag;
+  final num score;
+  final SynastryDashaSignals signals;
+  final List<SynastryDashaEvent>? events;
+}
+
+final class SynastryDashaSignals {
+  const SynastryDashaSignals({
+    required this.relationship,
+    required this.strength,
+    required this.varga,
+    this.eventDensity,
+  });
+
+  final String relationship;
+  final String strength;
+  final String varga;
+  final int? eventDensity;
+}
+
+final class SynastryDashaEvent {
+  const SynastryDashaEvent({
+    required this.kind,
+    required this.planet,
+    required this.occursAtUtc,
+    required this.detail,
+  });
+
+  final SynastryDashaEventKind kind;
+  final String planet;
+  final String occursAtUtc;
+  final String detail;
+}
