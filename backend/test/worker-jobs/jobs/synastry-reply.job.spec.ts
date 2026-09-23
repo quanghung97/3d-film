@@ -69,6 +69,7 @@ describe('SynastryReplyJob', () => {
       status: SynastryTurnStatus.PENDING,
       compatibilityId: 'comp-1',
       astrologyMode: 'vedic',
+      dashaWindowPreset: '7y',
     };
     const user: any = { id: 'u1', language: 'en' };
     const em = makeEm(turn, user, { id: 'w1', contentLocked: false });
@@ -88,7 +89,11 @@ describe('SynastryReplyJob', () => {
         compatibilityId: 'comp-1',
         mode: 'vedic',
         language: 'en',
+        windowPreset: '7y',
       }),
+    );
+    expect(vedic.compatibilityNarrative.mock.calls[0][0]).not.toHaveProperty(
+      'relationshipIntent',
     );
     expect(turn.resultText).toBe('Hello world');
     expect(turn.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);

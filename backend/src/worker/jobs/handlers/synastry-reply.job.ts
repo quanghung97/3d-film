@@ -83,6 +83,7 @@ export class SynastryReplyJob implements SqsJobHandler {
         compatibilityId: turn.compatibilityId,
         mode: turn.astrologyMode as 'vedic' | 'western',
         language,
+        windowPreset: turn.dashaWindowPreset,
       };
       for await (const ev of this.vedic.compatibilityNarrative(request)) {
         if (ev.kind === 'text_delta') {
