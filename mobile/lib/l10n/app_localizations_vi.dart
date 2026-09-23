@@ -2254,6 +2254,15 @@ class AppLocalizationsVi extends AppLocalizations {
   String get synastryReadingPendingLabel => 'Đang phân tích';
 
   @override
+  String get synastryBirthDateHint => 'DD / MM / YYYY';
+
+  @override
+  String get synastryBirthTimeHint => 'HH : MM';
+
+  @override
+  String get synastryWindowLabel => 'Khoảng thời gian xem';
+
+  @override
   String get synastrySheetTitle => 'Thêm người mới';
 
   @override

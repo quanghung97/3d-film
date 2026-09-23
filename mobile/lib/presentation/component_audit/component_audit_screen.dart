@@ -13,6 +13,7 @@ import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
+import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/common/widgets/progress/app_segmented_progress.dart';
 import 'package:lifelight/common/widgets/app_search_icon.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
@@ -513,6 +514,46 @@ final List<_AuditEntry> _auditEntries = [
                 ),
               ),
             ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'appStreamingMarkdown',
+    name: 'AppStreamingMarkdown',
+    summary: 'Waiting, inline animated dots, and finished Markdown',
+    states: [
+      _AuditState(
+        label: 'Waiting for the first chunk',
+        build: (context) => AppStreamingMarkdown(
+          text: '',
+          isStreaming: true,
+          waitingLabel: 'Looking to your chart for insight and guidance',
+          indicatorColor: context.appColors.text.onPrimary,
+        ),
+      ),
+      _AuditState(
+        label: 'Streaming: short line',
+        build: (context) => AppStreamingMarkdown(
+          text: 'The stars are aligning.',
+          isStreaming: true,
+          indicatorColor: context.appColors.text.onPrimary,
+        ),
+      ),
+      _AuditState(
+        label: 'Streaming: wrapped and formatted',
+        build: (context) => AppStreamingMarkdown(
+          text: 'Your **Life Map** reveals a grounded direction for today. '
+              'Take a moment to notice what matters most right now.',
+          isStreaming: true,
+          indicatorColor: context.appColors.text.onPrimary,
+        ),
+      ),
+      _AuditState(
+        label: 'Finished',
+        build: (context) => const AppStreamingMarkdown(
+          text: 'Your **Life Map** is ready.',
+          revealText: false,
+        ),
+      ),
     ],
   ),
   _AuditEntry(

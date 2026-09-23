@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -25,6 +26,7 @@ const _expectedEntries = <String>[
   'appDialogBg',
   'appSegmentedProgress',
   'appMessageBubble',
+  'appStreamingMarkdown',
   'appToast',
 ];
 
@@ -83,13 +85,50 @@ void main() {
       await tester.ensureVisible(entry);
       await tester.pumpAndSettle();
       await tester.tap(entry);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.byKey(ComponentAuditKey.detailBody), findsOneWidget);
       // A RenderFlex overflow surfaces here as a caught framework exception.
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('streaming markdown audit shows waiting, inline and finished states', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    final entry = find.byKey(ComponentAuditKey.entry('appStreamingMarkdown'));
+    await tester.scrollUntilVisible(
+      entry,
+      200,
+      scrollable: find.descendant(
+        of: find.byKey(ComponentAuditKey.list),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await tester.ensureVisible(entry);
+    await tester.pumpAndSettle();
+    await tester.tap(entry);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(
+      find.byKey(ComponentAuditKey.stateGroup('Waiting for the first chunk')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ComponentAuditKey.stateGroup('Streaming: short line')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(ComponentAuditKey.stateGroup('Streaming: wrapped and formatted')),
+      findsOneWidget,
+    );
+    expect(find.byKey(ComponentAuditKey.stateGroup('Finished')), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsOneWidget);
+    expect(find.byKey(AppStreamingMarkdownKey.caret), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('backdrop toggle switches the detail page ground', (
     tester,

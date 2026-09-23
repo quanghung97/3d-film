@@ -59,6 +59,36 @@ void main() {
     expect(saved?.longitude, 2.3522);
   });
 
+  testWidgets('labels every field with its own compact copy', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(search, (_, _) {}));
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byKey(SynastryKey.profileSheet)),
+    )!;
+
+    // F-02a heads the sheet with its own title and explains why the birth
+    // details must be exact.
+    expect(find.text(l10n.synastrySheetTitle), findsOneWidget);
+    expect(find.text(l10n.synastrySheetSubtitle), findsOneWidget);
+
+    // The date and time rows are compact field labels, not the decorative
+    // onboarding card titles they used to borrow.
+    expect(find.text(l10n.synastryBirthDateLabel), findsOneWidget);
+    expect(find.text(l10n.synastryBirthTimeLabel), findsOneWidget);
+    expect(find.text(l10n.onboardingBirthDateCardTitle), findsNothing);
+    expect(find.text(l10n.onboardingBirthTimePickerTitle), findsNothing);
+
+    // "Synastry" is the tab's name; it labels neither the sheet nor its
+    // reading-window dropdown.
+    expect(find.text(l10n.bottomNavSynastry), findsNothing);
+    expect(find.text(l10n.synastrySaveProfile), findsOneWidget);
+  });
+
   testWidgets('selects the window in the same sheet below the birthplace', (
     tester,
   ) async {

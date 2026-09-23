@@ -2258,6 +2258,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get synastryReadingPendingLabel => 'Analyzing';
 
   @override
+  String get synastryBirthDateHint => 'DD / MM / YYYY';
+
+  @override
+  String get synastryBirthTimeHint => 'HH : MM';
+
+  @override
+  String get synastryWindowLabel => 'Reading window';
+
+  @override
   String get synastrySheetTitle => 'Add a new person';
 
   @override

@@ -3829,6 +3829,24 @@ abstract class AppLocalizations {
   /// **'Analyzing'**
   String get synastryReadingPendingLabel;
 
+  /// No description provided for @synastryBirthDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'DD / MM / YYYY'**
+  String get synastryBirthDateHint;
+
+  /// No description provided for @synastryBirthTimeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'HH : MM'**
+  String get synastryBirthTimeHint;
+
+  /// No description provided for @synastryWindowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading window'**
+  String get synastryWindowLabel;
+
   /// No description provided for @synastrySheetTitle.
   ///
   /// In en, this message translates to:

@@ -38,6 +38,12 @@ void main() {
     await tester.tap(find.byKey(SynastryKey.profile('p1')));
     await tester.pumpAndSettle();
     await binding.takeScreenshot('synastry_f04_ready');
+
+    // F-02a: the one-step sheet over the empty tab.
+    await _pump(tester, _Repository());
+    await tester.tap(find.byKey(SynastryKey.addProfile));
+    await tester.pumpAndSettle();
+    await binding.takeScreenshot('synastry_f02a_sheet');
   });
 }
 

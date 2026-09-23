@@ -100,9 +100,16 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      l10n.bottomNavSynastry,
+                      l10n.synastrySheetTitle,
                       style: typography.title.medium.copyWith(
                         color: colors.text.onPrimary,
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.xs),
+                    Text(
+                      l10n.synastrySheetSubtitle,
+                      style: typography.body.text5Intrinsic128.copyWith(
+                        color: colors.text.muted,
                       ),
                     ),
                     SizedBox(height: AppSpacing.lg),
@@ -176,7 +183,7 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                     ],
                     SizedBox(height: AppSpacing.md),
                     Text(
-                      l10n.onboardingBirthDateCardTitle,
+                      l10n.synastryBirthDateLabel,
                       style: typography.body.compact.copyWith(
                         color: colors.text.onPrimary,
                       ),
@@ -186,8 +193,7 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                       onTap: () =>
                           setState(() => _birthDate ??= DateTime(2000)),
                       child: Text(
-                        _birthDate?.toYYYYMMDD() ??
-                            l10n.onboardingBirthDateCardTitle,
+                        _birthDate?.toYYYYMMDD() ?? l10n.synastryBirthDateHint,
                         style: typography.body.compact.copyWith(
                           color: colors.text.onPrimary,
                         ),
@@ -201,7 +207,7 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                       ),
                     SizedBox(height: AppSpacing.md),
                     Text(
-                      l10n.onboardingBirthTimePickerTitle,
+                      l10n.synastryBirthTimeLabel,
                       style: typography.body.compact.copyWith(
                         color: colors.text.onPrimary,
                       ),
@@ -214,7 +220,7 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                       ),
                       child: Text(
                         _birthTime == null
-                            ? l10n.onboardingBirthTimePickerTitle
+                            ? l10n.synastryBirthTimeHint
                             : _birthTime!.toHHMMSS(),
                         style: typography.body.compact.copyWith(
                           color: colors.text.onPrimary,
@@ -295,7 +301,7 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                     ),
                     SizedBox(height: AppSpacing.lg),
                     Text(
-                      l10n.bottomNavSynastry,
+                      l10n.synastryWindowLabel,
                       style: typography.body.compact.copyWith(
                         color: colors.text.onPrimary,
                       ),
@@ -326,7 +332,7 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                     ),
                     SizedBox(height: AppSpacing.lg),
                     AppButton(
-                      label: l10n.onboardingContinue,
+                      label: l10n.synastrySaveProfile,
                       buttonKey: SynastryKey.saveProfile,
                       enabled: _canSave,
                       onPressed: _canSave ? _save : null,
