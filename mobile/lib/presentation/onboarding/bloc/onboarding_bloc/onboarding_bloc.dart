@@ -137,7 +137,8 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
         birthCity: city?.isNotEmpty == true
             ? city
             : event.birthPlace.displayName,
-        birthTimezone: AppConstants.onboardingDefaultTimezone,
+        birthTimezone:
+            event.birthPlace.timezone ?? AppConstants.onboardingDefaultTimezone,
         birthLatitude: event.birthPlace.latitude,
         birthLongitude: event.birthPlace.longitude,
       ),
@@ -452,8 +453,7 @@ class OnboardingBloc extends Bloc<OnboardingEvent, OnboardingState> {
   ) => switch (submission.checkpoint) {
     OnboardingCheckpoint.profile => OnboardingCheckpoint.birthDate,
     OnboardingCheckpoint.birthDate => OnboardingCheckpoint.birthPlace,
-    OnboardingCheckpoint.birthPlace =>
-      OnboardingCheckpoint.birthTimeKnowledge,
+    OnboardingCheckpoint.birthPlace => OnboardingCheckpoint.birthTimeKnowledge,
     OnboardingCheckpoint.birthTimeKnowledge =>
       submission.birthTimeKnowledge == BirthTimeKnowledge.unknown
           ? OnboardingCheckpoint.preferences

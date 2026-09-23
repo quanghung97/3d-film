@@ -67,10 +67,7 @@ void main() {
     expect(state.gender, isNull);
     expect(state.sexualOrientation, isNull);
     expect(state.canContinue, isFalse);
-    expect(
-      state.copyWith(gender: Gender.female).canContinue,
-      isFalse,
-    );
+    expect(state.copyWith(gender: Gender.female).canContinue, isFalse);
     expect(
       state
           .copyWith(
@@ -94,7 +91,10 @@ void main() {
     final readingLength = _user(next: OnboardingCheckpoint.readingLength);
     final consent = _user(next: OnboardingCheckpoint.consent);
 
-    expect(profile.computedNextRequiredCheckpoint, OnboardingCheckpoint.profile);
+    expect(
+      profile.computedNextRequiredCheckpoint,
+      OnboardingCheckpoint.profile,
+    );
     expect(
       birthDate.computedNextRequiredCheckpoint,
       OnboardingCheckpoint.birthDate,
@@ -124,7 +124,9 @@ void main() {
       OnboardingCheckpoint.consent,
     );
     expect(
-      consent.copyWith(hasCompletedOnboarding: true).computedNextRequiredCheckpoint,
+      consent
+          .copyWith(hasCompletedOnboarding: true)
+          .computedNextRequiredCheckpoint,
       isNull,
     );
     expect(
@@ -135,18 +137,8 @@ void main() {
 
   test('validates the required data for every onboarding step', () {
     expect(const OnboardingState().canContinue, isFalse);
-    expect(
-      const OnboardingState(
-        currentPage: 1,
-      ).canContinue,
-      isFalse,
-    );
-    expect(
-      const OnboardingState(
-        currentPage: 1,
-      ).canContinue,
-      isFalse,
-    );
+    expect(const OnboardingState(currentPage: 1).canContinue, isFalse);
+    expect(const OnboardingState(currentPage: 1).canContinue, isFalse);
     expect(
       OnboardingState(
         currentPage: 1,
@@ -171,10 +163,7 @@ void main() {
       ).canContinue,
       isTrue,
     );
-    expect(
-      const OnboardingState(currentPage: 4).canContinue,
-      isFalse,
-    );
+    expect(const OnboardingState(currentPage: 4).canContinue, isFalse);
     expect(
       const OnboardingState(
         currentPage: 4,
@@ -203,10 +192,7 @@ void main() {
       ).canContinue,
       isFalse,
     );
-    expect(
-      const OnboardingState(currentPage: 8).canContinue,
-      isFalse,
-    );
+    expect(const OnboardingState(currentPage: 8).canContinue, isFalse);
     expect(
       const OnboardingState(currentPage: 8, consentAccepted: true).canContinue,
       isTrue,
@@ -241,22 +227,25 @@ void main() {
     await bloc.close();
   });
 
-  test('advances only to the next step after a checkpoint submission', () async {
-    final repository = _ScriptedOnboardingRepository(
-      onSubmit: (_) async => OnboardingSubmitResult.intermediate(
-        _user(next: OnboardingCheckpoint.consent),
-      ),
-    );
-    final bloc = _bloc(repository);
+  test(
+    'advances only to the next step after a checkpoint submission',
+    () async {
+      final repository = _ScriptedOnboardingRepository(
+        onSubmit: (_) async => OnboardingSubmitResult.intermediate(
+          _user(next: OnboardingCheckpoint.consent),
+        ),
+      );
+      final bloc = _bloc(repository);
 
-    await _completeProfileInputs(bloc);
-    bloc.add(const OnboardingEvent.continueRequested());
-    await _settleBloc();
+      await _completeProfileInputs(bloc);
+      bloc.add(const OnboardingEvent.continueRequested());
+      await _settleBloc();
 
-    expect(bloc.state.currentPage, 1);
+      expect(bloc.state.currentPage, 1);
 
-    await bloc.close();
-  });
+      await bloc.close();
+    },
+  );
 
   test('submits only the active birth-date checkpoint', () async {
     final repository = _ScriptedOnboardingRepository(
@@ -296,6 +285,7 @@ void main() {
         latitude: 21.0285,
         longitude: 105.8542,
         city: 'Hanoi',
+        timezone: 'Europe/Paris',
       );
 
       bloc
@@ -307,7 +297,7 @@ void main() {
       final submission = repository.submissions.single;
       expect(submission.checkpoint, OnboardingCheckpoint.birthPlace);
       expect(submission.birthCity, 'Hanoi');
-      expect(submission.timezone, AppConstants.onboardingDefaultTimezone);
+      expect(submission.timezone, 'Europe/Paris');
       expect(submission.birthLatitude, place.latitude);
       expect(submission.birthLongitude, place.longitude);
       expect(submission.birthTime, isNull);
@@ -477,9 +467,7 @@ void main() {
     bloc
       ..add(const OnboardingEvent.pageChanged(7))
       ..add(
-        const OnboardingEvent.readingLengthChanged(
-          ReadingDepthEnum.balanced,
-        ),
+        const OnboardingEvent.readingLengthChanged(ReadingDepthEnum.balanced),
       )
       ..add(const OnboardingEvent.continueRequested());
     await _settleBloc();
@@ -900,7 +888,8 @@ UserEntity _user({
           ? BirthTimeKnowledge.unknown
           : null);
   final resolvedInterests =
-      interests ?? (preferencesCompleted ? const [InterpretationDomain.spiritual] : null);
+      interests ??
+      (preferencesCompleted ? const [InterpretationDomain.spiritual] : null);
   final resolvedReadingVoice =
       readingVoice ??
       (preferencesCompleted ? ReadingVoiceEnum.digitalSoulmate : null);
@@ -913,30 +902,31 @@ UserEntity _user({
     name: name ?? (profileCompleted ? 'Linh' : null),
     email: email,
     gender: gender ?? (profileCompleted ? Gender.male : null),
-    sexualOrientation: sexualOrientation ??
+    sexualOrientation:
+        sexualOrientation ??
         (profileCompleted ? SexualOrientation.heterosexual : null),
-    profileSubmittedAt: profileCompleted
-        ? DateTime.utc(2026, 9, 11)
-        : null,
-    birthDate: birthDate ??
-        (birthDateCompleted ? DateTime.utc(1990) : null),
+    profileSubmittedAt: profileCompleted ? DateTime.utc(2026, 9, 11) : null,
+    birthDate: birthDate ?? (birthDateCompleted ? DateTime.utc(1990) : null),
     birthCity: birthCity ?? (placeCompleted ? 'Hanoi' : null),
-    birthTimezone: birthTimezone ??
-        (placeCompleted ? 'Asia/Ho_Chi_Minh' : null),
+    birthTimezone:
+        birthTimezone ?? (placeCompleted ? 'Asia/Ho_Chi_Minh' : null),
     birthLatitude: birthLatitude,
     birthLongitude: birthLongitude,
     birthTimeKnowledge: resolvedKnowledge,
-    birthHour: birthHour ??
+    birthHour:
+        birthHour ??
         (preferencesCompleted && resolvedKnowledge == BirthTimeKnowledge.known
             ? 8
             : null),
-    birthMinute: birthMinute ??
+    birthMinute:
+        birthMinute ??
         (preferencesCompleted && resolvedKnowledge == BirthTimeKnowledge.known
             ? 30
             : null),
     interests: resolvedInterests,
     readingVoice: resolvedReadingVoice,
-    readingLength: readingLength ??
+    readingLength:
+        readingLength ??
         (readingLengthCompleted ? ReadingDepthEnum.brief : null),
     nextRequiredCheckpoint: next,
   );
