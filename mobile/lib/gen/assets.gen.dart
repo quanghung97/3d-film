@@ -456,68 +456,60 @@ class $AssetsImagesGen {
 class $AssetsIconsZodiacGen {
   const $AssetsIconsZodiacGen();
 
-  /// File path: assets/icons/zodiac/icon_zodiac_aquarius.svg
-  SvgGenImage get iconZodiacAquarius =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_aquarius.svg');
+  /// File path: assets/icons/zodiac/aquarius.svg
+  SvgGenImage get aquarius =>
+      const SvgGenImage('assets/icons/zodiac/aquarius.svg');
 
-  /// File path: assets/icons/zodiac/icon_zodiac_aries.svg
-  SvgGenImage get iconZodiacAries =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_aries.svg');
+  /// File path: assets/icons/zodiac/aries.svg
+  SvgGenImage get aries => const SvgGenImage('assets/icons/zodiac/aries.svg');
 
-  /// File path: assets/icons/zodiac/icon_zodiac_cancer.svg
-  SvgGenImage get iconZodiacCancer =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_cancer.svg');
+  /// File path: assets/icons/zodiac/cancer.svg
+  SvgGenImage get cancer => const SvgGenImage('assets/icons/zodiac/cancer.svg');
 
-  /// File path: assets/icons/zodiac/icon_zodiac_capricorn.svg
-  SvgGenImage get iconZodiacCapricorn =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_capricorn.svg');
+  /// File path: assets/icons/zodiac/capricorn.svg
+  SvgGenImage get capricorn =>
+      const SvgGenImage('assets/icons/zodiac/capricorn.svg');
 
-  /// File path: assets/icons/zodiac/icon_zodiac_gemini.svg
-  SvgGenImage get iconZodiacGemini =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_gemini.svg');
+  /// File path: assets/icons/zodiac/gemini.svg
+  SvgGenImage get gemini => const SvgGenImage('assets/icons/zodiac/gemini.svg');
 
-  /// File path: assets/icons/zodiac/icon_zodiac_leo.svg
-  SvgGenImage get iconZodiacLeo =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_leo.svg');
+  /// File path: assets/icons/zodiac/leo.svg
+  SvgGenImage get leo => const SvgGenImage('assets/icons/zodiac/leo.svg');
 
-  /// File path: assets/icons/zodiac/icon_zodiac_libra.svg
-  SvgGenImage get iconZodiacLibra =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_libra.svg');
+  /// File path: assets/icons/zodiac/libra.svg
+  SvgGenImage get libra => const SvgGenImage('assets/icons/zodiac/libra.svg');
 
-  /// File path: assets/icons/zodiac/icon_zodiac_pisces.svg
-  SvgGenImage get iconZodiacPisces =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_pisces.svg');
+  /// File path: assets/icons/zodiac/pisces.svg
+  SvgGenImage get pisces => const SvgGenImage('assets/icons/zodiac/pisces.svg');
 
-  /// File path: assets/icons/zodiac/icon_zodiac_sagittarius.svg
-  SvgGenImage get iconZodiacSagittarius =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_sagittarius.svg');
+  /// File path: assets/icons/zodiac/sagittarius.svg
+  SvgGenImage get sagittarius =>
+      const SvgGenImage('assets/icons/zodiac/sagittarius.svg');
 
-  /// File path: assets/icons/zodiac/icon_zodiac_scorpio.svg
-  SvgGenImage get iconZodiacScorpio =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_scorpio.svg');
+  /// File path: assets/icons/zodiac/scorpio.svg
+  SvgGenImage get scorpio =>
+      const SvgGenImage('assets/icons/zodiac/scorpio.svg');
 
-  /// File path: assets/icons/zodiac/icon_zodiac_taurus.svg
-  SvgGenImage get iconZodiacTaurus =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_taurus.svg');
+  /// File path: assets/icons/zodiac/taurus.svg
+  SvgGenImage get taurus => const SvgGenImage('assets/icons/zodiac/taurus.svg');
 
-  /// File path: assets/icons/zodiac/icon_zodiac_virgo.svg
-  SvgGenImage get iconZodiacVirgo =>
-      const SvgGenImage('assets/icons/zodiac/icon_zodiac_virgo.svg');
+  /// File path: assets/icons/zodiac/virgo.svg
+  SvgGenImage get virgo => const SvgGenImage('assets/icons/zodiac/virgo.svg');
 
   /// List of all assets
   List<SvgGenImage> get values => [
-    iconZodiacAquarius,
-    iconZodiacAries,
-    iconZodiacCancer,
-    iconZodiacCapricorn,
-    iconZodiacGemini,
-    iconZodiacLeo,
-    iconZodiacLibra,
-    iconZodiacPisces,
-    iconZodiacSagittarius,
-    iconZodiacScorpio,
-    iconZodiacTaurus,
-    iconZodiacVirgo,
+    aquarius,
+    aries,
+    cancer,
+    capricorn,
+    gemini,
+    leo,
+    libra,
+    pisces,
+    sagittarius,
+    scorpio,
+    taurus,
+    virgo,
   ];
 }
 
