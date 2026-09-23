@@ -546,5 +546,17 @@ describe('SynastryService', () => {
         expect(turn.dashaTimeline).toBeUndefined();
       }
     });
+
+    // The mobile saved-partner list pairs each partner with their own newest
+    // reading by walking these pages in order, so the contract commits to this
+    // ordering: reversing it silently mispairs that list.
+    it('lists the whole history newest first', async () => {
+      em.findAndCount.mockResolvedValue([[opened, sealed], 2]);
+
+      await service.getTurns('u1', { page: 1, limit: 20, offset: 0 } as any);
+
+      const [, , options] = em.findAndCount.mock.calls[0];
+      expect(options.orderBy).toEqual({ createdAt: 'DESC', id: 'ASC' });
+    });
   });
 });
