@@ -57,11 +57,16 @@ class NotificationRouteMapper {
       // there if the session needs unlocking — it is not the destination.
       case NotificationType.practiceReminder:
         return Routes.journalTab;
-      // No synastry (S-10-01/02) route exists yet; an inspirational tip has
-      // no destination by design; and the weekly tip / career digest have no
-      // dedicated screen, so the sheet is the whole interaction for them.
       case NotificationType.synastryAnswered:
       case NotificationType.synastryFailed:
+        final turnId = data?[turnIdKey];
+        if (turnId is! String ||
+            !RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(turnId)) {
+          return null;
+        }
+        return Routes.synastryLettersPath(turnId);
+      // Inspiration, the weekly tip and career digest have no detail screen;
+      // the notification sheet is the whole interaction for these types.
       case NotificationType.inspirational:
       case NotificationType.vedicTip:
       case NotificationType.careerUpdate:

@@ -66,6 +66,9 @@ import '../../data/rectification/datasources/rectification_stream_data_source.da
     as _i437;
 import '../../data/rectification/repositories/rectification_repository_impl.dart'
     as _i363;
+import '../../data/synastry/apis/synastry_api.dart' as _i988;
+import '../../data/synastry/repositories/synastry_repository_impl.dart'
+    as _i873;
 import '../../data/transit/apis/transit_api.dart' as _i404;
 import '../../data/transit/repositories/transit_repository_impl.dart' as _i263;
 import '../../data/user/apis/user_api.dart' as _i802;
@@ -84,6 +87,7 @@ import '../../domain/onboarding/i_birth_place_repository.dart' as _i669;
 import '../../domain/onboarding/i_onboarding_repository.dart' as _i746;
 import '../../domain/payment/i_payment_repository.dart' as _i46;
 import '../../domain/rectification/i_rectification_repository.dart' as _i605;
+import '../../domain/synastry/i_synastry_repository.dart' as _i63;
 import '../../domain/transit/i_transit_repository.dart' as _i8;
 import '../../domain/user/i_interpretation_preferences_repository.dart'
     as _i242;
@@ -105,7 +109,7 @@ import '../../presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart'
 import '../../presentation/nav_profile/journal_change_pin/bloc/journal_change_pin_bloc.dart'
     as _i1038;
 import '../../presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart'
-    as _i988;
+    as _i989;
 import '../../presentation/notification/bloc/notification_list_bloc.dart'
     as _i454;
 import '../../presentation/notification/cubit/notification_badge_cubit.dart'
@@ -215,6 +219,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1002.RectificationApi>(
       () => _i1002.RectificationApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
+    gh.factory<_i988.SynastryApi>(
+      () => _i988.SynastryApi(gh<_i361.Dio>(instanceName: 'dio.main')),
+    );
     gh.factory<_i404.TransitApi>(
       () => _i404.TransitApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -251,11 +258,14 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i46.IPaymentRepository>(
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
     );
+    gh.lazySingleton<_i63.ISynastryRepository>(
+      () => _i873.SynastryRepositoryImpl(gh<_i988.SynastryApi>()),
+    );
     gh.factory<_i454.NotificationListBloc>(
       () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
     );
-    gh.factory<_i988.InterpretationPreferencesBloc>(
-      () => _i988.InterpretationPreferencesBloc(
+    gh.factory<_i989.InterpretationPreferencesBloc>(
+      () => _i989.InterpretationPreferencesBloc(
         gh<_i242.IInterpretationPreferencesRepository>(),
       ),
     );
