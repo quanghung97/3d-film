@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
@@ -17,7 +18,6 @@ import 'package:lifelight/data/interpretation/repositories/interpretation_reposi
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
-import 'package:lifelight/domain/conversation/entities/create_conversation_input.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_time_scope.dart';
@@ -27,7 +27,14 @@ import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/in
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_domain_content.dart';
 
+import 'package:lifelight/app/router/app_router.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_tabs.dart';
+
+import '../../support/test_auth_bloc.dart';
+
 void main() {
+  lifeMapTabSwitchTests();
   testWidgets('keeps the card background behind the life-map content', (
     tester,
   ) async {
@@ -273,6 +280,8 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
   _FakeInterpretationRepository({this.longContent = false});
 
   final bool longContent;
+  Stream<InterpretationStreamEvent> Function(InterpretationDomain)?
+  streamFactory;
 
   @override
   Future<Interpretation> getDeepDive({
@@ -282,7 +291,7 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
     domain: domain,
     timeScope: InterpretationTimeScope.day,
     scopeDate: DateTime(2026, 9, 22),
-    mode: ConversationMode.western,
+    mode: AstrologyMode.western,
     interpretationStyle: ReadingVoiceEnum.beginnerFriendly,
     interpretationLength: ReadingDepthEnum.brief,
     content: longContent
@@ -302,6 +311,7 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
     required InterpretationDomain domain,
     required UserEntity user,
   }) {
+    if (streamFactory != null) return streamFactory!(domain);
     return Stream.value(
       InterpretationDoneStreamEvent(
         sequence: 1,
@@ -309,7 +319,7 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
           domain: domain,
           timeScope: InterpretationTimeScope.day,
           scopeDate: DateTime(2026, 9, 22),
-          mode: ConversationMode.western,
+          mode: AstrologyMode.western,
           interpretationStyle: ReadingVoiceEnum.beginnerFriendly,
           interpretationLength: ReadingDepthEnum.brief,
           content: longContent
@@ -326,4 +336,112 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
       ),
     );
   }
+}
+
+/// Shared regression journey for widget and device execution.
+void lifeMapTabSwitchTests() {
+  testWidgets(
+    'switching Life Map tabs keeps background readings and cached content',
+    (tester) async {
+      final user = UserEntity.empty().copyWith(
+        interests: [InterpretationDomain.health],
+      );
+      final auth = TestAuthBloc(user: user);
+      final controllers =
+          <InterpretationDomain, StreamController<InterpretationStreamEvent>>{};
+      final calls = <InterpretationDomain>[];
+      final repository = _FakeInterpretationRepository()
+        ..streamFactory = (domain) {
+          calls.add(domain);
+          return (controllers[domain] ??=
+                  StreamController<InterpretationStreamEvent>())
+              .stream;
+        };
+      final bloc = InterpretationDeepDiveBloc(repository)
+        ..add(
+          InterpretationDeepDiveEvent.started(
+            domain: InterpretationDomain.summary,
+            user: user,
+          ),
+        );
+      addTearDown(() async {
+        await bloc.close();
+        await auth.close();
+        for (final controller in controllers.values) {
+          await controller.close();
+        }
+      });
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (context, _) => MaterialApp(
+            navigatorKey: rootNavigatorKey,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: AppTheme.western,
+            home: MultiBlocProvider(
+              providers: [
+                BlocProvider<AuthBloc>.value(value: auth),
+                BlocProvider.value(value: bloc),
+              ],
+              child: Scaffold(
+                body: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      HomeLifeMapTabs(
+                        onTabChanged: (domain) => bloc.add(
+                          InterpretationDeepDiveEvent.domainChanged(
+                            domain: domain,
+                            user: user,
+                          ),
+                        ),
+                      ),
+                      const HomeLifeMapDomainContent(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      controllers[InterpretationDomain.summary]!.add(
+        const InterpretationTextDeltaStreamEvent(
+          sequence: 1,
+          content: 'Summary partial',
+        ),
+      );
+      await tester.pump();
+      await tester.tap(
+        find.byKey(HomeKey.lifeMapValues(InterpretationDomain.health.name)),
+      );
+      await tester.pump();
+      expect(controllers[InterpretationDomain.summary]!.hasListener, isTrue);
+      final completed = (await repository.getDeepDive(
+        domain: InterpretationDomain.summary,
+        user: user,
+      )).copyWith(content: 'Summary completed in background');
+      controllers[InterpretationDomain.summary]!.add(
+        InterpretationDoneStreamEvent(sequence: 2, interpretation: completed),
+      );
+      await tester.pump();
+      expect(bloc.state.domain, InterpretationDomain.health);
+      await tester.tap(
+        find.byKey(HomeKey.lifeMapValues(InterpretationDomain.summary.name)),
+      );
+      await tester.pump();
+      expect(
+        tester
+            .widget<MarkdownBody>(find.byKey(AppStreamingMarkdownKey.body))
+            .data,
+        'Summary completed in background',
+      );
+      expect(calls, [
+        InterpretationDomain.summary,
+        InterpretationDomain.health,
+      ]);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

@@ -16,7 +16,7 @@ part 'interpretation_deep_dive_bloc.freezed.dart';
 part 'interpretation_deep_dive_event.dart';
 part 'interpretation_deep_dive_state.dart';
 
-/// Owns the current Home life-map deep-dive read.
+/// Owns independent Home life-map reads and the currently selected domain.
 @injectable
 class InterpretationDeepDiveBloc
     extends Bloc<InterpretationDeepDiveEvent, InterpretationDeepDiveState> {
@@ -30,11 +30,10 @@ class InterpretationDeepDiveBloc
   }
 
   final IInterpretationRepository _repository;
-  var _requestVersion = 0;
-  var _streamVersion = 0;
-  // Canceled when a newer request starts and when the bloc closes.
-  // ignore: cancel_subscriptions
-  StreamSubscription<InterpretationStreamEvent>? _streamSubscription;
+  final _requestVersions = <InterpretationDomain, int>{};
+  final _statuses = <InterpretationDomain, AppBlocStatus>{};
+  final _streamSubscriptions =
+      <InterpretationDomain, StreamSubscription<InterpretationStreamEvent>>{};
 
   Future<void> _onStarted(
     InterpretationDeepDiveStarted event,
@@ -61,7 +60,15 @@ class InterpretationDeepDiveBloc
     required UserEntity user,
     bool isRefresh = false,
   }) async {
-    final requestVersion = ++_requestVersion;
+    if (!isRefresh &&
+        _statuses.containsKey(domain) &&
+        _statuses[domain] != AppBlocStatus.failure) {
+      emit(state.copyWith(domain: domain, status: _statuses[domain]!));
+      return;
+    }
+    final requestVersion = (_requestVersions[domain] ?? 0) + 1;
+    _requestVersions[domain] = requestVersion;
+    _statuses[domain] = AppBlocStatus.loading;
 
     final streamingContent = {...state.streamingContent}..remove(domain);
     emit(
@@ -71,22 +78,15 @@ class InterpretationDeepDiveBloc
         streamingContent: streamingContent,
       ),
     );
-    await _cancelStream();
-    if (emit.isDone || isClosed || requestVersion != _requestVersion) return;
-
-    //* If exist data for the current domain, return directly without reloading.
-    if (!isRefresh && (state.mapInterpretation ?? {}).containsKey(domain)) {
-      emit(state.copyWith(status: AppBlocStatus.success, domain: domain));
+    await _cancelStream(domain);
+    if (emit.isDone || isClosed || requestVersion != _requestVersions[domain]) {
       return;
     }
 
-    final streamVersion = ++_streamVersion;
     final stream = _repository.streamDeepDive(domain: domain, user: user);
-    _streamSubscription = stream.listen(
+    _streamSubscriptions[domain] = stream.listen(
       (event) {
-        if (streamVersion == _streamVersion &&
-            requestVersion == _requestVersion &&
-            !isClosed) {
+        if (requestVersion == _requestVersions[domain] && !isClosed) {
           add(
             InterpretationDeepDiveEvent.streamEventReceived(
               domain: domain,
@@ -96,9 +96,7 @@ class InterpretationDeepDiveBloc
         }
       },
       onError: (Object error, StackTrace stackTrace) {
-        if (streamVersion == _streamVersion &&
-            requestVersion == _requestVersion &&
-            !isClosed) {
+        if (requestVersion == _requestVersions[domain] && !isClosed) {
           add(
             InterpretationDeepDiveEvent.streamFailed(
               domain: domain,
@@ -123,8 +121,9 @@ class InterpretationDeepDiveBloc
         }
         emit(
           state.copyWith(
-            status: AppBlocStatus.loading,
-            domain: event.domain,
+            status: state.domain == event.domain
+                ? AppBlocStatus.loading
+                : state.status,
             streamingContent: {
               ...state.streamingContent,
               event.domain: current + content,
@@ -132,13 +131,15 @@ class InterpretationDeepDiveBloc
           ),
         );
       case InterpretationDoneStreamEvent(:final interpretation):
+        _statuses[event.domain] = AppBlocStatus.success;
         if (kDebugMode) appTalker.debug('[Interpretation SSE] done');
         final streamingContent = {...state.streamingContent}
           ..remove(event.domain);
         emit(
           state.copyWith(
-            status: AppBlocStatus.success,
-            domain: event.domain,
+            status: state.domain == event.domain
+                ? AppBlocStatus.success
+                : state.status,
             mapInterpretation: {
               ...?state.mapInterpretation,
               event.domain: interpretation,
@@ -146,13 +147,18 @@ class InterpretationDeepDiveBloc
             streamingContent: streamingContent,
           ),
         );
-        await _cancelStream();
+        await _cancelStream(event.domain);
       case InterpretationErrorStreamEvent(:final code):
+        _statuses[event.domain] = AppBlocStatus.failure;
         if (kDebugMode) appTalker.debug('[Interpretation SSE] error: $code');
         emit(
-          state.copyWith(status: AppBlocStatus.failure, domain: event.domain),
+          state.copyWith(
+            status: state.domain == event.domain
+                ? AppBlocStatus.failure
+                : state.status,
+          ),
         );
-        await _cancelStream();
+        await _cancelStream(event.domain);
     }
   }
 
@@ -166,20 +172,29 @@ class InterpretationDeepDiveBloc
         '[Interpretation SSE] stream failed: ${event.error.runtimeType}',
       );
     }
-    emit(state.copyWith(status: AppBlocStatus.failure, domain: event.domain));
-    await _cancelStream();
+    _statuses[event.domain] = AppBlocStatus.failure;
+    emit(
+      state.copyWith(
+        status: state.domain == event.domain
+            ? AppBlocStatus.failure
+            : state.status,
+      ),
+    );
+    await _cancelStream(event.domain);
   }
 
-  Future<void> _cancelStream() async {
-    _streamVersion++;
-    final subscription = _streamSubscription;
-    _streamSubscription = null;
+  Future<void> _cancelStream(InterpretationDomain domain) async {
+    final subscription = _streamSubscriptions.remove(domain);
     await subscription?.cancel();
   }
 
   @override
   Future<void> close() async {
-    await _cancelStream();
+    _requestVersions.clear();
+    await Future.wait([
+      for (final domain in _streamSubscriptions.keys.toList())
+        _cancelStream(domain),
+    ]);
     return super.close();
   }
 }
