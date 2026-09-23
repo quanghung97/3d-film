@@ -3,6 +3,7 @@ import {
   Injectable,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { find as findTimezones } from 'geo-tz';
 
 import type { BirthPlaceSearchResultDto } from '../dto';
 
@@ -119,11 +120,15 @@ export class BirthPlaceSearchService {
         'name',
       ]) ?? undefined;
 
+    const timezone = findTimezones(latitude, longitude)[0];
+    if (!timezone) return null;
+
     return {
       placeId,
       displayName,
       latitude,
       longitude,
+      timezone,
       city,
       country: asString(properties?.country) ?? undefined,
     };
