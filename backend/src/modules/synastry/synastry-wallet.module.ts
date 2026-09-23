@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MikroOrmModule } from '@mikro-orm/nestjs';
+import { SYNASTRY_ENTITLEMENT_TRANSITION } from '@common/security/synastry-entitlement-transition';
 
 import { synastryWalletSchema } from './entities/synastry-wallet.entity';
 import { synastryProfileSchema } from './entities/synastry-profile.entity';
@@ -24,7 +25,13 @@ import { SynastryWalletService } from './services/synastry-wallet.service';
       synastryTurnSchema,
     ]),
   ],
-  providers: [SynastryWalletService],
-  exports: [SynastryWalletService],
+  providers: [
+    SynastryWalletService,
+    {
+      provide: SYNASTRY_ENTITLEMENT_TRANSITION,
+      useExisting: SynastryWalletService,
+    },
+  ],
+  exports: [SynastryWalletService, SYNASTRY_ENTITLEMENT_TRANSITION],
 })
 export class SynastryWalletModule {}

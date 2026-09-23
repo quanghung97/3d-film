@@ -62,6 +62,54 @@ describe('SynastryWalletService', () => {
     em = makeEm();
   });
 
+  describe('store entitlement transition', () => {
+    it('does not lock a Free owner when a non-entitling lineage transfers', async () => {
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+
+      await svc.apply(em, {
+        previousOwnerId: 'old-free-owner',
+        previousEntitling: false,
+        nextOwnerId: 'new-pro-owner',
+        nextEntitling: true,
+      });
+
+      expect(em.find).not.toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({ userId: 'old-free-owner' }),
+        expect.anything(),
+      );
+      expect(em.find).not.toHaveBeenCalledWith(
+        SynastryTurn,
+        expect.objectContaining({ userId: 'old-free-owner' }),
+      );
+      expect(em.find).toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({ userId: 'new-pro-owner' }),
+      );
+    });
+
+    it('locks a prior Pro owner on transfer and unlocks the new Pro owner', async () => {
+      const svc = new SynastryWalletService(em, PAID_READER as any);
+
+      await svc.apply(em, {
+        previousOwnerId: 'old-pro-owner',
+        previousEntitling: true,
+        nextOwnerId: 'new-pro-owner',
+        nextEntitling: true,
+      });
+
+      expect(em.find).toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({ userId: 'old-pro-owner' }),
+        expect.anything(),
+      );
+      expect(em.find).toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({ userId: 'new-pro-owner' }),
+      );
+    });
+  });
+
   describe('spend', () => {
     it('QUOTA-001 when the pool is empty (free tier base = 1)', async () => {
       const wallet = makeWallet({ turnsRemaining: 0 });

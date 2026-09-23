@@ -23,6 +23,7 @@ import { PaymentController } from './controllers/payment.controller';
 import { PaymentWebhookController } from './controllers/payment-webhook.controller';
 import { EntitlementController } from './controllers/entitlement.controller';
 import { PaymentEntitlementModule } from './payment-entitlement.module';
+import { SynastryWalletModule } from '@/modules/synastry/synastry-wallet.module';
 
 const services = [
   PlanService,
@@ -49,6 +50,7 @@ const adapterClasses = [AppleAdapter, GoogleAdapter];
     ]),
     SecurityModule,
     PaymentEntitlementModule,
+    SynastryWalletModule,
   ],
   controllers: [
     PaymentController,
