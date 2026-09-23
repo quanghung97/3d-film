@@ -1,10 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsEnum,
+  IsDateString,
+  IsLatitude,
+  IsLongitude,
   IsNotEmpty,
-  IsNumber,
   IsOptional,
   IsString,
+  IsTimeZone,
+  Matches,
   MaxLength,
 } from 'class-validator';
 import { SynastryProfileGender, SynastryProfileOrientation } from '../enums';
@@ -21,14 +25,12 @@ export class CreateProfileDto {
   name!: string;
 
   @ApiProperty({ example: '1992-04-18' })
-  @IsString()
-  @IsNotEmpty()
+  @IsDateString({ strict: true })
   birthDate!: string;
 
-  @ApiPropertyOptional({ example: '07:30:00' })
-  @IsOptional()
-  @IsString()
-  birthTime?: string;
+  @ApiProperty({ example: '07:30:00' })
+  @Matches(/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/)
+  birthTime!: string;
 
   @ApiProperty({ example: 'Hanoi' })
   @IsString()
@@ -36,18 +38,15 @@ export class CreateProfileDto {
   birthCity!: string;
 
   @ApiProperty({ example: 'Asia/Ho_Chi_Minh' })
-  @IsString()
-  @IsNotEmpty()
+  @IsTimeZone()
   timezone!: string;
 
   @ApiProperty({ example: 21.0285 })
-  @IsNotEmpty()
-  @IsNumber()
+  @IsLatitude()
   latitude!: number;
 
   @ApiProperty({ example: 105.8542 })
-  @IsNotEmpty()
-  @IsNumber()
+  @IsLongitude()
   longitude!: number;
 
   @ApiProperty({

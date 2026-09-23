@@ -13,6 +13,7 @@ import { NotificationService } from '@/modules/notifications/services/notificati
 import { User } from '@/modules/users/entities/user.entity';
 
 import { SynastryWalletService } from '@/modules/synastry/services/synastry-wallet.service';
+import { SynastryWallet } from '@/modules/synastry/entities/synastry-wallet.entity';
 import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
 import { SynastryTurnStatus } from '@/modules/synastry/enums';
 import { SYNASTRY_REPLY_FAILED_TYPE } from '@/modules/synastry/constants';
@@ -58,9 +59,12 @@ export class SynastryReplyJob implements SqsJobHandler {
   ) {}
 
   async handle(payload: SynastryReplyCommand): Promise<void> {
+    // Queue handlers have no HTTP request context; every ORM operation must
+    // use a per-job fork rather than the injected global EntityManager.
+    const em = this.em.fork();
     const now = new Date();
 
-    const turn = await this.em.findOne(SynastryTurn, { id: payload.turnId });
+    const turn = await em.findOne(SynastryTurn, { id: payload.turnId });
     if (!turn) {
       this.logger.warn(
         `synastry-reply: turn ${payload.turnId} not found — skipping`,
@@ -70,7 +74,7 @@ export class SynastryReplyJob implements SqsJobHandler {
     // Idempotency guard: only process turns still pending (pool spent).
     if (turn.status !== SynastryTurnStatus.PENDING) return;
 
-    const user = await this.em.findOne(User, { id: turn.userId });
+    const user = await em.findOne(User, { id: turn.userId });
     const language = user?.language ?? 'en';
 
     let answer = '';
@@ -98,7 +102,11 @@ export class SynastryReplyJob implements SqsJobHandler {
       );
       // Refund + record the failure, then COMMIT (return, no throw).
       await this.wallet.refund(turn);
-      this.outbox.enqueue(this.em, SYNASTRY_REPLY_FAILED_TYPE, {
+      // `refund` updates the fork-owned turn object while its wallet mutation
+      // runs in the wallet service's transaction; flush the turn through this
+      // job's EM before recording the identifier-only outbox payload.
+      await em.flush();
+      this.outbox.enqueue(em, SYNASTRY_REPLY_FAILED_TYPE, {
         turnId: turn.id,
         userId: turn.userId,
       });
@@ -107,9 +115,15 @@ export class SynastryReplyJob implements SqsJobHandler {
 
     // Success — persist the sealed (encrypted at rest) answer.
     turn.resultText = answer;
+    // A Free wallet may still read its permitted teaser. Only an entitlement
+    // loss recorded by the wallet locks a newly completed turn. Re-read the
+    // wallet after streaming so a pending Pro turn is sealed if a downgrade
+    // committed while the narrative was being generated.
+    const wallet = await em.findOne(SynastryWallet, { id: turn.walletId });
+    turn.contentLocked = turn.contentLocked || !!wallet?.contentLocked;
     turn.status = SynastryTurnStatus.ANSWERED_SEALED;
     turn.answeredAt = now;
-    await this.em.flush();
+    await em.flush();
 
     try {
       await this.notifications.sendToUser({

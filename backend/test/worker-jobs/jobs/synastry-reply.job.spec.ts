@@ -4,6 +4,7 @@ import { jest } from '@jest/globals';
 import { SynastryReplyJob } from '@/worker/jobs/handlers/synastry-reply.job';
 import { NotificationType } from '@common/enums/notification-type.enum';
 import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
+import { SynastryWallet } from '@/modules/synastry/entities/synastry-wallet.entity';
 import { SynastryTurnStatus } from '@/modules/synastry/enums';
 import { User } from '@/modules/users/entities/user.entity';
 
@@ -15,11 +16,12 @@ function narrativeStream(events: object[]) {
   };
 }
 
-function makeEm(turn: any, user: any) {
-  return {
+function makeEm(turn: any, user: any, synastryWallet: any = null) {
+  const em = {
     findOne: jest.fn().mockImplementation((entity: any) => {
       if (entity === SynastryTurn) return Promise.resolve(turn);
       if (entity === User) return Promise.resolve(user);
+      if (entity === SynastryWallet) return Promise.resolve(synastryWallet);
       return Promise.resolve(null);
     }),
     find: jest.fn().mockResolvedValue([]),
@@ -28,6 +30,8 @@ function makeEm(turn: any, user: any) {
     flush: jest.fn().mockResolvedValue(undefined),
     remove: jest.fn(),
   };
+  em.fork = jest.fn().mockReturnValue(em);
+  return em;
 }
 
 describe('SynastryReplyJob', () => {
@@ -38,7 +42,9 @@ describe('SynastryReplyJob', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    wallet = { refund: jest.fn().mockResolvedValue(undefined) };
+    wallet = {
+      refund: jest.fn().mockResolvedValue(undefined),
+    };
     notifications = { sendToUser: jest.fn().mockResolvedValue(undefined) };
     outbox = { enqueue: jest.fn() };
     logger = { warn: jest.fn(), error: jest.fn() };
@@ -59,12 +65,13 @@ describe('SynastryReplyJob', () => {
     const turn: any = {
       id: 't1',
       userId: 'u1',
+      walletId: 'w1',
       status: SynastryTurnStatus.PENDING,
       compatibilityId: 'comp-1',
       astrologyMode: 'vedic',
     };
     const user: any = { id: 'u1', language: 'en' };
-    const em = makeEm(turn, user);
+    const em = makeEm(turn, user, { id: 'w1', contentLocked: false });
     const vedic = {
       compatibilityNarrative: jest.fn().mockReturnValue(
         narrativeStream([
@@ -98,6 +105,57 @@ describe('SynastryReplyJob', () => {
         args: { turnId: 't1' },
       }),
     );
+  });
+
+  it('success after a Pro entitlement drop persists the answer as locked', async () => {
+    const turn: any = {
+      id: 't1',
+      userId: 'u1',
+      walletId: 'w1',
+      status: SynastryTurnStatus.PENDING,
+      compatibilityId: 'comp-1',
+      astrologyMode: 'vedic',
+    };
+    const user: any = { id: 'u1', language: 'en' };
+    const vedic = {
+      compatibilityNarrative: jest.fn().mockReturnValue(
+        narrativeStream([{ kind: 'text_delta', event: { content: 'Hello' } }]),
+      ),
+    };
+    const synastryWallet = { id: 'w1', contentLocked: true };
+    const em = makeEm(turn, user, synastryWallet);
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(turn.resultText).toBe('Hello');
+    expect(turn.contentLocked).toBe(true);
+    expect(turn.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+  });
+
+  it('success for a Free wallet without a drop keeps the sealed turn unlocked', async () => {
+    const turn: any = {
+      id: 't1',
+      userId: 'u1',
+      walletId: 'w1',
+      status: SynastryTurnStatus.PENDING,
+      compatibilityId: 'comp-1',
+      astrologyMode: 'vedic',
+    };
+    const em = makeEm(
+      turn,
+      { id: 'u1', language: 'en' },
+      { id: 'w1', contentLocked: false },
+    );
+    const vedic = {
+      compatibilityNarrative: jest.fn().mockReturnValue(
+        narrativeStream([{ kind: 'text_delta', event: { content: 'Hello' } }]),
+      ),
+    };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(turn.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+    expect(turn.contentLocked).toBe(false);
   });
 
   it('failure: narrative error refunds the pool, records outbox, returns (no throw)', async () => {

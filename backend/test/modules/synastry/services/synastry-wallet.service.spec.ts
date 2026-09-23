@@ -231,6 +231,43 @@ describe('SynastryWalletService', () => {
       expect(wallet.contentLocked).toBe(false);
       expect(locked.status).toBe(SynastryProfileStatus.ACTIVE);
     });
+
+    it('locks answered turns and restores their historical envelope state after Pro returns', async () => {
+      const wallet = makeWallet({ contentLocked: false });
+      const sealed: any = {
+        id: 't-sealed',
+        status: SynastryTurnStatus.ANSWERED_SEALED,
+        contentLocked: false,
+      };
+      const opened: any = {
+        id: 't-opened',
+        status: SynastryTurnStatus.ANSWERED_OPENED,
+        contentLocked: false,
+      };
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
+      );
+      em.find.mockImplementation((e: any) => {
+        if (e === SynastryProfile) return Promise.resolve([]);
+        if (e === SynastryTurn) return Promise.resolve([sealed, opened]);
+        return Promise.resolve([]);
+      });
+
+      const svc = new SynastryWalletService(em, FREE_READER as any);
+      await svc.applyDropLock('u1');
+
+      expect(sealed.contentLocked).toBe(true);
+      expect(opened.contentLocked).toBe(true);
+      expect(sealed.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+      expect(opened.status).toBe(SynastryTurnStatus.ANSWERED_OPENED);
+
+      await svc.applyRepurchaseUnlock('u1');
+
+      expect(sealed.contentLocked).toBe(false);
+      expect(opened.contentLocked).toBe(false);
+      expect(sealed.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+      expect(opened.status).toBe(SynastryTurnStatus.ANSWERED_OPENED);
+    });
   });
 
   describe('ensureWallet base seeding (B1)', () => {

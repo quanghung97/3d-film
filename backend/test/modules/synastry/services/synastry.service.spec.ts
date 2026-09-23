@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { jest } from '@jest/globals';
 import { NotFoundException } from '@nestjs/common';
+import { LockMode } from '@mikro-orm/postgresql';
 
 import { AppException } from '@common/exceptions';
 import { SynastryService } from '@/modules/synastry/services/synastry.service';
@@ -16,7 +17,7 @@ import {
 } from '@/modules/synastry/constants';
 
 function makeEm(overrides: Record<string, jest.Mock> = {}) {
-  return {
+  const em: any = {
     findOne: jest.fn().mockResolvedValue(null),
     find: jest.fn().mockResolvedValue([]),
     findAndCount: jest.fn().mockResolvedValue([[], 0]),
@@ -26,6 +27,8 @@ function makeEm(overrides: Record<string, jest.Mock> = {}) {
     remove: jest.fn(),
     ...overrides,
   };
+  em.transactional ??= jest.fn(async (work: any) => work(em));
+  return em;
 }
 
 const PROFILE = {
@@ -229,7 +232,7 @@ describe('SynastryService', () => {
           windowPreset: '3y',
         }),
       );
-      // Persisted + returned.
+      // Persisted, but not returned while pending.
       expect(em.create).toHaveBeenCalledWith(
         SynastryTurn,
         expect.objectContaining({
@@ -238,9 +241,25 @@ describe('SynastryService', () => {
         }),
         expect.anything(),
       );
-      expect(result.result?.ashtaKoota.scores).toHaveLength(8);
-      expect(result.result?.ashtaKoota.maxTotal).toBe(36);
-      expect(result.dashaTimeline).toBeDefined();
+      const persisted = em.create.mock.calls.at(-1)[1];
+      expect(persisted.result.ashtaKoota.scores).toHaveLength(8);
+      expect(persisted.result.ashtaKoota.maxTotal).toBe(36);
+      expect(persisted.dashaTimeline).toBeDefined();
+      expect(result.result).toBeUndefined();
+      expect(result.dashaTimeline).toBeUndefined();
+    });
+
+    it('returns metadata only while the turn is pending', async () => {
+      vedic.createCompatibility.mockResolvedValue({
+        compatibilityId: 'comp-1',
+        result: { ashtaKoota: { total: 36 } },
+      });
+      const result = await service.sendTurn('u1', { profileId: 'p1' });
+
+      expect(result.status).toBe(SynastryTurnStatus.PENDING);
+      expect(result.result).toBeUndefined();
+      expect(result.dashaTimeline).toBeUndefined();
+      expect(result.resultText).toBeUndefined();
     });
 
     it('persists the selected relationship intent, current astrology mode, and reading range', async () => {
@@ -287,6 +306,7 @@ describe('SynastryService', () => {
         service.createProfile('u1', {
           name: 'A',
           birthDate: '1990-01-01',
+          birthTime: '08:00:00',
           birthCity: 'X',
           timezone: 'UTC',
           latitude: 21.0285,
@@ -300,6 +320,7 @@ describe('SynastryService', () => {
       const dto: any = {
         name: 'A',
         birthDate: '1990-01-01',
+        birthTime: '08:00:00',
         birthCity: 'X',
         timezone: 'UTC',
         latitude: 21.0285,
@@ -325,7 +346,7 @@ describe('SynastryService', () => {
       resultText: text,
     });
 
-    it('free tier: returns a truncated teaser and stays sealed', async () => {
+    it('free tier: records an opening but returns only a truncated teaser', async () => {
       wallet.isPremiumTier.mockResolvedValue(false);
       const long = 'x'.repeat(500);
       em.findOne.mockImplementation((e: any) =>
@@ -334,7 +355,9 @@ describe('SynastryService', () => {
           : Promise.resolve(null),
       );
       const result = await service.openTurn('u1', 't1');
-      expect(result.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+      expect(result.status).toBe(SynastryTurnStatus.ANSWERED_OPENED);
+      expect(result.contentAccess).toBe('teaser');
+      expect(result.envelopeOpenedAt).toBeDefined();
       expect(result.resultText!.length).toBeLessThanOrEqual(
         SYNASTRY_TEASER_MAX + 1,
       );
@@ -350,7 +373,53 @@ describe('SynastryService', () => {
       );
       const result = await service.openTurn('u1', 't1');
       expect(result.status).toBe(SynastryTurnStatus.ANSWERED_OPENED);
+      expect(result.contentAccess).toBe('full');
       expect(result.resultText).toBe('full answer');
+    });
+
+    it('locks the sealed-to-opened transition and preserves the first opening timestamp', async () => {
+      const firstOpenedAt = new Date('2026-08-22T10:00:00.000Z');
+      const initial = sealedTurn('full answer');
+      const locked = { ...initial, status: SynastryTurnStatus.ANSWERED_OPENED, envelopeOpenedAt: firstOpenedAt };
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryTurn ? Promise.resolve(initial) : Promise.resolve(null),
+      );
+      const lockedFindOne = jest.fn().mockResolvedValue(locked);
+      em.transactional.mockImplementation(async (work: any) =>
+        work({ findOne: lockedFindOne, flush: jest.fn().mockResolvedValue(undefined) }),
+      );
+
+      const result = await service.openTurn('u1', 't1');
+
+      expect(em.transactional).toHaveBeenCalled();
+      expect(lockedFindOne).toHaveBeenCalledWith(
+        SynastryTurn,
+        { id: 't1', userId: 'u1' },
+        { lockMode: LockMode.PESSIMISTIC_WRITE },
+      );
+      expect(result.envelopeOpenedAt).toBe(firstOpenedAt);
+    });
+
+    it('never reveals a locked historical reading', async () => {
+      wallet.isPremiumTier.mockResolvedValue(true);
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryTurn
+          ? Promise.resolve({
+              ...sealedTurn('private answer'),
+              status: SynastryTurnStatus.ANSWERED_OPENED,
+              contentLocked: true,
+              result: { ashtaKoota: { total: 30 } },
+              dashaTimeline: { points: [{ score: 80 }] },
+            })
+          : Promise.resolve(null),
+      );
+
+      const result = await service.openTurn('u1', 't1');
+
+      expect(result.contentAccess).toBe('locked');
+      expect(result.resultText).toBeUndefined();
+      expect(result.result).toBeUndefined();
+      expect(result.dashaTimeline).toBeUndefined();
     });
 
     it('404 when the turn is not owned', async () => {
@@ -425,7 +494,57 @@ describe('SynastryService', () => {
       const sealedDto = result.data.find((d) => d.id === 't1');
       const openedDto = result.data.find((d) => d.id === 't2');
       expect(sealedDto!.resultText).toBeUndefined();
+      expect(sealedDto!.result).toBeUndefined();
+      expect(sealedDto!.dashaTimeline).toBeUndefined();
       expect(openedDto!.resultText).toBe('revealed answer');
+    });
+
+    it('never exposes an opened Free reading through the list endpoint', async () => {
+      wallet.isPremiumTier.mockResolvedValue(false);
+      em.findAndCount.mockResolvedValue([[opened], 1]);
+
+      const result = await service.getTurns('u1', {
+        page: 1,
+        limit: 20,
+        offset: 0,
+      } as any);
+
+      expect(result.data[0].contentAccess).toBe('teaser');
+      expect(result.data[0].resultText).toBeUndefined();
+      expect(result.data[0].result).toBeUndefined();
+      expect(result.data[0].dashaTimeline).toBeUndefined();
+    });
+
+    it('redacts content for pending, failed, and locked historical turns', async () => {
+      wallet.isPremiumTier.mockResolvedValue(true);
+      const protectedContent = {
+        resultText: 'private answer',
+        result: { ashtaKoota: { total: 30 } },
+        dashaTimeline: { points: [{ score: 80 }] },
+      };
+      const turns = [
+        { ...sealed, id: 'pending', status: SynastryTurnStatus.PENDING },
+        { ...sealed, id: 'failed', status: SynastryTurnStatus.FAILED },
+        {
+          ...sealed,
+          id: 'locked',
+          status: SynastryTurnStatus.ANSWERED_LOCKED,
+          contentLocked: true,
+        },
+      ].map((turn) => ({ ...turn, ...protectedContent }));
+      em.findAndCount.mockResolvedValue([turns, turns.length]);
+
+      const result = await service.getTurns('u1', {
+        page: 1,
+        limit: 20,
+        offset: 0,
+      } as any);
+
+      for (const turn of result.data) {
+        expect(turn.resultText).toBeUndefined();
+        expect(turn.result).toBeUndefined();
+        expect(turn.dashaTimeline).toBeUndefined();
+      }
     });
   });
 });

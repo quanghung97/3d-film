@@ -221,33 +221,57 @@ export class SynastryWalletService {
    * 1-profile allowance).
    */
   async applyDropLock(userId: string): Promise<void> {
-    const wallet = await this.ensureWallet(userId);
-    wallet.contentLocked = true;
-
     const cap = await this.profileCap(userId);
-    const profiles = await this.em.find(
-      SynastryProfile,
-      { userId },
-      { orderBy: { createdAt: 'DESC' } },
-    );
-    for (const p of profiles.slice(cap)) {
-      p.status = SynastryProfileStatus.LOCKED;
-    }
-    await this.em.flush();
+    await this.em.transactional(async (tx) => {
+      const wallet = await this.lockedWallet(tx, userId);
+      wallet.contentLocked = true;
+
+      const [profiles, turns] = await Promise.all([
+        tx.find(
+          SynastryProfile,
+          { userId },
+          { orderBy: { createdAt: 'DESC' } },
+        ),
+        tx.find(SynastryTurn, {
+          userId,
+          status: {
+            $in: [
+              SynastryTurnStatus.ANSWERED_SEALED,
+              SynastryTurnStatus.ANSWERED_OPENED,
+            ],
+          },
+        }),
+      ]);
+      for (const p of profiles.slice(cap)) {
+        p.status = SynastryProfileStatus.LOCKED;
+      }
+      for (const turn of turns) {
+        turn.contentLocked = true;
+      }
+      await tx.flush();
+    });
   }
 
   /** Subscription repurchased after a gap — unlock everything. */
   async applyRepurchaseUnlock(userId: string): Promise<void> {
-    const wallet = await this.ensureWallet(userId);
-    wallet.contentLocked = false;
+    await this.em.transactional(async (tx) => {
+      const wallet = await this.lockedWallet(tx, userId);
+      wallet.contentLocked = false;
 
-    const profiles = await this.em.find(SynastryProfile, {
-      userId,
-      status: SynastryProfileStatus.LOCKED,
+      const [profiles, turns] = await Promise.all([
+        tx.find(SynastryProfile, {
+          userId,
+          status: SynastryProfileStatus.LOCKED,
+        }),
+        tx.find(SynastryTurn, { userId, contentLocked: true }),
+      ]);
+      for (const p of profiles) {
+        p.status = SynastryProfileStatus.ACTIVE;
+      }
+      for (const turn of turns) {
+        turn.contentLocked = false;
+      }
+      await tx.flush();
     });
-    for (const p of profiles) {
-      p.status = SynastryProfileStatus.ACTIVE;
-    }
-    await this.em.flush();
   }
 }
