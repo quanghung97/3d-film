@@ -1718,6 +1718,12 @@ abstract class AppLocalizations {
   /// **'You can\'t remove your only sign-in method. Add another sign-in method first.'**
   String get apiErrorAuthLastSignInMethod;
 
+  /// ApiException message for PaywallErrorCode.noPurchases
+  ///
+  /// In en, this message translates to:
+  /// **'You have no purchases to restore.'**
+  String get apiErrorNoPurchases;
+
   /// No description provided for @apiErrorPaymentUnsupported.
   ///
   /// In en, this message translates to:
@@ -2937,11 +2943,11 @@ abstract class AppLocalizations {
   /// **'Continue'**
   String get rectificationScreeningContinueButton;
 
-  /// Q&A screen eyebrow; the "answered/max" counter is an SRS-driven addition with no Figma source (G-02/G-03, REQ-RECT-05)
+  /// No description provided for @rectificationQaStepLabel.
   ///
   /// In en, this message translates to:
-  /// **'STEP 2/2: INFORMATION · {answered}/{max}'**
-  String rectificationQaStepLabel(int answered, int max);
+  /// **'STEP 2/2: INFORMATION'**
+  String get rectificationQaStepLabel;
 
   /// First user bubble on the Q&A screen, recapping a case-1 screening selection with the picked local HH:MM. No Figma source — the summary exists so the user sees their own message before the engine's first turn arrives
   ///
@@ -3254,6 +3260,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'User not authenticated'**
   String get userNotAuthenticated;
+
+  /// No description provided for @commonSendFailedRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Send failed, retry'**
+  String get commonSendFailedRetry;
+
+  /// No description provided for @commonSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get commonSending;
+
+  /// No description provided for @freeSwapRemainingDayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 day} other {{count} days}}'**
+  String freeSwapRemainingDayCount(int count);
+
+  /// No description provided for @freeSwapRemainingHourCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1 {1 hour} other {{count} hours}}'**
+  String freeSwapRemainingHourCount(int count);
+
+  /// No description provided for @freeSwapRemainingDaysAndHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} {hours}'**
+  String freeSwapRemainingDaysAndHours(String days, String hours);
+
+  /// No description provided for @recoverCosmicAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover Cosmic Access'**
+  String get recoverCosmicAccessTitle;
+
+  /// No description provided for @recoverCosmicAccessDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have a Pro plan from a previous installation or device? Click the button below to re-verify your purchases via your App Store ID.'**
+  String get recoverCosmicAccessDescription;
+
+  /// Message shown to the user when they successfully purchase a Pro plan.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Lifelight Pro'**
+  String get welcomeToPro;
 }
 
 class _AppLocalizationsDelegate

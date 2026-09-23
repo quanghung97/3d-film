@@ -13,7 +13,7 @@ part of 'interpretation_deep_dive_bloc.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$InterpretationDeepDiveEvent {
+mixin _$InterpretationDeepDiveEvent implements DiagnosticableTreeMixin {
 
  InterpretationDomain get domain;
 /// Create a copy of InterpretationDeepDiveEvent
@@ -23,6 +23,13 @@ mixin _$InterpretationDeepDiveEvent {
 $InterpretationDeepDiveEventCopyWith<InterpretationDeepDiveEvent> get copyWith => _$InterpretationDeepDiveEventCopyWithImpl<InterpretationDeepDiveEvent>(this as InterpretationDeepDiveEvent, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as InterpretationDeepDiveEvent;
+  properties
+    ..add(DiagnosticsProperty('type', 'InterpretationDeepDiveEvent'))
+    ..add(DiagnosticsProperty('domain', _this.domain));
+}
 
 @override
 bool operator ==(Object other) {
@@ -38,7 +45,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   final _this = this as InterpretationDeepDiveEvent;
   return 'InterpretationDeepDiveEvent(domain: ${_this.domain})';
 }
@@ -229,7 +236,7 @@ return streamFailed(_that.domain,_that.error);case _:
 /// @nodoc
 
 
-class InterpretationDeepDiveStarted implements InterpretationDeepDiveEvent {
+class InterpretationDeepDiveStarted with DiagnosticableTreeMixin implements InterpretationDeepDiveEvent {
   const InterpretationDeepDiveStarted({required this.domain, required this.user});
   
 
@@ -243,6 +250,12 @@ class InterpretationDeepDiveStarted implements InterpretationDeepDiveEvent {
 $InterpretationDeepDiveStartedCopyWith<InterpretationDeepDiveStarted> get copyWith => _$InterpretationDeepDiveStartedCopyWithImpl<InterpretationDeepDiveStarted>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'InterpretationDeepDiveEvent.started'))
+    ..add(DiagnosticsProperty('domain', domain))..add(DiagnosticsProperty('user', user));
+}
 
 @override
 bool operator ==(Object other) {
@@ -256,7 +269,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'InterpretationDeepDiveEvent.started(domain: $domain, user: $user)';
 }
 
@@ -308,7 +321,7 @@ $UserEntityCopyWith<$Res> get user {
 /// @nodoc
 
 
-class InterpretationDeepDiveRefreshed implements InterpretationDeepDiveEvent {
+class InterpretationDeepDiveRefreshed with DiagnosticableTreeMixin implements InterpretationDeepDiveEvent {
   const InterpretationDeepDiveRefreshed({required this.domain, required this.user});
   
 
@@ -322,6 +335,12 @@ class InterpretationDeepDiveRefreshed implements InterpretationDeepDiveEvent {
 $InterpretationDeepDiveRefreshedCopyWith<InterpretationDeepDiveRefreshed> get copyWith => _$InterpretationDeepDiveRefreshedCopyWithImpl<InterpretationDeepDiveRefreshed>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'InterpretationDeepDiveEvent.refreshed'))
+    ..add(DiagnosticsProperty('domain', domain))..add(DiagnosticsProperty('user', user));
+}
 
 @override
 bool operator ==(Object other) {
@@ -335,7 +354,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'InterpretationDeepDiveEvent.refreshed(domain: $domain, user: $user)';
 }
 
@@ -387,7 +406,7 @@ $UserEntityCopyWith<$Res> get user {
 /// @nodoc
 
 
-class InterpretationDeepDiveDomainChanged implements InterpretationDeepDiveEvent {
+class InterpretationDeepDiveDomainChanged with DiagnosticableTreeMixin implements InterpretationDeepDiveEvent {
   const InterpretationDeepDiveDomainChanged({required this.domain, required this.user});
   
 
@@ -401,6 +420,12 @@ class InterpretationDeepDiveDomainChanged implements InterpretationDeepDiveEvent
 $InterpretationDeepDiveDomainChangedCopyWith<InterpretationDeepDiveDomainChanged> get copyWith => _$InterpretationDeepDiveDomainChangedCopyWithImpl<InterpretationDeepDiveDomainChanged>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'InterpretationDeepDiveEvent.domainChanged'))
+    ..add(DiagnosticsProperty('domain', domain))..add(DiagnosticsProperty('user', user));
+}
 
 @override
 bool operator ==(Object other) {
@@ -414,7 +439,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'InterpretationDeepDiveEvent.domainChanged(domain: $domain, user: $user)';
 }
 
@@ -466,7 +491,7 @@ $UserEntityCopyWith<$Res> get user {
 /// @nodoc
 
 
-class InterpretationDeepDiveStreamEventReceived implements InterpretationDeepDiveEvent {
+class InterpretationDeepDiveStreamEventReceived with DiagnosticableTreeMixin implements InterpretationDeepDiveEvent {
   const InterpretationDeepDiveStreamEventReceived({required this.domain, required this.event});
   
 
@@ -480,6 +505,12 @@ class InterpretationDeepDiveStreamEventReceived implements InterpretationDeepDiv
 $InterpretationDeepDiveStreamEventReceivedCopyWith<InterpretationDeepDiveStreamEventReceived> get copyWith => _$InterpretationDeepDiveStreamEventReceivedCopyWithImpl<InterpretationDeepDiveStreamEventReceived>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'InterpretationDeepDiveEvent.streamEventReceived'))
+    ..add(DiagnosticsProperty('domain', domain))..add(DiagnosticsProperty('event', event));
+}
 
 @override
 bool operator ==(Object other) {
@@ -493,7 +524,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'InterpretationDeepDiveEvent.streamEventReceived(domain: $domain, event: $event)';
 }
 
@@ -536,7 +567,7 @@ as InterpretationStreamEvent,
 /// @nodoc
 
 
-class InterpretationDeepDiveStreamFailed implements InterpretationDeepDiveEvent {
+class InterpretationDeepDiveStreamFailed with DiagnosticableTreeMixin implements InterpretationDeepDiveEvent {
   const InterpretationDeepDiveStreamFailed({required this.domain, required this.error});
   
 
@@ -550,6 +581,12 @@ class InterpretationDeepDiveStreamFailed implements InterpretationDeepDiveEvent 
 $InterpretationDeepDiveStreamFailedCopyWith<InterpretationDeepDiveStreamFailed> get copyWith => _$InterpretationDeepDiveStreamFailedCopyWithImpl<InterpretationDeepDiveStreamFailed>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'InterpretationDeepDiveEvent.streamFailed'))
+    ..add(DiagnosticsProperty('domain', domain))..add(DiagnosticsProperty('error', error));
+}
 
 @override
 bool operator ==(Object other) {
@@ -563,7 +600,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'InterpretationDeepDiveEvent.streamFailed(domain: $domain, error: $error)';
 }
 
@@ -603,7 +640,7 @@ as InterpretationDomain,error: null == error ? _self.error : error ,
 }
 
 /// @nodoc
-mixin _$InterpretationDeepDiveState {
+mixin _$InterpretationDeepDiveState implements DiagnosticableTreeMixin {
 
 /// Async state of the current interpretation request.
  AppBlocStatus get status;/// Domain currently represented by [interpretation].
@@ -617,6 +654,13 @@ mixin _$InterpretationDeepDiveState {
 $InterpretationDeepDiveStateCopyWith<InterpretationDeepDiveState> get copyWith => _$InterpretationDeepDiveStateCopyWithImpl<InterpretationDeepDiveState>(this as InterpretationDeepDiveState, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as InterpretationDeepDiveState;
+  properties
+    ..add(DiagnosticsProperty('type', 'InterpretationDeepDiveState'))
+    ..add(DiagnosticsProperty('status', _this.status))..add(DiagnosticsProperty('domain', _this.domain))..add(DiagnosticsProperty('mapInterpretation', _this.mapInterpretation))..add(DiagnosticsProperty('streamingContent', _this.streamingContent));
+}
 
 @override
 bool operator ==(Object other) {
@@ -632,7 +676,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   final _this = this as InterpretationDeepDiveState;
   return 'InterpretationDeepDiveState(status: ${_this.status}, domain: ${_this.domain}, mapInterpretation: ${_this.mapInterpretation}, streamingContent: ${_this.streamingContent})';
 }
@@ -808,7 +852,7 @@ return $default(_that.status,_that.domain,_that.mapInterpretation,_that.streamin
 /// @nodoc
 
 
-class _InterpretationDeepDiveState implements InterpretationDeepDiveState {
+class _InterpretationDeepDiveState with DiagnosticableTreeMixin implements InterpretationDeepDiveState {
   const _InterpretationDeepDiveState({this.status = AppBlocStatus.initial, this.domain,  Map<InterpretationDomain, Interpretation>? mapInterpretation,  Map<InterpretationDomain, String> streamingContent = const <InterpretationDomain, String>{}}): _mapInterpretation = mapInterpretation,_streamingContent = streamingContent;
   
 
@@ -844,6 +888,12 @@ class _InterpretationDeepDiveState implements InterpretationDeepDiveState {
 _$InterpretationDeepDiveStateCopyWith<_InterpretationDeepDiveState> get copyWith => __$InterpretationDeepDiveStateCopyWithImpl<_InterpretationDeepDiveState>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'InterpretationDeepDiveState'))
+    ..add(DiagnosticsProperty('status', status))..add(DiagnosticsProperty('domain', domain))..add(DiagnosticsProperty('mapInterpretation', mapInterpretation))..add(DiagnosticsProperty('streamingContent', streamingContent));
+}
 
 @override
 bool operator ==(Object other) {
@@ -857,7 +907,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'InterpretationDeepDiveState(status: $status, domain: $domain, mapInterpretation: $mapInterpretation, streamingContent: $streamingContent)';
 }
 

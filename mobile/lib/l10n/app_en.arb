@@ -570,6 +570,8 @@
   "@apiErrorAuthAccountUnavailable": {"description": "Forced-logout toast shown when the session was invalidated because the account no longer exists (AUTH-001)"},
   "apiErrorAuthProviderAlreadyLinked": "This social account is already linked to another account.",
   "apiErrorAuthLastSignInMethod": "You can't remove your only sign-in method. Add another sign-in method first.",
+  "apiErrorNoPurchases": "You have no purchases to restore.",
+  "@apiErrorNoPurchases": {"description": "ApiException message for PaywallErrorCode.noPurchases"},
 
   "apiErrorPaymentUnsupported": "This payment method is not supported.",
   "apiErrorPaymentInvalidReceipt": "We couldn't verify this purchase. Please try again.",
@@ -929,14 +931,8 @@
   "rectificationScreeningContinueButton": "Continue",
   "@rectificationScreeningContinueButton": {"description": "E2/E3 screening screen primary CTA (Figma copy)"},
 
-  "rectificationQaStepLabel": "STEP 2/2: INFORMATION · {answered}/{max}",
-  "@rectificationQaStepLabel": {
-    "description": "Q&A screen eyebrow; the \"answered/max\" counter is an SRS-driven addition with no Figma source (G-02/G-03, REQ-RECT-05)",
-    "placeholders": {
-      "answered": {"type": "int"},
-      "max": {"type": "int"}
-    }
-  },
+  "rectificationQaStepLabel": "STEP 2/2: INFORMATION",
+  
   "rectificationQaScreeningSummaryKnownTime": "{caseLabel} · {time}",
   "@rectificationQaScreeningSummaryKnownTime": {
     "description": "First user bubble on the Q&A screen, recapping a case-1 screening selection with the picked local HH:MM. No Figma source — the summary exists so the user sees their own message before the engine's first turn arrives",
@@ -1068,5 +1064,44 @@
   "journalResetSuccessSettingsDescription": "Your journal PIN has been updated. Use your new PIN the next time you unlock your journal.",
   "journalBackToSettings": "Back to Settings",
 
-  "userNotAuthenticated": "User not authenticated"
+  "userNotAuthenticated": "User not authenticated",
+  "commonSendFailedRetry": "Send failed, retry",
+  "commonSending": "Sending",
+
+  "freeSwapRemainingDayCount": "{count, plural, =1 {1 day} other {{count} days}}",
+  "@freeSwapRemainingDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "freeSwapRemainingHourCount": "{count, plural, =1 {1 hour} other {{count} hours}}",
+  "@freeSwapRemainingHourCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "freeSwapRemainingDaysAndHours": "{days} {hours}",
+  "@freeSwapRemainingDaysAndHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+
+  "recoverCosmicAccessTitle": "Recover Cosmic Access",
+  "recoverCosmicAccessDescription": "Already have a Pro plan from a previous installation or device? Click the button below to re-verify your purchases via your App Store ID.",
+
+  "welcomeToPro": "Welcome to Lifelight Pro",
+  "@welcomeToPro": {"description": "Message shown to the user when they successfully purchase a Pro plan."}
+
 }

@@ -60,6 +60,10 @@ abstract class RectificationRecommendation with _$RectificationRecommendation {
     /// been applied. Addresses the swap screen.
     String? appliedSessionId,
 
+    /// End of the free-swap window from the recommended response, mapped to
+    /// the device-local end of the reported calendar day.
+    DateTime? freeSwapUntil,
+
     /// Proposals belonging to [appliedSessionId], for the swap screen.
     @Default(<ProposedTime>[]) List<ProposedTime> proposedTimes,
   }) = _RectificationRecommendation;
@@ -74,8 +78,8 @@ extension RectificationRecommendationX on RectificationRecommendation {
   /// deny a right the caller holds — and, for a spent subscriber, would
   /// block them out of a screen they may still use.
   RectificationEntryTarget get entryTarget {
-    // The swap screen is addressed by session id, so an open window without
-    // one cannot be routed there.
+    // The applied session id is required for the subsequent swap mutation, so
+    // an open window without one cannot be routed there.
     if (isWithinFreeSwapWindow && appliedSessionId != null) {
       return RectificationEntryTarget.swap;
     }
@@ -93,4 +97,18 @@ extension RectificationRecommendationX on RectificationRecommendation {
 
   /// The highest-confidence proposal, or `null` when no session is applied.
   ProposedTime? get topProposedTime => proposedTimes.firstOrNull;
+
+  /// Day-only free-swap countdown for the recommendation/swap screen.
+  Duration? freeSwapRemaining(DateTime now) {
+    final until = freeSwapUntil;
+    if (until == null) return null;
+
+    final remaining = until.difference(now);
+
+    if (remaining.isNegative) {
+      return Duration.zero;
+    }
+
+    return remaining;
+  }
 }

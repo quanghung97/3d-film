@@ -228,6 +228,10 @@ class $AssetsImagesGen {
   AssetGenImage get bookPin =>
       const AssetGenImage('assets/images/book_pin.png');
 
+  /// File path: assets/images/card_bg_active.svg
+  SvgGenImage get cardBgActive =>
+      const SvgGenImage('assets/images/card_bg_active.svg');
+
   /// File path: assets/images/conversation_compose_empty.webp
   AssetGenImage get conversationComposeEmpty =>
       const AssetGenImage('assets/images/conversation_compose_empty.webp');
@@ -240,13 +244,13 @@ class $AssetsImagesGen {
   SvgGenImage get dialogBgDark =>
       const SvgGenImage('assets/images/dialog_bg_dark.svg');
 
+  /// File path: assets/images/dialog_bg_default.svg
+  SvgGenImage get dialogBgDefault =>
+      const SvgGenImage('assets/images/dialog_bg_default.svg');
+
   /// File path: assets/images/image_btn_bg.svg
   SvgGenImage get imageBtnBg =>
       const SvgGenImage('assets/images/image_btn_bg.svg');
-
-  /// File path: assets/images/image_card_active.svg
-  SvgGenImage get imageCardActive =>
-      const SvgGenImage('assets/images/image_card_active.svg');
 
   /// File path: assets/images/image_card_deactive.svg
   SvgGenImage get imageCardDeactive =>
@@ -255,10 +259,6 @@ class $AssetsImagesGen {
   /// File path: assets/images/image_card_select_lock.png
   AssetGenImage get imageCardSelectLock =>
       const AssetGenImage('assets/images/image_card_select_lock.png');
-
-  /// File path: assets/images/image_dialog_bg_default.svg
-  SvgGenImage get imageDialogBgDefault =>
-      const SvgGenImage('assets/images/image_dialog_bg_default.svg');
 
   /// File path: assets/images/image_dialog_bg_lighter.svg
   SvgGenImage get imageDialogBgLighter =>
@@ -383,6 +383,11 @@ class $AssetsImagesGen {
   AssetGenImage get ornamentalDialogBackground =>
       const AssetGenImage('assets/images/ornamental_dialog_background.webp');
 
+  /// File path: assets/images/ornamental_dialog_background_vedic.webp
+  AssetGenImage get ornamentalDialogBackgroundVedic => const AssetGenImage(
+    'assets/images/ornamental_dialog_background_vedic.webp',
+  );
+
   /// File path: assets/images/pin_setup_background.webp
   AssetGenImage get pinSetupBackground =>
       const AssetGenImage('assets/images/pin_setup_background.webp');
@@ -391,19 +396,23 @@ class $AssetsImagesGen {
   $AssetsImagesRectificationGen get rectification =>
       const $AssetsImagesRectificationGen();
 
+  /// File path: assets/images/restore_purchase_decoration.webp
+  AssetGenImage get restorePurchaseDecoration =>
+      const AssetGenImage('assets/images/restore_purchase_decoration.webp');
+
   /// List of all assets
   List<dynamic> get values => [
     askLetterCompose,
     askLetterSealedEnvelope,
     bookPin,
+    cardBgActive,
     conversationComposeEmpty,
     conversationListEmpty,
     dialogBgDark,
+    dialogBgDefault,
     imageBtnBg,
-    imageCardActive,
     imageCardDeactive,
     imageCardSelectLock,
-    imageDialogBgDefault,
     imageDialogBgLighter,
     imageJournalButtonOrnateBg,
     imageJournalLockedBook,
@@ -432,7 +441,9 @@ class $AssetsImagesGen {
     notificationEnvelopeSealed,
     notificationNoticeBoardBackground,
     ornamentalDialogBackground,
+    ornamentalDialogBackgroundVedic,
     pinSetupBackground,
+    restorePurchaseDecoration,
   ];
 }
 

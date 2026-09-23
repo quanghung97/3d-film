@@ -29,8 +29,7 @@ void main() {
 
     test('routes a spent free tier to the paywall, reading the rule from the '
         'recommendation rather than restating it here', () async {
-      final repository = FakeRectificationRepository()
-        ..plan = PaymentPlan.free;
+      final repository = FakeRectificationRepository()..plan = PaymentPlan.free;
       // Burn the free first session so quota starts to apply.
       await repository.startSession(knownTime: '14:00').toList();
       final cubit = RectificationEntryCubit(repository);
@@ -86,51 +85,53 @@ void main() {
       await cubit.close();
     });
 
-    test('answers a second tap from the cached refusal, since a refusal '
-        'sends the user nowhere and cannot go stale in their favour without '
-        'their plan changing', () async {
-      final fake = FakeRectificationRepository()..plan = PaymentPlan.free;
+    test('re-reads a prior refusal so a temporary backend unlock takes effect '
+        'on the next tap', () async {
+      final fake = FakeRectificationRepository()
+        ..plan = PaymentPlan.pro
+        ..quotaRemaining = 0;
       await fake.startSession(knownTime: '14:00').toList();
       final repository = _CountingRecommendationRepository(fake);
       final cubit = RectificationEntryCubit(repository);
 
-      await cubit.entryRequested(currentPlan: PaymentPlan.free);
-      expect(cubit.state.target, RectificationEntryTarget.paywall);
+      await cubit.entryRequested();
+      expect(cubit.state.target, RectificationEntryTarget.quotaBlocked);
       cubit.destinationHandled();
-      await cubit.entryRequested(currentPlan: PaymentPlan.free);
-
-      expect(repository.callCount, 1);
-      expect(cubit.state.target, RectificationEntryTarget.paywall);
-      await cubit.close();
-    });
-
-    test('re-reads a cached refusal once the plan has changed under it, '
-        'so a fresh subscriber is not sent back to the paywall', () async {
-      final fake = FakeRectificationRepository()..plan = PaymentPlan.free;
-      await fake.startSession(knownTime: '14:00').toList();
-      final repository = _CountingRecommendationRepository(fake);
-      final cubit = RectificationEntryCubit(repository);
-
-      await cubit.entryRequested(currentPlan: PaymentPlan.free);
-      cubit.destinationHandled();
-      fake.plan = PaymentPlan.pro;
-      await cubit.entryRequested(currentPlan: PaymentPlan.pro);
+      fake.quotaRemaining = 1;
+      await cubit.entryRequested();
 
       expect(repository.callCount, 2);
       expect(cubit.state.target, RectificationEntryTarget.intro);
       await cubit.close();
     });
 
-    test('cacheInvalidated drops the cached refusal, so returning to Home '
+    test('re-reads when the plan changes, so a fresh subscriber is not sent '
+        'back to the paywall', () async {
+      final fake = FakeRectificationRepository()..plan = PaymentPlan.free;
+      await fake.startSession(knownTime: '14:00').toList();
+      final repository = _CountingRecommendationRepository(fake);
+      final cubit = RectificationEntryCubit(repository);
+
+      await cubit.entryRequested();
+      cubit.destinationHandled();
+      fake.plan = PaymentPlan.pro;
+      await cubit.entryRequested();
+
+      expect(repository.callCount, 2);
+      expect(cubit.state.target, RectificationEntryTarget.intro);
+      await cubit.close();
+    });
+
+    test('cacheInvalidated drops a resolved refusal, so returning to Home '
         'starts the next tap from the server again', () async {
       final fake = FakeRectificationRepository()..plan = PaymentPlan.free;
       await fake.startSession(knownTime: '14:00').toList();
       final repository = _CountingRecommendationRepository(fake);
       final cubit = RectificationEntryCubit(repository);
 
-      await cubit.entryRequested(currentPlan: PaymentPlan.free);
+      await cubit.entryRequested();
       cubit.cacheInvalidated();
-      await cubit.entryRequested(currentPlan: PaymentPlan.free);
+      await cubit.entryRequested();
 
       expect(repository.callCount, 2);
       await cubit.close();

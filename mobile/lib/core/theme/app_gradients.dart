@@ -9,6 +9,12 @@ abstract final class AppGradients {
     colors: [Color(0xFFA5734A), Color(0xFFE0B177)],
   );
 
+  static const cardBackground = LinearGradient(
+    begin: .topCenter,
+    end: .bottomCenter,
+    colors: [Color(0xFFF5E9D6), Color(0xFFF7DEB6)],
+  );
+
   /// Selected card-select background.
   static const warmCardBackground = LinearGradient(
     colors: [Color(0xFFFFF7E0), Color(0xFFF5E9D6)],

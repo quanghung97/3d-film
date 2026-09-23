@@ -21,11 +21,9 @@ class AppDialogBg extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final asset = isDark
-        ? Assets.images.dialogBgDark
-        : isLighter
+    final asset = isLighter
         ? Assets.images.imageDialogBgLighter
-        : Assets.images.imageDialogBgDefault;
+        : Assets.images.dialogBgDefault;
     return SizedBox.expand(
       key: AppDialogBgKey.surface,
       child: _ResizableSvgFrame(
@@ -167,7 +165,7 @@ class AppCardBg extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final asset = isActive
-        ? Assets.images.imageCardActive
+        ? Assets.images.cardBgActive
         : Assets.images.imageCardDeactive;
 
     final frame = SizedBox.expand(

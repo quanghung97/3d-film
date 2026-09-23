@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
@@ -51,15 +50,6 @@ class JournalPinEntryView extends StatelessWidget {
       children: [
         Positioned.fill(
           child: Assets.images.pinSetupBackground.image(fit: BoxFit.cover),
-        ),
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 100, sigmaY: 100),
-            child: Assets.images.imgGlowSpot2.svg(),
-          ),
         ),
 
         Container(

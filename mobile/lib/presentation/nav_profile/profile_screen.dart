@@ -208,7 +208,11 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _onRestorePurchasesPressed(BuildContext context) {
-    // TODO: Restore purchases.
+    context.push(Routes.restorePurchaseConfirm).then((val) {
+      if (val == true && context.mounted) {
+        context.read<AuthBloc>().add(const AuthEvent.userUpdated());
+      }
+    });
   }
 
   void _onTermsPressed(BuildContext context) {

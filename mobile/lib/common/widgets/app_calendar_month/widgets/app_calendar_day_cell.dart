@@ -58,8 +58,8 @@ class AppCalendarDayCell extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     final textColor = isCurrentMonth
-        ? colors.text.base.white
-        : colors.text.base.whiteSecondary.withValues(alpha: 0.5);
+        ? colors.text.darkBlue.primary
+        : colors.text.darkBlue.primary.withValues(alpha: 0.5);
 
     return InkWell(
       onTap: onTap,

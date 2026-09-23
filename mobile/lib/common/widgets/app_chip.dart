@@ -45,6 +45,7 @@ class AppChip extends StatelessWidget {
             border: selected ? Border.all(color: colors.border.strong) : null,
           ),
           child: Center(
+            widthFactor: 1,
             child: Text(
               label,
               key: AppChipKey.label,

@@ -285,9 +285,19 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     _emitUserState(emit, event.user, isColdStartSession: false);
   }
 
-  void _onUserUpdated(AuthUserUpdated event, Emitter<AuthState> emit) {
+  Future<void> _onUserUpdated(
+    AuthUserUpdated event,
+    Emitter<AuthState> emit,
+  ) async {
     if (state case final AuthAuthenticated current) {
-      emit(current.copyWith(user: event.user));
+      if (event.user != null) {
+        emit(current.copyWith(user: event.user!));
+      }
+    }
+
+    if (event.user == null && state.isAuthenticated) {
+      final user = await _userRepository.fetchMe();
+      emit((state as AuthAuthenticated).copyWith(user: user));
     }
   }
 

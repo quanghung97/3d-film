@@ -125,7 +125,7 @@ class RectificationScreeningCard extends StatelessWidget {
                       ],
                     ],
                   ),
-                  SizedBox(height: AppSpacing.sm),
+                  16.verticalSpace,
                   _ExpandableNote(
                     expanded: state.caseNoteExpanded,
                     note: state.caseNote,
@@ -139,7 +139,7 @@ class RectificationScreeningCard extends StatelessWidget {
                 ],
               ),
               if (state.showsPeriodChips) ...[
-                SizedBox(height: AppSpacing.lg),
+                32.verticalSpace,
                 //* Time Estimate Section: the six birth-period chips and this
                 //* section's own note (hidden for case 1, `V-03`).
                 Column(
@@ -233,8 +233,8 @@ class _ExpandableNote extends StatelessWidget {
                 key: iconKey,
                 width: 14.r,
                 height: 14.r,
-                colorFilter: ColorFilter.mode(
-                  colors.text.yellow.primary,
+                colorFilter: const ColorFilter.mode(
+                  Color(0xFFE5C185),
                   BlendMode.srcIn,
                 ),
               ),

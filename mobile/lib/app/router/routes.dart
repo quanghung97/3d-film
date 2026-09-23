@@ -41,7 +41,17 @@ abstract final class Routes {
 
   static const String notifications = '/notifications';
 
+  /// Synastry letters, optionally focused on one notified turn.
+  static const String synastryLetters = '/synastry/letters';
+
+  static String synastryLettersPath(String turnId) => Uri(
+    path: synastryLetters,
+    queryParameters: {'turnId': turnId},
+  ).toString();
+
   static const String paywall = '/paywall';
+
+  static const String restorePurchaseConfirm = '/restore-purchase-confirm';
 
   static const String ahaMoment = '/aha-moment';
 
@@ -115,24 +125,9 @@ abstract final class Routes {
     return id.isNotEmpty && !id.contains('/');
   }
 
-  /// Screen E8 of the rectification flow (đổi phương án / swap list),
-  /// reached once a session is [RectificationStatus.applied]. Same
-  /// path-param shape as [rectificationQa]: the screen loads the applied
-  /// session itself rather than receiving it via `extra`, so a cold
-  /// deep-link (e.g. a future Home/Life-map CTA) works without special
-  /// wiring.
-  static const String rectificationSwap = '/rectification/swap/:sessionId';
-
-  /// Builds a concrete Screen E8 location for an applied session id.
-  static String rectificationSwapPath(String sessionId) =>
-      '/rectification/swap/${Uri.encodeComponent(sessionId)}';
-
-  /// Whether [location] is a concrete Screen E8 swap session location — see
-  /// [isRectificationQaPath].
-  static bool isRectificationSwapPath(String location) {
-    const prefix = '/rectification/swap/';
-    if (!location.startsWith(prefix)) return false;
-    final id = location.substring(prefix.length);
-    return id.isNotEmpty && !id.contains('/');
-  }
+  /// Screen E8 of the rectification flow (đổi phương án / swap list).
+  /// The screen hydrates the applied session through
+  /// `GET /rectification/recommended`, so no session id is passed in the
+  /// route.
+  static const String rectificationSwap = '/rectification/swap';
 }

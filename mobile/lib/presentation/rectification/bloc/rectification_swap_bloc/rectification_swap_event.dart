@@ -2,11 +2,9 @@ part of 'rectification_swap_bloc.dart';
 
 @freezed
 sealed class RectificationSwapEvent with _$RectificationSwapEvent {
-  /// Screen mount: loads the applied session (`REQ-RECT-04`) so the deck can
-  /// render every candidate and the current [RectificationSession
-  /// .selectedTimeId].
-  const factory RectificationSwapEvent.started(String sessionId) =
-      RectificationSwapStarted;
+  /// Screen mount: loads the applied session's candidates from the
+  /// recommendation endpoint (`GET /rectification/recommended`).
+  const factory RectificationSwapEvent.started() = RectificationSwapStarted;
 
   /// Tapping a deck row: changes the *local* selection only — no network
   /// call yet, mirroring Figma's static "already selected" row. Committed by

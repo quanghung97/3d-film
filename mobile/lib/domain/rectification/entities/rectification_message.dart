@@ -5,23 +5,25 @@ part 'rectification_message.freezed.dart';
 /// Who authored one [RectificationMessage] turn.
 enum RectificationMessageAuthor { assistant, user }
 
-/// One Q&A turn in a rectification session's conversation, matching the
-/// display shape of `RectificationEventDto`
-/// (`backend/src/modules/rectification/dto/rectification-session.dto.ts`) for
-/// a persisted turn, plus an [isStreaming] flag for an in-flight assistant
-/// reply that has no backend equivalent yet.
+/// Delivery state for a locally submitted user message.
+///
+/// Persisted/backend messages are always [sent].
+enum MessageDeliveryStatus { sending, sent, failed }
+
+/// One Q&A turn in a rectification session's conversation.
 @freezed
 abstract class RectificationMessage with _$RectificationMessage {
   const factory RectificationMessage({
-    /// Stable message identifier. For a persisted turn this is the backend
-    /// `RectificationEvent.id`; for an in-flight assistant reply it is a
-    /// locally generated id kept stable across streaming updates.
+    /// Stable message identifier.
+    ///
+    /// For persisted turns this is the backend event id.
+    /// For optimistic user/assistant turns this is a stable local id.
     required String id,
 
     /// Plain user answer or assistant markdown content.
     required String content,
 
-    /// Whether the user or the assistant authored this turn.
+    /// Whether the user or assistant authored this turn.
     required RectificationMessageAuthor author,
 
     /// Turn timestamp.
@@ -29,5 +31,11 @@ abstract class RectificationMessage with _$RectificationMessage {
 
     /// Whether this assistant turn is still receiving stream deltas.
     @Default(false) bool isStreaming,
+
+    /// Delivery state of a user-authored message.
+    ///
+    /// Backend/persisted messages default to [sent].
+    @Default(MessageDeliveryStatus.sent)
+    MessageDeliveryStatus deliveryStatus,
   }) = _RectificationMessage;
 }

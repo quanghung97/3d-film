@@ -13,11 +13,15 @@ import 'package:lifelight/core/theme/app_typography.dart';
 /// [child] is opaque content — e.g. `AppStreamingMarkdown` for an assistant
 /// turn, or a plain `Text` for a user turn — so this widget never renders
 /// text itself.
+///
+enum MesageBubbleMode { light, dark }
+
 class AppMessageBubble extends StatelessWidget {
   const AppMessageBubble({
     required this.child,
     required this.alignment,
     this.timestamp,
+    this.bubbleMode = MesageBubbleMode.dark,
     super.key,
   });
 
@@ -30,6 +34,8 @@ class AppMessageBubble extends StatelessWidget {
   /// Figma-specified cap on the assistant bubble's width (`303:1435`, fixed
   /// 290 inside a 310-wide row). The user bubble hugs its content instead.
   static const _assistantMaxWidth = 290.0;
+
+  final MesageBubbleMode bubbleMode;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +54,7 @@ class AppMessageBubble extends StatelessWidget {
             bottomRight: Radius.circular(AppRadius.lg),
             bottomLeft: Radius.circular(AppRadius.lg),
           );
+
     final fill = isAssistant
         ? Colors.white.withValues(alpha: 0.5)
         : colors.chip.selectedBackground;

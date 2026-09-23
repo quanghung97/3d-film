@@ -22,4 +22,8 @@ sealed class RectificationQaEvent with _$RectificationQaEvent {
   /// [proposedTimeId] as the session's selected time.
   const factory RectificationQaEvent.applyRequested(String proposedTimeId) =
       RectificationQaApplyRequested;
+
+  /// The retry action for a failed answer turn.
+  const factory RectificationQaEvent.answerRetryRequested(String messageId) =
+      RectificationQaAnswerRetryRequested;
 }

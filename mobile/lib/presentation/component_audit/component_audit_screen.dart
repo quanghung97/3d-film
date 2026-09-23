@@ -27,7 +27,7 @@ import 'package:lifelight/presentation/component_audit/keys/component_audit_key.
 /// Each entry opens a page rendering that component in **all** of its states at
 /// once, so a design/implementation mismatch is visible without hunting for a
 /// product screen that happens to use it. Not part of any user journey: it is
-/// reached only from the debug entry point on the welcome screen.
+/// reached from the floating TEST shortcut in development builds.
 ///
 /// Add a component here in the same change that adds the component itself —
 /// an entry missing from this list is a component nobody can eyeball.
@@ -258,28 +258,28 @@ final List<_AuditEntry> _auditEntries = [
   _AuditEntry(
     id: 'appInput',
     name: 'AppInput',
-    summary: '4 field types, each enabled and disabled',
+    summary: '4 field types: empty, filled, focused, disabled',
     states: [
       for (final type in AppInputType.values)
+        for (final state in ['Empty', 'Filled', 'Disabled'])
+          _AuditState(
+            label: '${type.name}: $state',
+            build: (context) => AppInput(
+              type: type,
+              placeholder: _inputPlaceholder(type),
+              initialValue: state == 'Filled' ? _inputPlaceholder(type) : null,
+              enabled: state != 'Disabled',
+              maxLength: type == AppInputType.textarea ? 250 : null,
+            ),
+          ),
+      for (final type in AppInputType.values)
         _AuditState(
-          label: 'Type: ${type.name}',
-          note: 'Enabled, then disabled',
-          build: (context) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              AppInput(
-                type: type,
-                placeholder: _inputPlaceholder(type),
-                maxLength: type == AppInputType.textarea ? 250 : null,
-              ),
-              SizedBox(height: AppSpacing.sm),
-              AppInput(
-                type: type,
-                placeholder: _inputPlaceholder(type),
-                maxLength: type == AppInputType.textarea ? 250 : null,
-                enabled: false,
-              ),
-            ],
+          label: '${type.name}: Focused',
+          note: 'Tap the field to inspect its focused style',
+          build: (context) => AppInput(
+            type: type,
+            placeholder: _inputPlaceholder(type),
+            maxLength: type == AppInputType.textarea ? 250 : null,
           ),
         ),
     ],
@@ -287,7 +287,7 @@ final List<_AuditEntry> _auditEntries = [
   _AuditEntry(
     id: 'appCardSelect',
     name: 'AppCardSelect',
-    summary: 'Selected and resting, with and without the PRO badge',
+    summary: 'Selected/resting, with and without the PRO badge',
     states: [
       _AuditState(
         label: 'Selected, gated',
@@ -315,24 +315,37 @@ final List<_AuditEntry> _auditEntries = [
           selected: false,
         ),
       ),
+      _AuditState(
+        label: 'Selected, ungated',
+        build: (context) => const AppCardSelect(
+          title: 'Balanced',
+          description: 'Deeper context',
+          selected: true,
+        ),
+      ),
     ],
   ),
   _AuditEntry(
     id: 'appCardSelectOption',
     name: 'AppCardSelectOption',
-    summary: 'Radio-style option row, selected and default',
+    summary: 'Radio-style option, with and without trailing icon',
     states: [
       _AuditState(
         label: 'Selected / default',
         note: 'Tap either row to move the selection',
         build: (context) => const _CardSelectOptionDemo(),
       ),
+      _AuditState(
+        label: 'Without trailing icon',
+        build: (context) =>
+            const AppCardSelectOption(label: 'Know exactly', selected: false),
+      ),
     ],
   ),
   _AuditEntry(
     id: 'appLifemapCta',
     name: 'AppLifemapCta',
-    summary: 'Vedic and western CTA cards, with optional subtitle',
+    summary: 'Vedic/western, enabled/disabled, with optional subtitle',
     states: [
       _AuditState(
         label: 'Vedic',
@@ -354,17 +367,31 @@ final List<_AuditEntry> _auditEntries = [
           mode: AppAstrologyMode.western,
         ),
       ),
+      for (final mode in AppAstrologyMode.values)
+        _AuditState(
+          label: '${mode.name}: Enabled',
+          build: (context) =>
+              AppLifemapCta(title: 'Life map', mode: mode, onTap: () {}),
+        ),
     ],
   ),
   _AuditEntry(
     id: 'appBottomNav',
     name: 'AppBottomNav',
-    summary: '5 tabs; selection is opacity-only',
+    summary: '5 tabs; idle, busy, and disabled',
     states: [
       _AuditState(
         label: 'Each tab selected in turn',
         note: 'Tap a tab to move the selection',
         build: (context) => const _BottomNavDemo(),
+      ),
+      _AuditState(
+        label: 'Busy: ask',
+        build: (context) => const AppBottomNav(selectedIndex: 0, busyIndex: 1),
+      ),
+      _AuditState(
+        label: 'No tap handler',
+        build: (context) => const AppBottomNav(selectedIndex: 0),
       ),
     ],
   ),
@@ -431,13 +458,23 @@ final List<_AuditEntry> _auditEntries = [
         label: 'Normal',
         build: (context) => const SizedBox(height: 110, child: AppDialogBg()),
       ),
+      _AuditState(
+        label: 'Dark flag',
+        note: 'Currently renders the same asset as Normal',
+        build: (context) =>
+            const SizedBox(height: 110, child: AppDialogBg(isDark: true)),
+      ),
     ],
   ),
   _AuditEntry(
     id: 'appSegmentedProgress',
     name: 'AppSegmentedProgress',
-    summary: 'Gradient step segments; active vs inactive opacity',
+    summary: 'Gradient segments; none, partial and all active',
     states: [
+      _AuditState(
+        label: 'Step 0 of 3 (none active)',
+        build: (context) => const AppSegmentedProgress(total: 3, current: 0),
+      ),
       _AuditState(
         label: 'Step 1 of 3',
         build: (context) => const AppSegmentedProgress(total: 3, current: 1),
@@ -455,38 +492,26 @@ final List<_AuditEntry> _auditEntries = [
   _AuditEntry(
     id: 'appMessageBubble',
     name: 'AppMessageBubble',
-    summary: 'Assistant and user alignment, with and without a timestamp',
+    summary: 'Assistant/user, light/dark, with and without a timestamp',
     states: [
-      _AuditState(
-        label: 'Assistant, with timestamp',
-        build: (context) => const AppMessageBubble(
-          alignment: AppMessageBubbleAlignment.assistant,
-          timestamp: '14:23',
-          child: Text('Chào bạn! Chúng ta sẽ cùng xác định cung Mọc.'),
-        ),
-      ),
-      _AuditState(
-        label: 'Assistant, no timestamp',
-        build: (context) => const AppMessageBubble(
-          alignment: AppMessageBubbleAlignment.assistant,
-          child: Text('Chào bạn! Chúng ta sẽ cùng xác định cung Mọc.'),
-        ),
-      ),
-      _AuditState(
-        label: 'User, with timestamp',
-        build: (context) => const AppMessageBubble(
-          alignment: AppMessageBubbleAlignment.user,
-          timestamp: '14:24',
-          child: Text('Nhóm D'),
-        ),
-      ),
-      _AuditState(
-        label: 'User, no timestamp',
-        build: (context) => const AppMessageBubble(
-          alignment: AppMessageBubbleAlignment.user,
-          child: Text('Nhóm D'),
-        ),
-      ),
+      for (final mode in MesageBubbleMode.values)
+        for (final alignment in AppMessageBubbleAlignment.values)
+          for (final hasTimestamp in [true, false])
+            _AuditState(
+              label:
+                  '${alignment.name == 'assistant' ? 'Assistant' : 'User'}, '
+                  '${mode.name}, ${hasTimestamp ? 'with timestamp' : 'no timestamp'}',
+              build: (context) => AppMessageBubble(
+                alignment: alignment,
+                bubbleMode: mode,
+                timestamp: hasTimestamp ? '14:23' : null,
+                child: Text(
+                  alignment == AppMessageBubbleAlignment.assistant
+                      ? 'Chào bạn! Chúng ta sẽ cùng xác định cung Mọc.'
+                      : 'Nhóm D',
+                ),
+              ),
+            ),
     ],
   ),
   _AuditEntry(

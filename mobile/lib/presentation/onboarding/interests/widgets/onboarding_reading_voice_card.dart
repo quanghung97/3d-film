@@ -35,9 +35,8 @@ class OnboardingReadingVoiceCard extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           borderRadius: borderRadius,
-          child: InkWell(
+          child: GestureDetector(
             onTap: onTap,
-            borderRadius: borderRadius,
             child: Stack(
               children: [
                 Positioned.fill(

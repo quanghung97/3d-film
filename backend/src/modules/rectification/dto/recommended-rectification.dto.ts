@@ -13,7 +13,7 @@ import type { ProposedTime } from '../interfaces';
  * quota signal at all, so a client reading only sessions cannot tell a user
  * who may start a new session from one who would be refused — it would find
  * out only when `POST /rectification/sessions` rejects the turn, several
- * screens deep into the flow.
+ * screens deep into the flow. Re-rectification is currently unrestricted.
  *
  * The client's decision order is: free-swap window first (it is free for
  * every tier, per permission-matrix row 8b), then quota.
@@ -27,33 +27,26 @@ export class RecommendedRectificationDto {
   tier!: EntitlementTier;
 
   /**
-   * Re-rectification slots left in the current monthly period. `0` for a
-   * free tier, whose limit is 0 outright.
+   * Re-rectification slots left. While temporary unrestricted access is
+   * active, this is `Number.MAX_SAFE_INTEGER`.
    */
   @ApiProperty()
   quotaRemaining!: number;
 
-  /** The tier's `rectification-monthly` limit: 0 for free, 1 for pro. */
+  /** Re-rectification limit; `Number.MAX_SAFE_INTEGER` while unrestricted. */
   @ApiProperty()
   quotaLimit!: number;
 
   /**
    * Whether the caller has ever started a session. `false` means their
-   * always-free first session is still unused, so quota does not apply —
-   * the first session of every account is free regardless of tier.
+   * first session is still unused.
    */
   @ApiProperty()
   hasAnySession!: boolean;
 
   /**
-   * The instant the monthly quota is available again, as an ISO-8601 UTC
-   * timestamp. `null` when the tier's limit is 0, since waiting never grants
-   * a slot — only subscribing does.
-   *
-   * A timestamp rather than the `YYYY-MM-DD` this once carried: the client
-   * reports the refill moment down to the minute, which a bare date cannot
-   * express, and outside production the period is minutes long rather than a
-   * month (see `QuotaService`), so a date would name the wrong day outright.
+   * The next quota-reset instant as an ISO-8601 UTC timestamp. Always `null`
+   * while temporary unrestricted access is active.
    */
   @ApiProperty({ nullable: true, example: '2026-10-01T00:00:00.000Z' })
   proResetIn!: string | null;

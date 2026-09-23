@@ -47,6 +47,7 @@ import 'package:lifelight/presentation/splash/splash_screen.dart';
 import 'package:lifelight/presentation/current_subscription/current_subscription_screen.dart';
 import 'package:lifelight/presentation/paywall/bloc/paywall_bloc/paywall_bloc.dart';
 import 'package:lifelight/presentation/paywall/paywall_screen.dart';
+import 'package:lifelight/presentation/paywall/restore_purchase_confirm_screen.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -77,8 +78,10 @@ const Set<String> _authenticatedReachable = {
   Routes.home,
   Routes.conversationList,
   Routes.notifications,
+  Routes.synastryLetters,
   Routes.conversationDetail,
   Routes.paywall,
+  Routes.restorePurchaseConfirm,
   Routes.ahaMoment,
   Routes.componentAudit,
   Routes.journalPin,
@@ -99,6 +102,7 @@ const Set<String> _authenticatedReachable = {
 const Set<String> _onboardingRequiredPaths = {
   Routes.onboarding,
   Routes.paywall,
+  Routes.restorePurchaseConfirm,
 };
 
 /// Builds the central [GoRouter], driven by [authBloc] for the redirect.
@@ -265,6 +269,14 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           child: const NotificationScreen(),
         ),
       ),
+      // MB-1 registers the route; MB-3 replaces this screen with the
+      // API-backed letters list and optional turn focus.
+      GoRoute(
+        path: Routes.synastryLetters,
+        name: Routes.synastryLetters,
+        builder: (context, state) =>
+            _PlaceholderScreen(AppLocalizations.of(context)!.bottomNavSynastry),
+      ),
       GoRoute(
         path: Routes.paywall,
         name: Routes.paywall,
@@ -284,6 +296,14 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 : PaywallScreen(trigger: trigger),
           );
         },
+      ),
+      GoRoute(
+        path: Routes.restorePurchaseConfirm,
+        name: Routes.restorePurchaseConfirm,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<PaywallBloc>(),
+          child: const RestorePurchaseConfirmScreen(),
+        ),
       ),
       GoRoute(
         path: Routes.ahaMoment,
@@ -413,16 +433,10 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
         path: Routes.rectificationSwap,
         name: Routes.rectificationSwap,
         builder: (context, state) {
-          final sessionId = state.pathParameters['sessionId'];
-          if (sessionId == null || sessionId.trim().isEmpty) {
-            return _PlaceholderScreen(
-              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
-            );
-          }
           return BlocProvider<RectificationSwapBloc>(
             create: (_) =>
                 sl<RectificationSwapBloc>()
-                  ..add(RectificationSwapEvent.started(sessionId)),
+                  ..add(const RectificationSwapEvent.started()),
             child: const RectificationSwapScreen(),
           );
         },
@@ -463,8 +477,7 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
 bool _isAuthenticatedReachable(String location) =>
     _authenticatedReachable.contains(location) ||
     Routes.isConversationDetailPath(location) ||
-    Routes.isRectificationQaPath(location) ||
-    Routes.isRectificationSwapPath(location);
+    Routes.isRectificationQaPath(location);
 
 /// Temporary route target shown until a real screen task fills its builder.
 class _PlaceholderScreen extends StatelessWidget {

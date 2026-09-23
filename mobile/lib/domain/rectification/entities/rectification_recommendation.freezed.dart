@@ -29,7 +29,9 @@ mixin _$RectificationRecommendation {
 /// a slot — only subscribing does.
  DateTime? get proResetIn;/// The caller's most recently applied session, or `null` when none has
 /// been applied. Addresses the swap screen.
- String? get appliedSessionId;/// Proposals belonging to [appliedSessionId], for the swap screen.
+ String? get appliedSessionId;/// End of the free-swap window from the recommended response, mapped to
+/// the device-local end of the reported calendar day.
+ DateTime? get freeSwapUntil;/// Proposals belonging to [appliedSessionId], for the swap screen.
  List<ProposedTime> get proposedTimes;
 /// Create a copy of RectificationRecommendation
 /// with the given fields replaced by the non-null parameter values.
@@ -42,20 +44,20 @@ $RectificationRecommendationCopyWith<RectificationRecommendation> get copyWith =
 @override
 bool operator ==(Object other) {
   final _this = this as RectificationRecommendation;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationRecommendation&&(identical(other.plan, _this.plan) || other.plan == _this.plan)&&(identical(other.quotaRemaining, _this.quotaRemaining) || other.quotaRemaining == _this.quotaRemaining)&&(identical(other.quotaLimit, _this.quotaLimit) || other.quotaLimit == _this.quotaLimit)&&(identical(other.hasAnySession, _this.hasAnySession) || other.hasAnySession == _this.hasAnySession)&&(identical(other.isWithinFreeSwapWindow, _this.isWithinFreeSwapWindow) || other.isWithinFreeSwapWindow == _this.isWithinFreeSwapWindow)&&(identical(other.proResetIn, _this.proResetIn) || other.proResetIn == _this.proResetIn)&&(identical(other.appliedSessionId, _this.appliedSessionId) || other.appliedSessionId == _this.appliedSessionId)&&const DeepCollectionEquality().equals(other.proposedTimes, _this.proposedTimes));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationRecommendation&&(identical(other.plan, _this.plan) || other.plan == _this.plan)&&(identical(other.quotaRemaining, _this.quotaRemaining) || other.quotaRemaining == _this.quotaRemaining)&&(identical(other.quotaLimit, _this.quotaLimit) || other.quotaLimit == _this.quotaLimit)&&(identical(other.hasAnySession, _this.hasAnySession) || other.hasAnySession == _this.hasAnySession)&&(identical(other.isWithinFreeSwapWindow, _this.isWithinFreeSwapWindow) || other.isWithinFreeSwapWindow == _this.isWithinFreeSwapWindow)&&(identical(other.proResetIn, _this.proResetIn) || other.proResetIn == _this.proResetIn)&&(identical(other.appliedSessionId, _this.appliedSessionId) || other.appliedSessionId == _this.appliedSessionId)&&(identical(other.freeSwapUntil, _this.freeSwapUntil) || other.freeSwapUntil == _this.freeSwapUntil)&&const DeepCollectionEquality().equals(other.proposedTimes, _this.proposedTimes));
 }
 
 
 @override
 int get hashCode {
   final _this = this as RectificationRecommendation;
-  return Object.hash(runtimeType,_this.plan,_this.quotaRemaining,_this.quotaLimit,_this.hasAnySession,_this.isWithinFreeSwapWindow,_this.proResetIn,_this.appliedSessionId,const DeepCollectionEquality().hash(_this.proposedTimes));
+  return Object.hash(runtimeType,_this.plan,_this.quotaRemaining,_this.quotaLimit,_this.hasAnySession,_this.isWithinFreeSwapWindow,_this.proResetIn,_this.appliedSessionId,_this.freeSwapUntil,const DeepCollectionEquality().hash(_this.proposedTimes));
 }
 
 @override
 String toString() {
   final _this = this as RectificationRecommendation;
-  return 'RectificationRecommendation(plan: ${_this.plan}, quotaRemaining: ${_this.quotaRemaining}, quotaLimit: ${_this.quotaLimit}, hasAnySession: ${_this.hasAnySession}, isWithinFreeSwapWindow: ${_this.isWithinFreeSwapWindow}, proResetIn: ${_this.proResetIn}, appliedSessionId: ${_this.appliedSessionId}, proposedTimes: ${_this.proposedTimes})';
+  return 'RectificationRecommendation(plan: ${_this.plan}, quotaRemaining: ${_this.quotaRemaining}, quotaLimit: ${_this.quotaLimit}, hasAnySession: ${_this.hasAnySession}, isWithinFreeSwapWindow: ${_this.isWithinFreeSwapWindow}, proResetIn: ${_this.proResetIn}, appliedSessionId: ${_this.appliedSessionId}, freeSwapUntil: ${_this.freeSwapUntil}, proposedTimes: ${_this.proposedTimes})';
 }
 
 
@@ -66,7 +68,7 @@ abstract mixin class $RectificationRecommendationCopyWith<$Res>  {
   factory $RectificationRecommendationCopyWith(RectificationRecommendation value, $Res Function(RectificationRecommendation) _then) = _$RectificationRecommendationCopyWithImpl;
 @useResult
 $Res call({
- PaymentPlan plan, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, DateTime? proResetIn, String? appliedSessionId, List<ProposedTime> proposedTimes
+ PaymentPlan plan, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, DateTime? proResetIn, String? appliedSessionId, DateTime? freeSwapUntil, List<ProposedTime> proposedTimes
 });
 
 
@@ -83,7 +85,7 @@ class _$RectificationRecommendationCopyWithImpl<$Res>
 
 /// Create a copy of RectificationRecommendation
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? plan = null,Object? quotaRemaining = null,Object? quotaLimit = null,Object? hasAnySession = null,Object? isWithinFreeSwapWindow = null,Object? proResetIn = freezed,Object? appliedSessionId = freezed,Object? proposedTimes = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? plan = null,Object? quotaRemaining = null,Object? quotaLimit = null,Object? hasAnySession = null,Object? isWithinFreeSwapWindow = null,Object? proResetIn = freezed,Object? appliedSessionId = freezed,Object? freeSwapUntil = freezed,Object? proposedTimes = null,}) {
   return _then(RectificationRecommendation(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as PaymentPlan,quotaRemaining: null == quotaRemaining ? _self.quotaRemaining : quotaRemaining // ignore: cast_nullable_to_non_nullable
@@ -92,7 +94,8 @@ as int,hasAnySession: null == hasAnySession ? _self.hasAnySession : hasAnySessio
 as bool,isWithinFreeSwapWindow: null == isWithinFreeSwapWindow ? _self.isWithinFreeSwapWindow : isWithinFreeSwapWindow // ignore: cast_nullable_to_non_nullable
 as bool,proResetIn: freezed == proResetIn ? _self.proResetIn : proResetIn // ignore: cast_nullable_to_non_nullable
 as DateTime?,appliedSessionId: freezed == appliedSessionId ? _self.appliedSessionId : appliedSessionId // ignore: cast_nullable_to_non_nullable
-as String?,proposedTimes: null == proposedTimes ? _self.proposedTimes : proposedTimes // ignore: cast_nullable_to_non_nullable
+as String?,freeSwapUntil: freezed == freeSwapUntil ? _self.freeSwapUntil : freeSwapUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,proposedTimes: null == proposedTimes ? _self.proposedTimes : proposedTimes // ignore: cast_nullable_to_non_nullable
 as List<ProposedTime>,
   ));
 }
@@ -178,10 +181,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentPlan plan,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  DateTime? proResetIn,  String? appliedSessionId,  List<ProposedTime> proposedTimes)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PaymentPlan plan,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  DateTime? proResetIn,  String? appliedSessionId,  DateTime? freeSwapUntil,  List<ProposedTime> proposedTimes)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RectificationRecommendation() when $default != null:
-return $default(_that.plan,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.proposedTimes);case _:
+return $default(_that.plan,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.proposedTimes);case _:
   return orElse();
 
 }
@@ -199,10 +202,10 @@ return $default(_that.plan,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySes
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentPlan plan,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  DateTime? proResetIn,  String? appliedSessionId,  List<ProposedTime> proposedTimes)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PaymentPlan plan,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  DateTime? proResetIn,  String? appliedSessionId,  DateTime? freeSwapUntil,  List<ProposedTime> proposedTimes)  $default,) {final _that = this;
 switch (_that) {
 case _RectificationRecommendation():
-return $default(_that.plan,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.proposedTimes);case _:
+return $default(_that.plan,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.proposedTimes);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -219,10 +222,10 @@ return $default(_that.plan,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySes
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentPlan plan,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  DateTime? proResetIn,  String? appliedSessionId,  List<ProposedTime> proposedTimes)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PaymentPlan plan,  int quotaRemaining,  int quotaLimit,  bool hasAnySession,  bool isWithinFreeSwapWindow,  DateTime? proResetIn,  String? appliedSessionId,  DateTime? freeSwapUntil,  List<ProposedTime> proposedTimes)?  $default,) {final _that = this;
 switch (_that) {
 case _RectificationRecommendation() when $default != null:
-return $default(_that.plan,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.proposedTimes);case _:
+return $default(_that.plan,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySession,_that.isWithinFreeSwapWindow,_that.proResetIn,_that.appliedSessionId,_that.freeSwapUntil,_that.proposedTimes);case _:
   return null;
 
 }
@@ -234,7 +237,7 @@ return $default(_that.plan,_that.quotaRemaining,_that.quotaLimit,_that.hasAnySes
 
 
 class _RectificationRecommendation implements RectificationRecommendation {
-  const _RectificationRecommendation({required this.plan, required this.quotaRemaining, required this.quotaLimit, required this.hasAnySession, required this.isWithinFreeSwapWindow, this.proResetIn, this.appliedSessionId,  List<ProposedTime> proposedTimes = const <ProposedTime>[]}): _proposedTimes = proposedTimes;
+  const _RectificationRecommendation({required this.plan, required this.quotaRemaining, required this.quotaLimit, required this.hasAnySession, required this.isWithinFreeSwapWindow, this.proResetIn, this.appliedSessionId, this.freeSwapUntil,  List<ProposedTime> proposedTimes = const <ProposedTime>[]}): _proposedTimes = proposedTimes;
   
 
 /// The caller's entitlement plan. Only `free` and `pro` exist.
@@ -258,6 +261,9 @@ class _RectificationRecommendation implements RectificationRecommendation {
 /// The caller's most recently applied session, or `null` when none has
 /// been applied. Addresses the swap screen.
 @override final  String? appliedSessionId;
+/// End of the free-swap window from the recommended response, mapped to
+/// the device-local end of the reported calendar day.
+@override final  DateTime? freeSwapUntil;
 /// Proposals belonging to [appliedSessionId], for the swap screen.
  final  List<ProposedTime> _proposedTimes;
 /// Proposals belonging to [appliedSessionId], for the swap screen.
@@ -278,18 +284,18 @@ _$RectificationRecommendationCopyWith<_RectificationRecommendation> get copyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationRecommendation&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.quotaRemaining, quotaRemaining) || other.quotaRemaining == quotaRemaining)&&(identical(other.quotaLimit, quotaLimit) || other.quotaLimit == quotaLimit)&&(identical(other.hasAnySession, hasAnySession) || other.hasAnySession == hasAnySession)&&(identical(other.isWithinFreeSwapWindow, isWithinFreeSwapWindow) || other.isWithinFreeSwapWindow == isWithinFreeSwapWindow)&&(identical(other.proResetIn, proResetIn) || other.proResetIn == proResetIn)&&(identical(other.appliedSessionId, appliedSessionId) || other.appliedSessionId == appliedSessionId)&&const DeepCollectionEquality().equals(other.proposedTimes, _proposedTimes));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationRecommendation&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.quotaRemaining, quotaRemaining) || other.quotaRemaining == quotaRemaining)&&(identical(other.quotaLimit, quotaLimit) || other.quotaLimit == quotaLimit)&&(identical(other.hasAnySession, hasAnySession) || other.hasAnySession == hasAnySession)&&(identical(other.isWithinFreeSwapWindow, isWithinFreeSwapWindow) || other.isWithinFreeSwapWindow == isWithinFreeSwapWindow)&&(identical(other.proResetIn, proResetIn) || other.proResetIn == proResetIn)&&(identical(other.appliedSessionId, appliedSessionId) || other.appliedSessionId == appliedSessionId)&&(identical(other.freeSwapUntil, freeSwapUntil) || other.freeSwapUntil == freeSwapUntil)&&const DeepCollectionEquality().equals(other.proposedTimes, _proposedTimes));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,plan,quotaRemaining,quotaLimit,hasAnySession,isWithinFreeSwapWindow,proResetIn,appliedSessionId,const DeepCollectionEquality().hash(_proposedTimes));
+    return Object.hash(runtimeType,plan,quotaRemaining,quotaLimit,hasAnySession,isWithinFreeSwapWindow,proResetIn,appliedSessionId,freeSwapUntil,const DeepCollectionEquality().hash(_proposedTimes));
 }
 
 @override
 String toString() {
-    return 'RectificationRecommendation(plan: $plan, quotaRemaining: $quotaRemaining, quotaLimit: $quotaLimit, hasAnySession: $hasAnySession, isWithinFreeSwapWindow: $isWithinFreeSwapWindow, proResetIn: $proResetIn, appliedSessionId: $appliedSessionId, proposedTimes: $proposedTimes)';
+    return 'RectificationRecommendation(plan: $plan, quotaRemaining: $quotaRemaining, quotaLimit: $quotaLimit, hasAnySession: $hasAnySession, isWithinFreeSwapWindow: $isWithinFreeSwapWindow, proResetIn: $proResetIn, appliedSessionId: $appliedSessionId, freeSwapUntil: $freeSwapUntil, proposedTimes: $proposedTimes)';
 }
 
 
@@ -300,7 +306,7 @@ abstract mixin class _$RectificationRecommendationCopyWith<$Res> implements $Rec
   factory _$RectificationRecommendationCopyWith(_RectificationRecommendation value, $Res Function(_RectificationRecommendation) _then) = __$RectificationRecommendationCopyWithImpl;
 @override @useResult
 $Res call({
- PaymentPlan plan, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, DateTime? proResetIn, String? appliedSessionId, List<ProposedTime> proposedTimes
+ PaymentPlan plan, int quotaRemaining, int quotaLimit, bool hasAnySession, bool isWithinFreeSwapWindow, DateTime? proResetIn, String? appliedSessionId, DateTime? freeSwapUntil, List<ProposedTime> proposedTimes
 });
 
 
@@ -317,7 +323,7 @@ class __$RectificationRecommendationCopyWithImpl<$Res>
 
 /// Create a copy of RectificationRecommendation
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? plan = null,Object? quotaRemaining = null,Object? quotaLimit = null,Object? hasAnySession = null,Object? isWithinFreeSwapWindow = null,Object? proResetIn = freezed,Object? appliedSessionId = freezed,Object? proposedTimes = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? plan = null,Object? quotaRemaining = null,Object? quotaLimit = null,Object? hasAnySession = null,Object? isWithinFreeSwapWindow = null,Object? proResetIn = freezed,Object? appliedSessionId = freezed,Object? freeSwapUntil = freezed,Object? proposedTimes = null,}) {
   return _then(_RectificationRecommendation(
 plan: null == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
 as PaymentPlan,quotaRemaining: null == quotaRemaining ? _self.quotaRemaining : quotaRemaining // ignore: cast_nullable_to_non_nullable
@@ -326,7 +332,8 @@ as int,hasAnySession: null == hasAnySession ? _self.hasAnySession : hasAnySessio
 as bool,isWithinFreeSwapWindow: null == isWithinFreeSwapWindow ? _self.isWithinFreeSwapWindow : isWithinFreeSwapWindow // ignore: cast_nullable_to_non_nullable
 as bool,proResetIn: freezed == proResetIn ? _self.proResetIn : proResetIn // ignore: cast_nullable_to_non_nullable
 as DateTime?,appliedSessionId: freezed == appliedSessionId ? _self.appliedSessionId : appliedSessionId // ignore: cast_nullable_to_non_nullable
-as String?,proposedTimes: null == proposedTimes ? _self._proposedTimes : proposedTimes // ignore: cast_nullable_to_non_nullable
+as String?,freeSwapUntil: freezed == freeSwapUntil ? _self.freeSwapUntil : freeSwapUntil // ignore: cast_nullable_to_non_nullable
+as DateTime?,proposedTimes: null == proposedTimes ? _self._proposedTimes : proposedTimes // ignore: cast_nullable_to_non_nullable
 as List<ProposedTime>,
   ));
 }

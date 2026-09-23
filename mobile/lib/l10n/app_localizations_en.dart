@@ -935,6 +935,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'You can\'t remove your only sign-in method. Add another sign-in method first.';
 
   @override
+  String get apiErrorNoPurchases => 'You have no purchases to restore.';
+
+  @override
   String get apiErrorPaymentUnsupported =>
       'This payment method is not supported.';
 
@@ -1631,9 +1634,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rectificationScreeningContinueButton => 'Continue';
 
   @override
-  String rectificationQaStepLabel(int answered, int max) {
-    return 'STEP 2/2: INFORMATION · $answered/$max';
-  }
+  String get rectificationQaStepLabel => 'STEP 2/2: INFORMATION';
 
   @override
   String rectificationQaScreeningSummaryKnownTime(
@@ -1822,4 +1823,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get userNotAuthenticated => 'User not authenticated';
+
+  @override
+  String get commonSendFailedRetry => 'Send failed, retry';
+
+  @override
+  String get commonSending => 'Sending';
+
+  @override
+  String freeSwapRemainingDayCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String freeSwapRemainingHourCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours',
+      one: '1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String freeSwapRemainingDaysAndHours(String days, String hours) {
+    return '$days $hours';
+  }
+
+  @override
+  String get recoverCosmicAccessTitle => 'Recover Cosmic Access';
+
+  @override
+  String get recoverCosmicAccessDescription =>
+      'Already have a Pro plan from a previous installation or device? Click the button below to re-verify your purchases via your App Store ID.';
+
+  @override
+  String get welcomeToPro => 'Welcome to Lifelight Pro';
 }

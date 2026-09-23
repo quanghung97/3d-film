@@ -944,6 +944,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Bạn không thể xóa phương thức đăng nhập duy nhất. Hãy thêm một phương thức đăng nhập khác trước.';
 
   @override
+  String get apiErrorNoPurchases => 'Bạn chưa có giao dịch nào.';
+
+  @override
   String get apiErrorPaymentUnsupported =>
       'Phương thức thanh toán này hiện chưa được hỗ trợ.';
 
@@ -1639,9 +1642,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get rectificationScreeningContinueButton => 'Tiếp tục';
 
   @override
-  String rectificationQaStepLabel(int answered, int max) {
-    return 'BƯỚC 2/2: THÔNG TIN · $answered/$max';
-  }
+  String get rectificationQaStepLabel => 'BƯỚC 2/2: THÔNG TIN';
 
   @override
   String rectificationQaScreeningSummaryKnownTime(
@@ -1831,4 +1832,35 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get userNotAuthenticated => 'Người dùng chưa xác thực';
+
+  @override
+  String get commonSendFailedRetry => 'Gửi thất bại, thử lại';
+
+  @override
+  String get commonSending => 'Đang gửi';
+
+  @override
+  String freeSwapRemainingDayCount(int count) {
+    return '$count ngày';
+  }
+
+  @override
+  String freeSwapRemainingHourCount(int count) {
+    return '$count tiếng';
+  }
+
+  @override
+  String freeSwapRemainingDaysAndHours(String days, String hours) {
+    return '$days $hours';
+  }
+
+  @override
+  String get recoverCosmicAccessTitle => 'Khôi phục quyền truy cập vũ trụ';
+
+  @override
+  String get recoverCosmicAccessDescription =>
+      'Bạn đã có gói Pro trên một thiết bị hay lần cài đặt trước? Nhấn nút bên dưới để xác minh lại các giao dịch mua bằng tài khoản App Store của bạn.';
+
+  @override
+  String get welcomeToPro => 'Chào mừng bạn đến với Lifelight Pro';
 }

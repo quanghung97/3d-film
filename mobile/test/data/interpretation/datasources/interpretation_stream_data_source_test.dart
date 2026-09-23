@@ -50,6 +50,56 @@ void main() {
     expect(adapter.request?.headers['Accept'], 'text/event-stream');
   });
 
+  test(
+    'uses a timeout with margin over the backend heartbeat interval',
+    () async {
+      final adapter = _StreamAdapter(
+        Stream.value(
+          Uint8List.fromList(
+            utf8.encode(
+              'id: 1\ndata: {"sequence":1,"kind":"error","code":"AI-001"}\n\n',
+            ),
+          ),
+        ),
+      );
+
+      await InterpretationStreamDataSource(
+        _dio(adapter),
+      ).streamInterpretation(_request()).toList();
+
+      expect(adapter.request?.receiveTimeout, const Duration(seconds: 60));
+    },
+  );
+
+  test(
+    'classifies byte-stream transport failures separately from malformed UTF-8',
+    () async {
+      final source = InterpretationStreamDataSource(
+        _dio(
+          _StreamAdapter(
+            Stream<Uint8List>.error(
+              DioException(
+                requestOptions: RequestOptions(path: '/interpretations/stream'),
+                type: DioExceptionType.receiveTimeout,
+              ),
+            ),
+          ),
+        ),
+      );
+
+      await expectLater(
+        source.streamInterpretation(_request()).toList(),
+        throwsA(
+          isA<InterpretationStreamException>().having(
+            (error) => error.reason,
+            'reason',
+            'SSE transport failure',
+          ),
+        ),
+      );
+    },
+  );
+
   test('treats EOF without a terminal event as a typed stream failure', () async {
     final source = InterpretationStreamDataSource(
       _dio(

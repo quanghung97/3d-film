@@ -2,68 +2,81 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 
-/// Draws a gradient or solid border without affecting the child's background.
 class AppButtonGradientBorder extends StatelessWidget {
   const AppButtonGradientBorder({
     required this.borderRadius,
     required this.child,
     this.solidColor,
+    this.showShadow = false,
     super.key,
   });
 
   final BorderRadius borderRadius;
   final Widget child;
   final Color? solidColor;
+  final bool showShadow;
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: _AppButtonBorderPainter(
+    return DecoratedBox(
+      decoration: BoxDecoration(
         borderRadius: borderRadius,
-        borderWidth: 1.5.r,
-        solidColor: solidColor,
+        boxShadow: showShadow
+            ? [
+                BoxShadow(
+                  color: const Color(0x0ffd4f37).withValues(alpha: 0.2),
+                  offset: Offset(0, 4.r),
+                  blurRadius: 12.r,
+                ),
+              ]
+            : null,
       ),
-      child: child,
+      child: CustomPaint(
+        foregroundPainter: _GradientBorderPainter(
+          borderRadius: borderRadius,
+          solidColor: solidColor,
+          gradient: AppGradients.primaryBorder,
+          width: 1.r,
+        ),
+        child: child,
+      ),
     );
   }
 }
 
-class _AppButtonBorderPainter extends CustomPainter {
-  const _AppButtonBorderPainter({
+class _GradientBorderPainter extends CustomPainter {
+  const _GradientBorderPainter({
     required this.borderRadius,
-    required this.borderWidth,
+    required this.gradient,
+    required this.width,
     this.solidColor,
   });
 
   final BorderRadius borderRadius;
-  final double borderWidth;
+  final Gradient gradient;
   final Color? solidColor;
+  final double width;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
 
+    final rrect = borderRadius.toRRect(rect.deflate(width / 2));
+
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = borderWidth;
-
-    if (solidColor case final color?) {
-      paint.color = color;
-    } else {
-      paint.shader = AppGradients.primaryBorder.createShader(rect);
-    }
-
-    final inset = borderWidth / 2;
-
-    final rrect = borderRadius.toRRect(rect).deflate(inset);
+      ..strokeWidth = width
+      ..shader = solidColor == null ? gradient.createShader(rect) : null
+      ..color = solidColor ?? Colors.white;
 
     canvas.drawRRect(rrect, paint);
   }
 
   @override
-  bool shouldRepaint(covariant _AppButtonBorderPainter oldDelegate) {
+  bool shouldRepaint(covariant _GradientBorderPainter oldDelegate) {
     return oldDelegate.borderRadius != borderRadius ||
-        oldDelegate.borderWidth != borderWidth ||
-        oldDelegate.solidColor != solidColor;
+        oldDelegate.gradient != gradient ||
+        oldDelegate.solidColor != solidColor ||
+        oldDelegate.width != width;
   }
 }

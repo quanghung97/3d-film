@@ -31,6 +31,12 @@ export const KNOWN_TIME_PADDING_HOURS = 2;
 // counted in the user's device timezone (User.timezone), not birth_data.timezone.
 export const FREE_SWAP_WINDOW_DAYS = 2;
 
+// Temporary product policy: re-rectification is unrestricted in every
+// environment. This JSON-safe value keeps the existing numeric mobile
+// contract positive without adding a new wire field.
+export const TEMPORARILY_UNLIMITED_RE_RECTIFICATION_QUOTA =
+  Number.MAX_SAFE_INTEGER;
+
 // core-vedic's `ConfidenceTier` is the only confidence signal the engine
 // emits (no numeric score — see `node_modules/public-vedic-sdk/dist/types.d.ts`).
 // `confidenceScore` is a backend-derived PRESENTATION CONVENTION, not an

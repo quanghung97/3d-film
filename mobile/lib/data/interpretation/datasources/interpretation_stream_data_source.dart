@@ -9,19 +9,32 @@ import 'package:lifelight/data/interpretation/models/requests/interpretation_dee
 import 'package:lifelight/data/interpretation/models/responses/interpretation_response.dart';
 import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
 
-/// Typed parser and Dio source for one life-map interpretation SSE stream.
+/// Typed parser and Dio source for one Life Map interpretation SSE stream.
+///
+/// Responsibilities:
+/// - Opens one authenticated SSE request.
+/// - Parses SSE frames.
+/// - Validates the event contract.
+/// - Maps payloads into typed domain events.
+/// - Cancels the HTTP request when the stream is disposed.
+///
+/// Retry, reconciliation, deduplication, and lifecycle policies belong to
+/// the repository/BLoC layer, not this data source.
 @injectable
 final class InterpretationStreamDataSource {
-  /// Creates a stream source over the injected authenticated Dio client.
   InterpretationStreamDataSource(@Named(DioScope.main) this._dio);
 
   final Dio _dio;
 
-  /// Opens one cold stream and cancels its HTTP request when disposed.
+  /// Opens a cold SSE stream.
+  ///
+  /// Each subscription creates one HTTP request. Cancelling the subscription
+  /// cancels only that request.
   Stream<InterpretationStreamEvent> streamInterpretation(
     InterpretationDeepDiveRequest request,
   ) async* {
     final cancelToken = CancelToken();
+
     try {
       final response = await _dio.get<ResponseBody>(
         '/interpretations/stream',
@@ -32,74 +45,106 @@ final class InterpretationStreamDataSource {
           headers: {Headers.acceptHeader: 'text/event-stream'},
         ),
       );
+
       final body = response.data;
+
       if (body == null) {
         throw const InterpretationStreamException('Missing stream body');
       }
+
       yield* _parse(body.stream);
     } finally {
-      if (!cancelToken.isCancelled) cancelToken.cancel();
+      if (!cancelToken.isCancelled) {
+        cancelToken.cancel();
+      }
     }
   }
 
   Stream<InterpretationStreamEvent> _parse(Stream<Uint8List> bytes) async* {
-    var buffer = '';
+    final buffer = StringBuffer();
     String? eventId;
     final dataLines = <String>[];
-    var terminalSeen = false;
 
     try {
       await for (final chunk in utf8.decoder.bind(bytes)) {
-        buffer = (StringBuffer(buffer)..write(chunk)).toString();
-        while (true) {
-          final newlineIndex = buffer.indexOf('\n');
-          if (newlineIndex < 0) break;
-          var line = buffer.substring(0, newlineIndex);
-          buffer = buffer.substring(newlineIndex + 1);
-          if (line.endsWith('\r')) line = line.substring(0, line.length - 1);
+        buffer.write(chunk);
 
+        final content = buffer.toString();
+        var consumedLength = 0;
+
+        while (true) {
+          final newlineIndex = content.indexOf('\n', consumedLength);
+
+          if (newlineIndex < 0) {
+            break;
+          }
+
+          var line = content.substring(consumedLength, newlineIndex);
+
+          consumedLength = newlineIndex + 1;
+
+          // Support both LF and CRLF.
+          if (line.endsWith('\r')) {
+            line = line.substring(0, line.length - 1);
+          }
+
+          // A blank line completes the current SSE event.
           if (line.isEmpty) {
             if (dataLines.isEmpty) {
               eventId = null;
               continue;
             }
-            if (terminalSeen) {
-              throw const InterpretationStreamException(
-                'Event received after terminal event',
-              );
-            }
+
             final event = _decodeEvent(eventId, dataLines);
+
             eventId = null;
             dataLines.clear();
-            terminalSeen =
-                event is InterpretationDoneStreamEvent ||
-                event is InterpretationErrorStreamEvent;
+
             yield event;
+
+            if (_isTerminal(event)) {
+              return;
+            }
+
             continue;
           }
 
-          if (line.startsWith(':')) continue;
+          // Ignore SSE comments and heartbeats.
+          if (line.startsWith(':')) {
+            continue;
+          }
+
           if (line.startsWith('id:')) {
             eventId = _fieldValue(line, 'id:');
-          } else if (line.startsWith('data:')) {
+            continue;
+          }
+
+          if (line.startsWith('data:')) {
             dataLines.add(_fieldValue(line, 'data:'));
           }
+        }
+
+        if (consumedLength > 0) {
+          final remaining = content.substring(consumedLength);
+
+          buffer
+            ..clear()
+            ..write(remaining);
         }
       }
     } on InterpretationStreamException {
       rethrow;
-    } on Object {
+    } on FormatException {
       throw const InterpretationStreamException('Malformed SSE bytes');
     }
 
     if (buffer.isNotEmpty || eventId != null || dataLines.isNotEmpty) {
       throw const InterpretationStreamException('Incomplete SSE frame');
     }
-    if (!terminalSeen) {
-      throw const InterpretationStreamException(
-        'Stream ended before terminal event',
-      );
-    }
+
+    throw const InterpretationStreamException(
+      'Stream ended before terminal event',
+    );
   }
 
   InterpretationStreamEvent _decodeEvent(
@@ -107,18 +152,22 @@ final class InterpretationStreamDataSource {
     List<String> dataLines,
   ) {
     final sequence = int.tryParse(rawId ?? '');
+
     if (sequence == null || sequence < 0) {
       throw const InterpretationStreamException('Missing event id');
     }
-    final decoded = _decodeJson(dataLines);
-    if (decoded['sequence'] != sequence) {
+
+    final json = _decodeJson(dataLines);
+    final payloadSequence = json['sequence'];
+
+    if (payloadSequence is! int || payloadSequence != sequence) {
       throw const InterpretationStreamException('Invalid event sequence');
     }
 
-    return switch (decoded['kind']) {
-      'text_delta' => _textDeltaEvent(decoded, sequence),
-      'done' => _doneEvent(decoded, sequence),
-      'error' => _errorEvent(decoded, sequence),
+    return switch (json['kind']) {
+      'text_delta' => _textDeltaEvent(json, sequence),
+      'done' => _doneEvent(json, sequence),
+      'error' => _errorEvent(json, sequence),
       _ => throw const InterpretationStreamException('Unknown event kind'),
     };
   }
@@ -128,9 +177,11 @@ final class InterpretationStreamDataSource {
     int sequence,
   ) {
     final content = json['content'];
+
     if (content is! String) {
       throw const InterpretationStreamException('Invalid text delta');
     }
+
     return InterpretationTextDeltaStreamEvent(
       sequence: sequence,
       content: content,
@@ -142,13 +193,19 @@ final class InterpretationStreamDataSource {
     int sequence,
   ) {
     final payload = json['interpretation'];
+
     if (payload is! Map<String, dynamic>) {
       throw const InterpretationStreamException('Invalid done event');
     }
+
     try {
+      final interpretation = InterpretationResponse.fromJson(
+        payload,
+      ).toEntity();
+
       return InterpretationDoneStreamEvent(
         sequence: sequence,
-        interpretation: InterpretationResponse.fromJson(payload).toEntity(),
+        interpretation: interpretation,
       );
     } on Object {
       throw const InterpretationStreamException('Invalid interpretation');
@@ -160,24 +217,40 @@ final class InterpretationStreamDataSource {
     int sequence,
   ) {
     final code = json['code'];
+
     if (code is! String || code.isEmpty) {
       throw const InterpretationStreamException('Invalid error event');
     }
+
     return InterpretationErrorStreamEvent(sequence: sequence, code: code);
   }
 
   Map<String, dynamic> _decodeJson(List<String> dataLines) {
     try {
-      final value = jsonDecode(dataLines.join('\n'));
-      if (value is Map<String, dynamic>) return value;
+      final decoded = jsonDecode(dataLines.join('\n'));
+
+      if (decoded is Map<String, dynamic>) {
+        return decoded;
+      }
     } on FormatException {
-      // Convert all framing/JSON failures into the typed stream error below.
+      // Converted into the typed stream exception below.
     }
+
     throw const InterpretationStreamException('Malformed event JSON');
+  }
+
+  bool _isTerminal(InterpretationStreamEvent event) {
+    return event is InterpretationDoneStreamEvent ||
+        event is InterpretationErrorStreamEvent;
   }
 
   String _fieldValue(String line, String field) {
     final value = line.substring(field.length);
-    return value.startsWith(' ') ? value.substring(1) : value;
+
+    if (value.startsWith(' ')) {
+      return value.substring(1);
+    }
+
+    return value;
   }
 }

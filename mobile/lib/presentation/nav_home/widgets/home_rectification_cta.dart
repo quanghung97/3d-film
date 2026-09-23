@@ -8,8 +8,6 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
-import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
-import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
@@ -19,10 +17,8 @@ import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 /// Home's entry point into the birth-time rectification flow (Figma
 /// `847:8502`, variant `rectification-cta`).
 ///
-/// The tap resolves where it leads before navigating, rather than always
-/// opening the intro: a caller with no allowance left would otherwise walk
-/// the whole flow only to be refused mid-stream, and one still inside their
-/// free-swap window would spend an allowance on a change that is free.
+/// The tap resolves where it leads before navigating, so a caller still in a
+/// free-swap window reaches that option instead of starting a new session.
 class HomeRectificationCta extends StatelessWidget {
   const HomeRectificationCta({super.key});
 
@@ -56,9 +52,7 @@ class _HomeRectificationCtaView extends StatelessWidget {
         // swapping the card, keeps the layout still during the round-trip.
         onTap: state.isResolving
             ? null
-            : () => context.read<RectificationEntryCubit>().entryRequested(
-                currentPlan: _currentPlan(context),
-              ),
+            : () => context.read<RectificationEntryCubit>().entryRequested(),
       ),
     );
   }
@@ -91,14 +85,7 @@ class _HomeRectificationCtaView extends StatelessWidget {
       case RectificationEntryTarget.intro:
         _pushThenInvalidate(context, cubit, Routes.rectification);
       case RectificationEntryTarget.swap:
-        // Non-null by construction: `entryTarget` only returns `swap` when
-        // an applied session id is present, since that screen is addressed
-        // by id.
-        _pushThenInvalidate(
-          context,
-          cubit,
-          Routes.rectificationSwapPath(recommendation.appliedSessionId!),
-        );
+        _pushThenInvalidate(context, cubit, Routes.rectificationSwap);
       case RectificationEntryTarget.paywall:
         _pushThenInvalidate(context, cubit, Routes.paywall);
       case RectificationEntryTarget.quotaBlocked:
@@ -106,9 +93,8 @@ class _HomeRectificationCtaView extends StatelessWidget {
     }
   }
 
-  /// Navigates, then forgets the cached verdict once the user is back on
-  /// Home — they may have subscribed or spent their allowance while away,
-  /// and neither is visible from here.
+  /// Navigates, then clears the resolved verdict once the user is back on
+  /// Home.
   void _pushThenInvalidate(
     BuildContext context,
     RectificationEntryCubit cubit,
@@ -121,17 +107,9 @@ class _HomeRectificationCtaView extends StatelessWidget {
     );
   }
 
-  /// The plan the app currently believes the user holds, which outranks the
-  /// one baked into a cached recommendation.
-  PaymentPlan? _currentPlan(BuildContext context) {
-    final auth = context.read<AuthBloc>().state;
-    return auth.paymentState?.entitlement.plan ?? auth.user?.plan;
-  }
-
-  /// Reports the refill moment in place. Only reached with a subscriber whose
-  /// allowance is spent, which the backend always dates — but if one ever
-  /// arrives without a date, a generic error beats a message with a gap in
-  /// its sentence.
+  /// Handles a legacy exhausted-quota response defensively. The current
+  /// backend policy does not return one, but a generic error beats a message
+  /// with a missing reset date if an older server does.
   void _showQuotaToast(
     BuildContext context,
     RectificationRecommendation recommendation,

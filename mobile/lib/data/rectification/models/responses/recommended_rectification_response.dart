@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:lifelight/data/rectification/models/responses/proposed_time_response.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/rectification/entities/rectification_recommendation.dart';
+import 'package:lifelight/shared/extensions/string_extensions.dart';
 
 part 'recommended_rectification_response.freezed.dart';
 part 'recommended_rectification_response.g.dart';
@@ -43,15 +44,13 @@ abstract class RecommendedRectificationResponse
     String? appliedSessionId,
 
     /// End of the free-swap window as a `YYYY-MM-DD` date under
-    /// `freeSwapUntil`. Not mapped to the entity: the backend already
-    /// reduced it to [isWithinFreeSwapWindow], which is the only question
-    /// the client asks of it.
+    /// `freeSwapUntil`. Mapped to the entity's device-local end-of-day
+    /// instant for the swap screen countdown.
     String? freeSwapUntil,
 
     /// Proposals for `appliedSessionId` under `proposedTimes`; empty when
     /// no session has been applied.
-    @Default(<ProposedTimeResponse>[])
-    List<ProposedTimeResponse> proposedTimes,
+    @Default(<ProposedTimeResponse>[]) List<ProposedTimeResponse> proposedTimes,
   }) = _RecommendedRectificationResponse;
 
   factory RecommendedRectificationResponse.fromJson(
@@ -71,6 +70,7 @@ extension RecommendedRectificationResponseMapping
         ? null
         : DateTime.parse(proResetIn!).toLocal(),
     appliedSessionId: appliedSessionId,
+    freeSwapUntil: freeSwapUntil?.toEndOfLocalDayFromYMD(),
     proposedTimes: proposedTimes
         .map((proposedTime) => proposedTime.toEntity())
         .toList(growable: false),

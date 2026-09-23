@@ -24,6 +24,10 @@ import 'package:lifelight/domain/conversation/entities/create_conversation_input
 import 'package:lifelight/domain/conversation/entities/send_message_result.dart';
 import 'package:lifelight/domain/conversation/i_conversation_cache.dart';
 import 'package:lifelight/domain/conversation/i_conversation_repository.dart';
+import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
+import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/payment/i_payment_repository.dart';
 import 'package:lifelight/domain/notification/entities/notification_page_entity.dart';
@@ -37,6 +41,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_detail/bloc
 import 'package:lifelight/presentation/nav_conversation/conversation_detail/keys/conversation_detail_key.dart';
 import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/conversation_list_bloc.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
@@ -51,6 +56,49 @@ import '../../support/conversation_repository_test_stubs.dart';
 import '../../support/notification_repository_test_stubs.dart';
 
 void main() {
+  testWidgets('Synastry letters route is reachable only when authenticated', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    authBloc.setState(const AuthState.authenticated(_user));
+    expect(await _redirectFor(router, context, Routes.synastryLetters), isNull);
+
+    authBloc.setState(const AuthState.unauthenticated());
+    expect(
+      await _redirectFor(router, context, Routes.synastryLetters),
+      Routes.login,
+    );
+  });
+
+  testWidgets('a Synastry turn link reaches its registered letters route', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    await tester.pumpWidget(_routerHarness(router, authBloc));
+    authBloc.setState(const AuthState.authenticated(_user));
+    await tester.pumpAndSettle();
+    router.go(Routes.synastryLettersPath('turn-7'));
+    await tester.pumpAndSettle();
+
+    expect(
+      router.routeInformationProvider.value.uri.path,
+      Routes.synastryLetters,
+    );
+    expect(
+      router.routeInformationProvider.value.uri.queryParameters['turnId'],
+      'turn-7',
+    );
+  });
+
   setUp(() {
     final view =
         TestWidgetsFlutterBinding.instance.platformDispatcher.views.first;
@@ -407,7 +455,7 @@ const _conversationDraftPath = '/conversations/new';
 const _legacyAskLetterListPath = '/ask-letters';
 const _legacyAskPriestPath = '/ask-the-priest';
 const _rectificationQaPath = '/rectification/qa/session-1';
-const _rectificationSwapPath = '/rectification/swap/session-1';
+const _rectificationSwapPath = Routes.rectificationSwap;
 
 Widget _routerHarness(GoRouter router, AuthBloc authBloc) =>
     BlocProvider<AuthBloc>.value(
@@ -483,6 +531,24 @@ void _registerNotificationBadgeCubit() {
   sl.registerFactory<HomeTransitBloc>(
     () => HomeTransitBloc(FakeTransitRepository()),
   );
+  sl.registerFactory<InterpretationDeepDiveBloc>(
+    () => InterpretationDeepDiveBloc(_RouterInterpretationRepository()),
+  );
+}
+
+final class _RouterInterpretationRepository
+    implements IInterpretationRepository {
+  @override
+  Future<Interpretation> getDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) => Future.error(StateError('No interpretation requested in router tests'));
+
+  @override
+  Stream<InterpretationStreamEvent> streamDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) => const Stream.empty();
 }
 
 void _registerConversationListBloc() {

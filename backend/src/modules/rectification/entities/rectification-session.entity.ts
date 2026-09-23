@@ -15,8 +15,8 @@ export class RectificationSession extends BaseEntity {
   userId!: string;
   status: RectificationStatus = RectificationStatus.COLLECTING;
   isFirst!: boolean;
-  /** How many re-rectification quota units this session has consumed (0 or 1
-   *  — `rectification-monthly` quota, per `docs/specs/planning/vedic-partner-architecture/2026-08-21-database.md`). */
+  /** Re-rectification quota units consumed. Temporary unrestricted sessions
+   *  record `0`; existing historical rows may contain `1`. */
   reRectQuotaUsed: number = 0;
   /** The user-provided range the engine's search must stay within (Case A:
    *  `knownTime ± 2h`; Case B: `estimatedWindow` verbatim). Set once at

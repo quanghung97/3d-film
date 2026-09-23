@@ -25,25 +25,28 @@ import 'package:lifelight/domain/rectification/entities/rectification_turn_event
 
 void main() {
   group('RectificationRepositoryImpl', () {
-    test('apply POSTs then re-fetches the sessions list and returns the '
-        'head, since the backend ack is a narrow ack, not a full session', () async {
-      final api = _FakeApi();
-      api.sessions = [_sessionJson(id: 'rect-session-1', status: 'applied')];
-      final repository = RectificationRepositoryImpl(
-        api,
-        RectificationStreamDataSource(Dio()),
-        LocalAuthSessionStore(_MemorySecureStore()),
-      );
+    test(
+      'apply POSTs then re-fetches the sessions list and returns the '
+      'head, since the backend ack is a narrow ack, not a full session',
+      () async {
+        final api = _FakeApi();
+        api.sessions = [_sessionJson(id: 'rect-session-1', status: 'applied')];
+        final repository = RectificationRepositoryImpl(
+          api,
+          RectificationStreamDataSource(Dio()),
+          LocalAuthSessionStore(_MemorySecureStore()),
+        );
 
-      final session = await repository.apply(
-        sessionId: 'rect-session-1',
-        proposedTimeId: 'proposal-1',
-      );
+        final session = await repository.apply(
+          sessionId: 'rect-session-1',
+          proposedTimeId: 'proposal-1',
+        );
 
-      expect(api.applyCalls, [('rect-session-1', 'proposal-1')]);
-      expect(session.id, 'rect-session-1');
-      expect(session.status, RectificationStatus.applied);
-    });
+        expect(api.applyCalls, [('rect-session-1', 'proposal-1')]);
+        expect(session.id, 'rect-session-1');
+        expect(session.status, RectificationStatus.applied);
+      },
+    );
 
     test('swap POSTs then re-fetches, mirroring apply', () async {
       final api = _FakeApi();
@@ -122,6 +125,10 @@ void main() {
       expect(recommendation.isWithinFreeSwapWindow, isTrue);
       expect(recommendation.appliedSessionId, 'rect-session-1');
       expect(recommendation.proResetIn, DateTime(2026, 10));
+      expect(
+        recommendation.freeSwapUntil,
+        DateTime(2026, 9, 22, 23, 59, 59, 999),
+      );
     });
 
     test('loadRecommendation keeps a null reset date null, so a plan that '
@@ -151,19 +158,22 @@ void main() {
       expect(recommendation.appliedSessionId, isNull);
     });
 
-    test('apply surfaces a repository failure through ApiException.error', () async {
-      final api = _FakeApi()..applyShouldFail = true;
-      final repository = RectificationRepositoryImpl(
-        api,
-        RectificationStreamDataSource(Dio()),
-        LocalAuthSessionStore(_MemorySecureStore()),
-      );
+    test(
+      'apply surfaces a repository failure through ApiException.error',
+      () async {
+        final api = _FakeApi()..applyShouldFail = true;
+        final repository = RectificationRepositoryImpl(
+          api,
+          RectificationStreamDataSource(Dio()),
+          LocalAuthSessionStore(_MemorySecureStore()),
+        );
 
-      await expectLater(
-        repository.apply(sessionId: 'rect-session-1', proposedTimeId: 'p1'),
-        throwsA(isA<ApiException>()),
-      );
-    });
+        await expectLater(
+          repository.apply(sessionId: 'rect-session-1', proposedTimeId: 'p1'),
+          throwsA(isA<ApiException>()),
+        );
+      },
+    );
 
     test('startSession includes birth_latitude/birth_longitude only when '
         'both are cached, never a lone coordinate', () async {
@@ -190,25 +200,28 @@ void main() {
       });
     });
 
-    test('startSession omits both coordinates when only one is cached', () async {
-      final adapter = _RecordingAdapter();
-      final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'))
-        ..httpClientAdapter = adapter;
-      final sessionStore = LocalAuthSessionStore(_MemorySecureStore());
-      await sessionStore.save(_authSession(latitude: 10.5));
-      final repository = RectificationRepositoryImpl(
-        _FakeApi(),
-        RectificationStreamDataSource(dio),
-        sessionStore,
-      );
+    test(
+      'startSession omits both coordinates when only one is cached',
+      () async {
+        final adapter = _RecordingAdapter();
+        final dio = Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+          ..httpClientAdapter = adapter;
+        final sessionStore = LocalAuthSessionStore(_MemorySecureStore());
+        await sessionStore.save(_authSession(latitude: 10.5));
+        final repository = RectificationRepositoryImpl(
+          _FakeApi(),
+          RectificationStreamDataSource(dio),
+          sessionStore,
+        );
 
-      await repository
-          .startSession(knownTime: '14:00')
-          .toList()
-          .catchError((_) => <RectificationTurnEvent>[]);
+        await repository
+            .startSession(knownTime: '14:00')
+            .toList()
+            .catchError((_) => <RectificationTurnEvent>[]);
 
-      expect(adapter.requestBody, {'knownTime': '14:00'});
-    });
+        expect(adapter.requestBody, {'knownTime': '14:00'});
+      },
+    );
 
     test('sendAnswer never sends coordinates on a follow-up turn', () async {
       final adapter = _RecordingAdapter();
@@ -235,7 +248,10 @@ void main() {
   });
 }
 
-Map<String, dynamic> _sessionJson({required String id, required String status}) => {
+Map<String, dynamic> _sessionJson({
+  required String id,
+  required String status,
+}) => {
   'id': id,
   'status': status,
   'isFirst': true,

@@ -56,14 +56,15 @@ extension RectificationQaEventPatterns on RectificationQaEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RectificationQaStarted value)?  started,TResult Function( RectificationQaSessionRequested value)?  sessionRequested,TResult Function( RectificationQaAnswerSubmitted value)?  answerSubmitted,TResult Function( RectificationQaApplyRequested value)?  applyRequested,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( RectificationQaStarted value)?  started,TResult Function( RectificationQaSessionRequested value)?  sessionRequested,TResult Function( RectificationQaAnswerSubmitted value)?  answerSubmitted,TResult Function( RectificationQaApplyRequested value)?  applyRequested,TResult Function( RectificationQaAnswerRetryRequested value)?  answerRetryRequested,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case RectificationQaStarted() when started != null:
 return started(_that);case RectificationQaSessionRequested() when sessionRequested != null:
 return sessionRequested(_that);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
 return answerSubmitted(_that);case RectificationQaApplyRequested() when applyRequested != null:
-return applyRequested(_that);case _:
+return applyRequested(_that);case RectificationQaAnswerRetryRequested() when answerRetryRequested != null:
+return answerRetryRequested(_that);case _:
   return orElse();
 
 }
@@ -81,14 +82,15 @@ return applyRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RectificationQaStarted value)  started,required TResult Function( RectificationQaSessionRequested value)  sessionRequested,required TResult Function( RectificationQaAnswerSubmitted value)  answerSubmitted,required TResult Function( RectificationQaApplyRequested value)  applyRequested,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( RectificationQaStarted value)  started,required TResult Function( RectificationQaSessionRequested value)  sessionRequested,required TResult Function( RectificationQaAnswerSubmitted value)  answerSubmitted,required TResult Function( RectificationQaApplyRequested value)  applyRequested,required TResult Function( RectificationQaAnswerRetryRequested value)  answerRetryRequested,}){
 final _that = this;
 switch (_that) {
 case RectificationQaStarted():
 return started(_that);case RectificationQaSessionRequested():
 return sessionRequested(_that);case RectificationQaAnswerSubmitted():
 return answerSubmitted(_that);case RectificationQaApplyRequested():
-return applyRequested(_that);}
+return applyRequested(_that);case RectificationQaAnswerRetryRequested():
+return answerRetryRequested(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -102,14 +104,15 @@ return applyRequested(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RectificationQaStarted value)?  started,TResult? Function( RectificationQaSessionRequested value)?  sessionRequested,TResult? Function( RectificationQaAnswerSubmitted value)?  answerSubmitted,TResult? Function( RectificationQaApplyRequested value)?  applyRequested,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( RectificationQaStarted value)?  started,TResult? Function( RectificationQaSessionRequested value)?  sessionRequested,TResult? Function( RectificationQaAnswerSubmitted value)?  answerSubmitted,TResult? Function( RectificationQaApplyRequested value)?  applyRequested,TResult? Function( RectificationQaAnswerRetryRequested value)?  answerRetryRequested,}){
 final _that = this;
 switch (_that) {
 case RectificationQaStarted() when started != null:
 return started(_that);case RectificationQaSessionRequested() when sessionRequested != null:
 return sessionRequested(_that);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
 return answerSubmitted(_that);case RectificationQaApplyRequested() when applyRequested != null:
-return applyRequested(_that);case _:
+return applyRequested(_that);case RectificationQaAnswerRetryRequested() when answerRetryRequested != null:
+return answerRetryRequested(_that);case _:
   return null;
 
 }
@@ -126,13 +129,14 @@ return applyRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String sessionId)?  started,TResult Function( RectificationQaStartArgs args)?  sessionRequested,TResult Function( String message)?  answerSubmitted,TResult Function( String proposedTimeId)?  applyRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String sessionId)?  started,TResult Function( RectificationQaStartArgs args)?  sessionRequested,TResult Function( String message)?  answerSubmitted,TResult Function( String proposedTimeId)?  applyRequested,TResult Function( String messageId)?  answerRetryRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RectificationQaStarted() when started != null:
 return started(_that.sessionId);case RectificationQaSessionRequested() when sessionRequested != null:
 return sessionRequested(_that.args);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
 return answerSubmitted(_that.message);case RectificationQaApplyRequested() when applyRequested != null:
-return applyRequested(_that.proposedTimeId);case _:
+return applyRequested(_that.proposedTimeId);case RectificationQaAnswerRetryRequested() when answerRetryRequested != null:
+return answerRetryRequested(_that.messageId);case _:
   return orElse();
 
 }
@@ -150,13 +154,14 @@ return applyRequested(_that.proposedTimeId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String sessionId)  started,required TResult Function( RectificationQaStartArgs args)  sessionRequested,required TResult Function( String message)  answerSubmitted,required TResult Function( String proposedTimeId)  applyRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String sessionId)  started,required TResult Function( RectificationQaStartArgs args)  sessionRequested,required TResult Function( String message)  answerSubmitted,required TResult Function( String proposedTimeId)  applyRequested,required TResult Function( String messageId)  answerRetryRequested,}) {final _that = this;
 switch (_that) {
 case RectificationQaStarted():
 return started(_that.sessionId);case RectificationQaSessionRequested():
 return sessionRequested(_that.args);case RectificationQaAnswerSubmitted():
 return answerSubmitted(_that.message);case RectificationQaApplyRequested():
-return applyRequested(_that.proposedTimeId);}
+return applyRequested(_that.proposedTimeId);case RectificationQaAnswerRetryRequested():
+return answerRetryRequested(_that.messageId);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -170,13 +175,14 @@ return applyRequested(_that.proposedTimeId);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String sessionId)?  started,TResult? Function( RectificationQaStartArgs args)?  sessionRequested,TResult? Function( String message)?  answerSubmitted,TResult? Function( String proposedTimeId)?  applyRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String sessionId)?  started,TResult? Function( RectificationQaStartArgs args)?  sessionRequested,TResult? Function( String message)?  answerSubmitted,TResult? Function( String proposedTimeId)?  applyRequested,TResult? Function( String messageId)?  answerRetryRequested,}) {final _that = this;
 switch (_that) {
 case RectificationQaStarted() when started != null:
 return started(_that.sessionId);case RectificationQaSessionRequested() when sessionRequested != null:
 return sessionRequested(_that.args);case RectificationQaAnswerSubmitted() when answerSubmitted != null:
 return answerSubmitted(_that.message);case RectificationQaApplyRequested() when applyRequested != null:
-return applyRequested(_that.proposedTimeId);case _:
+return applyRequested(_that.proposedTimeId);case RectificationQaAnswerRetryRequested() when answerRetryRequested != null:
+return answerRetryRequested(_that.messageId);case _:
   return null;
 
 }
@@ -449,6 +455,74 @@ class _$RectificationQaApplyRequestedCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') $Res call({Object? proposedTimeId = null,}) {
   return _then(RectificationQaApplyRequested(
 null == proposedTimeId ? _self.proposedTimeId : proposedTimeId // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class RectificationQaAnswerRetryRequested implements RectificationQaEvent {
+  const RectificationQaAnswerRetryRequested(this.messageId);
+  
+
+ final  String messageId;
+
+/// Create a copy of RectificationQaEvent
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$RectificationQaAnswerRetryRequestedCopyWith<RectificationQaAnswerRetryRequested> get copyWith => _$RectificationQaAnswerRetryRequestedCopyWithImpl<RectificationQaAnswerRetryRequested>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationQaAnswerRetryRequested&&(identical(other.messageId, messageId) || other.messageId == messageId));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,messageId);
+}
+
+@override
+String toString() {
+    return 'RectificationQaEvent.answerRetryRequested(messageId: $messageId)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $RectificationQaAnswerRetryRequestedCopyWith<$Res> implements $RectificationQaEventCopyWith<$Res> {
+  factory $RectificationQaAnswerRetryRequestedCopyWith(RectificationQaAnswerRetryRequested value, $Res Function(RectificationQaAnswerRetryRequested) _then) = _$RectificationQaAnswerRetryRequestedCopyWithImpl;
+@useResult
+$Res call({
+ String messageId
+});
+
+
+
+
+}
+/// @nodoc
+class _$RectificationQaAnswerRetryRequestedCopyWithImpl<$Res>
+    implements $RectificationQaAnswerRetryRequestedCopyWith<$Res> {
+  _$RectificationQaAnswerRetryRequestedCopyWithImpl(this._self, this._then);
+
+  final RectificationQaAnswerRetryRequested _self;
+  final $Res Function(RectificationQaAnswerRetryRequested) _then;
+
+/// Create a copy of RectificationQaEvent
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? messageId = null,}) {
+  return _then(RectificationQaAnswerRetryRequested(
+null == messageId ? _self.messageId : messageId // ignore: cast_nullable_to_non_nullable
 as String,
   ));
 }

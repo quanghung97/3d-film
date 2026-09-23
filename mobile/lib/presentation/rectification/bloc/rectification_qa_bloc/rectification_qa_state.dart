@@ -37,10 +37,8 @@ extension RectificationQaStateX on RectificationQaState {
   /// True while a turn is in flight and the assistant has not produced any
   /// text for it yet — the window the dotted pending bubble fills.
   ///
-  /// The last message being the user's own is what distinguishes "waiting"
-  /// from "already streaming": the stream upserts one assistant message and
-  /// keeps rewriting it, so from the first `text_delta` the real bubble is
-  /// on screen and the placeholder must step aside.
+  /// The session header can arrive before the first text delta; the first
+  /// turn stays loading until that message arrives.
   bool get isAwaitingAssistantTurn =>
       (isLoadingFirstTurn || isSending) &&
       messages.lastOrNull?.author != RectificationMessageAuthor.assistant;

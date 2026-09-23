@@ -16,9 +16,8 @@ T _$identity<T>(T value) => value;
 mixin _$RectificationEntryState {
 
 /// The one round-trip this cubit owns: resolving where a tap leads.
- AppBlocStatus get status;/// The resolved facts, once [status] is success. `destinationHandled`
-/// drops [status] back to initial but keeps these, so a refusal already
-/// paid for can answer the next tap; `cacheInvalidated` drops them.
+ AppBlocStatus get status;/// The resolved facts, once [status] is success. `destinationHandled` and
+/// `cacheInvalidated` both clear them before the next tap.
  RectificationRecommendation? get recommendation; ApiException? get error;
 /// Create a copy of RectificationEntryState
 /// with the given fields replaced by the non-null parameter values.
@@ -235,9 +234,8 @@ class _RectificationEntryState implements RectificationEntryState {
 
 /// The one round-trip this cubit owns: resolving where a tap leads.
 @override@JsonKey() final  AppBlocStatus status;
-/// The resolved facts, once [status] is success. `destinationHandled`
-/// drops [status] back to initial but keeps these, so a refusal already
-/// paid for can answer the next tap; `cacheInvalidated` drops them.
+/// The resolved facts, once [status] is success. `destinationHandled` and
+/// `cacheInvalidated` both clear them before the next tap.
 @override final  RectificationRecommendation? recommendation;
 @override final  ApiException? error;
 

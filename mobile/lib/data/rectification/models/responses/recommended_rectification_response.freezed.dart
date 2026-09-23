@@ -33,9 +33,8 @@ mixin _$RecommendedRectificationResponse {
  String? get proResetIn;/// Most recently applied session id under `appliedSessionId`, absent
 /// when nothing has been applied.
  String? get appliedSessionId;/// End of the free-swap window as a `YYYY-MM-DD` date under
-/// `freeSwapUntil`. Not mapped to the entity: the backend already
-/// reduced it to [isWithinFreeSwapWindow], which is the only question
-/// the client asks of it.
+/// `freeSwapUntil`. Mapped to the entity's device-local end-of-day
+/// instant for the swap screen countdown.
  String? get freeSwapUntil;/// Proposals for `appliedSessionId` under `proposedTimes`; empty when
 /// no session has been applied.
  List<ProposedTimeResponse> get proposedTimes;
@@ -272,9 +271,8 @@ class _RecommendedRectificationResponse implements RecommendedRectificationRespo
 /// when nothing has been applied.
 @override final  String? appliedSessionId;
 /// End of the free-swap window as a `YYYY-MM-DD` date under
-/// `freeSwapUntil`. Not mapped to the entity: the backend already
-/// reduced it to [isWithinFreeSwapWindow], which is the only question
-/// the client asks of it.
+/// `freeSwapUntil`. Mapped to the entity's device-local end-of-day
+/// instant for the swap screen countdown.
 @override final  String? freeSwapUntil;
 /// Proposals for `appliedSessionId` under `proposedTimes`; empty when
 /// no session has been applied.

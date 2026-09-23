@@ -147,7 +147,7 @@ final class AppBodyTypography {
   // produced 0.78 on a 390x844 surface: tighter than the 1 it replaced, and
   // device-dependent. Use [text4Intrinsic] when you want the taller line.
   TextStyle get text4 => _text.bodyMedium!.copyWith(
-    height: 1,
+    height: 1.2.h,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );

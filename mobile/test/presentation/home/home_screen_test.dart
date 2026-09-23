@@ -156,7 +156,7 @@ void main() {
   ) async {
     _setViewport(tester);
     // Drive the fake to an applied session, which opens its swap window.
-    final sessionId = await rectificationRepository.applyFirstProposal();
+    await rectificationRepository.applyFirstProposal();
     final router = _rectificationRouter();
     addTearDown(router.dispose);
 
@@ -167,8 +167,9 @@ void main() {
     expect(find.byKey(_rectificationSwapKey), findsOneWidget);
     expect(
       router.state.uri.toString(),
-      Routes.rectificationSwapPath(sessionId),
-      reason: 'the swap screen is addressed by the applied session id',
+      Routes.rectificationSwap,
+      reason:
+          'the swap screen hydrates the applied session from recommendation',
     );
   });
 
@@ -651,7 +652,6 @@ final class _UnusedSocialAuthService implements ISocialAuthService {
   Future<void> signOut() => throw UnimplementedError();
 }
 
-
 /// Satisfies [UserProfileBloc]'s constructor. `fetchMe` resolves rather than
 /// throwing — the profile tab legitimately loads a profile when mounted, and an
 /// `UnimplementedError` escapes the BLoC's `on ApiException` guard and fails
@@ -668,4 +668,3 @@ final class _UnusedUserRepository implements IUserRepository {
   @override
   Future<void> deleteAccount() => throw UnimplementedError();
 }
-

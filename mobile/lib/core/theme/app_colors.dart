@@ -37,6 +37,7 @@ final class AppColors extends ThemeExtension<AppColors> {
     bg: AppBgColors(
       scaffold: const Color(0xFF0B0B0E),
       unactive: tokens.background.bgUnactive,
+      chipSelected: tokens.background.bgChipSelect,
     ),
     text: AppTextColors(
       base: AppTextBaseColors(
@@ -159,19 +160,30 @@ extension AppColorsContext on BuildContext {
 
 @immutable
 final class AppBgColors {
-  const AppBgColors({required this.scaffold, required this.unactive});
+  const AppBgColors({
+    required this.scaffold,
+    required this.unactive,
+    required this.chipSelected,
+  });
 
   final Color scaffold;
   final Color unactive;
+  final Color chipSelected;
 
-  AppBgColors copyWith({Color? scaffold, Color? unactive}) => AppBgColors(
+  AppBgColors copyWith({
+    Color? scaffold,
+    Color? unactive,
+    Color? chipSelected,
+  }) => AppBgColors(
     scaffold: scaffold ?? this.scaffold,
     unactive: unactive ?? this.unactive,
+    chipSelected: chipSelected ?? this.chipSelected,
   );
 
   AppBgColors lerp(AppBgColors other, double t) => AppBgColors(
     scaffold: Color.lerp(scaffold, other.scaffold, t)!,
     unactive: Color.lerp(unactive, other.unactive, t)!,
+    chipSelected: Color.lerp(chipSelected, other.chipSelected, t)!,
   );
 }
 

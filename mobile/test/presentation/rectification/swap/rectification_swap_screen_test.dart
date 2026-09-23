@@ -36,8 +36,8 @@ void main() {
   });
 
   /// Runs the fake repository's fixed four-answer script to a terminal
-  /// result, then applies `proposal-1` so the returned session id is
-  /// Applied — the only state Screen E8 renders.
+  /// result, then applies `proposal-1` so the recommendation endpoint has an
+  /// Applied session to return.
   Future<String> startAppliedSession(
     FakeRectificationRepository repository,
   ) async {
@@ -71,21 +71,21 @@ void main() {
     // `DateTime.now()` at build time — lands in the same day bucket.
     final anchor = DateTime.now();
     repository.clock = () => anchor;
-    final sessionId = await startAppliedSession(repository);
+    await startAppliedSession(repository);
     final bloc = RectificationSwapBloc(repository);
     await tester.pumpWidget(_harness(bloc: bloc));
-    bloc.add(RectificationSwapEvent.started(sessionId));
+    bloc.add(const RectificationSwapEvent.started());
     await tester.pumpAndSettle();
 
     for (final id in ['proposal-1', 'proposal-2', 'proposal-3']) {
       expect(find.byKey(RectificationKey.swapTimeOption(id)), findsOneWidget);
     }
-    final expectedDays = bloc.state.session!.freeSwapDaysRemaining(
+    final expectedDays = bloc.state.recommendation!.freeSwapRemaining(
       DateTime.now(),
     )!;
     expect(
       tester.widget<Text>(find.byKey(RectificationKey.swapCountdown)).data,
-      l10nEn.rectificationSwapCountdownValue(expectedDays),
+      l10nEn.rectificationSwapCountdownValue(expectedDays.inDays),
     );
 
     bloc.close();
@@ -93,10 +93,10 @@ void main() {
 
   testWidgets('tapping a row changes the local selection', (tester) async {
     final repository = FakeRectificationRepository();
-    final sessionId = await startAppliedSession(repository);
+    await startAppliedSession(repository);
     final bloc = RectificationSwapBloc(repository);
     await tester.pumpWidget(_harness(bloc: bloc));
-    bloc.add(RectificationSwapEvent.started(sessionId));
+    bloc.add(const RectificationSwapEvent.started());
     await tester.pumpAndSettle();
 
     expect(bloc.state.selectedTimeId, 'proposal-1');
@@ -116,10 +116,10 @@ void main() {
     '(REQ-RECT-003)',
     (tester) async {
       final repository = FakeRectificationRepository();
-      final sessionId = await startAppliedSession(repository);
+      await startAppliedSession(repository);
       final bloc = RectificationSwapBloc(repository);
       await tester.pumpWidget(_harness(bloc: bloc));
-      bloc.add(RectificationSwapEvent.started(sessionId));
+      bloc.add(const RectificationSwapEvent.started());
       await tester.pumpAndSettle();
 
       await tester.tap(
@@ -130,54 +130,43 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(bloc.state.applyStatus, AppBlocStatus.success);
-      expect(bloc.state.session!.selectedTimeId, 'proposal-2');
+      expect(bloc.state.selectedTimeId, 'proposal-2');
       expect(find.byType(AppToast), findsNothing);
 
       bloc.close();
     },
   );
 
-  testWidgets(
-    'applying outside the free-swap window surfaces the quota error toast '
-    'instead of silently failing',
-    (tester) async {
-      final repository = FakeRectificationRepository();
-      final sessionId = await startAppliedSession(repository);
-      final bloc = RectificationSwapBloc(repository);
-      await tester.pumpWidget(_harness(bloc: bloc));
-      bloc.add(RectificationSwapEvent.started(sessionId));
-      await tester.pumpAndSettle();
-      repository.clock = () => DateTime(2100);
+  testWidgets('does not render swap options outside the free-swap window', (
+    tester,
+  ) async {
+    final repository = FakeRectificationRepository();
+    await startAppliedSession(repository);
+    repository.clock = () => DateTime(2100);
+    final bloc = RectificationSwapBloc(repository);
+    await tester.pumpWidget(_harness(bloc: bloc));
+    bloc.add(const RectificationSwapEvent.started());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
 
-      await tester.tap(
-        find.byKey(RectificationKey.swapTimeOption('proposal-2')),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(RectificationKey.swapApplyNewOptionButton));
-      await tester.pumpAndSettle();
+    expect(bloc.state.status, AppBlocStatus.failure);
+    expect(
+      find.byKey(RectificationKey.swapTimeOption('proposal-2')),
+      findsNothing,
+    );
+    expect(find.byType(AppToast), findsNothing);
 
-      expect(bloc.state.applyStatus, AppBlocStatus.failure);
-      expect(find.byType(AppToast), findsOneWidget);
-      expect(
-        find.byKey(RectificationKey.swapRectifyAgainLink),
-        findsOneWidget,
-        reason: 'the CTA to start a new session must stay reachable',
-      );
-      // Let the toast's auto-dismiss timer fire before the test tears down.
-      await tester.pump(const Duration(seconds: 3));
-
-      bloc.close();
-    },
-  );
+    bloc.close();
+  });
 
   testWidgets('rapid double apply applies once', (tester) async {
     final repository = FakeRectificationRepository();
-    final sessionId = await startAppliedSession(repository);
+    await startAppliedSession(repository);
     final gate = Completer<void>();
     final gatedRepository = _GatedSwapRepository(repository, gate.future);
     final bloc = RectificationSwapBloc(gatedRepository);
     await tester.pumpWidget(_harness(bloc: bloc));
-    bloc.add(RectificationSwapEvent.started(sessionId));
+    bloc.add(const RectificationSwapEvent.started());
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(RectificationKey.swapTimeOption('proposal-2')));
@@ -201,10 +190,10 @@ void main() {
     tester,
   ) async {
     final repository = FakeRectificationRepository();
-    final sessionId = await startAppliedSession(repository);
+    await startAppliedSession(repository);
     final bloc = RectificationSwapBloc(repository);
-    await tester.pumpWidget(_routerHarness(bloc: bloc, sessionId: sessionId));
-    bloc.add(RectificationSwapEvent.started(sessionId));
+    await tester.pumpWidget(_routerHarness(bloc: bloc));
+    bloc.add(const RectificationSwapEvent.started());
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(RectificationKey.swapRectifyAgainLink));
@@ -234,35 +223,33 @@ Widget _harness({required RectificationSwapBloc bloc}) => ScreenUtilPlusInit(
 /// A minimal `GoRouter` proving the `Rectify lại` real navigation to the
 /// intro screen, without depending on the full app router's DI/auth wiring —
 /// mirrors `rectification_qa_screen_test.dart`'s `_routerHarness`.
-Widget _routerHarness({
-  required RectificationSwapBloc bloc,
-  required String sessionId,
-}) => ScreenUtilPlusInit(
-  designSize: const Size(390, 844),
-  builder: (context, _) => MaterialApp.router(
-    theme: AppTheme.western,
-    locale: const Locale('en'),
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    routerConfig: GoRouter(
-      navigatorKey: rootNavigatorKey,
-      initialLocation: Routes.rectificationSwapPath(sessionId),
-      routes: [
-        GoRoute(
-          path: Routes.rectificationSwap,
-          builder: (context, state) => BlocProvider.value(
-            value: bloc,
-            child: const RectificationSwapScreen(),
-          ),
+Widget _routerHarness({required RectificationSwapBloc bloc}) =>
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (context, _) => MaterialApp.router(
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        routerConfig: GoRouter(
+          navigatorKey: rootNavigatorKey,
+          initialLocation: Routes.rectificationSwap,
+          routes: [
+            GoRoute(
+              path: Routes.rectificationSwap,
+              builder: (context, state) => BlocProvider.value(
+                value: bloc,
+                child: const RectificationSwapScreen(),
+              ),
+            ),
+            GoRoute(
+              path: Routes.rectification,
+              builder: (context, state) => const Text('intro'),
+            ),
+          ],
         ),
-        GoRoute(
-          path: Routes.rectification,
-          builder: (context, state) => const Text('intro'),
-        ),
-      ],
-    ),
-  ),
-);
+      ),
+    );
 
 /// Delays the repository's `swap` until [gate] completes and counts calls,
 /// proving a rapid double tap on `Áp dụng phương án mới` applies once —

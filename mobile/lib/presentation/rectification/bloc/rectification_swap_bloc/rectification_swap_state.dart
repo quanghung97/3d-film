@@ -3,19 +3,15 @@ part of 'rectification_swap_bloc.dart';
 @freezed
 abstract class RectificationSwapState with _$RectificationSwapState {
   const factory RectificationSwapState({
-    /// Set by the route's path parameter at mount.
-    required String sessionId,
-
-    /// First-load phase: loading the applied session.
+    /// First-load phase: loading the applied session recommendation.
     @Default(AppBlocStatus.initial) AppBlocStatus status,
 
-    /// The loaded session; `null` until [status] is
-    /// [AppBlocStatus.success].
-    RectificationSession? session,
+    /// The applied session facts and candidates returned by the recommendation
+    /// endpoint; `null` until [status] is [AppBlocStatus.success].
+    RectificationRecommendation? recommendation,
 
-    /// The deck's locally selected proposal id, independent of [session]
-    /// .selectedTimeId until [RectificationSwapEvent.applyRequested]
-    /// commits it.
+    /// The deck's locally selected proposal id until
+    /// [RectificationSwapEvent.applyRequested] commits it.
     String? selectedTimeId,
 
     /// The `Áp dụng phương án mới` round-trip phase, independent of
@@ -29,5 +25,6 @@ abstract class RectificationSwapState with _$RectificationSwapState {
 extension RectificationSwapStateX on RectificationSwapState {
   bool get isLoading => status == AppBlocStatus.loading;
   bool get isApplying => applyStatus == AppBlocStatus.loading;
-  List<ProposedTime> get proposedTimes => session?.proposedTimes ?? const [];
+  List<ProposedTime> get proposedTimes =>
+      recommendation?.proposedTimes ?? const [];
 }

@@ -6,9 +6,8 @@ abstract class RectificationEntryState with _$RectificationEntryState {
     /// The one round-trip this cubit owns: resolving where a tap leads.
     @Default(AppBlocStatus.initial) AppBlocStatus status,
 
-    /// The resolved facts, once [status] is success. `destinationHandled`
-    /// drops [status] back to initial but keeps these, so a refusal already
-    /// paid for can answer the next tap; `cacheInvalidated` drops them.
+    /// The resolved facts, once [status] is success. `destinationHandled` and
+    /// `cacheInvalidated` both clear them before the next tap.
     RectificationRecommendation? recommendation,
     ApiException? error,
   }) = _RectificationEntryState;

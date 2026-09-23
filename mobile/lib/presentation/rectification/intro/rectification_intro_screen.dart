@@ -24,6 +24,7 @@ class RectificationIntroScreen extends StatelessWidget {
       key: RectificationKey.introScreen,
       title: l10n.rectificationScreenTitle,
       paddingAll: EdgeInsets.zero,
+      paddingAppBar: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       showGlowSpot: true,
       body: Stack(
         children: [

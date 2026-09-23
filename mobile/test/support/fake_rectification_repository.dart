@@ -270,6 +270,7 @@ class FakeRectificationRepository implements IRectificationRepository {
       // of next month.
       proResetIn: limit == 0 ? null : DateTime(2026, 10, 1, 9, 30),
       appliedSessionId: applied?.id,
+      freeSwapUntil: applied?.freeSwapUntil,
       proposedTimes: applied?.toEntity().proposedTimes ?? const [],
     );
   }

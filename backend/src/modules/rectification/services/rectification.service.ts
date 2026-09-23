@@ -15,7 +15,6 @@ import type {
 
 import { AppException } from '@common/exceptions';
 import { Language } from '@common/enums';
-import { QuotaService } from '@common/quota';
 import {
   ENTITLEMENT_READER,
   type EntitlementReader,
@@ -45,6 +44,7 @@ import {
   MAX_QUESTIONS,
   SYNTHETIC_INTERNAL_ERROR_EVENT,
   SYNTHETIC_MODEL_UNAVAILABLE_EVENT,
+  TEMPORARILY_UNLIMITED_RE_RECTIFICATION_QUOTA,
 } from '../constants';
 import type { ProposedTime, StartTurnResult, TimeWindow } from '../interfaces';
 import { RectificationSessionDto } from '../dto';
@@ -152,7 +152,7 @@ function addDaysToDateString(dateStr: string, days: number): string {
  * F03 birth-time rectification — one SSE-streamed endpoint reused for every
  * Q&A turn (`POST /rectification/sessions`), plus `apply`/`swap`. Mirrors
  * `tmp/backend_demo/src/chat/chat.controller.ts`'s `rectify()` handler,
- * adapted for lifelight's persisted `RectificationSession` + quota.
+ * adapted for lifelight's persisted `RectificationSession`.
  */
 @Injectable()
 export class RectificationService {
@@ -160,7 +160,6 @@ export class RectificationService {
     private readonly em: EntityManager,
     private readonly grpcClient: VedicGrpcClient,
     private readonly identity: CustomerChartResolverService,
-    private readonly quota: QuotaService,
     private readonly lifeMap: LifeMapService,
     // Optional so unit specs and non-API processes stay bootable without the
     // payment module bound — same reasoning as home.service.ts. Only
@@ -183,10 +182,9 @@ export class RectificationService {
 
   /**
    * First turn: resolves `date`/`place`/`timezone`/`gender`/`customerId` from
-   * `identity`/`users` (never asks the client), reserves
-   * `rectification-monthly` quota for a 2nd+ session (`repeat-session-quota-check`
-   * — the first session is always free, `first-session-free`), then persists
-   * the session row before opening the gRPC stream.
+   * `identity`/`users` (never asks the client), then persists the session row
+   * before opening the gRPC stream. Re-rectification is temporarily
+   * unrestricted, so every session skips `rectification-monthly` reservation.
    */
   private async startTurn(
     userId: string,
@@ -224,15 +222,8 @@ export class RectificationService {
       ? padKnownTime(dto.knownTime)
       : (dto.estimatedWindow as TimeWindow);
 
-    const now = new Date();
-
-    // HIGH-07: the "first session is free" check and the session insert used
-    // to run unguarded — two concurrent first-session requests could both
-    // read isFirst=true before either row existed, so both would skip the
-    // quota reservation and land as isFirst (double free session). Serialize
-    // per-user with a transactional advisory lock, same pattern as
-    // auth.service.ts's unlink() (HIGH-02), so a losing concurrent call
-    // re-counts AFTER the winner's insert has committed.
+    // Serialize the session count and insert per user so concurrent starts
+    // cannot both record themselves as the first session.
     const session = await this.em.transactional(async (tx) => {
       const [lockA, lockB] = advisoryLockKeys(`rectification-first:${userId}`);
       await tx
@@ -245,46 +236,22 @@ export class RectificationService {
         );
 
       const isFirst = (await tx.count(RectificationSession, { userId })) === 0;
-
-      if (!isFirst) {
-        // Reserve BEFORE creating the session row — a rejection then leaves no
-        // orphaned row (repeat-session-quota-check).
-        await this.quota.checkAndReserve(
-          { userId },
-          'rectification-monthly',
-          now,
-          user.timezone,
-        );
-      }
-
-      try {
-        const created = tx.create(
-          RectificationSession,
-          {
-            userId,
-            status: RectificationStatus.COLLECTING,
-            isFirst,
-            reRectQuotaUsed: isFirst ? 0 : 1,
-            timeRangeLimit,
-            questionCount: 0,
-            proposedTimes: [],
-          },
-          { partial: true },
-        );
-        tx.persist(created);
-        await tx.flush();
-        return created;
-      } catch (err) {
-        if (!isFirst) {
-          await this.quota.rollback(
-            { userId },
-            'rectification-monthly',
-            now,
-            user.timezone,
-          );
-        }
-        throw err;
-      }
+      const created = tx.create(
+        RectificationSession,
+        {
+          userId,
+          status: RectificationStatus.COLLECTING,
+          isFirst,
+          reRectQuotaUsed: 0,
+          timeRangeLimit,
+          questionCount: 0,
+          proposedTimes: [],
+        },
+        { partial: true },
+      );
+      tx.persist(created);
+      await tx.flush();
+      return created;
     });
 
     const grpcRequest: RectifyBirthTimeRequest = {
@@ -568,14 +535,9 @@ export class RectificationService {
    * "rectify my birth time" tap should land, so the client never walks a
    * user several screens into the flow only for `startTurn` to refuse them.
    *
-   * Reports facts, not a destination: entitlement, quota headroom, whether
-   * the always-free first session is still unused, and whether an applied
-   * session is still inside its free-swap window. The client orders those
-   * into a decision (window before quota — swapping is free for every tier,
-   * per permission-matrix row 8b).
-   *
-   * Never reserves quota; `startTurn`'s `checkAndReserve` stays the single
-   * authority on whether a session may actually begin.
+   * Reports facts, not a destination: entitlement, unrestricted temporary
+   * re-rectification access, whether an applied session is still inside its
+   * free-swap window. The client orders those into a decision.
    */
   async getRecommended(userId: string): Promise<RecommendedRectificationDto> {
     const user = await this.em.findOne(User, { id: userId });
@@ -586,19 +548,10 @@ export class RectificationService {
     const now = new Date();
     const todayInTz = dateInTz(now, user.timezone);
 
-    // `remaining` resolves the tier internally to pick the limit, so the
-    // entitlement read below is only for reporting it back to the client.
-    const { remaining, limit } = await this.quota.remaining(
-      { userId },
-      'rectification-monthly',
-      now,
-      user.timezone,
-    );
-
     const [tier, sessionCount, applied] = await Promise.all([
       this.resolveTier(userId),
-      // Same count `startTurn` uses for `isFirst`, so "may I still use my
-      // free session" is answered identically on both endpoints.
+      // Same count `startTurn` uses for `isFirst`, so the response accurately
+      // reports whether the caller has ever started a session.
       this.em.count(RectificationSession, { userId }),
       this.em.findOne(
         RectificationSession,
@@ -613,20 +566,10 @@ export class RectificationService {
 
     return {
       tier,
-      quotaRemaining: remaining,
-      quotaLimit: limit,
+      quotaRemaining: TEMPORARILY_UNLIMITED_RE_RECTIFICATION_QUOTA,
+      quotaLimit: TEMPORARILY_UNLIMITED_RE_RECTIFICATION_QUOTA,
       hasAnySession: sessionCount > 0,
-      // A limit of 0 never refills, so there is no moment to wait for. The
-      // quota service owns the period boundary, so asking it (rather than
-      // re-deriving "the 1st of next month" here) keeps the reported refill
-      // aligned with when the counter actually clears — including the
-      // shortened non-production period.
-      proResetIn:
-        limit === 0
-          ? null
-          : this.quota
-              .resetsAt('rectification-monthly', now, user.timezone)
-              .toISOString(),
+      proResetIn: null,
       appliedSessionId: applied?.id ?? null,
       freeSwapUntil,
       // The exact comparison `swap()` enforces (a lexicographic date-string

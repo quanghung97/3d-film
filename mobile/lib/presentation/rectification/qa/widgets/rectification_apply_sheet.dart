@@ -49,17 +49,15 @@ class RectificationApplySheet extends StatelessWidget {
 
         return Padding(
           key: RectificationKey.applySheet,
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            0,
-            AppSpacing.lg,
-            AppSpacing.lg,
-          ),
+          padding: EdgeInsets.all(AppSpacing.lg),
           child: Stack(
             children: [
               const Positioned.fill(child: AppDialogBg()),
               Padding(
-                padding: EdgeInsets.all(AppSpacing.xl),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.lg,
+                  vertical: AppSpacing.xl,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,6 +98,8 @@ class RectificationApplySheet extends StatelessWidget {
                                 l10n.rectificationApplySheetWarningHighlight,
                             style: body.text4.copyWith(
                               color: colors.text.darkBlue.primary,
+                              height: 1.3.h,
+                              letterSpacing: 0,
                             ),
                           ),
                           key: RectificationKey.applySheetWarning,
@@ -135,10 +135,9 @@ class RectificationApplySheet extends StatelessWidget {
     );
   }
 
-  /// Success closes the sheet, surfaces `N-RECT-02`, and routes to Home —
-  /// the real Life-map screen (`access_mode=life_map`) is out of this
-  /// feature's scope (see the handoff report). Failure surfaces the error
-  /// without closing the sheet, so the user can retry.
+  /// Success closes the sheet, surfaces `N-RECT-02`, and routes to the
+  /// recommendation/swap screen. Failure surfaces the error without closing
+  /// the sheet, so the user can retry.
   void _handleApplyStatus(
     BuildContext context,
     RectificationQaState state,
@@ -148,7 +147,7 @@ class RectificationApplySheet extends StatelessWidget {
       case AppBlocStatus.success:
         Navigator.of(context).pop();
         AppToast.show(message: l10n.rectificationApplyToastSuccess);
-        context.go(Routes.home);
+        context.go(Routes.rectificationSwap);
       case AppBlocStatus.failure:
         AppToast.show(
           message: state.error.displayErrorWithNull,

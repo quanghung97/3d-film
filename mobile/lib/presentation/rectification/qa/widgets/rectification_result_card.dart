@@ -34,12 +34,11 @@ class RectificationResultCard extends StatelessWidget {
       key: RectificationKey.qaResultCard,
       padding: EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.white.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(AppRadius.xs),
-        border: Border.all(color: colors.border.strong, width: 1.5.r),
         boxShadow: [
           BoxShadow(
-            color: colors.border.strong.withValues(alpha: 0.2),
+            color: const Color(0x00e5c185).withValues(alpha: 0.2),
             blurRadius: 16.r,
             offset: Offset(0, 4.r),
           ),
@@ -63,43 +62,45 @@ class RectificationResultCard extends StatelessWidget {
             proposedTime.formattedTime,
             style: body.text2.semibold.copyWith(
               color: colors.text.darkBlue.primary,
+              height: 1.2,
             ),
           ),
           SizedBox(height: AppSpacing.xs),
           Text(
             l10n.rectificationQaResultAscendantLabel(proposedTime.ascSign),
             style: body.text4.copyWith(
-              color: colors.text.darkBlue.primary.withValues(alpha: 0.8),
+              color: colors.text.darkBlue.primary.withValues(alpha: 0.72),
+              height: 1.3,
             ),
           ),
           SizedBox(height: AppSpacing.sm),
           //* Rationale Section (Figma `319:1712`).
           Text(
             proposedTime.rationale,
-            style: body.text5.copyWith(color: colors.text.muted),
+            style: body.text5.copyWith(
+              color: colors.text.secondary,
+              height: 1.3.h,
+            ),
           ),
           SizedBox(height: AppSpacing.md),
           //* Actions Section: primary Apply / secondary Skip (Figma
           //* `319:1715`).
           Row(
             children: [
-              Expanded(
-                child: AppButton(
-                  buttonKey: RectificationKey.qaResultCardApplyButton,
-                  label: l10n.rectificationQaResultApplyButton,
-                  size: AppButtonSize.s,
-                  onPressed: onApply,
-                ),
+              AppButton(
+                buttonKey: RectificationKey.qaResultCardApplyButton,
+                label: l10n.rectificationQaResultApplyButton,
+                size: AppButtonSize.s,
+                onPressed: onApply,
               ),
               SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: AppButton(
-                  buttonKey: RectificationKey.qaResultCardSkipButton,
-                  label: l10n.rectificationQaResultSkipButton,
-                  variant: AppButtonVariant.secondary,
-                  size: AppButtonSize.s,
-                  onPressed: onSkip,
-                ),
+              AppButton(
+                buttonKey: RectificationKey.qaResultCardSkipButton,
+                label: l10n.rectificationQaResultSkipButton,
+                variant: AppButtonVariant.secondary,
+                textColor: colors.text.secondary,
+                size: AppButtonSize.s,
+                onPressed: onSkip,
               ),
             ],
           ),

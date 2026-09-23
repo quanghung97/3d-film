@@ -356,6 +356,7 @@
   "welcomeGivingJourneyTitle": "Bắt đầu hành trình sẻ chia của bạn",
   "apiErrorConflict": "Thao tác này không phù hợp với trạng thái hiện tại. Vui lòng tải lại và thử lại.",
   "apiErrorLocked": "Thao tác này đang tạm thời bị khóa. Vui lòng thử lại sau.",
+  "apiErrorNoPurchases": "Bạn chưa có giao dịch nào.",
 
   "apiErrorAuthInvalidSession": "Phiên hiện tại không còn hợp lệ. Vui lòng thử lại.",
   "apiErrorAuthIdentityConflict": "Phương thức đăng nhập này đã được liên kết với một tài khoản khác.",
@@ -701,7 +702,7 @@
   "rectificationPeriodLateNight": "Đêm khuya",
   "rectificationScreeningContinueButton": "Tiếp tục",
 
-  "rectificationQaStepLabel": "BƯỚC 2/2: THÔNG TIN · {answered}/{max}",
+  "rectificationQaStepLabel": "BƯỚC 2/2: THÔNG TIN",
   "rectificationQaScreeningSummaryKnownTime": "{caseLabel} · {time}",
   "rectificationQaScreeningSummaryPeriod": "{caseLabel} · {periodLabel}",
   "rectificationQaPriestName": "The Priest",
@@ -755,5 +756,44 @@
   "journalResetSuccessSettingsDescription": "Mã PIN nhật ký đã được cập nhật. Hãy dùng mã PIN mới trong lần mở khóa nhật ký tiếp theo.",
   "journalBackToSettings": "Quay lại Cài đặt",
 
-  "userNotAuthenticated": "Người dùng chưa xác thực"
+  "userNotAuthenticated": "Người dùng chưa xác thực",
+
+  "commonSendFailedRetry": "Gửi thất bại, thử lại",
+  "commonSending": "Đang gửi",
+
+  "freeSwapRemainingDayCount": "{count} ngày",
+  "@freeSwapRemainingDayCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "freeSwapRemainingHourCount": "{count} tiếng",
+  "@freeSwapRemainingHourCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+
+  "freeSwapRemainingDaysAndHours": "{days} {hours}",
+  "@freeSwapRemainingDaysAndHours": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
+
+  "recoverCosmicAccessTitle": "Khôi phục quyền truy cập vũ trụ",
+  "recoverCosmicAccessDescription": "Bạn đã có gói Pro trên một thiết bị hay lần cài đặt trước? Nhấn nút bên dưới để xác minh lại các giao dịch mua bằng tài khoản App Store của bạn.",
+  
+  "welcomeToPro": "Chào mừng bạn đến với Lifelight Pro",
+  "@welcomeToPro": {"description": "Thông điệp hiển thị cho người dùng khi họ mua thành công gói Pro."}
 }

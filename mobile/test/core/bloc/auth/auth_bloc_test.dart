@@ -194,7 +194,7 @@ void main() {
 
       bloc.add(const AuthEvent.loginSucceeded(user));
       await Future<void>.delayed(Duration.zero);
-      bloc.add(const AuthEvent.userUpdated(updatedUser));
+      bloc.add(const AuthEvent.userUpdated(user: updatedUser));
       await Future<void>.delayed(Duration.zero);
 
       expect(bloc.state, const AuthState.authenticated(updatedUser));

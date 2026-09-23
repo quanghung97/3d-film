@@ -33,7 +33,7 @@ class ConversationSummaryCard extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              const Positioned.fill(child: AppCardBg(isActive: false)),
+              const Positioned.fill(child: AppCardBg(isActive: true)),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 20.h),
                 child: Row(
@@ -55,7 +55,7 @@ class ConversationSummaryCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.textTheme.body.text3.semibold
-                                .copyWith(color: colors.text.base.white),
+                                .copyWith(color: colors.text.onPrimary),
                           ),
                           if (answer.isNotEmpty) ...[
                             SizedBox(height: 4.h),
@@ -67,8 +67,9 @@ class ConversationSummaryCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: context.textTheme.body.text4.copyWith(
-                                color: colors.text.base.whiteSecondary
-                                    .withValues(alpha: 0.8),
+                                color: colors.text.onPrimary.withValues(
+                                  alpha: 0.8,
+                                ),
                               ),
                             ),
                           ],

@@ -123,10 +123,10 @@ return applyRequested(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String sessionId)?  started,TResult Function( String proposedTimeId)?  optionSelected,TResult Function()?  applyRequested,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function( String proposedTimeId)?  optionSelected,TResult Function()?  applyRequested,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case RectificationSwapStarted() when started != null:
-return started(_that.sessionId);case RectificationSwapOptionSelected() when optionSelected != null:
+return started();case RectificationSwapOptionSelected() when optionSelected != null:
 return optionSelected(_that.proposedTimeId);case RectificationSwapApplyRequested() when applyRequested != null:
 return applyRequested();case _:
   return orElse();
@@ -146,10 +146,10 @@ return applyRequested();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String sessionId)  started,required TResult Function( String proposedTimeId)  optionSelected,required TResult Function()  applyRequested,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function( String proposedTimeId)  optionSelected,required TResult Function()  applyRequested,}) {final _that = this;
 switch (_that) {
 case RectificationSwapStarted():
-return started(_that.sessionId);case RectificationSwapOptionSelected():
+return started();case RectificationSwapOptionSelected():
 return optionSelected(_that.proposedTimeId);case RectificationSwapApplyRequested():
 return applyRequested();}
 }
@@ -165,10 +165,10 @@ return applyRequested();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String sessionId)?  started,TResult? Function( String proposedTimeId)?  optionSelected,TResult? Function()?  applyRequested,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function( String proposedTimeId)?  optionSelected,TResult? Function()?  applyRequested,}) {final _that = this;
 switch (_that) {
 case RectificationSwapStarted() when started != null:
-return started(_that.sessionId);case RectificationSwapOptionSelected() when optionSelected != null:
+return started();case RectificationSwapOptionSelected() when optionSelected != null:
 return optionSelected(_that.proposedTimeId);case RectificationSwapApplyRequested() when applyRequested != null:
 return applyRequested();case _:
   return null;
@@ -182,69 +182,33 @@ return applyRequested();case _:
 
 
 class RectificationSwapStarted implements RectificationSwapEvent {
-  const RectificationSwapStarted(this.sessionId);
+  const RectificationSwapStarted();
   
 
- final  String sessionId;
 
-/// Create a copy of RectificationSwapEvent
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$RectificationSwapStartedCopyWith<RectificationSwapStarted> get copyWith => _$RectificationSwapStartedCopyWithImpl<RectificationSwapStarted>(this, _$identity);
+
 
 
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapStarted&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapStarted);
 }
 
 
 @override
-int get hashCode {
-    return Object.hash(runtimeType,sessionId);
-}
+int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-    return 'RectificationSwapEvent.started(sessionId: $sessionId)';
+    return 'RectificationSwapEvent.started()';
 }
 
 
 }
 
-/// @nodoc
-abstract mixin class $RectificationSwapStartedCopyWith<$Res> implements $RectificationSwapEventCopyWith<$Res> {
-  factory $RectificationSwapStartedCopyWith(RectificationSwapStarted value, $Res Function(RectificationSwapStarted) _then) = _$RectificationSwapStartedCopyWithImpl;
-@useResult
-$Res call({
- String sessionId
-});
 
 
-
-
-}
-/// @nodoc
-class _$RectificationSwapStartedCopyWithImpl<$Res>
-    implements $RectificationSwapStartedCopyWith<$Res> {
-  _$RectificationSwapStartedCopyWithImpl(this._self, this._then);
-
-  final RectificationSwapStarted _self;
-  final $Res Function(RectificationSwapStarted) _then;
-
-/// Create a copy of RectificationSwapEvent
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? sessionId = null,}) {
-  return _then(RectificationSwapStarted(
-null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
-as String,
-  ));
-}
-
-
-}
 
 /// @nodoc
 
@@ -349,13 +313,11 @@ String toString() {
 /// @nodoc
 mixin _$RectificationSwapState {
 
-/// Set by the route's path parameter at mount.
- String get sessionId;/// First-load phase: loading the applied session.
- AppBlocStatus get status;/// The loaded session; `null` until [status] is
-/// [AppBlocStatus.success].
- RectificationSession? get session;/// The deck's locally selected proposal id, independent of [session]
-/// .selectedTimeId until [RectificationSwapEvent.applyRequested]
-/// commits it.
+/// First-load phase: loading the applied session recommendation.
+ AppBlocStatus get status;/// The applied session facts and candidates returned by the recommendation
+/// endpoint; `null` until [status] is [AppBlocStatus.success].
+ RectificationRecommendation? get recommendation;/// The deck's locally selected proposal id until
+/// [RectificationSwapEvent.applyRequested] commits it.
  String? get selectedTimeId;/// The `Áp dụng phương án mới` round-trip phase, independent of
 /// [status] so an apply failure never re-triggers the first-load
 /// loading UI.
@@ -371,20 +333,20 @@ $RectificationSwapStateCopyWith<RectificationSwapState> get copyWith => _$Rectif
 @override
 bool operator ==(Object other) {
   final _this = this as RectificationSwapState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapState&&(identical(other.sessionId, _this.sessionId) || other.sessionId == _this.sessionId)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.session, _this.session) || other.session == _this.session)&&(identical(other.selectedTimeId, _this.selectedTimeId) || other.selectedTimeId == _this.selectedTimeId)&&(identical(other.applyStatus, _this.applyStatus) || other.applyStatus == _this.applyStatus)&&(identical(other.error, _this.error) || other.error == _this.error));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RectificationSwapState&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.recommendation, _this.recommendation) || other.recommendation == _this.recommendation)&&(identical(other.selectedTimeId, _this.selectedTimeId) || other.selectedTimeId == _this.selectedTimeId)&&(identical(other.applyStatus, _this.applyStatus) || other.applyStatus == _this.applyStatus)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 
 @override
 int get hashCode {
   final _this = this as RectificationSwapState;
-  return Object.hash(runtimeType,_this.sessionId,_this.status,_this.session,_this.selectedTimeId,_this.applyStatus,_this.error);
+  return Object.hash(runtimeType,_this.status,_this.recommendation,_this.selectedTimeId,_this.applyStatus,_this.error);
 }
 
 @override
 String toString() {
   final _this = this as RectificationSwapState;
-  return 'RectificationSwapState(sessionId: ${_this.sessionId}, status: ${_this.status}, session: ${_this.session}, selectedTimeId: ${_this.selectedTimeId}, applyStatus: ${_this.applyStatus}, error: ${_this.error})';
+  return 'RectificationSwapState(status: ${_this.status}, recommendation: ${_this.recommendation}, selectedTimeId: ${_this.selectedTimeId}, applyStatus: ${_this.applyStatus}, error: ${_this.error})';
 }
 
 
@@ -395,11 +357,11 @@ abstract mixin class $RectificationSwapStateCopyWith<$Res>  {
   factory $RectificationSwapStateCopyWith(RectificationSwapState value, $Res Function(RectificationSwapState) _then) = _$RectificationSwapStateCopyWithImpl;
 @useResult
 $Res call({
- String sessionId, AppBlocStatus status, RectificationSession? session, String? selectedTimeId, AppBlocStatus applyStatus, ApiException? error
+ AppBlocStatus status, RectificationRecommendation? recommendation, String? selectedTimeId, AppBlocStatus applyStatus, ApiException? error
 });
 
 
-$RectificationSessionCopyWith<$Res>? get session;
+$RectificationRecommendationCopyWith<$Res>? get recommendation;
 
 }
 /// @nodoc
@@ -412,12 +374,11 @@ class _$RectificationSwapStateCopyWithImpl<$Res>
 
 /// Create a copy of RectificationSwapState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? sessionId = null,Object? status = null,Object? session = freezed,Object? selectedTimeId = freezed,Object? applyStatus = null,Object? error = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? recommendation = freezed,Object? selectedTimeId = freezed,Object? applyStatus = null,Object? error = freezed,}) {
   return _then(RectificationSwapState(
-sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
-as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as AppBlocStatus,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as RectificationSession?,selectedTimeId: freezed == selectedTimeId ? _self.selectedTimeId : selectedTimeId // ignore: cast_nullable_to_non_nullable
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppBlocStatus,recommendation: freezed == recommendation ? _self.recommendation : recommendation // ignore: cast_nullable_to_non_nullable
+as RectificationRecommendation?,selectedTimeId: freezed == selectedTimeId ? _self.selectedTimeId : selectedTimeId // ignore: cast_nullable_to_non_nullable
 as String?,applyStatus: null == applyStatus ? _self.applyStatus : applyStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as ApiException?,
@@ -427,13 +388,13 @@ as ApiException?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$RectificationSessionCopyWith<$Res>? get session {
-    if (_self.session == null) {
+$RectificationRecommendationCopyWith<$Res>? get recommendation {
+    if (_self.recommendation == null) {
     return null;
   }
 
-  return $RectificationSessionCopyWith<$Res>(_self.session!, (value) {
-    return _then(_self.copyWith(session: value));
+  return $RectificationRecommendationCopyWith<$Res>(_self.recommendation!, (value) {
+    return _then(_self.copyWith(recommendation: value));
   });
 }
 }
@@ -517,10 +478,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String sessionId,  AppBlocStatus status,  RectificationSession? session,  String? selectedTimeId,  AppBlocStatus applyStatus,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  String? selectedTimeId,  AppBlocStatus applyStatus,  ApiException? error)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RectificationSwapState() when $default != null:
-return $default(_that.sessionId,_that.status,_that.session,_that.selectedTimeId,_that.applyStatus,_that.error);case _:
+return $default(_that.status,_that.recommendation,_that.selectedTimeId,_that.applyStatus,_that.error);case _:
   return orElse();
 
 }
@@ -538,10 +499,10 @@ return $default(_that.sessionId,_that.status,_that.session,_that.selectedTimeId,
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String sessionId,  AppBlocStatus status,  RectificationSession? session,  String? selectedTimeId,  AppBlocStatus applyStatus,  ApiException? error)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  String? selectedTimeId,  AppBlocStatus applyStatus,  ApiException? error)  $default,) {final _that = this;
 switch (_that) {
 case _RectificationSwapState():
-return $default(_that.sessionId,_that.status,_that.session,_that.selectedTimeId,_that.applyStatus,_that.error);case _:
+return $default(_that.status,_that.recommendation,_that.selectedTimeId,_that.applyStatus,_that.error);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -558,10 +519,10 @@ return $default(_that.sessionId,_that.status,_that.session,_that.selectedTimeId,
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String sessionId,  AppBlocStatus status,  RectificationSession? session,  String? selectedTimeId,  AppBlocStatus applyStatus,  ApiException? error)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppBlocStatus status,  RectificationRecommendation? recommendation,  String? selectedTimeId,  AppBlocStatus applyStatus,  ApiException? error)?  $default,) {final _that = this;
 switch (_that) {
 case _RectificationSwapState() when $default != null:
-return $default(_that.sessionId,_that.status,_that.session,_that.selectedTimeId,_that.applyStatus,_that.error);case _:
+return $default(_that.status,_that.recommendation,_that.selectedTimeId,_that.applyStatus,_that.error);case _:
   return null;
 
 }
@@ -573,19 +534,16 @@ return $default(_that.sessionId,_that.status,_that.session,_that.selectedTimeId,
 
 
 class _RectificationSwapState implements RectificationSwapState {
-  const _RectificationSwapState({required this.sessionId, this.status = AppBlocStatus.initial, this.session, this.selectedTimeId, this.applyStatus = AppBlocStatus.initial, this.error});
+  const _RectificationSwapState({this.status = AppBlocStatus.initial, this.recommendation, this.selectedTimeId, this.applyStatus = AppBlocStatus.initial, this.error});
   
 
-/// Set by the route's path parameter at mount.
-@override final  String sessionId;
-/// First-load phase: loading the applied session.
+/// First-load phase: loading the applied session recommendation.
 @override@JsonKey() final  AppBlocStatus status;
-/// The loaded session; `null` until [status] is
-/// [AppBlocStatus.success].
-@override final  RectificationSession? session;
-/// The deck's locally selected proposal id, independent of [session]
-/// .selectedTimeId until [RectificationSwapEvent.applyRequested]
-/// commits it.
+/// The applied session facts and candidates returned by the recommendation
+/// endpoint; `null` until [status] is [AppBlocStatus.success].
+@override final  RectificationRecommendation? recommendation;
+/// The deck's locally selected proposal id until
+/// [RectificationSwapEvent.applyRequested] commits it.
 @override final  String? selectedTimeId;
 /// The `Áp dụng phương án mới` round-trip phase, independent of
 /// [status] so an apply failure never re-triggers the first-load
@@ -603,18 +561,18 @@ _$RectificationSwapStateCopyWith<_RectificationSwapState> get copyWith => __$Rec
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationSwapState&&(identical(other.sessionId, sessionId) || other.sessionId == sessionId)&&(identical(other.status, status) || other.status == status)&&(identical(other.session, session) || other.session == session)&&(identical(other.selectedTimeId, selectedTimeId) || other.selectedTimeId == selectedTimeId)&&(identical(other.applyStatus, applyStatus) || other.applyStatus == applyStatus)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RectificationSwapState&&(identical(other.status, status) || other.status == status)&&(identical(other.recommendation, recommendation) || other.recommendation == recommendation)&&(identical(other.selectedTimeId, selectedTimeId) || other.selectedTimeId == selectedTimeId)&&(identical(other.applyStatus, applyStatus) || other.applyStatus == applyStatus)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,sessionId,status,session,selectedTimeId,applyStatus,error);
+    return Object.hash(runtimeType,status,recommendation,selectedTimeId,applyStatus,error);
 }
 
 @override
 String toString() {
-    return 'RectificationSwapState(sessionId: $sessionId, status: $status, session: $session, selectedTimeId: $selectedTimeId, applyStatus: $applyStatus, error: $error)';
+    return 'RectificationSwapState(status: $status, recommendation: $recommendation, selectedTimeId: $selectedTimeId, applyStatus: $applyStatus, error: $error)';
 }
 
 
@@ -625,11 +583,11 @@ abstract mixin class _$RectificationSwapStateCopyWith<$Res> implements $Rectific
   factory _$RectificationSwapStateCopyWith(_RectificationSwapState value, $Res Function(_RectificationSwapState) _then) = __$RectificationSwapStateCopyWithImpl;
 @override @useResult
 $Res call({
- String sessionId, AppBlocStatus status, RectificationSession? session, String? selectedTimeId, AppBlocStatus applyStatus, ApiException? error
+ AppBlocStatus status, RectificationRecommendation? recommendation, String? selectedTimeId, AppBlocStatus applyStatus, ApiException? error
 });
 
 
-@override $RectificationSessionCopyWith<$Res>? get session;
+@override $RectificationRecommendationCopyWith<$Res>? get recommendation;
 
 }
 /// @nodoc
@@ -642,12 +600,11 @@ class __$RectificationSwapStateCopyWithImpl<$Res>
 
 /// Create a copy of RectificationSwapState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? sessionId = null,Object? status = null,Object? session = freezed,Object? selectedTimeId = freezed,Object? applyStatus = null,Object? error = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? recommendation = freezed,Object? selectedTimeId = freezed,Object? applyStatus = null,Object? error = freezed,}) {
   return _then(_RectificationSwapState(
-sessionId: null == sessionId ? _self.sessionId : sessionId // ignore: cast_nullable_to_non_nullable
-as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as AppBlocStatus,session: freezed == session ? _self.session : session // ignore: cast_nullable_to_non_nullable
-as RectificationSession?,selectedTimeId: freezed == selectedTimeId ? _self.selectedTimeId : selectedTimeId // ignore: cast_nullable_to_non_nullable
+status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
+as AppBlocStatus,recommendation: freezed == recommendation ? _self.recommendation : recommendation // ignore: cast_nullable_to_non_nullable
+as RectificationRecommendation?,selectedTimeId: freezed == selectedTimeId ? _self.selectedTimeId : selectedTimeId // ignore: cast_nullable_to_non_nullable
 as String?,applyStatus: null == applyStatus ? _self.applyStatus : applyStatus // ignore: cast_nullable_to_non_nullable
 as AppBlocStatus,error: freezed == error ? _self.error : error // ignore: cast_nullable_to_non_nullable
 as ApiException?,
@@ -658,13 +615,13 @@ as ApiException?,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$RectificationSessionCopyWith<$Res>? get session {
-    if (_self.session == null) {
+$RectificationRecommendationCopyWith<$Res>? get recommendation {
+    if (_self.recommendation == null) {
     return null;
   }
 
-  return $RectificationSessionCopyWith<$Res>(_self.session!, (value) {
-    return _then(_self.copyWith(session: value));
+  return $RectificationRecommendationCopyWith<$Res>(_self.recommendation!, (value) {
+    return _then(_self.copyWith(recommendation: value));
   });
 }
 }
