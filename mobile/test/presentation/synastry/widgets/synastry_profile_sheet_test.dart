@@ -89,6 +89,30 @@ void main() {
     expect(find.text(l10n.synastrySaveProfile), findsOneWidget);
   });
 
+  testWidgets('the date and time rows are input fields, as in F-02a', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(search, (_, _) {}));
+
+    for (final key in [
+      SynastryKey.profileBirthDate,
+      SynastryKey.profileBirthTime,
+    ]) {
+      final field = tester.widget<TextField>(find.byKey(key));
+      expect(
+        field.readOnly,
+        isTrue,
+        reason: 'the value comes from a picker, not the keyboard',
+      );
+      expect(field.decoration?.suffixIcon, isNotNull);
+    }
+  });
+
   testWidgets('selects the window in the same sheet below the birthplace', (
     tester,
   ) async {

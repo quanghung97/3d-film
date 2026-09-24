@@ -188,16 +188,14 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                         color: colors.text.onPrimary,
                       ),
                     ),
-                    InkWell(
-                      key: SynastryKey.profileBirthDate,
+                    AppInput(
+                      type: AppInputType.calendar,
+                      fieldKey: SynastryKey.profileBirthDate,
+                      readOnly: true,
+                      initialValue: _birthDate?.toYYYYMMDD() ?? '',
+                      placeholder: l10n.synastryBirthDateHint,
                       onTap: () =>
                           setState(() => _birthDate ??= DateTime(2000)),
-                      child: Text(
-                        _birthDate?.toYYYYMMDD() ?? l10n.synastryBirthDateHint,
-                        style: typography.body.compact.copyWith(
-                          color: colors.text.onPrimary,
-                        ),
-                      ),
                     ),
                     if (_birthDate != null)
                       AppDatePicker(
@@ -212,19 +210,15 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                         color: colors.text.onPrimary,
                       ),
                     ),
-                    InkWell(
-                      key: SynastryKey.profileBirthTime,
+                    AppInput(
+                      type: AppInputType.time,
+                      fieldKey: SynastryKey.profileBirthTime,
+                      readOnly: true,
+                      initialValue: _birthTime?.toHHMMSS() ?? '',
+                      placeholder: l10n.synastryBirthTimeHint,
                       onTap: () => setState(
                         () =>
                             _birthTime ??= const TimeOfDay(hour: 12, minute: 0),
-                      ),
-                      child: Text(
-                        _birthTime == null
-                            ? l10n.synastryBirthTimeHint
-                            : _birthTime!.toHHMMSS(),
-                        style: typography.body.compact.copyWith(
-                          color: colors.text.onPrimary,
-                        ),
                       ),
                     ),
                     if (_birthTime != null)

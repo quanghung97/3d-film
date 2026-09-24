@@ -229,7 +229,10 @@ void main() {
     final body = find.byKey(AppStreamingMarkdownKey.body);
     final dots = find.byKey(AppStreamingMarkdownKey.caret);
     expect(dots, findsOneWidget);
-    expect(tester.getTopLeft(dots).dx, lessThan(tester.getTopLeft(body).dx + 220));
+    expect(
+      tester.getTopLeft(dots).dx,
+      lessThan(tester.getTopRight(body).dx - 40),
+    );
     streamController.add(
       Uint8List.fromList(
         utf8.encode(
@@ -345,80 +348,86 @@ final class _FakeInterpretationRepository implements IInterpretationRepository {
 
 /// Shared active-to-finished Life Map streaming journey for widget and device execution.
 void lifeMapStreamingIndicatorJourneyTests() {
-  testWidgets('Life Map dots follow a streamed delta and disappear at completion', (
-    tester,
-  ) async {
-    final events = StreamController<InterpretationStreamEvent>();
-    final repository = _FakeInterpretationRepository()
-      ..streamFactory = (_) => events.stream;
-    final user = UserEntity.empty();
-    final bloc = InterpretationDeepDiveBloc(repository)
-      ..add(
-        InterpretationDeepDiveEvent.started(
-          domain: InterpretationDomain.summary,
-          user: user,
-        ),
-      );
-    addTearDown(() async {
-      await bloc.close();
-      await events.close();
-    });
+  testWidgets(
+    'Life Map dots follow a streamed delta and disappear at completion',
+    (tester) async {
+      final events = StreamController<InterpretationStreamEvent>();
+      final repository = _FakeInterpretationRepository()
+        ..streamFactory = (_) => events.stream;
+      final user = UserEntity.empty();
+      final bloc = InterpretationDeepDiveBloc(repository)
+        ..add(
+          InterpretationDeepDiveEvent.started(
+            domain: InterpretationDomain.summary,
+            user: user,
+          ),
+        );
+      addTearDown(() async {
+        await bloc.close();
+        await events.close();
+      });
 
-    await tester.pumpWidget(
-      ScreenUtilPlusInit(
-        designSize: const Size(390, 844),
-        builder: (context, _) => MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: AppTheme.western,
-          home: Scaffold(
-            body: BlocProvider.value(
-              value: bloc,
-              child: const HomeLifeMapDomainContent(),
+      await tester.pumpWidget(
+        ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          builder: (context, _) => MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            theme: AppTheme.western,
+            home: Scaffold(
+              body: BlocProvider.value(
+                value: bloc,
+                child: const HomeLifeMapDomainContent(),
+              ),
             ),
           ),
         ),
-      ),
-    );
-    await tester.pump();
-    expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsOneWidget);
+      );
+      await tester.pump();
+      expect(find.byKey(AppStreamingMarkdownKey.waitingLabel), findsOneWidget);
 
-    events.add(
-      const InterpretationTextDeltaStreamEvent(sequence: 1, content: 'Hello'),
-    );
-    for (
-      var frame = 0;
-      frame < 20 &&
-          (find.byKey(AppStreamingMarkdownKey.body).evaluate().isEmpty ||
-              tester
-                  .widget<MarkdownBody>(find.byKey(AppStreamingMarkdownKey.body))
-                  .data !=
-                  'Hello');
-      frame++
-    ) {
-      await tester.pump(const Duration(milliseconds: 33));
-    }
-    final body = find.byKey(AppStreamingMarkdownKey.body);
-    final dots = find.byKey(AppStreamingMarkdownKey.caret);
-    expect(tester.widget<MarkdownBody>(body).data, 'Hello');
-    expect(dots, findsOneWidget);
-    expect(tester.getTopLeft(dots).dx, lessThan(tester.getTopLeft(body).dx + 110));
+      events.add(
+        const InterpretationTextDeltaStreamEvent(sequence: 1, content: 'Hello'),
+      );
+      for (
+        var frame = 0;
+        frame < 20 &&
+            (find.byKey(AppStreamingMarkdownKey.body).evaluate().isEmpty ||
+                tester
+                        .widget<MarkdownBody>(
+                          find.byKey(AppStreamingMarkdownKey.body),
+                        )
+                        .data !=
+                    'Hello');
+        frame++
+      ) {
+        await tester.pump(const Duration(milliseconds: 33));
+      }
+      final body = find.byKey(AppStreamingMarkdownKey.body);
+      final dots = find.byKey(AppStreamingMarkdownKey.caret);
+      expect(tester.widget<MarkdownBody>(body).data, 'Hello');
+      expect(dots, findsOneWidget);
+      expect(
+        tester.getTopLeft(dots).dx,
+        lessThan(tester.getTopRight(body).dx - 40),
+      );
 
-    final completed = (await repository.getDeepDive(
-      domain: InterpretationDomain.summary,
-      user: user,
-    )).copyWith(content: 'Hello');
-    events.add(
-      InterpretationDoneStreamEvent(sequence: 2, interpretation: completed),
-    );
-    for (var frame = 0; frame < 20 && bloc.state.isBusy; frame++) {
-      await tester.pump(const Duration(milliseconds: 33));
-    }
-    await tester.pump();
-    expect(find.byKey(AppStreamingMarkdownKey.caret), findsNothing);
-    expect(tester.widget<MarkdownBody>(body).data, 'Hello');
-    expect(tester.takeException(), isNull);
-  });
+      final completed = (await repository.getDeepDive(
+        domain: InterpretationDomain.summary,
+        user: user,
+      )).copyWith(content: 'Hello');
+      events.add(
+        InterpretationDoneStreamEvent(sequence: 2, interpretation: completed),
+      );
+      for (var frame = 0; frame < 20 && bloc.state.isBusy; frame++) {
+        await tester.pump(const Duration(milliseconds: 33));
+      }
+      await tester.pump();
+      expect(find.byKey(AppStreamingMarkdownKey.caret), findsNothing);
+      expect(tester.widget<MarkdownBody>(body).data, 'Hello');
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 /// Shared regression journey for widget and device execution.

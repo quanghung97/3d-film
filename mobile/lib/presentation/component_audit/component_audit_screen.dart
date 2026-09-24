@@ -356,10 +356,8 @@ final List<_AuditEntry> _auditEntries = [
       _AuditState(
         label: 'Western',
         note: 'Its illustration deliberately bleeds past the card edge',
-        build: (context) => const AppLifemapCta(
-          title: 'Life map',
-          mode: AstrologyMode.western,
-        ),
+        build: (context) =>
+            const AppLifemapCta(title: 'Life map', mode: AstrologyMode.western),
       ),
       _AuditState(
         label: 'Western, with subtitle (rectification)',
@@ -541,7 +539,8 @@ final List<_AuditEntry> _auditEntries = [
       _AuditState(
         label: 'Streaming: wrapped and formatted',
         build: (context) => AppStreamingMarkdown(
-          text: 'Your **Life Map** reveals a grounded direction for today. '
+          text:
+              'Your **Life Map** reveals a grounded direction for today. '
               'Take a moment to notice what matters most right now.',
           isStreaming: true,
           indicatorColor: context.appColors.text.onPrimary,

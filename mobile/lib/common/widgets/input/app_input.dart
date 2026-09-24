@@ -27,6 +27,8 @@ class AppInput extends StatefulWidget {
     this.maxLength,
     this.fieldKey,
     this.counterKey,
+    this.readOnly = false,
+    this.onTap,
     super.key,
   });
 
@@ -48,6 +50,14 @@ class AppInput extends StatefulWidget {
   /// than one textarea at once (each [AppInputCounter] otherwise shares one
   /// static key).
   final Key? counterKey;
+
+  /// Whether the field refuses text entry while still looking and behaving
+  /// like one. Pair it with [onTap] for a field whose value comes from a
+  /// picker instead of the keyboard.
+  final bool readOnly;
+
+  /// Called when the field is tapped.
+  final VoidCallback? onTap;
 
   @override
   State<AppInput> createState() => _AppInputState();
@@ -101,6 +111,8 @@ class _AppInputState extends State<AppInput> {
       key: widget.fieldKey ?? AppInputKey.field,
       controller: _controller,
       enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      onTap: widget.onTap,
       onChanged: widget.onChanged,
       onTapOutside: (_) => FocusScope.of(context).unfocus(),
       maxLines: widget.type.isMultiline ? 5 : 1,
