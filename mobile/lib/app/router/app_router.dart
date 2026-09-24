@@ -31,6 +31,7 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_turn_open_cubit.dart';
 import 'package:lifelight/presentation/synastry/synastry_letters_screen.dart';
+import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
@@ -84,6 +85,7 @@ const Set<String> _authenticatedReachable = {
   Routes.conversationList,
   Routes.notifications,
   Routes.synastryLetters,
+  Routes.synastryReading,
   Routes.conversationDetail,
   Routes.paywall,
   Routes.restorePurchaseConfirm,
@@ -333,7 +335,32 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
               turnId: turnId,
               relationshipIntent: args?.relationshipIntent,
               partnerName: args?.partnerName,
+              onOpened: (turn) => context.push(
+                Routes.synastryReading,
+                extra: SynastryReadingArgs(
+                  turn: turn,
+                  partnerName: args?.partnerName,
+                ),
+              ),
             ),
+          );
+        },
+      ),
+      // F-07: the opened reading, pushed by F-06's `onOpened` above. The
+      // opened `SynastryTurn` arrives only through `extra` (never
+      // re-fetched, see `SynastryReadingScreen`'s doc comment); an arrival
+      // without it — a bare deep link — cannot render and goes back to the
+      // letters inbox instead.
+      GoRoute(
+        path: Routes.synastryReading,
+        name: Routes.synastryReading,
+        redirect: (context, state) =>
+            state.extra is SynastryReadingArgs ? null : Routes.synastryLetters,
+        builder: (context, state) {
+          final readingArgs = state.extra! as SynastryReadingArgs;
+          return SynastryReadingScreen(
+            turn: readingArgs.turn,
+            partnerName: readingArgs.partnerName,
           );
         },
       ),
@@ -548,6 +575,7 @@ String? _resolveRedirect(AuthBloc authBloc, String location) {
 bool _isAuthenticatedReachable(String location) =>
     _authenticatedReachable.contains(location) ||
     Routes.isConversationDetailPath(location) ||
+    Routes.isSynastryResultPath(location) ||
     Routes.isRectificationQaPath(location);
 
 /// Temporary route target shown until a real screen task fills its builder.

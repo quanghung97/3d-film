@@ -1,0 +1,295 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
+
+/// F-07 (`431:8136`/`461:9427`): the opened Synastry reading. Renders from
+/// [SynastryTurn.contentAccess] alone; the screen takes an already-opened
+/// [SynastryTurn] and never re-fetches or re-opens it.
+void main() {
+  testWidgets(
+    'full renders the narrative, the real score, both tabs and the Koota '
+    'detail',
+    (tester) async {
+      await _mount(tester, _turn(access: SynastryContentAccess.full));
+
+      expect(find.byKey(SynastryKey.readingScreen), findsOneWidget);
+      expect(
+        find.byKey(AppStreamingMarkdownKey.body),
+        findsOneWidget,
+        reason: 'the full narrative must render',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(SynastryKey.readingScore)).data,
+        '15/34',
+        reason:
+            'the real ashtaKoota total/maxTotal, not the Figma 15/36 '
+            'sample',
+      );
+      expect(find.byKey(SynastryKey.readingOverviewTab), findsOneWidget);
+      expect(find.byKey(SynastryKey.readingKootaTab), findsOneWidget);
+
+      await tester.tap(find.byKey(SynastryKey.readingKootaTab));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(SynastryKey.readingKootaHeading), findsOneWidget);
+      expect(find.byKey(SynastryKey.readingKootaCard('Varna')), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(
+              find
+                  .descendant(
+                    of: find.byKey(SynastryKey.readingKootaCard('Varna')),
+                    matching: find.byType(Text),
+                  )
+                  .first,
+            )
+            .data,
+        contains('1/1'),
+      );
+    },
+  );
+
+  testWidgets(
+    'teaser renders the truncated narrative and the locked remainder, with '
+    'no score and no tabs',
+    (tester) async {
+      await _mount(tester, _turn(access: SynastryContentAccess.teaser));
+
+      expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+      expect(find.byKey(SynastryKey.lockedRemainder), findsOneWidget);
+      expect(find.byKey(SynastryKey.readingScore), findsNothing);
+      expect(find.byKey(SynastryKey.readingOverviewTab), findsNothing);
+      expect(find.byKey(SynastryKey.readingKootaTab), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'locked renders no reading content at all, even when the fake supplies '
+    'resultText',
+    (tester) async {
+      await _mount(
+        tester,
+        _turn(
+          access: SynastryContentAccess.locked,
+          resultText: 'SECRET REVEAL: 87% compatible',
+        ),
+      );
+
+      expect(find.byKey(SynastryKey.readingLockedState), findsOneWidget);
+      expect(find.byKey(AppStreamingMarkdownKey.body), findsNothing);
+      expect(find.byKey(SynastryKey.lockedRemainder), findsNothing);
+      expect(find.byKey(SynastryKey.readingScore), findsNothing);
+      expect(find.text('SECRET REVEAL: 87% compatible'), findsNothing);
+    },
+  );
+
+  testWidgets('switching tabs never depends on a turn-open cubit', (
+    tester,
+  ) async {
+    // No `SynastryTurnOpenCubit` is provided anywhere in this harness — if
+    // the tab switch (or anything else in this screen) tried to read one via
+    // `context.read`, this would throw a provider-not-found error instead of
+    // rendering.
+    await _mount(tester, _turn(access: SynastryContentAccess.full));
+
+    await tester.tap(find.byKey(SynastryKey.readingKootaTab));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(SynastryKey.readingOverviewTab));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SynastryKey.readingScreen), findsOneWidget);
+  });
+
+  testWidgets('the upgrade action from the teaser opens the paywall route', (
+    tester,
+  ) async {
+    await _mount(
+      tester,
+      _turn(access: SynastryContentAccess.teaser),
+      useRouter: true,
+    );
+
+    await tester.tap(find.byKey(SynastryKey.lockedUnlockButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(_fakePaywallKey), findsOneWidget);
+  });
+
+  testWidgets('the upgrade action from the locked state opens the paywall '
+      'route', (tester) async {
+    await _mount(
+      tester,
+      _turn(access: SynastryContentAccess.locked),
+      useRouter: true,
+    );
+
+    await tester.tap(find.byKey(SynastryKey.readingLockedUnlockButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(_fakePaywallKey), findsOneWidget);
+  });
+
+  testWidgets('a very long narrative scrolls rather than overflowing', (
+    tester,
+  ) async {
+    final longText = List.generate(
+      200,
+      (i) => 'Paragraph $i repeats a long compatibility narrative sentence.',
+    ).join('\n\n');
+    await _mount(
+      tester,
+      _turn(access: SynastryContentAccess.full, resultText: longText),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(SingleChildScrollView), findsWidgets);
+
+    await tester.drag(
+      find.byKey(SynastryKey.readingScreen),
+      const Offset(0, -2000),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+}
+
+const _fakePaywallKey = ValueKey<String>('test.fakePaywall');
+
+SynastryTurn _turn({
+  required SynastryContentAccess access,
+  String? resultText,
+}) {
+  final defaultResultText = switch (access) {
+    SynastryContentAccess.full => 'The full narrative between you both.',
+    SynastryContentAccess.teaser => 'The start of your reading...',
+    SynastryContentAccess.locked || SynastryContentAccess.sealed => null,
+  };
+
+  return SynastryTurn(
+    id: 't1',
+    profileId: 'p1',
+    relationshipIntent: SynastryRelationshipIntent.love,
+    astrologyMode: AstrologyMode.vedic,
+    dashaWindowPreset: SynastryWindowPreset.threeYears,
+    status: SynastryTurnStatus.answeredOpened,
+    createdAt: DateTime.utc(2026, 9, 20),
+    contentAccess: access,
+    resultText: resultText ?? defaultResultText,
+    result: access == SynastryContentAccess.full ? _result() : null,
+  );
+}
+
+SynastryCompatibilityResult _result() {
+  return const SynastryCompatibilityResult(
+    mode: AstrologyMode.vedic,
+    partnerA: SynastryPartnerInfo(
+      birthInfo: SynastryBirthInfo(
+        date: '1992-04-18',
+        time: '07:30:00',
+        place: 'Hanoi',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        timezone: 'Asia/Ho_Chi_Minh',
+      ),
+      ascSign: 'Leo',
+    ),
+    partnerB: SynastryPartnerInfo(
+      birthInfo: SynastryBirthInfo(
+        date: '1990-01-02',
+        time: '08:00:00',
+        place: 'Hanoi',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        timezone: 'Asia/Ho_Chi_Minh',
+      ),
+      ascSign: 'Scorpio',
+    ),
+    ashtaKoota: SynastryAshtaKoota(
+      scores: [
+        SynastryKootaScore(
+          factor: 'Varna',
+          score: 1,
+          maxScore: 1,
+          detail: 'Same varna',
+        ),
+        SynastryKootaScore(
+          factor: 'Vashya',
+          score: 2,
+          maxScore: 2,
+          detail: 'Compatible vashya',
+        ),
+      ],
+      total: 15,
+      maxTotal: 34,
+    ),
+    synastry: SynastryFacts(
+      lagnaComparison: SynastryLagnaComparison(
+        signA: 'Leo',
+        signB: 'Scorpio',
+        sameSign: false,
+        lordRelationship: SynastryLordRelationship.friend,
+      ),
+      houseOverlay: [],
+      crossAspects: [],
+      tightConjunctions: [],
+    ),
+  );
+}
+
+Future<void> _mount(
+  WidgetTester tester,
+  SynastryTurn turn, {
+  String? partnerName,
+  bool useRouter = false,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+
+  final screen = SynastryReadingScreen(turn: turn, partnerName: partnerName);
+
+  await tester.pumpWidget(
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (_, _) => useRouter
+          ? MaterialApp.router(
+              theme: AppTheme.western,
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              routerConfig: GoRouter(
+                initialLocation: Routes.synastryReading,
+                routes: [
+                  GoRoute(
+                    path: Routes.synastryReading,
+                    builder: (context, state) => screen,
+                  ),
+                  GoRoute(
+                    path: Routes.paywall,
+                    builder: (context, state) =>
+                        const Scaffold(key: _fakePaywallKey, body: SizedBox()),
+                  ),
+                ],
+              ),
+            )
+          : MaterialApp(
+              theme: AppTheme.western,
+              locale: const Locale('en'),
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: screen,
+            ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}

@@ -2544,4 +2544,26 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get synastryResultOpenErrorTitle => 'Không thể mở thư này.';
+
+  @override
+  String get synastryReadingScreenTitle => 'Lá thư tương hợp của bạn';
+
+  @override
+  String get synastryReadingTabOverview => 'Tổng quan';
+
+  @override
+  String get synastryReadingTabScore => 'Điểm tương hợp';
+
+  @override
+  String get synastryReadingHighlightsHeading => 'Điểm nhấn phân tích';
+
+  @override
+  String get synastryReadingKootaHeading => 'Chi tiết Ashta Koota (8 Kootas)';
+
+  @override
+  String get synastryReadingLockedTitle => 'Lá thư này đã bị khóa';
+
+  @override
+  String get synastryReadingLockedDescription =>
+      'Nâng cấp Pro để đọc lại thư luận giải tương hợp này.';
 }

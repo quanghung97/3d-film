@@ -1864,5 +1864,12 @@
   "synastryResultScreenTitle": "Kết quả Synastry",
   "synastryResultSealedTitle": "Chạm để mở luận giải của bạn",
   "synastryResultSealedSubtitle": "Khám phá điều các vì sao tiết lộ về sự kết nối giữa hai bạn.",
-  "synastryResultOpenErrorTitle": "Không thể mở thư này."
+  "synastryResultOpenErrorTitle": "Không thể mở thư này.",
+  "synastryReadingScreenTitle": "Lá thư tương hợp của bạn",
+  "synastryReadingTabOverview": "Tổng quan",
+  "synastryReadingTabScore": "Điểm tương hợp",
+  "synastryReadingHighlightsHeading": "Điểm nhấn phân tích",
+  "synastryReadingKootaHeading": "Chi tiết Ashta Koota (8 Kootas)",
+  "synastryReadingLockedTitle": "Lá thư này đã bị khóa",
+  "synastryReadingLockedDescription": "Nâng cấp Pro để đọc lại thư luận giải tương hợp này."
 }

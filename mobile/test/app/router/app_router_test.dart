@@ -75,6 +75,23 @@ void main() {
     );
   });
 
+  testWidgets('the sealed envelope route stays reachable when authenticated', (
+    tester,
+  ) async {
+    final authBloc = _TestAuthBloc();
+    final router = buildAppRouter(authBloc);
+    final context = await _buildContext(tester);
+    addTearDown(authBloc.close);
+    addTearDown(router.dispose);
+
+    authBloc.setState(const AuthState.authenticated(_user));
+    expect(
+      await _redirectFor(router, context, Routes.synastryResultPath('t1')),
+      isNull,
+      reason: 'opening a letter must not bounce the reader back home',
+    );
+  });
+
   testWidgets('a Synastry turn link reaches its registered letters route', (
     tester,
   ) async {

@@ -2546,4 +2546,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryResultOpenErrorTitle => 'Unable to open this letter.';
+
+  @override
+  String get synastryReadingScreenTitle => 'Your Compatibility Letter';
+
+  @override
+  String get synastryReadingTabOverview => 'Overview';
+
+  @override
+  String get synastryReadingTabScore => 'Compatibility Score';
+
+  @override
+  String get synastryReadingHighlightsHeading => 'Reading Highlights';
+
+  @override
+  String get synastryReadingKootaHeading => 'Ashta Koota Details (8 Kootas)';
+
+  @override
+  String get synastryReadingLockedTitle => 'This letter is locked';
+
+  @override
+  String get synastryReadingLockedDescription =>
+      'Upgrade to Pro to read this compatibility letter again.';
 }

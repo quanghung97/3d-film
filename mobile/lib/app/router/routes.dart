@@ -56,6 +56,22 @@ abstract final class Routes {
   static String synastryResultPath(String turnId) =>
       '/synastry/letters/${Uri.encodeComponent(turnId)}';
 
+  /// Whether [location] is a resolved [synastryResult] path. The `:turnId`
+  /// template never matches an actual location, so the redirect guard needs
+  /// this the same way [isConversationDetailPath] serves conversations.
+  static bool isSynastryResultPath(String location) {
+    const prefix = '$synastryLetters/';
+    if (!location.startsWith(prefix)) return false;
+    final id = location.substring(prefix.length);
+    return id.isNotEmpty && !id.contains('/');
+  }
+
+  /// F-07: the opened reading, pushed once F-06's envelope opens it. Takes
+  /// the opened `SynastryTurn` (wrapped in `SynastryReadingArgs`) as a
+  /// required `extra` — this screen never re-fetches, the same shape
+  /// [journalDetail] uses for its entry.
+  static const String synastryReading = '/synastry/reading';
+
   static const String paywall = '/paywall';
 
   static const String restorePurchaseConfirm = '/restore-purchase-confirm';

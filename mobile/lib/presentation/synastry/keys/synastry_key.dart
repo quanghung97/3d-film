@@ -69,6 +69,35 @@ abstract final class SynastryKey {
     'synastry.lockedSupportingLine',
   );
 
+  // F-07 opened reading.
+  static const readingScreen = ValueKey<String>('synastry.readingScreen');
+  static const readingScore = ValueKey<String>('synastry.readingScore');
+  static const readingOwnName = ValueKey<String>('synastry.readingOwnName');
+  static const readingPartnerName = ValueKey<String>(
+    'synastry.readingPartnerName',
+  );
+  static const readingOverviewTab = ValueKey<String>(
+    'synastry.readingOverviewTab',
+  );
+  static const readingKootaTab = ValueKey<String>('synastry.readingKootaTab');
+  static const readingHighlightsHeading = ValueKey<String>(
+    'synastry.readingHighlightsHeading',
+  );
+  static const readingKootaHeading = ValueKey<String>(
+    'synastry.readingKootaHeading',
+  );
+  static const readingLockedState = ValueKey<String>(
+    'synastry.readingLockedState',
+  );
+  static const readingLockedUnlockButton = ValueKey<String>(
+    'synastry.readingLockedUnlockButton',
+  );
+
+  /// One Ashta Koota score card, keyed by the backend-provided factor name
+  /// (stable, never localized — see [SynastryKootaScore.factor]).
+  static ValueKey<String> readingKootaCard(String factor) =>
+      ValueKey<String>('synastry.readingKootaCard.$factor');
+
   static ValueKey<String> profile(String id) =>
       ValueKey<String>('synastry.profile.$id');
 

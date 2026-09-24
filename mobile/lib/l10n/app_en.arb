@@ -2574,5 +2574,12 @@
   "synastryResultScreenTitle": "Synastry Result",
   "synastryResultSealedTitle": "Tap to open your reading",
   "synastryResultSealedSubtitle": "Discover what the stars reveal about your connection.",
-  "synastryResultOpenErrorTitle": "Unable to open this letter."
+  "synastryResultOpenErrorTitle": "Unable to open this letter.",
+  "synastryReadingScreenTitle": "Your Compatibility Letter",
+  "synastryReadingTabOverview": "Overview",
+  "synastryReadingTabScore": "Compatibility Score",
+  "synastryReadingHighlightsHeading": "Reading Highlights",
+  "synastryReadingKootaHeading": "Ashta Koota Details (8 Kootas)",
+  "synastryReadingLockedTitle": "This letter is locked",
+  "synastryReadingLockedDescription": "Upgrade to Pro to read this compatibility letter again."
 }

@@ -4300,6 +4300,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unable to open this letter.'**
   String get synastryResultOpenErrorTitle;
+
+  /// No description provided for @synastryReadingScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Compatibility Letter'**
+  String get synastryReadingScreenTitle;
+
+  /// No description provided for @synastryReadingTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get synastryReadingTabOverview;
+
+  /// No description provided for @synastryReadingTabScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility Score'**
+  String get synastryReadingTabScore;
+
+  /// No description provided for @synastryReadingHighlightsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading Highlights'**
+  String get synastryReadingHighlightsHeading;
+
+  /// No description provided for @synastryReadingKootaHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Ashta Koota Details (8 Kootas)'**
+  String get synastryReadingKootaHeading;
+
+  /// No description provided for @synastryReadingLockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This letter is locked'**
+  String get synastryReadingLockedTitle;
+
+  /// No description provided for @synastryReadingLockedDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to Pro to read this compatibility letter again.'**
+  String get synastryReadingLockedDescription;
 }
 
 class _AppLocalizationsDelegate

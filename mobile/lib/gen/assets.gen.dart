@@ -591,6 +591,16 @@ class $AssetsImagesSynastryGen {
     'assets/images/synastry/image_synastry_hands_reaching_2.webp',
   );
 
+  /// File path: assets/images/synastry/image_synastry_pair_connector.webp
+  AssetGenImage get imageSynastryPairConnector => const AssetGenImage(
+    'assets/images/synastry/image_synastry_pair_connector.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_score_badge.webp
+  AssetGenImage get imageSynastryScoreBadge => const AssetGenImage(
+    'assets/images/synastry/image_synastry_score_badge.webp',
+  );
+
   /// File path: assets/images/synastry/image_synastry_wax_band.webp
   AssetGenImage get imageSynastryWaxBand => const AssetGenImage(
     'assets/images/synastry/image_synastry_wax_band.webp',
@@ -610,6 +620,8 @@ class $AssetsImagesSynastryGen {
     imageSynastryEnvelope,
     imageSynastryHandsReaching1,
     imageSynastryHandsReaching2,
+    imageSynastryPairConnector,
+    imageSynastryScoreBadge,
     imageSynastryWaxBand,
     imageSynastryWaxSeal,
   ];
