@@ -2418,4 +2418,36 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get synastryLockedProSupportingLine =>
       'Upgrade to Pro to read the whole compatibility reading';
+
+  @override
+  String get synastryLettersScreenTitle => 'Letters';
+
+  @override
+  String get synastryLettersEmpty =>
+      'No compatibility letters yet. Explore Synastry to start one.';
+
+  @override
+  String get synastryLettersErrorTitle => 'Unable to load your letters.';
+
+  @override
+  String get synastryLettersErrorDescription =>
+      'Check your connection and try again.';
+
+  @override
+  String get synastryLettersRetry => 'Try again';
+
+  @override
+  String synastryLetterSealedPreview(String intent, String name) {
+    return 'Compatibility letter — $intent with $name';
+  }
+
+  @override
+  String get synastryLetterStateSealed => 'Sealed';
+
+  @override
+  String get synastryLetterStateOpened => 'Opened';
+
+  @override
+  String get synastryLetterStateLocked =>
+      'Your plan has expired. Upgrade again to unlock this letter.';
 }

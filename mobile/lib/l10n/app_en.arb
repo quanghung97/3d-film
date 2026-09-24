@@ -2513,5 +2513,25 @@
     "description": "Deliberately generic, non-informational filler text rendered blurred to illegibility beneath the real Free-tier teaser. It is never real reading content and must not be treated as translatable narrative or as data — its only purpose is to suggest more text exists below the blur."
   },
   "synastryLockedUnlockButton": "Unlock the full letter",
-  "synastryLockedProSupportingLine": "Upgrade to Pro to read the whole compatibility reading"
+  "synastryLockedProSupportingLine": "Upgrade to Pro to read the whole compatibility reading",
+  "synastryLettersScreenTitle": "Letters",
+  "synastryLettersEmpty": "No compatibility letters yet. Explore Synastry to start one.",
+  "synastryLettersErrorTitle": "Unable to load your letters.",
+  "synastryLettersErrorDescription": "Check your connection and try again.",
+  "synastryLettersRetry": "Try again",
+  "synastryLetterSealedPreview": "Compatibility letter — {intent} with {name}",
+  "@synastryLetterSealedPreview": {
+    "description": "Sealed S-10-02 row headline; never accompanied by resultText",
+    "placeholders": {
+      "intent": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLetterStateSealed": "Sealed",
+  "synastryLetterStateOpened": "Opened",
+  "synastryLetterStateLocked": "Your plan has expired. Upgrade again to unlock this letter."
 }

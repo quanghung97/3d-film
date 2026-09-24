@@ -27,6 +27,8 @@ import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
+import 'package:lifelight/presentation/synastry/synastry_letters_screen.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
@@ -269,13 +271,20 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           child: const NotificationScreen(),
         ),
       ),
-      // MB-1 registers the route; MB-3 replaces this screen with the
-      // API-backed letters list and optional turn focus.
+      // S-10-02: the letters inbox. `turnId` focuses a notified turn, once
+      // found, even when it is beyond the first page.
       GoRoute(
         path: Routes.synastryLetters,
         name: Routes.synastryLetters,
-        builder: (context, state) =>
-            _PlaceholderScreen(AppLocalizations.of(context)!.bottomNavSynastry),
+        builder: (context, state) => BlocProvider<SynastryLettersBloc>(
+          create: (_) => sl<SynastryLettersBloc>()
+            ..add(
+              SynastryLettersEvent.started(
+                turnId: state.uri.queryParameters['turnId'],
+              ),
+            ),
+          child: const SynastryLettersScreen(),
+        ),
       ),
       GoRoute(
         path: Routes.paywall,

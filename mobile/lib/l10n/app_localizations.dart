@@ -4060,6 +4060,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upgrade to Pro to read the whole compatibility reading'**
   String get synastryLockedProSupportingLine;
+
+  /// No description provided for @synastryLettersScreenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters'**
+  String get synastryLettersScreenTitle;
+
+  /// No description provided for @synastryLettersEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No compatibility letters yet. Explore Synastry to start one.'**
+  String get synastryLettersEmpty;
+
+  /// No description provided for @synastryLettersErrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load your letters.'**
+  String get synastryLettersErrorTitle;
+
+  /// No description provided for @synastryLettersErrorDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your connection and try again.'**
+  String get synastryLettersErrorDescription;
+
+  /// No description provided for @synastryLettersRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get synastryLettersRetry;
+
+  /// Sealed S-10-02 row headline; never accompanied by resultText
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility letter — {intent} with {name}'**
+  String synastryLetterSealedPreview(String intent, String name);
+
+  /// No description provided for @synastryLetterStateSealed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sealed'**
+  String get synastryLetterStateSealed;
+
+  /// No description provided for @synastryLetterStateOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened'**
+  String get synastryLetterStateOpened;
+
+  /// No description provided for @synastryLetterStateLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan has expired. Upgrade again to unlock this letter.'**
+  String get synastryLetterStateLocked;
 }
 
 class _AppLocalizationsDelegate

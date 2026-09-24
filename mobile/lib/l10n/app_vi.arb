@@ -1821,5 +1821,14 @@
   "synastryLockedLeadIn": "Phần còn lại của lá thư vẫn đang niêm phong",
   "synastryLockedMockFiller": "Sự chuyển động của các hành tinh xa xôi tiếp tục thay đổi theo những khuôn mẫu mà các bản đồ sao cổ xưa đã miêu tả một cách chung chung. Những chuyển động này thường được liên kết với các chủ đề về sự phát triển, thời điểm và sự kết nối giữa hai người. Người xem thường dùng đoạn văn này để suy ngẫm về những nhịp điệu rộng lớn hơn đang định hình một mối quan hệ.",
   "synastryLockedUnlockButton": "Mở toàn bộ lá thư",
-  "synastryLockedProSupportingLine": "Nâng cấp Pro để đọc trọn luận giải tương hợp"
+  "synastryLockedProSupportingLine": "Nâng cấp Pro để đọc trọn luận giải tương hợp",
+  "synastryLettersScreenTitle": "Thư tương hợp",
+  "synastryLettersEmpty": "Chưa có thư tương hợp. Hãy xem Synastry.",
+  "synastryLettersErrorTitle": "Không thể tải thư của bạn.",
+  "synastryLettersErrorDescription": "Kiểm tra kết nối và thử lại.",
+  "synastryLettersRetry": "Thử lại",
+  "synastryLetterSealedPreview": "Thư tương hợp — {intent} với {name}",
+  "synastryLetterStateSealed": "Niêm phong",
+  "synastryLetterStateOpened": "Đã mở",
+  "synastryLetterStateLocked": "Gói của bạn đã hết hạn. Nâng cấp lại để mở khóa thư này."
 }

@@ -23,6 +23,10 @@ abstract final class SynastryKey {
   static const lettersList = ValueKey<String>('synastry.lettersList');
   static const lettersEmpty = ValueKey<String>('synastry.lettersEmpty');
   static const lettersLoading = ValueKey<String>('synastry.lettersLoading');
+  static const lettersError = ValueKey<String>('synastry.lettersError');
+  static const lettersRetryButton = ValueKey<String>(
+    'synastry.lettersRetryButton',
+  );
 
   // F-01 tab shell and chart pair.
   static const title = ValueKey<String>('synastry.title');
@@ -68,6 +72,15 @@ abstract final class SynastryKey {
       ValueKey<String>('synastry.addressResult.$id');
   static ValueKey<String> letter(String id) =>
       ValueKey<String>('synastry.letter.$id');
+
+  /// The letters row's main line: the sealed preview sentence, or the
+  /// partner name for an opened/locked row.
+  static ValueKey<String> letterHeadline(String id) =>
+      ValueKey<String>('synastry.letterHeadline.$id');
+
+  /// The letters row's state label (sealed/opened/locked).
+  static ValueKey<String> letterState(String id) =>
+      ValueKey<String>('synastry.letterState.$id');
   static ValueKey<String> openLetter(String id) =>
       ValueKey<String>('synastry.openLetter.$id');
   static ValueKey<String> result(String id) =>

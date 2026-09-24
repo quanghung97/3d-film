@@ -125,6 +125,7 @@ import '../../presentation/rectification/bloc/rectification_screening_bloc/recti
     as _i108;
 import '../../presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart'
     as _i1021;
+import '../../presentation/synastry/bloc/synastry_letters_bloc.dart' as _i171;
 import '../../presentation/synastry/bloc/synastry_workflow_bloc.dart' as _i817;
 import 'conversation_cache_module.dart' as _i659;
 import 'network_module.dart' as _i567;
@@ -353,6 +354,9 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i525.IIapService>(),
         gh<_i46.IPaymentRepository>(),
       ),
+    );
+    gh.factory<_i171.SynastryLettersBloc>(
+      () => _i171.SynastryLettersBloc(gh<_i63.ISynastryRepository>()),
     );
     gh.factory<_i817.SynastryWorkflowBloc>(
       () => _i817.SynastryWorkflowBloc(gh<_i63.ISynastryRepository>()),

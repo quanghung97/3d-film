@@ -2417,4 +2417,34 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get synastryLockedProSupportingLine =>
       'Nâng cấp Pro để đọc trọn luận giải tương hợp';
+
+  @override
+  String get synastryLettersScreenTitle => 'Thư tương hợp';
+
+  @override
+  String get synastryLettersEmpty => 'Chưa có thư tương hợp. Hãy xem Synastry.';
+
+  @override
+  String get synastryLettersErrorTitle => 'Không thể tải thư của bạn.';
+
+  @override
+  String get synastryLettersErrorDescription => 'Kiểm tra kết nối và thử lại.';
+
+  @override
+  String get synastryLettersRetry => 'Thử lại';
+
+  @override
+  String synastryLetterSealedPreview(String intent, String name) {
+    return 'Thư tương hợp — $intent với $name';
+  }
+
+  @override
+  String get synastryLetterStateSealed => 'Niêm phong';
+
+  @override
+  String get synastryLetterStateOpened => 'Đã mở';
+
+  @override
+  String get synastryLetterStateLocked =>
+      'Gói của bạn đã hết hạn. Nâng cấp lại để mở khóa thư này.';
 }
