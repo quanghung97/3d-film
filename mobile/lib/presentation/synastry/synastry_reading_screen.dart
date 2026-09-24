@@ -156,6 +156,7 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
     final colors = context.appColors;
 
     return SingleChildScrollView(
+      key: SynastryKey.readingScroll,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

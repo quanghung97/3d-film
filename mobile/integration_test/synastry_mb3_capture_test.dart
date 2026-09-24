@@ -19,6 +19,7 @@ import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/addre
 import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_turn_open_cubit.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_letters_screen.dart';
 import 'package:lifelight/presentation/synastry/synastry_pending_screen.dart';
 import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
@@ -71,7 +72,33 @@ void main() {
       SynastryReadingScreen(turn: _teaserTurn, partnerName: 'Thanh Ha'),
     );
     await binding.takeScreenshot('synastry_f07_teaser');
+
+    // F-07a is 1459pt tall, so one viewport cannot show it. Capture it at
+    // each of Figma's own section offsets instead of guessing where the
+    // fold lands. Offsets are the section tops from node 878:8836,
+    // relative to the frame.
+    await _pump(
+      tester,
+      SynastryReadingScreen(turn: _fullTurn, partnerName: 'Thanh Ha'),
+    );
+    for (final offset in <double>[0, 362, 662, 1011]) {
+      await _scrollTo(tester, offset);
+      await binding.takeScreenshot('synastry_f07_at_${offset.toInt()}');
+    }
   });
+}
+
+
+/// Scrolls the reading to [offset] logical pixels from the top, so a capture
+/// lines up with the Figma section that starts there.
+Future<void> _scrollTo(WidgetTester tester, double offset) async {
+  if (offset == 0) return;
+  final scrollable = find.descendant(
+    of: find.byKey(SynastryKey.readingScroll),
+    matching: find.byType(Scrollable),
+  );
+  await tester.drag(scrollable.first, Offset(0, -offset));
+  await tester.pumpAndSettle();
 }
 
 const _precacheAnchor = ValueKey<String>('capture.precacheAnchor');
