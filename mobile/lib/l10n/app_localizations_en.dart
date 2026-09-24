@@ -91,16 +91,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String transitDetailEventReadingRetrograde(String planet, String sign) {
-    return '$planet turned retrograde in $sign; its apparent direction of motion changed.';
-  }
-
-  @override
-  String transitDetailEventReadingDirect(String planet, String sign) {
-    return '$planet resumed direct motion in $sign; its apparent direction of motion changed.';
-  }
-
-  @override
   String transitDetailEventReadingUnknown(String planet, String sign) {
     return 'A transit change of $planet in $sign was recorded; its type is not yet recognized.';
   }
@@ -129,7 +119,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String toNakshatra,
     String sign,
   ) {
-    return '$planet moved from $fromNakshatra to $toNakshatra in $sign. This marks a change in the way $planet is expressed, from themes of $fromNakshatra to $toNakshatra, while $sign remains the backdrop.';
+    return '$planet has crossed from $fromNakshatra into $toNakshatra in $sign. The focus has shifted within the same sign; take time to see what feels different, if anything.';
   }
 
   @override
@@ -138,7 +128,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String toNakshatra,
     String sign,
   ) {
-    return '$planet entered $toNakshatra in $sign, changing nakshatra within this sign.';
+    return '$planet is now in $toNakshatra within $sign. If this catches your attention, see what this part of the journey brings to mind.';
   }
 
   @override
@@ -146,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String toNakshatra,
     String ruler,
   ) {
-    return '$toNakshatra is ruled by $ruler, adding themes associated with $ruler to the transit.';
+    return '$toNakshatra is ruled by $ruler; that gives this movement another layer to consider.';
   }
 
   @override
@@ -155,7 +145,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String pada,
     String toNakshatra,
   ) {
-    return '$planet is now in Pada $pada of $toNakshatra, adding the nuance of this division.';
+    return '$planet has also reached Pada $pada of $toNakshatra, a smaller step within that shift.';
   }
 
   @override
@@ -193,7 +183,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String nakshatra,
     String sign,
   ) {
-    return '$planet moved from Pada $fromPada to Pada $toPada of $nakshatra in $sign. This is a subtle change within the same nakshatra, shifting how themes of $nakshatra are expressed.';
+    return '$planet has moved from Pada $fromPada to Pada $toPada of $nakshatra in $sign. It is a smaller step within the same nakshatra; take a moment to see whether any detail stands out to you.';
   }
 
   @override
@@ -203,106 +193,6 @@ class AppLocalizationsEn extends AppLocalizations {
     String sign,
   ) {
     return '$planet changed Pada of $nakshatra in $sign, remaining within the same nakshatra.';
-  }
-
-  @override
-  String transitDetailEventMovementWesternLunarMansion(
-    String planet,
-    String fromMansion,
-    String toMansion,
-  ) {
-    return '$planet moved from $fromMansion to $toMansion.';
-  }
-
-  @override
-  String transitDetailEventMovementWesternLunarMansionUnknown(
-    String planet,
-    String toMansion,
-  ) {
-    return '$planet entered Lunar Mansion $toMansion.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternLunarMansion(
-    String planet,
-    String fromMansion,
-    String toMansion,
-    String sign,
-  ) {
-    return '$planet moved from $fromMansion to $toMansion in $sign. The change shifts how $planet is expressed from themes of $fromMansion to $toMansion, while $sign remains the backdrop.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternLunarMansionUnknown(
-    String planet,
-    String toMansion,
-    String sign,
-  ) {
-    return '$planet entered Lunar Mansion $toMansion in $sign.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternLunarMansionRuler(
-    String toMansion,
-    String ruler,
-  ) {
-    return '$toMansion is associated with $ruler, adding related themes to this transit.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternLunarMansionQuarter(
-    String planet,
-    String quarter,
-    String toMansion,
-  ) {
-    return '$planet is now in Quarter $quarter of $toMansion, a new phase within this Lunar Mansion.';
-  }
-
-  @override
-  String transitDetailEventMovementWesternQuarter(
-    String planet,
-    String fromQuarter,
-    String toQuarter,
-    String lunarMansion,
-  ) {
-    return '$planet moved from Quarter $fromQuarter to Quarter $toQuarter of $lunarMansion.';
-  }
-
-  @override
-  String transitDetailEventMovementWesternQuarterUnknown(
-    String planet,
-    String toQuarter,
-    String lunarMansion,
-  ) {
-    return '$planet entered Quarter $toQuarter of $lunarMansion.';
-  }
-
-  @override
-  String transitDetailEventMovementWesternQuarterNoNumber(
-    String planet,
-    String lunarMansion,
-  ) {
-    return '$planet changed Quarter within $lunarMansion.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternQuarter(
-    String planet,
-    String fromQuarter,
-    String toQuarter,
-    String lunarMansion,
-    String sign,
-  ) {
-    return '$planet moved from Quarter $fromQuarter to Quarter $toQuarter of $lunarMansion in $sign. This is a change within the same Lunar Mansion, shifting how $lunarMansion is expressed.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternQuarterUnknown(
-    String planet,
-    String lunarMansion,
-    String sign,
-  ) {
-    return '$planet changed Quarter of $lunarMansion in $sign, remaining within the same Lunar Mansion.';
   }
 
   @override
@@ -317,30 +207,8 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign casts the $house Drishti on $aspected in $aspectedSign. The influence of $aspecting is directed toward themes represented by $aspected, in the context of $aspectingSign and $aspectedSign.';
+    return '$aspecting in $aspectingSign casts its $house Drishti toward $aspected in $aspectedSign. You might notice where what $aspecting brings up meets what $aspected brings up; the influence moves in that direction, not the other way around.';
   }
-
-  @override
-  String transitDetailAspectReadingWestern(
-    String aspecting,
-    String aspectingSign,
-    String aspected,
-    String aspectedSign,
-    String aspectType,
-  ) {
-    return '$aspecting in $aspectingSign and $aspected in $aspectedSign have an equivalent $aspectType aspect. This wording is derived from their Vedic Drishti house relationship to support Western terminology; it is not an aspect calculated directly from ecliptic longitude.';
-  }
-
-  @override
-  String get transitDetailAspectGuidance =>
-      'Reflect on how these two influences interact. The peak marks the strongest moment of this Drishti relationship, not a guaranteed outcome.';
-
-  @override
-  String get transitDetailAspectTypeQuincunx => 'quincunx';
-
-  @override
-  String get transitDetailAspectTypeUnknown =>
-      'an unspecified equivalent aspect';
 
   @override
   String homeTransitTimingHours(int count) {
@@ -357,25 +225,260 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transitDetailWesternSouthNode => 'South Node';
 
   @override
+  String get transitDetailFocusSun => 'purpose and self-expression';
+
+  @override
+  String get transitDetailFocusMoon => 'rest and comfort';
+
+  @override
+  String get transitDetailFocusMercury => 'conversations and decisions';
+
+  @override
+  String get transitDetailFocusVenus => 'closeness and what you value';
+
+  @override
+  String get transitDetailFocusMars => 'energy and how you use it';
+
+  @override
+  String get transitDetailFocusJupiter => 'curiosity and room to grow';
+
+  @override
+  String get transitDetailFocusSaturn => 'commitments and boundaries';
+
+  @override
+  String get transitDetailFocusRahu => 'what draws your attention';
+
+  @override
+  String get transitDetailFocusKetu => 'what you are ready to release';
+
+  @override
+  String get transitDetailFocusUranus => 'change and independence';
+
+  @override
+  String get transitDetailFocusNeptune => 'dreams and uncertainty';
+
+  @override
+  String get transitDetailFocusPluto => 'control and change';
+
+  @override
+  String get transitDetailFocusUnknown => 'your usual routines';
+
+  @override
+  String transitDetailEventMovementWesternWithinSign(
+    String planet,
+    String sign,
+  ) {
+    return '$planet continues through $sign.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternSignChange(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return 'With $planet in $sign, you might notice $focus coming up in everyday choices. Give yourself time to see what feels different.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicSignChange(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet has moved into $sign. You might notice $focus coming into view in a different way. What that means for you depends on your own circumstances.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternRetrograde(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet appears to reverse course in $sign. For $focus, this can be a moment to review what needs attention rather than rush a decision.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicRetrograde(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet has turned retrograde in $sign. If $focus has been on your mind, you can take a little time to look at it again before deciding what to do.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternDirect(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet appears to move forward again in $sign. If $focus has felt unsettled, this is a good time to see what is clearer now.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicDirect(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet is moving forward again in $sign. If you\'ve been taking stock of $focus, see what feels ready for your attention now.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternWithinSign(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet is still in $sign. If $focus has been on your mind, take a moment to notice what has stayed steady and what feels different.';
+  }
+
+  @override
+  String get transitDetailEventGuidanceRetrograde =>
+      'What would feel better revisited than rushed today?';
+
+  @override
+  String get transitDetailEventGuidanceDirect =>
+      'Is there a conversation or task you are ready to pick up again?';
+
+  @override
+  String get transitDetailEventGuidanceWesternWithinSign =>
+      'Notice what stays steady alongside the small changes.';
+
+  @override
+  String get transitDetailEventGuidanceVedicNakshatra =>
+      'Look for a subtle shift in emphasis, without treating it as a personal forecast.';
+
+  @override
+  String get transitDetailEventGuidanceVedicPada =>
+      'Which small detail deserves your attention now?';
+
+  @override
+  String get transitDetailEventGuidanceUnknown =>
+      'If this catches your eye, stay with what you can actually observe.';
+
+  @override
+  String transitDetailAspectReadingWesternJupiterMoon(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return 'With $aspecting in $aspectingSign reaching toward $aspected in $aspectedSign, a wider perspective may meet an emotional response. You might find meaning in what you feel and give yourself a little more patience.';
+  }
+
+  @override
+  String transitDetailAspectReadingVedicJupiterMoon(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign casts its ninth Drishti toward $aspected in $aspectedSign. A wish to see the bigger picture may meet what you are feeling right now; give both a little space before deciding what it means to you.';
+  }
+
+  @override
+  String transitDetailAspectSubjects(
+    String castingFocus,
+    String receivingFocus,
+  ) {
+    return 'You may notice where $castingFocus touches $receivingFocus in your day-to-day life.';
+  }
+
+  @override
+  String get transitDetailAspectGuidanceJupiterMoon =>
+      'If a feeling is asking for your attention, could a wider perspective help you respond with a little more kindness?';
+
+  @override
+  String get transitDetailAspectMethodNote =>
+      'This Western aspect label is an equivalent derived from Drishti, not an aspect measured directly from planetary longitudes. The two systems use different calculations.';
+
+  @override
+  String transitDetailAspectReadingWesternConjunction(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign may draw your attention to the same concern. Their themes can feel close together, even if you have not decided what to do about them.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternSextile(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign invite you to put two concerns side by side. A simple way of working with both might be enough for now.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternSquare(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign may bring up two needs that are not easy to hold together. If something feels stuck, you can name both sides before trying to fix either one.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternTrine(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign may make two concerns feel easier to hold together. If things feel a little lighter, you can enjoy that without turning it into a big plan.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternOpposition(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign may bring two important concerns into view. Listen to both before deciding what needs your attention first.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternQuincunx(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign may point to two needs moving at different paces. Rather than making them match, try changing one small thing first.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternUnknown(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting is in $aspectingSign, while $aspected is in $aspectedSign. You can notice how their different concerns sit alongside each other without needing to give this pairing a name.';
+  }
+
+  @override
+  String transitDetailAspectGuidanceVedic(String aspecting, String aspected) {
+    return 'When $aspecting draws your attention toward $aspected, which of those concerns feels more present for you today?';
+  }
+
+  @override
+  String transitDetailAspectGuidanceWestern(String aspecting, String aspected) {
+    return 'Between $aspecting and $aspected, which concern would you like to make more room for today?';
+  }
+
+  @override
   String get transitDetailReadingLabel => 'What this transit means';
 
   @override
   String get transitDetailGuidanceLabel => 'A gentle suggestion';
-
-  @override
-  String get transitDetailAspectTypeConjunction => 'conjunction';
-
-  @override
-  String get transitDetailAspectTypeSextile => 'sextile';
-
-  @override
-  String get transitDetailAspectTypeSquare => 'square';
-
-  @override
-  String get transitDetailAspectTypeTrine => 'trine';
-
-  @override
-  String get transitDetailAspectTypeOpposition => 'opposition';
 
   @override
   String homeTransitTimingMinutes(int count) {
@@ -2291,4 +2394,18 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get welcomeToPro => 'Welcome to Lifelight Pro';
+
+  @override
+  String get synastryLockedLeadIn => 'The rest of this letter is still sealed';
+
+  @override
+  String get synastryLockedMockFiller =>
+      'The alignment of distant planets continues to shift in patterns that ancient charts have long described in general terms. Such movements are often associated with themes of growth, timing, and connection between two people. Readers have traditionally used this kind of passage to reflect on the broader rhythms shaping a relationship.';
+
+  @override
+  String get synastryLockedUnlockButton => 'Unlock the full letter';
+
+  @override
+  String get synastryLockedProSupportingLine =>
+      'Upgrade to Pro to read the whole compatibility reading';
 }

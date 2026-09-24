@@ -92,10 +92,14 @@ void main() {
     await tester.tap(find.byKey(HomeKey.transitCard('evt-moon')));
     await tester.pumpAndSettle();
     expect(find.byKey(HomeKey.transitDetailSheet), findsOneWidget);
-    expect(
-      tester.widget<Text>(find.byKey(HomeKey.transitDetailInterpretation)).data,
-      contains('Moon'),
-    );
+    final reading = tester
+        .widget<Text>(find.byKey(HomeKey.transitDetailInterpretation))
+        .data!;
+    expect(reading, contains('Moon'));
+    expect(reading, contains('Taurus'));
+    expect(reading, isNot(contains('nakshatra')));
+    expect(reading.toLowerCase(), isNot(contains('western')));
+    expect(reading.toLowerCase(), isNot(contains('calculated')));
     expect(api.callCount, 1, reason: 'opening detail must reuse the Home feed');
     expect(api.lastRequestedMode, AstrologyMode.western);
 

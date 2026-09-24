@@ -91,16 +91,6 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
-  String transitDetailEventReadingRetrograde(String planet, String sign) {
-    return '$planet vừa bắt đầu nghịch hành trong $sign; chuyển động biểu kiến đã thay đổi hướng.';
-  }
-
-  @override
-  String transitDetailEventReadingDirect(String planet, String sign) {
-    return '$planet vừa trở lại thuận hành trong $sign; chuyển động biểu kiến đã thay đổi hướng.';
-  }
-
-  @override
   String transitDetailEventReadingUnknown(String planet, String sign) {
     return 'Đã ghi nhận thay đổi vận trình của $planet trong $sign; loại sự kiện này chưa được nhận diện.';
   }
@@ -129,7 +119,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String toNakshatra,
     String sign,
   ) {
-    return '$planet vừa chuyển từ $fromNakshatra sang $toNakshatra trong $sign. Sự dịch chuyển này đánh dấu thay đổi trong sắc thái mà $planet biểu hiện, từ các chủ đề của $fromNakshatra sang $toNakshatra, trong khi nền ảnh hưởng của $sign vẫn được duy trì.';
+    return '$planet đã đi từ $fromNakshatra sang $toNakshatra trong $sign. Vẫn là cung này, nhưng điểm nhấn đã khác đi; bạn có thể từ từ để ý xem điều gì chạm tới mình.';
   }
 
   @override
@@ -138,7 +128,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String toNakshatra,
     String sign,
   ) {
-    return '$planet vừa bước vào $toNakshatra trong $sign, thay đổi nakshatra trong cùng một cung.';
+    return '$planet đang ở $toNakshatra trong $sign. Nếu điều này khiến bạn chú ý, cứ xem nó gợi cho mình suy nghĩ gì.';
   }
 
   @override
@@ -146,7 +136,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String toNakshatra,
     String ruler,
   ) {
-    return '$toNakshatra được $ruler chủ quản, bổ sung các chủ đề gắn với $ruler vào bối cảnh của transit.';
+    return '$toNakshatra do $ruler chủ quản; bạn có thể giữ chi tiết ấy trong đầu khi đọc sự chuyển dịch này.';
   }
 
   @override
@@ -155,7 +145,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String pada,
     String toNakshatra,
   ) {
-    return '$planet hiện bước vào Pada $pada của $toNakshatra, bổ sung sắc thái của phân đoạn này vào cách transit biểu hiện.';
+    return '$planet cũng đã tới Pada $pada của $toNakshatra, một bước nhỏ hơn trong lần chuyển dịch này.';
   }
 
   @override
@@ -193,7 +183,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String nakshatra,
     String sign,
   ) {
-    return '$planet vừa chuyển từ Pada $fromPada sang Pada $toPada của $nakshatra trong $sign. Đây là sự thay đổi tinh tế bên trong cùng một nakshatra, làm dịch chuyển cách các chủ đề của $nakshatra được biểu hiện.';
+    return '$planet đã chuyển từ Pada $fromPada sang Pada $toPada của $nakshatra trong $sign. Đây là một bước nhỏ trong cùng nakshatra; bạn có thể để ý xem chi tiết nào đang nổi bật với mình.';
   }
 
   @override
@@ -203,106 +193,6 @@ class AppLocalizationsVi extends AppLocalizations {
     String sign,
   ) {
     return '$planet vừa chuyển Pada của $nakshatra trong $sign, vẫn ở trong cùng một nakshatra.';
-  }
-
-  @override
-  String transitDetailEventMovementWesternLunarMansion(
-    String planet,
-    String fromMansion,
-    String toMansion,
-  ) {
-    return '$planet vừa chuyển từ $fromMansion sang $toMansion.';
-  }
-
-  @override
-  String transitDetailEventMovementWesternLunarMansionUnknown(
-    String planet,
-    String toMansion,
-  ) {
-    return '$planet vừa bước vào Lunar Mansion $toMansion.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternLunarMansion(
-    String planet,
-    String fromMansion,
-    String toMansion,
-    String sign,
-  ) {
-    return '$planet vừa chuyển từ $fromMansion sang $toMansion trong $sign. Sự dịch chuyển này thay đổi sắc thái biểu hiện của $planet từ các chủ đề của $fromMansion sang $toMansion, trong khi ảnh hưởng nền của $sign vẫn được duy trì.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternLunarMansionUnknown(
-    String planet,
-    String toMansion,
-    String sign,
-  ) {
-    return '$planet vừa bước vào Lunar Mansion $toMansion trong $sign.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternLunarMansionRuler(
-    String toMansion,
-    String ruler,
-  ) {
-    return '$toMansion gắn với $ruler, bổ sung các chủ đề tương ứng vào bối cảnh của transit.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternLunarMansionQuarter(
-    String planet,
-    String quarter,
-    String toMansion,
-  ) {
-    return '$planet hiện bước vào Quarter $quarter của $toMansion, thể hiện giai đoạn mới bên trong Lunar Mansion này.';
-  }
-
-  @override
-  String transitDetailEventMovementWesternQuarter(
-    String planet,
-    String fromQuarter,
-    String toQuarter,
-    String lunarMansion,
-  ) {
-    return '$planet vừa chuyển từ Quarter $fromQuarter sang Quarter $toQuarter của $lunarMansion.';
-  }
-
-  @override
-  String transitDetailEventMovementWesternQuarterUnknown(
-    String planet,
-    String toQuarter,
-    String lunarMansion,
-  ) {
-    return '$planet vừa bước vào Quarter $toQuarter của $lunarMansion.';
-  }
-
-  @override
-  String transitDetailEventMovementWesternQuarterNoNumber(
-    String planet,
-    String lunarMansion,
-  ) {
-    return '$planet vừa chuyển Quarter trong $lunarMansion.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternQuarter(
-    String planet,
-    String fromQuarter,
-    String toQuarter,
-    String lunarMansion,
-    String sign,
-  ) {
-    return '$planet vừa chuyển từ Quarter $fromQuarter sang Quarter $toQuarter của $lunarMansion trong $sign. Đây là sự thay đổi bên trong cùng một Lunar Mansion, làm dịch chuyển cách ảnh hưởng của $lunarMansion được biểu hiện.';
-  }
-
-  @override
-  String transitDetailEventReadingWesternQuarterUnknown(
-    String planet,
-    String lunarMansion,
-    String sign,
-  ) {
-    return '$planet vừa chuyển Quarter của $lunarMansion trong $sign, vẫn ở trong cùng một Lunar Mansion.';
   }
 
   @override
@@ -317,29 +207,8 @@ class AppLocalizationsVi extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting ở $aspectingSign chiếu Drishti thứ $house tới $aspected ở $aspectedSign. Ảnh hưởng của $aspecting được hướng tới các chủ đề do $aspected đại diện, trong bối cảnh của $aspectingSign và $aspectedSign.';
+    return '$aspecting ở $aspectingSign chiếu Drishti thứ $house tới $aspected ở $aspectedSign. Bạn có thể để ý điều $aspecting gợi lên đang chạm tới điều $aspected gợi lên ra sao; đây là một hướng chiếu, không phải hai phía hoán đổi cho nhau.';
   }
-
-  @override
-  String transitDetailAspectReadingWestern(
-    String aspecting,
-    String aspectingSign,
-    String aspected,
-    String aspectedSign,
-    String aspectType,
-  ) {
-    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign có dạng tương đương với góc $aspectType. Cách gọi này được quy đổi từ quan hệ Drishti để hỗ trợ cách đọc theo thuật ngữ phương Tây, không phải aspect được tính trực tiếp từ kinh độ hoàng đạo.';
-  }
-
-  @override
-  String get transitDetailAspectGuidance =>
-      'Chiêm nghiệm cách hai ảnh hưởng này tương tác với nhau. Mốc mạnh nhất thể hiện thời điểm liên hệ đạt mức mạnh nhất trong mô hình Drishti, không phải sự bảo đảm về một kết quả cụ thể.';
-
-  @override
-  String get transitDetailAspectTypeQuincunx => 'quincunx';
-
-  @override
-  String get transitDetailAspectTypeUnknown => 'một góc tương đương';
 
   @override
   String homeTransitTimingHours(int count) {
@@ -356,25 +225,261 @@ class AppLocalizationsVi extends AppLocalizations {
   String get transitDetailWesternSouthNode => 'Nút Nam';
 
   @override
+  String get transitDetailFocusSun => 'mục tiêu và cách bạn thể hiện mình';
+
+  @override
+  String get transitDetailFocusMoon => 'nhu cầu nghỉ ngơi và cảm giác an yên';
+
+  @override
+  String get transitDetailFocusMercury =>
+      'giao tiếp và những điều cần cân nhắc';
+
+  @override
+  String get transitDetailFocusVenus => 'sự gần gũi và điều bạn coi trọng';
+
+  @override
+  String get transitDetailFocusMars => 'năng lượng và cách bạn sử dụng nó';
+
+  @override
+  String get transitDetailFocusJupiter => 'sự tò mò và cơ hội học hỏi';
+
+  @override
+  String get transitDetailFocusSaturn => 'trách nhiệm và ranh giới của bạn';
+
+  @override
+  String get transitDetailFocusRahu => 'điều đang thu hút bạn';
+
+  @override
+  String get transitDetailFocusKetu => 'điều bạn muốn buông bớt';
+
+  @override
+  String get transitDetailFocusUranus => 'thay đổi và nhu cầu tự chủ';
+
+  @override
+  String get transitDetailFocusNeptune => 'ước mơ và những điều chưa rõ';
+
+  @override
+  String get transitDetailFocusPluto => 'kiểm soát và thay đổi';
+
+  @override
+  String get transitDetailFocusUnknown => 'những nhịp sinh hoạt quen thuộc';
+
+  @override
+  String transitDetailEventMovementWesternWithinSign(
+    String planet,
+    String sign,
+  ) {
+    return '$planet vẫn đang đi qua $sign.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternSignChange(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return 'Khi $planet đi qua $sign, bạn có thể để ý $focus trong những lựa chọn thường ngày. Cứ cho mình thời gian xem điều gì đang khác đi.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicSignChange(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet đã đi vào $sign. Có thể bạn sẽ nhìn $focus theo một cách khác trước. Còn điều đó có ý nghĩa gì với bạn thì cần nhìn vào hoàn cảnh của chính mình.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternRetrograde(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet bắt đầu chuyển động nghịch hành biểu kiến trong $sign. Với $focus, lúc này có thể phù hợp để xem lại điều còn dang dở thay vì vội quyết.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicRetrograde(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet bắt đầu nghịch hành trong $sign. Nếu $focus đang làm bạn bận tâm, cứ dành thêm thời gian nhìn lại trước khi quyết định.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternDirect(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet lại chuyển động thuận hành biểu kiến trong $sign. Nếu $focus từng khiến bạn phân vân, thử nhìn xem điều gì đã rõ ràng hơn.';
+  }
+
+  @override
+  String transitDetailEventReadingVedicDirect(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet lại thuận hành trong $sign. Nếu đã có thời gian nghĩ về $focus, bạn có thể xem lúc này mình muốn làm gì tiếp theo.';
+  }
+
+  @override
+  String transitDetailEventReadingWesternWithinSign(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet vẫn đang đi qua $sign. Nếu $focus đang là điều bạn nghĩ tới, thử để ý xem điều gì vẫn như cũ và điều gì đã khác đi một chút.';
+  }
+
+  @override
+  String get transitDetailEventGuidanceRetrograde =>
+      'Có điều gì bạn muốn nhìn lại kỹ hơn, thay vì vội đi tiếp?';
+
+  @override
+  String get transitDetailEventGuidanceDirect =>
+      'Bạn đã sẵn sàng tiếp tục cuộc trò chuyện hoặc việc từng bỏ dở chưa?';
+
+  @override
+  String get transitDetailEventGuidanceWesternWithinSign =>
+      'Thử nhận ra điều vẫn ổn định giữa những thay đổi nhỏ.';
+
+  @override
+  String get transitDetailEventGuidanceVedicNakshatra =>
+      'Để ý sự thay đổi tinh tế, nhưng đừng coi đó là lời dự báo dành riêng cho bạn.';
+
+  @override
+  String get transitDetailEventGuidanceVedicPada =>
+      'Chi tiết nhỏ nào đang đáng để bạn lưu tâm?';
+
+  @override
+  String get transitDetailEventGuidanceUnknown =>
+      'Nếu điều này khiến bạn chú ý, hãy bắt đầu từ những gì mình thật sự quan sát được.';
+
+  @override
+  String transitDetailAspectReadingWesternJupiterMoon(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return 'Khi $aspecting ở $aspectingSign hướng về $aspected ở $aspectedSign, bạn có thể muốn mở rộng góc nhìn và tìm ý nghĩa trong những điều mình đang cảm thấy. Hãy cho cảm xúc ấy thêm chút bao dung.';
+  }
+
+  @override
+  String transitDetailAspectReadingVedicJupiterMoon(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign chiếu Drishti thứ 9 tới $aspected ở $aspectedSign. Mong muốn nhìn xa hơn có thể chạm vào điều bạn đang cảm thấy; cứ cho cả hai một chút không gian trước khi tự rút ra ý nghĩa.';
+  }
+
+  @override
+  String transitDetailAspectSubjects(
+    String castingFocus,
+    String receivingFocus,
+  ) {
+    return 'Bạn có thể để ý $castingFocus đang gặp $receivingFocus ở đâu trong đời sống của mình.';
+  }
+
+  @override
+  String get transitDetailAspectGuidanceJupiterMoon =>
+      'Nếu có cảm xúc nào đang khiến bạn bận lòng, thử mở rộng góc nhìn trước khi phản ứng với chính mình hoặc người khác.';
+
+  @override
+  String get transitDetailAspectMethodNote =>
+      'Tên góc chiếu phương Tây ở đây được quy đổi từ Drishti, không tính trực tiếp theo kinh độ hành tinh. Hai hệ dùng cách tính khác nhau.';
+
+  @override
+  String transitDetailAspectReadingWesternConjunction(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign cùng gợi lên một mối bận tâm. Hai điều ấy có thể gần nhau hơn bạn nghĩ, dù bạn chưa cần quyết định sẽ làm gì với chúng.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternSextile(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign mở ra dịp để bạn thử đặt hai điều mình quan tâm cạnh nhau. Biết đâu cách kết hợp đơn giản lại phù hợp hơn bạn nghĩ.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternSquare(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign gợi ra hai nhu cầu có thể chưa dễ đi cùng nhau. Nếu thấy vướng, bạn không cần giải quyết ngay; thử gọi tên từng phía trước đã.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternTrine(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign có thể gợi ra cảm giác hai điều đang hỗ trợ nhau. Nếu thấy mọi thứ dễ thở hơn một chút, bạn có thể đón nhận mà không cần vội biến nó thành kế hoạch lớn.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternOpposition(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign có thể khiến bạn thấy mình đang đứng giữa hai điều đều quan trọng. Cứ nghe cả hai phía trước khi quyết định điều gì cần ưu tiên.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternQuincunx(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign gợi ra hai nhịp không hẳn khớp nhau. Thay vì ép chúng đi cùng tốc độ, bạn có thể thử chỉnh một việc nhỏ trước.';
+  }
+
+  @override
+  String transitDetailAspectReadingWesternUnknown(
+    String aspecting,
+    String aspectingSign,
+    String aspected,
+    String aspectedSign,
+  ) {
+    return '$aspecting đang ở $aspectingSign, còn $aspected ở $aspectedSign. Bạn có thể nhìn xem hai mối bận tâm này đi cùng nhau thế nào, không cần vội gọi tên sự kết hợp ấy.';
+  }
+
+  @override
+  String transitDetailAspectGuidanceVedic(String aspecting, String aspected) {
+    return 'Khi $aspecting hướng về $aspected, bạn đang để tâm đến điều gì nhiều hơn?';
+  }
+
+  @override
+  String transitDetailAspectGuidanceWestern(String aspecting, String aspected) {
+    return 'Giữa điều $aspecting và $aspected gợi nhắc, bạn muốn dành thêm chỗ cho điều gì hôm nay?';
+  }
+
+  @override
   String get transitDetailReadingLabel => 'Luận giải vận trình';
 
   @override
   String get transitDetailGuidanceLabel => 'Gợi ý chiêm nghiệm';
-
-  @override
-  String get transitDetailAspectTypeConjunction => 'trùng tụ';
-
-  @override
-  String get transitDetailAspectTypeSextile => 'lục hợp';
-
-  @override
-  String get transitDetailAspectTypeSquare => 'vuông góc';
-
-  @override
-  String get transitDetailAspectTypeTrine => 'tam hợp';
-
-  @override
-  String get transitDetailAspectTypeOpposition => 'đối đỉnh';
 
   @override
   String homeTransitTimingMinutes(int count) {
@@ -2287,4 +2392,19 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get welcomeToPro => 'Chào mừng bạn đến với Lifelight Pro';
+
+  @override
+  String get synastryLockedLeadIn =>
+      'Phần còn lại của lá thư vẫn đang niêm phong';
+
+  @override
+  String get synastryLockedMockFiller =>
+      'Sự chuyển động của các hành tinh xa xôi tiếp tục thay đổi theo những khuôn mẫu mà các bản đồ sao cổ xưa đã miêu tả một cách chung chung. Những chuyển động này thường được liên kết với các chủ đề về sự phát triển, thời điểm và sự kết nối giữa hai người. Người xem thường dùng đoạn văn này để suy ngẫm về những nhịp điệu rộng lớn hơn đang định hình một mối quan hệ.';
+
+  @override
+  String get synastryLockedUnlockButton => 'Mở toàn bộ lá thư';
+
+  @override
+  String get synastryLockedProSupportingLine =>
+      'Nâng cấp Pro để đọc trọn luận giải tương hợp';
 }

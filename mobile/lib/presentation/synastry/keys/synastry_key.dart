@@ -42,6 +42,20 @@ abstract final class SynastryKey {
   static const pendingScreen = ValueKey<String>('synastry.pendingScreen');
   static const pendingTitle = ValueKey<String>('synastry.pendingTitle');
 
+  // F-06/F-07 locked remainder mock block (Free-tier sell widget).
+  static const lockedRemainder = ValueKey<String>('synastry.lockedRemainder');
+  static const lockedLeadIn = ValueKey<String>('synastry.lockedLeadIn');
+  static const lockedMockPassage = ValueKey<String>(
+    'synastry.lockedMockPassage',
+  );
+  static const lockedMockText = ValueKey<String>('synastry.lockedMockText');
+  static const lockedUnlockButton = ValueKey<String>(
+    'synastry.lockedUnlockButton',
+  );
+  static const lockedSupportingLine = ValueKey<String>(
+    'synastry.lockedSupportingLine',
+  );
+
   static ValueKey<String> profile(String id) =>
       ValueKey<String>('synastry.profile.$id');
 

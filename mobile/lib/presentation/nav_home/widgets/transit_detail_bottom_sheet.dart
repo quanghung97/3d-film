@@ -6,6 +6,8 @@ import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/transit/entities/transit_aspect.dart';
 import 'package:lifelight/domain/transit/entities/transit_event.dart';
+import 'package:lifelight/domain/transit/entities/western_equivalent_aspect_type.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
@@ -45,7 +47,11 @@ class TransitDetailBottomSheet extends StatelessWidget {
     final transitAspect = aspect;
     final reading = transitEvent != null
         ? transitEvent.detailInterpretation(l10n, mode)
-        : transitAspect!.detailInterpretation(l10n, mode);
+        : transitAspect!.detailInterpretation(
+            l10n,
+            mode,
+            locale: Localizations.localeOf(context),
+          );
 
     return FractionallySizedBox(
       key: HomeKey.transitDetailSheet,
@@ -122,13 +128,26 @@ class TransitDetailBottomSheet extends StatelessWidget {
                   SizedBox(height: AppSpacing.md),
                   Text(
                     transitEvent != null
-                        ? l10n.transitDetailEventGuidance
-                        : l10n.transitDetailAspectGuidance,
+                        ? transitEvent.detailGuidance(l10n, mode)
+                        : transitAspect!.detailGuidance(l10n, mode),
                     key: HomeKey.transitDetailGuidance,
                     style: body.text4Intrinsic.copyWith(
                       color: colors.text.darkBlue.primary,
                     ),
                   ),
+                  if (transitAspect != null &&
+                      mode == AstrologyMode.western &&
+                      transitAspect.westernEquivalentAspectType !=
+                          WesternEquivalentAspectType.unknown) ...[
+                    SizedBox(height: AppSpacing.xl),
+                    Text(
+                      l10n.transitDetailAspectMethodNote,
+                      key: HomeKey.transitDetailMethodNote,
+                      style: body.text5Intrinsic.copyWith(
+                        color: colors.text.muted,
+                      ),
+                    ),
+                  ],
                 ],
               ),
             ),

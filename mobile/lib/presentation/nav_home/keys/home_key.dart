@@ -86,6 +86,9 @@ abstract final class HomeKey {
   static const transitDetailGuidance = ValueKey<String>(
     'home.transitDetailGuidance',
   );
+  static const transitDetailMethodNote = ValueKey<String>(
+    'home.transitDetailMethodNote',
+  );
 
   /// One placeholder row shown while the transit feed is still loading,
   /// addressed by its position in the placeholder list.
