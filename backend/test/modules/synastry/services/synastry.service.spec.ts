@@ -12,7 +12,7 @@ import {
   SynastryAstrologyMode,
 } from '@/modules/synastry/enums';
 import {
-  SYNASTRY_TEASER_MAX,
+  SYNASTRY_TEASER_LEAK_GUARD_MAX,
   SYNASTRY_FREE_TURN_CAP,
 } from '@/modules/synastry/constants';
 
@@ -346,21 +346,44 @@ describe('SynastryService', () => {
       resultText: text,
     });
 
-    it('free tier: records an opening but returns only a truncated teaser', async () => {
+    it('free tier: records an opening but returns only a teaser cut at the second heading', async () => {
       wallet.isPremiumTier.mockResolvedValue(false);
-      const long = 'x'.repeat(500);
+      const narrative =
+        '## Part one\n' +
+        'A'.repeat(50) +
+        '\n\n## Part two\n' +
+        'B'.repeat(50) +
+        '\n\n## Part three\n' +
+        'C'.repeat(50);
       em.findOne.mockImplementation((e: any) =>
         e === SynastryTurn
-          ? Promise.resolve(sealedTurn(long))
+          ? Promise.resolve(sealedTurn(narrative))
           : Promise.resolve(null),
       );
       const result = await service.openTurn('u1', 't1');
       expect(result.status).toBe(SynastryTurnStatus.ANSWERED_OPENED);
       expect(result.contentAccess).toBe('teaser');
       expect(result.envelopeOpenedAt).toBeDefined();
-      expect(result.resultText!.length).toBeLessThanOrEqual(
-        SYNASTRY_TEASER_MAX + 1,
+      expect(result.resultText).toBe(
+        '## Part one\n' + 'A'.repeat(50) + '\n\n## Part two…',
       );
+      expect(result.resultText).not.toContain('Part three');
+    });
+
+    it('free tier: a single unbroken narrative blob is capped by the leak guard', async () => {
+      wallet.isPremiumTier.mockResolvedValue(false);
+      const blob = 'x'.repeat(SYNASTRY_TEASER_LEAK_GUARD_MAX + 400);
+      em.findOne.mockImplementation((e: any) =>
+        e === SynastryTurn
+          ? Promise.resolve(sealedTurn(blob))
+          : Promise.resolve(null),
+      );
+      const result = await service.openTurn('u1', 't1');
+      expect(result.contentAccess).toBe('teaser');
+      expect(result.resultText!.length).toBeLessThanOrEqual(
+        SYNASTRY_TEASER_LEAK_GUARD_MAX + 1,
+      );
+      expect(result.resultText).not.toBe(blob);
       expect(result.resultText!.endsWith('…')).toBe(true);
     });
 

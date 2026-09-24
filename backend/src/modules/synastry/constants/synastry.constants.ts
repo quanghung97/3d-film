@@ -16,8 +16,16 @@ export const SYNASTRY_PAID_PROFILE_CAP = 4;
 /** Turns granted by the yearly subscription anniversary top-up (no cap applied). */
 export const SYNASTRY_YEARLY_TOPUP = 4;
 
-/** Character length of the free-tier teaser returned by `openTurn`. */
-export const SYNASTRY_TEASER_MAX = 140;
+/**
+ * Leak-guard character ceiling for the free-tier teaser (see
+ * `buildSynastryTeaser`). This is NOT the primary truncation rule — it only
+ * fires when a narrative has no markdown structure to cut at (no second
+ * heading, no second paragraph), so the normal rule would otherwise return
+ * the entire paid reading as a "teaser". 600 is sized to plausibly cover a
+ * full first section/paragraph of narrative, not a single sentence, while
+ * still being far short of a multi-section paid reading.
+ */
+export const SYNASTRY_TEASER_LEAK_GUARD_MAX = 600;
 
 /** Cron for the subscription→wallet sync sweep (every 6 hours). */
 export const SYNASTRY_SUBSCRIPTION_SYNC_CRON = '0 */6 * * *';

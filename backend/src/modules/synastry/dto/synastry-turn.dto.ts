@@ -7,11 +7,11 @@ import {
   SynastryRelationshipIntent,
   SynastryTurnStatus,
 } from '../enums';
-import { SYNASTRY_TEASER_MAX } from '../constants';
 import {
   SynastryCompatibilityResultDto,
   DashaTimelineResultDto,
 } from './synastry-compatibility-result.dto';
+import { buildSynastryTeaser } from '../helpers';
 
 /**
  * Turn representation. When `teaser` is true (Free opening a sealed result),
@@ -98,11 +98,7 @@ export class SynastryTurnDto {
     }
     if (t.resultText && !hideContent) {
       const text = t.resultText;
-      d.resultText = opts?.teaser
-        ? text.length > SYNASTRY_TEASER_MAX
-          ? text.slice(0, SYNASTRY_TEASER_MAX) + '…'
-          : text
-        : text;
+      d.resultText = opts?.teaser ? buildSynastryTeaser(text) : text;
     }
     if (!hideContent && !opts?.teaser) {
       d.result = t.result
