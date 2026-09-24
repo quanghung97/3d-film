@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/common/widgets/refresh_wrapper.dart';
+import 'package:lifelight/common/widgets/scroll_to_item_controller.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/mapper/synastry_letters_group_mapper.dart';
@@ -38,7 +39,14 @@ class SynastryLettersContent extends StatefulWidget {
 
 class _SynastryLettersContentState extends State<SynastryLettersContent> {
   final _rowKeys = <String, GlobalKey>{};
+  final _controller = ScrollToItemController();
   String? _scrolledToTurnId;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   void didUpdateWidget(covariant SynastryLettersContent oldWidget) {
@@ -55,17 +63,20 @@ class _SynastryLettersContentState extends State<SynastryLettersContent> {
   void _maybeScrollToFocus() {
     final turnId = widget.focusedTurnId;
     if (turnId == null || turnId == _scrolledToTurnId) return;
-    if (!widget.turns.any((t) => t.id == turnId)) return;
+
+    final groups = SynastryLettersGroupMapper.groupByDate(widget.turns);
+    final index = groups.indexWhere((g) => g.turns.any((t) => t.id == turnId));
+    if (index < 0) return;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final context = _rowKeys[turnId]?.currentContext;
-      if (context == null) return;
       _scrolledToTurnId = turnId;
-      Scrollable.ensureVisible(
-        context,
-        alignment: 0.5,
-        duration: const Duration(milliseconds: 300),
+      // The row lives inside its date group, so aim at the group; the
+      // controller reveals it whether or not the lazy builder has reached it.
+      _controller.scrollToItem(
+        index: index,
+        itemCount: groups.length,
+        keyOf: (_) => _rowKeys[turnId],
       );
     });
   }
@@ -81,26 +92,20 @@ class _SynastryLettersContentState extends State<SynastryLettersContent> {
           onLoadMore: widget.onLoadMore,
           isLoadingMore: widget.isLoadingMore,
           canLoadMore: widget.canLoadMore,
-          child: ListView(
-            // Built eagerly (not `.separated`'s lazy builder) so a focused
-            // row's `GlobalKey` resolves to a mounted context even when the
-            // turn sits on a later page, off the initial viewport —
-            // `Scrollable.ensureVisible` cannot target an unbuilt child.
+          child: ListView.separated(
             key: SynastryKey.lettersList,
+            controller: _controller,
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
-            children: [
-              for (final group in groups) ...[
-                SynastryLettersDateGroupSection(
-                  group: group,
-                  partnerNameFor: widget.partnerNameFor,
-                  focusedTurnId: widget.focusedTurnId,
-                  onOpenLetter: widget.onOpenLetter,
-                  rowKeys: _rowKeys,
-                ),
-                SizedBox(height: 12.h),
-              ],
-            ],
+            itemCount: groups.length,
+            separatorBuilder: (_, _) => SizedBox(height: 12.h),
+            itemBuilder: (context, index) => SynastryLettersDateGroupSection(
+              group: groups[index],
+              partnerNameFor: widget.partnerNameFor,
+              focusedTurnId: widget.focusedTurnId,
+              onOpenLetter: widget.onOpenLetter,
+              rowKeys: _rowKeys,
+            ),
           ),
         ),
         if (widget.isLoadingMore)

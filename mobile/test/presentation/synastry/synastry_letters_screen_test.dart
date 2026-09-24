@@ -185,6 +185,97 @@ void main() {
   );
 
   testWidgets(
+    'a focused turn in a far-off date group is still built and highlighted',
+    (tester) async {
+      // One letter per day puts the focused turn in its own group, far
+      // outside the viewport, so the lazy builder has not reached it when
+      // the focus effect first runs.
+      //
+      // This asserts the row is built and marked, not its exact offset:
+      // `ScrollToItemController` defers the scroll off the frame pipeline
+      // (see its own tests for the positioning contract), and driving that
+      // to completion here trips a framework semantics assertion unrelated
+      // to this screen.
+      await _mount(
+        tester,
+        _Repository(
+          pages: [
+            _page([
+              for (var i = 0; i < 40; i++)
+                _turn(
+                  'day-$i',
+                  SynastryTurnStatus.answeredOpened,
+                  createdAt:
+                      DateTime.utc(2026, 9, 20).subtract(Duration(days: i)),
+                ),
+              _turn(
+                'focused',
+                SynastryTurnStatus.answeredSealed,
+                createdAt: DateTime.utc(2026, 9, 20).subtract(
+                  const Duration(days: 41),
+                ),
+              ),
+            ]),
+          ],
+        ),
+        turnId: 'focused',
+      );
+
+      expect(
+        find.byKey(SynastryKey.letter('focused')),
+        findsOneWidget,
+        reason: 'the focused row must be built even from a far-off group',
+      );
+      final container = tester.widget<Container>(
+        find.byKey(SynastryKey.letter('focused')),
+      );
+      expect((container.decoration! as BoxDecoration).border, isNotNull);
+    },
+  );
+
+  testWidgets('rows far below the fold are not built until scrolled to', (
+    tester,
+  ) async {
+    // One letter per day so each becomes its own group, well past the
+    // 844pt viewport. A lazy list must leave the far ones unbuilt.
+    await _mount(
+      tester,
+      _Repository(
+        pages: [
+          _page([
+            for (var i = 0; i < 40; i++)
+              _turn(
+                'day-$i',
+                SynastryTurnStatus.answeredOpened,
+                createdAt: DateTime.utc(2026, 9, 20).subtract(Duration(days: i)),
+              ),
+          ]),
+        ],
+      ),
+    );
+
+    expect(find.byKey(SynastryKey.letter('day-0')), findsOneWidget);
+    expect(
+      find.byKey(SynastryKey.letter('day-39')),
+      findsNothing,
+      reason: 'a lazy list must not build rows far outside the viewport',
+    );
+
+    await tester.dragUntilVisible(
+      find.byKey(SynastryKey.letter('day-39')),
+      find.byKey(SynastryKey.lettersList),
+      const Offset(0, -400),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(SynastryKey.letter('day-39')),
+      findsOneWidget,
+      reason: 'scrolling to it must build it',
+    );
+  });
+
+  testWidgets(
     'an unknown turnId leaves the list usable with nothing focused',
     (tester) async {
       await _mount(
@@ -251,6 +342,7 @@ SynastryTurn _turn(
   String id,
   SynastryTurnStatus status, {
   String? resultText,
+  DateTime? createdAt,
 }) => SynastryTurn(
   id: id,
   profileId: 'p1',
@@ -258,7 +350,7 @@ SynastryTurn _turn(
   astrologyMode: AstrologyMode.western,
   dashaWindowPreset: SynastryWindowPreset.threeYears,
   status: status,
-  createdAt: DateTime.utc(2026, 9, 20),
+  createdAt: createdAt ?? DateTime.utc(2026, 9, 20),
   resultText: resultText,
 );
 
