@@ -11,7 +11,7 @@ extension NullableStringX on String? {
 extension StringX on String {
   /// Uppercases the first character, leaving the rest unchanged:
   /// `"hello world"` → `"Hello world"`. A no-op on an empty string.
-  String get capitalize =>
+  String get capitalizeFirstLetter =>
       isEmpty ? this : this[0].toUpperCase() + substring(1);
 
   /// Basic email shape check — good enough for client-side form validation,

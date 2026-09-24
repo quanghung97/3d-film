@@ -141,14 +141,14 @@ return submissionHandled(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,TResult Function( String profileId)?  profileSelected,TResult Function( SynastryRelationshipIntent intent)?  intentSelected,TResult Function( SynastryWindowPreset windowPreset)?  windowSelected,TResult Function( AstrologyMode astrologyMode)?  modeSelected,TResult Function()?  submissionRequested,TResult Function( CreateSynastryProfile input)?  profileCreated,TResult Function()?  submissionHandled,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,TResult Function( String profileId)?  profileSelected,TResult Function( SynastryRelationshipIntent intent)?  intentSelected,TResult Function( SynastryWindowPreset windowPreset,  CreateSynastryProfile? input)?  windowSelected,TResult Function( AstrologyMode astrologyMode)?  modeSelected,TResult Function()?  submissionRequested,TResult Function( CreateSynastryProfile input)?  profileCreated,TResult Function()?  submissionHandled,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SynastryWorkflowStarted() when started != null:
 return started();case SynastryWorkflowRefreshed() when refreshed != null:
 return refreshed();case SynastryWorkflowProfileSelected() when profileSelected != null:
 return profileSelected(_that.profileId);case SynastryWorkflowIntentSelected() when intentSelected != null:
 return intentSelected(_that.intent);case SynastryWorkflowWindowSelected() when windowSelected != null:
-return windowSelected(_that.windowPreset);case SynastryWorkflowModeSelected() when modeSelected != null:
+return windowSelected(_that.windowPreset,_that.input);case SynastryWorkflowModeSelected() when modeSelected != null:
 return modeSelected(_that.astrologyMode);case SynastryWorkflowSubmissionRequested() when submissionRequested != null:
 return submissionRequested();case SynastryWorkflowProfileCreated() when profileCreated != null:
 return profileCreated(_that.input);case SynastryWorkflowSubmissionHandled() when submissionHandled != null:
@@ -170,14 +170,14 @@ return submissionHandled();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,required TResult Function( String profileId)  profileSelected,required TResult Function( SynastryRelationshipIntent intent)  intentSelected,required TResult Function( SynastryWindowPreset windowPreset)  windowSelected,required TResult Function( AstrologyMode astrologyMode)  modeSelected,required TResult Function()  submissionRequested,required TResult Function( CreateSynastryProfile input)  profileCreated,required TResult Function()  submissionHandled,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,required TResult Function( String profileId)  profileSelected,required TResult Function( SynastryRelationshipIntent intent)  intentSelected,required TResult Function( SynastryWindowPreset windowPreset,  CreateSynastryProfile? input)  windowSelected,required TResult Function( AstrologyMode astrologyMode)  modeSelected,required TResult Function()  submissionRequested,required TResult Function( CreateSynastryProfile input)  profileCreated,required TResult Function()  submissionHandled,}) {final _that = this;
 switch (_that) {
 case SynastryWorkflowStarted():
 return started();case SynastryWorkflowRefreshed():
 return refreshed();case SynastryWorkflowProfileSelected():
 return profileSelected(_that.profileId);case SynastryWorkflowIntentSelected():
 return intentSelected(_that.intent);case SynastryWorkflowWindowSelected():
-return windowSelected(_that.windowPreset);case SynastryWorkflowModeSelected():
+return windowSelected(_that.windowPreset,_that.input);case SynastryWorkflowModeSelected():
 return modeSelected(_that.astrologyMode);case SynastryWorkflowSubmissionRequested():
 return submissionRequested();case SynastryWorkflowProfileCreated():
 return profileCreated(_that.input);case SynastryWorkflowSubmissionHandled():
@@ -195,14 +195,14 @@ return submissionHandled();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,TResult? Function( String profileId)?  profileSelected,TResult? Function( SynastryRelationshipIntent intent)?  intentSelected,TResult? Function( SynastryWindowPreset windowPreset)?  windowSelected,TResult? Function( AstrologyMode astrologyMode)?  modeSelected,TResult? Function()?  submissionRequested,TResult? Function( CreateSynastryProfile input)?  profileCreated,TResult? Function()?  submissionHandled,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,TResult? Function( String profileId)?  profileSelected,TResult? Function( SynastryRelationshipIntent intent)?  intentSelected,TResult? Function( SynastryWindowPreset windowPreset,  CreateSynastryProfile? input)?  windowSelected,TResult? Function( AstrologyMode astrologyMode)?  modeSelected,TResult? Function()?  submissionRequested,TResult? Function( CreateSynastryProfile input)?  profileCreated,TResult? Function()?  submissionHandled,}) {final _that = this;
 switch (_that) {
 case SynastryWorkflowStarted() when started != null:
 return started();case SynastryWorkflowRefreshed() when refreshed != null:
 return refreshed();case SynastryWorkflowProfileSelected() when profileSelected != null:
 return profileSelected(_that.profileId);case SynastryWorkflowIntentSelected() when intentSelected != null:
 return intentSelected(_that.intent);case SynastryWorkflowWindowSelected() when windowSelected != null:
-return windowSelected(_that.windowPreset);case SynastryWorkflowModeSelected() when modeSelected != null:
+return windowSelected(_that.windowPreset,_that.input);case SynastryWorkflowModeSelected() when modeSelected != null:
 return modeSelected(_that.astrologyMode);case SynastryWorkflowSubmissionRequested() when submissionRequested != null:
 return submissionRequested();case SynastryWorkflowProfileCreated() when profileCreated != null:
 return profileCreated(_that.input);case SynastryWorkflowSubmissionHandled() when submissionHandled != null:
@@ -418,10 +418,11 @@ as SynastryRelationshipIntent,
 
 
 class SynastryWorkflowWindowSelected implements SynastryWorkflowEvent {
-  const SynastryWorkflowWindowSelected(this.windowPreset);
+  const SynastryWorkflowWindowSelected(this.windowPreset, {this.input});
   
 
  final  SynastryWindowPreset windowPreset;
+ final  CreateSynastryProfile? input;
 
 /// Create a copy of SynastryWorkflowEvent
 /// with the given fields replaced by the non-null parameter values.
@@ -433,18 +434,18 @@ $SynastryWorkflowWindowSelectedCopyWith<SynastryWorkflowWindowSelected> get copy
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryWorkflowWindowSelected&&(identical(other.windowPreset, windowPreset) || other.windowPreset == windowPreset));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryWorkflowWindowSelected&&(identical(other.windowPreset, windowPreset) || other.windowPreset == windowPreset)&&(identical(other.input, input) || other.input == input));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,windowPreset);
+    return Object.hash(runtimeType,windowPreset,input);
 }
 
 @override
 String toString() {
-    return 'SynastryWorkflowEvent.windowSelected(windowPreset: $windowPreset)';
+    return 'SynastryWorkflowEvent.windowSelected(windowPreset: $windowPreset, input: $input)';
 }
 
 
@@ -455,7 +456,7 @@ abstract mixin class $SynastryWorkflowWindowSelectedCopyWith<$Res> implements $S
   factory $SynastryWorkflowWindowSelectedCopyWith(SynastryWorkflowWindowSelected value, $Res Function(SynastryWorkflowWindowSelected) _then) = _$SynastryWorkflowWindowSelectedCopyWithImpl;
 @useResult
 $Res call({
- SynastryWindowPreset windowPreset
+ SynastryWindowPreset windowPreset, CreateSynastryProfile? input
 });
 
 
@@ -472,10 +473,11 @@ class _$SynastryWorkflowWindowSelectedCopyWithImpl<$Res>
 
 /// Create a copy of SynastryWorkflowEvent
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? windowPreset = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? windowPreset = null,Object? input = freezed,}) {
   return _then(SynastryWorkflowWindowSelected(
 null == windowPreset ? _self.windowPreset : windowPreset // ignore: cast_nullable_to_non_nullable
-as SynastryWindowPreset,
+as SynastryWindowPreset,input: freezed == input ? _self.input : input // ignore: cast_nullable_to_non_nullable
+as CreateSynastryProfile?,
   ));
 }
 

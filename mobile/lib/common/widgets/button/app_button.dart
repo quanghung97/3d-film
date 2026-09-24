@@ -20,8 +20,8 @@ export 'app_button_variant.dart';
 /// Disabled state preserves the active visual treatment at 50% opacity.
 class AppButton extends StatelessWidget {
   const AppButton({
-    required this.label,
     required this.onPressed,
+    this.label,
     this.variant = AppButtonVariant.primary,
     this.size = AppButtonSize.m,
     this.leading,
@@ -32,7 +32,7 @@ class AppButton extends StatelessWidget {
     super.key,
   });
 
-  final String label;
+  final String? label;
   final VoidCallback? onPressed;
   final AppButtonVariant variant;
   final AppButtonSize size;
@@ -122,18 +122,25 @@ class AppButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (leading != null) ...[leading!, SizedBox(width: AppSpacing.sm)],
-        Flexible(
-          child: Text(
-            label,
-            key: AppButtonKey.label,
-            style: textStyle,
-            textAlign: TextAlign.center,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+        if (leading != null) ...[
+          leading!,
+          if (label != null) SizedBox(width: AppSpacing.sm),
+        ],
+        if (label != null)
+          Flexible(
+            child: Text(
+              label ?? '',
+              key: AppButtonKey.label,
+              style: textStyle,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
-        ),
-        if (trailing != null) ...[SizedBox(width: AppSpacing.sm), trailing!],
+        if (trailing != null) ...[
+          if (label != null || leading != null) SizedBox(width: AppSpacing.sm),
+          trailing!,
+        ],
       ],
     );
 

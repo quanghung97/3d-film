@@ -107,6 +107,48 @@ void main() {
     expect(focusNode.hasFocus, isFalse);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'syncs an externally selected value without a passed controller',
+    (tester) async {
+      var value = 'Par';
+      await tester.pumpWidget(
+        _harness(
+          StatefulBuilder(
+            builder: (context, setState) => Column(
+              children: [
+                AppSearchField(
+                  initialValue: value,
+                  fieldKey: const ValueKey<String>('search.field'),
+                  hintText: 'Search city',
+                  onChanged: (_) {},
+                  dropdownBuilder: (_) => const SizedBox.shrink(),
+                ),
+                TextButton(
+                  key: const ValueKey<String>('search.select'),
+                  onPressed: () => setState(() => value = 'Paris, France'),
+                  child: const Text('Select'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const ValueKey<String>('search.select')));
+      await tester.pump();
+
+      expect(
+        tester
+            .widget<TextField>(
+              find.byKey(const ValueKey<String>('search.field')),
+            )
+            .controller!
+            .text,
+        'Paris, France',
+      );
+    },
+  );
 }
 
 Widget _harness(Widget child) => ScreenUtilPlusInit(

@@ -92,6 +92,9 @@ extension TimeOfDayX on TimeOfDay {
     final m = minute.toTwoDigits;
     return '$h$pattern$m';
   }
+
+  /// Converts a [TimeOfDay] to a [DateTime] on the current date.
+  
 }
 
 /// Inclusive last (month, day) of each sign's tropical span, in calendar order.

@@ -10,7 +10,7 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_profile_sheet.dart';
+import 'package:lifelight/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
 
 void main() {
   testWidgets('requires complete birthplace and time before saving a profile', (
@@ -128,9 +128,7 @@ void main() {
     // Figma's sheet leaves 6pt between a label and its control, and 20pt
     // between one field group and the next.
     final dateLabel = tester.getRect(find.text(l10n.synastryBirthDateLabel));
-    final dateField = tester.getRect(
-      find.byKey(SynastryKey.profileBirthDate),
-    );
+    final dateField = tester.getRect(find.byKey(SynastryKey.profileBirthDate));
     expect((dateField.top - dateLabel.bottom).round(), 6);
 
     final timeLabel = tester.getRect(find.text(l10n.synastryBirthTimeLabel));

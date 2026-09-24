@@ -2415,7 +2415,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get synastryWindowOneYear => '1 năm tới';
 
   @override
-  String get synastryWindowThreeYears => '3 năm quá khứ và 3 năm tới';
+  String get synastryWindowThreeYears => '± 3 năm';
 
   @override
   String get synastryWindowSevenYears => '7 năm tới';
@@ -2537,6 +2537,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Sự chuyển động của các hành tinh xa xôi tiếp tục thay đổi theo những khuôn mẫu mà các bản đồ sao cổ xưa đã miêu tả một cách chung chung. Những chuyển động này thường được liên kết với các chủ đề về sự phát triển, thời điểm và sự kết nối giữa hai người. Người xem thường dùng đoạn văn này để suy ngẫm về những nhịp điệu rộng lớn hơn đang định hình một mối quan hệ.';
 
   @override
+  String get synastryViewLabel => 'Xem tương hợp';
+
+  @override
   String get synastryLockedUnlockButton => 'Mở toàn bộ lá thư';
 
   @override
@@ -2646,4 +2649,7 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get synastryReadingLagnaSameSign => 'Cùng cung Mọc';
+
+  @override
+  String get synastrySubmissionSuccess => 'Tạo hồ sơ thành công';
 }

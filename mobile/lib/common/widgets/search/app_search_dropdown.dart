@@ -47,9 +47,15 @@ class AppSearchDropdownLoading extends StatelessWidget {
   final Key? loadingKey;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => Container(
     key: loadingKey,
     height: 46.h,
+    width: double.infinity,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(AppRadius.xs),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+    ),
     child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
   );
 }
@@ -68,6 +74,11 @@ class AppSearchDropdownMessage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox(
     height: 46.h,
-    child: Center(child: Text(message, key: messageKey)),
+    width: double.infinity,
+    child: Container(
+      alignment: Alignment.center,
+      color: Colors.white,
+      child: Text(message, key: messageKey),
+    ),
   );
 }

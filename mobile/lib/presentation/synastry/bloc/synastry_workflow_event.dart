@@ -10,8 +10,10 @@ sealed class SynastryWorkflowEvent with _$SynastryWorkflowEvent {
     SynastryRelationshipIntent intent,
   ) = SynastryWorkflowIntentSelected;
   const factory SynastryWorkflowEvent.windowSelected(
-    SynastryWindowPreset windowPreset,
-  ) = SynastryWorkflowWindowSelected;
+    SynastryWindowPreset windowPreset, {
+    //* Optional input for creating a new synastry profile
+    CreateSynastryProfile? input,
+  }) = SynastryWorkflowWindowSelected;
   const factory SynastryWorkflowEvent.modeSelected(
     AstrologyMode astrologyMode,
   ) = SynastryWorkflowModeSelected;

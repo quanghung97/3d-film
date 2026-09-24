@@ -2562,7 +2562,7 @@
   "recoverCosmicAccessTitle": "Recover Cosmic Access",
   "recoverCosmicAccessDescription": "Already purchased Pro on this App Store account or a previous device? Tap below to restore and verify your purchases.",
   "synastryWindowOneYear": "Next 1 year",
-  "synastryWindowThreeYears": "Past 3 years and next 3 years",
+  "synastryWindowThreeYears": "± 3 years",
   "synastryWindowSevenYears": "Next 7 years",
   "synastryEmptyProfiles": "Add a partner to discover your compatibility.",
   "synastryAddProfile": "Add partner",
@@ -2627,6 +2627,7 @@
   "@synastryLockedMockFiller": {
     "description": "Deliberately generic, non-informational filler text rendered blurred to illegibility beneath the real Free-tier teaser. It is never real reading content and must not be treated as translatable narrative or as data — its only purpose is to suggest more text exists below the blur."
   },
+  "synastryViewLabel": "View synastry",
   "synastryLockedUnlockButton": "Unlock the full letter",
   "synastryLockedProSupportingLine": "Upgrade to Pro to read the whole compatibility reading",
   "synastryLettersScreenTitle": "Letters",
@@ -2701,5 +2702,7 @@
         "type": "String"
       }
     }
-  }
+  },
+
+  "synastrySubmissionSuccess": "Profile created successfully"
 }

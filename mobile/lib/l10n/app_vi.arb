@@ -1865,8 +1865,9 @@
   },
   "recoverCosmicAccessTitle": "Khôi phục quyền truy cập vũ trụ",
   "recoverCosmicAccessDescription": "Bạn đã mua gói Pro trên thiết bị hoặc lần cài đặt trước? Nhấn nút bên dưới để xác minh lại giao dịch bằng tài khoản App Store của bạn.",
+  "synastryViewLabel": "Xem tương hợp",
   "synastryWindowOneYear": "1 năm tới",
-  "synastryWindowThreeYears": "3 năm quá khứ và 3 năm tới",
+  "synastryWindowThreeYears": "± 3 năm",
   "synastryWindowSevenYears": "7 năm tới",
   "synastryEmptyProfiles": "Thêm người để khám phá sự tương hợp của hai bạn.",
   "synastryAddProfile": "Thêm người",
@@ -1966,5 +1967,7 @@
         "type": "String"
       }
     }
-  }
+  },
+
+  "synastrySubmissionSuccess": "Tạo hồ sơ thành công"
 }

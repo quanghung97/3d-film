@@ -6,7 +6,7 @@ import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_avatar.dart';
-import 'package:lifelight/presentation/synastry/widgets/synastry_chart_pair.dart';
+import 'package:lifelight/presentation/synastry/chart_pair/synastry_chart_pair.dart';
 
 /// Both cells of the F-01 chart pair are the same ornate disc; only their
 /// contents differ. A filled cell that is sized differently from an empty one

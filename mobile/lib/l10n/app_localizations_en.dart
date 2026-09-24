@@ -2416,7 +2416,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get synastryWindowOneYear => 'Next 1 year';
 
   @override
-  String get synastryWindowThreeYears => 'Past 3 years and next 3 years';
+  String get synastryWindowThreeYears => '± 3 years';
 
   @override
   String get synastryWindowSevenYears => 'Next 7 years';
@@ -2537,6 +2537,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'The alignment of distant planets continues to shift in patterns that ancient charts have long described in general terms. Such movements are often associated with themes of growth, timing, and connection between two people. Readers have traditionally used this kind of passage to reflect on the broader rhythms shaping a relationship.';
 
   @override
+  String get synastryViewLabel => 'View synastry';
+
+  @override
   String get synastryLockedUnlockButton => 'Unlock the full letter';
 
   @override
@@ -2647,4 +2650,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryReadingLagnaSameSign => 'Same Ascendant sign';
+
+  @override
+  String get synastrySubmissionSuccess => 'Profile created successfully';
 }

@@ -4040,7 +4040,7 @@ abstract class AppLocalizations {
   /// No description provided for @synastryWindowThreeYears.
   ///
   /// In en, this message translates to:
-  /// **'Past 3 years and next 3 years'**
+  /// **'± 3 years'**
   String get synastryWindowThreeYears;
 
   /// No description provided for @synastryWindowSevenYears.
@@ -4253,6 +4253,12 @@ abstract class AppLocalizations {
   /// **'The alignment of distant planets continues to shift in patterns that ancient charts have long described in general terms. Such movements are often associated with themes of growth, timing, and connection between two people. Readers have traditionally used this kind of passage to reflect on the broader rhythms shaping a relationship.'**
   String get synastryLockedMockFiller;
 
+  /// No description provided for @synastryViewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'View synastry'**
+  String get synastryViewLabel;
+
   /// No description provided for @synastryLockedUnlockButton.
   ///
   /// In en, this message translates to:
@@ -4445,6 +4451,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Same Ascendant sign'**
   String get synastryReadingLagnaSameSign;
+
+  /// No description provided for @synastrySubmissionSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile created successfully'**
+  String get synastrySubmissionSuccess;
 }
 
 class _AppLocalizationsDelegate

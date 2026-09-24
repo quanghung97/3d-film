@@ -139,7 +139,13 @@ class SynastryWorkflowBloc
   void _onWindowSelected(
     SynastryWorkflowWindowSelected event,
     Emitter<SynastryWorkflowState> emit,
-  ) => emit(state.copyWith(windowPreset: event.windowPreset));
+  ) {
+    emit(state.copyWith(windowPreset: event.windowPreset));
+
+    if (event.input != null) {
+      add(SynastryWorkflowEvent.profileCreated(event.input!));
+    }
+  }
 
   void _onModeSelected(
     SynastryWorkflowModeSelected event,

@@ -11,17 +11,23 @@ class AppSearchField extends StatefulWidget {
     required this.onChanged,
     required this.dropdownBuilder,
     this.showDropdown = false,
+    this.initialValue,
     this.controller,
     this.focusNode,
     this.fieldKey,
     this.dropdownWidth,
+    this.style,
     super.key,
   });
 
   final TextEditingController? controller;
   final FocusNode? focusNode;
   final Key? fieldKey;
+
+  /// Text rendered when the field manages its own controller.
+  final String? initialValue;
   final String hintText;
+  final TextStyle? style;
   final ValueChanged<String> onChanged;
   final bool showDropdown;
   final double? dropdownWidth;
@@ -38,7 +44,8 @@ class _AppSearchFieldState extends State<AppSearchField> {
   bool _syncScheduled = false;
 
   TextEditingController get _controller =>
-      widget.controller ?? (_ownedController ??= TextEditingController());
+      widget.controller ??
+      (_ownedController ??= TextEditingController(text: widget.initialValue));
 
   FocusNode get _focusNode =>
       widget.focusNode ?? (_ownedFocusNode ??= FocusNode());
@@ -46,6 +53,17 @@ class _AppSearchFieldState extends State<AppSearchField> {
   @override
   void didUpdateWidget(covariant AppSearchField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.controller == null &&
+        widget.initialValue != oldWidget.initialValue &&
+        _ownedController != null &&
+        widget.initialValue != _ownedController!.text) {
+      final value = widget.initialValue ?? '';
+      _ownedController!.value = TextEditingValue(
+        text: value,
+        selection: TextSelection.collapsed(offset: value.length),
+      );
+      _focusNode.unfocus();
+    }
     _scheduleOverlaySync();
   }
 
@@ -80,17 +98,20 @@ class _AppSearchFieldState extends State<AppSearchField> {
     if (overlay == null) return;
 
     final entry = OverlayEntry(
-      builder: (context) => CompositedTransformFollower(
-        link: _layerLink,
-        showWhenUnlinked: false,
-        offset: Offset(0, 54.h),
-        child: UnconstrainedBox(
-          alignment: Alignment.topLeft,
-          child: Material(
-            color: Colors.transparent,
-            child: SizedBox(
-              width: widget.dropdownWidth ?? 310.w,
-              child: widget.dropdownBuilder(_hideDropdown),
+      builder: (context) => TapRegion(
+        onTapOutside: (_) => _hideDropdown(),
+        child: CompositedTransformFollower(
+          link: _layerLink,
+          showWhenUnlinked: false,
+          offset: Offset(0, 54.h),
+          child: UnconstrainedBox(
+            alignment: Alignment.topLeft,
+            child: Material(
+              color: Colors.transparent,
+              child: SizedBox(
+                width: widget.dropdownWidth ?? 310.w,
+                child: widget.dropdownBuilder(_hideDropdown),
+              ),
             ),
           ),
         ),
@@ -128,7 +149,7 @@ class _AppSearchFieldState extends State<AppSearchField> {
           focusNode: _focusNode,
           onChanged: widget.onChanged,
           onTapOutside: (_) => _focusNode.unfocus(),
-          style: textStyle,
+          style: widget.style ?? textStyle,
           decoration: InputDecoration(
             hintText: widget.hintText,
             hintStyle: textStyle.copyWith(
