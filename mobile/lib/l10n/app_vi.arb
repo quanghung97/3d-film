@@ -1,45 +1,37 @@
 {
   "@@locale": "vi",
-
   "appTitle": "Lifelight",
   "homeTitle": "Trang chủ",
   "homeViewPaywall": "Xem gói Premium",
   "routeNotFound": "Không tìm thấy: {route}",
-
   "bottomNavHome": "Trang chủ",
   "bottomNavAsk": "Hỏi",
   "bottomNavJournal": "Nhật ký",
   "bottomNavSynastry": "Synastry",
   "bottomNavProfile": "Hồ sơ",
-
   "askPriestTitle": "Hỏi The Priest",
   "askPriestRemainingToday": "Còn {remaining}/{limit} lượt trong hôm nay",
-
   "cardSelectPro": "PRO",
   "inputCharacterCount": "{count}/{max} ký tự",
   "loadingHide": "Ẩn trạng thái tải",
-
   "paywallPlanWeekly": "Hàng tuần",
   "paywallPlanMonthly": "Hàng tháng",
   "paywallPlanAnnual": "Hàng năm",
   "paywallAnnualTrial": "Dùng thử miễn phí 3 ngày",
-
   "welcomeTitle": "Chào mừng",
   "welcomeSubtitle": "Mọi thứ bạn cần, trong một ứng dụng đơn giản.",
   "welcomeGetStarted": "Bắt đầu",
   "welcomeAlreadyHaveAccount": "Đã có tài khoản?",
   "welcomeLogIn": "Đăng nhập",
-
   "onboardingSkip": "Bỏ qua",
   "onboardingNext": "Tiếp theo",
   "onboardingGetStarted": "Bắt đầu",
   "onboardingSlide1Title": "Gặp gỡ The Priest",
-  "onboardingSlide1Description": "Nhà chiêm tinh riêng của bạn, luôn sẵn sàng qua những lá thư viết tay thiêng liêng. Hỏi về định mệnh, tình yêu hoặc mục đích sống.",
+  "onboardingSlide1Description": "Nhà chiêm tinh đồng hành cùng bạn qua những lá thư luận giải cá nhân. Hỏi về tình yêu, sự nghiệp, mục đích sống hoặc điều bạn đang băn khoăn.",
   "onboardingSlide2Title": "Khám phá định mệnh",
-  "onboardingSlide2Description": "Ứng dụng chiêm tinh cá nhân dẫn lối bạn trên hành trình khám phá bản thân và thấu hiểu số phận.",
-  "onboardingSlide3Title": "Những lá thư thiêng liêng",
-  "onboardingSlide3Description": "Nhận những lá thư viết tay thiêng liêng từ nhà chiêm tinh, giải đáp câu hỏi về tình yêu, sự nghiệp và mục đích sống.",
-
+  "onboardingSlide2Description": "Trải nghiệm chiêm tinh cá nhân giúp bạn khám phá bản thân và nhìn rõ hơn những chủ đề đang định hình hành trình của mình.",
+  "onboardingSlide3Title": "Những lá thư luận giải",
+  "onboardingSlide3Description": "Nhận những lá thư luận giải được cá nhân hóa từ The Priest về tình yêu, sự nghiệp và mục đích sống.",
   "onboardingAstrologyAlignment": "Kết nối chiêm tinh",
   "onboardingStepOneOfEight": "Bước {step} trên {total}",
   "onboardingProfileTitle": "Hãy cho chúng tôi biết về bạn",
@@ -62,8 +54,8 @@
   "onboardingCompleteFailed": "Không thể hoàn tất hồ sơ của bạn. Vui lòng kiểm tra kết nối và thử lại.",
   "onboardingConsentTitle": "Trước khi bắt đầu",
   "onboardingConsentCardTitle": "Trí tuệ và hướng dẫn Vệ Đà",
-  "onboardingConsentDescription": "Lifelight cung cấp các phép tính và luận giải chiêm tinh dựa trên hệ Tropical.\n\nNhững phép tính này chỉ nhằm mục đích tự suy ngẫm và khám phá bản thân. Chiêm tinh mang đến góc nhìn vũ trụ, không thay thế cho tư vấn y tế, pháp lý hoặc lời khuyên tài chính tuyệt đối.",
-  "onboardingConsentAcknowledgement": "Tôi đồng ý với các phép tính và hiểu các điều khoản của hoạt động hướng dẫn tâm linh cá nhân.",
+  "onboardingConsentDescription": "Lifelight cung cấp các phép tính và luận giải chiêm tinh dựa trên hệ Tropical.\n\nNội dung chỉ nhằm mục đích tự suy ngẫm và khám phá bản thân. Chiêm tinh không thay thế cho tư vấn y tế, pháp lý hoặc tài chính.",
+  "onboardingConsentAcknowledgement": "Tôi hiểu cách các phép tính được sử dụng và đồng ý với các điều khoản của hoạt động hướng dẫn tâm linh cá nhân.",
   "onboardingConsentReadOur": "Đọc ",
   "onboardingTermsOfService": "Điều khoản dịch vụ",
   "onboardingConsentAnd": " và ",
@@ -83,16 +75,16 @@
   "onboardingAddressSearchError": "Không thể tải danh sách thành phố",
   "onboardingBirthTimeTitle": "Bạn có biết chính xác giờ sinh của mình không?",
   "onboardingBirthTimeKnownTitle": "Có, tôi biết giờ sinh của mình",
-  "onboardingBirthTimeKnownDescription": "Tính chính xác cung Mọc, các Nakshatra và mở khóa toàn bộ bảng điều khiển Life Map tương tác.",
+  "onboardingBirthTimeKnownDescription": "Giờ sinh chính xác giúp tính cung Mọc, các Nakshatra và mở khóa đầy đủ Life Map tương tác.",
   "onboardingBirthTimeUnknownTitle": "Không, tôi không biết giờ sinh",
-  "onboardingBirthTimeUnknownDescription": "Chúng tôi sẽ ước tính theo lúc bình minh. Chế độ Nhật ký vũ trụ sẽ được khởi tạo và bạn có thể hiệu chỉnh sau.",
+  "onboardingBirthTimeUnknownDescription": "Chúng tôi sẽ tạm ước tính theo thời điểm bình minh để bạn có thể tiếp tục. Bạn có thể dò lại giờ sinh chính xác hơn sau.",
   "onboardingBirthTimePickerTitle": "Bạn sinh lúc mấy giờ?",
   "onboardingBirthTimePickerEyebrow": "BƯỚC 1/2: SÀNG LỌC",
-  "onboardingBirthTimePickerDescription": "Giờ sinh quyết định cung Mọc (Lagna) — khung cửa qua đó bạn nhìn nhận thực tại. Dữ liệu càng chính xác, luận giải càng chuẩn.",
+  "onboardingBirthTimePickerDescription": "Giờ sinh ảnh hưởng trực tiếp đến cung Mọc (Lagna) và các phép tính trên lá số. Dữ liệu càng chính xác, luận giải càng sát hơn.",
   "onboardingBirthTimePickerUnknownTitle": "Tôi không biết giờ sinh",
-  "onboardingBirthTimePickerUnknownDescription": "Kích hoạt chế độ Nhật ký. Sau này bạn có thể nhờ chuyên gia hiệu chỉnh giờ sinh.",
+  "onboardingBirthTimePickerUnknownDescription": "Bạn vẫn có thể tiếp tục và dò lại giờ sinh chính xác hơn sau.",
   "onboardingInterestsTitle": "Điều gì thu hút bạn nhất?",
-  "onboardingInterestsDescription": "Chọn lĩnh vực trong cuộc sống mà bạn muốn soi sáng. Trọng tâm này sẽ dẫn lối cho bài đọc vũ trụ miễn phí đầu tiên của bạn.",
+  "onboardingInterestsDescription": "Chọn những lĩnh vực bạn muốn tập trung. Các lựa chọn này sẽ định hướng bài luận giải miễn phí đầu tiên của bạn.",
   "onboardingInterestsPrompt": "Đây sẽ là trọng tâm chính của bạn trên Trang chủ.",
   "onboardingInterestHealth": "Sức khỏe",
   "onboardingInterestCareer": "Sự nghiệp",
@@ -109,14 +101,14 @@
   "onboardingReadingVoicePracticalCoachTitle": "Người hướng dẫn thực tế",
   "onboardingReadingVoicePracticalCoachDescription": "Hướng đến hành động & thẳng thắn",
   "onboardingReadingVoiceClassicJyotishiTitle": "Jyotishi cổ điển",
-  "onboardingReadingVoiceClassicJyotishiDescription": "Theo kinh điển Vệ Đà truyền thống",
+  "onboardingReadingVoiceClassicJyotishiDescription": "Dựa trên cách luận giải Vệ Đà truyền thống",
   "onboardingReadingVoicePoeticStorytellerTitle": "Người kể chuyện thi vị",
   "onboardingReadingVoicePoeticStorytellerDescription": "Giàu tính tự sự, hình ảnh & biểu tượng",
   "onboardingReadingVoiceBeginnerFriendlyTitle": "Dễ hiểu cho người mới",
   "onboardingReadingVoiceBeginnerFriendlyDescription": "Giải thích rõ ràng, đơn giản",
   "onboardingReadingLengthTitle": "Bạn muốn bài đọc chi tiết đến mức nào?",
   "onboardingReadingLengthBriefTitle": "Ngắn gọn",
-  "onboardingReadingLengthBriefDescription": "Bức tranh vũ trụ nhanh",
+  "onboardingReadingLengthBriefDescription": "Tổng quan nhanh",
   "onboardingReadingLengthBalancedTitle": "Cân bằng",
   "onboardingReadingLengthBalancedDescription": "Ngữ cảnh sâu hơn",
   "onboardingReadingLengthPracticalCoachTitle": "Người hướng dẫn thực tế",
@@ -141,7 +133,6 @@
   "onboardingDatePickerDay": "Ngày",
   "onboardingDatePickerMonth": "Tháng",
   "onboardingDatePickerYear": "Năm",
-
   "loginTitle": "Đăng nhập",
   "loginSubtitle": "Chọn một cách để tiếp tục.",
   "loginContinueWithGoogle": "Tiếp tục với Google",
@@ -151,267 +142,923 @@
   "loginTermsRequired": "Vui lòng đồng ý Điều khoản để tiếp tục",
   "loginFailedGeneric": "Đăng nhập thất bại. Vui lòng thử lại.",
   "homeGreeting": "Xin chào, {name}!",
-  "@homeGreeting": {"description": "Lời chào cá nhân ở đầu màn hình Trang chủ", "placeholders": {"name": {"type": "String"}}},
+  "@homeGreeting": {
+    "description": "Lời chào cá nhân ở đầu màn hình Trang chủ",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "homeGreetingFallback": "Xin chào!",
-  "@homeGreetingFallback": {"description": "Lời chào Trang chủ khi chưa có tên hồ sơ"},
+  "@homeGreetingFallback": {
+    "description": "Lời chào Trang chủ khi chưa có tên hồ sơ"
+  },
   "homeTransitOverviewTitle": "Tổng quan vận trình",
-  "@homeTransitOverviewTitle": {"description": "Tiêu đề ruy-băng phía trên danh sách vận trình ở Trang chủ"},
+  "@homeTransitOverviewTitle": {
+    "description": "Tiêu đề ruy-băng phía trên danh sách vận trình ở Trang chủ"
+  },
   "homeTransitTitle": "{planet} ở {position}",
-  "@homeTransitTitle": {"description": "Tiêu đề thẻ vận trình ở Trang chủ: hành tinh nào đang ở đâu"},
+  "@homeTransitTitle": {
+    "description": "Tiêu đề thẻ vận trình ở Trang chủ: hành tinh nào đang ở đâu"
+  },
   "homeTransitReadingSignChange": "Bước vào cung mới",
-  "@homeTransitReadingSignChange": {"description": "Dòng luận giải của thẻ vận trình khi đổi cung"},
+  "@homeTransitReadingSignChange": {
+    "description": "Dòng luận giải của thẻ vận trình khi đổi cung"
+  },
   "homeTransitReadingNakshatraChange": "Bước vào nakshatra mới",
-  "@homeTransitReadingNakshatraChange": {"description": "Dòng luận giải của thẻ vận trình khi đổi nakshatra"},
+  "@homeTransitReadingNakshatraChange": {
+    "description": "Dòng luận giải của thẻ vận trình khi đổi nakshatra"
+  },
   "homeTransitReadingPadaChange": "Chuyển sang pada mới",
-  "@homeTransitReadingPadaChange": {"description": "Dòng luận giải của thẻ vận trình khi đổi pada"},
+  "@homeTransitReadingPadaChange": {
+    "description": "Dòng luận giải của thẻ vận trình khi đổi pada"
+  },
   "homeTransitReadingRetrograde": "Bắt đầu nghịch hành",
-  "@homeTransitReadingRetrograde": {"description": "Dòng luận giải của thẻ vận trình khi hành tinh nghịch hành"},
+  "@homeTransitReadingRetrograde": {
+    "description": "Dòng luận giải của thẻ vận trình khi hành tinh nghịch hành"
+  },
   "homeTransitReadingDirect": "Trở lại thuận hành",
-  "@homeTransitReadingDirect": {"description": "Dòng luận giải của thẻ vận trình khi hành tinh thuận hành trở lại"},
-  "homeTransitReadingUnknown": "Đang vận hành",
-  "@homeTransitReadingUnknown": {"description": "Dòng luận giải khi bản dựng này chưa biết loại sự kiện"},
+  "@homeTransitReadingDirect": {
+    "description": "Dòng luận giải của thẻ vận trình khi hành tinh thuận hành trở lại"
+  },
+  "homeTransitReadingUnknown": "Có thay đổi vận trình",
+  "@homeTransitReadingUnknown": {
+    "description": "Dòng luận giải khi bản dựng này chưa biết loại sự kiện"
+  },
   "homeTransitReadingWesternSignChange": "Bước vào {sign}",
-  "@homeTransitReadingWesternSignChange": {"description": "Dòng luận giải chế độ western khi đổi cung"},
+  "@homeTransitReadingWesternSignChange": {
+    "description": "Dòng luận giải chế độ western khi đổi cung"
+  },
   "homeTransitReadingWesternWithinSign": "Đang đi qua {sign}",
-  "@homeTransitReadingWesternWithinSign": {"description": "Dòng luận giải chế độ western cho sự kiện đổi nakshatra/pada — western không có khái niệm này nên báo là vẫn đang đi trong cung"},
+  "@homeTransitReadingWesternWithinSign": {
+    "description": "Dòng luận giải chế độ western cho sự kiện đổi nakshatra/pada — western không có khái niệm này nên báo là vẫn đang đi trong cung"
+  },
   "transitDetailEventMovementSign": "{planet} vừa chuyển từ {fromSign} sang {toSign}.",
-  "@transitDetailEventMovementSign": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "fromSign": {"type": "String"}, "toSign": {"type": "String"}}},
+  "@transitDetailEventMovementSign": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromSign": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
   "transitDetailEventMovementSignUnknown": "{planet} vừa bước vào {toSign}.",
-  "@transitDetailEventMovementSignUnknown": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "toSign": {"type": "String"}}},
+  "@transitDetailEventMovementSignUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toSign": {
+        "type": "String"
+      }
+    }
+  },
   "transitDetailEventMovementRetrograde": "{planet} vừa bắt đầu nghịch hành trong {sign}.",
-  "@transitDetailEventMovementRetrograde": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}}},
+  "@transitDetailEventMovementRetrograde": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
   "transitDetailEventMovementDirect": "{planet} vừa trở lại thuận hành trong {sign}.",
-  "@transitDetailEventMovementDirect": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}}},
-  "transitDetailEventMovementUnknown": "Đã ghi nhận thay đổi vận trình của {planet} trong {sign}.",
-  "@transitDetailEventMovementUnknown": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}}},
-  "transitDetailEventReadingUnknown": "Đã ghi nhận thay đổi vận trình của {planet} trong {sign}; loại sự kiện này chưa được nhận diện.",
-  "@transitDetailEventReadingUnknown": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}}},
+  "@transitDetailEventMovementDirect": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventMovementUnknown": "Đã ghi nhận một thay đổi của {planet} khi hành tinh này đang ở {sign}.",
+  "@transitDetailEventMovementUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingUnknown": "{planet} hiện đang ở {sign}. Hệ thống đã ghi nhận một thay đổi, nhưng loại sự kiện này chưa được nhận diện.",
+  "@transitDetailEventReadingUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
   "transitDetailEventMovementVedicNakshatra": "{planet} vừa chuyển từ nakshatra {fromNakshatra} sang {toNakshatra}.",
-  "@transitDetailEventMovementVedicNakshatra": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "fromNakshatra": {"type": "String"}, "toNakshatra": {"type": "String"}}},
+  "@transitDetailEventMovementVedicNakshatra": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
   "transitDetailEventMovementVedicNakshatraUnknown": "{planet} vừa bước vào nakshatra {toNakshatra}.",
-  "@transitDetailEventMovementVedicNakshatraUnknown": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "toNakshatra": {"type": "String"}}},
-  "transitDetailEventReadingVedicNakshatra": "{planet} đã đi từ {fromNakshatra} sang {toNakshatra} trong {sign}. Vẫn là cung này, nhưng điểm nhấn đã khác đi; bạn có thể từ từ để ý xem điều gì chạm tới mình.",
-  "@transitDetailEventReadingVedicNakshatra": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "fromNakshatra": {"type": "String"}, "toNakshatra": {"type": "String"}, "sign": {"type": "String"}}},
-  "transitDetailEventReadingVedicNakshatraUnknown": "{planet} đang ở {toNakshatra} trong {sign}. Nếu điều này khiến bạn chú ý, cứ xem nó gợi cho mình suy nghĩ gì.",
-  "@transitDetailEventReadingVedicNakshatraUnknown": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "toNakshatra": {"type": "String"}, "sign": {"type": "String"}}},
-  "transitDetailEventReadingVedicNakshatraRuler": "{toNakshatra} do {ruler} chủ quản; bạn có thể giữ chi tiết ấy trong đầu khi đọc sự chuyển dịch này.",
-  "@transitDetailEventReadingVedicNakshatraRuler": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"toNakshatra": {"type": "String"}, "ruler": {"type": "String"}}},
-  "transitDetailEventReadingVedicNakshatraPada": "{planet} cũng đã tới Pada {pada} của {toNakshatra}, một bước nhỏ hơn trong lần chuyển dịch này.",
-  "@transitDetailEventReadingVedicNakshatraPada": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "pada": {"type": "String"}, "toNakshatra": {"type": "String"}}},
+  "@transitDetailEventMovementVedicNakshatraUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatra": "{planet} đã chuyển từ {fromNakshatra} sang {toNakshatra} trong {sign}. Hành tinh vẫn ở cùng một cung, nhưng đã bước sang một nakshatra khác.",
+  "@transitDetailEventReadingVedicNakshatra": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromNakshatra": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraUnknown": "{planet} hiện đang ở nakshatra {toNakshatra} trong {sign}. Đây là vị trí nakshatra mới được ghi nhận trong quá cảnh hiện tại.",
+  "@transitDetailEventReadingVedicNakshatraUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraRuler": "{toNakshatra} do {ruler} chủ quản, bổ sung thêm một lớp bối cảnh cho lần chuyển dịch này.",
+  "@transitDetailEventReadingVedicNakshatraRuler": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "toNakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicNakshatraPada": "{planet} cũng đã tới Pada {pada} của {toNakshatra}, một phân đoạn nhỏ hơn bên trong nakshatra này.",
+  "@transitDetailEventReadingVedicNakshatraPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "pada": {
+        "type": "String"
+      },
+      "toNakshatra": {
+        "type": "String"
+      }
+    }
+  },
   "transitDetailEventMovementVedicPada": "{planet} vừa chuyển từ Pada {fromPada} sang Pada {toPada} của {nakshatra}.",
-  "@transitDetailEventMovementVedicPada": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "fromPada": {"type": "String"}, "toPada": {"type": "String"}, "nakshatra": {"type": "String"}}},
+  "@transitDetailEventMovementVedicPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
   "transitDetailEventMovementVedicPadaUnknown": "{planet} vừa bước vào Pada {toPada} của {nakshatra}.",
-  "@transitDetailEventMovementVedicPadaUnknown": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "toPada": {"type": "String"}, "nakshatra": {"type": "String"}}},
+  "@transitDetailEventMovementVedicPadaUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
   "transitDetailEventMovementVedicPadaNoNumber": "{planet} vừa chuyển Pada trong {nakshatra}.",
-  "@transitDetailEventMovementVedicPadaNoNumber": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "nakshatra": {"type": "String"}}},
-  "transitDetailEventReadingVedicPada": "{planet} đã chuyển từ Pada {fromPada} sang Pada {toPada} của {nakshatra} trong {sign}. Đây là một bước nhỏ trong cùng nakshatra; bạn có thể để ý xem chi tiết nào đang nổi bật với mình.",
-  "@transitDetailEventReadingVedicPada": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "fromPada": {"type": "String"}, "toPada": {"type": "String"}, "nakshatra": {"type": "String"}, "sign": {"type": "String"}}},
-  "transitDetailEventReadingVedicPadaUnknown": "{planet} vừa chuyển Pada của {nakshatra} trong {sign}, vẫn ở trong cùng một nakshatra.",
-  "@transitDetailEventReadingVedicPadaUnknown": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"planet": {"type": "String"}, "nakshatra": {"type": "String"}, "sign": {"type": "String"}}},
-  "transitDetailEventGuidance": "Quan sát điều đang thay đổi trong cách bạn cảm nhận hoặc phản ứng, và xem sự dịch chuyển này như một gợi ý để chiêm nghiệm.",
-  "transitDetailAspectReadingVedic": "{aspecting} ở {aspectingSign} chiếu Drishti thứ {house} tới {aspected} ở {aspectedSign}. Bạn có thể để ý điều {aspecting} gợi lên đang chạm tới điều {aspected} gợi lên ra sao; đây là một hướng chiếu, không phải hai phía hoán đổi cho nhau.",
-  "@transitDetailAspectReadingVedic": {"description": "Deterministic transit reading from structured partner data", "placeholders": {"aspecting": {"type": "String"}, "aspectingSign": {"type": "String"}, "house": {"type": "String"}, "aspected": {"type": "String"}, "aspectedSign": {"type": "String"}}},
+  "@transitDetailEventMovementVedicPadaNoNumber": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPada": "{planet} đã chuyển từ Pada {fromPada} sang Pada {toPada} của {nakshatra} trong {sign}. Đây là một thay đổi nhỏ hơn bên trong cùng một nakshatra.",
+  "@transitDetailEventReadingVedicPada": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPada": {
+        "type": "String"
+      },
+      "toPada": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicPadaUnknown": "{planet} vừa chuyển Pada của {nakshatra} trong {sign}, nhưng vẫn ở trong cùng một nakshatra.",
+  "@transitDetailEventReadingVedicPadaUnknown": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidance": "Hãy xem thay đổi này như một mốc để quan sát các chủ đề mà hành tinh đang làm nổi bật.",
+  "transitDetailAspectReadingVedic": "{aspecting} ở {aspectingSign} chiếu Drishti thứ {house} tới {aspected} ở {aspectedSign}. Mối liên hệ có hướng này làm nổi bật cách các chủ đề của {aspecting} chạm tới các chủ đề của {aspected}.",
+  "@transitDetailAspectReadingVedic": {
+    "description": "Deterministic transit reading from structured partner data",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "house": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
   "homeTransitTimingHours": "Còn hiệu lực {count} giờ",
   "transitDetailClose": "Đóng chi tiết vận trình",
-  "@transitDetailClose": {"description": "Nhãn trợ năng nút đóng bảng chi tiết vận trình"},
+  "@transitDetailClose": {
+    "description": "Nhãn trợ năng nút đóng bảng chi tiết vận trình"
+  },
   "transitDetailWesternNorthNode": "Nút Bắc",
   "transitDetailWesternSouthNode": "Nút Nam",
-  "transitDetailFocusSun": "mục tiêu và cách bạn thể hiện mình",
-  "transitDetailFocusMoon": "nhu cầu nghỉ ngơi và cảm giác an yên",
-  "transitDetailFocusMercury": "giao tiếp và những điều cần cân nhắc",
-  "transitDetailFocusVenus": "sự gần gũi và điều bạn coi trọng",
-  "transitDetailFocusMars": "năng lượng và cách bạn sử dụng nó",
-  "transitDetailFocusJupiter": "sự tò mò và cơ hội học hỏi",
-  "transitDetailFocusSaturn": "trách nhiệm và ranh giới của bạn",
-  "transitDetailFocusRahu": "điều đang thu hút bạn",
-  "transitDetailFocusKetu": "điều bạn muốn buông bớt",
-  "transitDetailFocusUranus": "thay đổi và nhu cầu tự chủ",
-  "transitDetailFocusNeptune": "ước mơ và những điều chưa rõ",
-  "transitDetailFocusPluto": "kiểm soát và thay đổi",
-  "transitDetailFocusUnknown": "những nhịp sinh hoạt quen thuộc",
+  "transitDetailFocusSun": "mục tiêu, sức sống và cách bạn thể hiện bản thân",
+  "transitDetailFocusMoon": "cảm xúc, nhu cầu an toàn và cách bạn phản ứng",
+  "transitDetailFocusMercury": "suy nghĩ, giao tiếp và cách bạn xử lý thông tin",
+  "transitDetailFocusVenus": "mối quan hệ, sự hài hòa và những điều bạn coi trọng",
+  "transitDetailFocusMars": "động lực, hành động và cách bạn sử dụng năng lượng",
+  "transitDetailFocusJupiter": "sự mở rộng, niềm tin và cách bạn tìm kiếm ý nghĩa",
+  "transitDetailFocusSaturn": "trách nhiệm, giới hạn và những điều cần được xây dựng bền vững",
+  "transitDetailFocusRahu": "khát vọng, sự chú ý và những trải nghiệm bạn muốn tiến tới",
+  "transitDetailFocusKetu": "sự buông bỏ, khoảng cách và những điều đã trở nên quen thuộc",
+  "transitDetailFocusUranus": "thay đổi, tự do và nhu cầu làm khác đi",
+  "transitDetailFocusNeptune": "trực giác, lý tưởng và những điều chưa thật sự rõ ràng",
+  "transitDetailFocusPluto": "chuyển hóa, quyền lực và những thay đổi sâu bên trong",
+  "transitDetailFocusUnknown": "những chủ đề đang được hành tinh này làm nổi bật",
   "transitDetailEventMovementWesternWithinSign": "{planet} vẫn đang đi qua {sign}.",
-  "@transitDetailEventMovementWesternWithinSign": {"description": "Tóm tắt sự kiện phân đoạn trong Western; không gọi nakshatra hoặc pada", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}}},
-  "transitDetailEventReadingWesternSignChange": "Khi {planet} đi qua {sign}, bạn có thể để ý {focus} trong những lựa chọn thường ngày. Cứ cho mình thời gian xem điều gì đang khác đi.",
-  "@transitDetailEventReadingWesternSignChange": {"description": "Góc nhìn Western khi đổi cung, không đưa ra dự báo cá nhân", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "focus": {"type": "String"}}},
-  "transitDetailEventReadingVedicSignChange": "{planet} đã đi vào {sign}. Có thể bạn sẽ nhìn {focus} theo một cách khác trước. Còn điều đó có ý nghĩa gì với bạn thì cần nhìn vào hoàn cảnh của chính mình.",
-  "@transitDetailEventReadingVedicSignChange": {"description": "Góc nhìn Vedic khi đổi cung, không giả định tác động nhà lá số", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "focus": {"type": "String"}}},
-  "transitDetailEventReadingWesternRetrograde": "{planet} bắt đầu chuyển động nghịch hành biểu kiến trong {sign}. Với {focus}, lúc này có thể phù hợp để xem lại điều còn dang dở thay vì vội quyết.",
-  "@transitDetailEventReadingWesternRetrograde": {"description": "Nghịch hành Western là chuyển động biểu kiến", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "focus": {"type": "String"}}},
-  "transitDetailEventReadingVedicRetrograde": "{planet} bắt đầu nghịch hành trong {sign}. Nếu {focus} đang làm bạn bận tâm, cứ dành thêm thời gian nhìn lại trước khi quyết định.",
-  "@transitDetailEventReadingVedicRetrograde": {"description": "Nghịch hành Vedic, không dự đoán kết quả cá nhân", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "focus": {"type": "String"}}},
-  "transitDetailEventReadingWesternDirect": "{planet} lại chuyển động thuận hành biểu kiến trong {sign}. Nếu {focus} từng khiến bạn phân vân, thử nhìn xem điều gì đã rõ ràng hơn.",
-  "@transitDetailEventReadingWesternDirect": {"description": "Thuận hành Western, không giả định đã có khó khăn", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "focus": {"type": "String"}}},
-  "transitDetailEventReadingVedicDirect": "{planet} lại thuận hành trong {sign}. Nếu đã có thời gian nghĩ về {focus}, bạn có thể xem lúc này mình muốn làm gì tiếp theo.",
-  "@transitDetailEventReadingVedicDirect": {"description": "Thuận hành Vedic, không đoán kết quả cá nhân", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "focus": {"type": "String"}}},
-  "transitDetailEventReadingWesternWithinSign": "{planet} vẫn đang đi qua {sign}. Nếu {focus} đang là điều bạn nghĩ tới, thử để ý xem điều gì vẫn như cũ và điều gì đã khác đi một chút.",
-  "@transitDetailEventReadingWesternWithinSign": {"description": "Sự kiện phân đoạn từ đối tác chỉ xác nhận cung, không tính phân đoạn Western", "placeholders": {"planet": {"type": "String"}, "sign": {"type": "String"}, "focus": {"type": "String"}}},
-  "transitDetailEventGuidanceRetrograde": "Có điều gì bạn muốn nhìn lại kỹ hơn, thay vì vội đi tiếp?",
-  "transitDetailEventGuidanceDirect": "Bạn đã sẵn sàng tiếp tục cuộc trò chuyện hoặc việc từng bỏ dở chưa?",
-  "transitDetailEventGuidanceWesternWithinSign": "Thử nhận ra điều vẫn ổn định giữa những thay đổi nhỏ.",
-  "transitDetailEventGuidanceVedicNakshatra": "Để ý sự thay đổi tinh tế, nhưng đừng coi đó là lời dự báo dành riêng cho bạn.",
-  "transitDetailEventGuidanceVedicPada": "Chi tiết nhỏ nào đang đáng để bạn lưu tâm?",
-  "transitDetailEventGuidanceUnknown": "Nếu điều này khiến bạn chú ý, hãy bắt đầu từ những gì mình thật sự quan sát được.",
-  "transitDetailAspectReadingWesternJupiterMoon": "Khi {aspecting} ở {aspectingSign} hướng về {aspected} ở {aspectedSign}, bạn có thể muốn mở rộng góc nhìn và tìm ý nghĩa trong những điều mình đang cảm thấy. Hãy cho cảm xúc ấy thêm chút bao dung.",
-  "@transitDetailAspectReadingWesternJupiterMoon": {"description": "Nội dung quan hệ Sao Mộc chiếu Mặt Trăng, không dùng lời khuyên góc chiếu chung", "placeholders": {"aspecting": {"type": "String"}, "aspectingSign": {"type": "String"}, "aspected": {"type": "String"}, "aspectedSign": {"type": "String"}}},
-  "transitDetailAspectReadingVedicJupiterMoon": "{aspecting} ở {aspectingSign} chiếu Drishti thứ 9 tới {aspected} ở {aspectedSign}. Mong muốn nhìn xa hơn có thể chạm vào điều bạn đang cảm thấy; cứ cho cả hai một chút không gian trước khi tự rút ra ý nghĩa.",
-  "@transitDetailAspectReadingVedicJupiterMoon": {"description": "Quan hệ có hướng từ Sao Mộc tới Mặt Trăng", "placeholders": {"aspecting": {"type": "String"}, "aspectingSign": {"type": "String"}, "aspected": {"type": "String"}, "aspectedSign": {"type": "String"}}},
-  "transitDetailAspectSubjects": "Bạn có thể để ý {castingFocus} đang gặp {receivingFocus} ở đâu trong đời sống của mình.",
-  "@transitDetailAspectSubjects": {"description": "Chủ đề của hai hành tinh, nối sau quan hệ quan sát được mà không đoán kết quả cá nhân", "placeholders": {"castingFocus": {"type": "String"}, "receivingFocus": {"type": "String"}}},
-  "transitDetailAspectGuidanceJupiterMoon": "Nếu có cảm xúc nào đang khiến bạn bận lòng, thử mở rộng góc nhìn trước khi phản ứng với chính mình hoặc người khác.",
-  "transitDetailAspectMethodNote": "Tên góc chiếu phương Tây ở đây được quy đổi từ Drishti, không tính trực tiếp theo kinh độ hành tinh. Hai hệ dùng cách tính khác nhau.",
-  "transitDetailAspectReadingWesternConjunction": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} cùng gợi lên một mối bận tâm. Hai điều ấy có thể gần nhau hơn bạn nghĩ, dù bạn chưa cần quyết định sẽ làm gì với chúng.",
-  "transitDetailAspectReadingWesternSextile": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} mở ra dịp để bạn thử đặt hai điều mình quan tâm cạnh nhau. Biết đâu cách kết hợp đơn giản lại phù hợp hơn bạn nghĩ.",
-  "transitDetailAspectReadingWesternSquare": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} gợi ra hai nhu cầu có thể chưa dễ đi cùng nhau. Nếu thấy vướng, bạn không cần giải quyết ngay; thử gọi tên từng phía trước đã.",
-  "transitDetailAspectReadingWesternTrine": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} có thể gợi ra cảm giác hai điều đang hỗ trợ nhau. Nếu thấy mọi thứ dễ thở hơn một chút, bạn có thể đón nhận mà không cần vội biến nó thành kế hoạch lớn.",
-  "transitDetailAspectReadingWesternOpposition": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} có thể khiến bạn thấy mình đang đứng giữa hai điều đều quan trọng. Cứ nghe cả hai phía trước khi quyết định điều gì cần ưu tiên.",
-  "transitDetailAspectReadingWesternQuincunx": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} gợi ra hai nhịp không hẳn khớp nhau. Thay vì ép chúng đi cùng tốc độ, bạn có thể thử chỉnh một việc nhỏ trước.",
-  "transitDetailAspectReadingWesternUnknown": "{aspecting} đang ở {aspectingSign}, còn {aspected} ở {aspectedSign}. Bạn có thể nhìn xem hai mối bận tâm này đi cùng nhau thế nào, không cần vội gọi tên sự kết hợp ấy.",
-  "@transitDetailAspectReadingWesternConjunction": {"description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ", "placeholders": {"aspecting": {"type": "String"}, "aspectingSign": {"type": "String"}, "aspected": {"type": "String"}, "aspectedSign": {"type": "String"}}},
-  "@transitDetailAspectReadingWesternSextile": {"description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ", "placeholders": {"aspecting": {"type": "String"}, "aspectingSign": {"type": "String"}, "aspected": {"type": "String"}, "aspectedSign": {"type": "String"}}},
-  "@transitDetailAspectReadingWesternSquare": {"description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ", "placeholders": {"aspecting": {"type": "String"}, "aspectingSign": {"type": "String"}, "aspected": {"type": "String"}, "aspectedSign": {"type": "String"}}},
-  "@transitDetailAspectReadingWesternTrine": {"description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ", "placeholders": {"aspecting": {"type": "String"}, "aspectingSign": {"type": "String"}, "aspected": {"type": "String"}, "aspectedSign": {"type": "String"}}},
-  "@transitDetailAspectReadingWesternOpposition": {"description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ", "placeholders": {"aspecting": {"type": "String"}, "aspectingSign": {"type": "String"}, "aspected": {"type": "String"}, "aspectedSign": {"type": "String"}}},
-  "@transitDetailAspectReadingWesternQuincunx": {"description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ", "placeholders": {"aspecting": {"type": "String"}, "aspectingSign": {"type": "String"}, "aspected": {"type": "String"}, "aspectedSign": {"type": "String"}}},
-  "@transitDetailAspectReadingWesternUnknown": {"description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ", "placeholders": {"aspecting": {"type": "String"}, "aspectingSign": {"type": "String"}, "aspected": {"type": "String"}, "aspectedSign": {"type": "String"}}},
-  "transitDetailAspectGuidanceVedic": "Khi {aspecting} hướng về {aspected}, bạn đang để tâm đến điều gì nhiều hơn?",
-  "@transitDetailAspectGuidanceVedic": {"description": "Gợi ý theo cặp hành tinh có hướng chiếu", "placeholders": {"aspecting": {"type": "String"}, "aspected": {"type": "String"}}},
-  "transitDetailAspectGuidanceWestern": "Giữa điều {aspecting} và {aspected} gợi nhắc, bạn muốn dành thêm chỗ cho điều gì hôm nay?",
-  "@transitDetailAspectGuidanceWestern": {"description": "Gợi ý theo cặp hành tinh cụ thể, không dùng câu cân bằng chung", "placeholders": {"aspecting": {"type": "String"}, "aspected": {"type": "String"}}},
+  "@transitDetailEventMovementWesternWithinSign": {
+    "description": "Tóm tắt sự kiện phân đoạn trong Western; không gọi nakshatra hoặc pada",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternSignChange": "{planet} đã đi vào {sign}, đưa các chủ đề về {focus} sang một bối cảnh mới.",
+  "@transitDetailEventReadingWesternSignChange": {
+    "description": "Góc nhìn Western khi đổi cung, không đưa ra dự báo cá nhân",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicSignChange": "{planet} đã đi vào {sign}, mở ra một bối cảnh mới cho các chủ đề về {focus}.",
+  "@transitDetailEventReadingVedicSignChange": {
+    "description": "Góc nhìn Vedic khi đổi cung, không giả định tác động nhà lá số",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternRetrograde": "{planet} bắt đầu nghịch hành trong {sign}, đưa các chủ đề về {focus} trở lại để được nhìn kỹ hơn.",
+  "@transitDetailEventReadingWesternRetrograde": {
+    "description": "Nghịch hành Western là chuyển động biểu kiến",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicRetrograde": "{planet} bắt đầu nghịch hành trong {sign}, làm nổi bật lại các chủ đề về {focus} để được xem xét kỹ hơn.",
+  "@transitDetailEventReadingVedicRetrograde": {
+    "description": "Nghịch hành Vedic, không dự đoán kết quả cá nhân",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternDirect": "{planet} trở lại thuận hành trong {sign}, đánh dấu một nhịp chuyển mới cho các chủ đề về {focus}.",
+  "@transitDetailEventReadingWesternDirect": {
+    "description": "Thuận hành Western, không giả định đã có khó khăn",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingVedicDirect": "{planet} trở lại thuận hành trong {sign}, đưa các chủ đề về {focus} sang một nhịp chuyển mới.",
+  "@transitDetailEventReadingVedicDirect": {
+    "description": "Thuận hành Vedic, không đoán kết quả cá nhân",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventReadingWesternWithinSign": "{planet} vẫn đang đi qua {sign}. Các chủ đề về {focus} vẫn nằm trong cùng bối cảnh cung, nhưng điểm nhấn của quá cảnh đã dịch chuyển nhẹ.",
+  "@transitDetailEventReadingWesternWithinSign": {
+    "description": "Sự kiện phân đoạn từ đối tác chỉ xác nhận cung, không tính phân đoạn Western",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventGuidanceRetrograde": "Có điều gì thuộc chủ đề này đáng để bạn nhìn lại kỹ hơn lúc này không?",
+  "transitDetailEventGuidanceDirect": "Có điều gì thuộc chủ đề này đã sẵn sàng để bạn tiếp tục?",
+  "transitDetailEventGuidanceWesternWithinSign": "Bạn có nhận ra thay đổi tinh tế nào trong cùng một chủ đề không?",
+  "transitDetailEventGuidanceVedicNakshatra": "Hãy để ý sự thay đổi về điểm nhấn khi hành tinh bước sang nakshatra mới.",
+  "transitDetailEventGuidanceVedicPada": "Chi tiết nhỏ nào trong chủ đề này đang đáng để bạn chú ý hơn?",
+  "transitDetailEventGuidanceUnknown": "Hãy bắt đầu từ điều bạn thực sự quan sát được, thay vì vội gán ý nghĩa cho một sự kiện chưa rõ loại.",
+  "transitDetailAspectReadingWesternJupiterMoon": "{aspecting} ở {aspectingSign} đang hướng ảnh hưởng tới {aspected} ở {aspectedSign}. Chủ đề mở rộng góc nhìn, niềm tin và ý nghĩa của {aspecting} đang gặp cảm xúc và phản ứng nội tâm của {aspected}.",
+  "@transitDetailAspectReadingWesternJupiterMoon": {
+    "description": "Nội dung quan hệ Sao Mộc chiếu Mặt Trăng, không dùng lời khuyên góc chiếu chung",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectReadingVedicJupiterMoon": "{aspecting} ở {aspectingSign} chiếu Drishti thứ 9 tới {aspected} ở {aspectedSign}. Chủ đề mở rộng góc nhìn, niềm tin và ý nghĩa của {aspecting} đang hướng tới cảm xúc và phản ứng nội tâm của {aspected}.",
+  "@transitDetailAspectReadingVedicJupiterMoon": {
+    "description": "Quan hệ có hướng từ Sao Mộc tới Mặt Trăng",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectSubjects": "Ở đây, {castingFocus} đang được đặt trong mối liên hệ với {receivingFocus}.",
+  "@transitDetailAspectSubjects": {
+    "description": "Chủ đề của hai hành tinh, nối sau quan hệ quan sát được mà không đoán kết quả cá nhân",
+    "placeholders": {
+      "castingFocus": {
+        "type": "String"
+      },
+      "receivingFocus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceJupiterMoon": "Một góc nhìn rộng hơn có giúp bạn hiểu rõ cảm xúc hiện tại hơn không?",
+  "transitDetailAspectMethodNote": "Tên góc chiếu phương Tây là nhãn tương đương được quy đổi từ Drishti, không phải góc được tính trực tiếp từ kinh độ của hai hành tinh.",
+  "transitDetailAspectReadingWesternConjunction": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
+  "transitDetailAspectReadingWesternSextile": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
+  "transitDetailAspectReadingWesternSquare": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
+  "transitDetailAspectReadingWesternTrine": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
+  "transitDetailAspectReadingWesternOpposition": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
+  "transitDetailAspectReadingWesternQuincunx": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
+  "transitDetailAspectReadingWesternUnknown": "{aspecting} đang ở {aspectingSign}, còn {aspected} ở {aspectedSign}. Mối liên hệ giữa hai hành tinh này hiện chưa có nhãn tương đương phương Tây được nhận diện.",
+  "@transitDetailAspectReadingWesternConjunction": {
+    "description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSextile": {
+    "description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternSquare": {
+    "description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternTrine": {
+    "description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternOpposition": {
+    "description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternQuincunx": {
+    "description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "@transitDetailAspectReadingWesternUnknown": {
+    "description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspectingSign": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      },
+      "aspectedSign": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceVedic": "Khi {aspecting} chiếu tới {aspected}, chủ đề của hai hành tinh này đang gợi cho bạn điều gì?",
+  "@transitDetailAspectGuidanceVedic": {
+    "description": "Gợi ý theo cặp hành tinh có hướng chiếu",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailAspectGuidanceWestern": "Khi đặt chủ đề của {aspecting} cạnh {aspected}, điều gì đang nổi bật với bạn hơn?",
+  "@transitDetailAspectGuidanceWestern": {
+    "description": "Gợi ý theo cặp hành tinh cụ thể, không dùng câu cân bằng chung",
+    "placeholders": {
+      "aspecting": {
+        "type": "String"
+      },
+      "aspected": {
+        "type": "String"
+      }
+    }
+  },
   "transitDetailReadingLabel": "Luận giải vận trình",
   "transitDetailGuidanceLabel": "Gợi ý chiêm nghiệm",
-  "@homeTransitTimingHours": {"description": "Thời gian còn lại ở cuối thẻ vận trình, tính theo giờ"},
+  "@homeTransitTimingHours": {
+    "description": "Thời gian còn lại ở cuối thẻ vận trình, tính theo giờ"
+  },
   "homeTransitTimingMinutes": "Còn hiệu lực {count} phút",
-  "@homeTransitTimingMinutes": {"description": "Thời gian còn lại ở cuối thẻ vận trình khi dưới một giờ"},
+  "@homeTransitTimingMinutes": {
+    "description": "Thời gian còn lại ở cuối thẻ vận trình khi dưới một giờ"
+  },
   "homeTransitTimingEnded": "Vừa kết thúc",
-  "@homeTransitTimingEnded": {"description": "Nhãn cuối thẻ vận trình khi khoảng hiệu lực đã đóng"},
+  "@homeTransitTimingEnded": {
+    "description": "Nhãn cuối thẻ vận trình khi khoảng hiệu lực đã đóng"
+  },
   "homeTransitAspectWesternConjunction": "{aspecting} trùng tụ {aspected}",
-  "@homeTransitAspectWesternConjunction": {"description": "Tiêu đề thẻ góc chiếu ở chế độ western. Cách gọi western do backend suy ra từ nhà Drishti, không phải tính theo hoàng kinh"},
+  "@homeTransitAspectWesternConjunction": {
+    "description": "Tiêu đề thẻ góc chiếu ở chế độ western. Cách gọi western do backend suy ra từ nhà Drishti, không phải tính theo hoàng kinh"
+  },
   "homeTransitAspectWesternSextile": "{aspecting} lục hợp {aspected}",
-  "@homeTransitAspectWesternSextile": {"description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 60 độ"},
+  "@homeTransitAspectWesternSextile": {
+    "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 60 độ"
+  },
   "homeTransitAspectWesternSquare": "{aspecting} vuông góc {aspected}",
-  "@homeTransitAspectWesternSquare": {"description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 90 độ"},
+  "@homeTransitAspectWesternSquare": {
+    "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 90 độ"
+  },
   "homeTransitAspectWesternTrine": "{aspecting} tam hợp {aspected}",
-  "@homeTransitAspectWesternTrine": {"description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 120 độ"},
+  "@homeTransitAspectWesternTrine": {
+    "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 120 độ"
+  },
   "homeTransitAspectWesternOpposition": "{aspecting} đối đỉnh {aspected}",
-  "@homeTransitAspectWesternOpposition": {"description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 180 độ"},
-  "homeTransitAspectWesternQuincunx": "{aspecting} quincunx {aspected}",
-  "@homeTransitAspectWesternQuincunx": {"description": "Tiêu đề thẻ góc chiếu chế độ western cho Drishti nhà 8 — western không có góc chính tương ứng, họ quincunx 150 độ là gần nhất"},
+  "@homeTransitAspectWesternOpposition": {
+    "description": "Tiêu đề thẻ góc chiếu chế độ western cho góc tương đương 180 độ"
+  },
+  "homeTransitAspectWesternQuincunx": "{aspecting} bán xung {aspected}",
+  "@homeTransitAspectWesternQuincunx": {
+    "description": "Tiêu đề thẻ góc chiếu chế độ western cho Drishti nhà 8 — western không có góc chính tương ứng, họ quincunx 150 độ là gần nhất"
+  },
   "homeTransitAspectWesternUnknown": "{aspecting} chiếu {aspected}",
-  "@homeTransitAspectWesternUnknown": {"description": "Tiêu đề thẻ góc chiếu chế độ western khi backend chưa quy được nhà Drishti sang góc western. Vẫn hiển thị được thay vì bỏ trống dòng"},
+  "@homeTransitAspectWesternUnknown": {
+    "description": "Tiêu đề thẻ góc chiếu chế độ western khi backend chưa quy được nhà Drishti sang góc western. Vẫn hiển thị được thay vì bỏ trống dòng"
+  },
   "homeTransitAspectWesternSubtitle": "{aspectingSign} ↔ {aspectedSign}",
-  "@homeTransitAspectWesternSubtitle": {"description": "Dòng thứ hai của thẻ góc chiếu chế độ western: hai cung liên quan"},
+  "@homeTransitAspectWesternSubtitle": {
+    "description": "Dòng thứ hai của thẻ góc chiếu chế độ western: hai cung liên quan"
+  },
   "homeTransitAspectWesternPeak": "Mạnh nhất lúc {time}",
-  "@homeTransitAspectWesternPeak": {"description": "Nhãn cuối thẻ góc chiếu chế độ western. Cố ý không dùng chữ 'chính xác': mốc thời gian này là thời điểm Drishti chính xác của engine đối tác, không phải thời điểm chính xác của một góc chiếu western tính theo độ"},
-  "homeTransitAspectVedicTitle": "{aspecting} chiếu {aspected} theo góc chiếu thứ {ordinal}",
-  "@homeTransitAspectVedicTitle": {"description": "Tiêu đề thẻ góc chiếu ở chế độ vedic. Tiếng Việt dùng số thường vì dấu hiệu thứ tự nằm ở chữ 'thứ' phía trước"},
+  "@homeTransitAspectWesternPeak": {
+    "description": "Nhãn cuối thẻ góc chiếu chế độ western. Cố ý không dùng chữ 'chính xác': mốc thời gian này là thời điểm Drishti chính xác của engine đối tác, không phải thời điểm chính xác của một góc chiếu western tính theo độ"
+  },
+  "homeTransitAspectVedicTitle": "{aspecting} chiếu Drishti thứ {ordinal} tới {aspected}",
+  "@homeTransitAspectVedicTitle": {
+    "description": "Tiêu đề thẻ góc chiếu ở chế độ vedic. Tiếng Việt dùng số thường vì dấu hiệu thứ tự nằm ở chữ 'thứ' phía trước"
+  },
   "homeTransitAspectVedicSubtitle": "{aspecting} ở {aspectingSign} · {aspected} ở {aspectedSign}",
-  "@homeTransitAspectVedicSubtitle": {"description": "Dòng thứ hai của thẻ góc chiếu chế độ vedic: vị trí từng hành tinh. Nêu riêng từng hành tinh vì Drishti có chiều"},
+  "@homeTransitAspectVedicSubtitle": {
+    "description": "Dòng thứ hai của thẻ góc chiếu chế độ vedic: vị trí từng hành tinh. Nêu riêng từng hành tinh vì Drishti có chiều"
+  },
   "homeTransitAspectVedicExact": "Chính xác lúc {time}",
-  "@homeTransitAspectVedicExact": {"description": "Nhãn cuối thẻ góc chiếu chế độ vedic. Dùng 'chính xác' được vì engine đối tác định nghĩa đây là thời điểm Drishti chính xác"},
+  "@homeTransitAspectVedicExact": {
+    "description": "Nhãn cuối thẻ góc chiếu chế độ vedic. Dùng 'chính xác' được vì engine đối tác định nghĩa đây là thời điểm Drishti chính xác"
+  },
   "astrologyPlanetSun": "Mặt Trời",
-  "@astrologyPlanetSun": {"description": "Tên Mặt Trời trong nội dung chiêm tinh"},
+  "@astrologyPlanetSun": {
+    "description": "Tên Mặt Trời trong nội dung chiêm tinh"
+  },
   "astrologyPlanetMoon": "Mặt Trăng",
-  "@astrologyPlanetMoon": {"description": "Tên Mặt Trăng trong nội dung chiêm tinh"},
+  "@astrologyPlanetMoon": {
+    "description": "Tên Mặt Trăng trong nội dung chiêm tinh"
+  },
   "astrologyPlanetMercury": "Sao Thủy",
-  "@astrologyPlanetMercury": {"description": "Tên Sao Thủy trong nội dung chiêm tinh"},
+  "@astrologyPlanetMercury": {
+    "description": "Tên Sao Thủy trong nội dung chiêm tinh"
+  },
   "astrologyPlanetVenus": "Sao Kim",
-  "@astrologyPlanetVenus": {"description": "Tên Sao Kim trong nội dung chiêm tinh"},
+  "@astrologyPlanetVenus": {
+    "description": "Tên Sao Kim trong nội dung chiêm tinh"
+  },
   "astrologyPlanetMars": "Sao Hỏa",
-  "@astrologyPlanetMars": {"description": "Tên Sao Hỏa trong nội dung chiêm tinh"},
+  "@astrologyPlanetMars": {
+    "description": "Tên Sao Hỏa trong nội dung chiêm tinh"
+  },
   "astrologyPlanetJupiter": "Sao Mộc",
-  "@astrologyPlanetJupiter": {"description": "Tên Sao Mộc trong nội dung chiêm tinh"},
+  "@astrologyPlanetJupiter": {
+    "description": "Tên Sao Mộc trong nội dung chiêm tinh"
+  },
   "astrologyPlanetSaturn": "Sao Thổ",
-  "@astrologyPlanetSaturn": {"description": "Tên Sao Thổ trong nội dung chiêm tinh"},
+  "@astrologyPlanetSaturn": {
+    "description": "Tên Sao Thổ trong nội dung chiêm tinh"
+  },
   "astrologyPlanetRahu": "Rahu",
-  "@astrologyPlanetRahu": {"description": "Tên la hầu (bắc giao điểm mặt trăng). Engine vedic trả về thường xuyên"},
+  "@astrologyPlanetRahu": {
+    "description": "Tên la hầu (bắc giao điểm mặt trăng). Engine vedic trả về thường xuyên"
+  },
   "astrologyPlanetKetu": "Ketu",
-  "@astrologyPlanetKetu": {"description": "Tên kế đô (nam giao điểm mặt trăng)"},
+  "@astrologyPlanetKetu": {
+    "description": "Tên kế đô (nam giao điểm mặt trăng)"
+  },
   "astrologyPlanetUranus": "Sao Thiên Vương",
-  "@astrologyPlanetUranus": {"description": "Tên Sao Thiên Vương trong nội dung chiêm tinh"},
+  "@astrologyPlanetUranus": {
+    "description": "Tên Sao Thiên Vương trong nội dung chiêm tinh"
+  },
   "astrologyPlanetNeptune": "Sao Hải Vương",
-  "@astrologyPlanetNeptune": {"description": "Tên Sao Hải Vương trong nội dung chiêm tinh"},
+  "@astrologyPlanetNeptune": {
+    "description": "Tên Sao Hải Vương trong nội dung chiêm tinh"
+  },
   "astrologyPlanetPluto": "Sao Diêm Vương",
-  "@astrologyPlanetPluto": {"description": "Tên Sao Diêm Vương trong nội dung chiêm tinh"},
+  "@astrologyPlanetPluto": {
+    "description": "Tên Sao Diêm Vương trong nội dung chiêm tinh"
+  },
   "astrologyPlanetUnknown": "Một thiên thể",
-  "@astrologyPlanetUnknown": {"description": "Tên thay thế cho thiên thể bản dựng này chưa biết. Engine đối tác sở hữu tập giá trị đó nên thiên thể mới vẫn phải hiển thị được"},
+  "@astrologyPlanetUnknown": {
+    "description": "Tên thay thế cho thiên thể bản dựng này chưa biết. Engine đối tác sở hữu tập giá trị đó nên thiên thể mới vẫn phải hiển thị được"
+  },
   "zodiacSignAries": "Bạch Dương",
-  "@zodiacSignAries": {"description": "Tên cung Bạch Dương"},
+  "@zodiacSignAries": {
+    "description": "Tên cung Bạch Dương"
+  },
   "zodiacSignTaurus": "Kim Ngưu",
-  "@zodiacSignTaurus": {"description": "Tên cung Kim Ngưu"},
+  "@zodiacSignTaurus": {
+    "description": "Tên cung Kim Ngưu"
+  },
   "zodiacSignGemini": "Song Tử",
-  "@zodiacSignGemini": {"description": "Tên cung Song Tử"},
+  "@zodiacSignGemini": {
+    "description": "Tên cung Song Tử"
+  },
   "zodiacSignCancer": "Cự Giải",
-  "@zodiacSignCancer": {"description": "Tên cung Cự Giải"},
+  "@zodiacSignCancer": {
+    "description": "Tên cung Cự Giải"
+  },
   "zodiacSignLeo": "Sư Tử",
-  "@zodiacSignLeo": {"description": "Tên cung Sư Tử"},
+  "@zodiacSignLeo": {
+    "description": "Tên cung Sư Tử"
+  },
   "zodiacSignVirgo": "Xử Nữ",
-  "@zodiacSignVirgo": {"description": "Tên cung Xử Nữ"},
+  "@zodiacSignVirgo": {
+    "description": "Tên cung Xử Nữ"
+  },
   "zodiacSignLibra": "Thiên Bình",
-  "@zodiacSignLibra": {"description": "Tên cung Thiên Bình"},
+  "@zodiacSignLibra": {
+    "description": "Tên cung Thiên Bình"
+  },
   "zodiacSignScorpio": "Bọ Cạp",
-  "@zodiacSignScorpio": {"description": "Tên cung Bọ Cạp"},
+  "@zodiacSignScorpio": {
+    "description": "Tên cung Bọ Cạp"
+  },
   "zodiacSignSagittarius": "Nhân Mã",
-  "@zodiacSignSagittarius": {"description": "Tên cung Nhân Mã"},
+  "@zodiacSignSagittarius": {
+    "description": "Tên cung Nhân Mã"
+  },
   "zodiacSignCapricorn": "Ma Kết",
-  "@zodiacSignCapricorn": {"description": "Tên cung Ma Kết"},
+  "@zodiacSignCapricorn": {
+    "description": "Tên cung Ma Kết"
+  },
   "zodiacSignAquarius": "Bảo Bình",
-  "@zodiacSignAquarius": {"description": "Tên cung Bảo Bình"},
+  "@zodiacSignAquarius": {
+    "description": "Tên cung Bảo Bình"
+  },
   "zodiacSignPisces": "Song Ngư",
-  "@zodiacSignPisces": {"description": "Tên cung Song Ngư"},
+  "@zodiacSignPisces": {
+    "description": "Tên cung Song Ngư"
+  },
   "zodiacSignUnknown": "cung của mình",
-  "@zodiacSignUnknown": {"description": "Tên thay thế cho cung bản dựng này chưa biết. Diễn đạt để đọc tự nhiên trong 'Mặt Trăng ở {sign}'"},
+  "@zodiacSignUnknown": {
+    "description": "Tên thay thế cho cung bản dựng này chưa biết. Diễn đạt để đọc tự nhiên trong 'Mặt Trăng ở {sign}'"
+  },
   "homeRectificationCtaTitle": "Dò lại giờ sinh",
-  "@homeRectificationCtaTitle": {"description": "Tiêu đề thẻ Trang chủ mở luồng dò lại giờ sinh"},
+  "@homeRectificationCtaTitle": {
+    "description": "Tiêu đề thẻ Trang chủ mở luồng dò lại giờ sinh"
+  },
   "homeRectificationCtaSubtitle": "Cập nhật giờ sinh",
-  "@homeRectificationCtaSubtitle": {"description": "Mô tả của thẻ kêu gọi dò lại giờ sinh ở Trang chủ"},
+  "@homeRectificationCtaSubtitle": {
+    "description": "Mô tả của thẻ kêu gọi dò lại giờ sinh ở Trang chủ"
+  },
   "homeRectificationQuotaBlockedTitle": "Đã hết lượt dò giờ sinh tháng này",
   "homeRectificationQuotaBlockedDescription": "Bạn đã dùng hết lượt dò lại giờ sinh trong tháng này. Bạn có thể dò lại vào lúc {time} ngày {date}.",
   "lifeMap": "Bản đồ cuộc đời",
-  "@lifeMap": {"description": "Tiêu đề của Life Map"},
+  "@lifeMap": {
+    "description": "Tiêu đề của Life Map"
+  },
   "overview": "Tổng quan",
-  "@overview": {"description": "Tab tổng quan của Life Map"},
-  
+  "@overview": {
+    "description": "Tab tổng quan của Life Map"
+  },
   "notificationScreenTitle": "Phản hồi niêm phong",
-  "@notificationScreenTitle": {"description": "Tiêu đề trung tâm thông báo và nhãn trợ năng của chuông"},
+  "@notificationScreenTitle": {
+    "description": "Tiêu đề trung tâm thông báo và nhãn trợ năng của chuông"
+  },
   "notificationScreenEmpty": "Chưa có phản hồi niêm phong",
-  "@notificationScreenEmpty": {"description": "Trạng thái trống của trung tâm thông báo"},
+  "@notificationScreenEmpty": {
+    "description": "Trạng thái trống của trung tâm thông báo"
+  },
   "notificationNew": "Mới",
-  "@notificationNew": {"description": "Nhãn của thư Ask chưa mở trong trung tâm thông báo"},
+  "@notificationNew": {
+    "description": "Nhãn của thư Ask chưa mở trong trung tâm thông báo"
+  },
   "notificationElapsedMinutes": "{count} phút",
   "@notificationElapsedMinutes": {
     "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài phút trong trung tâm thông báo",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "notificationElapsedHours": "{count} giờ",
   "@notificationElapsedHours": {
     "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài giờ trong trung tâm thông báo",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "notificationElapsedDays": "{count} ngày",
   "@notificationElapsedDays": {
     "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài ngày trong trung tâm thông báo",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "notificationElapsedWeeks": "{count} tuần",
   "@notificationElapsedWeeks": {
     "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài tuần trong trung tâm thông báo",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "notificationElapsedMonths": "{count} tháng",
   "@notificationElapsedMonths": {
     "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài tháng trong trung tâm thông báo",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "notificationElapsedYears": "{count} năm",
   "@notificationElapsedYears": {
     "description": "Thời gian tương đối cho phản hồi niêm phong được tạo cách đây vài năm trong trung tâm thông báo",
-    "placeholders": {"count": {"type": "int"}}
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "notificationDetailBannerLabel": "Chi tiết thông báo",
-  "@notificationDetailBannerLabel": {"description": "Tiêu đề trên dải ruy băng ở đầu bottom sheet chi tiết thông báo"},
+  "@notificationDetailBannerLabel": {
+    "description": "Tiêu đề trên dải ruy băng ở đầu bottom sheet chi tiết thông báo"
+  },
   "notificationDetailClose": "Đóng",
-  "@notificationDetailClose": {"description": "Nhãn trợ năng cho nút đóng trên bottom sheet chi tiết thông báo"},
-
+  "@notificationDetailClose": {
+    "description": "Nhãn trợ năng cho nút đóng trên bottom sheet chi tiết thông báo"
+  },
   "paywallTitle": "Nâng cấp Premium",
   "paywallBenefit1Title": "Truy cập không giới hạn",
   "paywallBenefit1Description": "Sử dụng mọi tính năng không giới hạn.",
@@ -461,7 +1108,6 @@
   "apiErrorConflict": "Thao tác này không phù hợp với trạng thái hiện tại. Vui lòng tải lại và thử lại.",
   "apiErrorLocked": "Thao tác này đang tạm thời bị khóa. Vui lòng thử lại sau.",
   "apiErrorNoPurchases": "Bạn chưa có giao dịch nào.",
-
   "apiErrorAuthInvalidSession": "Phiên hiện tại không còn hợp lệ. Vui lòng thử lại.",
   "apiErrorAuthIdentityConflict": "Phương thức đăng nhập này đã được liên kết với một tài khoản khác.",
   "apiErrorAuthAccessRestricted": "Tài khoản của bạn hiện không thể truy cập tính năng này.",
@@ -471,7 +1117,6 @@
   "apiErrorAuthAccountUnavailable": "Tài khoản không còn khả dụng. Vui lòng đăng nhập lại.",
   "apiErrorAuthProviderAlreadyLinked": "Tài khoản mạng xã hội này đã được liên kết với một tài khoản khác.",
   "apiErrorAuthLastSignInMethod": "Bạn không thể xóa phương thức đăng nhập duy nhất. Hãy thêm một phương thức đăng nhập khác trước.",
-
   "apiErrorPaymentUnsupported": "Phương thức thanh toán này hiện chưa được hỗ trợ.",
   "apiErrorPaymentInvalidReceipt": "Không thể xác minh giao dịch này. Vui lòng thử lại.",
   "apiErrorPaymentExpiredReceipt": "Giao dịch này không còn hiệu lực.",
@@ -483,23 +1128,18 @@
   "apiErrorPaymentPending": "Giao dịch của bạn vẫn đang được xử lý. Vui lòng thử lại sau ít phút.",
   "apiErrorPaymentEntitlementFailed": "Không thể kích hoạt quyền lợi từ giao dịch này. Vui lòng thử lại.",
   "apiErrorSubscriptionOwnedByAnotherAccount": "Gói đăng ký này đã được liên kết với một tài khoản khác.",
-
   "apiErrorAffirmationLimit": "Bạn đã sử dụng hết lượt tạo lại lời khẳng định trong hôm nay.",
   "apiErrorPremiumRequired": "Tính năng này yêu cầu gói Premium.",
   "apiErrorQuotaExceeded": "Bạn đã đạt giới hạn sử dụng hiện tại. Vui lòng thử lại sau.",
   "apiErrorStoryQuotaExceeded": "Bạn đã sử dụng hết lượt tạo story.",
-
   "apiErrorResourceNotFound": "Không tìm thấy nội dung này hoặc nội dung không còn khả dụng.",
   "apiErrorInvalidResourceState": "Không thể thực hiện thao tác này với trạng thái hiện tại.",
-
   "apiErrorTooManyGoals": "Bạn chỉ có thể chọn tối đa 3 mục tiêu.",
   "apiErrorGoalTooLong": "Mục tiêu quá dài. Vui lòng rút gọn nội dung.",
   "apiErrorContentTooShort": "Vui lòng nhập ít nhất 50 ký tự.",
-
   "apiErrorStorage": "Không thể tải lên hoặc truy cập tệp này. Vui lòng thử lại.",
   "apiErrorAiUnavailable": "Dịch vụ luận giải đang tạm thời không khả dụng. Vui lòng thử lại sau.",
   "apiErrorJobDispatch": "Không thể bắt đầu yêu cầu này. Vui lòng thử lại.",
-
   "journalPinSetupTitle": "Tạo mã PIN mới",
   "journalPinSetupDescription": "Chọn mã PIN gồm 6 chữ số để giữ riêng tư cho nhật ký của bạn.",
   "journalPinConfirmTitle": "Xác nhận mã PIN của bạn",
@@ -509,247 +1149,483 @@
   "journalPinSetupFailedError": "Không thể thiết lập mã PIN. Vui lòng thử lại.",
   "journalPinDeleteSemantics": "Xóa chữ số",
   "journalEnterPinTitle": "Nhập mã PIN của bạn",
-  "@journalEnterPinTitle": {"description": "G-04 unlock screen title"},
-  "journalEnterPinDescription": "Mở khóa biên niên sử chiêm tinh của bạn",
-  "@journalEnterPinDescription": {"description": "G-04 unlock screen description"},
-  "journalSecureLedgerTitle": "Sổ ghi bảo mật",
-  "@journalSecureLedgerTitle": {"description": "G-04 app bar title"},
+  "@journalEnterPinTitle": {
+    "description": "G-04 unlock screen title"
+  },
+  "journalEnterPinDescription": "Nhập mã PIN để mở khóa nhật ký của bạn",
+  "@journalEnterPinDescription": {
+    "description": "G-04 unlock screen description"
+  },
+  "journalSecureLedgerTitle": "Bảo mật nhật ký",
+  "@journalSecureLedgerTitle": {
+    "description": "G-04 app bar title"
+  },
   "journalProtectedTitle": "Nhật ký của bạn đã được bảo vệ",
-  "@journalProtectedTitle": {"description": "G-03 success modal title"},
+  "@journalProtectedTitle": {
+    "description": "G-03 success modal title"
+  },
   "journalProtectedDescription": "Mã PIN của bạn đã được tạo. Những chiêm nghiệm riêng tư của bạn giờ đã được bảo vệ.",
-  "@journalProtectedDescription": {"description": "G-03 success modal description"},
+  "@journalProtectedDescription": {
+    "description": "G-03 success modal description"
+  },
   "journalProtectedCta": "Xem Nhật ký",
-  "@journalProtectedCta": {"description": "G-03 success modal CTA"},
+  "@journalProtectedCta": {
+    "description": "G-03 success modal CTA"
+  },
   "journalLockedAppBarTitle": "Tạm khóa truy cập",
-  "@journalLockedAppBarTitle": {"description": "G-05 app bar title"},
+  "@journalLockedAppBarTitle": {
+    "description": "G-05 app bar title"
+  },
   "journalLockedTitle": "Nhật ký đã bị khóa",
-  "@journalLockedTitle": {"description": "G-05 headline"},
+  "@journalLockedTitle": {
+    "description": "G-05 headline"
+  },
   "journalLockedCountdownLabel": "Sai quá nhiều lần. Vui lòng chờ:",
-  "@journalLockedCountdownLabel": {"description": "G-05 countdown label"},
-  "journalLockedDescription": "Vì lý do bảo mật, quyền truy cập tạm thời bị khóa để bảo vệ hồ sơ vũ trụ của bạn.",
-  "@journalLockedDescription": {"description": "G-05 supporting copy"},
+  "@journalLockedCountdownLabel": {
+    "description": "G-05 countdown label"
+  },
+  "journalLockedDescription": "Vì lý do bảo mật, quyền truy cập nhật ký đang tạm thời bị khóa.",
+  "@journalLockedDescription": {
+    "description": "G-05 supporting copy"
+  },
   "journalLockedBackHome": "Về trang chủ",
-  "@journalLockedBackHome": {"description": "G-05 primary action"},
+  "@journalLockedBackHome": {
+    "description": "G-05 primary action"
+  },
   "journalForgotPin": "Quên mã PIN?",
-  "@journalForgotPin": {"description": "Link shown on G-04/G-05 to start forgot-PIN re-auth"},
-  "journalResetPinAppBarTitle": "Đặt lại mã sổ ghi",
-  "@journalResetPinAppBarTitle": {"description": "G-06 app bar title"},
+  "@journalForgotPin": {
+    "description": "Link shown on G-04/G-05 to start forgot-PIN re-auth"
+  },
+  "journalResetPinAppBarTitle": "Đặt lại mã PIN nhật ký",
+  "@journalResetPinAppBarTitle": {
+    "description": "G-06 app bar title"
+  },
   "journalResetPinTitle": "Đặt lại mã PIN của bạn",
-  "@journalResetPinTitle": {"description": "G-06 headline"},
-  "journalResetPinDescription": "Để thiết lập con dấu mới, bạn cần xác thực lại bằng thông tin đăng nhập chính. Thao tác này sẽ ghi đè mã cũ.",
-  "@journalResetPinDescription": {"description": "G-06 supporting copy"},
-  "journalResetPinWarning": "Lưu ý: Mã PIN cũ không thể khôi phục trong bất kỳ trường hợp nào để đảm bảo quyền riêng tư tuyệt đối.",
-  "@journalResetPinWarning": {"description": "G-06 warning copy"},
+  "@journalResetPinTitle": {
+    "description": "G-06 headline"
+  },
+  "journalResetPinDescription": "Hãy đăng nhập lại để tạo mã PIN mới. Mã PIN hiện tại sẽ được thay thế.",
+  "@journalResetPinDescription": {
+    "description": "G-06 supporting copy"
+  },
+  "journalResetPinWarning": "Để bảo vệ quyền riêng tư, mã PIN cũ sẽ không thể khôi phục sau khi được thay thế.",
+  "@journalResetPinWarning": {
+    "description": "G-06 warning copy"
+  },
   "journalPinWrongError": "Mã PIN không đúng. Vui lòng thử lại.",
-  "@journalPinWrongError": {"description": "Shown on G-04 after a wrong-PIN unlock attempt"},
+  "@journalPinWrongError": {
+    "description": "Shown on G-04 after a wrong-PIN unlock attempt"
+  },
   "journalReauthAccountMismatchError": "Lượt đăng nhập này thuộc về một tài khoản khác. Hãy đăng nhập bằng tài khoản có nhật ký bạn muốn mở khóa.",
-  "@journalReauthAccountMismatchError": {"description": "Shown on G-06 when the re-authenticated identity differs from the signed-in account"},
+  "@journalReauthAccountMismatchError": {
+    "description": "Shown on G-06 when the re-authenticated identity differs from the signed-in account"
+  },
   "journalPinAttemptsLeft": "{count, plural, other{Còn {count} lần thử}}",
-  "@journalPinAttemptsLeft": {"description": "R-01 countdown under the PIN dots after a wrong attempt", "placeholders": {"count": {"type": "num", "format": "compact"}}},
+  "@journalPinAttemptsLeft": {
+    "description": "R-01 countdown under the PIN dots after a wrong attempt",
+    "placeholders": {
+      "count": {
+        "type": "num",
+        "format": "compact"
+      }
+    }
+  },
   "journalAiOptinTitle": "Cho The Priest đọc nhật ký",
-  "@journalAiOptinTitle": {"description": "S-07-01 AI opt-in row title"},
+  "@journalAiOptinTitle": {
+    "description": "S-07-01 AI opt-in row title"
+  },
   "journalAiOptinSubtitle": "Cá nhân hóa luận giải dựa trên điều bạn viết.",
-  "@journalAiOptinSubtitle": {"description": "S-07-01 AI opt-in row subtitle"},
+  "@journalAiOptinSubtitle": {
+    "description": "S-07-01 AI opt-in row subtitle"
+  },
   "journalAiOptinConsentTitle": "Cho The Priest đọc nhật ký?",
-  "@journalAiOptinConsentTitle": {"description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"},
+  "@journalAiOptinConsentTitle": {
+    "description": "N-LEGAL-02 consent dialog title (REQ-JOUR-003)"
+  },
   "journalAiOptinConsentDescription": "Cho phép The Priest đọc nhật ký để cá nhân hóa luận giải? Bạn có thể tắt bất cứ lúc nào.",
-  "@journalAiOptinConsentDescription": {"description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"},
+  "@journalAiOptinConsentDescription": {
+    "description": "N-LEGAL-02 consent dialog body, per srs/10-notifications.md"
+  },
   "journalAiOptinConsentAccept": "Cho phép",
-  "@journalAiOptinConsentAccept": {"description": "N-LEGAL-02 consent dialog confirm action"},
+  "@journalAiOptinConsentAccept": {
+    "description": "N-LEGAL-02 consent dialog confirm action"
+  },
   "journalAiOptinConsentDecline": "Để sau",
-  "@journalAiOptinConsentDecline": {"description": "N-LEGAL-02 consent dialog dismiss action"},
+  "@journalAiOptinConsentDecline": {
+    "description": "N-LEGAL-02 consent dialog dismiss action"
+  },
   "journalChangePinTitle": "Đổi mã PIN nhật ký",
-  "@journalChangePinTitle": {"description": "S-07-01 change-PIN sheet title"},
+  "@journalChangePinTitle": {
+    "description": "S-07-01 change-PIN sheet title"
+  },
   "journalChangePinCurrentStep": "Nhập mã PIN hiện tại",
-  "@journalChangePinCurrentStep": {"description": "Change-PIN step 1 of 3 title (Figma 601:9585)"},
+  "@journalChangePinCurrentStep": {
+    "description": "Change-PIN step 1 of 3 title (Figma 601:9585)"
+  },
   "journalChangePinCurrentDescription": "Xác nhận đúng là bạn trước khi chọn mã PIN mới.",
-  "@journalChangePinCurrentDescription": {"description": "Change-PIN step 1 of 3 description. Figma 601:9553 draws no description under this title; the slot is filled so the three steps do not shift vertically as the user advances"},
+  "@journalChangePinCurrentDescription": {
+    "description": "Change-PIN step 1 of 3 description. Figma 601:9553 draws no description under this title; the slot is filled so the three steps do not shift vertically as the user advances"
+  },
   "journalChangePinUpdatedTitle": "Đã cập nhật mã PIN nhật ký",
-  "@journalChangePinUpdatedTitle": {"description": "Change-PIN success dialog title (Figma 601:9765)"},
+  "@journalChangePinUpdatedTitle": {
+    "description": "Change-PIN success dialog title (Figma 601:9765)"
+  },
   "journalChangePinUpdatedDescription": "Nhật ký của bạn giờ được bảo vệ bằng mã PIN mới.",
-  "@journalChangePinUpdatedDescription": {"description": "Change-PIN success dialog description (Figma 601:9766)"},
+  "@journalChangePinUpdatedDescription": {
+    "description": "Change-PIN success dialog description (Figma 601:9766)"
+  },
   "journalChangePinUpdatedCta": "Xong",
-  "@journalChangePinUpdatedCta": {"description": "Change-PIN success dialog CTA (Figma I743:10607;704:7250)"},
+  "@journalChangePinUpdatedCta": {
+    "description": "Change-PIN success dialog CTA (Figma I743:10607;704:7250)"
+  },
   "journalChangePinMismatchError": "Hai mã PIN không khớp. Hãy nhập lại mã PIN mới.",
-  "@journalChangePinMismatchError": {"description": "Change-PIN sheet: the confirmation did not match the new PIN"},
+  "@journalChangePinMismatchError": {
+    "description": "Change-PIN sheet: the confirmation did not match the new PIN"
+  },
   "journalChangePinWrongCurrentError": "Mã PIN hiện tại không khớp",
-  "@journalChangePinWrongCurrentError": {"description": "Change-PIN sheet: VAL-001 wrong_current_pin"},
+  "@journalChangePinWrongCurrentError": {
+    "description": "Change-PIN sheet: VAL-001 wrong_current_pin"
+  },
   "journalChangePinSuccess": "Đã đổi mã PIN nhật ký của bạn.",
-  "@journalChangePinSuccess": {"description": "Change-PIN sheet: confirmation after a successful change"},
+  "@journalChangePinSuccess": {
+    "description": "Change-PIN sheet: confirmation after a successful change"
+  },
   "journalChangePinForgotCta": "Quên mã PIN?",
-  "@journalChangePinForgotCta": {"description": "Change-PIN sheet: link to the forgot-PIN re-auth flow"},
+  "@journalChangePinForgotCta": {
+    "description": "Change-PIN sheet: link to the forgot-PIN re-auth flow"
+  },
   "journalReauthExpiredError": "Lượt đăng nhập này đã quá hạn xác nhận. Hãy đăng nhập lại để đặt lại mã PIN.",
-  "@journalReauthExpiredError": {"description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"},
-  "journalListTitle": "Nhật Ký",
-  "@journalListTitle": {"description": "G-10 top-bar title"},
-  "journalListSubtitle": "Hộp thư tư vấn Vệ Đà",
-  "@journalListSubtitle": {"description": "G-10 top-bar subtitle"},
+  "@journalReauthExpiredError": {
+    "description": "Shown on G-06 when resetPin is refused with AUTH-003 reauth_required — the re-auth proof is missing or older than the backend's 5-minute window"
+  },
+  "journalListTitle": "Nhật ký",
+  "@journalListTitle": {
+    "description": "G-10 top-bar title"
+  },
+  "journalListSubtitle": "Những chiêm nghiệm riêng tư của bạn",
+  "@journalListSubtitle": {
+    "description": "G-10 top-bar subtitle"
+  },
   "journalTabChronicleList": "Danh Sách Biên Niên",
-  "@journalTabChronicleList": {"description": "G-10/G-13 segmented tab label for the entry list view"},
+  "@journalTabChronicleList": {
+    "description": "G-10/G-13 segmented tab label for the entry list view"
+  },
   "journalTabTimeWheel": "Bánh Xe Thời Gian",
-  "@journalTabTimeWheel": {"description": "G-10/G-13 segmented tab label for the calendar view"},
+  "@journalTabTimeWheel": {
+    "description": "G-10/G-13 segmented tab label for the calendar view"
+  },
   "journalEmptyTitle": "Nhật ký của bạn đang chờ.",
-  "@journalEmptyTitle": {"description": "G-11/G-12 empty-state title"},
+  "@journalEmptyTitle": {
+    "description": "G-11/G-12 empty-state title"
+  },
   "journalEmptyDescription": "Ghi lại suy nghĩ, cảm xúc, giấc mơ hay chiêm nghiệm của bạn. Mỗi mục ghi chép sẽ trở thành một phần hành trình cá nhân của bạn.",
-  "@journalEmptyDescription": {"description": "G-11/G-12 empty-state supporting copy"},
+  "@journalEmptyDescription": {
+    "description": "G-11/G-12 empty-state supporting copy"
+  },
   "journalEmptyCta": "Viết nhật ký đầu tiên",
-  "@journalEmptyCta": {"description": "G-11/G-12 empty-state primary action"},
+  "@journalEmptyCta": {
+    "description": "G-11/G-12 empty-state primary action"
+  },
   "journalLoadFailedMessage": "Không tải được nhật ký của bạn.",
-  "@journalLoadFailedMessage": {"description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"},
+  "@journalLoadFailedMessage": {
+    "description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"
+  },
   "journalRetryCta": "Thử lại",
-  "@journalRetryCta": {"description": "G-11/G-13 retry action on the load-failed block"},
+  "@journalRetryCta": {
+    "description": "G-11/G-13 retry action on the load-failed block"
+  },
   "journalCalendarWeekdaySu": "CN",
-  "@journalCalendarWeekdaySu": {"description": "Calendar weekday header abbreviation, Sunday"},
+  "@journalCalendarWeekdaySu": {
+    "description": "Calendar weekday header abbreviation, Sunday"
+  },
   "journalCalendarWeekdayMo": "T2",
-  "@journalCalendarWeekdayMo": {"description": "Calendar weekday header abbreviation, Monday"},
+  "@journalCalendarWeekdayMo": {
+    "description": "Calendar weekday header abbreviation, Monday"
+  },
   "journalCalendarWeekdayTu": "T3",
-  "@journalCalendarWeekdayTu": {"description": "Calendar weekday header abbreviation, Tuesday"},
+  "@journalCalendarWeekdayTu": {
+    "description": "Calendar weekday header abbreviation, Tuesday"
+  },
   "journalCalendarWeekdayWe": "T4",
-  "@journalCalendarWeekdayWe": {"description": "Calendar weekday header abbreviation, Wednesday"},
+  "@journalCalendarWeekdayWe": {
+    "description": "Calendar weekday header abbreviation, Wednesday"
+  },
   "journalCalendarWeekdayTh": "T5",
-  "@journalCalendarWeekdayTh": {"description": "Calendar weekday header abbreviation, Thursday"},
+  "@journalCalendarWeekdayTh": {
+    "description": "Calendar weekday header abbreviation, Thursday"
+  },
   "journalCalendarWeekdayFr": "T6",
-  "@journalCalendarWeekdayFr": {"description": "Calendar weekday header abbreviation, Friday"},
+  "@journalCalendarWeekdayFr": {
+    "description": "Calendar weekday header abbreviation, Friday"
+  },
   "journalCalendarWeekdaySa": "T7",
-  "@journalCalendarWeekdaySa": {"description": "Calendar weekday header abbreviation, Saturday"},
+  "@journalCalendarWeekdaySa": {
+    "description": "Calendar weekday header abbreviation, Saturday"
+  },
   "journalCalendarDayEntriesEmpty": "Không có mục nào cho ngày này.",
-  "@journalCalendarDayEntriesEmpty": {"description": "G-13 shown under the calendar when the selected day has no entries"},
-
+  "@journalCalendarDayEntriesEmpty": {
+    "description": "G-13 shown under the calendar when the selected day has no entries"
+  },
   "journalComposeWriteTitle": "Viết Nhật Ký",
-  "@journalComposeWriteTitle": {"description": "G-14/G-15 write app-bar title"},
+  "@journalComposeWriteTitle": {
+    "description": "G-14/G-15 write app-bar title"
+  },
   "journalComposeEditTitle": "Sửa Nhật Ký",
-  "@journalComposeEditTitle": {"description": "G-16 edit app-bar title"},
+  "@journalComposeEditTitle": {
+    "description": "G-16 edit app-bar title"
+  },
   "journalComposeSave": "Lưu",
-  "@journalComposeSave": {"description": "G-14..G-16 top-bar save action"},
+  "@journalComposeSave": {
+    "description": "G-14..G-16 top-bar save action"
+  },
   "journalComposeTitlePlaceholder": "Tiêu đề",
-  "@journalComposeTitlePlaceholder": {"description": "G-14..G-16 title field placeholder"},
+  "@journalComposeTitlePlaceholder": {
+    "description": "G-14..G-16 title field placeholder"
+  },
   "journalComposeBodyPlaceholder": "Viết những gì bạn đang nghĩ...",
-  "@journalComposeBodyPlaceholder": {"description": "G-14..G-16 body field placeholder"},
+  "@journalComposeBodyPlaceholder": {
+    "description": "G-14..G-16 body field placeholder"
+  },
   "journalDetailTitle": "Xem Nhật Ký",
-  "@journalDetailTitle": {"description": "G-17 detail app-bar title"},
+  "@journalDetailTitle": {
+    "description": "G-17 detail app-bar title"
+  },
   "journalDetailEditCta": "Sửa nhật ký",
-  "@journalDetailEditCta": {"description": "G-17 bottom action opening the edit flow"},
+  "@journalDetailEditCta": {
+    "description": "G-17 bottom action opening the edit flow"
+  },
   "journalDeleteConfirmTitle": "Xoá mục nhật ký?",
-  "@journalDeleteConfirmTitle": {"description": "G-20 delete-confirm modal title"},
-  "journalDeleteConfirmDescription": "Mục này sẽ bị xoá vĩnh viễn khỏi sổ vũ trụ của bạn. Không thể hoàn tác.",
-  "@journalDeleteConfirmDescription": {"description": "G-20 delete-confirm modal description"},
+  "@journalDeleteConfirmTitle": {
+    "description": "G-20 delete-confirm modal title"
+  },
+  "journalDeleteConfirmDescription": "Mục này sẽ bị xóa vĩnh viễn khỏi nhật ký của bạn. Không thể hoàn tác.",
+  "@journalDeleteConfirmDescription": {
+    "description": "G-20 delete-confirm modal description"
+  },
   "journalDeleteConfirmCancelCta": "Huỷ",
-  "@journalDeleteConfirmCancelCta": {"description": "G-20 delete-confirm modal CTA that dismisses the modal"},
+  "@journalDeleteConfirmCancelCta": {
+    "description": "G-20 delete-confirm modal CTA that dismisses the modal"
+  },
   "journalDeleteConfirmCta": "Xoá",
-  "@journalDeleteConfirmCta": {"description": "G-20 delete-confirm modal CTA that deletes the entry"},
+  "@journalDeleteConfirmCta": {
+    "description": "G-20 delete-confirm modal CTA that deletes the entry"
+  },
   "journalSaveConfirmTitle": "Đã lưu nhật ký",
-  "@journalSaveConfirmTitle": {"description": "G-21 save-confirm modal title"},
+  "@journalSaveConfirmTitle": {
+    "description": "G-21 save-confirm modal title"
+  },
   "journalSaveConfirmDescription": "Dòng suy ngẫm của bạn luôn sẵn sàng mỗi khi bạn muốn đọc lại.",
-  "@journalSaveConfirmDescription": {"description": "G-21 save-confirm modal description"},
+  "@journalSaveConfirmDescription": {
+    "description": "G-21 save-confirm modal description"
+  },
   "journalSaveConfirmSaveCta": "Xem nhật ký",
-  "@journalSaveConfirmSaveCta": {"description": "G-21 save-confirm modal primary CTA opening the saved entry"},
+  "@journalSaveConfirmSaveCta": {
+    "description": "G-21 save-confirm modal primary CTA opening the saved entry"
+  },
   "journalSaveConfirmDiscardCta": "Về danh sách",
-  "@journalSaveConfirmDiscardCta": {"description": "G-21 save-confirm modal secondary CTA returning to the list"},
-  "journalCancelTitle": "Huỷ bỏ nhật ký của bạn?",
-  "@journalCancelTitle": {"description": "G-22 cancel modal title"},
-  "journalCancelDescription": "Suy ngẫm của bạn là điều thiêng liêng. Huỷ bỏ sẽ mất nó vĩnh viễn.",
-  "@journalCancelDescription": {"description": "G-22 cancel modal description"},
+  "@journalSaveConfirmDiscardCta": {
+    "description": "G-21 save-confirm modal secondary CTA returning to the list"
+  },
+  "journalCancelTitle": "Bỏ mục nhật ký này?",
+  "@journalCancelTitle": {
+    "description": "G-22 cancel modal title"
+  },
+  "journalCancelDescription": "Nếu bỏ mục này, những thay đổi chưa lưu sẽ bị mất.",
+  "@journalCancelDescription": {
+    "description": "G-22 cancel modal description"
+  },
   "journalCancelKeepWritingCta": "Tiếp tục viết",
-  "@journalCancelKeepWritingCta": {"description": "G-22 cancel modal secondary CTA that dismisses the modal"},
-  "journalCancelDiscardCta": "Huỷ bỏ nhật ký",
-  "@journalCancelDiscardCta": {"description": "G-22 cancel modal primary CTA that discards the draft"},
+  "@journalCancelKeepWritingCta": {
+    "description": "G-22 cancel modal secondary CTA that dismisses the modal"
+  },
+  "journalCancelDiscardCta": "Bỏ mục này",
+  "@journalCancelDiscardCta": {
+    "description": "G-22 cancel modal primary CTA that discards the draft"
+  },
   "journalSaveSuccessMessage": "Nhật ký của bạn đã được lưu thành công.",
-  "@journalSaveSuccessMessage": {"description": "Thông báo khi nhật ký được lưu thành công"},
+  "@journalSaveSuccessMessage": {
+    "description": "Thông báo khi nhật ký được lưu thành công"
+  },
   "journalBodyCannotBeEmpty": "Nội dung nhật ký không được để trống.",
-  "@journalBodyCannotBeEmpty": {"description": "Thông báo khi nội dung nhật ký để trống"},
+  "@journalBodyCannotBeEmpty": {
+    "description": "Thông báo khi nội dung nhật ký để trống"
+  },
   "journalTitleCannotBeEmpty": "Tiêu đề nhật ký không được để trống.",
-  "@journalTitleCannotBeEmpty": {"description": "Thông báo khi tiêu đề nhật ký để trống"},
+  "@journalTitleCannotBeEmpty": {
+    "description": "Thông báo khi tiêu đề nhật ký để trống"
+  },
   "deleteJournalLabel": "Xoá nhật ký",
-  "@deleteJournalLabel": {"description": "Nhãn cho hành động xoá nhật ký"},
-
+  "@deleteJournalLabel": {
+    "description": "Nhãn cho hành động xoá nhật ký"
+  },
   "askLetterListTitle": "Những lá thư của bạn",
-  "@askLetterListTitle": {"description": "Tiêu đề hộp thư Ask"},
+  "@askLetterListTitle": {
+    "description": "Tiêu đề hộp thư Ask"
+  },
   "askLetterListSubtitle": "Hộp thư luận giải Vệ Đà",
-  "@askLetterListSubtitle": {"description": "Phụ đề hộp thư Ask"},
+  "@askLetterListSubtitle": {
+    "description": "Phụ đề hộp thư Ask"
+  },
   "askLetterListToday": "Hôm nay",
-  "@askLetterListToday": {"description": "Tiêu đề nhóm thư Ask tạo trong hôm nay"},
+  "@askLetterListToday": {
+    "description": "Tiêu đề nhóm thư Ask tạo trong hôm nay"
+  },
   "askLetterListYesterday": "Hôm qua",
-  "@askLetterListYesterday": {"description": "Tiêu đề nhóm thư Ask tạo hôm qua"},
+  "@askLetterListYesterday": {
+    "description": "Tiêu đề nhóm thư Ask tạo hôm qua"
+  },
   "askLetterListEmpty": "Các lá thư của bạn sẽ xuất hiện ở đây.",
-  "@askLetterListEmpty": {"description": "Thông điệp hộp thư Ask trống"},
+  "@askLetterListEmpty": {
+    "description": "Thông điệp hộp thư Ask trống"
+  },
   "askLetterListComposeSemantics": "Hỏi Linh mục",
-  "@askLetterListComposeSemantics": {"description": "Nhãn hỗ trợ tiếp cận cho thao tác viết thư Ask"},
-
+  "@askLetterListComposeSemantics": {
+    "description": "Nhãn hỗ trợ tiếp cận cho thao tác viết thư Ask"
+  },
   "conversationListEmptyTitle": "Hộp thư của bạn đang yên ắng.",
-  "@conversationListEmptyTitle": {"description": "Tiêu đề hiển thị khi danh sách cuộc trò chuyện trống"},
-  "conversationListEmptyDescription": "Mỗi câu hỏi ý nghĩa đều xứng đáng được suy ngẫm cẩn thận. Hãy gửi câu hỏi đầu tiên và chờ phản hồi từ The Priest.",
-  "@conversationListEmptyDescription": {"description": "Nội dung hỗ trợ hiển thị khi danh sách cuộc trò chuyện trống"},
+  "@conversationListEmptyTitle": {
+    "description": "Tiêu đề hiển thị khi danh sách cuộc trò chuyện trống"
+  },
+  "conversationListEmptyDescription": "Hãy gửi câu hỏi đầu tiên của bạn để nhận phản hồi từ The Priest.",
+  "@conversationListEmptyDescription": {
+    "description": "Nội dung hỗ trợ hiển thị khi danh sách cuộc trò chuyện trống"
+  },
   "conversationListStartAsking": "Bắt đầu hỏi",
-  "@conversationListStartAsking": {"description": "Thao tác chính mở màn hình soạn cuộc trò chuyện"},
-  "conversationComposeDescription": "Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ xem biểu đồ của bạn để mang đến góc nhìn và định hướng.",
-  "@conversationComposeDescription": {"description": "Nội dung hỗ trợ hiển thị ở màn hình soạn cuộc trò chuyện trống"},
+  "@conversationListStartAsking": {
+    "description": "Thao tác chính mở màn hình soạn cuộc trò chuyện"
+  },
+  "conversationComposeDescription": "Hãy chia sẻ điều bạn đang băn khoăn. The Priest sẽ dựa trên lá số của bạn để đưa ra góc nhìn và gợi ý phù hợp.",
+  "@conversationComposeDescription": {
+    "description": "Nội dung hỗ trợ hiển thị ở màn hình soạn cuộc trò chuyện trống"
+  },
   "conversationComposePlaceholder": "Nhập câu hỏi...",
-  "@conversationComposePlaceholder": {"description": "Gợi ý cho ô nhập câu hỏi trong màn hình soạn cuộc trò chuyện"},
+  "@conversationComposePlaceholder": {
+    "description": "Gợi ý cho ô nhập câu hỏi trong màn hình soạn cuộc trò chuyện"
+  },
   "conversationListErrorTitle": "Không thể tải cuộc trò chuyện.",
-  "@conversationListErrorTitle": {"description": "Tiêu đề hiển thị khi danh sách cuộc trò chuyện không tải được và không có dữ liệu nhớ đệm"},
+  "@conversationListErrorTitle": {
+    "description": "Tiêu đề hiển thị khi danh sách cuộc trò chuyện không tải được và không có dữ liệu nhớ đệm"
+  },
   "conversationListErrorDescription": "Hãy kiểm tra kết nối và thử lại.",
-  "@conversationListErrorDescription": {"description": "Nội dung hỗ trợ hiển thị khi danh sách cuộc trò chuyện không tải được và không có dữ liệu nhớ đệm"},
+  "@conversationListErrorDescription": {
+    "description": "Nội dung hỗ trợ hiển thị khi danh sách cuộc trò chuyện không tải được và không có dữ liệu nhớ đệm"
+  },
   "conversationListRetry": "Thử lại",
-  "@conversationListRetry": {"description": "Thao tác thử tải lại danh sách cuộc trò chuyện"},
+  "@conversationListRetry": {
+    "description": "Thao tác thử tải lại danh sách cuộc trò chuyện"
+  },
   "conversationComposeLocationUnavailable": "Không thể xác định vị trí hiện tại của bạn. Hãy bật quyền vị trí rồi thử lại.",
-  "@conversationComposeLocationUnavailable": {"description": "Phản hồi khi không thể lấy vị trí thiết bị hiện tại hoặc vị trí đã lưu để gửi tin nhắn"},
-
+  "@conversationComposeLocationUnavailable": {
+    "description": "Phản hồi khi không thể lấy vị trí thiết bị hiện tại hoặc vị trí đã lưu để gửi tin nhắn"
+  },
   "conversationDetailYourLabel": "Bạn",
-  "@conversationDetailYourLabel": {"description": "Nhãn người gửi cho tin nhắn của người dùng trong cuộc trò chuyện"},
+  "@conversationDetailYourLabel": {
+    "description": "Nhãn người gửi cho tin nhắn của người dùng trong cuộc trò chuyện"
+  },
   "conversationDetailPriestLabel": "The Priest",
-  "@conversationDetailPriestLabel": {"description": "Nhãn người gửi cho tin nhắn của trợ lý trong cuộc trò chuyện"},
+  "@conversationDetailPriestLabel": {
+    "description": "Nhãn người gửi cho tin nhắn của trợ lý trong cuộc trò chuyện"
+  },
   "conversationDetailPriestReadingLabel": "The Priest đang đọc...",
-  "@conversationDetailPriestReadingLabel": {"description": "Nhãn người gửi cho tin nhắn của trợ lý khi đang chờ hoặc đang tạo phản hồi"},
-  "conversationDetailChartGuidanceLabel": "Đang xem biểu đồ của bạn để mang đến góc nhìn và định hướng",
-  "@conversationDetailChartGuidanceLabel": {"description": "Nhãn trạng thái hiển thị cạnh animated dot trước khi phản hồi trợ lý có nội dung"},
+  "@conversationDetailPriestReadingLabel": {
+    "description": "Nhãn người gửi cho tin nhắn của trợ lý khi đang chờ hoặc đang tạo phản hồi"
+  },
+  "conversationDetailChartGuidanceLabel": "Đang xem lá số của bạn để đưa ra góc nhìn và gợi ý",
+  "@conversationDetailChartGuidanceLabel": {
+    "description": "Nhãn trạng thái hiển thị cạnh animated dot trước khi phản hồi trợ lý có nội dung"
+  },
   "conversationDetailIncomplete": "Phản hồi chưa hoàn tất",
-  "@conversationDetailIncomplete": {"description": "Dòng hiển thị dưới phản hồi trợ lý kết thúc trước khi hoàn tất"},
+  "@conversationDetailIncomplete": {
+    "description": "Dòng hiển thị dưới phản hồi trợ lý kết thúc trước khi hoàn tất"
+  },
   "conversationDetailGenerationFailed": "Chưa tạo được câu trả lời.",
-  "@conversationDetailGenerationFailed": {"description": "Giải thích rằng trợ lý chưa trả lời tin nhắn phía trên"},
+  "@conversationDetailGenerationFailed": {
+    "description": "Giải thích rằng trợ lý chưa trả lời tin nhắn phía trên"
+  },
   "conversationDetailRetryGeneration": "Hỏi lại",
-  "@conversationDetailRetryGeneration": {"description": "Nút chạy lại phần tạo câu trả lời đã thất bại cho tin nhắn phía trên"},
+  "@conversationDetailRetryGeneration": {
+    "description": "Nút chạy lại phần tạo câu trả lời đã thất bại cho tin nhắn phía trên"
+  },
   "conversationDetailConnecting": "Đang kết nối...",
-  "@conversationDetailConnecting": {"description": "Trạng thái khi kết nối SSE của cuộc trò chuyện đang được mở"},
+  "@conversationDetailConnecting": {
+    "description": "Trạng thái khi kết nối SSE của cuộc trò chuyện đang được mở"
+  },
   "conversationDetailReconnecting": "Đang thử kết nối lại...",
-  "@conversationDetailReconnecting": {"description": "Trạng thái khi kết nối SSE của cuộc trò chuyện đang được thử lại"},
+  "@conversationDetailReconnecting": {
+    "description": "Trạng thái khi kết nối SSE của cuộc trò chuyện đang được thử lại"
+  },
   "conversationDetailOffline": "Bạn đang xem tin nhắn đã lưu. Hãy kết nối lại để tải phản hồi mới nhất.",
-  "@conversationDetailOffline": {"description": "Trạng thái khi cuộc trò chuyện từ cache không thể làm mới"},
+  "@conversationDetailOffline": {
+    "description": "Trạng thái khi cuộc trò chuyện từ cache không thể làm mới"
+  },
   "conversationDetailStale": "Đang hiển thị tin nhắn đã lưu trong khi làm mới.",
-  "@conversationDetailStale": {"description": "Trạng thái khi nội dung cuộc trò chuyện từ cache đang được kiểm tra lại"},
+  "@conversationDetailStale": {
+    "description": "Trạng thái khi nội dung cuộc trò chuyện từ cache đang được kiểm tra lại"
+  },
   "conversationDetailLoadingOlder": "Đang tải tin nhắn cũ hơn",
-  "@conversationDetailLoadingOlder": {"description": "Nhãn hỗ trợ tiếp cận cho bộ tải trang tin nhắn cũ hơn"},
+  "@conversationDetailLoadingOlder": {
+    "description": "Nhãn hỗ trợ tiếp cận cho bộ tải trang tin nhắn cũ hơn"
+  },
   "conversationDetailRetryOlder": "Thử lại",
-  "@conversationDetailRetryOlder": {"description": "Thao tác thử lại khi tải trang tin nhắn cũ hơn thất bại"},
+  "@conversationDetailRetryOlder": {
+    "description": "Thao tác thử lại khi tải trang tin nhắn cũ hơn thất bại"
+  },
   "conversationDetailJumpToLatest": "Đến tin nhắn mới nhất",
-  "@conversationDetailJumpToLatest": {"description": "Thao tác đưa cuộc trò chuyện về tin nhắn mới nhất"},
+  "@conversationDetailJumpToLatest": {
+    "description": "Thao tác đưa cuộc trò chuyện về tin nhắn mới nhất"
+  },
   "conversationDetailLoadErrorTitle": "Không thể tải cuộc trò chuyện này.",
-  "@conversationDetailLoadErrorTitle": {"description": "Tiêu đề khi cuộc trò chuyện không có cache và không thể tải"},
+  "@conversationDetailLoadErrorTitle": {
+    "description": "Tiêu đề khi cuộc trò chuyện không có cache và không thể tải"
+  },
   "conversationDetailLoadErrorDescription": "Hãy kiểm tra kết nối và thử lại.",
-  "@conversationDetailLoadErrorDescription": {"description": "Nội dung hỗ trợ khi cuộc trò chuyện không có cache và không thể tải"},
+  "@conversationDetailLoadErrorDescription": {
+    "description": "Nội dung hỗ trợ khi cuộc trò chuyện không có cache và không thể tải"
+  },
   "conversationDetailRetry": "Thử lại",
-  "@conversationDetailRetry": {"description": "Thao tác thử lại khi tải cuộc trò chuyện lần đầu thất bại"},
+  "@conversationDetailRetry": {
+    "description": "Thao tác thử lại khi tải cuộc trò chuyện lần đầu thất bại"
+  },
   "conversationDetailMessageSemantics": "{sender}, {time}: {content}",
-  "@conversationDetailMessageSemantics": {"description": "Nhãn hỗ trợ tiếp cận gộp cho một tin nhắn trong cuộc trò chuyện", "placeholders": {"sender": {"type": "String"}, "time": {"type": "String"}, "content": {"type": "String"}}},
+  "@conversationDetailMessageSemantics": {
+    "description": "Nhãn hỗ trợ tiếp cận gộp cho một tin nhắn trong cuộc trò chuyện",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
   "conversationDetailAcceptedMessageSemantics": "{sender}: {content}",
-  "@conversationDetailAcceptedMessageSemantics": {"description": "Nhãn hỗ trợ tiếp cận cho tin nhắn Conversation đã được chấp nhận nhưng đang chờ metadata từ máy chủ", "placeholders": {"sender": {"type": "String"}, "content": {"type": "String"}}},
-  
+  "@conversationDetailAcceptedMessageSemantics": {
+    "description": "Nhãn hỗ trợ tiếp cận cho tin nhắn Conversation đã được chấp nhận nhưng đang chờ metadata từ máy chủ",
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
   "settingsReadingVoiceTitle": "Giọng đọc",
   "settingsReadingVoicePoeticStoryteller": "Người kể chuyện thi vị",
   "onboardingReadingVoiceArchetypeDescription": "Chọn hình mẫu sẽ dẫn dắt cách diễn giải vũ trụ dành cho bạn",
-
   "settingsReadingDepthTitle": "Mức độ luận giải",
   "settingsReadingDepthBalanced": "Cân bằng",
   "onboardingLifeMapDetailLevelDescription": "Chọn mức độ chi tiết tâm linh cho Bản đồ Cuộc đời của bạn",
-
   "settingsJournalSecurityPinTitle": "Mã PIN bảo mật nhật ký",
   "settingsJournalSecurityPinChange": "Đổi mã PIN",
-
   "settingsSubscriptionWalletSectionTitle": "GÓI ĐĂNG KÝ & VÍ",
   "settingsCurrentSubscriptionTitle": "Gói đăng ký hiện tại",
   "settingsCurrentSubscriptionFreeActive": "Miễn phí (Đang hoạt động)",
   "settingsCurrentSubscriptionProActive": "PRO (Đang hoạt động)",
   "settingsRestorePurchasesTitle": "Khôi phục giao dịch mua",
-
   "settingsLegalsSectionTitle": "PHÁP LÝ",
   "settingsTermsAndConditionsTitle": "Điều khoản & Điều kiện",
   "settingsPrivacyPolicyTitle": "Chính sách quyền riêng tư",
@@ -758,14 +1634,11 @@
   "settingsLanguageTitle": "Ngôn ngữ",
   "settingsLanguageOptionEnglish": "Tiếng Anh",
   "settingsLanguageOptionVietnamese": "Tiếng Việt",
-
   "somethingWentWrong": "Đã có lỗi xảy ra, vui lòng thử lại.",
   "updateSuccess": "Cập nhật thành công.",
-
   "logoutConfirmTitle": "Tạm rời đi?",
   "logoutConfirmDescription": "Bạn có thể đăng nhập lại bất cứ lúc nào. Nhật ký, các bài luận giải và hành trình của bạn vẫn sẽ được lưu giữ an toàn.",
   "logoutConfirmStay": "Ở lại",
-
   "deleteAccountConfirmTitle": "Xóa tài khoản của bạn?",
   "deleteAccountConfirmDescription": "Hành động này không thể hoàn tác. Bạn sẽ mất vĩnh viễn quyền truy cập vào:",
   "deleteAccountJournalData": "Toàn bộ nhật ký và ghi chú cá nhân",
@@ -775,19 +1648,15 @@
   "commonCancel": "Hủy",
   "deleteAccountSuccess": "Tài khoản của bạn đã được xóa thành công.",
   "logoutSuccess": "Bạn đã đăng xuất thành công.",
-
   "locationPermissionSettingsTitle": "Bật quyền vị trí",
   "locationPermissionSettingsDescription": "Lifelight chưa được cấp quyền vị trí. Hãy bật trong Cài đặt để nội dung phản ánh đúng nơi bạn đang ở.",
   "locationPermissionSettingsOpenAction": "Mở Cài đặt",
   "locationPermissionSettingsDismiss": "Để sau",
-
   "rectificationScreenTitle": "Dò lại giờ sinh",
-
-  "rectificationIntroParagraph1": "Giờ sinh chính xác là chìa khóa tối thượng để giải mã lá số tử vi và bản đồ cuộc đời (Life map).",
-  "rectificationIntroParagraph2": "AI của chúng tôi sử dụng phương pháp Rectification cổ xưa bằng cách đối chiếu các mốc sự kiện lớn trong quá khứ để tìm ra chính xác thời khắc bạn chào đời.",
+  "rectificationIntroParagraph1": "Giờ sinh chính xác giúp tăng độ chính xác của lá số và Bản đồ cuộc đời (Life Map).",
+  "rectificationIntroParagraph2": "AI sẽ đối chiếu các mốc sự kiện quan trọng trong quá khứ để ước tính thời điểm sinh phù hợp nhất.",
   "rectificationIntroPromoFirstFree": "Lần hiệu chỉnh đầu tiên hoàn toàn miễn phí.",
   "rectificationIntroStartButton": "Bắt đầu",
-
   "rectificationScreeningStepLabel": "BƯỚC 1/2: SÀNG LỌC",
   "rectificationScreeningTitle": "Bạn có biết giờ sinh?",
   "rectificationScreeningSubtitle": "Thông tin này giúp AI xác định hướng phân tích phù hợp.",
@@ -805,12 +1674,11 @@
   "rectificationPeriodEvening": "Tối",
   "rectificationPeriodLateNight": "Đêm khuya",
   "rectificationScreeningContinueButton": "Tiếp tục",
-
   "rectificationQaStepLabel": "BƯỚC 2/2: THÔNG TIN",
   "rectificationQaScreeningSummaryKnownTime": "{caseLabel} · {time}",
   "rectificationQaScreeningSummaryPeriod": "{caseLabel} · {periodLabel}",
   "rectificationQaPriestName": "The Priest",
-  "rectificationQaPriestSubtitle": "Đang phân tích bản đồ sao của bạn",
+  "rectificationQaPriestSubtitle": "Đang phân tích lá số của bạn",
   "rectificationQaComposerPlaceholder": "Nhập câu trả lời...",
   "rectificationQaWaitingLabel": "The Priest đang xem lá số của bạn",
   "rectificationQaQuotaExhausted": "Bạn đã dùng hết lượt xác định lại giờ sinh trong tháng này. Vui lòng quay lại vào tháng sau.",
@@ -819,23 +1687,21 @@
   "rectificationQaResultAscendantLabel": "Cung Mọc / Lagna: {ascSign}",
   "rectificationQaResultApplyButton": "Áp dụng",
   "rectificationQaResultSkipButton": "Bỏ qua",
-
   "rectificationApplySheetTimeLabel": "Mốc thời gian chọn",
-  "rectificationApplySheetWarning": "Bạn có thể đổi phương án đã chọn trong vòng 2 ngày. Sau 2 ngày, lá số sẽ được cố định và cần rectify lại từ đầu để tinh chỉnh mới.",
+  "rectificationApplySheetWarning": "Bạn có thể đổi phương án đã chọn trong vòng 2 ngày. Sau thời hạn này, lá số sẽ được cố định và bạn cần dò lại giờ sinh từ đầu nếu muốn tinh chỉnh thêm.",
   "rectificationApplySheetWarningHighlight": "2 ngày",
   "rectificationApplySheetConfirmButton": "Xác nhận áp dụng",
   "rectificationApplySheetBackButton": "Quay lại",
-  "rectificationApplyToastSuccess": "🎉 Life map đã mở khóa! Bạn còn 2 ngày để đổi phương án miễn phí.",
-
+  "rectificationApplyToastSuccess": "🎉 Life Map đã mở khóa! Bạn còn 2 ngày để đổi phương án miễn phí.",
   "rectificationSwapCountdownLabel": "Thời gian chỉnh sửa còn lại",
   "rectificationSwapCountdownValue": "còn {days} ngày",
   "rectificationSwapExplanation": "Bạn vẫn đang trong khoảng 2 ngày đổi phương án miễn phí. Vui lòng chọn một phương án khác bên dưới nếu muốn hiệu chỉnh lại:",
   "rectificationSwapConfidenceLabel": "{score}% Tin cậy",
   "rectificationSwapApplyNewOptionButton": "Áp dụng phương án mới",
   "rectificationSwapRectifyAgainPrompt": "Hoặc muốn bắt đầu lại?",
-  "rectificationSwapRectifyAgainLink": "Rectify lại",
+  "rectificationSwapRectifyAgainLink": "Dò lại từ đầu",
   "currentSubscriptionTitle": "Gói của bạn",
-  "currentSubscriptionSubtitle": "Chọn nguyên mẫu dẫn dắt cách luận giải vũ trụ của bạn",
+  "currentSubscriptionSubtitle": "Quản lý gói của bạn và xem các quyền lợi đang được mở khóa",
   "currentSubscriptionPlanMonthly": "Pro hàng tháng",
   "currentSubscriptionPlanYearly": "Pro hàng năm",
   "currentSubscriptionStatusActive": "ĐANG DÙNG",
@@ -846,12 +1712,12 @@
   "currentSubscriptionExpiresOn": "Hết hạn vào: {date}",
   "currentSubscriptionPerMonth": "/ tháng",
   "currentSubscriptionPerYear": "/ năm",
-  "currentSubscriptionThanks": "Người dẫn đường vũ trụ của bạn đã mở khoá hoàn toàn. Cảm ơn bạn đã đồng hành cùng hành trình chiêm tinh.",
+  "currentSubscriptionThanks": "Quyền truy cập Pro của bạn đã được kích hoạt đầy đủ. Cảm ơn bạn đã đồng hành cùng Lifelight.",
   "currentSubscriptionIncludedFeatures": "TÍNH NĂNG PRO ĐÃ MỞ",
   "currentSubscriptionPurchased": "Bạn đã là Pro. Mọi tính năng cao cấp đã được mở khoá.",
   "vedicProUnlimitedAudioReadings": "Nghe luận giải Jyotishi không giới hạn",
   "vedicProDeepBirthChartInsights": "Luận giải chuyên sâu lá số ngày sinh",
-  "vedicProPriorityAstrologerSupport": "Ưu tiên hỗ trợ và dẫn dắt từ Astrologer",
+  "vedicProPriorityAstrologerSupport": "Ưu tiên hỗ trợ và hướng dẫn từ nhà chiêm tinh",
   "vedicProAdFreeEnvironment": "Không gian tĩnh lặng, hoàn toàn không quảng cáo",
   "vedicProEncryptedJournalBackup": "Sao lưu và đồng bộ nhật ký offline có mã hoá",
   "journalSignInToReset": "Đăng nhập để đặt lại",
@@ -859,12 +1725,9 @@
   "journalResetSuccessDescription": "Mã PIN mới đã sẵn sàng. Bạn có thể dùng mã này để mở nhật ký.",
   "journalResetSuccessSettingsDescription": "Mã PIN nhật ký đã được cập nhật. Hãy dùng mã PIN mới trong lần mở khóa nhật ký tiếp theo.",
   "journalBackToSettings": "Quay lại Cài đặt",
-
   "userNotAuthenticated": "Người dùng chưa xác thực",
-
   "commonSendFailedRetry": "Gửi thất bại, thử lại",
   "commonSending": "Đang gửi",
-
   "freeSwapRemainingDayCount": "{count} ngày",
   "@freeSwapRemainingDayCount": {
     "placeholders": {
@@ -873,7 +1736,6 @@
       }
     }
   },
-
   "freeSwapRemainingHourCount": "{count} tiếng",
   "@freeSwapRemainingHourCount": {
     "placeholders": {
@@ -882,7 +1744,6 @@
       }
     }
   },
-
   "freeSwapRemainingDaysAndHours": "{days} {hours}",
   "@freeSwapRemainingDaysAndHours": {
     "placeholders": {
@@ -894,10 +1755,8 @@
       }
     }
   },
-
   "recoverCosmicAccessTitle": "Khôi phục quyền truy cập vũ trụ",
-  "recoverCosmicAccessDescription": "Bạn đã có gói Pro trên một thiết bị hay lần cài đặt trước? Nhấn nút bên dưới để xác minh lại các giao dịch mua bằng tài khoản App Store của bạn.",
-  
+  "recoverCosmicAccessDescription": "Bạn đã mua gói Pro trên thiết bị hoặc lần cài đặt trước? Nhấn nút bên dưới để xác minh lại giao dịch bằng tài khoản App Store của bạn.",
   "synastryWindowOneYear": "1 năm tới",
   "synastryWindowThreeYears": "3 năm quá khứ và 3 năm tới",
   "synastryWindowSevenYears": "7 năm tới",
@@ -909,21 +1768,41 @@
   "synastryIntentPartnership": "Đối tác",
   "synastrySubmit": "Khám phá tương hợp",
   "synastryRemaining": "Số lượt còn lại: {count}",
-  "@synastryRemaining": {"placeholders": {"count": {"type": "int"}}},
+  "@synastryRemaining": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "synastryScreenTitle": "Tương hợp bản đồ sao",
-  "synastryScreenSubtitle": "So sánh hai bản đồ sao theo nguyên tắc Kundli Milan để thấy sự hòa hợp thiên thể của bạn.",
+  "synastryScreenSubtitle": "So sánh hai lá số theo nguyên tắc Kundli Milan để khám phá các mẫu tương hợp giữa hai người.",
   "synastryOwnChartLabel": "Bản đồ sao của bạn",
   "synastryPartnerChartLabel": "Bản đồ sao của họ",
   "synastryAddChartAction": "Thêm",
   "synastryFeatureCompatibilityPoints": "Điểm tương hợp",
   "synastryFeaturePlanetaryConjunctions": "Sự hội hợp hành tinh",
   "synastryFeatureKarmicBonding": "Các chỉ số gắn kết tâm linh và nghiệp duyên",
-  "synastryFeatureSealedRemedies": "Các liệu pháp chiêm tinh được niêm phong bởi The Priest",
+  "synastryFeatureSealedRemedies": "Các gợi ý chiêm tinh được niêm phong từ The Priest",
   "synastryHistoryTitle": "Người đã xem tương hợp",
   "synastryProfileCapFree": "Bạn đã đạt giới hạn {count} người của gói Free. Nâng cấp để thêm người mới.",
-  "@synastryProfileCapFree": {"description": "Free-tier saved-partner cap; tapping this opens the paywall", "placeholders": {"count": {"type": "int"}}},
+  "@synastryProfileCapFree": {
+    "description": "Free-tier saved-partner cap; tapping this opens the paywall",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "synastryProfileCapPro": "Bạn đã đạt giới hạn {count} người của gói Pro.",
-  "@synastryProfileCapPro": {"description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot", "placeholders": {"count": {"type": "int"}}},
+  "@synastryProfileCapPro": {
+    "description": "Pro-tier saved-partner cap; informational only, must not imply a purchasable slot",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "synastryReadingPendingLabel": "Đang phân tích",
   "synastryBirthDateHint": "DD / MM / YYYY",
   "synastryBirthTimeHint": "HH : MM",
@@ -936,7 +1815,9 @@
   "synastryPendingTitle": "Đang phân tích tương hợp...",
   "synastryPendingSubtitle": "The Priest đang đọc hai bản đồ sao. Bạn sẽ nhận thông báo khi hoàn tất.",
   "welcomeToPro": "Chào mừng bạn đến với Lifelight Pro",
-  "@welcomeToPro": {"description": "Thông điệp hiển thị cho người dùng khi họ mua thành công gói Pro."},
+  "@welcomeToPro": {
+    "description": "Thông điệp hiển thị cho người dùng khi họ mua thành công gói Pro."
+  },
   "synastryLockedLeadIn": "Phần còn lại của lá thư vẫn đang niêm phong",
   "synastryLockedMockFiller": "Sự chuyển động của các hành tinh xa xôi tiếp tục thay đổi theo những khuôn mẫu mà các bản đồ sao cổ xưa đã miêu tả một cách chung chung. Những chuyển động này thường được liên kết với các chủ đề về sự phát triển, thời điểm và sự kết nối giữa hai người. Người xem thường dùng đoạn văn này để suy ngẫm về những nhịp điệu rộng lớn hơn đang định hình một mối quan hệ.",
   "synastryLockedUnlockButton": "Mở toàn bộ lá thư",

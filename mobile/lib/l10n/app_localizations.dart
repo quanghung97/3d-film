@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// Application title shown by the platform
   ///
   /// In en, this message translates to:
-  /// **'Mobile'**
+  /// **'Lifelight'**
   String get appTitle;
 
   /// Home screen title
@@ -173,7 +173,7 @@ abstract class AppLocalizations {
   /// Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render
   ///
   /// In en, this message translates to:
-  /// **'In transit'**
+  /// **'Transit update'**
   String get homeTransitReadingUnknown;
 
   /// Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead
@@ -219,13 +219,13 @@ abstract class AppLocalizations {
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'A transit change of {planet} in {sign} was recorded.'**
+  /// **'A change was recorded for {planet} while it is in {sign}.'**
   String transitDetailEventMovementUnknown(String planet, String sign);
 
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'A transit change of {planet} in {sign} was recorded; its type is not yet recognized.'**
+  /// **'{planet} is currently in {sign}. A change was recorded, but this event type is not yet recognized.'**
   String transitDetailEventReadingUnknown(String planet, String sign);
 
   /// Deterministic transit reading from structured partner data
@@ -250,7 +250,7 @@ abstract class AppLocalizations {
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'{planet} has crossed from {fromNakshatra} into {toNakshatra} in {sign}. The focus has shifted within the same sign; take time to see what feels different, if anything.'**
+  /// **'{planet} moved from {fromNakshatra} to {toNakshatra} in {sign}. It remains in the same sign but has entered a different nakshatra.'**
   String transitDetailEventReadingVedicNakshatra(
     String planet,
     String fromNakshatra,
@@ -261,7 +261,7 @@ abstract class AppLocalizations {
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'{planet} is now in {toNakshatra} within {sign}. If this catches your attention, see what this part of the journey brings to mind.'**
+  /// **'{planet} is now in nakshatra {toNakshatra} within {sign}. This is the newly recorded nakshatra position in the current transit.'**
   String transitDetailEventReadingVedicNakshatraUnknown(
     String planet,
     String toNakshatra,
@@ -271,7 +271,7 @@ abstract class AppLocalizations {
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'{toNakshatra} is ruled by {ruler}; that gives this movement another layer to consider.'**
+  /// **'{toNakshatra} is ruled by {ruler}, adding another layer of context to this shift.'**
   String transitDetailEventReadingVedicNakshatraRuler(
     String toNakshatra,
     String ruler,
@@ -280,7 +280,7 @@ abstract class AppLocalizations {
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'{planet} has also reached Pada {pada} of {toNakshatra}, a smaller step within that shift.'**
+  /// **'{planet} has also reached Pada {pada} of {toNakshatra}, a smaller subdivision within this nakshatra.'**
   String transitDetailEventReadingVedicNakshatraPada(
     String planet,
     String pada,
@@ -320,7 +320,7 @@ abstract class AppLocalizations {
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'{planet} has moved from Pada {fromPada} to Pada {toPada} of {nakshatra} in {sign}. It is a smaller step within the same nakshatra; take a moment to see whether any detail stands out to you.'**
+  /// **'{planet} moved from Pada {fromPada} to Pada {toPada} of {nakshatra} in {sign}. This is a smaller shift within the same nakshatra.'**
   String transitDetailEventReadingVedicPada(
     String planet,
     String fromPada,
@@ -332,7 +332,7 @@ abstract class AppLocalizations {
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'{planet} changed Pada of {nakshatra} in {sign}, remaining within the same nakshatra.'**
+  /// **'{planet} changed Pada within {nakshatra} in {sign}, while remaining in the same nakshatra.'**
   String transitDetailEventReadingVedicPadaUnknown(
     String planet,
     String nakshatra,
@@ -342,13 +342,13 @@ abstract class AppLocalizations {
   /// No description provided for @transitDetailEventGuidance.
   ///
   /// In en, this message translates to:
-  /// **'Observe changes in how you feel or respond, and take this shift as an invitation to reflect.'**
+  /// **'Use this change as a point of reflection on the themes this planet is bringing into focus.'**
   String get transitDetailEventGuidance;
 
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} casts its {house} Drishti toward {aspected} in {aspectedSign}. You might notice where what {aspecting} brings up meets what {aspected} brings up; the influence moves in that direction, not the other way around.'**
+  /// **'{aspecting} in {aspectingSign} casts its {house} Drishti toward {aspected} in {aspectedSign}. This directional relationship highlights how the themes of {aspecting} meet the themes of {aspected}.'**
   String transitDetailAspectReadingVedic(
     String aspecting,
     String aspectingSign,
@@ -384,79 +384,79 @@ abstract class AppLocalizations {
   /// No description provided for @transitDetailFocusSun.
   ///
   /// In en, this message translates to:
-  /// **'purpose and self-expression'**
+  /// **'purpose, vitality, and self-expression'**
   String get transitDetailFocusSun;
 
   /// No description provided for @transitDetailFocusMoon.
   ///
   /// In en, this message translates to:
-  /// **'rest and comfort'**
+  /// **'emotions, security, and how you respond'**
   String get transitDetailFocusMoon;
 
   /// No description provided for @transitDetailFocusMercury.
   ///
   /// In en, this message translates to:
-  /// **'conversations and decisions'**
+  /// **'thinking, communication, and how you process information'**
   String get transitDetailFocusMercury;
 
   /// No description provided for @transitDetailFocusVenus.
   ///
   /// In en, this message translates to:
-  /// **'closeness and what you value'**
+  /// **'relationships, harmony, and what you value'**
   String get transitDetailFocusVenus;
 
   /// No description provided for @transitDetailFocusMars.
   ///
   /// In en, this message translates to:
-  /// **'energy and how you use it'**
+  /// **'drive, action, and how you use your energy'**
   String get transitDetailFocusMars;
 
   /// No description provided for @transitDetailFocusJupiter.
   ///
   /// In en, this message translates to:
-  /// **'curiosity and room to grow'**
+  /// **'growth, beliefs, and how you search for meaning'**
   String get transitDetailFocusJupiter;
 
   /// No description provided for @transitDetailFocusSaturn.
   ///
   /// In en, this message translates to:
-  /// **'commitments and boundaries'**
+  /// **'responsibility, limits, and what needs to be built with care'**
   String get transitDetailFocusSaturn;
 
   /// No description provided for @transitDetailFocusRahu.
   ///
   /// In en, this message translates to:
-  /// **'what draws your attention'**
+  /// **'ambition, attention, and experiences you feel drawn toward'**
   String get transitDetailFocusRahu;
 
   /// No description provided for @transitDetailFocusKetu.
   ///
   /// In en, this message translates to:
-  /// **'what you are ready to release'**
+  /// **'release, detachment, and what has become familiar'**
   String get transitDetailFocusKetu;
 
   /// No description provided for @transitDetailFocusUranus.
   ///
   /// In en, this message translates to:
-  /// **'change and independence'**
+  /// **'change, freedom, and the need to do things differently'**
   String get transitDetailFocusUranus;
 
   /// No description provided for @transitDetailFocusNeptune.
   ///
   /// In en, this message translates to:
-  /// **'dreams and uncertainty'**
+  /// **'intuition, ideals, and what is not yet fully clear'**
   String get transitDetailFocusNeptune;
 
   /// No description provided for @transitDetailFocusPluto.
   ///
   /// In en, this message translates to:
-  /// **'control and change'**
+  /// **'transformation, power, and deeper change'**
   String get transitDetailFocusPluto;
 
   /// No description provided for @transitDetailFocusUnknown.
   ///
   /// In en, this message translates to:
-  /// **'your usual routines'**
+  /// **'the themes this planet is bringing into focus'**
   String get transitDetailFocusUnknown;
 
   /// Western summary for a partner subdivision event; do not name Vedic nakshatras or padas
@@ -471,7 +471,7 @@ abstract class AppLocalizations {
   /// Reflective Western sign-change reading; focus is the planet's subject, not a prediction
   ///
   /// In en, this message translates to:
-  /// **'With {planet} in {sign}, you might notice {focus} coming up in everyday choices. Give yourself time to see what feels different.'**
+  /// **'{planet} has entered {sign}, bringing the themes of {focus} into a new context.'**
   String transitDetailEventReadingWesternSignChange(
     String planet,
     String sign,
@@ -481,7 +481,7 @@ abstract class AppLocalizations {
   /// Vedic sign-change reading without claiming a natal-house effect
   ///
   /// In en, this message translates to:
-  /// **'{planet} has moved into {sign}. You might notice {focus} coming into view in a different way. What that means for you depends on your own circumstances.'**
+  /// **'{planet} has entered {sign}, opening a new context for the themes of {focus}.'**
   String transitDetailEventReadingVedicSignChange(
     String planet,
     String sign,
@@ -491,7 +491,7 @@ abstract class AppLocalizations {
   /// Western retrograde reading; apparent motion only
   ///
   /// In en, this message translates to:
-  /// **'{planet} appears to reverse course in {sign}. For {focus}, this can be a moment to review what needs attention rather than rush a decision.'**
+  /// **'{planet} has turned retrograde in {sign}, bringing the themes of {focus} back into closer review.'**
   String transitDetailEventReadingWesternRetrograde(
     String planet,
     String sign,
@@ -501,7 +501,7 @@ abstract class AppLocalizations {
   /// Vedic retrograde reading without predicting a personal outcome
   ///
   /// In en, this message translates to:
-  /// **'{planet} has turned retrograde in {sign}. If {focus} has been on your mind, you can take a little time to look at it again before deciding what to do.'**
+  /// **'{planet} has turned retrograde in {sign}, bringing the themes of {focus} back into focus for closer review.'**
   String transitDetailEventReadingVedicRetrograde(
     String planet,
     String sign,
@@ -511,7 +511,7 @@ abstract class AppLocalizations {
   /// Western direct-motion reading without assuming a previous difficulty
   ///
   /// In en, this message translates to:
-  /// **'{planet} appears to move forward again in {sign}. If {focus} has felt unsettled, this is a good time to see what is clearer now.'**
+  /// **'{planet} has resumed direct motion in {sign}, marking a new phase for the themes of {focus}.'**
   String transitDetailEventReadingWesternDirect(
     String planet,
     String sign,
@@ -521,7 +521,7 @@ abstract class AppLocalizations {
   /// Vedic direct-motion reading
   ///
   /// In en, this message translates to:
-  /// **'{planet} is moving forward again in {sign}. If you\'ve been taking stock of {focus}, see what feels ready for your attention now.'**
+  /// **'{planet} has resumed direct motion in {sign}, moving the themes of {focus} into a new phase.'**
   String transitDetailEventReadingVedicDirect(
     String planet,
     String sign,
@@ -531,7 +531,7 @@ abstract class AppLocalizations {
   /// Western rendering of a partner subdivision event: sign is real, but no Western subdivision was calculated
   ///
   /// In en, this message translates to:
-  /// **'{planet} is still in {sign}. If {focus} has been on your mind, take a moment to notice what has stayed steady and what feels different.'**
+  /// **'{planet} is still moving through {sign}. The themes of {focus} remain in the same sign context, while the transit shifts in emphasis.'**
   String transitDetailEventReadingWesternWithinSign(
     String planet,
     String sign,
@@ -541,43 +541,43 @@ abstract class AppLocalizations {
   /// No description provided for @transitDetailEventGuidanceRetrograde.
   ///
   /// In en, this message translates to:
-  /// **'What would feel better revisited than rushed today?'**
+  /// **'Is there something within this theme that is worth revisiting more carefully right now?'**
   String get transitDetailEventGuidanceRetrograde;
 
   /// No description provided for @transitDetailEventGuidanceDirect.
   ///
   /// In en, this message translates to:
-  /// **'Is there a conversation or task you are ready to pick up again?'**
+  /// **'Is there something within this theme that now feels ready to move forward?'**
   String get transitDetailEventGuidanceDirect;
 
   /// No description provided for @transitDetailEventGuidanceWesternWithinSign.
   ///
   /// In en, this message translates to:
-  /// **'Notice what stays steady alongside the small changes.'**
+  /// **'Do you notice any subtle shift within the same overall theme?'**
   String get transitDetailEventGuidanceWesternWithinSign;
 
   /// No description provided for @transitDetailEventGuidanceVedicNakshatra.
   ///
   /// In en, this message translates to:
-  /// **'Look for a subtle shift in emphasis, without treating it as a personal forecast.'**
+  /// **'Notice how the emphasis changes as the planet moves into a new nakshatra.'**
   String get transitDetailEventGuidanceVedicNakshatra;
 
   /// No description provided for @transitDetailEventGuidanceVedicPada.
   ///
   /// In en, this message translates to:
-  /// **'Which small detail deserves your attention now?'**
+  /// **'Which smaller detail within this theme deserves a little more attention?'**
   String get transitDetailEventGuidanceVedicPada;
 
   /// No description provided for @transitDetailEventGuidanceUnknown.
   ///
   /// In en, this message translates to:
-  /// **'If this catches your eye, stay with what you can actually observe.'**
+  /// **'Start with what you can actually observe rather than assigning meaning to an event whose type is still unclear.'**
   String get transitDetailEventGuidanceUnknown;
 
   /// Relationship reading for Jupiter casting on Moon; avoid generic aspect guidance
   ///
   /// In en, this message translates to:
-  /// **'With {aspecting} in {aspectingSign} reaching toward {aspected} in {aspectedSign}, a wider perspective may meet an emotional response. You might find meaning in what you feel and give yourself a little more patience.'**
+  /// **'{aspecting} in {aspectingSign} is reaching toward {aspected} in {aspectedSign}. The themes of growth, belief, and meaning carried by {aspecting} meet the emotions and inner responses represented by {aspected}.'**
   String transitDetailAspectReadingWesternJupiterMoon(
     String aspecting,
     String aspectingSign,
@@ -588,7 +588,7 @@ abstract class AppLocalizations {
   /// Directional Jupiter-to-Moon reading
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} casts its ninth Drishti toward {aspected} in {aspectedSign}. A wish to see the bigger picture may meet what you are feeling right now; give both a little space before deciding what it means to you.'**
+  /// **'{aspecting} in {aspectingSign} casts its ninth Drishti toward {aspected} in {aspectedSign}. The themes of growth, belief, and meaning carried by {aspecting} are directed toward the emotions and inner responses represented by {aspected}.'**
   String transitDetailAspectReadingVedicJupiterMoon(
     String aspecting,
     String aspectingSign,
@@ -599,7 +599,7 @@ abstract class AppLocalizations {
   /// Planet-pair topics, applied after the observed relationship rather than claiming a personal outcome
   ///
   /// In en, this message translates to:
-  /// **'You may notice where {castingFocus} touches {receivingFocus} in your day-to-day life.'**
+  /// **'Here, {castingFocus} is being placed in relation to {receivingFocus}.'**
   String transitDetailAspectSubjects(
     String castingFocus,
     String receivingFocus,
@@ -608,19 +608,19 @@ abstract class AppLocalizations {
   /// No description provided for @transitDetailAspectGuidanceJupiterMoon.
   ///
   /// In en, this message translates to:
-  /// **'If a feeling is asking for your attention, could a wider perspective help you respond with a little more kindness?'**
+  /// **'Could a wider perspective help you understand what you are feeling more clearly?'**
   String get transitDetailAspectGuidanceJupiterMoon;
 
   /// No description provided for @transitDetailAspectMethodNote.
   ///
   /// In en, this message translates to:
-  /// **'This Western aspect label is an equivalent derived from Drishti, not an aspect measured directly from planetary longitudes. The two systems use different calculations.'**
+  /// **'The Western aspect name is an equivalent label derived from Drishti, not an aspect calculated directly from the planets\' longitudes.'**
   String get transitDetailAspectMethodNote;
 
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} may draw your attention to the same concern. Their themes can feel close together, even if you have not decided what to do about them.'**
+  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
   String transitDetailAspectReadingWesternConjunction(
     String aspecting,
     String aspectingSign,
@@ -631,7 +631,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} invite you to put two concerns side by side. A simple way of working with both might be enough for now.'**
+  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
   String transitDetailAspectReadingWesternSextile(
     String aspecting,
     String aspectingSign,
@@ -642,7 +642,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} may bring up two needs that are not easy to hold together. If something feels stuck, you can name both sides before trying to fix either one.'**
+  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
   String transitDetailAspectReadingWesternSquare(
     String aspecting,
     String aspectingSign,
@@ -653,7 +653,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} may make two concerns feel easier to hold together. If things feel a little lighter, you can enjoy that without turning it into a big plan.'**
+  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
   String transitDetailAspectReadingWesternTrine(
     String aspecting,
     String aspectingSign,
@@ -664,7 +664,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} may bring two important concerns into view. Listen to both before deciding what needs your attention first.'**
+  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
   String transitDetailAspectReadingWesternOpposition(
     String aspecting,
     String aspectingSign,
@@ -675,7 +675,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} may point to two needs moving at different paces. Rather than making them match, try changing one small thing first.'**
+  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
   String transitDetailAspectReadingWesternQuincunx(
     String aspecting,
     String aspectingSign,
@@ -686,7 +686,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} is in {aspectingSign}, while {aspected} is in {aspectedSign}. You can notice how their different concerns sit alongside each other without needing to give this pairing a name.'**
+  /// **'{aspecting} is in {aspectingSign}, while {aspected} is in {aspectedSign}. The relationship between these planets does not yet have a recognized Western-equivalent label.'**
   String transitDetailAspectReadingWesternUnknown(
     String aspecting,
     String aspectingSign,
@@ -697,13 +697,13 @@ abstract class AppLocalizations {
   /// Reflect on the directional casting-to-receiving pair
   ///
   /// In en, this message translates to:
-  /// **'When {aspecting} draws your attention toward {aspected}, which of those concerns feels more present for you today?'**
+  /// **'When {aspecting} casts toward {aspected}, what do the themes of these two planets bring to mind for you?'**
   String transitDetailAspectGuidanceVedic(String aspecting, String aspected);
 
   /// Reflect on this particular planet pair rather than generic adjustment
   ///
   /// In en, this message translates to:
-  /// **'Between {aspecting} and {aspected}, which concern would you like to make more room for today?'**
+  /// **'When you place the themes of {aspecting} beside those of {aspected}, what stands out most to you?'**
   String transitDetailAspectGuidanceWestern(String aspecting, String aspected);
 
   /// No description provided for @transitDetailReadingLabel.
@@ -790,7 +790,7 @@ abstract class AppLocalizations {
   /// Vedic-mode headline of a Home aspect card. The ordinal is pre-formatted by the caller because gen_l10n has no selectordinal support and '{house}th' would render '3th'
   ///
   /// In en, this message translates to:
-  /// **'{aspecting}\'s {ordinal} aspect on {aspected}'**
+  /// **'{aspecting}\'s {ordinal} Drishti to {aspected}'**
   String homeTransitAspectVedicTitle(
     String aspecting,
     String ordinal,
@@ -1051,7 +1051,7 @@ abstract class AppLocalizations {
   /// Title on the ribbon banner at the top of the notification detail sheet
   ///
   /// In en, this message translates to:
-  /// **'Notice detail'**
+  /// **'Notification details'**
   String get notificationDetailBannerLabel;
 
   /// Accessibility label for the close button on the notification detail sheet
@@ -1219,7 +1219,7 @@ abstract class AppLocalizations {
   /// Onboarding carousel slide 1 description
   ///
   /// In en, this message translates to:
-  /// **'Your personal astrologer, available anytime through sacred handwritten letters. Ask about destiny, love, or purpose.'**
+  /// **'Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.'**
   String get onboardingSlide1Description;
 
   /// Onboarding carousel slide 2 title
@@ -1231,19 +1231,19 @@ abstract class AppLocalizations {
   /// Onboarding carousel slide 2 description
   ///
   /// In en, this message translates to:
-  /// **'A personalized astrology app that guides you on a journey of self-discovery and understanding your fate.'**
+  /// **'A personalized astrology experience designed to support self-discovery and reflection on the themes shaping your journey.'**
   String get onboardingSlide2Description;
 
   /// Onboarding carousel slide 3 title
   ///
   /// In en, this message translates to:
-  /// **'Sacred Letters'**
+  /// **'Personalized Letters'**
   String get onboardingSlide3Title;
 
   /// Onboarding carousel slide 3 description
   ///
   /// In en, this message translates to:
-  /// **'Receive sacred handwritten letters from your astrologer, answering your questions about love, career, and life purpose.'**
+  /// **'Receive personalized readings from The Priest about love, career, and life purpose.'**
   String get onboardingSlide3Description;
 
   /// No description provided for @onboardingAstrologyAlignment.
@@ -1273,7 +1273,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingNamePlaceholder.
   ///
   /// In en, this message translates to:
-  /// **'Input name'**
+  /// **'Enter your name'**
   String get onboardingNamePlaceholder;
 
   /// No description provided for @onboardingGender.
@@ -1303,7 +1303,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingGenderPreferNotToSay.
   ///
   /// In en, this message translates to:
-  /// **'Preferred not to say'**
+  /// **'Prefer not to say'**
   String get onboardingGenderPreferNotToSay;
 
   /// No description provided for @onboardingSexualOrientation.
@@ -1381,13 +1381,13 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingConsentDescription.
   ///
   /// In en, this message translates to:
-  /// **'Lifelight delivers calculations and astrological interpretations rooted in Tropical system.\n\nThese calculations are offered solely for self-reflection and personal inquiry. Astrology provides cosmic perspectives, not medical, legal, or absolute financial advice.'**
+  /// **'Lifelight provides astrological calculations and interpretations based on the Tropical system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.'**
   String get onboardingConsentDescription;
 
   /// No description provided for @onboardingConsentAcknowledgement.
   ///
   /// In en, this message translates to:
-  /// **'I agree to the calculations and understand the terms of personal spiritual guidance.'**
+  /// **'I understand how these calculations are used and agree to the terms for personalized spiritual guidance.'**
   String get onboardingConsentAcknowledgement;
 
   /// No description provided for @onboardingConsentReadOur.
@@ -1507,7 +1507,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBirthTimeKnownDescription.
   ///
   /// In en, this message translates to:
-  /// **'Calculates your precise ascendant, lunar mansions (Nakshatras), and unlocks the full interactive Life Map dashboard.'**
+  /// **'A precise birth time helps calculate your ascendant, Nakshatras, and unlock the full interactive Life Map.'**
   String get onboardingBirthTimeKnownDescription;
 
   /// No description provided for @onboardingBirthTimeUnknownTitle.
@@ -1519,7 +1519,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBirthTimeUnknownDescription.
   ///
   /// In en, this message translates to:
-  /// **'We\'ll approximate sunrise. This initializes your cosmic Journal mode, and we can perform Rectification rituals later to find it.'**
+  /// **'We\'ll use sunrise as an estimate so you can continue. You can refine your birth time later through rectification.'**
   String get onboardingBirthTimeUnknownDescription;
 
   /// No description provided for @onboardingBirthTimePickerTitle.
@@ -1537,7 +1537,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBirthTimePickerDescription.
   ///
   /// In en, this message translates to:
-  /// **'Your birth time dictates your ascendant (Lagna) — the window through which you view reality. Accuracy yields precision.'**
+  /// **'Your birth time affects your ascendant (Lagna) and other chart calculations. More accurate data leads to more precise readings.'**
   String get onboardingBirthTimePickerDescription;
 
   /// No description provided for @onboardingBirthTimePickerUnknownTitle.
@@ -1549,7 +1549,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingBirthTimePickerUnknownDescription.
   ///
   /// In en, this message translates to:
-  /// **'Activates Journal mode. Rectify your time with a Priest later.'**
+  /// **'You can continue now and refine your birth time later through rectification.'**
   String get onboardingBirthTimePickerUnknownDescription;
 
   /// No description provided for @onboardingInterestsTitle.
@@ -1561,7 +1561,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingInterestsDescription.
   ///
   /// In en, this message translates to:
-  /// **'Select the domain of life you wish to illuminate. This focus guides your free initial cosmic reading.'**
+  /// **'Choose the areas of life you want to focus on. These choices will shape your first free reading.'**
   String get onboardingInterestsDescription;
 
   /// No description provided for @onboardingInterestsPrompt.
@@ -1663,7 +1663,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingReadingVoiceClassicJyotishiDescription.
   ///
   /// In en, this message translates to:
-  /// **'Traditional Vedic scriptures'**
+  /// **'Grounded in traditional Vedic interpretation'**
   String get onboardingReadingVoiceClassicJyotishiDescription;
 
   /// No description provided for @onboardingReadingVoicePoeticStorytellerTitle.
@@ -1705,7 +1705,7 @@ abstract class AppLocalizations {
   /// Free reading-length option description
   ///
   /// In en, this message translates to:
-  /// **'Quick cosmic snapshot'**
+  /// **'Quick overview'**
   String get onboardingReadingLengthBriefDescription;
 
   /// Paid reading-length option title
@@ -1987,7 +1987,7 @@ abstract class AppLocalizations {
   /// No description provided for @billedAnnual.
   ///
   /// In en, this message translates to:
-  /// **'Billed Yearly'**
+  /// **'Billed annually'**
   String get billedAnnual;
 
   /// No description provided for @proAstrologer.
@@ -2443,13 +2443,13 @@ abstract class AppLocalizations {
   /// G-04 unlock screen description
   ///
   /// In en, this message translates to:
-  /// **'Unlock your astrological chronicler'**
+  /// **'Enter your PIN to unlock your journal'**
   String get journalEnterPinDescription;
 
   /// G-04 app bar title
   ///
   /// In en, this message translates to:
-  /// **'Secure Ledger'**
+  /// **'Journal Security'**
   String get journalSecureLedgerTitle;
 
   /// G-03 success modal title
@@ -2491,7 +2491,7 @@ abstract class AppLocalizations {
   /// G-05 supporting copy
   ///
   /// In en, this message translates to:
-  /// **'For security, access is temporarily locked to protect your cosmic records.'**
+  /// **'For security, journal access is temporarily locked.'**
   String get journalLockedDescription;
 
   /// G-05 primary action
@@ -2509,7 +2509,7 @@ abstract class AppLocalizations {
   /// G-06 app bar title
   ///
   /// In en, this message translates to:
-  /// **'Reset Ledger Code'**
+  /// **'Reset Journal PIN'**
   String get journalResetPinAppBarTitle;
 
   /// G-06 headline
@@ -2521,13 +2521,13 @@ abstract class AppLocalizations {
   /// G-06 supporting copy
   ///
   /// In en, this message translates to:
-  /// **'To setup a new seal, you must authenticate again using your master credentials. This will overwrite previous codes.'**
+  /// **'Sign in again to create a new PIN. Your current PIN will be replaced.'**
   String get journalResetPinDescription;
 
   /// G-06 warning copy
   ///
   /// In en, this message translates to:
-  /// **'Important: Your old PIN cannot be recovered under any circumstance to ensure absolute privacy.'**
+  /// **'For your privacy, your old PIN cannot be recovered once it has been replaced.'**
   String get journalResetPinWarning;
 
   /// Shown on G-04 after a wrong-PIN unlock attempt
@@ -2605,13 +2605,13 @@ abstract class AppLocalizations {
   /// Change-PIN success dialog title (Figma 601:9765)
   ///
   /// In en, this message translates to:
-  /// **'Journal Password Updated'**
+  /// **'Journal PIN Updated'**
   String get journalChangePinUpdatedTitle;
 
   /// Change-PIN success dialog description (Figma 601:9766)
   ///
   /// In en, this message translates to:
-  /// **'Your journal is now protected with your new password.'**
+  /// **'Your journal is now protected with your new PIN.'**
   String get journalChangePinUpdatedDescription;
 
   /// Change-PIN success dialog CTA (Figma I743:10607;704:7250)
@@ -2653,13 +2653,13 @@ abstract class AppLocalizations {
   /// G-10 top-bar title
   ///
   /// In en, this message translates to:
-  /// **'Journal List'**
+  /// **'Journal'**
   String get journalListTitle;
 
   /// G-10 top-bar subtitle
   ///
   /// In en, this message translates to:
-  /// **'Vedic counsel inbox'**
+  /// **'Your private reflections'**
   String get journalListSubtitle;
 
   /// G-10/G-13 segmented tab label for the entry list view
@@ -2803,7 +2803,7 @@ abstract class AppLocalizations {
   /// G-20 delete-confirm modal description
   ///
   /// In en, this message translates to:
-  /// **'This entry will be permanently deleted from your personal cosmos ledger. This action cannot be undone.'**
+  /// **'This entry will be permanently deleted from your journal. This can\'t be undone.'**
   String get journalDeleteConfirmDescription;
 
   /// G-20 delete-confirm modal CTA that dismisses the modal
@@ -2845,13 +2845,13 @@ abstract class AppLocalizations {
   /// G-22 cancel modal title
   ///
   /// In en, this message translates to:
-  /// **'Discard your Journal?'**
+  /// **'Discard this journal entry?'**
   String get journalCancelTitle;
 
   /// G-22 cancel modal description
   ///
   /// In en, this message translates to:
-  /// **'Your thoughts are sacred. Discarding will lose this reflection forever.'**
+  /// **'If you discard this entry, your unsaved changes will be lost.'**
   String get journalCancelDescription;
 
   /// G-22 cancel modal secondary CTA that dismisses the modal
@@ -2863,7 +2863,7 @@ abstract class AppLocalizations {
   /// G-22 cancel modal primary CTA that discards the draft
   ///
   /// In en, this message translates to:
-  /// **'Discard Journal'**
+  /// **'Discard entry'**
   String get journalCancelDiscardCta;
 
   /// Message shown when the journal is saved successfully
@@ -2935,7 +2935,7 @@ abstract class AppLocalizations {
   /// Supporting copy shown when the conversation list has no entries
   ///
   /// In en, this message translates to:
-  /// **'Every meaningful question deserves thoughtful reflection. Send your first question and await the Priest\'s response.'**
+  /// **'Send your first question to receive a response from The Priest.'**
   String get conversationListEmptyDescription;
 
   /// Primary action that opens the conversation composer
@@ -2947,7 +2947,7 @@ abstract class AppLocalizations {
   /// Supporting copy shown in the empty conversation composer
   ///
   /// In en, this message translates to:
-  /// **'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.'**
+  /// **'Share what\'s on your mind. The Priest will use your chart to offer context and guidance.'**
   String get conversationComposeDescription;
 
   /// Placeholder for the conversation composer question field
@@ -3001,7 +3001,7 @@ abstract class AppLocalizations {
   /// Status label shown beside the animated dots before an assistant answer has produced any text
   ///
   /// In en, this message translates to:
-  /// **'Looking to your chart for insight and guidance'**
+  /// **'Reviewing your chart for context and guidance'**
   String get conversationDetailChartGuidanceLabel;
 
   /// Footer shown below an assistant response that ended before completion
@@ -3182,7 +3182,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLegalsSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'LEGALS'**
+  /// **'LEGAL'**
   String get settingsLegalsSectionTitle;
 
   /// No description provided for @settingsTermsAndConditionsTitle.
@@ -3236,7 +3236,7 @@ abstract class AppLocalizations {
   /// No description provided for @updateSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Update successfully'**
+  /// **'Updated successfully.'**
   String get updateSuccess;
 
   /// No description provided for @logoutConfirmTitle.
@@ -3344,13 +3344,13 @@ abstract class AppLocalizations {
   /// E1 intro screen, first paragraph
   ///
   /// In en, this message translates to:
-  /// **'An accurate birth time is the ultimate key to unlocking your natal chart and Life map.'**
+  /// **'An accurate birth time helps improve the precision of your birth chart and Life Map.'**
   String get rectificationIntroParagraph1;
 
   /// E1 intro screen, second paragraph
   ///
   /// In en, this message translates to:
-  /// **'Our AI uses the ancient Rectification method, cross-referencing major life events to pinpoint the exact moment you were born.'**
+  /// **'Our AI compares important past life events to estimate the birth time that best fits the available information.'**
   String get rectificationIntroParagraph2;
 
   /// E1 intro screen promo box (REQ-RECT-01, first-session-free)
@@ -3500,7 +3500,7 @@ abstract class AppLocalizations {
   /// Q&A assistant persona subtitle
   ///
   /// In en, this message translates to:
-  /// **'Analyzing your star chart'**
+  /// **'Analyzing your birth chart'**
   String get rectificationQaPriestSubtitle;
 
   /// Q&A composer text-field placeholder
@@ -3584,7 +3584,7 @@ abstract class AppLocalizations {
   /// N-RECT-02 in-app toast shown after a successful apply (REQ-RECT-02)
   ///
   /// In en, this message translates to:
-  /// **'🎉 Life map unlocked! You have 2 days left to change your option for free.'**
+  /// **'🎉 Life Map unlocked! You have 2 days to switch to another option for free.'**
   String get rectificationApplyToastSuccess;
 
   /// E8 swap list promo-box label (Figma copy: "Thời gian chỉnh sửa còn lại")
@@ -3638,7 +3638,7 @@ abstract class AppLocalizations {
   /// Current Subscription screen app-bar description (Figma 601:9973)
   ///
   /// In en, this message translates to:
-  /// **'Select the archetype that guides your cosmic interpretation'**
+  /// **'Manage your plan and see what\'s included'**
   String get currentSubscriptionSubtitle;
 
   /// Plan name on the subscription card for the monthly product
@@ -3704,7 +3704,7 @@ abstract class AppLocalizations {
   /// Closing note inside the subscription card (Figma 601:10140)
   ///
   /// In en, this message translates to:
-  /// **'Your celestial guide is fully unlocked. Thank you for supporting your astronomical journey.'**
+  /// **'Your Pro access is fully active. Thanks for being part of Lifelight.'**
   String get currentSubscriptionThanks;
 
   /// Section heading above the Pro feature list (Figma 601:10144)
@@ -3728,19 +3728,19 @@ abstract class AppLocalizations {
   /// Vedic-mode Pro feature line (Figma 669:8702)
   ///
   /// In en, this message translates to:
-  /// **'Deep cosmic birth chart insights'**
+  /// **'In-depth birth chart readings'**
   String get vedicProDeepBirthChartInsights;
 
   /// Vedic-mode Pro feature line (Figma 669:8705)
   ///
   /// In en, this message translates to:
-  /// **'Priority Astrologer support & guidance'**
+  /// **'Priority astrologer support and guidance'**
   String get vedicProPriorityAstrologerSupport;
 
   /// Vedic-mode Pro feature line (Figma 669:8708)
   ///
   /// In en, this message translates to:
-  /// **'Complete ad-free serenity environment'**
+  /// **'Ad-free experience'**
   String get vedicProAdFreeEnvironment;
 
   /// Vedic-mode Pro feature line (Figma 669:8711)
@@ -3824,7 +3824,7 @@ abstract class AppLocalizations {
   /// No description provided for @recoverCosmicAccessDescription.
   ///
   /// In en, this message translates to:
-  /// **'Already have a Pro plan from a previous installation or device? Click the button below to re-verify your purchases via your App Store ID.'**
+  /// **'Already purchased Pro on this App Store account or a previous device? Tap below to restore and verify your purchases.'**
   String get recoverCosmicAccessDescription;
 
   /// No description provided for @synastryWindowOneYear.
@@ -3902,7 +3902,7 @@ abstract class AppLocalizations {
   /// No description provided for @synastryScreenSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Compare two birth charts under Kundli Milan guidelines to see your celestial alignments.'**
+  /// **'Compare two birth charts using Kundli Milan principles to explore patterns of compatibility between you.'**
   String get synastryScreenSubtitle;
 
   /// No description provided for @synastryOwnChartLabel.
@@ -3944,7 +3944,7 @@ abstract class AppLocalizations {
   /// No description provided for @synastryFeatureSealedRemedies.
   ///
   /// In en, this message translates to:
-  /// **'Sealed Astrologic remedies by The Priest'**
+  /// **'Sealed astrological remedies from The Priest'**
   String get synastryFeatureSealedRemedies;
 
   /// No description provided for @synastryHistoryTitle.

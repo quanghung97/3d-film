@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Mobile';
+  String get appTitle => 'Lifelight';
 
   @override
   String get homeTitle => 'Home';
@@ -49,7 +49,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTransitReadingDirect => 'Resuming direct motion';
 
   @override
-  String get homeTransitReadingUnknown => 'In transit';
+  String get homeTransitReadingUnknown => 'Transit update';
 
   @override
   String homeTransitReadingWesternSignChange(String sign) {
@@ -87,12 +87,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String transitDetailEventMovementUnknown(String planet, String sign) {
-    return 'A transit change of $planet in $sign was recorded.';
+    return 'A change was recorded for $planet while it is in $sign.';
   }
 
   @override
   String transitDetailEventReadingUnknown(String planet, String sign) {
-    return 'A transit change of $planet in $sign was recorded; its type is not yet recognized.';
+    return '$planet is currently in $sign. A change was recorded, but this event type is not yet recognized.';
   }
 
   @override
@@ -119,7 +119,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String toNakshatra,
     String sign,
   ) {
-    return '$planet has crossed from $fromNakshatra into $toNakshatra in $sign. The focus has shifted within the same sign; take time to see what feels different, if anything.';
+    return '$planet moved from $fromNakshatra to $toNakshatra in $sign. It remains in the same sign but has entered a different nakshatra.';
   }
 
   @override
@@ -128,7 +128,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String toNakshatra,
     String sign,
   ) {
-    return '$planet is now in $toNakshatra within $sign. If this catches your attention, see what this part of the journey brings to mind.';
+    return '$planet is now in nakshatra $toNakshatra within $sign. This is the newly recorded nakshatra position in the current transit.';
   }
 
   @override
@@ -136,7 +136,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String toNakshatra,
     String ruler,
   ) {
-    return '$toNakshatra is ruled by $ruler; that gives this movement another layer to consider.';
+    return '$toNakshatra is ruled by $ruler, adding another layer of context to this shift.';
   }
 
   @override
@@ -145,7 +145,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String pada,
     String toNakshatra,
   ) {
-    return '$planet has also reached Pada $pada of $toNakshatra, a smaller step within that shift.';
+    return '$planet has also reached Pada $pada of $toNakshatra, a smaller subdivision within this nakshatra.';
   }
 
   @override
@@ -183,7 +183,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String nakshatra,
     String sign,
   ) {
-    return '$planet has moved from Pada $fromPada to Pada $toPada of $nakshatra in $sign. It is a smaller step within the same nakshatra; take a moment to see whether any detail stands out to you.';
+    return '$planet moved from Pada $fromPada to Pada $toPada of $nakshatra in $sign. This is a smaller shift within the same nakshatra.';
   }
 
   @override
@@ -192,12 +192,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String nakshatra,
     String sign,
   ) {
-    return '$planet changed Pada of $nakshatra in $sign, remaining within the same nakshatra.';
+    return '$planet changed Pada within $nakshatra in $sign, while remaining in the same nakshatra.';
   }
 
   @override
   String get transitDetailEventGuidance =>
-      'Observe changes in how you feel or respond, and take this shift as an invitation to reflect.';
+      'Use this change as a point of reflection on the themes this planet is bringing into focus.';
 
   @override
   String transitDetailAspectReadingVedic(
@@ -207,7 +207,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign casts its $house Drishti toward $aspected in $aspectedSign. You might notice where what $aspecting brings up meets what $aspected brings up; the influence moves in that direction, not the other way around.';
+    return '$aspecting in $aspectingSign casts its $house Drishti toward $aspected in $aspectedSign. This directional relationship highlights how the themes of $aspecting meet the themes of $aspected.';
   }
 
   @override
@@ -225,43 +225,55 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transitDetailWesternSouthNode => 'South Node';
 
   @override
-  String get transitDetailFocusSun => 'purpose and self-expression';
+  String get transitDetailFocusSun => 'purpose, vitality, and self-expression';
 
   @override
-  String get transitDetailFocusMoon => 'rest and comfort';
+  String get transitDetailFocusMoon =>
+      'emotions, security, and how you respond';
 
   @override
-  String get transitDetailFocusMercury => 'conversations and decisions';
+  String get transitDetailFocusMercury =>
+      'thinking, communication, and how you process information';
 
   @override
-  String get transitDetailFocusVenus => 'closeness and what you value';
+  String get transitDetailFocusVenus =>
+      'relationships, harmony, and what you value';
 
   @override
-  String get transitDetailFocusMars => 'energy and how you use it';
+  String get transitDetailFocusMars =>
+      'drive, action, and how you use your energy';
 
   @override
-  String get transitDetailFocusJupiter => 'curiosity and room to grow';
+  String get transitDetailFocusJupiter =>
+      'growth, beliefs, and how you search for meaning';
 
   @override
-  String get transitDetailFocusSaturn => 'commitments and boundaries';
+  String get transitDetailFocusSaturn =>
+      'responsibility, limits, and what needs to be built with care';
 
   @override
-  String get transitDetailFocusRahu => 'what draws your attention';
+  String get transitDetailFocusRahu =>
+      'ambition, attention, and experiences you feel drawn toward';
 
   @override
-  String get transitDetailFocusKetu => 'what you are ready to release';
+  String get transitDetailFocusKetu =>
+      'release, detachment, and what has become familiar';
 
   @override
-  String get transitDetailFocusUranus => 'change and independence';
+  String get transitDetailFocusUranus =>
+      'change, freedom, and the need to do things differently';
 
   @override
-  String get transitDetailFocusNeptune => 'dreams and uncertainty';
+  String get transitDetailFocusNeptune =>
+      'intuition, ideals, and what is not yet fully clear';
 
   @override
-  String get transitDetailFocusPluto => 'control and change';
+  String get transitDetailFocusPluto =>
+      'transformation, power, and deeper change';
 
   @override
-  String get transitDetailFocusUnknown => 'your usual routines';
+  String get transitDetailFocusUnknown =>
+      'the themes this planet is bringing into focus';
 
   @override
   String transitDetailEventMovementWesternWithinSign(
@@ -277,7 +289,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String sign,
     String focus,
   ) {
-    return 'With $planet in $sign, you might notice $focus coming up in everyday choices. Give yourself time to see what feels different.';
+    return '$planet has entered $sign, bringing the themes of $focus into a new context.';
   }
 
   @override
@@ -286,7 +298,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String sign,
     String focus,
   ) {
-    return '$planet has moved into $sign. You might notice $focus coming into view in a different way. What that means for you depends on your own circumstances.';
+    return '$planet has entered $sign, opening a new context for the themes of $focus.';
   }
 
   @override
@@ -295,7 +307,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String sign,
     String focus,
   ) {
-    return '$planet appears to reverse course in $sign. For $focus, this can be a moment to review what needs attention rather than rush a decision.';
+    return '$planet has turned retrograde in $sign, bringing the themes of $focus back into closer review.';
   }
 
   @override
@@ -304,7 +316,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String sign,
     String focus,
   ) {
-    return '$planet has turned retrograde in $sign. If $focus has been on your mind, you can take a little time to look at it again before deciding what to do.';
+    return '$planet has turned retrograde in $sign, bringing the themes of $focus back into focus for closer review.';
   }
 
   @override
@@ -313,7 +325,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String sign,
     String focus,
   ) {
-    return '$planet appears to move forward again in $sign. If $focus has felt unsettled, this is a good time to see what is clearer now.';
+    return '$planet has resumed direct motion in $sign, marking a new phase for the themes of $focus.';
   }
 
   @override
@@ -322,7 +334,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String sign,
     String focus,
   ) {
-    return '$planet is moving forward again in $sign. If you\'ve been taking stock of $focus, see what feels ready for your attention now.';
+    return '$planet has resumed direct motion in $sign, moving the themes of $focus into a new phase.';
   }
 
   @override
@@ -331,32 +343,32 @@ class AppLocalizationsEn extends AppLocalizations {
     String sign,
     String focus,
   ) {
-    return '$planet is still in $sign. If $focus has been on your mind, take a moment to notice what has stayed steady and what feels different.';
+    return '$planet is still moving through $sign. The themes of $focus remain in the same sign context, while the transit shifts in emphasis.';
   }
 
   @override
   String get transitDetailEventGuidanceRetrograde =>
-      'What would feel better revisited than rushed today?';
+      'Is there something within this theme that is worth revisiting more carefully right now?';
 
   @override
   String get transitDetailEventGuidanceDirect =>
-      'Is there a conversation or task you are ready to pick up again?';
+      'Is there something within this theme that now feels ready to move forward?';
 
   @override
   String get transitDetailEventGuidanceWesternWithinSign =>
-      'Notice what stays steady alongside the small changes.';
+      'Do you notice any subtle shift within the same overall theme?';
 
   @override
   String get transitDetailEventGuidanceVedicNakshatra =>
-      'Look for a subtle shift in emphasis, without treating it as a personal forecast.';
+      'Notice how the emphasis changes as the planet moves into a new nakshatra.';
 
   @override
   String get transitDetailEventGuidanceVedicPada =>
-      'Which small detail deserves your attention now?';
+      'Which smaller detail within this theme deserves a little more attention?';
 
   @override
   String get transitDetailEventGuidanceUnknown =>
-      'If this catches your eye, stay with what you can actually observe.';
+      'Start with what you can actually observe rather than assigning meaning to an event whose type is still unclear.';
 
   @override
   String transitDetailAspectReadingWesternJupiterMoon(
@@ -365,7 +377,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return 'With $aspecting in $aspectingSign reaching toward $aspected in $aspectedSign, a wider perspective may meet an emotional response. You might find meaning in what you feel and give yourself a little more patience.';
+    return '$aspecting in $aspectingSign is reaching toward $aspected in $aspectedSign. The themes of growth, belief, and meaning carried by $aspecting meet the emotions and inner responses represented by $aspected.';
   }
 
   @override
@@ -375,7 +387,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign casts its ninth Drishti toward $aspected in $aspectedSign. A wish to see the bigger picture may meet what you are feeling right now; give both a little space before deciding what it means to you.';
+    return '$aspecting in $aspectingSign casts its ninth Drishti toward $aspected in $aspectedSign. The themes of growth, belief, and meaning carried by $aspecting are directed toward the emotions and inner responses represented by $aspected.';
   }
 
   @override
@@ -383,16 +395,16 @@ class AppLocalizationsEn extends AppLocalizations {
     String castingFocus,
     String receivingFocus,
   ) {
-    return 'You may notice where $castingFocus touches $receivingFocus in your day-to-day life.';
+    return 'Here, $castingFocus is being placed in relation to $receivingFocus.';
   }
 
   @override
   String get transitDetailAspectGuidanceJupiterMoon =>
-      'If a feeling is asking for your attention, could a wider perspective help you respond with a little more kindness?';
+      'Could a wider perspective help you understand what you are feeling more clearly?';
 
   @override
   String get transitDetailAspectMethodNote =>
-      'This Western aspect label is an equivalent derived from Drishti, not an aspect measured directly from planetary longitudes. The two systems use different calculations.';
+      'The Western aspect name is an equivalent label derived from Drishti, not an aspect calculated directly from the planets\' longitudes.';
 
   @override
   String transitDetailAspectReadingWesternConjunction(
@@ -401,7 +413,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign and $aspected in $aspectedSign may draw your attention to the same concern. Their themes can feel close together, even if you have not decided what to do about them.';
+    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
   }
 
   @override
@@ -411,7 +423,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign and $aspected in $aspectedSign invite you to put two concerns side by side. A simple way of working with both might be enough for now.';
+    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
   }
 
   @override
@@ -421,7 +433,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign and $aspected in $aspectedSign may bring up two needs that are not easy to hold together. If something feels stuck, you can name both sides before trying to fix either one.';
+    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
   }
 
   @override
@@ -431,7 +443,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign and $aspected in $aspectedSign may make two concerns feel easier to hold together. If things feel a little lighter, you can enjoy that without turning it into a big plan.';
+    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
   }
 
   @override
@@ -441,7 +453,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign and $aspected in $aspectedSign may bring two important concerns into view. Listen to both before deciding what needs your attention first.';
+    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
   }
 
   @override
@@ -451,7 +463,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign and $aspected in $aspectedSign may point to two needs moving at different paces. Rather than making them match, try changing one small thing first.';
+    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
   }
 
   @override
@@ -461,17 +473,17 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting is in $aspectingSign, while $aspected is in $aspectedSign. You can notice how their different concerns sit alongside each other without needing to give this pairing a name.';
+    return '$aspecting is in $aspectingSign, while $aspected is in $aspectedSign. The relationship between these planets does not yet have a recognized Western-equivalent label.';
   }
 
   @override
   String transitDetailAspectGuidanceVedic(String aspecting, String aspected) {
-    return 'When $aspecting draws your attention toward $aspected, which of those concerns feels more present for you today?';
+    return 'When $aspecting casts toward $aspected, what do the themes of these two planets bring to mind for you?';
   }
 
   @override
   String transitDetailAspectGuidanceWestern(String aspecting, String aspected) {
-    return 'Between $aspecting and $aspected, which concern would you like to make more room for today?';
+    return 'When you place the themes of $aspecting beside those of $aspected, what stands out most to you?';
   }
 
   @override
@@ -545,7 +557,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String ordinal,
     String aspected,
   ) {
-    return '$aspecting\'s $ordinal aspect on $aspected';
+    return '$aspecting\'s $ordinal Drishti to $aspected';
   }
 
   @override
@@ -696,7 +708,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notificationDetailBannerLabel => 'Notice detail';
+  String get notificationDetailBannerLabel => 'Notification details';
 
   @override
   String get notificationDetailClose => 'Close';
@@ -787,21 +799,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingSlide1Description =>
-      'Your personal astrologer, available anytime through sacred handwritten letters. Ask about destiny, love, or purpose.';
+      'Your personal astrologer, available through thoughtful, personalized letters. Ask about love, career, purpose, or whatever is on your mind.';
 
   @override
   String get onboardingSlide2Title => 'Discover Your Destiny';
 
   @override
   String get onboardingSlide2Description =>
-      'A personalized astrology app that guides you on a journey of self-discovery and understanding your fate.';
+      'A personalized astrology experience designed to support self-discovery and reflection on the themes shaping your journey.';
 
   @override
-  String get onboardingSlide3Title => 'Sacred Letters';
+  String get onboardingSlide3Title => 'Personalized Letters';
 
   @override
   String get onboardingSlide3Description =>
-      'Receive sacred handwritten letters from your astrologer, answering your questions about love, career, and life purpose.';
+      'Receive personalized readings from The Priest about love, career, and life purpose.';
 
   @override
   String get onboardingAstrologyAlignment => 'Astrology Alignment';
@@ -818,7 +830,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingYourName => 'Your Name *';
 
   @override
-  String get onboardingNamePlaceholder => 'Input name';
+  String get onboardingNamePlaceholder => 'Enter your name';
 
   @override
   String get onboardingGender => 'Gender *';
@@ -833,7 +845,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingGenderOther => 'Other';
 
   @override
-  String get onboardingGenderPreferNotToSay => 'Preferred not to say';
+  String get onboardingGenderPreferNotToSay => 'Prefer not to say';
 
   @override
   String get onboardingSexualOrientation => 'Sexual Orientation *';
@@ -874,11 +886,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingConsentDescription =>
-      'Lifelight delivers calculations and astrological interpretations rooted in Tropical system.\n\nThese calculations are offered solely for self-reflection and personal inquiry. Astrology provides cosmic perspectives, not medical, legal, or absolute financial advice.';
+      'Lifelight provides astrological calculations and interpretations based on the Tropical system.\n\nThis content is intended for self-reflection and personal exploration only. Astrology is not a substitute for medical, legal, or financial advice.';
 
   @override
   String get onboardingConsentAcknowledgement =>
-      'I agree to the calculations and understand the terms of personal spiritual guidance.';
+      'I understand how these calculations are used and agree to the terms for personalized spiritual guidance.';
 
   @override
   String get onboardingConsentReadOur => 'Read our ';
@@ -940,14 +952,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthTimeKnownDescription =>
-      'Calculates your precise ascendant, lunar mansions (Nakshatras), and unlocks the full interactive Life Map dashboard.';
+      'A precise birth time helps calculate your ascendant, Nakshatras, and unlock the full interactive Life Map.';
 
   @override
   String get onboardingBirthTimeUnknownTitle => 'No, I don\'t know my time';
 
   @override
   String get onboardingBirthTimeUnknownDescription =>
-      'We\'ll approximate sunrise. This initializes your cosmic Journal mode, and we can perform Rectification rituals later to find it.';
+      'We\'ll use sunrise as an estimate so you can continue. You can refine your birth time later through rectification.';
 
   @override
   String get onboardingBirthTimePickerTitle => 'What time were you born?';
@@ -957,7 +969,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthTimePickerDescription =>
-      'Your birth time dictates your ascendant (Lagna) — the window through which you view reality. Accuracy yields precision.';
+      'Your birth time affects your ascendant (Lagna) and other chart calculations. More accurate data leads to more precise readings.';
 
   @override
   String get onboardingBirthTimePickerUnknownTitle =>
@@ -965,14 +977,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingBirthTimePickerUnknownDescription =>
-      'Activates Journal mode. Rectify your time with a Priest later.';
+      'You can continue now and refine your birth time later through rectification.';
 
   @override
   String get onboardingInterestsTitle => 'What draws you most?';
 
   @override
   String get onboardingInterestsDescription =>
-      'Select the domain of life you wish to illuminate. This focus guides your free initial cosmic reading.';
+      'Choose the areas of life you want to focus on. These choices will shape your first free reading.';
 
   @override
   String get onboardingInterestsPrompt =>
@@ -1028,7 +1040,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingReadingVoiceClassicJyotishiDescription =>
-      'Traditional Vedic scriptures';
+      'Grounded in traditional Vedic interpretation';
 
   @override
   String get onboardingReadingVoicePoeticStorytellerTitle =>
@@ -1052,7 +1064,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingReadingLengthBriefTitle => 'Brief';
 
   @override
-  String get onboardingReadingLengthBriefDescription => 'Quick cosmic snapshot';
+  String get onboardingReadingLengthBriefDescription => 'Quick overview';
 
   @override
   String get onboardingReadingLengthBalancedTitle => 'Balanced';
@@ -1200,7 +1212,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get billedMonthly => 'Billed monthly';
 
   @override
-  String get billedAnnual => 'Billed Yearly';
+  String get billedAnnual => 'Billed annually';
 
   @override
   String get proAstrologer => 'Pro Astrologer';
@@ -1472,10 +1484,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journalEnterPinDescription =>
-      'Unlock your astrological chronicler';
+      'Enter your PIN to unlock your journal';
 
   @override
-  String get journalSecureLedgerTitle => 'Secure Ledger';
+  String get journalSecureLedgerTitle => 'Journal Security';
 
   @override
   String get journalProtectedTitle => 'Your Journal Is Protected';
@@ -1499,7 +1511,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journalLockedDescription =>
-      'For security, access is temporarily locked to protect your cosmic records.';
+      'For security, journal access is temporarily locked.';
 
   @override
   String get journalLockedBackHome => 'Back to home';
@@ -1508,18 +1520,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalForgotPin => 'Forgot PIN?';
 
   @override
-  String get journalResetPinAppBarTitle => 'Reset Ledger Code';
+  String get journalResetPinAppBarTitle => 'Reset Journal PIN';
 
   @override
   String get journalResetPinTitle => 'Reset Your PIN';
 
   @override
   String get journalResetPinDescription =>
-      'To setup a new seal, you must authenticate again using your master credentials. This will overwrite previous codes.';
+      'Sign in again to create a new PIN. Your current PIN will be replaced.';
 
   @override
   String get journalResetPinWarning =>
-      'Important: Your old PIN cannot be recovered under any circumstance to ensure absolute privacy.';
+      'For your privacy, your old PIN cannot be recovered once it has been replaced.';
 
   @override
   String get journalPinWrongError => 'Incorrect PIN. Please try again.';
@@ -1575,11 +1587,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Confirm it\'s you before choosing a new PIN.';
 
   @override
-  String get journalChangePinUpdatedTitle => 'Journal Password Updated';
+  String get journalChangePinUpdatedTitle => 'Journal PIN Updated';
 
   @override
   String get journalChangePinUpdatedDescription =>
-      'Your journal is now protected with your new password.';
+      'Your journal is now protected with your new PIN.';
 
   @override
   String get journalChangePinUpdatedCta => 'Done';
@@ -1603,10 +1615,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'That sign-in took too long to confirm. Sign in again to reset your PIN.';
 
   @override
-  String get journalListTitle => 'Journal List';
+  String get journalListTitle => 'Journal';
 
   @override
-  String get journalListSubtitle => 'Vedic counsel inbox';
+  String get journalListSubtitle => 'Your private reflections';
 
   @override
   String get journalTabChronicleList => 'Chronicle List';
@@ -1680,7 +1692,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get journalDeleteConfirmDescription =>
-      'This entry will be permanently deleted from your personal cosmos ledger. This action cannot be undone.';
+      'This entry will be permanently deleted from your journal. This can\'t be undone.';
 
   @override
   String get journalDeleteConfirmCancelCta => 'Cancel';
@@ -1702,17 +1714,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalSaveConfirmDiscardCta => 'Back to list';
 
   @override
-  String get journalCancelTitle => 'Discard your Journal?';
+  String get journalCancelTitle => 'Discard this journal entry?';
 
   @override
   String get journalCancelDescription =>
-      'Your thoughts are sacred. Discarding will lose this reflection forever.';
+      'If you discard this entry, your unsaved changes will be lost.';
 
   @override
   String get journalCancelKeepWritingCta => 'Keep Writing';
 
   @override
-  String get journalCancelDiscardCta => 'Discard Journal';
+  String get journalCancelDiscardCta => 'Discard entry';
 
   @override
   String get journalSaveSuccessMessage =>
@@ -1750,14 +1762,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationListEmptyDescription =>
-      'Every meaningful question deserves thoughtful reflection. Send your first question and await the Priest\'s response.';
+      'Send your first question to receive a response from The Priest.';
 
   @override
   String get conversationListStartAsking => 'Start Asking';
 
   @override
   String get conversationComposeDescription =>
-      'Share what you’re wondering about. The Priest will look to your chart for insight and guidance.';
+      'Share what\'s on your mind. The Priest will use your chart to offer context and guidance.';
 
   @override
   String get conversationComposePlaceholder => 'Enter your question...';
@@ -1787,7 +1799,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get conversationDetailChartGuidanceLabel =>
-      'Looking to your chart for insight and guidance';
+      'Reviewing your chart for context and guidance';
 
   @override
   String get conversationDetailIncomplete => 'Incomplete response';
@@ -1892,7 +1904,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsRestorePurchasesTitle => 'Restore Purchases';
 
   @override
-  String get settingsLegalsSectionTitle => 'LEGALS';
+  String get settingsLegalsSectionTitle => 'LEGAL';
 
   @override
   String get settingsTermsAndConditionsTitle => 'Terms & Conditions';
@@ -1919,7 +1931,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get somethingWentWrong => 'Something went wrong, please try again.';
 
   @override
-  String get updateSuccess => 'Update successfully';
+  String get updateSuccess => 'Updated successfully.';
 
   @override
   String get logoutConfirmTitle => 'Leave for now?';
@@ -1978,11 +1990,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rectificationIntroParagraph1 =>
-      'An accurate birth time is the ultimate key to unlocking your natal chart and Life map.';
+      'An accurate birth time helps improve the precision of your birth chart and Life Map.';
 
   @override
   String get rectificationIntroParagraph2 =>
-      'Our AI uses the ancient Rectification method, cross-referencing major life events to pinpoint the exact moment you were born.';
+      'Our AI compares important past life events to estimate the birth time that best fits the available information.';
 
   @override
   String get rectificationIntroPromoFirstFree =>
@@ -2070,7 +2082,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rectificationQaPriestName => 'The Priest';
 
   @override
-  String get rectificationQaPriestSubtitle => 'Analyzing your star chart';
+  String get rectificationQaPriestSubtitle => 'Analyzing your birth chart';
 
   @override
   String get rectificationQaComposerPlaceholder => 'Enter your answer...';
@@ -2118,7 +2130,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rectificationApplyToastSuccess =>
-      '🎉 Life map unlocked! You have 2 days left to change your option for free.';
+      '🎉 Life Map unlocked! You have 2 days to switch to another option for free.';
 
   @override
   String get rectificationSwapCountdownLabel => 'Time remaining to edit';
@@ -2151,7 +2163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentSubscriptionSubtitle =>
-      'Select the archetype that guides your cosmic interpretation';
+      'Manage your plan and see what\'s included';
 
   @override
   String get currentSubscriptionPlanMonthly => 'Pro Monthly';
@@ -2189,7 +2201,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get currentSubscriptionThanks =>
-      'Your celestial guide is fully unlocked. Thank you for supporting your astronomical journey.';
+      'Your Pro access is fully active. Thanks for being part of Lifelight.';
 
   @override
   String get currentSubscriptionIncludedFeatures => 'INCLUDED PRO FEATURES';
@@ -2203,16 +2215,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Unlimited Jyotishi audio readings';
 
   @override
-  String get vedicProDeepBirthChartInsights =>
-      'Deep cosmic birth chart insights';
+  String get vedicProDeepBirthChartInsights => 'In-depth birth chart readings';
 
   @override
   String get vedicProPriorityAstrologerSupport =>
-      'Priority Astrologer support & guidance';
+      'Priority astrologer support and guidance';
 
   @override
-  String get vedicProAdFreeEnvironment =>
-      'Complete ad-free serenity environment';
+  String get vedicProAdFreeEnvironment => 'Ad-free experience';
 
   @override
   String get vedicProEncryptedJournalBackup =>
@@ -2276,7 +2286,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recoverCosmicAccessDescription =>
-      'Already have a Pro plan from a previous installation or device? Click the button below to re-verify your purchases via your App Store ID.';
+      'Already purchased Pro on this App Store account or a previous device? Tap below to restore and verify your purchases.';
 
   @override
   String get synastryWindowOneYear => 'Next 1 year';
@@ -2319,7 +2329,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryScreenSubtitle =>
-      'Compare two birth charts under Kundli Milan guidelines to see your celestial alignments.';
+      'Compare two birth charts using Kundli Milan principles to explore patterns of compatibility between you.';
 
   @override
   String get synastryOwnChartLabel => 'Your chart';
@@ -2342,7 +2352,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryFeatureSealedRemedies =>
-      'Sealed Astrologic remedies by The Priest';
+      'Sealed astrological remedies from The Priest';
 
   @override
   String get synastryHistoryTitle => 'Partners you\'ve checked';
