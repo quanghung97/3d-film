@@ -111,8 +111,12 @@ class SynastrySealedEnvelope extends StatelessWidget {
   }
 }
 
-/// The wax-sealed dialog card (Figma `424:8025`, `358x221`): [AppDialogBg]
-/// behind a cropped wax-band strip and the centred wax-seal stamp.
+/// The envelope's paper flap and wax seal (Figma `424:8025`, `358x221`).
+///
+/// Only the flap is opaque. Figma's `DialogBg` node here is the card's gold
+/// frame, not a filled surface, so painting [AppDialogBg] across this band
+/// would cover the maroon envelope body behind it — which is most of what
+/// the frame shows.
 class _DialogBand extends StatelessWidget {
   const _DialogBand({required this.width, required this.height});
 
@@ -127,7 +131,6 @@ class _DialogBand extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          const Positioned.fill(child: AppDialogBg()),
           Positioned(
             left: 0,
             top: 0,
