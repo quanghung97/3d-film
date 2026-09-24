@@ -173,7 +173,7 @@ abstract class AppLocalizations {
   /// Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render
   ///
   /// In en, this message translates to:
-  /// **'Transit update'**
+  /// **'Transit shift'**
   String get homeTransitReadingUnknown;
 
   /// Western-mode reading line for a sign change. Western astrology has no nakshatra or pada, so the sub-sign events are reported as movement through the sign instead
@@ -219,14 +219,58 @@ abstract class AppLocalizations {
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'A change was recorded for {planet} while it is in {sign}.'**
+  /// **'{planet} is in {sign} and moving through a new phase of the transit.'**
   String transitDetailEventMovementUnknown(String planet, String sign);
 
-  /// Deterministic transit reading from structured partner data
+  /// Fallback interpretation for an event whose concrete type is unavailable; never expose technical unknown-state wording to users.
   ///
   /// In en, this message translates to:
-  /// **'{planet} is currently in {sign}. A change was recorded, but this event type is not yet recognized.'**
-  String transitDetailEventReadingUnknown(String planet, String sign);
+  /// **'{planet} is currently in {sign}, bringing the themes of {focus} into the context of this sign.'**
+  String transitDetailEventReadingUnknown(
+    String planet,
+    String sign,
+    String focus,
+  );
+
+  /// Optional transition context appended when fromPosition and toPosition are available.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} moved from {fromPosition} to {toPosition}, showing the transit shifting from one context into another.'**
+  String transitDetailEventContextTransition(
+    String planet,
+    String fromPosition,
+    String toPosition,
+  );
+
+  /// Optional nakshatra context appended when nakshatra data is available.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is now moving through {nakshatra}. This position adds another layer to how the themes of {focus} are expressed.'**
+  String transitDetailEventContextNakshatra(
+    String planet,
+    String nakshatra,
+    String focus,
+  );
+
+  /// Optional nakshatra-ruler context appended when ruler data is available.
+  ///
+  /// In en, this message translates to:
+  /// **'{nakshatra} is ruled by {ruler}, so the influence of {ruler} adds another layer to the transit of {planet}.'**
+  String transitDetailEventContextNakshatraRuler(
+    String nakshatra,
+    String ruler,
+    String planet,
+  );
+
+  /// Optional Pada/division context appended when division data is available.
+  ///
+  /// In en, this message translates to:
+  /// **'{planet} is in Pada {division} of {nakshatra}, further refining how this influence is expressed within the nakshatra.'**
+  String transitDetailEventContextPada(
+    String planet,
+    String division,
+    String nakshatra,
+  );
 
   /// Deterministic transit reading from structured partner data
   ///
@@ -247,31 +291,33 @@ abstract class AppLocalizations {
     String toNakshatra,
   );
 
-  /// Deterministic transit reading from structured partner data
+  /// Vedic nakshatra-change interpretation composed from structured transit data.
   ///
   /// In en, this message translates to:
-  /// **'{planet} moved from {fromNakshatra} to {toNakshatra} in {sign}. It remains in the same sign but has entered a different nakshatra.'**
+  /// **'{planet} moved from {fromNakshatra} to {toNakshatra} in {sign}. The transit remains within the same sign, while the themes of {focus} now take on the tone of {toNakshatra}.'**
   String transitDetailEventReadingVedicNakshatra(
     String planet,
     String fromNakshatra,
     String toNakshatra,
     String sign,
+    String focus,
   );
 
-  /// Deterministic transit reading from structured partner data
+  /// Vedic nakshatra interpretation when the previous nakshatra is unavailable.
   ///
   /// In en, this message translates to:
-  /// **'{planet} is now in nakshatra {toNakshatra} within {sign}. This is the newly recorded nakshatra position in the current transit.'**
+  /// **'{planet} is now in {toNakshatra} within {sign}. The themes of {focus} are therefore being expressed through the tone of this nakshatra.'**
   String transitDetailEventReadingVedicNakshatraUnknown(
     String planet,
     String toNakshatra,
     String sign,
+    String focus,
   );
 
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'{toNakshatra} is ruled by {ruler}, adding another layer of context to this shift.'**
+  /// **'{toNakshatra} is ruled by {ruler}, so the influence of {ruler} adds another layer to how this transit is expressed.'**
   String transitDetailEventReadingVedicNakshatraRuler(
     String toNakshatra,
     String ruler,
@@ -280,7 +326,7 @@ abstract class AppLocalizations {
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'{planet} has also reached Pada {pada} of {toNakshatra}, a smaller subdivision within this nakshatra.'**
+  /// **'{planet} is now in Pada {pada} of {toNakshatra}, refining how the influence of this nakshatra is expressed.'**
   String transitDetailEventReadingVedicNakshatraPada(
     String planet,
     String pada,
@@ -317,26 +363,28 @@ abstract class AppLocalizations {
     String nakshatra,
   );
 
-  /// Deterministic transit reading from structured partner data
+  /// Vedic Pada-change interpretation composed from structured transit data.
   ///
   /// In en, this message translates to:
-  /// **'{planet} moved from Pada {fromPada} to Pada {toPada} of {nakshatra} in {sign}. This is a smaller shift within the same nakshatra.'**
+  /// **'{planet} moved from Pada {fromPada} to Pada {toPada} of {nakshatra} in {sign}. This is a subtler shift within the same nakshatra, changing how the themes of {focus} are expressed.'**
   String transitDetailEventReadingVedicPada(
     String planet,
     String fromPada,
     String toPada,
     String nakshatra,
     String sign,
+    String focus,
   );
 
-  /// Deterministic transit reading from structured partner data
+  /// Vedic Pada interpretation when the previous Pada is unavailable.
   ///
   /// In en, this message translates to:
-  /// **'{planet} changed Pada within {nakshatra} in {sign}, while remaining in the same nakshatra.'**
+  /// **'{planet} is now in a new Pada of {nakshatra} in {sign}. This position further refines how the themes of {focus} are expressed without changing the nakshatra.'**
   String transitDetailEventReadingVedicPadaUnknown(
     String planet,
     String nakshatra,
     String sign,
+    String focus,
   );
 
   /// No description provided for @transitDetailEventGuidance.
@@ -348,7 +396,7 @@ abstract class AppLocalizations {
   /// Deterministic transit reading from structured partner data
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} casts its {house} Drishti toward {aspected} in {aspectedSign}. This directional relationship highlights how the themes of {aspecting} meet the themes of {aspected}.'**
+  /// **'{aspecting} in {aspectingSign} casts its {house} Drishti toward {aspected} in {aspectedSign}. This casting places the themes of {aspecting} in direct relationship with the themes of {aspected}.'**
   String transitDetailAspectReadingVedic(
     String aspecting,
     String aspectingSign,
@@ -568,11 +616,11 @@ abstract class AppLocalizations {
   /// **'Which smaller detail within this theme deserves a little more attention?'**
   String get transitDetailEventGuidanceVedicPada;
 
-  /// No description provided for @transitDetailEventGuidanceUnknown.
+  /// Reflective fallback based on the planet focus, without mentioning an unrecognized event type.
   ///
   /// In en, this message translates to:
-  /// **'Start with what you can actually observe rather than assigning meaning to an event whose type is still unclear.'**
-  String get transitDetailEventGuidanceUnknown;
+  /// **'Notice how the themes of {focus} may be showing up differently during this phase.'**
+  String transitDetailEventGuidanceUnknown(String focus);
 
   /// Relationship reading for Jupiter casting on Moon; avoid generic aspect guidance
   ///
@@ -599,7 +647,7 @@ abstract class AppLocalizations {
   /// Planet-pair topics, applied after the observed relationship rather than claiming a personal outcome
   ///
   /// In en, this message translates to:
-  /// **'Here, {castingFocus} is being placed in relation to {receivingFocus}.'**
+  /// **'The themes of {castingFocus} are interacting with the themes of {receivingFocus}.'**
   String transitDetailAspectSubjects(
     String castingFocus,
     String receivingFocus,
@@ -611,16 +659,10 @@ abstract class AppLocalizations {
   /// **'Could a wider perspective help you understand what you are feeling more clearly?'**
   String get transitDetailAspectGuidanceJupiterMoon;
 
-  /// No description provided for @transitDetailAspectMethodNote.
-  ///
-  /// In en, this message translates to:
-  /// **'The Western aspect name is an equivalent label derived from Drishti, not an aspect calculated directly from the planets\' longitudes.'**
-  String get transitDetailAspectMethodNote;
-
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} are bringing their influences together. This connection makes the themes of both planets more prominent at the same time.'**
   String transitDetailAspectReadingWesternConjunction(
     String aspecting,
     String aspectingSign,
@@ -631,7 +673,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a supportive connection. The themes of the two planets tend to cooperate and create room for constructive movement.'**
   String transitDetailAspectReadingWesternSextile(
     String aspecting,
     String aspectingSign,
@@ -642,7 +684,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a more tense connection. Differences between the themes of the two planets become clearer and may call for a more active response.'**
   String transitDetailAspectReadingWesternSquare(
     String aspecting,
     String aspectingSign,
@@ -653,7 +695,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a harmonious connection. The themes of the two planets tend to support one another more naturally.'**
   String transitDetailAspectReadingWesternTrine(
     String aspecting,
     String aspectingSign,
@@ -664,7 +706,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} place two influences on opposite sides. This connection highlights the need to see both sides clearly and find balance between their themes.'**
   String transitDetailAspectReadingWesternOpposition(
     String aspecting,
     String aspectingSign,
@@ -675,7 +717,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.'**
+  /// **'{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a connection that does not fit together easily. The themes of the two planets may need adjustment to work together more effectively.'**
   String transitDetailAspectReadingWesternQuincunx(
     String aspecting,
     String aspectingSign,
@@ -686,7 +728,7 @@ abstract class AppLocalizations {
   /// Display-level Drishti equivalent, not a measured longitude aspect
   ///
   /// In en, this message translates to:
-  /// **'{aspecting} is in {aspectingSign}, while {aspected} is in {aspectedSign}. The relationship between these planets does not yet have a recognized Western-equivalent label.'**
+  /// **'{aspecting} in {aspectingSign} is connected with {aspected} in {aspectedSign}. This relationship brings the themes of both planets into focus at the same time.'**
   String transitDetailAspectReadingWesternUnknown(
     String aspecting,
     String aspectingSign,
@@ -697,13 +739,13 @@ abstract class AppLocalizations {
   /// Reflect on the directional casting-to-receiving pair
   ///
   /// In en, this message translates to:
-  /// **'When {aspecting} casts toward {aspected}, what do the themes of these two planets bring to mind for you?'**
+  /// **'As the influence of {aspecting} reaches toward {aspected}, which theme feels most emphasized right now?'**
   String transitDetailAspectGuidanceVedic(String aspecting, String aspected);
 
   /// Reflect on this particular planet pair rather than generic adjustment
   ///
   /// In en, this message translates to:
-  /// **'When you place the themes of {aspecting} beside those of {aspected}, what stands out most to you?'**
+  /// **'As the themes of {aspecting} and {aspected} come into focus together, what deserves more of your attention?'**
   String transitDetailAspectGuidanceWestern(String aspecting, String aspected);
 
   /// No description provided for @transitDetailReadingLabel.

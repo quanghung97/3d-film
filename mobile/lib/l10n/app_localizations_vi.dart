@@ -49,7 +49,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get homeTransitReadingDirect => 'Trở lại thuận hành';
 
   @override
-  String get homeTransitReadingUnknown => 'Có thay đổi vận trình';
+  String get homeTransitReadingUnknown => 'Đang có chuyển dịch';
 
   @override
   String homeTransitReadingWesternSignChange(String sign) {
@@ -87,12 +87,52 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String transitDetailEventMovementUnknown(String planet, String sign) {
-    return 'Đã ghi nhận một thay đổi của $planet khi hành tinh này đang ở $sign.';
+    return '$planet đang ở $sign và bước vào một nhịp chuyển mới trong quá cảnh.';
   }
 
   @override
-  String transitDetailEventReadingUnknown(String planet, String sign) {
-    return '$planet hiện đang ở $sign. Hệ thống đã ghi nhận một thay đổi, nhưng loại sự kiện này chưa được nhận diện.';
+  String transitDetailEventReadingUnknown(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet hiện ở $sign, đưa các chủ đề về $focus vào bối cảnh của cung này.';
+  }
+
+  @override
+  String transitDetailEventContextTransition(
+    String planet,
+    String fromPosition,
+    String toPosition,
+  ) {
+    return '$planet vừa chuyển từ $fromPosition sang $toPosition, cho thấy trọng tâm của quá cảnh đang dịch chuyển từ bối cảnh cũ sang bối cảnh mới.';
+  }
+
+  @override
+  String transitDetailEventContextNakshatra(
+    String planet,
+    String nakshatra,
+    String focus,
+  ) {
+    return '$planet hiện đi qua $nakshatra. Vị trí này bổ sung thêm một lớp sắc thái cho cách các chủ đề về $focus được biểu hiện.';
+  }
+
+  @override
+  String transitDetailEventContextNakshatraRuler(
+    String nakshatra,
+    String ruler,
+    String planet,
+  ) {
+    return '$nakshatra do $ruler chủ quản, vì vậy ảnh hưởng của $ruler bổ sung thêm sắc thái cho quá cảnh của $planet.';
+  }
+
+  @override
+  String transitDetailEventContextPada(
+    String planet,
+    String division,
+    String nakshatra,
+  ) {
+    return '$planet đang ở Pada $division của $nakshatra, tinh chỉnh thêm cách ảnh hưởng này được biểu hiện bên trong nakshatra.';
   }
 
   @override
@@ -118,8 +158,9 @@ class AppLocalizationsVi extends AppLocalizations {
     String fromNakshatra,
     String toNakshatra,
     String sign,
+    String focus,
   ) {
-    return '$planet đã chuyển từ $fromNakshatra sang $toNakshatra trong $sign. Hành tinh vẫn ở cùng một cung, nhưng đã bước sang một nakshatra khác.';
+    return '$planet đã chuyển từ $fromNakshatra sang $toNakshatra trong $sign. Điểm nhấn của quá cảnh vẫn nằm trong cùng một cung, nhưng các chủ đề về $focus giờ được thể hiện qua sắc thái của $toNakshatra.';
   }
 
   @override
@@ -127,8 +168,9 @@ class AppLocalizationsVi extends AppLocalizations {
     String planet,
     String toNakshatra,
     String sign,
+    String focus,
   ) {
-    return '$planet hiện đang ở nakshatra $toNakshatra trong $sign. Đây là vị trí nakshatra mới được ghi nhận trong quá cảnh hiện tại.';
+    return '$planet hiện ở $toNakshatra trong $sign. Các chủ đề về $focus vì thế đang được thể hiện qua sắc thái của nakshatra này.';
   }
 
   @override
@@ -136,7 +178,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String toNakshatra,
     String ruler,
   ) {
-    return '$toNakshatra do $ruler chủ quản, bổ sung thêm một lớp bối cảnh cho lần chuyển dịch này.';
+    return '$toNakshatra do $ruler chủ quản, vì vậy ảnh hưởng của $ruler bổ sung thêm sắc thái cho cách quá cảnh này được biểu hiện.';
   }
 
   @override
@@ -145,7 +187,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String pada,
     String toNakshatra,
   ) {
-    return '$planet cũng đã tới Pada $pada của $toNakshatra, một phân đoạn nhỏ hơn bên trong nakshatra này.';
+    return '$planet hiện ở Pada $pada của $toNakshatra, tinh chỉnh thêm cách ảnh hưởng của nakshatra này được biểu hiện.';
   }
 
   @override
@@ -182,8 +224,9 @@ class AppLocalizationsVi extends AppLocalizations {
     String toPada,
     String nakshatra,
     String sign,
+    String focus,
   ) {
-    return '$planet đã chuyển từ Pada $fromPada sang Pada $toPada của $nakshatra trong $sign. Đây là một thay đổi nhỏ hơn bên trong cùng một nakshatra.';
+    return '$planet đã chuyển từ Pada $fromPada sang Pada $toPada của $nakshatra trong $sign. Đây là một thay đổi tinh tế bên trong cùng một nakshatra, làm dịch chuyển cách các chủ đề về $focus được biểu hiện.';
   }
 
   @override
@@ -191,8 +234,9 @@ class AppLocalizationsVi extends AppLocalizations {
     String planet,
     String nakshatra,
     String sign,
+    String focus,
   ) {
-    return '$planet vừa chuyển Pada của $nakshatra trong $sign, nhưng vẫn ở trong cùng một nakshatra.';
+    return '$planet hiện ở một Pada mới của $nakshatra trong $sign. Vị trí này tinh chỉnh thêm cách các chủ đề về $focus được biểu hiện mà không làm thay đổi nakshatra.';
   }
 
   @override
@@ -207,7 +251,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting ở $aspectingSign chiếu Drishti thứ $house tới $aspected ở $aspectedSign. Mối liên hệ có hướng này làm nổi bật cách các chủ đề của $aspecting chạm tới các chủ đề của $aspected.';
+    return '$aspecting ở $aspectingSign chiếu Drishti thứ $house tới $aspected ở $aspectedSign. Mối chiếu này đặt các chủ đề của $aspecting trong mối liên hệ trực tiếp với các chủ đề của $aspected.';
   }
 
   @override
@@ -368,8 +412,9 @@ class AppLocalizationsVi extends AppLocalizations {
       'Chi tiết nhỏ nào trong chủ đề này đang đáng để bạn chú ý hơn?';
 
   @override
-  String get transitDetailEventGuidanceUnknown =>
-      'Hãy bắt đầu từ điều bạn thực sự quan sát được, thay vì vội gán ý nghĩa cho một sự kiện chưa rõ loại.';
+  String transitDetailEventGuidanceUnknown(String focus) {
+    return 'Hãy để ý xem các chủ đề về $focus đang biểu hiện khác đi như thế nào trong giai đoạn này.';
+  }
 
   @override
   String transitDetailAspectReadingWesternJupiterMoon(
@@ -396,16 +441,12 @@ class AppLocalizationsVi extends AppLocalizations {
     String castingFocus,
     String receivingFocus,
   ) {
-    return 'Ở đây, $castingFocus đang được đặt trong mối liên hệ với $receivingFocus.';
+    return 'Các chủ đề về $castingFocus đang tương tác với các chủ đề về $receivingFocus.';
   }
 
   @override
   String get transitDetailAspectGuidanceJupiterMoon =>
       'Một góc nhìn rộng hơn có giúp bạn hiểu rõ cảm xúc hiện tại hơn không?';
-
-  @override
-  String get transitDetailAspectMethodNote =>
-      'Tên góc chiếu phương Tây là nhãn tương đương được quy đổi từ Drishti, không phải góc được tính trực tiếp từ kinh độ của hai hành tinh.';
 
   @override
   String transitDetailAspectReadingWesternConjunction(
@@ -414,7 +455,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting ở $aspectingSign đang tạo một mối liên hệ với $aspected ở $aspectedSign. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.';
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang hội tụ ảnh hưởng. Mối liên hệ này khiến các chủ đề của hai hành tinh cùng trở nên nổi bật.';
   }
 
   @override
@@ -424,7 +465,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting ở $aspectingSign đang tạo một mối liên hệ với $aspected ở $aspectedSign. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.';
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang tạo một mối liên hệ có tính hỗ trợ. Các chủ đề của hai hành tinh có xu hướng phối hợp và mở ra khoảng thuận lợi để cùng phát huy.';
   }
 
   @override
@@ -434,7 +475,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting ở $aspectingSign đang tạo một mối liên hệ với $aspected ở $aspectedSign. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.';
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang tạo một mối liên hệ căng hơn. Sự khác biệt giữa các chủ đề của hai hành tinh trở nên rõ hơn và có thể đòi hỏi cách phản ứng chủ động.';
   }
 
   @override
@@ -444,7 +485,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting ở $aspectingSign đang tạo một mối liên hệ với $aspected ở $aspectedSign. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.';
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang tạo một mối liên hệ hài hòa. Các chủ đề của hai hành tinh có xu hướng hỗ trợ nhau một cách tự nhiên hơn.';
   }
 
   @override
@@ -454,7 +495,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting ở $aspectingSign đang tạo một mối liên hệ với $aspected ở $aspectedSign. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.';
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang đặt hai nguồn ảnh hưởng ở hai phía đối diện. Mối liên hệ này làm nổi bật nhu cầu nhìn rõ cả hai phía và tìm điểm cân bằng giữa các chủ đề của chúng.';
   }
 
   @override
@@ -464,7 +505,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting ở $aspectingSign đang tạo một mối liên hệ với $aspected ở $aspectedSign. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.';
+    return '$aspecting ở $aspectingSign và $aspected ở $aspectedSign đang tạo một mối liên hệ khó ăn khớp trực tiếp. Các chủ đề của hai hành tinh có thể cần được điều chỉnh để cùng tồn tại hiệu quả hơn.';
   }
 
   @override
@@ -474,17 +515,17 @@ class AppLocalizationsVi extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting đang ở $aspectingSign, còn $aspected ở $aspectedSign. Mối liên hệ giữa hai hành tinh này hiện chưa có nhãn tương đương phương Tây được nhận diện.';
+    return '$aspecting ở $aspectingSign đang có một mối liên hệ với $aspected ở $aspectedSign. Mối liên hệ này làm nổi bật cách các chủ đề của hai hành tinh cùng xuất hiện trong thời điểm hiện tại.';
   }
 
   @override
   String transitDetailAspectGuidanceVedic(String aspecting, String aspected) {
-    return 'Khi $aspecting chiếu tới $aspected, chủ đề của hai hành tinh này đang gợi cho bạn điều gì?';
+    return 'Khi ảnh hưởng của $aspecting hướng tới $aspected, bạn nhận thấy chủ đề nào đang được nhấn mạnh rõ nhất?';
   }
 
   @override
   String transitDetailAspectGuidanceWestern(String aspecting, String aspected) {
-    return 'Khi đặt chủ đề của $aspecting cạnh $aspected, điều gì đang nổi bật với bạn hơn?';
+    return 'Khi các chủ đề của $aspecting và $aspected cùng được làm nổi bật, điều gì đang đáng để bạn chú ý hơn?';
   }
 
   @override

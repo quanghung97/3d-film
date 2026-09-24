@@ -472,7 +472,7 @@ final List<_AuditEntry> _auditEntries = [
         label: 'Dark flag',
         note: 'Currently renders the same asset as Normal',
         build: (context) =>
-            const SizedBox(height: 110, child: AppDialogBg(isDark: true)),
+            const SizedBox(height: 110, child: AppDialogBg()),
       ),
     ],
   ),

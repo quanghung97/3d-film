@@ -99,7 +99,9 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
         heightFactor: .93,
         child: Stack(
           children: [
-            const Positioned.fill(child: IgnorePointer(child: AppDialogBg())),
+            const Positioned.fill(
+              child: IgnorePointer(child: AppDialogBg(isSynastry: true)),
+            ),
             Positioned.fill(
               child: SingleChildScrollView(
                 padding: EdgeInsets.fromLTRB(24.w, 25.h, 24.w, 24.h),

@@ -251,6 +251,10 @@ class $AssetsImagesGen {
   SvgGenImage get dialogBgDefault =>
       const SvgGenImage('assets/images/dialog_bg_default.svg');
 
+  /// File path: assets/images/dialog_bg_synastry.svg
+  SvgGenImage get dialogBgSynastry =>
+      const SvgGenImage('assets/images/dialog_bg_synastry.svg');
+
   /// File path: assets/images/image_btn_bg.svg
   SvgGenImage get imageBtnBg =>
       const SvgGenImage('assets/images/image_btn_bg.svg');
@@ -416,6 +420,7 @@ class $AssetsImagesGen {
     conversationListEmpty,
     dialogBgDark,
     dialogBgDefault,
+    dialogBgSynastry,
     imageBtnBg,
     imageCardDeactive,
     imageCardSelectLock,

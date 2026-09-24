@@ -4,7 +4,6 @@ import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/astrology/entities/tropical_sun_sign.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
@@ -110,7 +109,7 @@ class _ProfileCard extends StatelessWidget {
               children: [
                 SynastryAvatar(
                   width: 44.r,
-                  sign: tropicalSunSign(DateTime.parse(profile.birthDate)),
+                  sign: DateTime.parse(profile.birthDate).tropicalSunSign(),
                 ),
                 SizedBox(width: AppSpacing.md),
                 Expanded(

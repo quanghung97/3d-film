@@ -63,7 +63,7 @@
   "@homeTransitReadingDirect": {
     "description": "Reading line of a Home transit card for a planet resuming direct motion"
   },
-  "homeTransitReadingUnknown": "Transit update",
+  "homeTransitReadingUnknown": "Transit shift",
   "@homeTransitReadingUnknown": {
     "description": "Reading line of a Home transit card for an event type this build does not recognise. The engine owns that value set, so a new kind must still render"
   },
@@ -138,7 +138,7 @@
       }
     }
   },
-  "transitDetailEventMovementUnknown": "A change was recorded for {planet} while it is in {sign}.",
+  "transitDetailEventMovementUnknown": "{planet} is in {sign} and moving through a new phase of the transit.",
   "@transitDetailEventMovementUnknown": {
     "description": "Deterministic transit reading from structured partner data",
     "placeholders": {
@@ -150,14 +150,77 @@
       }
     }
   },
-  "transitDetailEventReadingUnknown": "{planet} is currently in {sign}. A change was recorded, but this event type is not yet recognized.",
+  "transitDetailEventReadingUnknown": "{planet} is currently in {sign}, bringing the themes of {focus} into the context of this sign.",
   "@transitDetailEventReadingUnknown": {
-    "description": "Deterministic transit reading from structured partner data",
+    "description": "Fallback interpretation for an event whose concrete type is unavailable; never expose technical unknown-state wording to users.",
     "placeholders": {
       "planet": {
         "type": "String"
       },
       "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextTransition": "{planet} moved from {fromPosition} to {toPosition}, showing the transit shifting from one context into another.",
+  "@transitDetailEventContextTransition": {
+    "description": "Optional transition context appended when fromPosition and toPosition are available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPosition": {
+        "type": "String"
+      },
+      "toPosition": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatra": "{planet} is now moving through {nakshatra}. This position adds another layer to how the themes of {focus} are expressed.",
+  "@transitDetailEventContextNakshatra": {
+    "description": "Optional nakshatra context appended when nakshatra data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatraRuler": "{nakshatra} is ruled by {ruler}, so the influence of {ruler} adds another layer to the transit of {planet}.",
+  "@transitDetailEventContextNakshatraRuler": {
+    "description": "Optional nakshatra-ruler context appended when ruler data is available.",
+    "placeholders": {
+      "nakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextPada": "{planet} is in Pada {division} of {nakshatra}, further refining how this influence is expressed within the nakshatra.",
+  "@transitDetailEventContextPada": {
+    "description": "Optional Pada/division context appended when division data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "division": {
+        "type": "String"
+      },
+      "nakshatra": {
         "type": "String"
       }
     }
@@ -189,9 +252,9 @@
       }
     }
   },
-  "transitDetailEventReadingVedicNakshatra": "{planet} moved from {fromNakshatra} to {toNakshatra} in {sign}. It remains in the same sign but has entered a different nakshatra.",
+  "transitDetailEventReadingVedicNakshatra": "{planet} moved from {fromNakshatra} to {toNakshatra} in {sign}. The transit remains within the same sign, while the themes of {focus} now take on the tone of {toNakshatra}.",
   "@transitDetailEventReadingVedicNakshatra": {
-    "description": "Deterministic transit reading from structured partner data",
+    "description": "Vedic nakshatra-change interpretation composed from structured transit data.",
     "placeholders": {
       "planet": {
         "type": "String"
@@ -204,12 +267,15 @@
       },
       "sign": {
         "type": "String"
+      },
+      "focus": {
+        "type": "String"
       }
     }
   },
-  "transitDetailEventReadingVedicNakshatraUnknown": "{planet} is now in nakshatra {toNakshatra} within {sign}. This is the newly recorded nakshatra position in the current transit.",
+  "transitDetailEventReadingVedicNakshatraUnknown": "{planet} is now in {toNakshatra} within {sign}. The themes of {focus} are therefore being expressed through the tone of this nakshatra.",
   "@transitDetailEventReadingVedicNakshatraUnknown": {
-    "description": "Deterministic transit reading from structured partner data",
+    "description": "Vedic nakshatra interpretation when the previous nakshatra is unavailable.",
     "placeholders": {
       "planet": {
         "type": "String"
@@ -219,10 +285,13 @@
       },
       "sign": {
         "type": "String"
+      },
+      "focus": {
+        "type": "String"
       }
     }
   },
-  "transitDetailEventReadingVedicNakshatraRuler": "{toNakshatra} is ruled by {ruler}, adding another layer of context to this shift.",
+  "transitDetailEventReadingVedicNakshatraRuler": "{toNakshatra} is ruled by {ruler}, so the influence of {ruler} adds another layer to how this transit is expressed.",
   "@transitDetailEventReadingVedicNakshatraRuler": {
     "description": "Deterministic transit reading from structured partner data",
     "placeholders": {
@@ -234,7 +303,7 @@
       }
     }
   },
-  "transitDetailEventReadingVedicNakshatraPada": "{planet} has also reached Pada {pada} of {toNakshatra}, a smaller subdivision within this nakshatra.",
+  "transitDetailEventReadingVedicNakshatraPada": "{planet} is now in Pada {pada} of {toNakshatra}, refining how the influence of this nakshatra is expressed.",
   "@transitDetailEventReadingVedicNakshatraPada": {
     "description": "Deterministic transit reading from structured partner data",
     "placeholders": {
@@ -294,9 +363,9 @@
       }
     }
   },
-  "transitDetailEventReadingVedicPada": "{planet} moved from Pada {fromPada} to Pada {toPada} of {nakshatra} in {sign}. This is a smaller shift within the same nakshatra.",
+  "transitDetailEventReadingVedicPada": "{planet} moved from Pada {fromPada} to Pada {toPada} of {nakshatra} in {sign}. This is a subtler shift within the same nakshatra, changing how the themes of {focus} are expressed.",
   "@transitDetailEventReadingVedicPada": {
-    "description": "Deterministic transit reading from structured partner data",
+    "description": "Vedic Pada-change interpretation composed from structured transit data.",
     "placeholders": {
       "planet": {
         "type": "String"
@@ -312,12 +381,15 @@
       },
       "sign": {
         "type": "String"
+      },
+      "focus": {
+        "type": "String"
       }
     }
   },
-  "transitDetailEventReadingVedicPadaUnknown": "{planet} changed Pada within {nakshatra} in {sign}, while remaining in the same nakshatra.",
+  "transitDetailEventReadingVedicPadaUnknown": "{planet} is now in a new Pada of {nakshatra} in {sign}. This position further refines how the themes of {focus} are expressed without changing the nakshatra.",
   "@transitDetailEventReadingVedicPadaUnknown": {
-    "description": "Deterministic transit reading from structured partner data",
+    "description": "Vedic Pada interpretation when the previous Pada is unavailable.",
     "placeholders": {
       "planet": {
         "type": "String"
@@ -327,11 +399,14 @@
       },
       "sign": {
         "type": "String"
+      },
+      "focus": {
+        "type": "String"
       }
     }
   },
   "transitDetailEventGuidance": "Use this change as a point of reflection on the themes this planet is bringing into focus.",
-  "transitDetailAspectReadingVedic": "{aspecting} in {aspectingSign} casts its {house} Drishti toward {aspected} in {aspectedSign}. This directional relationship highlights how the themes of {aspecting} meet the themes of {aspected}.",
+  "transitDetailAspectReadingVedic": "{aspecting} in {aspectingSign} casts its {house} Drishti toward {aspected} in {aspectedSign}. This casting places the themes of {aspecting} in direct relationship with the themes of {aspected}.",
   "@transitDetailAspectReadingVedic": {
     "description": "Deterministic transit reading from structured partner data",
     "placeholders": {
@@ -494,7 +569,7 @@
   "transitDetailEventGuidanceWesternWithinSign": "Do you notice any subtle shift within the same overall theme?",
   "transitDetailEventGuidanceVedicNakshatra": "Notice how the emphasis changes as the planet moves into a new nakshatra.",
   "transitDetailEventGuidanceVedicPada": "Which smaller detail within this theme deserves a little more attention?",
-  "transitDetailEventGuidanceUnknown": "Start with what you can actually observe rather than assigning meaning to an event whose type is still unclear.",
+  "transitDetailEventGuidanceUnknown": "Notice how the themes of {focus} may be showing up differently during this phase.",
   "transitDetailAspectReadingWesternJupiterMoon": "{aspecting} in {aspectingSign} is reaching toward {aspected} in {aspectedSign}. The themes of growth, belief, and meaning carried by {aspecting} meet the emotions and inner responses represented by {aspected}.",
   "@transitDetailAspectReadingWesternJupiterMoon": {
     "description": "Relationship reading for Jupiter casting on Moon; avoid generic aspect guidance",
@@ -531,7 +606,7 @@
       }
     }
   },
-  "transitDetailAspectSubjects": "Here, {castingFocus} is being placed in relation to {receivingFocus}.",
+  "transitDetailAspectSubjects": "The themes of {castingFocus} are interacting with the themes of {receivingFocus}.",
   "@transitDetailAspectSubjects": {
     "description": "Planet-pair topics, applied after the observed relationship rather than claiming a personal outcome",
     "placeholders": {
@@ -544,14 +619,13 @@
     }
   },
   "transitDetailAspectGuidanceJupiterMoon": "Could a wider perspective help you understand what you are feeling more clearly?",
-  "transitDetailAspectMethodNote": "The Western aspect name is an equivalent label derived from Drishti, not an aspect calculated directly from the planets' longitudes.",
-  "transitDetailAspectReadingWesternConjunction": "{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.",
-  "transitDetailAspectReadingWesternSextile": "{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.",
-  "transitDetailAspectReadingWesternSquare": "{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.",
-  "transitDetailAspectReadingWesternTrine": "{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.",
-  "transitDetailAspectReadingWesternOpposition": "{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.",
-  "transitDetailAspectReadingWesternQuincunx": "{aspecting} in {aspectingSign} forms a relationship with {aspected} in {aspectedSign}. This connection brings the themes represented by both planets into focus.",
-  "transitDetailAspectReadingWesternUnknown": "{aspecting} is in {aspectingSign}, while {aspected} is in {aspectedSign}. The relationship between these planets does not yet have a recognized Western-equivalent label.",
+  "transitDetailAspectReadingWesternConjunction": "{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} are bringing their influences together. This connection makes the themes of both planets more prominent at the same time.",
+  "transitDetailAspectReadingWesternSextile": "{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a supportive connection. The themes of the two planets tend to cooperate and create room for constructive movement.",
+  "transitDetailAspectReadingWesternSquare": "{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a more tense connection. Differences between the themes of the two planets become clearer and may call for a more active response.",
+  "transitDetailAspectReadingWesternTrine": "{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a harmonious connection. The themes of the two planets tend to support one another more naturally.",
+  "transitDetailAspectReadingWesternOpposition": "{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} place two influences on opposite sides. This connection highlights the need to see both sides clearly and find balance between their themes.",
+  "transitDetailAspectReadingWesternQuincunx": "{aspecting} in {aspectingSign} and {aspected} in {aspectedSign} form a connection that does not fit together easily. The themes of the two planets may need adjustment to work together more effectively.",
+  "transitDetailAspectReadingWesternUnknown": "{aspecting} in {aspectingSign} is connected with {aspected} in {aspectedSign}. This relationship brings the themes of both planets into focus at the same time.",
   "@transitDetailAspectReadingWesternConjunction": {
     "description": "Display-level Drishti equivalent, not a measured longitude aspect",
     "placeholders": {
@@ -671,7 +745,7 @@
       }
     }
   },
-  "transitDetailAspectGuidanceVedic": "When {aspecting} casts toward {aspected}, what do the themes of these two planets bring to mind for you?",
+  "transitDetailAspectGuidanceVedic": "As the influence of {aspecting} reaches toward {aspected}, which theme feels most emphasized right now?",
   "@transitDetailAspectGuidanceVedic": {
     "description": "Reflect on the directional casting-to-receiving pair",
     "placeholders": {
@@ -683,7 +757,7 @@
       }
     }
   },
-  "transitDetailAspectGuidanceWestern": "When you place the themes of {aspecting} beside those of {aspected}, what stands out most to you?",
+  "transitDetailAspectGuidanceWestern": "As the themes of {aspecting} and {aspected} come into focus together, what deserves more of your attention?",
   "@transitDetailAspectGuidanceWestern": {
     "description": "Reflect on this particular planet pair rather than generic adjustment",
     "placeholders": {
@@ -1114,7 +1188,11 @@
   "lifeMapHouseNumber": "House {number}",
   "@lifeMapHouseNumber": {
     "description": "Ordinal label for each of the twelve houses in the chart glossary",
-    "placeholders": {"number": {"type": "int"}}
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   },
   "lifeMapHouseName1": "Ascendant (Lagna)",
   "lifeMapHouseThemes1": "Identity • Appearance • Life Path",
@@ -2615,5 +2693,13 @@
   "synastryLordRelationshipFriend": "Friendly lords",
   "synastryLordRelationshipEnemy": "Adversarial lords",
   "synastryLordRelationshipNeutral": "Neutral lords",
-  "synastryReadingLagnaSameSign": "Same Ascendant sign"
+  "synastryReadingLagnaSameSign": "Same Ascendant sign",
+  "@transitDetailEventGuidanceUnknown": {
+    "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
+    "placeholders": {
+      "focus": {
+        "type": "String"
+      }
+    }
+  }
 }

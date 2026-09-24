@@ -13,15 +13,21 @@ import 'package:lifelight/gen/assets.gen.dart';
 /// section stretches to fill the available height while the notched corners
 /// remain at their design size.
 class AppDialogBg extends StatelessWidget {
-  const AppDialogBg({this.isLighter = false, this.isDark = false, super.key});
+  const AppDialogBg({
+    this.isSynastry = false,
+    this.isLighter = false,
+    super.key,
+  });
 
   /// Whether to render the lighter variant instead of the normal variant.
   final bool isLighter;
-  final bool isDark;
+  final bool isSynastry;
 
   @override
   Widget build(BuildContext context) {
-    final asset = isLighter
+    final asset = isSynastry
+        ? Assets.images.dialogBgSynastry
+        : isLighter
         ? Assets.images.imageDialogBgLighter
         : Assets.images.dialogBgDefault;
     return SizedBox.expand(

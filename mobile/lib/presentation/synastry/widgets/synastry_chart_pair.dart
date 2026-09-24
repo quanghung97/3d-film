@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/text_gradient.dart';
+import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
-import 'package:lifelight/domain/astrology/entities/tropical_sun_sign.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/gen/assets.gen.dart';
@@ -43,32 +43,40 @@ class SynastryChartPair extends StatelessWidget {
         vertical: AppSpacing.sm,
         horizontal: AppSpacing.md,
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _ChartColumn(
-            label: l10n.synastryOwnChartLabel,
-            nameKey: SynastryKey.ownChart,
-            name: '',
-            birthDate: null,
-            sign: null,
-          ),
-          const _AddConnector(),
-          partner != null
-              ? _ChartColumn(
-                  label: l10n.synastryPartnerChartLabel,
-                  nameKey: SynastryKey.partnerChart,
-                  name: partner!.name,
-                  birthDate: DateTime.parse(partner!.birthDate),
-                  sign: tropicalSunSign(DateTime.parse(partner!.birthDate)),
-                )
-              : _EmptyPartnerColumn(
-                  label: l10n.synastryPartnerChartLabel,
-                  canAdd: canAddPartner,
-                  onAdd: onAddPartner,
-                ),
-        ],
+      child: IntrinsicHeight(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            AuthUserWrapper(
+              builder: (context, user) {
+                return _ChartColumn(
+                  label: l10n.synastryOwnChartLabel,
+                  nameKey: SynastryKey.ownChart,
+                  name: user.name ?? '',
+                  birthDate: user.birthDate,
+                  sign: user.birthDate?.tropicalSunSign(),
+                );
+              },
+            ),
+            Padding(
+              padding: EdgeInsets.only(bottom: AppSpacing.lg),
+              child: const _AddConnector(),
+            ),
+            partner != null
+                ? _ChartColumn(
+                    label: l10n.synastryPartnerChartLabel,
+                    nameKey: SynastryKey.partnerChart,
+                    name: partner!.name,
+                    birthDate: DateTime.parse(partner!.birthDate),
+                    sign: DateTime.parse(partner!.birthDate).tropicalSunSign(),
+                  )
+                : _EmptyPartnerColumn(
+                    label: l10n.synastryPartnerChartLabel,
+                    canAdd: canAddPartner,
+                    onAdd: onAddPartner,
+                  ),
+          ],
+        ),
       ),
     );
   }
@@ -114,7 +122,6 @@ class _ChartColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = AppTypography.of(context);
     final colors = context.appColors;
-    final locale = Localizations.localeOf(context);
 
     return SizedBox(
       width: 140.r,
@@ -122,10 +129,7 @@ class _ChartColumn extends StatelessWidget {
         children: [
           TextGradient(
             gradient: AppGradients.primaryBorder,
-            child: Text(
-              label,
-              style: typography.body.text5Intrinsic128.medium,
-            ),
+            child: Text(label, style: typography.body.text5Intrinsic128.medium),
           ),
           SizedBox(height: 10.r),
           SynastryAvatar(width: 140.r, height: 136.r, sign: sign),
@@ -140,10 +144,10 @@ class _ChartColumn extends StatelessWidget {
           ),
           if (birthDate != null)
             Text(
-              birthDate!.toLongDate(locale),
+              birthDate!.toDDMMYYYY,
               textAlign: TextAlign.center,
               style: typography.body.text5Intrinsic128.copyWith(
-                color: colors.text.base.whiteSecondary,
+                color: colors.text.base.white,
               ),
             ),
         ],
@@ -179,14 +183,7 @@ class _EmptyPartnerColumn extends StatelessWidget {
           ),
           SizedBox(height: 10.r),
           const SynastryAvatar(width: 140, height: 136),
-          SizedBox(height: 10.r),
-          Text(
-            '',
-            key: SynastryKey.partnerChart,
-            style: typography.body.text4Intrinsic.semibold.copyWith(
-              color: colors.text.base.white,
-            ),
-          ),
+          SizedBox(height: 16.r),
           if (canAdd)
             InkWell(
               key: SynastryKey.addProfile,
@@ -195,6 +192,7 @@ class _EmptyPartnerColumn extends StatelessWidget {
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: .end,
                   children: [
                     Assets.images.synastry.iconSynastryQuill.image(
                       width: 16.r,
@@ -205,6 +203,8 @@ class _EmptyPartnerColumn extends StatelessWidget {
                       l10n.synastryAddChartAction,
                       style: typography.body.text5Intrinsic128.copyWith(
                         color: colors.text.base.white,
+                        decoration: TextDecoration.underline,
+                        decorationColor: colors.text.base.white,
                       ),
                     ),
                   ],

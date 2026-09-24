@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lifelight/domain/astrology/entities/tropical_sun_sign.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 void main() {
   group('tropical sun sign from a birth date', () {
@@ -23,12 +23,12 @@ void main() {
 
       for (final (month, firstDay, lastMonth, lastDay, sign) in boundaries) {
         expect(
-          tropicalSunSign(DateTime(2001, month, firstDay)),
+          DateTime(2001, month, firstDay).tropicalSunSign(),
           sign,
           reason: 'first day $month/$firstDay belongs to $sign',
         );
         expect(
-          tropicalSunSign(DateTime(2001, lastMonth, lastDay)),
+          DateTime(2001, lastMonth, lastDay).tropicalSunSign(),
           sign,
           reason: 'last day $lastMonth/$lastDay belongs to $sign',
         );
@@ -39,7 +39,7 @@ void main() {
       var day = DateTime(2024);
       final seen = <ZodiacSign>{};
       while (day.year == 2024) {
-        final sign = tropicalSunSign(day);
+        final sign = day.tropicalSunSign();
         expect(
           sign,
           isNot(ZodiacSign.unknown),
@@ -52,13 +52,13 @@ void main() {
     });
 
     test('29 February resolves to Pisces rather than falling through', () {
-      expect(tropicalSunSign(DateTime(2024, 2, 29)), ZodiacSign.pisces);
+      expect(DateTime(2024, 2, 29).tropicalSunSign(), ZodiacSign.pisces);
     });
 
     test('ignores the time of day', () {
       expect(
-        tropicalSunSign(DateTime(1998, 4, 12, 23, 59)),
-        tropicalSunSign(DateTime(1998, 4, 12)),
+        DateTime(1998, 4, 12, 23, 59).tropicalSunSign(),
+        DateTime(1998, 4, 12).tropicalSunSign(),
       );
     });
   });

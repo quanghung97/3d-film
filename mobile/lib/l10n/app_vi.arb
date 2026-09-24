@@ -182,7 +182,7 @@
   "@homeTransitReadingDirect": {
     "description": "Dòng luận giải của thẻ vận trình khi hành tinh thuận hành trở lại"
   },
-  "homeTransitReadingUnknown": "Có thay đổi vận trình",
+  "homeTransitReadingUnknown": "Đang có chuyển dịch",
   "@homeTransitReadingUnknown": {
     "description": "Dòng luận giải khi bản dựng này chưa biết loại sự kiện"
   },
@@ -245,7 +245,7 @@
       }
     }
   },
-  "transitDetailEventMovementUnknown": "Đã ghi nhận một thay đổi của {planet} khi hành tinh này đang ở {sign}.",
+  "transitDetailEventMovementUnknown": "{planet} đang ở {sign} và bước vào một nhịp chuyển mới trong quá cảnh.",
   "@transitDetailEventMovementUnknown": {
     "description": "Deterministic transit reading from structured partner data",
     "placeholders": {
@@ -257,14 +257,77 @@
       }
     }
   },
-  "transitDetailEventReadingUnknown": "{planet} hiện đang ở {sign}. Hệ thống đã ghi nhận một thay đổi, nhưng loại sự kiện này chưa được nhận diện.",
+  "transitDetailEventReadingUnknown": "{planet} hiện ở {sign}, đưa các chủ đề về {focus} vào bối cảnh của cung này.",
   "@transitDetailEventReadingUnknown": {
-    "description": "Deterministic transit reading from structured partner data",
+    "description": "Fallback interpretation for an event whose concrete type is unavailable; never expose technical unknown-state wording to users.",
     "placeholders": {
       "planet": {
         "type": "String"
       },
       "sign": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextTransition": "{planet} vừa chuyển từ {fromPosition} sang {toPosition}, cho thấy trọng tâm của quá cảnh đang dịch chuyển từ bối cảnh cũ sang bối cảnh mới.",
+  "@transitDetailEventContextTransition": {
+    "description": "Optional transition context appended when fromPosition and toPosition are available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "fromPosition": {
+        "type": "String"
+      },
+      "toPosition": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatra": "{planet} hiện đi qua {nakshatra}. Vị trí này bổ sung thêm một lớp sắc thái cho cách các chủ đề về {focus} được biểu hiện.",
+  "@transitDetailEventContextNakshatra": {
+    "description": "Optional nakshatra context appended when nakshatra data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "nakshatra": {
+        "type": "String"
+      },
+      "focus": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextNakshatraRuler": "{nakshatra} do {ruler} chủ quản, vì vậy ảnh hưởng của {ruler} bổ sung thêm sắc thái cho quá cảnh của {planet}.",
+  "@transitDetailEventContextNakshatraRuler": {
+    "description": "Optional nakshatra-ruler context appended when ruler data is available.",
+    "placeholders": {
+      "nakshatra": {
+        "type": "String"
+      },
+      "ruler": {
+        "type": "String"
+      },
+      "planet": {
+        "type": "String"
+      }
+    }
+  },
+  "transitDetailEventContextPada": "{planet} đang ở Pada {division} của {nakshatra}, tinh chỉnh thêm cách ảnh hưởng này được biểu hiện bên trong nakshatra.",
+  "@transitDetailEventContextPada": {
+    "description": "Optional Pada/division context appended when division data is available.",
+    "placeholders": {
+      "planet": {
+        "type": "String"
+      },
+      "division": {
+        "type": "String"
+      },
+      "nakshatra": {
         "type": "String"
       }
     }
@@ -296,9 +359,9 @@
       }
     }
   },
-  "transitDetailEventReadingVedicNakshatra": "{planet} đã chuyển từ {fromNakshatra} sang {toNakshatra} trong {sign}. Hành tinh vẫn ở cùng một cung, nhưng đã bước sang một nakshatra khác.",
+  "transitDetailEventReadingVedicNakshatra": "{planet} đã chuyển từ {fromNakshatra} sang {toNakshatra} trong {sign}. Điểm nhấn của quá cảnh vẫn nằm trong cùng một cung, nhưng các chủ đề về {focus} giờ được thể hiện qua sắc thái của {toNakshatra}.",
   "@transitDetailEventReadingVedicNakshatra": {
-    "description": "Deterministic transit reading from structured partner data",
+    "description": "Vedic nakshatra-change interpretation composed from structured transit data.",
     "placeholders": {
       "planet": {
         "type": "String"
@@ -311,12 +374,15 @@
       },
       "sign": {
         "type": "String"
+      },
+      "focus": {
+        "type": "String"
       }
     }
   },
-  "transitDetailEventReadingVedicNakshatraUnknown": "{planet} hiện đang ở nakshatra {toNakshatra} trong {sign}. Đây là vị trí nakshatra mới được ghi nhận trong quá cảnh hiện tại.",
+  "transitDetailEventReadingVedicNakshatraUnknown": "{planet} hiện ở {toNakshatra} trong {sign}. Các chủ đề về {focus} vì thế đang được thể hiện qua sắc thái của nakshatra này.",
   "@transitDetailEventReadingVedicNakshatraUnknown": {
-    "description": "Deterministic transit reading from structured partner data",
+    "description": "Vedic nakshatra interpretation when the previous nakshatra is unavailable.",
     "placeholders": {
       "planet": {
         "type": "String"
@@ -326,10 +392,13 @@
       },
       "sign": {
         "type": "String"
+      },
+      "focus": {
+        "type": "String"
       }
     }
   },
-  "transitDetailEventReadingVedicNakshatraRuler": "{toNakshatra} do {ruler} chủ quản, bổ sung thêm một lớp bối cảnh cho lần chuyển dịch này.",
+  "transitDetailEventReadingVedicNakshatraRuler": "{toNakshatra} do {ruler} chủ quản, vì vậy ảnh hưởng của {ruler} bổ sung thêm sắc thái cho cách quá cảnh này được biểu hiện.",
   "@transitDetailEventReadingVedicNakshatraRuler": {
     "description": "Deterministic transit reading from structured partner data",
     "placeholders": {
@@ -341,7 +410,7 @@
       }
     }
   },
-  "transitDetailEventReadingVedicNakshatraPada": "{planet} cũng đã tới Pada {pada} của {toNakshatra}, một phân đoạn nhỏ hơn bên trong nakshatra này.",
+  "transitDetailEventReadingVedicNakshatraPada": "{planet} hiện ở Pada {pada} của {toNakshatra}, tinh chỉnh thêm cách ảnh hưởng của nakshatra này được biểu hiện.",
   "@transitDetailEventReadingVedicNakshatraPada": {
     "description": "Deterministic transit reading from structured partner data",
     "placeholders": {
@@ -401,9 +470,9 @@
       }
     }
   },
-  "transitDetailEventReadingVedicPada": "{planet} đã chuyển từ Pada {fromPada} sang Pada {toPada} của {nakshatra} trong {sign}. Đây là một thay đổi nhỏ hơn bên trong cùng một nakshatra.",
+  "transitDetailEventReadingVedicPada": "{planet} đã chuyển từ Pada {fromPada} sang Pada {toPada} của {nakshatra} trong {sign}. Đây là một thay đổi tinh tế bên trong cùng một nakshatra, làm dịch chuyển cách các chủ đề về {focus} được biểu hiện.",
   "@transitDetailEventReadingVedicPada": {
-    "description": "Deterministic transit reading from structured partner data",
+    "description": "Vedic Pada-change interpretation composed from structured transit data.",
     "placeholders": {
       "planet": {
         "type": "String"
@@ -419,12 +488,15 @@
       },
       "sign": {
         "type": "String"
+      },
+      "focus": {
+        "type": "String"
       }
     }
   },
-  "transitDetailEventReadingVedicPadaUnknown": "{planet} vừa chuyển Pada của {nakshatra} trong {sign}, nhưng vẫn ở trong cùng một nakshatra.",
+  "transitDetailEventReadingVedicPadaUnknown": "{planet} hiện ở một Pada mới của {nakshatra} trong {sign}. Vị trí này tinh chỉnh thêm cách các chủ đề về {focus} được biểu hiện mà không làm thay đổi nakshatra.",
   "@transitDetailEventReadingVedicPadaUnknown": {
-    "description": "Deterministic transit reading from structured partner data",
+    "description": "Vedic Pada interpretation when the previous Pada is unavailable.",
     "placeholders": {
       "planet": {
         "type": "String"
@@ -434,11 +506,14 @@
       },
       "sign": {
         "type": "String"
+      },
+      "focus": {
+        "type": "String"
       }
     }
   },
   "transitDetailEventGuidance": "Hãy xem thay đổi này như một mốc để quan sát các chủ đề mà hành tinh đang làm nổi bật.",
-  "transitDetailAspectReadingVedic": "{aspecting} ở {aspectingSign} chiếu Drishti thứ {house} tới {aspected} ở {aspectedSign}. Mối liên hệ có hướng này làm nổi bật cách các chủ đề của {aspecting} chạm tới các chủ đề của {aspected}.",
+  "transitDetailAspectReadingVedic": "{aspecting} ở {aspectingSign} chiếu Drishti thứ {house} tới {aspected} ở {aspectedSign}. Mối chiếu này đặt các chủ đề của {aspecting} trong mối liên hệ trực tiếp với các chủ đề của {aspected}.",
   "@transitDetailAspectReadingVedic": {
     "description": "Deterministic transit reading from structured partner data",
     "placeholders": {
@@ -601,7 +676,7 @@
   "transitDetailEventGuidanceWesternWithinSign": "Bạn có nhận ra thay đổi tinh tế nào trong cùng một chủ đề không?",
   "transitDetailEventGuidanceVedicNakshatra": "Hãy để ý sự thay đổi về điểm nhấn khi hành tinh bước sang nakshatra mới.",
   "transitDetailEventGuidanceVedicPada": "Chi tiết nhỏ nào trong chủ đề này đang đáng để bạn chú ý hơn?",
-  "transitDetailEventGuidanceUnknown": "Hãy bắt đầu từ điều bạn thực sự quan sát được, thay vì vội gán ý nghĩa cho một sự kiện chưa rõ loại.",
+  "transitDetailEventGuidanceUnknown": "Hãy để ý xem các chủ đề về {focus} đang biểu hiện khác đi như thế nào trong giai đoạn này.",
   "transitDetailAspectReadingWesternJupiterMoon": "{aspecting} ở {aspectingSign} đang hướng ảnh hưởng tới {aspected} ở {aspectedSign}. Chủ đề mở rộng góc nhìn, niềm tin và ý nghĩa của {aspecting} đang gặp cảm xúc và phản ứng nội tâm của {aspected}.",
   "@transitDetailAspectReadingWesternJupiterMoon": {
     "description": "Nội dung quan hệ Sao Mộc chiếu Mặt Trăng, không dùng lời khuyên góc chiếu chung",
@@ -638,7 +713,7 @@
       }
     }
   },
-  "transitDetailAspectSubjects": "Ở đây, {castingFocus} đang được đặt trong mối liên hệ với {receivingFocus}.",
+  "transitDetailAspectSubjects": "Các chủ đề về {castingFocus} đang tương tác với các chủ đề về {receivingFocus}.",
   "@transitDetailAspectSubjects": {
     "description": "Chủ đề của hai hành tinh, nối sau quan hệ quan sát được mà không đoán kết quả cá nhân",
     "placeholders": {
@@ -651,14 +726,13 @@
     }
   },
   "transitDetailAspectGuidanceJupiterMoon": "Một góc nhìn rộng hơn có giúp bạn hiểu rõ cảm xúc hiện tại hơn không?",
-  "transitDetailAspectMethodNote": "Tên góc chiếu phương Tây là nhãn tương đương được quy đổi từ Drishti, không phải góc được tính trực tiếp từ kinh độ của hai hành tinh.",
-  "transitDetailAspectReadingWesternConjunction": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
-  "transitDetailAspectReadingWesternSextile": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
-  "transitDetailAspectReadingWesternSquare": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
-  "transitDetailAspectReadingWesternTrine": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
-  "transitDetailAspectReadingWesternOpposition": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
-  "transitDetailAspectReadingWesternQuincunx": "{aspecting} ở {aspectingSign} đang tạo một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật các chủ đề mà hai hành tinh đại diện.",
-  "transitDetailAspectReadingWesternUnknown": "{aspecting} đang ở {aspectingSign}, còn {aspected} ở {aspectedSign}. Mối liên hệ giữa hai hành tinh này hiện chưa có nhãn tương đương phương Tây được nhận diện.",
+  "transitDetailAspectReadingWesternConjunction": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} đang hội tụ ảnh hưởng. Mối liên hệ này khiến các chủ đề của hai hành tinh cùng trở nên nổi bật.",
+  "transitDetailAspectReadingWesternSextile": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} đang tạo một mối liên hệ có tính hỗ trợ. Các chủ đề của hai hành tinh có xu hướng phối hợp và mở ra khoảng thuận lợi để cùng phát huy.",
+  "transitDetailAspectReadingWesternSquare": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} đang tạo một mối liên hệ căng hơn. Sự khác biệt giữa các chủ đề của hai hành tinh trở nên rõ hơn và có thể đòi hỏi cách phản ứng chủ động.",
+  "transitDetailAspectReadingWesternTrine": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} đang tạo một mối liên hệ hài hòa. Các chủ đề của hai hành tinh có xu hướng hỗ trợ nhau một cách tự nhiên hơn.",
+  "transitDetailAspectReadingWesternOpposition": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} đang đặt hai nguồn ảnh hưởng ở hai phía đối diện. Mối liên hệ này làm nổi bật nhu cầu nhìn rõ cả hai phía và tìm điểm cân bằng giữa các chủ đề của chúng.",
+  "transitDetailAspectReadingWesternQuincunx": "{aspecting} ở {aspectingSign} và {aspected} ở {aspectedSign} đang tạo một mối liên hệ khó ăn khớp trực tiếp. Các chủ đề của hai hành tinh có thể cần được điều chỉnh để cùng tồn tại hiệu quả hơn.",
+  "transitDetailAspectReadingWesternUnknown": "{aspecting} ở {aspectingSign} đang có một mối liên hệ với {aspected} ở {aspectedSign}. Mối liên hệ này làm nổi bật cách các chủ đề của hai hành tinh cùng xuất hiện trong thời điểm hiện tại.",
   "@transitDetailAspectReadingWesternConjunction": {
     "description": "Tương đương hiển thị từ Drishti, không tính góc theo kinh độ",
     "placeholders": {
@@ -778,7 +852,7 @@
       }
     }
   },
-  "transitDetailAspectGuidanceVedic": "Khi {aspecting} chiếu tới {aspected}, chủ đề của hai hành tinh này đang gợi cho bạn điều gì?",
+  "transitDetailAspectGuidanceVedic": "Khi ảnh hưởng của {aspecting} hướng tới {aspected}, bạn nhận thấy chủ đề nào đang được nhấn mạnh rõ nhất?",
   "@transitDetailAspectGuidanceVedic": {
     "description": "Gợi ý theo cặp hành tinh có hướng chiếu",
     "placeholders": {
@@ -790,7 +864,7 @@
       }
     }
   },
-  "transitDetailAspectGuidanceWestern": "Khi đặt chủ đề của {aspecting} cạnh {aspected}, điều gì đang nổi bật với bạn hơn?",
+  "transitDetailAspectGuidanceWestern": "Khi các chủ đề của {aspecting} và {aspected} cùng được làm nổi bật, điều gì đang đáng để bạn chú ý hơn?",
   "@transitDetailAspectGuidanceWestern": {
     "description": "Gợi ý theo cặp hành tinh cụ thể, không dùng câu cân bằng chung",
     "placeholders": {
@@ -984,7 +1058,11 @@
   "lifeMapTableTitle": "Chi tiết lá số",
   "lifeMapHouseNumber": "Nhà {number}",
   "@lifeMapHouseNumber": {
-    "placeholders": {"number": {"type": "int"}}
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   },
   "lifeMapHouseName1": "Cung Mọc (Lagna)",
   "lifeMapHouseThemes1": "Bản sắc • Ngoại hình • Đường đời",
@@ -1880,5 +1958,13 @@
   "synastryLordRelationshipFriend": "Chủ tinh thân thiện",
   "synastryLordRelationshipEnemy": "Chủ tinh đối nghịch",
   "synastryLordRelationshipNeutral": "Chủ tinh trung tính",
-  "synastryReadingLagnaSameSign": "Cùng cung Mọc"
+  "synastryReadingLagnaSameSign": "Cùng cung Mọc",
+  "@transitDetailEventGuidanceUnknown": {
+    "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
+    "placeholders": {
+      "focus": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -49,7 +49,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTransitReadingDirect => 'Resuming direct motion';
 
   @override
-  String get homeTransitReadingUnknown => 'Transit update';
+  String get homeTransitReadingUnknown => 'Transit shift';
 
   @override
   String homeTransitReadingWesternSignChange(String sign) {
@@ -87,12 +87,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String transitDetailEventMovementUnknown(String planet, String sign) {
-    return 'A change was recorded for $planet while it is in $sign.';
+    return '$planet is in $sign and moving through a new phase of the transit.';
   }
 
   @override
-  String transitDetailEventReadingUnknown(String planet, String sign) {
-    return '$planet is currently in $sign. A change was recorded, but this event type is not yet recognized.';
+  String transitDetailEventReadingUnknown(
+    String planet,
+    String sign,
+    String focus,
+  ) {
+    return '$planet is currently in $sign, bringing the themes of $focus into the context of this sign.';
+  }
+
+  @override
+  String transitDetailEventContextTransition(
+    String planet,
+    String fromPosition,
+    String toPosition,
+  ) {
+    return '$planet moved from $fromPosition to $toPosition, showing the transit shifting from one context into another.';
+  }
+
+  @override
+  String transitDetailEventContextNakshatra(
+    String planet,
+    String nakshatra,
+    String focus,
+  ) {
+    return '$planet is now moving through $nakshatra. This position adds another layer to how the themes of $focus are expressed.';
+  }
+
+  @override
+  String transitDetailEventContextNakshatraRuler(
+    String nakshatra,
+    String ruler,
+    String planet,
+  ) {
+    return '$nakshatra is ruled by $ruler, so the influence of $ruler adds another layer to the transit of $planet.';
+  }
+
+  @override
+  String transitDetailEventContextPada(
+    String planet,
+    String division,
+    String nakshatra,
+  ) {
+    return '$planet is in Pada $division of $nakshatra, further refining how this influence is expressed within the nakshatra.';
   }
 
   @override
@@ -118,8 +158,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String fromNakshatra,
     String toNakshatra,
     String sign,
+    String focus,
   ) {
-    return '$planet moved from $fromNakshatra to $toNakshatra in $sign. It remains in the same sign but has entered a different nakshatra.';
+    return '$planet moved from $fromNakshatra to $toNakshatra in $sign. The transit remains within the same sign, while the themes of $focus now take on the tone of $toNakshatra.';
   }
 
   @override
@@ -127,8 +168,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String planet,
     String toNakshatra,
     String sign,
+    String focus,
   ) {
-    return '$planet is now in nakshatra $toNakshatra within $sign. This is the newly recorded nakshatra position in the current transit.';
+    return '$planet is now in $toNakshatra within $sign. The themes of $focus are therefore being expressed through the tone of this nakshatra.';
   }
 
   @override
@@ -136,7 +178,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String toNakshatra,
     String ruler,
   ) {
-    return '$toNakshatra is ruled by $ruler, adding another layer of context to this shift.';
+    return '$toNakshatra is ruled by $ruler, so the influence of $ruler adds another layer to how this transit is expressed.';
   }
 
   @override
@@ -145,7 +187,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String pada,
     String toNakshatra,
   ) {
-    return '$planet has also reached Pada $pada of $toNakshatra, a smaller subdivision within this nakshatra.';
+    return '$planet is now in Pada $pada of $toNakshatra, refining how the influence of this nakshatra is expressed.';
   }
 
   @override
@@ -182,8 +224,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String toPada,
     String nakshatra,
     String sign,
+    String focus,
   ) {
-    return '$planet moved from Pada $fromPada to Pada $toPada of $nakshatra in $sign. This is a smaller shift within the same nakshatra.';
+    return '$planet moved from Pada $fromPada to Pada $toPada of $nakshatra in $sign. This is a subtler shift within the same nakshatra, changing how the themes of $focus are expressed.';
   }
 
   @override
@@ -191,8 +234,9 @@ class AppLocalizationsEn extends AppLocalizations {
     String planet,
     String nakshatra,
     String sign,
+    String focus,
   ) {
-    return '$planet changed Pada within $nakshatra in $sign, while remaining in the same nakshatra.';
+    return '$planet is now in a new Pada of $nakshatra in $sign. This position further refines how the themes of $focus are expressed without changing the nakshatra.';
   }
 
   @override
@@ -207,7 +251,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign casts its $house Drishti toward $aspected in $aspectedSign. This directional relationship highlights how the themes of $aspecting meet the themes of $aspected.';
+    return '$aspecting in $aspectingSign casts its $house Drishti toward $aspected in $aspectedSign. This casting places the themes of $aspecting in direct relationship with the themes of $aspected.';
   }
 
   @override
@@ -367,8 +411,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Which smaller detail within this theme deserves a little more attention?';
 
   @override
-  String get transitDetailEventGuidanceUnknown =>
-      'Start with what you can actually observe rather than assigning meaning to an event whose type is still unclear.';
+  String transitDetailEventGuidanceUnknown(String focus) {
+    return 'Notice how the themes of $focus may be showing up differently during this phase.';
+  }
 
   @override
   String transitDetailAspectReadingWesternJupiterMoon(
@@ -395,16 +440,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String castingFocus,
     String receivingFocus,
   ) {
-    return 'Here, $castingFocus is being placed in relation to $receivingFocus.';
+    return 'The themes of $castingFocus are interacting with the themes of $receivingFocus.';
   }
 
   @override
   String get transitDetailAspectGuidanceJupiterMoon =>
       'Could a wider perspective help you understand what you are feeling more clearly?';
-
-  @override
-  String get transitDetailAspectMethodNote =>
-      'The Western aspect name is an equivalent label derived from Drishti, not an aspect calculated directly from the planets\' longitudes.';
 
   @override
   String transitDetailAspectReadingWesternConjunction(
@@ -413,7 +454,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign are bringing their influences together. This connection makes the themes of both planets more prominent at the same time.';
   }
 
   @override
@@ -423,7 +464,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign form a supportive connection. The themes of the two planets tend to cooperate and create room for constructive movement.';
   }
 
   @override
@@ -433,7 +474,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign form a more tense connection. Differences between the themes of the two planets become clearer and may call for a more active response.';
   }
 
   @override
@@ -443,7 +484,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign form a harmonious connection. The themes of the two planets tend to support one another more naturally.';
   }
 
   @override
@@ -453,7 +494,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign place two influences on opposite sides. This connection highlights the need to see both sides clearly and find balance between their themes.';
   }
 
   @override
@@ -463,7 +504,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting in $aspectingSign forms a relationship with $aspected in $aspectedSign. This connection brings the themes represented by both planets into focus.';
+    return '$aspecting in $aspectingSign and $aspected in $aspectedSign form a connection that does not fit together easily. The themes of the two planets may need adjustment to work together more effectively.';
   }
 
   @override
@@ -473,17 +514,17 @@ class AppLocalizationsEn extends AppLocalizations {
     String aspected,
     String aspectedSign,
   ) {
-    return '$aspecting is in $aspectingSign, while $aspected is in $aspectedSign. The relationship between these planets does not yet have a recognized Western-equivalent label.';
+    return '$aspecting in $aspectingSign is connected with $aspected in $aspectedSign. This relationship brings the themes of both planets into focus at the same time.';
   }
 
   @override
   String transitDetailAspectGuidanceVedic(String aspecting, String aspected) {
-    return 'When $aspecting casts toward $aspected, what do the themes of these two planets bring to mind for you?';
+    return 'As the influence of $aspecting reaches toward $aspected, which theme feels most emphasized right now?';
   }
 
   @override
   String transitDetailAspectGuidanceWestern(String aspecting, String aspected) {
-    return 'When you place the themes of $aspecting beside those of $aspected, what stands out most to you?';
+    return 'As the themes of $aspecting and $aspected come into focus together, what deserves more of your attention?';
   }
 
   @override
