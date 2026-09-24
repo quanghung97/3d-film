@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/common/widgets/refresh_wrapper.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
@@ -19,6 +20,9 @@ import 'package:lifelight/presentation/nav_home/widgets/home_rectification_cta.d
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
 import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_domain_content.dart';
 import 'package:lifelight/presentation/nav_home/widgets/life_map_tabs/home_life_map_tabs.dart';
+import 'package:lifelight/presentation/nav_home/widgets/lifemap_table_sheet.dart';
+import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -87,10 +91,19 @@ class HomeScreen extends StatelessWidget {
                         //* Life Map CTA Section: shown only in Life Map access mode.
                         if (accessMode.isLifeMap) ...[
                           24.verticalSpace,
-                          AppLifemapCta(
-                            title: l10n.lifeMap,
-                            mode: AstrologyMode.western,
-                            onTap: () {},
+                          KeyedSubtree(
+                            key: HomeKey.lifeMapCta,
+                            child: AppLifemapCta(
+                              title: AppLocalizations.of(context)!.lifeMap,
+                              mode: user.mode ?? AstrologyMode.western,
+                              onTap: () => AppBottomSheet.show<void>(
+                                context: context,
+                                builder: (sheetContext) => LifemapTableSheet(
+                                  onClose: () =>
+                                      Navigator.of(sheetContext).pop(),
+                                ),
+                              ),
+                            ),
                           ),
                           32.verticalSpace,
 

@@ -14,8 +14,13 @@ import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
+import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
+import 'package:lifelight/domain/interpretation/entities/interpretation.dart';
+import 'package:lifelight/domain/interpretation/entities/interpretation_stream_event.dart';
+import 'package:lifelight/domain/interpretation/i_interpretation_repository.dart';
+import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/domain/user/i_user_repository.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_accepted_seed.dart';
 import 'package:lifelight/domain/conversation/entities/conversation_cache_entry.dart';
@@ -37,6 +42,7 @@ import 'package:lifelight/presentation/nav_conversation/conversation_list/bloc/c
 import 'package:lifelight/presentation/nav_conversation/conversation_list/keys/conversation_list_key.dart';
 import 'package:lifelight/presentation/home_page_view.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
+import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
@@ -112,6 +118,46 @@ void main() {
     );
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'Life Map CTA opens the chart-house table and close returns Home',
+    (tester) async {
+      _setViewport(tester);
+      await tester.pumpWidget(
+        _harness(
+          const HomePageView(),
+          interpretationRepository: _NoReadingInterpretationRepository(),
+          user: const UserEntity(
+            id: 'life-map-user',
+            isNewUser: false,
+            hasCompletedOnboarding: true,
+            language: 'en',
+            accessMode: AccessMode.lifeMap,
+            mode: AstrologyMode.western,
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      final cta = find.byKey(HomeKey.lifeMapCta);
+      expect(cta, findsOneWidget);
+      await tester.ensureVisible(cta);
+      await tester.tap(cta);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byKey(HomeKey.lifeMapTableSheet), findsOneWidget);
+      expect(find.byKey(HomeKey.lifeMapTableBanner), findsOneWidget);
+      expect(find.byKey(HomeKey.lifeMapHouse(1)), findsOneWidget);
+      await tester.tap(find.byKey(HomeKey.lifeMapTableClose));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(HomeKey.lifeMapTableSheet), findsNothing);
+      expect(cta, findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('renders the transit overview and the rectification CTA', (
     tester,
@@ -367,6 +413,55 @@ void main() {
   });
 }
 
+/// Device journey for opening the Life Map glossary from Home.
+void lifeMapTableJourneyTests() {
+  testWidgets('opens and dismisses the chart-house sheet from Home', (
+    tester,
+  ) async {
+    sl.registerFactory<RectificationEntryCubit>(
+      () => RectificationEntryCubit(FakeRectificationRepository()),
+    );
+    sl.registerFactory<HomeTransitBloc>(
+      () => HomeTransitBloc(FakeTransitRepository()),
+    );
+    sl.registerFactory<JournalListBloc>(
+      () => JournalListBloc(_UnlockedJournalRepository()),
+    );
+    sl.registerFactory<UserProfileBloc>(
+      () => UserProfileBloc(_UnusedUserRepository()),
+    );
+    addTearDown(sl.reset);
+    _setViewport(tester);
+    await tester.pumpWidget(
+      _harness(
+        const HomePageView(),
+        interpretationRepository: _NoReadingInterpretationRepository(),
+        user: const UserEntity(
+          id: 'life-map-user',
+          isNewUser: false,
+          hasCompletedOnboarding: true,
+          language: 'en',
+          accessMode: AccessMode.lifeMap,
+          mode: AstrologyMode.western,
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final cta = find.byKey(HomeKey.lifeMapCta);
+    await tester.ensureVisible(cta);
+    await tester.tap(cta);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(HomeKey.lifeMapTableSheet), findsOneWidget);
+    expect(find.byKey(HomeKey.lifeMapHouse(1)), findsOneWidget);
+    await tester.tap(find.byKey(HomeKey.lifeMapTableClose));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.byKey(HomeKey.lifeMapTableSheet), findsNothing);
+  });
+}
+
 /// Matches the harness `designSize`; the 800x600 test default is shorter than
 /// the phone layout and overflows the ask tab.
 void _setViewport(WidgetTester tester) {
@@ -376,7 +471,12 @@ void _setViewport(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
+Widget _harness(
+  Widget child, {
+  int unreadCount = 0,
+  UserEntity? user,
+  IInterpretationRepository? interpretationRepository,
+}) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
     // The profile tab reads strings through the global `l10n` getter, which
@@ -393,7 +493,7 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
         'test-user',
       )..add(const ConversationListEvent.started()),
       child: BlocProvider<AuthBloc>(
-        create: (_) => TestAuthBloc(),
+        create: (_) => user == null ? TestAuthBloc() : TestAuthBloc(user: user),
         // The profile tab listens to the language bloc, so every tab that the
         // page view can reach needs it in scope.
         child: BlocProvider<AppLanguageBloc>(
@@ -420,7 +520,13 @@ Widget _harness(Widget child, {int unreadCount = 0}) => ScreenUtilPlusInit(
                   create: (_) => JournalListBloc(_UnlockedJournalRepository()),
                 ),
               ],
-              child: child,
+              child: interpretationRepository == null
+                  ? child
+                  : BlocProvider<InterpretationDeepDiveBloc>(
+                      create: (_) =>
+                          InterpretationDeepDiveBloc(interpretationRepository),
+                      child: child,
+                    ),
             ),
           ),
         ),
@@ -480,8 +586,9 @@ Widget _routedHarness(GoRouter router, {PaymentPlan plan = PaymentPlan.pro}) =>
             ),
           ),
           child: BlocProvider<HomeTransitBloc>(
-            create: (_) => sl<HomeTransitBloc>()
-              ..add(const HomeTransitEvent.started(AstrologyMode.western)),
+            create: (_) =>
+                sl<HomeTransitBloc>()
+                  ..add(const HomeTransitEvent.started(AstrologyMode.western)),
             child: BlocProvider<NotificationBadgeCubit>(
               create: (_) =>
                   NotificationBadgeCubit(_EmptyNotificationRepository(0))
@@ -492,6 +599,21 @@ Widget _routedHarness(GoRouter router, {PaymentPlan plan = PaymentPlan.pro}) =>
         ),
       ),
     );
+
+final class _NoReadingInterpretationRepository
+    implements IInterpretationRepository {
+  @override
+  Future<Interpretation> getDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) => throw UnimplementedError();
+
+  @override
+  Stream<InterpretationStreamEvent> streamDeepDive({
+    required InterpretationDomain domain,
+    required UserEntity user,
+  }) => const Stream<InterpretationStreamEvent>.empty();
+}
 
 final class _EmptyConversationRepository
     with ConversationRepositoryTestStubs

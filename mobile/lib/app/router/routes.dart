@@ -49,6 +49,13 @@ abstract final class Routes {
     queryParameters: {'turnId': turnId},
   ).toString();
 
+  /// F-06: the sealed envelope for one answered turn, opened from a letters
+  /// inbox row.
+  static const String synastryResult = '/synastry/letters/:turnId';
+
+  static String synastryResultPath(String turnId) =>
+      '/synastry/letters/${Uri.encodeComponent(turnId)}';
+
   static const String paywall = '/paywall';
 
   static const String restorePurchaseConfirm = '/restore-purchase-confirm';

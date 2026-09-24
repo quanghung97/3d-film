@@ -981,6 +981,36 @@
   "@lifeMap": {
     "description": "Tiêu đề của Life Map"
   },
+  "lifeMapTableTitle": "Chi tiết lá số",
+  "lifeMapHouseNumber": "Nhà {number}",
+  "@lifeMapHouseNumber": {
+    "placeholders": {"number": {"type": "int"}}
+  },
+  "lifeMapHouseName1": "Cung Mọc (Lagna)",
+  "lifeMapHouseThemes1": "Bản sắc • Ngoại hình • Đường đời",
+  "lifeMapHouseName2": "Nhà Tài Lộc",
+  "lifeMapHouseThemes2": "Tiền bạc • Gia đình • Lời nói",
+  "lifeMapHouseName3": "Nhà Giao Tiếp",
+  "lifeMapHouseThemes3": "Anh chị em • Kỹ năng • Giao tiếp",
+  "lifeMapHouseName4": "Nhà Gia Đình",
+  "lifeMapHouseThemes4": "Mái ấm • Mẹ • Bình yên nội tâm",
+  "lifeMapHouseName5": "Nhà Sáng Tạo",
+  "lifeMapHouseThemes5": "Tình yêu • Con cái • Sáng tạo",
+  "lifeMapHouseName6": "Nhà Phục Vụ",
+  "lifeMapHouseThemes6": "Sức khỏe • Công việc • Nếp sống",
+  "lifeMapHouseName7": "Nhà Quan Hệ",
+  "lifeMapHouseThemes7": "Hôn nhân • Kinh doanh • Hợp tác",
+  "lifeMapHouseName8": "Nhà Chuyển Hóa",
+  "lifeMapHouseThemes8": "Bí mật • Tái sinh • Tài sản chung",
+  "lifeMapHouseName9": "Nhà May Mắn",
+  "lifeMapHouseThemes9": "Đạo lý • Du lịch • Tâm linh",
+  "lifeMapHouseName10": "Nhà Sự Nghiệp",
+  "lifeMapHouseThemes10": "Sự nghiệp • Vị thế • Danh tiếng",
+  "lifeMapHouseName11": "Nhà Thành Tựu",
+  "lifeMapHouseThemes11": "Bạn bè • Mục tiêu • Thành công",
+  "lifeMapHouseName12": "Nhà Giải Thoát",
+  "lifeMapHouseThemes12": "Một mình • Trưởng thành tâm linh • Buông bỏ",
+  "lifeMapTableClose": "Đóng",
   "overview": "Tổng quan",
   "@overview": {
     "description": "Tab tổng quan của Life Map"
@@ -1830,5 +1860,9 @@
   "synastryLetterSealedPreview": "Thư tương hợp — {intent} với {name}",
   "synastryLetterStateSealed": "Niêm phong",
   "synastryLetterStateOpened": "Đã mở",
-  "synastryLetterStateLocked": "Gói của bạn đã hết hạn. Nâng cấp lại để mở khóa thư này."
+  "synastryLetterStateLocked": "Gói của bạn đã hết hạn. Nâng cấp lại để mở khóa thư này.",
+  "synastryResultScreenTitle": "Kết quả Synastry",
+  "synastryResultSealedTitle": "Chạm để mở luận giải của bạn",
+  "synastryResultSealedSubtitle": "Khám phá điều các vì sao tiết lộ về sự kết nối giữa hai bạn.",
+  "synastryResultOpenErrorTitle": "Không thể mở thư này."
 }

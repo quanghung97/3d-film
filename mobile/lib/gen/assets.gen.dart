@@ -576,6 +576,11 @@ class $AssetsImagesSynastryGen {
   AssetGenImage get imageSynastryBird =>
       const AssetGenImage('assets/images/synastry/image_synastry_bird.webp');
 
+  /// File path: assets/images/synastry/image_synastry_envelope.webp
+  AssetGenImage get imageSynastryEnvelope => const AssetGenImage(
+    'assets/images/synastry/image_synastry_envelope.webp',
+  );
+
   /// File path: assets/images/synastry/image_synastry_hands_reaching_1.webp
   AssetGenImage get imageSynastryHandsReaching1 => const AssetGenImage(
     'assets/images/synastry/image_synastry_hands_reaching_1.webp',
@@ -586,14 +591,27 @@ class $AssetsImagesSynastryGen {
     'assets/images/synastry/image_synastry_hands_reaching_2.webp',
   );
 
+  /// File path: assets/images/synastry/image_synastry_wax_band.webp
+  AssetGenImage get imageSynastryWaxBand => const AssetGenImage(
+    'assets/images/synastry/image_synastry_wax_band.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_wax_seal.webp
+  AssetGenImage get imageSynastryWaxSeal => const AssetGenImage(
+    'assets/images/synastry/image_synastry_wax_seal.webp',
+  );
+
   /// List of all assets
   List<dynamic> get values => [
     iconSynastryQuill,
     iconSynastryStar,
     imageSynastryAvatarRing,
     imageSynastryBird,
+    imageSynastryEnvelope,
     imageSynastryHandsReaching1,
     imageSynastryHandsReaching2,
+    imageSynastryWaxBand,
+    imageSynastryWaxSeal,
   ];
 }
 

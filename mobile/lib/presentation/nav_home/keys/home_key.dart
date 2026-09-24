@@ -24,6 +24,24 @@ abstract final class HomeKey {
   /// The scrolling body of the Home tab.
   static const homeContent = ValueKey<String>('home.homeContent');
 
+  /// The Life Map CTA and chart-house glossary sheet.
+  static const lifeMapCta = ValueKey<String>('home.lifeMap.cta');
+  static const lifeMapTableSheet = ValueKey<String>('home.lifeMap.tableSheet');
+  static const lifeMapTableClose = ValueKey<String>('home.lifeMap.tableClose');
+  static const lifeMapTableBanner = ValueKey<String>(
+    'home.lifeMap.tableBanner',
+  );
+  static const lifeMapTableScrollable = ValueKey<String>(
+    'home.lifeMap.tableScrollable',
+  );
+  static const lifeMapTable = ValueKey<String>('home.lifeMap.table');
+  static ValueKey<String> lifeMapHouse(int number) =>
+      ValueKey<String>('home.lifeMap.house.$number');
+  static ValueKey<String> lifeMapHouseName(int number) =>
+      ValueKey<String>('home.lifeMap.houseName.$number');
+  static ValueKey<String> lifeMapHouseThemes(int number) =>
+      ValueKey<String>('home.lifeMap.houseThemes.$number');
+
   /// The rendered interpretation card in the Life Map tab.
   static const lifeMapDomainContent = ValueKey<String>(
     'home.lifeMap.domainContent',

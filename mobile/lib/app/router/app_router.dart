@@ -27,8 +27,11 @@ import 'package:lifelight/presentation/login/login_screen.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboarding_bloc.dart';
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_turn_open_cubit.dart';
 import 'package:lifelight/presentation/synastry/synastry_letters_screen.dart';
+import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_compose/bloc/journal_compose_bloc.dart';
@@ -283,8 +286,56 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
                 turnId: state.uri.queryParameters['turnId'],
               ),
             ),
-          child: const SynastryLettersScreen(),
+          // A `Builder` gives `onOpenLetter` a context under the provider
+          // above, so it can read the bloc's already-loaded turns/profiles
+          // for the F-06 route's metadata without a second fetch.
+          child: Builder(
+            builder: (context) => SynastryLettersScreen(
+              onOpenLetter: (turnId) {
+                final lettersState = context.read<SynastryLettersBloc>().state;
+                final turn = _findLetterTurn(lettersState, turnId);
+                context.push(
+                  Routes.synastryResultPath(turnId),
+                  extra: turn == null
+                      ? null
+                      : SynastrySealedEnvelopeArgs(
+                          relationshipIntent: turn.relationshipIntent,
+                          partnerName: lettersState.partnerNameFor(
+                            turn.profileId,
+                          ),
+                        ),
+                );
+              },
+            ),
+          ),
         ),
+      ),
+      // F-06: the sealed envelope for one answered turn, opened from a
+      // letters inbox row. `extra` carries the metadata the inbox already
+      // resolved (see the `synastryLetters` route above); a direct/deep-link
+      // arrival with no `extra` still opens with just the id.
+      GoRoute(
+        path: Routes.synastryResult,
+        name: Routes.synastryResult,
+        builder: (context, state) {
+          final turnId = state.pathParameters['turnId'];
+          if (turnId == null || turnId.trim().isEmpty) {
+            return _PlaceholderScreen(
+              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
+            );
+          }
+          final args = state.extra is SynastrySealedEnvelopeArgs
+              ? state.extra! as SynastrySealedEnvelopeArgs
+              : null;
+          return BlocProvider<SynastryTurnOpenCubit>(
+            create: (_) => sl<SynastryTurnOpenCubit>(),
+            child: SynastrySealedEnvelopeScreen(
+              turnId: turnId,
+              relationshipIntent: args?.relationshipIntent,
+              partnerName: args?.partnerName,
+            ),
+          );
+        },
       ),
       GoRoute(
         path: Routes.paywall,
@@ -462,6 +513,17 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
 /// route.
 Widget _homeRoute({int initialIndex = 0, UserEntity? user}) =>
     HomePageView(initialIndex: initialIndex, user: user);
+
+/// Finds [turnId] in the letters inbox's already-loaded state, so the F-06
+/// route can carry its metadata without a second fetch. Null when the inbox
+/// has not loaded it (should not happen: the tapped row only exists for a
+/// turn already in [SynastryLettersState.turns]).
+SynastryTurn? _findLetterTurn(SynastryLettersState state, String turnId) {
+  for (final turn in state.turns) {
+    if (turn.id == turnId) return turn;
+  }
+  return null;
+}
 
 /// Pure redirect decision, extracted so it is unit-testable without a widget.
 String? _resolveRedirect(AuthBloc authBloc, String location) {
