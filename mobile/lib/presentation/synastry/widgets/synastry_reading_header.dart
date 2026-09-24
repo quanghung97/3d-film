@@ -64,6 +64,7 @@ class SynastryReadingHeader extends StatelessWidget {
             Expanded(
               child: _PairColumn(
                 nameKey: SynastryKey.readingOwnName,
+                birthDateKey: SynastryKey.readingOwnBirthDate,
                 name: '',
                 birthDate: DateTime.tryParse(result.partnerA.birthInfo.date),
               ),
@@ -78,6 +79,7 @@ class SynastryReadingHeader extends StatelessWidget {
             Expanded(
               child: _PairColumn(
                 nameKey: SynastryKey.readingPartnerName,
+                birthDateKey: SynastryKey.readingPartnerBirthDate,
                 name: partnerName ?? l10n.synastryPartnerChartLabel,
                 birthDate: DateTime.tryParse(result.partnerB.birthInfo.date),
               ),
@@ -92,11 +94,13 @@ class SynastryReadingHeader extends StatelessWidget {
 class _PairColumn extends StatelessWidget {
   const _PairColumn({
     required this.nameKey,
+    required this.birthDateKey,
     required this.name,
     required this.birthDate,
   });
 
   final Key nameKey;
+  final Key birthDateKey;
   final String name;
   final DateTime? birthDate;
 
@@ -120,6 +124,7 @@ class _PairColumn extends StatelessWidget {
           SizedBox(height: AppSpacing.xs),
           Text(
             date.toLongDate(locale),
+            key: birthDateKey,
             textAlign: TextAlign.center,
             style: typography.body.text5Intrinsic128.copyWith(
               color: colors.text.base.whiteSecondary,

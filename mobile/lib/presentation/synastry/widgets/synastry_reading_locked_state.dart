@@ -33,6 +33,7 @@ class SynastryReadingLockedState extends StatelessWidget {
           children: [
             Text(
               l10n.synastryReadingLockedTitle,
+              key: SynastryKey.readingLockedTitle,
               textAlign: TextAlign.center,
               style: typography.body.text3Intrinsic.semibold.copyWith(
                 color: colors.text.base.white,
@@ -41,6 +42,7 @@ class SynastryReadingLockedState extends StatelessWidget {
             SizedBox(height: AppSpacing.md),
             Text(
               l10n.synastryReadingLockedDescription,
+              key: SynastryKey.readingLockedDescription,
               textAlign: TextAlign.center,
               style: typography.body.text5Intrinsic128.copyWith(
                 color: colors.text.base.whiteSecondary,

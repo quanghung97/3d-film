@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/common/widgets/app_btn_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -33,7 +33,7 @@ class SynastryReadingKootaCard extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          const Positioned.fill(child: AppCardBg(isActive: true)),
+          const Positioned.fill(child: AppBtnBg()),
           Padding(
             padding: EdgeInsets.all(AppSpacing.md),
             child: Column(
@@ -41,6 +41,7 @@ class SynastryReadingKootaCard extends StatelessWidget {
               children: [
                 Text(
                   '${score.factor}: ${score.score}/${score.maxScore}',
+                  key: SynastryKey.readingKootaLabel(score.factor),
                   style: typography.body.text4Intrinsic.semibold.copyWith(
                     color: colors.text.darkBlue.primary,
                   ),
@@ -48,6 +49,7 @@ class SynastryReadingKootaCard extends StatelessWidget {
                 SizedBox(height: AppSpacing.xs),
                 Text(
                   score.detail,
+                  key: SynastryKey.readingKootaDetail(score.factor),
                   style: typography.body.text5Intrinsic128.copyWith(
                     color: colors.text.muted,
                   ),

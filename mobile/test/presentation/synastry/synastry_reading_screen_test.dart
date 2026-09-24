@@ -9,6 +9,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
+import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 
@@ -16,6 +17,35 @@ import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 /// [SynastryTurn.contentAccess] alone; the screen takes an already-opened
 /// [SynastryTurn] and never re-fetches or re-opens it.
 void main() {
+  testWidgets('the Koota cards use the design system\'s button frame', (
+    tester,
+  ) async {
+    await _mount(tester, _turn(access: SynastryContentAccess.full));
+    await tester.tap(find.byKey(SynastryKey.readingKootaTab));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byKey(SynastryKey.readingKootaCard('Varna')),
+        matching: find.byKey(AppBtnBgKey.background),
+      ),
+      findsOneWidget,
+      reason: 'Figma frames these cards with BtnBg, not the card surface',
+    );
+
+    final label = tester.widget<Text>(
+      find.byKey(SynastryKey.readingKootaLabel('Varna')),
+    );
+    // `AppBtnBg` paints a light parchment surface — measured (234,229,219)
+    // on device — so this card's text stays dark, unlike the narrative that
+    // sits directly on the tab's dark ground.
+    expect(
+      label.style!.color!.computeLuminance(),
+      lessThan(0.3),
+      reason: 'BtnBg is a light surface, so its text has to be dark',
+    );
+  });
+
   testWidgets('the narrative is legible on the screen\'s dark ground', (
     tester,
   ) async {

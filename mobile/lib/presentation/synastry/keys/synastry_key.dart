@@ -80,6 +80,12 @@ abstract final class SynastryKey {
   static const readingPartnerName = ValueKey<String>(
     'synastry.readingPartnerName',
   );
+  static const readingOwnBirthDate = ValueKey<String>(
+    'synastry.readingOwnBirthDate',
+  );
+  static const readingPartnerBirthDate = ValueKey<String>(
+    'synastry.readingPartnerBirthDate',
+  );
   static const readingOverviewTab = ValueKey<String>(
     'synastry.readingOverviewTab',
   );
@@ -92,6 +98,12 @@ abstract final class SynastryKey {
   );
   static const readingLockedState = ValueKey<String>(
     'synastry.readingLockedState',
+  );
+  static const readingLockedTitle = ValueKey<String>(
+    'synastry.readingLockedTitle',
+  );
+  static const readingLockedDescription = ValueKey<String>(
+    'synastry.readingLockedDescription',
   );
   static const readingLockedUnlockButton = ValueKey<String>(
     'synastry.readingLockedUnlockButton',
@@ -121,6 +133,14 @@ abstract final class SynastryKey {
 
   /// One Ashta Koota score card, keyed by the backend-provided factor name
   /// (stable, never localized — see [SynastryKootaScore.factor]).
+  /// The factor/score line inside one Ashta Koota card.
+  static ValueKey<String> readingKootaLabel(String factor) =>
+      ValueKey<String>('synastry.readingKootaLabel.$factor');
+
+  /// The same card's detail line ([SynastryKootaScore.detail]).
+  static ValueKey<String> readingKootaDetail(String factor) =>
+      ValueKey<String>('synastry.readingKootaDetail.$factor');
+
   static ValueKey<String> readingKootaCard(String factor) =>
       ValueKey<String>('synastry.readingKootaCard.$factor');
 

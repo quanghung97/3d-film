@@ -8,9 +8,13 @@ import 'package:lifelight/common/widgets/app_card_select_option.dart';
 import 'package:lifelight/common/widgets/app_checkbox.dart';
 import 'package:lifelight/common/widgets/app_chip.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/common/widgets/app_ornate_modal.dart';
+import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
 import 'package:lifelight/common/widgets/input/app_input.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
@@ -22,7 +26,13 @@ import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/component_audit/keys/component_audit_key.dart';
+import 'package:lifelight/presentation/nav_journal/journal_pin/widgets/journal_pin_success_content.dart';
+import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/journal_change_pin_updated_content.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/logout_confirm_content.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_avatar.dart';
 
 /// A developer-facing catalogue of every shared design-system widget.
 ///
@@ -467,6 +477,134 @@ final List<_AuditEntry> _auditEntries = [
     ],
   ),
   _AuditEntry(
+    id: 'ornamentalDialogs',
+    name: 'Ornamental dialogs',
+    summary: 'Profile and Journal dialogs with the ornamental background',
+    states: [
+      _AuditState(
+        label: 'Profile: Log out',
+        build: (context) => _OrnamentalDialogDemo(
+          content: (dialogContext) => LogoutConfirmContent(
+            onLogoutConfirmed: () => Navigator.of(dialogContext).pop(),
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Profile: Delete account',
+        build: (context) => _OrnamentalDialogDemo(
+          content: (dialogContext) => DeleteAccountContent(
+            onDeleteConfirmed: () => Navigator.of(dialogContext).pop(),
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Journal: PIN created',
+        build: (context) => _OrnamentalDialogDemo(
+          content: (dialogContext) => JournalPinSuccessContent(
+            onViewJournal: () => Navigator.of(dialogContext).pop(),
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Journal: PIN reset',
+        build: (context) => _OrnamentalDialogDemo(
+          content: (dialogContext) => JournalPinSuccessContent(
+            isReset: true,
+            onViewJournal: () => Navigator.of(dialogContext).pop(),
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Journal: PIN reset from settings',
+        build: (context) => _OrnamentalDialogDemo(
+          content: (dialogContext) => JournalPinSuccessContent(
+            isReset: true,
+            fromSettings: true,
+            onViewJournal: () => Navigator.of(dialogContext).pop(),
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Profile: PIN updated',
+        build: (context) => _OrnamentalDialogDemo(
+          content: (dialogContext) => JournalChangePinUpdatedContent(
+            onDone: () => Navigator.of(dialogContext).pop(),
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Journal: Discard draft',
+        build: (context) => _OrnamentalDialogDemo(
+          content: (dialogContext) {
+            final l10n = AppLocalizations.of(dialogContext)!;
+            return AppOrnateModal(
+              title: l10n.journalCancelTitle,
+              description: l10n.journalCancelDescription,
+              actions: [
+                AppOrnateModalAction(
+                  label: l10n.journalCancelDiscardCta,
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                ),
+                AppOrnateModalAction(
+                  label: l10n.journalCancelKeepWritingCta,
+                  variant: AppButtonVariant.link,
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+      _AuditState(
+        label: 'Journal: Save changes',
+        build: (context) => _OrnamentalDialogDemo(
+          content: (dialogContext) {
+            final l10n = AppLocalizations.of(dialogContext)!;
+            return AppOrnateModal(
+              title: l10n.journalSaveConfirmTitle,
+              description: l10n.journalSaveConfirmDescription,
+              actions: [
+                AppOrnateModalAction(
+                  label: l10n.journalSaveConfirmSaveCta,
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                ),
+                AppOrnateModalAction(
+                  label: l10n.journalSaveConfirmDiscardCta,
+                  variant: AppButtonVariant.link,
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+      _AuditState(
+        label: 'Journal: Delete entry',
+        build: (context) => _OrnamentalDialogDemo(
+          content: (dialogContext) {
+            final l10n = AppLocalizations.of(dialogContext)!;
+            return AppOrnateModal(
+              title: l10n.journalDeleteConfirmTitle,
+              description: l10n.journalDeleteConfirmDescription,
+              axis: Axis.horizontal,
+              actions: [
+                AppOrnateModalAction(
+                  label: l10n.journalDeleteConfirmCancelCta,
+                  variant: AppButtonVariant.link,
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                ),
+                AppOrnateModalAction(
+                  label: l10n.journalDeleteConfirmCta,
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
     id: 'appSegmentedProgress',
     name: 'AppSegmentedProgress',
     summary: 'Gradient segments; none, partial and all active',
@@ -582,7 +720,56 @@ final List<_AuditEntry> _auditEntries = [
       ),
     ],
   ),
+  _AuditEntry(
+    id: 'synastryAvatar',
+    name: 'SynastryAvatar',
+    summary:
+        'Gold-ring disc for all twelve zodiac glyphs, plus the empty state',
+    states: [
+      _AuditState(
+        label: 'All twelve signs + empty',
+        note:
+            'ZodiacSign.unknown is not shown as its own disc: SynastryAvatar '
+            'renders it identically to a null sign (no glyph), so it is '
+            'folded into the empty state below',
+        build: (context) {
+          final l10n = AppLocalizations.of(context)!;
+          return Wrap(
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.md,
+            children: [
+              for (final sign in ZodiacSign.values)
+                if (sign != ZodiacSign.unknown)
+                  _ZodiacAvatarSample(
+                    sign: sign,
+                    label: sign.displayName(l10n),
+                  ),
+              const _ZodiacAvatarSample(
+                sign: null,
+                label: 'Empty (no sign / unknown)',
+              ),
+            ],
+          );
+        },
+      ),
+    ],
+  ),
 ];
+
+class _OrnamentalDialogDemo extends StatelessWidget {
+  const _OrnamentalDialogDemo({required this.content});
+
+  final DialogContentBuilder content;
+
+  @override
+  Widget build(BuildContext context) => AppButton(
+    label: 'Open dialog',
+    onPressed: () => AppDialogWrapper.showOrnamentalDialog<void>(
+      context: context,
+      content: content,
+    ),
+  );
+}
 
 /// Figma's own sample heading per variant, so the gallery shows the component
 /// with the copy it was designed against.
@@ -688,6 +875,24 @@ class _BottomNavDemoState extends State<_BottomNavDemo> {
   Widget build(BuildContext context) => AppBottomNav(
     selectedIndex: _selected,
     onTap: (index) => setState(() => _selected = index),
+  );
+}
+
+/// One labelled disc in the SynastryAvatar gallery.
+class _ZodiacAvatarSample extends StatelessWidget {
+  const _ZodiacAvatarSample({required this.sign, required this.label});
+
+  final ZodiacSign? sign;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      SynastryAvatar(width: 72, sign: sign),
+      SizedBox(height: AppSpacing.xs),
+      Text(label, style: AppTypography.of(context).label.small),
+    ],
   );
 }
 

@@ -1,0 +1,116 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
+import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_card.dart';
+
+/// F-07a/F-07b one Ashta Koota factor card (Figma `461:9391`): renders
+/// straight off [SynastryKootaScore], framed with [AppBtnBg] rather than
+/// the (removed) card surface.
+void main() {
+  testWidgets('renders the fixture\'s real factor/score and detail, not a '
+      'hardcoded sample', (tester) async {
+    await _pump(tester, _score);
+
+    expect(
+      tester.widget<Text>(find.byKey(SynastryKey.readingKootaLabel('Bhakoot'))).data,
+      'Bhakoot: 5/7',
+      reason: 'must render this fixture\'s factor/score, not a Figma sample',
+    );
+    expect(
+      tester
+          .widget<Text>(find.byKey(SynastryKey.readingKootaDetail('Bhakoot')))
+          .data,
+      'Compatible Bhakoot placement',
+    );
+  });
+
+  testWidgets('is framed by AppBtnBg, the light parchment surface', (
+    tester,
+  ) async {
+    await _pump(tester, _score);
+
+    expect(find.byKey(AppBtnBgKey.background), findsOneWidget);
+  });
+
+  testWidgets('the label and detail text stay dark on the light BtnBg '
+      'surface', (tester) async {
+    await _pump(tester, _score);
+
+    final label = tester.widget<Text>(
+      find.byKey(SynastryKey.readingKootaLabel('Bhakoot')),
+    );
+    final detail = tester.widget<Text>(
+      find.byKey(SynastryKey.readingKootaDetail('Bhakoot')),
+    );
+
+    // AppBtnBg paints a light parchment surface — measured (234,229,219) on
+    // device — so text on it has to be dark, unlike text on the tab's dark
+    // ground.
+    expect(
+      label.style!.color!.computeLuminance(),
+      lessThan(0.3),
+      reason: 'BtnBg is a light surface, so the label has to be dark',
+    );
+    expect(
+      detail.style!.color!.computeLuminance(),
+      lessThan(0.3),
+      reason: 'BtnBg is a light surface, so the detail has to be dark',
+    );
+  });
+
+  testWidgets('a long detail string wraps within the card instead of '
+      'overflowing the viewport', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    const longScore = SynastryKootaScore(
+      factor: 'Bhakoot',
+      score: 5,
+      maxScore: 7,
+      detail:
+          'This detail line repeats a long compatibility explanation well '
+          'past the card\'s available width to check that it wraps instead '
+          'of overflowing the parchment surface underneath it.',
+    );
+    await _pump(tester, longScore);
+
+    expect(tester.takeException(), isNull);
+  });
+}
+
+const _score = SynastryKootaScore(
+  factor: 'Bhakoot',
+  score: 5,
+  maxScore: 7,
+  detail: 'Compatible Bhakoot placement',
+);
+
+Future<void> _pump(WidgetTester tester, SynastryKootaScore score) async {
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (_, _) => MaterialApp(
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SizedBox(
+            width: 358,
+            child: SynastryReadingKootaCard(score: score),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
