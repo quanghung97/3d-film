@@ -4342,6 +4342,67 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Upgrade to Pro to read this compatibility letter again.'**
   String get synastryReadingLockedDescription;
+
+  /// No description provided for @synastryReadingTightConjunctionsHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Tight Conjunctions'**
+  String get synastryReadingTightConjunctionsHeading;
+
+  /// No description provided for @synastryReadingOverviewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Astrological Synastry Overview'**
+  String get synastryReadingOverviewLabel;
+
+  /// F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name
+  ///
+  /// In en, this message translates to:
+  /// **'Your Ascendant is in {signA}; {partnerName}\'s Ascendant is in {signB}'**
+  String synastryReadingOverviewHeadline(
+    String signA,
+    String partnerName,
+    String signB,
+  );
+
+  /// F-07a synastry overview supporting line; relationship is the localized SynastryLordRelationship (or same-sign) label
+  ///
+  /// In en, this message translates to:
+  /// **'Ascendant lord relationship with {partnerName}: {relationship}'**
+  String synastryReadingOverviewSupportingLine(
+    String partnerName,
+    String relationship,
+  );
+
+  /// No description provided for @synastryLordRelationshipSame.
+  ///
+  /// In en, this message translates to:
+  /// **'Same lord'**
+  String get synastryLordRelationshipSame;
+
+  /// No description provided for @synastryLordRelationshipFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly lords'**
+  String get synastryLordRelationshipFriend;
+
+  /// No description provided for @synastryLordRelationshipEnemy.
+  ///
+  /// In en, this message translates to:
+  /// **'Adversarial lords'**
+  String get synastryLordRelationshipEnemy;
+
+  /// No description provided for @synastryLordRelationshipNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral lords'**
+  String get synastryLordRelationshipNeutral;
+
+  /// No description provided for @synastryReadingLagnaSameSign.
+  ///
+  /// In en, this message translates to:
+  /// **'Same Ascendant sign'**
+  String get synastryReadingLagnaSameSign;
 }
 
 class _AppLocalizationsDelegate

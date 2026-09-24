@@ -241,7 +241,26 @@ const _result = SynastryCompatibilityResult(
     ),
     houseOverlay: [],
     crossAspects: [],
-    tightConjunctions: [],
+    tightConjunctions: [
+      SynastryTightConjunction(
+        planetA: 'Rahu',
+        planetB: 'Mars',
+        sign: 'Libra',
+        orbDegrees: 1.3,
+      ),
+      SynastryTightConjunction(
+        planetA: 'Sun',
+        planetB: 'Venus',
+        sign: 'Leo',
+        orbDegrees: 7.4,
+      ),
+      SynastryTightConjunction(
+        planetA: 'Jupiter',
+        planetB: 'Mars',
+        sign: 'Capricorn',
+        orbDegrees: 2.5,
+      ),
+    ],
   ),
 );
 

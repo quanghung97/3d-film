@@ -2568,4 +2568,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get synastryReadingLockedDescription =>
       'Upgrade to Pro to read this compatibility letter again.';
+
+  @override
+  String get synastryReadingTightConjunctionsHeading => 'Tight Conjunctions';
+
+  @override
+  String get synastryReadingOverviewLabel => 'Astrological Synastry Overview';
+
+  @override
+  String synastryReadingOverviewHeadline(
+    String signA,
+    String partnerName,
+    String signB,
+  ) {
+    return 'Your Ascendant is in $signA; $partnerName\'s Ascendant is in $signB';
+  }
+
+  @override
+  String synastryReadingOverviewSupportingLine(
+    String partnerName,
+    String relationship,
+  ) {
+    return 'Ascendant lord relationship with $partnerName: $relationship';
+  }
+
+  @override
+  String get synastryLordRelationshipSame => 'Same lord';
+
+  @override
+  String get synastryLordRelationshipFriend => 'Friendly lords';
+
+  @override
+  String get synastryLordRelationshipEnemy => 'Adversarial lords';
+
+  @override
+  String get synastryLordRelationshipNeutral => 'Neutral lords';
+
+  @override
+  String get synastryReadingLagnaSameSign => 'Same Ascendant sign';
 }

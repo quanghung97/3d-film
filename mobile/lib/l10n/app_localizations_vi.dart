@@ -2566,4 +2566,43 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get synastryReadingLockedDescription =>
       'Nâng cấp Pro để đọc lại thư luận giải tương hợp này.';
+
+  @override
+  String get synastryReadingTightConjunctionsHeading =>
+      'Hội tinh sát (tight conjunctions)';
+
+  @override
+  String get synastryReadingOverviewLabel => 'Astrological Synastry Overview';
+
+  @override
+  String synastryReadingOverviewHeadline(
+    String signA,
+    String partnerName,
+    String signB,
+  ) {
+    return 'Cung Mọc của bạn ở $signA; Cung Mọc của $partnerName ở $signB';
+  }
+
+  @override
+  String synastryReadingOverviewSupportingLine(
+    String partnerName,
+    String relationship,
+  ) {
+    return 'Quan hệ chủ tinh Cung Mọc với $partnerName: $relationship';
+  }
+
+  @override
+  String get synastryLordRelationshipSame => 'Cùng chủ tinh';
+
+  @override
+  String get synastryLordRelationshipFriend => 'Chủ tinh thân thiện';
+
+  @override
+  String get synastryLordRelationshipEnemy => 'Chủ tinh đối nghịch';
+
+  @override
+  String get synastryLordRelationshipNeutral => 'Chủ tinh trung tính';
+
+  @override
+  String get synastryReadingLagnaSameSign => 'Cùng cung Mọc';
 }

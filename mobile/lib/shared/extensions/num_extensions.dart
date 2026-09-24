@@ -34,3 +34,9 @@ extension IntExtensions on int {
     return '$this$suffix';
   }
 }
+
+/// Formatting extensions on [double] shared across the app.
+extension DoubleExtensions on double {
+  /// This value as a one-decimal degree label: `1.3` → `"1.3°"`.
+  String get toDegreesLabel => '${toStringAsFixed(1)}°';
+}

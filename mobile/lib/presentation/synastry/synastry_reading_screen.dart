@@ -15,6 +15,8 @@ import 'package:lifelight/presentation/synastry/widgets/synastry_locked_remainde
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_header.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_card.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_locked_state.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_reading_overview_card.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_reading_tight_conjunctions_card.dart';
 
 /// F-07 (`431:8136` overview / `461:9427` Koota detail): the opened Synastry
 /// reading, pushed once F-06's envelope opens it (see [SynastryReadingArgs]
@@ -216,6 +218,17 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
                 SynastryReadingKootaCard(score: score),
                 SizedBox(height: AppSpacing.sm),
               ],
+              if (result.synastry.tightConjunctions.isNotEmpty) ...[
+                SynastryReadingTightConjunctionsCard(
+                  conjunctions: result.synastry.tightConjunctions,
+                ),
+                SizedBox(height: AppSpacing.sm),
+              ],
+              SynastryReadingOverviewCard(
+                lagnaComparison: result.synastry.lagnaComparison,
+                partnerName:
+                    widget.partnerName ?? l10n.synastryPartnerChartLabel,
+              ),
             ],
           ],
         ],

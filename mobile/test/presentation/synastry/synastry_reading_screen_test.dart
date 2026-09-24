@@ -85,6 +85,117 @@ void main() {
   );
 
   testWidgets(
+    'full renders the tight conjunctions and synastry overview sections, '
+    'bound to the fixture\'s real values rather than the Figma sample',
+    (tester) async {
+      await _mount(
+        tester,
+        _turn(
+          access: SynastryContentAccess.full,
+          tightConjunctions: const [
+            SynastryTightConjunction(
+              planetA: 'Venus',
+              planetB: 'Saturn',
+              sign: 'Capricorn',
+              orbDegrees: 2.5,
+            ),
+          ],
+        ),
+        partnerName: 'Hoang',
+      );
+
+      expect(
+        find.byKey(SynastryKey.readingTightConjunctionsHeading),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(SynastryKey.readingTightConjunctionPair('Venus-Saturn')),
+            )
+            .data,
+        'Venus–Saturn',
+      );
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(
+                SynastryKey.readingTightConjunctionDetail('Venus-Saturn'),
+              ),
+            )
+            .data,
+        'Capricorn (2.5°)',
+        reason: 'the orb degree must render as a one-decimal degree label',
+      );
+
+      expect(find.byKey(SynastryKey.readingOverviewCard), findsOneWidget);
+      final headline = tester
+          .widget<Text>(find.byKey(SynastryKey.readingOverviewHeadline))
+          .data;
+      expect(headline, contains('Leo'));
+      expect(headline, contains('Scorpio'));
+      expect(headline, contains('Hoang'));
+      expect(
+        headline,
+        isNot(contains('Sư Tử')),
+        reason: 'must never render the Figma sample sign',
+      );
+
+      final supportingLine = tester
+          .widget<Text>(find.byKey(SynastryKey.readingOverviewSupportingLine))
+          .data;
+      expect(supportingLine, contains('Hoang'));
+      expect(
+        supportingLine,
+        isNot(contains('Minh Anh')),
+        reason: 'must never render the Figma sample partner name',
+      );
+    },
+  );
+
+  testWidgets(
+    'an empty tightConjunctions list renders no tight-conjunctions card, but '
+    'the synastry overview card still renders',
+    (tester) async {
+      await _mount(tester, _turn(access: SynastryContentAccess.full));
+
+      expect(
+        find.byKey(SynastryKey.readingTightConjunctionsCard),
+        findsNothing,
+      );
+      expect(find.byKey(SynastryKey.readingOverviewCard), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'teaser renders neither the tight conjunctions nor the synastry '
+    'overview section',
+    (tester) async {
+      await _mount(tester, _turn(access: SynastryContentAccess.teaser));
+
+      expect(
+        find.byKey(SynastryKey.readingTightConjunctionsCard),
+        findsNothing,
+      );
+      expect(find.byKey(SynastryKey.readingOverviewCard), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'locked renders neither the tight conjunctions nor the synastry '
+    'overview section',
+    (tester) async {
+      await _mount(tester, _turn(access: SynastryContentAccess.locked));
+
+      expect(
+        find.byKey(SynastryKey.readingTightConjunctionsCard),
+        findsNothing,
+      );
+      expect(find.byKey(SynastryKey.readingOverviewCard), findsNothing);
+    },
+  );
+
+  testWidgets(
     'teaser renders the truncated narrative and the locked remainder, with '
     'no score and no tabs',
     (tester) async {
@@ -194,6 +305,7 @@ const _fakePaywallKey = ValueKey<String>('test.fakePaywall');
 SynastryTurn _turn({
   required SynastryContentAccess access,
   String? resultText,
+  List<SynastryTightConjunction> tightConjunctions = const [],
 }) {
   final defaultResultText = switch (access) {
     SynastryContentAccess.full => 'The full narrative between you both.',
@@ -211,14 +323,18 @@ SynastryTurn _turn({
     createdAt: DateTime.utc(2026, 9, 20),
     contentAccess: access,
     resultText: resultText ?? defaultResultText,
-    result: access == SynastryContentAccess.full ? _result() : null,
+    result: access == SynastryContentAccess.full
+        ? _result(tightConjunctions: tightConjunctions)
+        : null,
   );
 }
 
-SynastryCompatibilityResult _result() {
-  return const SynastryCompatibilityResult(
+SynastryCompatibilityResult _result({
+  List<SynastryTightConjunction> tightConjunctions = const [],
+}) {
+  return SynastryCompatibilityResult(
     mode: AstrologyMode.vedic,
-    partnerA: SynastryPartnerInfo(
+    partnerA: const SynastryPartnerInfo(
       birthInfo: SynastryBirthInfo(
         date: '1992-04-18',
         time: '07:30:00',
@@ -229,7 +345,7 @@ SynastryCompatibilityResult _result() {
       ),
       ascSign: 'Leo',
     ),
-    partnerB: SynastryPartnerInfo(
+    partnerB: const SynastryPartnerInfo(
       birthInfo: SynastryBirthInfo(
         date: '1990-01-02',
         time: '08:00:00',
@@ -240,7 +356,7 @@ SynastryCompatibilityResult _result() {
       ),
       ascSign: 'Scorpio',
     ),
-    ashtaKoota: SynastryAshtaKoota(
+    ashtaKoota: const SynastryAshtaKoota(
       scores: [
         SynastryKootaScore(
           factor: 'Varna',
@@ -259,7 +375,7 @@ SynastryCompatibilityResult _result() {
       maxTotal: 34,
     ),
     synastry: SynastryFacts(
-      lagnaComparison: SynastryLagnaComparison(
+      lagnaComparison: const SynastryLagnaComparison(
         signA: 'Leo',
         signB: 'Scorpio',
         sameSign: false,
@@ -267,7 +383,7 @@ SynastryCompatibilityResult _result() {
       ),
       houseOverlay: [],
       crossAspects: [],
-      tightConjunctions: [],
+      tightConjunctions: tightConjunctions,
     ),
   );
 }

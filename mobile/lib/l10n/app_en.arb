@@ -2581,5 +2581,39 @@
   "synastryReadingHighlightsHeading": "Reading Highlights",
   "synastryReadingKootaHeading": "Ashta Koota Details (8 Kootas)",
   "synastryReadingLockedTitle": "This letter is locked",
-  "synastryReadingLockedDescription": "Upgrade to Pro to read this compatibility letter again."
+  "synastryReadingLockedDescription": "Upgrade to Pro to read this compatibility letter again.",
+  "synastryReadingTightConjunctionsHeading": "Tight Conjunctions",
+  "synastryReadingOverviewLabel": "Astrological Synastry Overview",
+  "synastryReadingOverviewHeadline": "Your Ascendant is in {signA}; {partnerName}'s Ascendant is in {signB}",
+  "@synastryReadingOverviewHeadline": {
+    "description": "F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name",
+    "placeholders": {
+      "signA": {
+        "type": "String"
+      },
+      "partnerName": {
+        "type": "String"
+      },
+      "signB": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryReadingOverviewSupportingLine": "Ascendant lord relationship with {partnerName}: {relationship}",
+  "@synastryReadingOverviewSupportingLine": {
+    "description": "F-07a synastry overview supporting line; relationship is the localized SynastryLordRelationship (or same-sign) label",
+    "placeholders": {
+      "partnerName": {
+        "type": "String"
+      },
+      "relationship": {
+        "type": "String"
+      }
+    }
+  },
+  "synastryLordRelationshipSame": "Same lord",
+  "synastryLordRelationshipFriend": "Friendly lords",
+  "synastryLordRelationshipEnemy": "Adversarial lords",
+  "synastryLordRelationshipNeutral": "Neutral lords",
+  "synastryReadingLagnaSameSign": "Same Ascendant sign"
 }

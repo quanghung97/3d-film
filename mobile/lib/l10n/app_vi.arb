@@ -1871,5 +1871,14 @@
   "synastryReadingHighlightsHeading": "Điểm nhấn phân tích",
   "synastryReadingKootaHeading": "Chi tiết Ashta Koota (8 Kootas)",
   "synastryReadingLockedTitle": "Lá thư này đã bị khóa",
-  "synastryReadingLockedDescription": "Nâng cấp Pro để đọc lại thư luận giải tương hợp này."
+  "synastryReadingLockedDescription": "Nâng cấp Pro để đọc lại thư luận giải tương hợp này.",
+  "synastryReadingTightConjunctionsHeading": "Hội tinh sát (tight conjunctions)",
+  "synastryReadingOverviewLabel": "Astrological Synastry Overview",
+  "synastryReadingOverviewHeadline": "Cung Mọc của bạn ở {signA}; Cung Mọc của {partnerName} ở {signB}",
+  "synastryReadingOverviewSupportingLine": "Quan hệ chủ tinh Cung Mọc với {partnerName}: {relationship}",
+  "synastryLordRelationshipSame": "Cùng chủ tinh",
+  "synastryLordRelationshipFriend": "Chủ tinh thân thiện",
+  "synastryLordRelationshipEnemy": "Chủ tinh đối nghịch",
+  "synastryLordRelationshipNeutral": "Chủ tinh trung tính",
+  "synastryReadingLagnaSameSign": "Cùng cung Mọc"
 }

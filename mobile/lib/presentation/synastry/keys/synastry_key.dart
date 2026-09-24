@@ -97,10 +97,41 @@ abstract final class SynastryKey {
     'synastry.readingLockedUnlockButton',
   );
 
+  // F-07a tight conjunctions section.
+  static const readingTightConjunctionsCard = ValueKey<String>(
+    'synastry.readingTightConjunctionsCard',
+  );
+  static const readingTightConjunctionsHeading = ValueKey<String>(
+    'synastry.readingTightConjunctionsHeading',
+  );
+
+  // F-07a synastry overview section.
+  static const readingOverviewCard = ValueKey<String>(
+    'synastry.readingOverviewCard',
+  );
+  static const readingOverviewLabel = ValueKey<String>(
+    'synastry.readingOverviewLabel',
+  );
+  static const readingOverviewHeadline = ValueKey<String>(
+    'synastry.readingOverviewHeadline',
+  );
+  static const readingOverviewSupportingLine = ValueKey<String>(
+    'synastry.readingOverviewSupportingLine',
+  );
+
   /// One Ashta Koota score card, keyed by the backend-provided factor name
   /// (stable, never localized — see [SynastryKootaScore.factor]).
   static ValueKey<String> readingKootaCard(String factor) =>
       ValueKey<String>('synastry.readingKootaCard.$factor');
+
+  /// One tight-conjunction row's pair line, keyed by the planet pair (stable
+  /// per [SynastryTightConjunction.planetA]/`planetB`, never localized).
+  static ValueKey<String> readingTightConjunctionPair(String pairId) =>
+      ValueKey<String>('synastry.readingTightConjunctionPair.$pairId');
+
+  /// The same row's sign/orb line.
+  static ValueKey<String> readingTightConjunctionDetail(String pairId) =>
+      ValueKey<String>('synastry.readingTightConjunctionDetail.$pairId');
 
   static ValueKey<String> profile(String id) =>
       ValueKey<String>('synastry.profile.$id');

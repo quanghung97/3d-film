@@ -44,4 +44,19 @@ void main() {
       expect(7.toLocalizedOrdinal(locale: vi), '7');
     });
   });
+
+  group('toDegreesLabel', () {
+    test('renders one decimal place with a trailing degree symbol', () {
+      expect(1.3.toDegreesLabel, '1.3°');
+      expect(2.5.toDegreesLabel, '2.5°');
+    });
+
+    test('rounds to one decimal place', () {
+      expect(2.75.toDegreesLabel, '2.8°');
+    });
+
+    test('keeps a trailing .0 for a whole-degree orb', () {
+      expect(4.0.toDegreesLabel, '4.0°');
+    });
+  });
 }
