@@ -17,6 +17,7 @@ import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/synastry_pending_screen.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_chart_pair.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_feature_panel.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_profile_list.dart';
@@ -75,147 +76,168 @@ class SynastryScreen extends StatelessWidget {
     final colors = context.appColors;
     final typography = AppTypography.of(context);
 
-    return BlocBuilder<SynastryWorkflowBloc, SynastryWorkflowState>(
-      builder: (context, state) {
-        if (state.status.isLoading && state.profiles.isEmpty) {
-          return const Center(
-            child: AppCircularProgress(key: SynastryKey.loading),
-          );
-        }
-        final wallet = state.wallet;
-
-        return ListView(
-          key: SynastryKey.screen,
-          // Figma stacks a 44pt status bar and a 63pt top bar above the
-          // content frame's own 12pt padding. `SafeArea` already covers the
-          // status bar, so the top bar's band is spacing this screen supplies.
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.lg,
-            AppSpacing.md + _figmaTopBarHeight,
-            AppSpacing.lg,
-            AppSpacing.xl,
+    return BlocListener<SynastryWorkflowBloc, SynastryWorkflowState>(
+      listenWhen: (previous, current) =>
+          previous.submitStatus != current.submitStatus &&
+          current.submitStatus.isSuccess &&
+          current.pendingTurn != null,
+      // F-05: an accepted submission opens the full-screen pending view,
+      // re-providing this bloc since a pushed route sits outside the tab's
+      // own provider scope (mirrors `_addProfile`'s bottom sheet).
+      listener: (listenerContext, state) {
+        final bloc = listenerContext.read<SynastryWorkflowBloc>();
+        Navigator.of(listenerContext).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => BlocProvider.value(
+              value: bloc,
+              child: const SynastryPendingScreen(),
+            ),
           ),
-          children: [
-            Text(
-              l10n.synastryScreenTitle,
-              key: SynastryKey.title,
-              textAlign: TextAlign.center,
-              style: typography.body.text1Intrinsic.medium.copyWith(
-                color: colors.text.base.white,
-              ),
-            ),
-            SizedBox(height: AppSpacing.sm),
-            Text(
-              l10n.synastryScreenSubtitle,
-              key: SynastryKey.subtitle,
-              textAlign: TextAlign.center,
-              style: typography.body.text5Intrinsic128.copyWith(
-                color: colors.text.base.whiteSecondary,
-              ),
-            ),
-            SizedBox(height: AppSpacing.xl),
-            SynastryChartPair(
-              partner: _selectedProfile(state),
-              canAddPartner: wallet?.canCreateProfile == true,
-              onAddPartner: () => _addProfile(context),
-            ),
-            SizedBox(height: AppSpacing.xl),
-            if (state.profiles.isEmpty)
-              const KeyedSubtree(
-                key: SynastryKey.emptyProfiles,
-                child: SynastryFeaturePanel(),
-              )
-            else ...[
-              // F-04 runs chart pair -> goal -> CTA once a partner is chosen,
-              // and keeps the saved list underneath. With none chosen there is
-              // nothing to aim at, so only the list shows.
-              if (state.selectedProfileId != null) ...[
-                Text(
-                  l10n.synastryIntentLabel,
-                  style: typography.body.compact.copyWith(
-                    color: colors.text.base.white,
-                  ),
-                ),
-                SizedBox(height: AppSpacing.sm),
-                Wrap(
-                  spacing: 8.w,
-                  runSpacing: 8.h,
-                  children: [
-                    for (final intent in SynastryRelationshipIntent.values)
-                      KeyedSubtree(
-                        key: SynastryKey.intent(intent.name),
-                        child: AppChip(
-                          label: switch (intent) {
-                            SynastryRelationshipIntent.love =>
-                              l10n.synastryIntentLove,
-                            SynastryRelationshipIntent.friendship =>
-                              l10n.synastryIntentFriendship,
-                            SynastryRelationshipIntent.partnership =>
-                              l10n.synastryIntentPartnership,
-                          },
-                          selected: state.relationshipIntent == intent,
-                          // These chips sit on the tab's dark ground, not on
-                          // a light sheet like the chip's default assumes.
-                          unselectedLabelColor: colors.text.base.white,
-                          onTap: () => context.read<SynastryWorkflowBloc>().add(
-                            SynastryWorkflowEvent.intentSelected(intent),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.xl),
-                AppButton(
-                  label: l10n.synastrySubmit,
-                  buttonKey: SynastryKey.submit,
-                  size: AppButtonSize.l,
-                  enabled: state.canSubmit,
-                  onPressed: state.canSubmit
-                      ? () => context.read<SynastryWorkflowBloc>().add(
-                          const SynastryWorkflowEvent.submissionRequested(),
-                        )
-                      : null,
-                ),
-                SizedBox(height: AppSpacing.xl),
-              ],
-              SynastryProfileList(
-                state: state,
-                onSelect: (id) => context.read<SynastryWorkflowBloc>().add(
-                  SynastryWorkflowEvent.profileSelected(id),
-                ),
-              ),
-              // Figma has no frame for this entry, but S-10-02 is only
-              // reachable from here and from a notification, so keep it.
-              AppButton(
-                label: l10n.bottomNavSynastry,
-                buttonKey: SynastryKey.lettersButton,
-                variant: AppButtonVariant.link,
-                onPressed: () => context.push(Routes.synastryLetters),
-              ),
-            ],
-            if (wallet != null)
-              Padding(
-                padding: EdgeInsets.only(top: AppSpacing.lg),
-                child: Text(
-                  l10n.synastryRemaining(wallet.turnsRemaining),
-                  style: typography.body.compact.copyWith(
-                    color: colors.text.base.whiteSecondary,
-                  ),
-                ),
-              ),
-            if (state.isSubmitting || state.pendingTurn != null)
-              const AppCircularProgress(key: SynastryKey.pending),
-            if (state.error != null)
-              Text(
-                state.error!.displayError(l10n),
-                key: SynastryKey.error,
-                style: typography.body.compact.copyWith(
-                  color: colors.status.error,
-                ),
-              ),
-          ],
         );
       },
+      child: BlocBuilder<SynastryWorkflowBloc, SynastryWorkflowState>(
+        builder: (context, state) {
+          if (state.status.isLoading && state.profiles.isEmpty) {
+            return const Center(
+              child: AppCircularProgress(key: SynastryKey.loading),
+            );
+          }
+          final wallet = state.wallet;
+
+          return ListView(
+            key: SynastryKey.screen,
+            // Figma stacks a 44pt status bar and a 63pt top bar above the
+            // content frame's own 12pt padding. `SafeArea` already covers the
+            // status bar, so the top bar's band is spacing this screen supplies.
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.md + _figmaTopBarHeight,
+              AppSpacing.lg,
+              AppSpacing.xl,
+            ),
+            children: [
+              Text(
+                l10n.synastryScreenTitle,
+                key: SynastryKey.title,
+                textAlign: TextAlign.center,
+                style: typography.body.text1Intrinsic.medium.copyWith(
+                  color: colors.text.base.white,
+                ),
+              ),
+              SizedBox(height: AppSpacing.sm),
+              Text(
+                l10n.synastryScreenSubtitle,
+                key: SynastryKey.subtitle,
+                textAlign: TextAlign.center,
+                style: typography.body.text5Intrinsic128.copyWith(
+                  color: colors.text.base.whiteSecondary,
+                ),
+              ),
+              SizedBox(height: AppSpacing.xl),
+              SynastryChartPair(
+                partner: _selectedProfile(state),
+                canAddPartner: wallet?.canCreateProfile == true,
+                onAddPartner: () => _addProfile(context),
+              ),
+              SizedBox(height: AppSpacing.xl),
+              if (state.profiles.isEmpty)
+                const KeyedSubtree(
+                  key: SynastryKey.emptyProfiles,
+                  child: SynastryFeaturePanel(),
+                )
+              else ...[
+                // F-04 runs chart pair -> goal -> CTA once a partner is chosen,
+                // and keeps the saved list underneath. With none chosen there is
+                // nothing to aim at, so only the list shows.
+                if (state.selectedProfileId != null) ...[
+                  Text(
+                    l10n.synastryIntentLabel,
+                    style: typography.body.compact.copyWith(
+                      color: colors.text.base.white,
+                    ),
+                  ),
+                  SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: 8.w,
+                    runSpacing: 8.h,
+                    children: [
+                      for (final intent in SynastryRelationshipIntent.values)
+                        KeyedSubtree(
+                          key: SynastryKey.intent(intent.name),
+                          child: AppChip(
+                            label: switch (intent) {
+                              SynastryRelationshipIntent.love =>
+                                l10n.synastryIntentLove,
+                              SynastryRelationshipIntent.friendship =>
+                                l10n.synastryIntentFriendship,
+                              SynastryRelationshipIntent.partnership =>
+                                l10n.synastryIntentPartnership,
+                            },
+                            selected: state.relationshipIntent == intent,
+                            // These chips sit on the tab's dark ground, not on
+                            // a light sheet like the chip's default assumes.
+                            unselectedLabelColor: colors.text.base.white,
+                            onTap: () =>
+                                context.read<SynastryWorkflowBloc>().add(
+                                  SynastryWorkflowEvent.intentSelected(intent),
+                                ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  SizedBox(height: AppSpacing.xl),
+                  AppButton(
+                    label: l10n.synastrySubmit,
+                    buttonKey: SynastryKey.submit,
+                    size: AppButtonSize.l,
+                    enabled: state.canSubmit,
+                    onPressed: state.canSubmit
+                        ? () => context.read<SynastryWorkflowBloc>().add(
+                            const SynastryWorkflowEvent.submissionRequested(),
+                          )
+                        : null,
+                  ),
+                  SizedBox(height: AppSpacing.xl),
+                ],
+                SynastryProfileList(
+                  state: state,
+                  onSelect: (id) => context.read<SynastryWorkflowBloc>().add(
+                    SynastryWorkflowEvent.profileSelected(id),
+                  ),
+                ),
+                // Figma has no frame for this entry, but S-10-02 is only
+                // reachable from here and from a notification, so keep it.
+                AppButton(
+                  label: l10n.bottomNavSynastry,
+                  buttonKey: SynastryKey.lettersButton,
+                  variant: AppButtonVariant.link,
+                  onPressed: () => context.push(Routes.synastryLetters),
+                ),
+              ],
+              if (wallet != null)
+                Padding(
+                  padding: EdgeInsets.only(top: AppSpacing.lg),
+                  child: Text(
+                    l10n.synastryRemaining(wallet.turnsRemaining),
+                    style: typography.body.compact.copyWith(
+                      color: colors.text.base.whiteSecondary,
+                    ),
+                  ),
+                ),
+              if (state.isSubmitting || state.pendingTurn != null)
+                const AppCircularProgress(key: SynastryKey.pending),
+              if (state.error != null)
+                Text(
+                  state.error!.displayError(l10n),
+                  key: SynastryKey.error,
+                  style: typography.body.compact.copyWith(
+                    color: colors.status.error,
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }

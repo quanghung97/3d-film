@@ -39,6 +39,7 @@ abstract final class SynastryKey {
   static const profileCapBanner = ValueKey<String>('synastry.profileCapBanner');
 
   // F-05 pending.
+  static const pendingScreen = ValueKey<String>('synastry.pendingScreen');
   static const pendingTitle = ValueKey<String>('synastry.pendingTitle');
 
   static ValueKey<String> profile(String id) =>
