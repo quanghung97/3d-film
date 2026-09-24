@@ -111,8 +111,7 @@ Future<void> _precache(WidgetTester tester) async {
   await tester.runAsync(() async {
     for (final image in <ImageProvider<Object>>[
       Assets.images.synastry.imageSynastryEnvelope.provider(),
-      Assets.images.synastry.imageSynastryWaxSeal.provider(),
-      Assets.images.synastry.imageSynastryWaxBand.provider(),
+      Assets.images.synastry.imageSynastryEnvelopeFlap.provider(),
       Assets.images.synastry.imageSynastryScoreBadge.provider(),
       Assets.images.synastry.imageSynastryPairConnector.provider(),
       Assets.images.synastry.imageSynastryHandsReaching1.provider(),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -111,12 +110,13 @@ class SynastrySealedEnvelope extends StatelessWidget {
   }
 }
 
-/// The envelope's paper flap and wax seal (Figma `424:8025`, `358x221`).
+/// The envelope's paper flap and wax seal (Figma `424:8025`, `358x221`),
+/// exported as one image.
 ///
-/// Only the flap is opaque. Figma's `DialogBg` node here is the card's gold
-/// frame, not a filled surface, so painting [AppDialogBg] across this band
-/// would cover the maroon envelope body behind it — which is most of what
-/// the frame shows.
+/// The flap's V shape comes from a mask Figma applies to a plain paper
+/// texture, and a mask does not survive exporting that texture on its own —
+/// which is why assembling this from separate strip and stamp images gave a
+/// flat horizontal band instead of an opened envelope.
 class _DialogBand extends StatelessWidget {
   const _DialogBand({required this.width, required this.height});
 
@@ -128,30 +128,10 @@ class _DialogBand extends StatelessWidget {
     return SizedBox(
       width: width,
       height: height,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            left: 0,
-            top: 0,
-            width: 358.w,
-            height: 120.h,
-            child: Assets.images.synastry.imageSynastryWaxBand.image(
-              width: 358.w,
-              height: 120.h,
-              fit: BoxFit.fill,
-            ),
-          ),
-          Positioned(
-            left: 141.w,
-            top: 68.5.h,
-            width: 76.w,
-            height: 84.h,
-            child: Assets.images.synastry.imageSynastryWaxSeal.image(
-              fit: BoxFit.contain,
-            ),
-          ),
-        ],
+      child: Assets.images.synastry.imageSynastryEnvelopeFlap.image(
+        width: width,
+        height: height,
+        fit: BoxFit.fill,
       ),
     );
   }
