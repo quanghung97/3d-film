@@ -116,6 +116,7 @@ class MarkdownBuilder implements md.NodeVisitor {
     this.onTapText,
     this.contextMenuBuilder,
     this.softLineBreak = false,
+    this.trailingInline,
   });
 
   /// A delegate that controls how link and `pre` elements behave.
@@ -175,6 +176,11 @@ class MarkdownBuilder implements md.NodeVisitor {
   /// specification on soft line breaks when lines of text are joined.
   final bool softLineBreak;
 
+  /// Widget painted inline after the final rendered text node, when supplied.
+  final Widget? trailingInline;
+
+  md.Text? _lastText;
+  bool _trailingInlineAdded = false;
   final List<String> _listIndents = <String>[];
   final List<_BlockElement> _blocks = <_BlockElement>[];
   final List<_TableElement> _tables = <_TableElement>[];
@@ -194,6 +200,8 @@ class MarkdownBuilder implements md.NodeVisitor {
     _inlines.clear();
     _linkHandlers.clear();
     _isInBlockquote = false;
+    _lastText = trailingInline == null ? null : _findLastText(nodes);
+    _trailingInlineAdded = false;
 
     builders.forEach((String key, MarkdownElementBuilder value) {
       if (value.isBlockElement()) {
@@ -209,11 +217,32 @@ class MarkdownBuilder implements md.NodeVisitor {
     }
 
     _addAnonymousBlockIfNeeded();
+    if (trailingInline != null && !_trailingInlineAdded) {
+      _addBlockChild(_buildRichText(TextSpan(children: <InlineSpan>[
+        WidgetSpan(
+          alignment: PlaceholderAlignment.baseline,
+          baseline: TextBaseline.alphabetic,
+          child: trailingInline!,
+        ),
+      ])));
+    }
 
     assert(_tables.isEmpty);
     assert(_inlines.isEmpty);
     assert(!_isInBlockquote);
     return _blocks.single.children;
+  }
+
+  md.Text? _findLastText(List<md.Node> nodes) {
+    for (final node in nodes.reversed) {
+      if (node is md.Text && node.text.trim().isNotEmpty) return node;
+      if (node is md.Element) {
+        if (node.tag == 'pre' || node.tag == 'hr') return null;
+        final last = _findLastText(node.children ?? const <md.Node>[]);
+        if (last != null) return last;
+      }
+    }
+    return null;
   }
 
   @override
@@ -362,12 +391,23 @@ class MarkdownBuilder implements md.NodeVisitor {
           },
           child: _buildRichText(delegate.formatText(styleSheet, text.text)));
     } else {
+      final textSpan = TextSpan(
+        style: _inlines.last.style,
+        text: trimText(text.text),
+        recognizer: _linkHandlers.isNotEmpty ? _linkHandlers.last : null,
+      );
+      if (identical(text, _lastText)) _trailingInlineAdded = true;
       child = _buildRichText(
-        TextSpan(
-          style: _inlines.last.style,
-          text: trimText(text.text),
-          recognizer: _linkHandlers.isNotEmpty ? _linkHandlers.last : null,
-        ),
+        identical(text, _lastText)
+            ? TextSpan(children: <InlineSpan>[
+                textSpan,
+                WidgetSpan(
+                  alignment: PlaceholderAlignment.baseline,
+                  baseline: TextBaseline.alphabetic,
+                  child: trailingInline!,
+                ),
+              ])
+            : textSpan,
         textAlign: _textAlignForBlockTag(_currentBlockTag),
       );
     }

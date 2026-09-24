@@ -329,6 +329,109 @@ void main() {
       );
     });
 
+    testWidgets('places the streaming indicator immediately after short markdown text', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          const SizedBox(
+            width: 320,
+            child: StreamingMarkdownBody(
+              text: 'hello',
+              contentKey: contentKey,
+              isStreaming: true,
+              showStreamingIndicator: true,
+              tickInterval: Duration(milliseconds: 20),
+              charsPerTick: 100,
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+
+      expect(markdownBody(tester).data, 'hello');
+      final content = find.byKey(contentKey);
+      final caret = find.byKey(StreamingMarkdownBody.caretKey);
+      expect(caret, findsOneWidget);
+      expect(tester.getTopLeft(caret).dx, lessThan(tester.getTopLeft(content).dx + 100));
+    });
+
+    testWidgets('wraps a trailing indicator with the final markdown line', (tester) async {
+      await tester.pumpWidget(
+        harness(
+          const SizedBox(
+            width: 115,
+            child: StreamingMarkdownBody(
+              text: '**hello world** hi',
+              contentKey: contentKey,
+              isStreaming: true,
+              showStreamingIndicator: true,
+              tickInterval: Duration(milliseconds: 20),
+              charsPerTick: 100,
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 20));
+
+      final content = find.byKey(contentKey);
+      final caret = find.byKey(StreamingMarkdownBody.caretKey);
+      expect(markdownBody(tester).data, '**hello world** hi');
+      expect(tester.getTopLeft(caret).dx, lessThan(tester.getTopLeft(content).dx + 85));
+      expect(tester.getTopLeft(caret).dy, greaterThan(tester.getTopLeft(content).dy + 10));
+    });
+
+    for (final source in <String>['hello **world**', 'hello [world](https://example.test)', 'first\n\nlast']) {
+      testWidgets('places the indicator after the final formatted run: $source', (tester) async {
+        await tester.pumpWidget(
+          harness(
+            SizedBox(
+              width: 320,
+              child: StreamingMarkdownBody(
+                text: source,
+                contentKey: contentKey,
+                isStreaming: true,
+                showStreamingIndicator: true,
+                tickInterval: const Duration(milliseconds: 20),
+                charsPerTick: 100,
+              ),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+
+        final caret = find.byKey(StreamingMarkdownBody.caretKey);
+        expect(markdownBody(tester).data, source);
+        expect(caret, findsOneWidget);
+        expect(tester.getTopLeft(caret).dx, lessThan(tester.getTopLeft(find.byKey(contentKey)).dx + 190));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    for (final source in <String>['```\nhello\n```', '---', 'hello\n\n---']) {
+      testWidgets('keeps the indicator visible after a non-prose block: $source', (tester) async {
+        await tester.pumpWidget(
+          harness(
+            StreamingMarkdownBody(
+              text: source,
+              contentKey: contentKey,
+              isStreaming: true,
+              showStreamingIndicator: true,
+              tickInterval: const Duration(milliseconds: 20),
+              charsPerTick: 100,
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 20));
+
+        expect(markdownBody(tester).data, source);
+        final caret = find.byKey(StreamingMarkdownBody.caretKey);
+        expect(caret, findsOneWidget);
+        if (source == 'hello\n\n---') {
+          expect(tester.getTopLeft(caret).dy, greaterThan(tester.getTopLeft(find.byKey(contentKey)).dy + 25));
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('shows a caret while streaming and removes it when done', (tester) async {
       await tester.pumpWidget(
         harness(

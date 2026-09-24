@@ -263,38 +263,15 @@ class _StreamingMarkdownBodyState extends State<StreamingMarkdownBody> with Sing
       );
     }
 
-    Widget body = MarkdownBody(
+    final Widget body = MarkdownBody(
       key: widget.contentKey,
       data: renderedText,
       styleSheet: widget.styleSheet,
       selectable: widget.selectable,
       onTapLink: widget.onTapLink,
+      trailingInline:
+          showIndicator ? widget.streamingIndicator ?? _DefaultStreamingIndicator(style: widget.styleSheet?.p) : null,
     );
-
-    // Có text: indicator nằm ở trailing edge của rendered markdown.
-    if (showIndicator) {
-      const indicatorWidth = 20.0;
-
-      body = Stack(
-        clipBehavior: Clip.none,
-        children: <Widget>[
-          Padding(
-            padding: const EdgeInsetsDirectional.only(
-              end: indicatorWidth,
-            ),
-            child: body,
-          ),
-          PositionedDirectional(
-            end: 0,
-            bottom: 4,
-            child: widget.streamingIndicator ??
-                _DefaultStreamingIndicator(
-                  style: widget.styleSheet?.p,
-                ),
-          ),
-        ],
-      );
-    }
 
     return _wrapTapToSkip(body);
   }
