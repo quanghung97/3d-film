@@ -70,7 +70,7 @@ class _JournalDetailScreenState extends State<JournalDetailScreen> {
           AppOrnateModalAction(
             actionKey: NavJournalKey.deleteConfirmCancelCta,
             label: l10n.journalDeleteConfirmCancelCta,
-            variant: AppButtonVariant.secondary,
+            variant: AppButtonVariant.link,
             onPressed: () => Navigator.of(dialogCtx).pop(),
           ),
           AppOrnateModalAction(

@@ -1768,6 +1768,9 @@ class AppLocalizationsVi extends AppLocalizations {
   String get journalEmptyCta => 'Viết nhật ký đầu tiên';
 
   @override
+  String get journalCalendarDayEmpty => 'Không có nhật ký nào trong ngày này.';
+
+  @override
   String get journalLoadFailedMessage => 'Không tải được nhật ký của bạn.';
 
   @override

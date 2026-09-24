@@ -61,6 +61,7 @@ describe('DATA_DISPOSITION_REGISTRY completeness', () => {
       'quota_identity_aliases',
       'quota_subject_merges',
       'auth_sessions',
+      'journal_leases',
       'account_deletion_requests',
       'provider_revocation_jobs',
       'legacy_refresh_consumptions',

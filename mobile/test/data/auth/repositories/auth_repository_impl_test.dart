@@ -5,11 +5,13 @@ import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
 import 'package:lifelight/data/auth/models/responses/auth_session_response.dart';
 import 'package:lifelight/data/auth/repositories/auth_repository_impl.dart';
+import 'package:lifelight/core/storage/installation_id.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
 
 void main() {
   test('sends the backend social auth payload and maps the session', () async {
     final api = _RecordingAuthApi();
-    final repository = AuthRepositoryImpl(api);
+    final repository = AuthRepositoryImpl(api, InstallationId(_MemoryStore()));
 
     final session = await repository.loginWithSocial(
       provider: 'google',
@@ -23,6 +25,7 @@ void main() {
       'id_token': 'provider-id-token',
       'language': 'vi',
       'timezone': 'Asia/Ho_Chi_Minh',
+      'installationId': isNotEmpty,
     });
     expect(session.accessToken, 'access-token');
     expect(session.user.id, 'user-1');
@@ -32,7 +35,7 @@ void main() {
 
   test('forwards the provider authorization code when supplied', () async {
     final api = _RecordingAuthApi();
-    final repository = AuthRepositoryImpl(api);
+    final repository = AuthRepositoryImpl(api, InstallationId(_MemoryStore()));
 
     await repository.loginWithSocial(
       provider: 'google',
@@ -49,7 +52,7 @@ void main() {
 
   test('calls the backend logout endpoint', () async {
     final api = _RecordingAuthApi();
-    final repository = AuthRepositoryImpl(api);
+    final repository = AuthRepositoryImpl(api, InstallationId(_MemoryStore()));
 
     await repository.logout();
 
@@ -57,8 +60,20 @@ void main() {
   });
 }
 
-final class _RecordingAuthApi implements AuthApi {
+final class _MemoryStore implements SecureStore {
+  final values = <String, String>{};
 
+  @override
+  Future<void> delete(String key) async => values.remove(key);
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String value) async => values[key] = value;
+}
+
+final class _RecordingAuthApi implements AuthApi {
   SocialLoginRequest? request;
   int logoutCalls = 0;
 

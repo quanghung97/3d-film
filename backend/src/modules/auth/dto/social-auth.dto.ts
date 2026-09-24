@@ -1,3 +1,4 @@
+import { ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsEnum,
   IsIn,
@@ -54,6 +55,15 @@ export class SocialAuthDto {
   @IsNotEmpty()
   @MaxLength(255)
   full_name?: string;
+
+  @ApiPropertyOptional({
+    description: 'Stable identifier for this app installation',
+  })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(255)
+  installationId?: string;
 
   @IsEnum(Language)
   language!: Language;

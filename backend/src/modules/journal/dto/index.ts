@@ -1,5 +1,6 @@
 export * from './set-pin.dto';
 export * from './unlock.dto';
+export * from './journal-lease.dto';
 export * from './reset-pin.dto';
 export * from './change-pin.dto';
 export * from './set-ai-optin.dto';

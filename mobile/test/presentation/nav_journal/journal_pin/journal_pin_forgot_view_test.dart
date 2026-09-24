@@ -27,17 +27,20 @@ void main() {
     });
   });
 
-  testWidgets('offers provider buttons for re-authentication', (tester) async {
+  testWidgets('offers one route into re-authentication, not the provider '
+      'buttons themselves', (tester) async {
     final authBloc = TestAuthBloc();
     addTearDown(authBloc.close);
 
     await _pumpForgotView(tester, authBloc);
 
-    expect(find.byKey(NavJournalKey.reauthGoogleButton), findsOneWidget);
-    expect(find.byKey(NavJournalKey.reauthFacebookButton), findsOneWidget);
-    // Apple is intentionally platform-gated; Google and Facebook are the
-    // provider buttons available on the host running this widget suite.
-    expect(find.byKey(NavJournalKey.reauthAppleButton), findsNothing);
+    // This view only explains the reset and hands off: the per-provider
+    // buttons live on `JournalPinReauthScreen`, which this pushes. Asserting
+    // them here would duplicate that screen's own suite and, more to the
+    // point, would pass only if this view grew a second copy of them.
+    expect(find.byKey(NavJournalKey.signInToResetButton), findsOneWidget);
+    expect(find.byKey(NavJournalKey.reauthGoogleButton), findsNothing);
+    expect(find.byKey(NavJournalKey.reauthFacebookButton), findsNothing);
     expect(authBloc.dispatchedEvents.whereType<AuthLoggedOut>(), isEmpty);
   });
 
@@ -53,7 +56,7 @@ void main() {
     // The route is gone, so the previous screen is showing again. Asserted on
     // the forgot view's own button rather than the previous screen's key,
     // which stays in the tree while merely covered.
-    expect(find.byKey(NavJournalKey.reauthGoogleButton), findsNothing);
+    expect(find.byKey(NavJournalKey.signInToResetButton), findsNothing);
     expect(find.byKey(_previousScreenKey), findsOneWidget);
     // Backing out is not a sign-out: the user changed their mind about
     // resetting, and their session is untouched.

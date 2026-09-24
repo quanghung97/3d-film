@@ -9,7 +9,7 @@ sealed class JournalGateEvent {
   /// see the class doc on [JournalGateBloc] for why). Dispatch again after
   /// any global auth-state mutation (e.g. re-auth) instead of resuming a
   /// cached state.
-  const factory JournalGateEvent.started() = JournalGateStarted;
+  const factory JournalGateEvent.started({bool requirePin}) = JournalGateStarted;
 
   const factory JournalGateEvent.digitEntered(int digit) =
       JournalGatePinDigitEntered;
@@ -27,7 +27,10 @@ sealed class JournalGateEvent {
 }
 
 final class JournalGateStarted extends JournalGateEvent {
-  const JournalGateStarted();
+  const JournalGateStarted({this.requirePin = false});
+
+  /// Tab entry requires fresh PIN even if an existing session is unlocked.
+  final bool requirePin;
 }
 
 final class JournalGatePinDigitEntered extends JournalGateEvent {

@@ -18,7 +18,8 @@ mixin _$JournalPinResetResponse {
 
 /// Always `true` on a 200 response under `reset`; a locked journal
 /// never reaches this shape (the envelope's `success` is false instead).
- bool get reset;
+ bool get reset;/// Opaque UUID for the newly granted journal lease; optional for older servers.
+ String? get leaseId;
 /// Create a copy of JournalPinResetResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +33,20 @@ $JournalPinResetResponseCopyWith<JournalPinResetResponse> get copyWith => _$Jour
 @override
 bool operator ==(Object other) {
   final _this = this as JournalPinResetResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalPinResetResponse&&(identical(other.reset, _this.reset) || other.reset == _this.reset));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalPinResetResponse&&(identical(other.reset, _this.reset) || other.reset == _this.reset)&&(identical(other.leaseId, _this.leaseId) || other.leaseId == _this.leaseId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as JournalPinResetResponse;
-  return Object.hash(runtimeType,_this.reset);
+  return Object.hash(runtimeType,_this.reset,_this.leaseId);
 }
 
 @override
 String toString() {
   final _this = this as JournalPinResetResponse;
-  return 'JournalPinResetResponse(reset: ${_this.reset})';
+  return 'JournalPinResetResponse(reset: ${_this.reset}, leaseId: ${_this.leaseId})';
 }
 
 
@@ -56,7 +57,7 @@ abstract mixin class $JournalPinResetResponseCopyWith<$Res>  {
   factory $JournalPinResetResponseCopyWith(JournalPinResetResponse value, $Res Function(JournalPinResetResponse) _then) = _$JournalPinResetResponseCopyWithImpl;
 @useResult
 $Res call({
- bool reset
+ bool reset, String? leaseId
 });
 
 
@@ -73,10 +74,11 @@ class _$JournalPinResetResponseCopyWithImpl<$Res>
 
 /// Create a copy of JournalPinResetResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? reset = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? reset = null,Object? leaseId = freezed,}) {
   return _then(JournalPinResetResponse(
 reset: null == reset ? _self.reset : reset // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,leaseId: freezed == leaseId ? _self.leaseId : leaseId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -161,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool reset)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool reset,  String? leaseId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _JournalPinResetResponse() when $default != null:
-return $default(_that.reset);case _:
+return $default(_that.reset,_that.leaseId);case _:
   return orElse();
 
 }
@@ -182,10 +184,10 @@ return $default(_that.reset);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool reset)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool reset,  String? leaseId)  $default,) {final _that = this;
 switch (_that) {
 case _JournalPinResetResponse():
-return $default(_that.reset);case _:
+return $default(_that.reset,_that.leaseId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +204,10 @@ return $default(_that.reset);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool reset)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool reset,  String? leaseId)?  $default,) {final _that = this;
 switch (_that) {
 case _JournalPinResetResponse() when $default != null:
-return $default(_that.reset);case _:
+return $default(_that.reset,_that.leaseId);case _:
   return null;
 
 }
@@ -217,12 +219,14 @@ return $default(_that.reset);case _:
 @JsonSerializable()
 
 class _JournalPinResetResponse implements JournalPinResetResponse {
-  const _JournalPinResetResponse({required this.reset});
+  const _JournalPinResetResponse({required this.reset, this.leaseId});
   factory _JournalPinResetResponse.fromJson(Map<String, dynamic> json) => _$JournalPinResetResponseFromJson(json);
 
 /// Always `true` on a 200 response under `reset`; a locked journal
 /// never reaches this shape (the envelope's `success` is false instead).
 @override final  bool reset;
+/// Opaque UUID for the newly granted journal lease; optional for older servers.
+@override final  String? leaseId;
 
 /// Create a copy of JournalPinResetResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalPinResetResponse&&(identical(other.reset, reset) || other.reset == reset));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalPinResetResponse&&(identical(other.reset, reset) || other.reset == reset)&&(identical(other.leaseId, leaseId) || other.leaseId == leaseId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,reset);
+    return Object.hash(runtimeType,reset,leaseId);
 }
 
 @override
 String toString() {
-    return 'JournalPinResetResponse(reset: $reset)';
+    return 'JournalPinResetResponse(reset: $reset, leaseId: $leaseId)';
 }
 
 
@@ -259,7 +263,7 @@ abstract mixin class _$JournalPinResetResponseCopyWith<$Res> implements $Journal
   factory _$JournalPinResetResponseCopyWith(_JournalPinResetResponse value, $Res Function(_JournalPinResetResponse) _then) = __$JournalPinResetResponseCopyWithImpl;
 @override @useResult
 $Res call({
- bool reset
+ bool reset, String? leaseId
 });
 
 
@@ -276,10 +280,11 @@ class __$JournalPinResetResponseCopyWithImpl<$Res>
 
 /// Create a copy of JournalPinResetResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? reset = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? reset = null,Object? leaseId = freezed,}) {
   return _then(_JournalPinResetResponse(
 reset: null == reset ? _self.reset : reset // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,leaseId: freezed == leaseId ? _self.leaseId : leaseId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

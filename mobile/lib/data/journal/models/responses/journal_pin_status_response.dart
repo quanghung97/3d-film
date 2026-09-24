@@ -14,6 +14,12 @@ abstract class JournalPinStatusResponse with _$JournalPinStatusResponse {
     /// Whether the authenticated account's journal unlock window is active.
     required bool unlocked,
 
+    /// Opaque active journal lease ID, or null while locked. Optional for older servers.
+    String? leaseId,
+
+    /// Lease expiry in ISO-8601 form, or null while locked. Optional for older servers.
+    DateTime? unlockedUntil,
+
     /// Lockout deadline under `lockedUntil`, or `null` when not locked out.
     DateTime? lockedUntil,
   }) = _JournalPinStatusResponse;
@@ -24,6 +30,10 @@ abstract class JournalPinStatusResponse with _$JournalPinStatusResponse {
 
 extension JournalPinStatusResponseMapping on JournalPinStatusResponse {
   /// Converts the transport status into the domain gate state.
-  JournalPinStatus toEntity() =>
-      JournalPinStatus(set: set, unlocked: unlocked, lockedUntil: lockedUntil);
+  JournalPinStatus toEntity() => JournalPinStatus(
+    set: set,
+    unlocked: unlocked,
+    lockedUntil: lockedUntil,
+    unlockedUntil: unlockedUntil,
+  );
 }

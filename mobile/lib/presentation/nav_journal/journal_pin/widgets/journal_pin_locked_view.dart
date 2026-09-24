@@ -16,9 +16,10 @@ import 'package:lifelight/shared/utils/date_time_formatters.dart';
 /// G-05 — journal locked after too many wrong PIN attempts, with a live
 /// countdown driven by [JournalGateBloc]'s local timer (never a re-fetch).
 class JournalPinLockedView extends StatelessWidget {
-  const JournalPinLockedView({required this.state, super.key});
+  const JournalPinLockedView({required this.state, this.inTab = false, super.key});
 
   final JournalGateLocked state;
+  final bool inTab;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +75,9 @@ class JournalPinLockedView extends StatelessWidget {
                   child: AppButton(
                     buttonKey: NavJournalKey.lockedBackHome,
                     label: l10n.journalLockedBackHome,
-                    onPressed: () => context.go(Routes.home),
+                    onPressed: () => inTab
+                        ? Navigator.of(context).pop(false)
+                        : context.go(Routes.home),
                   ),
                 ),
                 16.verticalSpace,
@@ -112,7 +115,9 @@ class JournalPinLockedView extends StatelessWidget {
           right: 0,
           child: AppBarWrapper(
             backButtonKey: NavJournalKey.pinBackButton,
-            onBack: () => context.pop(false),
+            onBack: () => inTab
+                ? Navigator.of(context).pop(false)
+                : context.pop(false),
             title: l10n.journalLockedAppBarTitle,
           ),
         ),

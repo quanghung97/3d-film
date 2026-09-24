@@ -39,6 +39,12 @@ abstract final class NavProfileKey {
 
   static const changePinDelete = ValueKey<String>('profile.changePinDelete');
   static const changePinError = ValueKey<String>('profile.changePinError');
+  static const changePinStatusError = ValueKey<String>(
+    'profile.changePinStatusError',
+  );
+  static const changePinStatusRetry = ValueKey<String>(
+    'profile.changePinStatusRetry',
+  );
   static const changePinCloseButton = ValueKey<String>(
     'profile.changePinCloseButton',
   );

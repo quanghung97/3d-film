@@ -11,6 +11,7 @@ import 'package:lifelight/core/i18n/app_language_manager.dart';
 import 'package:lifelight/core/logging/app_talker.dart';
 import 'package:lifelight/core/network/accept_language_interceptor.dart';
 import 'package:lifelight/core/network/dio_scope.dart';
+import 'package:lifelight/core/network/journal_lease_interceptor.dart';
 import 'package:lifelight/core/network/token_interceptor.dart';
 import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:talker_dio_logger/talker_dio_logger.dart';
@@ -23,9 +24,16 @@ abstract class NetworkModule {
   @lazySingleton
   FlutterSecureStorage get secureStorage => const FlutterSecureStorage();
 
+  @lazySingleton
+  JournalLeaseStore get journalLeaseStore => JournalLeaseStore();
+
   @Named(DioScope.main)
   @lazySingleton
-  Dio mainDio(SecureStore store, AppLanguageManager appLanguageManager) {
+  Dio mainDio(
+    SecureStore store,
+    AppLanguageManager appLanguageManager,
+    JournalLeaseStore journalLeaseStore,
+  ) {
     final dio = Dio(
       BaseOptions(
         baseUrl: AppConfig.baseUrl,
@@ -41,18 +49,20 @@ abstract class NetworkModule {
         store: store,
         // Resolved lazily: the bloc reaches this Dio through its own
         // repositories, so reading it eagerly here would close a cycle.
-        onSessionExpired: (code) =>
-            sl<AuthBloc>().add(AuthEvent.sessionExpired(code)),
+        onSessionExpired: (code) {
+          journalLeaseStore.clear();
+          sl<AuthBloc>().add(AuthEvent.sessionExpired(code));
+        },
       ),
     );
     dio.interceptors.add(AcceptLanguageInterceptor(appLanguageManager));
+    dio.interceptors.add(JournalLeaseInterceptor(journalLeaseStore));
     if (kDebugMode) dio.interceptors.add(_logger());
     return dio;
   }
 
   bool _canLog(RequestOptions request) =>
-      !request.uri.path.endsWith('/journal/pin/reauth') &&
-      !request.uri.path.endsWith('/journal/pin/reset');
+      !request.uri.path.contains('/journal/');
 
   TalkerDioLogger _logger() => TalkerDioLogger(
     talker: appTalker,

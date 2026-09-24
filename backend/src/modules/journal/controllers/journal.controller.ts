@@ -10,6 +10,8 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
+  Headers,
+  Req,
 } from '@nestjs/common';
 import {
   ApiBearerAuth,
@@ -20,6 +22,7 @@ import {
 import { JwtAuthGuard } from '@common/security/guards/jwt-auth.guard';
 import { CurrentUserId } from '@common/decorators';
 
+import type { Request } from 'express';
 import { JournalPinReauthService } from '../services/journal-pin-reauth.service';
 import { JournalService } from '../services/journal.service';
 import {
@@ -27,6 +30,7 @@ import {
   ChangePinDto,
   CreateJournalEntryDto,
   JournalEntryIdParamDto,
+  JournalLeaseDto,
   ListJournalEntriesQueryDto,
   ResetPinDto,
   ReauthPinDto,
@@ -74,16 +78,17 @@ export class JournalController {
   setPin(
     @CurrentUserId() userId: string,
     @Body() dto: SetPinDto,
-  ): Promise<{ set: true }> {
-    return this.journalService.setPin(userId, dto);
+    @Req() req: Request,
+  ): Promise<{ set: true; leaseId: string }> {
+    return this.journalService.setPin(userId, dto, this.sid(req));
   }
 
   @Get('pin/status')
   @ApiOperation({ summary: 'Read the current journal PIN gate status' })
   @ApiResponse({ status: 200, type: JournalPinStatusDto })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
-  getPinStatus(@CurrentUserId() userId: string): Promise<JournalPinStatusDto> {
-    return this.journalService.getPinStatus(userId);
+  getPinStatus(@CurrentUserId() userId: string, @Req() req: Request): Promise<JournalPinStatusDto> {
+    return this.journalService.getPinStatus(userId, this.sid(req));
   }
 
   @Post('unlock')
@@ -101,8 +106,23 @@ export class JournalController {
   unlock(
     @CurrentUserId() userId: string,
     @Body() dto: UnlockDto,
-  ): Promise<{ unlocked: true }> {
-    return this.journalService.unlock(userId, dto);
+    @Req() req: Request,
+  ): Promise<{ unlocked: true; leaseId: string }> {
+    return this.journalService.unlock(userId, dto, this.sid(req));
+  }
+
+  @Post('lock')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Re-lock only the current journal lease' })
+  lock(@CurrentUserId() userId: string, @Req() req: Request, @Body() dto: JournalLeaseDto) {
+    return this.journalService.lock(userId, this.sid(req), dto.leaseId);
+  }
+
+  @Post('keepalive')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Extend the current journal lease by 60 idle minutes' })
+  keepalive(@CurrentUserId() userId: string, @Req() req: Request, @Body() dto: JournalLeaseDto) {
+    return this.journalService.keepalive(userId, this.sid(req), dto.leaseId);
   }
 
   @Patch('pin')
@@ -145,8 +165,9 @@ export class JournalController {
   resetPin(
     @CurrentUserId() userId: string,
     @Body() dto: ResetPinDto,
-  ): Promise<{ reset: true }> {
-    return this.journalService.resetPin(userId, dto);
+    @Req() req: Request,
+  ): Promise<{ reset: true; leaseId: string }> {
+    return this.journalService.resetPin(userId, dto, this.sid(req));
   }
 
   @Get('entries')
@@ -157,8 +178,10 @@ export class JournalController {
   getEntries(
     @CurrentUserId() userId: string,
     @Query() query: ListJournalEntriesQueryDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
   ) {
-    return this.journalService.getEntries(userId, query);
+    return this.journalService.getEntries(userId, query, this.sid(req), leaseId);
   }
 
   @Get('calendar')
@@ -169,8 +192,10 @@ export class JournalController {
   getCalendarMonth(
     @CurrentUserId() userId: string,
     @Query() query: CalendarMonthQueryDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
   ) {
-    return this.journalService.getCalendarMonth(userId, query);
+    return this.journalService.getCalendarMonth(userId, query, this.sid(req), leaseId);
   }
 
   @Post('entries')
@@ -184,8 +209,10 @@ export class JournalController {
   createEntry(
     @CurrentUserId() userId: string,
     @Body() dto: CreateJournalEntryDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
   ) {
-    return this.journalService.createEntry(userId, dto);
+    return this.journalService.createEntry(userId, dto, this.sid(req), leaseId);
   }
 
   @Patch('entries/:id')
@@ -197,8 +224,10 @@ export class JournalController {
     @CurrentUserId() userId: string,
     @Param() { id }: JournalEntryIdParamDto,
     @Body() dto: UpdateJournalEntryDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
   ) {
-    return this.journalService.updateEntry(userId, id, dto);
+    return this.journalService.updateEntry(userId, id, dto, this.sid(req), leaseId);
   }
 
   @Delete('entries/:id')
@@ -209,8 +238,10 @@ export class JournalController {
   deleteEntry(
     @CurrentUserId() userId: string,
     @Param() { id }: JournalEntryIdParamDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
   ): Promise<{ deleted: true }> {
-    return this.journalService.deleteEntry(userId, id);
+    return this.journalService.deleteEntry(userId, id, this.sid(req), leaseId);
   }
 
   @Patch('ai-optin')
@@ -226,7 +257,13 @@ export class JournalController {
   setAiOptin(
     @CurrentUserId() userId: string,
     @Body() dto: SetAiOptinDto,
+    @Req() req: Request,
+    @Headers('x-journal-lease-id') leaseId: string,
   ): Promise<{ journalAiOptin: boolean }> {
-    return this.journalService.setAiOptin(userId, dto);
+    return this.journalService.setAiOptin(userId, dto, this.sid(req), leaseId);
+  }
+
+  private sid(req: Request): string | undefined {
+    return (req as Request & { user?: { sid?: string } }).user?.sid;
   }
 }

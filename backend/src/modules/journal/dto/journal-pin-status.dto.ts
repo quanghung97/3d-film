@@ -12,6 +12,12 @@ export class JournalPinStatusDto {
   /** Whether the current sliding journal unlock window is still active. */
   unlocked!: boolean;
 
+  /** Opaque current lease key, or null when this family is locked. */
+  leaseId!: string | null;
+
+  /** Active lease deadline, or null when locked. */
+  unlockedUntil!: string | null;
+
   /** Lockout deadline in ISO-8601 form, or `null` when not locked. */
   lockedUntil!: string | null;
 }

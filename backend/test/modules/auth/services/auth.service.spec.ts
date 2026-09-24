@@ -128,6 +128,7 @@ describe('AuthService.social', () => {
     revoke: jest.Mock;
     revokeFamily: jest.Mock;
     revokeAllForUser: jest.Mock;
+    replaceForLogin: jest.Mock;
     findLegacyConsumption: jest.Mock;
     recordLegacyConsumption: jest.Mock;
   };
@@ -206,6 +207,14 @@ describe('AuthService.social', () => {
       revoke: jest.fn(() => Promise.resolve()),
       revokeFamily: jest.fn(() => Promise.resolve()),
       revokeAllForUser: jest.fn(() => Promise.resolve(0)),
+      replaceForLogin: jest.fn((userId: string) =>
+        Promise.resolve({
+          id: 'new-login-session',
+          userId,
+          familyId: 'new-family',
+          revokedAt: null,
+        }),
+      ),
       findLegacyConsumption: jest.fn(() => Promise.resolve(null)),
       recordLegacyConsumption: jest.fn(() => Promise.resolve()),
     };
@@ -262,6 +271,32 @@ describe('AuthService.social', () => {
       // No ENTITLEMENT_READER provided in this test's module → @Optional()
       // fallback to the 'free' tier.
       expect(result.entitlement.plan).toBe('free');
+    });
+
+    it('replaces other account sessions on social login, passing an optional installationId to the session issuer', async () => {
+      const { em } = buildEm(() => null);
+      const service = await buildService(em);
+
+      await service.social({ ...baseDto, installationId: 'install-1' });
+
+      expect(sessions.replaceForLogin).toHaveBeenCalledWith(
+        'created-user-uuid',
+        'signed.refresh.token',
+        expect.any(Date),
+        'install-1',
+      );
+      expect(tokenService.generateToken).toHaveBeenCalledWith(
+        expect.objectContaining({ sid: 'new-login-session' }),
+      );
+      expect(sessions.issue).not.toHaveBeenCalled();
+
+      await service.social(baseDto);
+      expect(sessions.replaceForLogin).toHaveBeenLastCalledWith(
+        'created-user-uuid',
+        'signed.refresh.token',
+        expect.any(Date),
+        undefined,
+      );
     });
 
     it('records social_default provenance when a provider creates the display name', async () => {
@@ -1184,6 +1219,9 @@ describe('AuthService.social', () => {
       });
       expect(result.user).toEqual({ ...canonical, is_new_user: false });
       expect(result.entitlement).toMatchObject({ plan: 'free' });
+      // Consent grants full scope on the existing login; it is not a new login.
+      expect(sessions.replaceForLogin).not.toHaveBeenCalled();
+      expect(sessions.issue).toHaveBeenCalled();
     });
   });
 

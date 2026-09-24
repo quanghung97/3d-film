@@ -1,6 +1,8 @@
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/data/journal/models/requests/reauth_pin_request.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/network/journal_lease_interceptor.dart';
+import 'package:lifelight/data/journal/models/requests/journal_lease_request.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/journal/apis/journal_api.dart';
 import 'package:lifelight/data/journal/models/requests/change_pin_request.dart';
@@ -22,9 +24,10 @@ import 'package:lifelight/domain/journal/i_journal_repository.dart';
 /// Backend-backed implementation of the Journal repository contract.
 @LazySingleton(as: IJournalRepository)
 class JournalRepositoryImpl implements IJournalRepository {
-  JournalRepositoryImpl(this._api);
+  JournalRepositoryImpl(this._api, this._lease);
 
   final JournalApi _api;
+  final JournalLeaseStore _lease;
 
   @override
   Future<JournalPinStatus> getPinStatus() async {
@@ -38,9 +41,9 @@ class JournalRepositoryImpl implements IJournalRepository {
   @override
   Future<void> setPin({required String pin, required String confirmPin}) async {
     try {
-      (await _api.setPin(
+      _lease.leaseId = (await _api.setPin(
         SetPinRequest(pin: pin, confirmPin: confirmPin),
-      )).requireData();
+      )).requireData().leaseId;
     } catch (error, stackTrace) {
       throw ApiException.error(error, stackTrace);
     }
@@ -49,11 +52,45 @@ class JournalRepositoryImpl implements IJournalRepository {
   @override
   Future<void> unlock({required String pin}) async {
     try {
-      (await _api.unlock(UnlockRequest(pin: pin))).requireData();
+      _lease.leaseId = (await _api.unlock(
+        UnlockRequest(pin: pin),
+      )).requireData().leaseId;
     } catch (error, stackTrace) {
       throw ApiException.error(error, stackTrace);
     }
   }
+
+  @override
+  Future<DateTime> keepalive() async {
+    try {
+      final id = _lease.leaseId;
+      if (id == null) {
+        throw ApiException.customError(
+          errorMessage: 'Journal lease unavailable',
+        );
+      }
+      return (await _api.keepalive(
+        JournalLeaseRequest(leaseId: id),
+      )).requireData().unlockedUntil;
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
+  Future<void> lock() async {
+    final id = _lease.leaseId;
+    _lease.clear();
+    if (id == null) return;
+    try {
+      (await _api.lock(JournalLeaseRequest(leaseId: id))).requireData();
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
+  void clearLease() => _lease.clear();
 
   @override
   Future<String> reauthenticatePin({
@@ -76,13 +113,13 @@ class JournalRepositoryImpl implements IJournalRepository {
     required String resetToken,
   }) async {
     try {
-      (await _api.resetPin(
+      _lease.leaseId = (await _api.resetPin(
         ResetPinRequest(
           pin: pin,
           confirmPin: confirmPin,
           resetToken: resetToken,
         ),
-      )).requireData();
+      )).requireData().leaseId;
     } catch (error, stackTrace) {
       throw ApiException.error(error, stackTrace);
     }

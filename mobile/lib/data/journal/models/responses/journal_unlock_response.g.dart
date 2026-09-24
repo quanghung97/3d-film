@@ -8,8 +8,14 @@ part of 'journal_unlock_response.dart';
 
 _JournalUnlockResponse _$JournalUnlockResponseFromJson(
   Map<String, dynamic> json,
-) => _JournalUnlockResponse(unlocked: json['unlocked'] as bool);
+) => _JournalUnlockResponse(
+  unlocked: json['unlocked'] as bool,
+  leaseId: json['leaseId'] as String?,
+);
 
 Map<String, dynamic> _$JournalUnlockResponseToJson(
   _JournalUnlockResponse instance,
-) => <String, dynamic>{'unlocked': instance.unlocked};
+) => <String, dynamic>{
+  'unlocked': instance.unlocked,
+  'leaseId': instance.leaseId,
+};

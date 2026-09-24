@@ -1883,6 +1883,10 @@
   "@journalEmptyCta": {
     "description": "G-11/G-12 empty-state primary action"
   },
+  "journalCalendarDayEmpty": "No entries on this day.",
+  "@journalCalendarDayEmpty": {
+    "description": "G-13 shown under the date label when the selected calendar day has no entries"
+  },
   "journalLoadFailedMessage": "We couldn't load your journal.",
   "@journalLoadFailedMessage": {
     "description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"

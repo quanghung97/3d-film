@@ -107,7 +107,7 @@ class _JournalComposeScreenState extends State<JournalComposeScreen> {
           AppOrnateModalAction(
             actionKey: NavJournalKey.cancelKeepWritingCta,
             label: l10n.journalCancelKeepWritingCta,
-            variant: AppButtonVariant.secondary,
+            variant: AppButtonVariant.link,
             onPressed: () => Navigator.of(dialogCtx).pop(false),
           ),
         ],
@@ -133,7 +133,7 @@ class _JournalComposeScreenState extends State<JournalComposeScreen> {
           AppOrnateModalAction(
             actionKey: NavJournalKey.saveConfirmDiscardCta,
             label: l10n.journalSaveConfirmDiscardCta,
-            variant: AppButtonVariant.secondary,
+            variant: AppButtonVariant.link,
             onPressed: () => Navigator.of(dialogCtx).pop(false),
           ),
         ],

@@ -129,6 +129,40 @@ void main() {
       expect(bloc.state.error, JournalChangePinError.locked);
     });
 
+    test(
+      'opening status failure blocks digits until a successful retry',
+      () async {
+        final repo = _FakeJournalRepository(statusError: _wrongCurrentPin);
+        final bloc = await _ready(repo);
+        addTearDown(bloc.close);
+
+        expect(bloc.state.statusFailed, isTrue);
+        await _enter(bloc, '123456');
+        expect(bloc.state.pin, isEmpty);
+        expect(bloc.state.step, JournalChangePinStep.current);
+
+        repo.statusError = null;
+        bloc.add(const JournalChangePinEvent.started());
+        await _settle(bloc, (s) => !s.statusFailed);
+        expect(repo.statusCalls, 2);
+        await _enter(bloc, '123456');
+        expect(bloc.state.step, JournalChangePinStep.newPin);
+      },
+    );
+
+    test('unset PIN status does not enable the change-PIN keypad', () async {
+      final repo = _FakeJournalRepository(
+        pinStatus: const JournalPinStatus(set: false, unlocked: false),
+      );
+      final bloc = await _ready(repo);
+      addTearDown(bloc.close);
+
+      expect(bloc.state.needsSetup, isTrue);
+      await _enter(bloc, '123456');
+      expect(bloc.state.pin, isEmpty);
+      expect(repo.changePinCalls, isEmpty);
+    });
+
     test('delete removes the last digit of the step in progress', () async {
       final repo = _FakeJournalRepository();
       final bloc = await _ready(repo);
@@ -160,14 +194,24 @@ void main() {
 }
 
 final class _FakeJournalRepository implements IJournalRepository {
-  _FakeJournalRepository({this.changePinError});
+  _FakeJournalRepository({
+    this.changePinError,
+    this.statusError,
+    this.pinStatus,
+  });
 
   final ApiException? changePinError;
+  ApiException? statusError;
+  final JournalPinStatus? pinStatus;
+  int statusCalls = 0;
   final changePinCalls = <(String, String, String)>[];
 
   @override
-  Future<JournalPinStatus> getPinStatus() async =>
-      const JournalPinStatus(set: true, unlocked: true);
+  Future<JournalPinStatus> getPinStatus() async {
+    statusCalls++;
+    if (statusError != null) throw statusError!;
+    return pinStatus ?? const JournalPinStatus(set: true, unlocked: true);
+  }
 
   @override
   Future<void> changePin({
@@ -187,19 +231,26 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> unlock({required String pin}) => throw UnimplementedError();
 
   @override
+  Future<DateTime> keepalive() => throw UnimplementedError();
+
+  @override
+  Future<void> lock() => throw UnimplementedError();
+
+  @override
+  void clearLease() {}
+
+  @override
   Future<void> resetPin({
     required String pin,
     required String confirmPin,
     required String resetToken,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<String> reauthenticatePin({
     required String provider,
     required String idToken,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<JournalEntryPage> getEntries({

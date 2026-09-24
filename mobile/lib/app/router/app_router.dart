@@ -167,12 +167,8 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             BlocProvider<NotificationBadgeCubit>(
               create: (_) => sl<NotificationBadgeCubit>()..load(),
             ),
-            // The journal tab's in-tab shell needs to re-probe this same
-            // instance when the user switches back to it (idle sessions
-            // re-lock after 15 minutes) — see `HomePageView._onPageChanged`.
             BlocProvider<JournalGateBloc>(
-              create: (_) =>
-                  sl<JournalGateBloc>()..add(const JournalGateEvent.started()),
+              create: (_) => sl<JournalGateBloc>(),
             ),
             BlocProvider<JournalListBloc>(create: (_) => sl<JournalListBloc>()),
             BlocProvider<InterpretationDeepDiveBloc>(
@@ -428,6 +424,8 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             ..add(
               state.extra == true
                   ? const JournalGateEvent.forgotPinRequested()
+                  : state.extra == 'tab'
+                  ? const JournalGateEvent.started(requirePin: true)
                   : const JournalGateEvent.started(),
             ),
           child: JournalPinScreen(fromSettings: state.extra == true),

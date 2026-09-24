@@ -1761,6 +1761,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalEmptyCta => 'Write your first journal';
 
   @override
+  String get journalCalendarDayEmpty => 'No entries on this day.';
+
+  @override
   String get journalLoadFailedMessage => 'We couldn\'t load your journal.';
 
   @override

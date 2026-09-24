@@ -106,8 +106,13 @@ void main() {
           .data!;
       expect(summary, contains('Taurus'));
       expect(summary, isNot(contains('recorded')));
-      expect(reading, contains('rest'));
-      expect(reading, contains('steady'));
+      // The Moon's focus phrase, read from the bundle rather than pinned to a
+      // literal: this spec is about the reading staying plain-spoken and not
+      // echoing the headline, so a copy reword should not fail it.
+      final l10n = AppLocalizations.of(
+        tester.element(find.byKey(HomeKey.transitDetailInterpretation)),
+      )!;
+      expect(reading, contains(l10n.transitDetailFocusMoon));
       expect(reading, isNot(contains('Rohini')));
       expect(reading.toLowerCase(), isNot(contains('western')));
       expect(reading.toLowerCase(), isNot(contains('calculated')));
@@ -167,7 +172,7 @@ void main() {
 
     expect(
       tester.widget<Text>(find.byKey(HomeKey.transitDetailTitle)).data,
-      "Moon's 7th aspect on Mercury",
+      "Moon's 7th Drishti to Mercury",
     );
     expect(
       tester.widget<Text>(find.byKey(HomeKey.transitDetailSummary)).data,
@@ -213,8 +218,11 @@ void main() {
       if (western) {
         expect(reading, contains('Moon'));
         expect(reading, contains('Mercury'));
-        expect(reading, contains('rest and comfort'));
-        expect(reading, contains('conversations and decisions'));
+        final l10n = AppLocalizations.of(
+          tester.element(find.byKey(HomeKey.transitDetailInterpretation)),
+        )!;
+        expect(reading, contains(l10n.transitDetailFocusMoon));
+        expect(reading, contains(l10n.transitDetailFocusMercury));
         expect(reading, isNot(contains('This could be a chance to notice')));
         expect(reading.toLowerCase(), isNot(contains('western')));
         expect(reading.toLowerCase(), isNot(contains('drishti')));
@@ -631,14 +639,14 @@ void main() {
               find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
             )
             .data,
-        "Moon's 7th aspect on Mercury",
+        "Moon's 7th Drishti to Mercury",
       );
       expect(
         tester
             .widget<Text>(find.byKey(HomeKey.transitAspectCardTitle(sextileId)))
             .data,
         // The regression this guards: naive interpolation renders "3th".
-        startsWith("Mars's 3rd aspect on"),
+        startsWith("Mars's 3rd Drishti to"),
       );
       expect(
         tester
@@ -734,7 +742,7 @@ void main() {
               find.byKey(HomeKey.transitAspectCardTitle(oppositionId)),
             )
             .data,
-        'Mặt Trăng chiếu Sao Thủy theo góc chiếu thứ 7',
+        'Mặt Trăng chiếu Drishti thứ 7 tới Sao Thủy',
       );
       expect(
         tester

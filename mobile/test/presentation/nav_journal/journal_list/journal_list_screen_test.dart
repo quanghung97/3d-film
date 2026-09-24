@@ -408,6 +408,15 @@ void main() {
 }
 
 final class _FakeJournalRepository implements IJournalRepository {
+  @override
+  void clearLease() {}
+
+  @override
+  Future<DateTime> keepalive() async => DateTime.now().toUtc();
+
+  @override
+  Future<void> lock() async {}
+
   _FakeJournalRepository({
     this.entriesPage1,
     this.entriesError,

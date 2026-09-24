@@ -16,9 +16,10 @@ import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
 /// Explains reset recovery before pushing the dedicated reauthentication screen.
 class JournalPinForgotView extends StatelessWidget {
-  const JournalPinForgotView({required this.state, super.key});
+  const JournalPinForgotView({required this.state, this.inTab = false, super.key});
 
   final JournalGateReauth state;
+  final bool inTab;
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +116,9 @@ class JournalPinForgotView extends StatelessWidget {
           right: 0,
           child: AppBarWrapper(
             backButtonKey: NavJournalKey.pinBackButton,
-            onBack: () => context.pop(false),
+            onBack: () => inTab
+                ? Navigator.of(context).pop(false)
+                : context.pop(false),
             title: '',
           ),
         ),

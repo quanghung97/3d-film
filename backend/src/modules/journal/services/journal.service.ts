@@ -1,4 +1,5 @@
 import { JournalPinReauthService } from './journal-pin-reauth.service';
+import { JournalLeaseService } from './journal-lease.service';
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { UniqueConstraintViolationException } from '@mikro-orm/core';
@@ -13,7 +14,6 @@ import {
   JOURNAL_PIN_MAX_WRONG_ATTEMPTS,
   JOURNAL_PIN_LOCK_DURATION_MS,
   JOURNAL_REAUTH_WINDOW_MS,
-  JOURNAL_UNLOCK_IDLE_MS,
 } from '../constants';
 import type {
   CalendarDayDto,
@@ -45,12 +45,13 @@ export class JournalService {
     private readonly em: EntityManager,
     private readonly hashService: HashService,
     private readonly pinReauth: JournalPinReauthService,
+    private readonly lease: JournalLeaseService,
   ) {}
 
   // ── PIN management ────────────────────────────────────────────────────────
 
   /** POST /journal/pin — set a PIN for the first time (hashed, never plaintext). */
-  async setPin(userId: string, dto: SetPinDto): Promise<{ set: true }> {
+  async setPin(userId: string, dto: SetPinDto, sid?: string): Promise<{ set: true; leaseId: string }> {
     const user = await this.requireUser(userId);
     if (user.journalPinHash) {
       throw new AppException('VAL-001', 400, {
@@ -60,39 +61,35 @@ export class JournalService {
     if (dto.pin !== dto.confirmPin) {
       throw new AppException('VAL-001', 400, { reason: 'pin_mismatch' });
     }
+    const family = await this.lease.familyId(userId, sid);
     user.journalPinHash = await this.hashService.hashPassword(dto.pin);
     user.journalPinLockedUntil = undefined;
-    // HIGH-08: setting a PIN for the first time immediately grants a sliding
-    // unlock window — otherwise the client would have to unlock() again right
-    // after setPin() before any CRUD call would succeed.
-    user.journalPinUnlockedUntil = new Date(
-      Date.now() + JOURNAL_UNLOCK_IDLE_MS,
-    );
     user.journalPinWrongAttempts = 0;
     await this.em.flush();
-    return { set: true };
+    return { set: true, ...(await this.lease.grantForFamily(userId, family)) };
   }
 
   /** GET /journal/pin/status — report gate state without reading journal data. */
-  async getPinStatus(userId: string): Promise<JournalPinStatusDto> {
+  async getPinStatus(userId: string, sid?: string): Promise<JournalPinStatusDto> {
     const user = await this.requireUser(userId);
     const set = Boolean(user.journalPinHash);
     const locked = set && this.isLocked(user);
     const lockedUntil = locked
       ? (user.journalPinLockedUntil?.toISOString() ?? null)
       : null;
-    const unlocked =
-      set &&
-      !locked &&
-      !!user.journalPinUnlockedUntil &&
-      user.journalPinUnlockedUntil.getTime() > Date.now();
+    const lease = set && !locked
+      ? await this.lease.status(userId, sid)
+      : { unlocked: false, leaseId: null, unlockedUntil: null };
 
-    return { set, unlocked, lockedUntil };
+    return { set, ...lease, lockedUntil };
   }
 
   /** Reset consumes the proof and updates the PIN in one conditional write. */
-  async resetPin(userId: string, dto: ResetPinDto): Promise<{ reset: true }> {
+  async resetPin(userId: string, dto: ResetPinDto, sid?: string): Promise<{ reset: true; leaseId: string }> {
+    const user = await this.requireUser(userId);
+    if (this.isLocked(user)) throw this.lockedException(user);
     const stamp = this.pinReauth.verify(dto.resetToken, userId);
+    const family = await this.lease.familyId(userId, sid);
     if (dto.pin !== dto.confirmPin) {
       throw new AppException('VAL-001', 400, { reason: 'pin_mismatch' });
     }
@@ -115,13 +112,13 @@ export class JournalService {
         journalReauthAt: null,
         journalPinLockedUntil: null,
         journalPinWrongAttempts: 0,
-        journalPinUnlockedUntil: new Date(Date.now() + JOURNAL_UNLOCK_IDLE_MS),
+        journalPinUnlockedUntil: null,
       },
     );
     if (updated !== 1) {
       throw new AppException('AUTH-003', 403, { reason: 'reauth_required' });
     }
-    return { reset: true };
+    return { reset: true, ...(await this.lease.grantForFamily(userId, family)) };
   }
 
   /**
@@ -132,9 +129,8 @@ export class JournalService {
    * PIN-guessing surface and shares `unlock()`'s lockout budget via
    * `registerWrongPin()`.
    *
-   * Deliberately does NOT touch `journalPinUnlockedUntil` (S-07-01 §4a):
-   * changing a PIN is not a re-authentication, so the session the user is
-   * already in continues exactly as it was.
+   * Deliberately does NOT renew or revoke a family lease (S-07-01 §4a):
+   * changing a PIN is not an unlock, so an existing lease continues as it was.
    */
   async changePin(
     userId: string,
@@ -174,7 +170,7 @@ export class JournalService {
   }
 
   /** POST /journal/unlock — unlock the journal session with the PIN. */
-  async unlock(userId: string, dto: UnlockDto): Promise<{ unlocked: true }> {
+  async unlock(userId: string, dto: UnlockDto, sid?: string): Promise<{ unlocked: true; leaseId: string }> {
     const user = await this.requireUser(userId);
     if (!user.journalPinHash) {
       throw new AppException('VAL-001', 400, {
@@ -193,15 +189,28 @@ export class JournalService {
       await this.registerWrongPin(user, 'wrong_pin');
     }
 
-    // Correct PIN — clear any accumulated attempts and grant a sliding unlock
-    // window (HIGH-08). Every journal CRUD call re-slides this forward via
-    // assertUnlocked(); 15 idle minutes re-locks the journal.
+    const family = await this.lease.familyId(userId, sid);
     user.journalPinWrongAttempts = 0;
-    user.journalPinUnlockedUntil = new Date(
-      Date.now() + JOURNAL_UNLOCK_IDLE_MS,
-    );
     await this.em.flush();
-    return { unlocked: true };
+    return { unlocked: true, ...(await this.lease.grantForFamily(userId, family)) };
+  }
+
+  async keepalive(userId: string, sid: string | undefined, leaseId: string) {
+    const user = await this.requireUser(userId);
+    if (!user.journalPinHash) {
+      throw new AppException('VAL-001', 400, { reason: 'journal_pin_required' });
+    }
+    if (this.isLocked(user)) throw this.lockedException(user);
+    return this.lease.assertAndSlide(userId, sid, leaseId);
+  }
+
+  async lock(userId: string, sid: string | undefined, leaseId: string) {
+    const user = await this.requireUser(userId);
+    if (!user.journalPinHash) {
+      throw new AppException('VAL-001', 400, { reason: 'journal_pin_required' });
+    }
+    if (this.isLocked(user)) throw this.lockedException(user);
+    return this.lease.lock(userId, sid, leaseId);
   }
 
   // ── Entry CRUD ─────────────────────────────────────────────────────────────
@@ -210,9 +219,11 @@ export class JournalService {
   async createEntry(
     userId: string,
     dto: CreateJournalEntryDto,
+    sid?: string,
+    leaseId?: string,
   ): Promise<JournalEntryDto> {
     const user = await this.requireUser(userId);
-    await this.assertUnlocked(user);
+    await this.assertUnlocked(user, sid, leaseId);
 
     // REQ-JOUR-03 — server owns the timestamp; reject a past client value.
     const now = new Date();
@@ -255,9 +266,11 @@ export class JournalService {
   async getEntries(
     userId: string,
     query: ListJournalEntriesQueryDto,
+    sid?: string,
+    leaseId?: string,
   ): Promise<PaginatedResponseDto<JournalEntryDto>> {
     const user = await this.requireUser(userId);
-    await this.assertUnlocked(user);
+    await this.assertUnlocked(user, sid, leaseId);
 
     const where: Record<string, unknown> = { userId };
     if (query.day) {
@@ -300,9 +313,11 @@ export class JournalService {
   async getCalendarMonth(
     userId: string,
     query: CalendarMonthQueryDto,
+    sid?: string,
+    leaseId?: string,
   ): Promise<CalendarDayDto[]> {
     const user = await this.requireUser(userId);
-    await this.assertUnlocked(user);
+    await this.assertUnlocked(user, sid, leaseId);
 
     const [year, month] = query.month.split('-').map(Number);
     const start = new Date(Date.UTC(year, month - 1, 1));
@@ -342,9 +357,11 @@ export class JournalService {
     userId: string,
     id: string,
     dto: UpdateJournalEntryDto,
+    sid?: string,
+    leaseId?: string,
   ): Promise<JournalEntryDto> {
     const user = await this.requireUser(userId);
-    await this.assertUnlocked(user);
+    await this.assertUnlocked(user, sid, leaseId);
 
     const entry = await this.em.findOne(JournalEntry, { id, userId });
     if (!entry) {
@@ -360,9 +377,9 @@ export class JournalService {
   }
 
   /** DELETE /journal/entries/:id — HARD delete (no undo). */
-  async deleteEntry(userId: string, id: string): Promise<{ deleted: true }> {
+  async deleteEntry(userId: string, id: string, sid?: string, leaseId?: string): Promise<{ deleted: true }> {
     const user = await this.requireUser(userId);
-    await this.assertUnlocked(user);
+    await this.assertUnlocked(user, sid, leaseId);
 
     // MED-17: the entry delete + the day's has_journal clear commit
     // atomically — a failure between the two must not leave has_journal=true
@@ -406,9 +423,11 @@ export class JournalService {
   async setAiOptin(
     userId: string,
     dto: SetAiOptinDto,
+    sid?: string,
+    leaseId?: string,
   ): Promise<{ journalAiOptin: boolean }> {
     const user = await this.requireUser(userId);
-    await this.assertUnlocked(user);
+    await this.assertUnlocked(user, sid, leaseId);
     user.journalAiOptin = dto.enabled;
     await this.em.flush();
     return { journalAiOptin: user.journalAiOptin };
@@ -474,14 +493,8 @@ export class JournalService {
     });
   }
 
-  /**
-   * HIGH-08: "PIN is set" and "journal is unlocked" are different states — a
-   * set PIN with no active session must NOT grant CRUD access. Requires an
-   * unexpired journalPinUnlockedUntil (granted by unlock()/setPin()/resetPin()),
-   * then slides the window forward another JOURNAL_UNLOCK_IDLE_MS so continued
-   * activity keeps the session alive.
-   */
-  private async assertUnlocked(user: User): Promise<void> {
+  /** Journal content requires the exact active family lease from the caller. */
+  private async assertUnlocked(user: User, sid?: string, leaseId?: string): Promise<void> {
     if (!user.journalPinHash) {
       throw new AppException('VAL-001', 400, {
         reason: 'journal_pin_required',
@@ -494,23 +507,7 @@ export class JournalService {
     if (this.isLocked(user)) {
       throw this.lockedException(user);
     }
-    const unlocked =
-      !!user.journalPinUnlockedUntil &&
-      user.journalPinUnlockedUntil.getTime() > Date.now();
-    if (!unlocked) {
-      // AUTH-013, deliberately NOT AUTH-001. The mobile TokenInterceptor
-      // force-logs-out the whole app on AUTH-001
-      // (AppErrorCodeConstants.requiresForceLogout), because that code means
-      // "this session is dead". A journal that idled past its 15-minute
-      // window is an ordinary re-lock: the session is perfectly valid and the
-      // user only needs to re-enter the PIN. Reusing AUTH-001 here would
-      // eject them from the entire app instead.
-      throw new AppException('AUTH-013', 401);
-    }
-    user.journalPinUnlockedUntil = new Date(
-      Date.now() + JOURNAL_UNLOCK_IDLE_MS,
-    );
-    await this.em.flush();
+    await this.lease.assertAndSlide(user.id, sid, leaseId ?? '');
   }
 
   private async requireUser(userId: string): Promise<User> {

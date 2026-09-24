@@ -37,13 +37,13 @@ class JournalChangePinBloc
   /// types anything.
   ///
   /// `getPinStatus` reports a lockout without requiring journal content access.
-  /// Any other status is ignored: this screen's job is the PIN, and a missing
-  /// PIN or an expired unlock window are both fine here (a PIN can be changed
-  /// while the reading session has idled out).
+  /// A missing PIN opens setup rather than a change-PIN keypad. An expired
+  /// unlock window still permits changing an existing PIN.
   Future<void> _onStarted(
     JournalChangePinStarted event,
     Emitter<JournalChangePinState> emit,
   ) async {
+    emit(state.copyWith(probing: true, statusFailed: false));
     try {
       final status = await _repository.getPinStatus();
       if (emit.isDone) return;
@@ -51,11 +51,11 @@ class JournalChangePinBloc
       if (lockedUntil != null) {
         _startLockCountdown(lockedUntil, emit);
       } else {
-        emit(state.copyWith(probing: false));
+        emit(state.copyWith(probing: false, needsSetup: !status.set));
       }
     } on ApiException {
       if (emit.isDone) return;
-      emit(state.copyWith(probing: false));
+      emit(state.copyWith(probing: false, statusFailed: true));
     }
   }
 
@@ -126,7 +126,14 @@ class JournalChangePinBloc
     // A submit in flight owns the whole screen: further keypresses must not
     // start another step or fire a second request. The opening probe is the
     // same — until it answers, a locked journal would refuse anything typed.
-    if (state.probing || state.submitting || state.isSuccess) return;
+    if (state.probing ||
+        state.statusFailed ||
+        state.needsSetup ||
+        state.isLocked ||
+        state.submitting ||
+        state.isSuccess) {
+      return;
+    }
     if (state.pin.length >= _pinLength) return;
 
     final pin = state.pin + event.digit.toString();

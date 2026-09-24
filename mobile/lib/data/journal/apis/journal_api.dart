@@ -1,5 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:lifelight/data/journal/models/requests/reauth_pin_request.dart';
+import 'package:lifelight/data/journal/models/requests/journal_lease_request.dart';
+import 'package:lifelight/data/journal/models/responses/journal_keepalive_response.dart';
+import 'package:lifelight/data/journal/models/responses/journal_lock_response.dart';
 import 'package:lifelight/data/journal/models/responses/journal_pin_reauth_response.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/dio_scope.dart';
@@ -45,6 +48,18 @@ abstract class JournalApi {
   @POST('/journal/unlock')
   Future<ApiResponse<JournalUnlockResponse>> unlock(
     @Body() UnlockRequest request,
+  );
+
+  /// Re-locks the current journal lease.
+  @POST('/journal/lock')
+  Future<ApiResponse<JournalLockResponse>> lock(
+    @Body() JournalLeaseRequest request,
+  );
+
+  /// Slides the current journal lease expiry by 60 idle minutes.
+  @POST('/journal/keepalive')
+  Future<ApiResponse<JournalKeepaliveResponse>> keepalive(
+    @Body() JournalLeaseRequest request,
   );
 
   /// Issues an isolated proof without creating or replacing an auth session.

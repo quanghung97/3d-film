@@ -15,21 +15,22 @@ void main() {
     );
   });
 
-  test('vedic mode resolves to the red vedic background', () {
+  test('vedic mode shares the onboarding starfield background', () {
     final assets = AppThemeAssets.forMode(AstrologyMode.vedic);
 
+    // Both Figma columns now bind the same full-bleed background; the modes
+    // diverge on the rectification illustration below, not on this. The
+    // separate `image_vedic_background` asset is consequently unreferenced.
     expect(
       assets.backgroundImage.path,
-      Assets.images.imageVedicBackground.path,
+      Assets.images.imageOnboardingBackground.path,
     );
   });
 
-  test('the two modes resolve to different backgrounds', () {
+  test('the two modes share one background', () {
     expect(
       AppThemeAssets.forMode(AstrologyMode.western).backgroundImage.path,
-      isNot(
-        AppThemeAssets.forMode(AstrologyMode.vedic).backgroundImage.path,
-      ),
+      AppThemeAssets.forMode(AstrologyMode.vedic).backgroundImage.path,
     );
   });
 

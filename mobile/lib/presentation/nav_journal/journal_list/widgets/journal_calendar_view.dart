@@ -7,7 +7,6 @@ import 'package:lifelight/common/widgets/loading/app_circular_progress.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_entry_list_card.dart';
-import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_list_empty_state.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/widgets/journal_load_failed.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -30,7 +29,6 @@ class JournalCalendarView extends StatelessWidget {
     required this.onRetryCalendar,
     required this.onPrevMonth,
     required this.onNextMonth,
-    required this.gotToJournalCompose,
     super.key,
   });
 
@@ -44,7 +42,6 @@ class JournalCalendarView extends StatelessWidget {
   final VoidCallback onRetryCalendar;
   final VoidCallback onPrevMonth;
   final VoidCallback onNextMonth;
-  final VoidCallback gotToJournalCompose;
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +99,20 @@ class JournalCalendarView extends StatelessWidget {
     );
   }
 
+  /// Figma `341:10344` labels the selected day above its entries
+  /// (`date-preview-section` y=606, card at y=638 — a 32dp gap). Shared by the
+  /// populated and empty branches so both carry the same heading.
+  Widget _dayLabel(BuildContext context, AppColors colors) => Text(
+    selectedDay!.toStringWithPattern(
+      locale: Localizations.localeOf(context),
+      patterns: 'MMM d, yyyy',
+    ),
+    key: NavJournalKey.calendarDayLabel,
+    style: context.textTheme.body.text4Medium.copyWith(
+      color: colors.text.base.white,
+    ),
+  );
+
   Widget _buildDayEntries(
     BuildContext context,
     AppLocalizations l10n,
@@ -123,29 +134,30 @@ class JournalCalendarView extends StatelessWidget {
       );
     }
     if (dayEntries.isEmpty) {
-      return JournalListEmptyState(
-        title: l10n.journalEmptyTitle,
-        description: l10n.journalEmptyDescription,
-        ctaLabel: l10n.journalEmptyCta,
-        onCta: gotToJournalCompose,
-        showMainImage: false,
+      // Named for the selected day, not the whole journal: the generic
+      // "your journal is waiting" copy reads as though nothing was ever
+      // written, which is wrong — and alarming — for a user who has entries
+      // on other days and simply tapped a quiet one.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _dayLabel(context, colors),
+          SizedBox(height: AppSpacing.md),
+          Text(
+            l10n.journalCalendarDayEmpty,
+            key: NavJournalKey.calendarDayEntriesEmpty,
+            style: context.textTheme.body.text4.copyWith(
+              color: colors.text.base.white,
+            ),
+          ),
+          SizedBox(height: AppSpacing.xl),
+        ],
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Figma `341:10344` labels the selected day above its entries
-        // (`date-preview-section` y=606, card at y=638 — a 32dp gap).
-        Text(
-          selectedDay!.toStringWithPattern(
-            locale: Localizations.localeOf(context),
-            patterns: 'MMM d, yyyy',
-          ),
-          key: NavJournalKey.calendarDayLabel,
-          style: context.textTheme.body.text4Medium.copyWith(
-            color: colors.text.base.white,
-          ),
-        ),
+        _dayLabel(context, colors),
         // Figma: the label ends at y=626 and the card starts at y=638.
         SizedBox(height: AppSpacing.md),
         for (final entry in dayEntries) ...[

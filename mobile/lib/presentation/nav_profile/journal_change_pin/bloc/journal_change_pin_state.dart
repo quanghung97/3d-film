@@ -23,6 +23,8 @@ enum JournalChangePinError {
 class JournalChangePinState {
   const JournalChangePinState({
     this.probing = true,
+    this.statusFailed = false,
+    this.needsSetup = false,
     this.step = JournalChangePinStep.current,
     this.pin = '',
     this.currentPin = '',
@@ -40,6 +42,12 @@ class JournalChangePinState {
   /// Starts true so the keypad never renders first: showing it and then
   /// swapping it for a countdown reads as the screen changing its mind.
   final bool probing;
+
+  /// The opening status request failed; no PIN may be entered until a retry succeeds.
+  final bool statusFailed;
+
+  /// The journal has no PIN to change, so the gate must set one instead.
+  final bool needsSetup;
 
   /// The step being collected now.
   final JournalChangePinStep step;
@@ -73,6 +81,8 @@ class JournalChangePinState {
 
   JournalChangePinState copyWith({
     bool? probing,
+    bool? statusFailed,
+    bool? needsSetup,
     JournalChangePinStep? step,
     String? pin,
     String? currentPin,
@@ -87,6 +97,8 @@ class JournalChangePinState {
     bool clearLock = false,
   }) => JournalChangePinState(
     probing: probing ?? this.probing,
+    statusFailed: statusFailed ?? this.statusFailed,
+    needsSetup: needsSetup ?? this.needsSetup,
     step: step ?? this.step,
     pin: pin ?? this.pin,
     currentPin: currentPin ?? this.currentPin,

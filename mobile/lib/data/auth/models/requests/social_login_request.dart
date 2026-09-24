@@ -7,10 +7,20 @@ part 'social_login_request.g.dart';
 @freezed
 abstract class SocialLoginRequest with _$SocialLoginRequest {
   const factory SocialLoginRequest({
+    /// OAuth provider used for this sign-in (for example, `google` or `apple`).
     required String provider,
+
+    /// Identity token issued by the provider, encoded as `id_token`.
     @JsonKey(name: 'id_token') required String idToken,
+
+    /// Preferred language code for this session.
     required String language,
+
+    /// Optional IANA timezone of the client; null when unavailable.
     String? timezone,
+
+    /// Persistent per-installation UUID, sent as `installationId` when set.
+    @JsonKey(includeIfNull: false) String? installationId,
 
     /// One-time provider authorization code (Google `serverAuthCode`, Apple
     /// `authorizationCode`). The backend exchanges it server-side for a
@@ -37,6 +47,7 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
     required String idToken,
     String language = 'en',
     String? timezone,
+    String? installationId,
     String? authorizationCode,
     String? fullName,
   }) => SocialLoginRequest(
@@ -44,6 +55,7 @@ abstract class SocialLoginRequest with _$SocialLoginRequest {
     idToken: idToken,
     language: language,
     timezone: timezone,
+    installationId: installationId,
     authorizationCode: authorizationCode,
     fullName: fullName,
   );

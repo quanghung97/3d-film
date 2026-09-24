@@ -24,31 +24,37 @@ import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 /// matching the rest of the app's screens — this widget only reads it, so
 /// it can be tested with `BlocProvider.value` and a fake bloc.
 class JournalPinScreen extends StatelessWidget {
-  const JournalPinScreen({this.fromSettings = false, super.key});
+  const JournalPinScreen({
+    this.fromSettings = false,
+    this.inTab = false,
+    super.key,
+  });
 
   final bool fromSettings;
+  final bool inTab;
 
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<JournalGateBloc, JournalGateState>(
       listener: (context, state) {
         if (state is JournalGateReauth) {
-          AppLoading.dismiss(context);
+          if (!inTab) AppLoading.dismiss(context);
           return;
         }
-        if (state.isSubmitting) {
-          AppLoading.show();
-        } else {
-          AppLoading.dismiss(context);
-
-          if (state.hasError) {
-            AppToast.show(
-              message: state.error == null
-                  ? l10n.somethingWentWrong
-                  : _errorMessage(state.error!),
-              type: AppToastType.error,
-            );
+        if (!inTab) {
+          if (state.isSubmitting) {
+            AppLoading.show();
+          } else {
+            AppLoading.dismiss(context);
           }
+        }
+        if (!state.isSubmitting && state.hasError) {
+          AppToast.show(
+            message: state.error == null
+                ? l10n.somethingWentWrong
+                : _errorMessage(state.error!),
+            type: AppToastType.error,
+          );
         }
 
         if (state is JournalGateSuccess) {
@@ -71,7 +77,11 @@ class JournalPinScreen extends StatelessWidget {
           });
         }
         if (state is JournalGateUnlocked && Navigator.of(context).canPop()) {
-          context.pop();
+          if (inTab) {
+            Navigator.of(context).pop(true);
+          } else {
+            context.pop();
+          }
         }
       },
       builder: (context, state) {
@@ -89,9 +99,10 @@ class JournalPinScreen extends StatelessWidget {
                   ),
                 ),
                 child: switch (state) {
-                  JournalGateLocked() => JournalPinLockedView(state: state),
-                  JournalGateReauth() => JournalPinForgotView(state: state),
+                  JournalGateLocked() => JournalPinLockedView(state: state, inTab: inTab),
+                  JournalGateReauth() => JournalPinForgotView(state: state, inTab: inTab),
                   JournalGateNeedSetPin() => JournalPinEntryView(
+                    inTab: inTab,
                     title: l10n.journalPinSetupTitle,
                     description: l10n.journalPinSetupDescription,
                     pin: state.pin,
@@ -100,6 +111,7 @@ class JournalPinScreen extends StatelessWidget {
                     showHint: true,
                   ),
                   JournalGateConfirmPin() => JournalPinEntryView(
+                    inTab: inTab,
                     title: l10n.journalPinConfirmTitle,
                     description: l10n.journalPinConfirmDescription,
                     pin: state.pin,
@@ -108,6 +120,7 @@ class JournalPinScreen extends StatelessWidget {
                     showHint: false,
                   ),
                   JournalGateNeedUnlock() => JournalPinEntryView(
+                    inTab: inTab,
                     appBarTitle: l10n.journalSecureLedgerTitle,
                     title: l10n.journalEnterPinTitle,
                     description: l10n.journalEnterPinDescription,
@@ -123,6 +136,23 @@ class JournalPinScreen extends StatelessWidget {
                   JournalGateUnlocked() => const SizedBox.expand(),
                 },
               ),
+              if (inTab && (state.isSubmitting || state is JournalGateChecking))
+                const Positioned.fill(
+                  child: ColoredBox(
+                    color: Color(0xCC000000),
+                    child: Center(child: AppCircularProgress(size: 28)),
+                  ),
+                ),
+              if (inTab && state is JournalGateNetworkError)
+                Center(
+                  child: TextButton(
+                    key: NavJournalKey.listRetryButton,
+                    onPressed: () => context.read<JournalGateBloc>().add(
+                      const JournalGateEvent.started(requirePin: true),
+                    ),
+                    child: Text(l10n.journalRetryCta),
+                  ),
+                ),
             ],
           ),
         );

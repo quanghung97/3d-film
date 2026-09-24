@@ -358,12 +358,17 @@ abstract final class AppErrorCodeConstants {
   /// Deliberately excluded even though they can arrive with a 401:
   /// - [accessRestricted] (`AUTH-003`) reports an onboarding/entitlement
   ///   restriction, not a dead session.
+  /// - [journalUnlockRequired] (`AUTH-013`) only requires the journal PIN.
   /// - [internalServerError] (`SRV-001`) is the backend's fallback code and is
   ///   documented as an unreliable authentication signal.
   ///
-  /// Signing the user out for either would evict a perfectly valid session.
+  /// Signing the user out for these would evict a perfectly valid session.
   static bool requiresForceLogout(String? code) =>
-      code == null || code == invalidSession || code == invalidRefreshToken;
+      code == null ||
+      code == invalidSession ||
+      code == invalidRefreshToken ||
+      code == sessionRevoked ||
+      code == refreshTokenReuse;
 
   /// Returns whether [code] indicates that Premium access is required.
   static bool isPremiumRequired(String? code) => code == premiumRequired;

@@ -35,8 +35,13 @@ class JournalChangePinScreen extends StatelessWidget {
     return BlocConsumer<JournalChangePinBloc, JournalChangePinState>(
       listenWhen: (previous, current) =>
           previous.submitting != current.submitting ||
-          previous.isSuccess != current.isSuccess,
+          previous.isSuccess != current.isSuccess ||
+          previous.needsSetup != current.needsSetup,
       listener: (context, state) {
+        if (state.needsSetup) {
+          context.pushReplacement(Routes.journalPin);
+          return;
+        }
         if (state.submitting) {
           AppLoading.show();
         } else {
@@ -75,6 +80,31 @@ class JournalChangePinScreen extends StatelessWidget {
                       // The probe decides between a keypad and a countdown.
                       // Rendering the keypad first and swapping it out reads
                       // as the screen changing its mind.
+                      ? const Center(child: AppCircularProgress(size: 28))
+                      : state.statusFailed
+                      ? Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                l10n.apiErrorGeneric,
+                                key: NavProfileKey.changePinStatusError,
+                                textAlign: TextAlign.center,
+                                style: context.textTheme.body.text4.copyWith(
+                                  color: context.appColors.text.base.white,
+                                ),
+                              ),
+                              TextButton(
+                                key: NavProfileKey.changePinStatusRetry,
+                                onPressed: () => bloc.add(
+                                  const JournalChangePinEvent.started(),
+                                ),
+                                child: Text(l10n.journalRetryCta),
+                              ),
+                            ],
+                          ),
+                        )
+                      : state.needsSetup
                       ? const Center(child: AppCircularProgress(size: 28))
                       : state.isLocked
                       // A running lockout refuses `changePin` outright, so the

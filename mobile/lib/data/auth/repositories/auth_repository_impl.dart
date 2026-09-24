@@ -1,5 +1,8 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/storage/installation_id.dart';
+import 'package:lifelight/core/storage/secure_store.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/auth/apis/auth_api.dart';
 import 'package:lifelight/data/auth/models/requests/social_login_request.dart';
@@ -8,9 +11,13 @@ import 'package:lifelight/domain/auth/i_auth_repository.dart';
 
 @LazySingleton(as: IAuthRepository)
 class AuthRepositoryImpl implements IAuthRepository {
-  AuthRepositoryImpl(this._api);
+  AuthRepositoryImpl(this._api, [InstallationId? installationId])
+    : _installationId =
+          installationId ??
+          InstallationId(FlutterSecureStore(const FlutterSecureStorage()));
 
   final AuthApi _api;
+  final InstallationId _installationId;
 
   @override
   Future<AuthSessionEntity> loginWithSocial({
@@ -28,6 +35,7 @@ class AuthRepositoryImpl implements IAuthRepository {
           idToken: idToken,
           language: language,
           timezone: timezone,
+          installationId: await _installationId.get(),
           authorizationCode: authorizationCode,
           fullName: fullName,
         ),
@@ -37,7 +45,6 @@ class AuthRepositoryImpl implements IAuthRepository {
       throw ApiException.error(e, st);
     }
   }
-
 
   @override
   Future<void> logout() async {

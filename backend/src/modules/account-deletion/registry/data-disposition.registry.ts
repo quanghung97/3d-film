@@ -196,6 +196,13 @@ export const DATA_DISPOSITION_REGISTRY: readonly DataDispositionEntry[] = [
 
   // ── Step 4: journal ──
   {
+    table: 'journal_leases',
+    disposition: DataDisposition.DELETE,
+    locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },
+    phase: PurgePhase.JOURNAL,
+    phaseOrder: 0,
+  },
+  {
     table: 'journal_entries',
     disposition: DataDisposition.DELETE,
     locatedBy: { kind: LocatedByKind.DIRECT_COLUMN, detail: 'user_id' },

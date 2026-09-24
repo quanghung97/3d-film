@@ -139,7 +139,6 @@ class _JournalListScreenState extends State<JournalListScreen> {
                       bloc.add(const JournalListEvent.calendarMonthChanged(-1)),
                   onNextMonth: () =>
                       bloc.add(const JournalListEvent.calendarMonthChanged(1)),
-                  gotToJournalCompose: _gotToJournalCompose,
                 ),
               },
             ),

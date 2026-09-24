@@ -10,6 +10,9 @@ abstract class JournalPinResetResponse with _$JournalPinResetResponse {
     /// Always `true` on a 200 response under `reset`; a locked journal
     /// never reaches this shape (the envelope's `success` is false instead).
     required bool reset,
+
+    /// Opaque UUID for the newly granted journal lease; optional for older servers.
+    String? leaseId,
   }) = _JournalPinResetResponse;
 
   factory JournalPinResetResponse.fromJson(Map<String, dynamic> json) =>

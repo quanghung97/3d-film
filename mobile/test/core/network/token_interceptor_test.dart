@@ -46,6 +46,179 @@ void main() {
 
   group('force-logout gating', () {
     test(
+      'an in-flight AUTH-009 from before refresh retries with the new token',
+      () async {
+        final staleRequestStarted = Completer<void>();
+        final releaseStaleResponse = Completer<void>();
+        final expiredCodes = <String?>[];
+        final store = _MemorySecureStore({
+          TokenInterceptor.accessTokenKey: 'old-access',
+          TokenInterceptor.refreshTokenKey: 'old-refresh',
+        });
+        final appAdapter = _Adapter((options, _) async {
+          if (options.path == '/slow' &&
+              options.headers['Authorization'] == 'Bearer old-access') {
+            staleRequestStarted.complete();
+            await releaseStaleResponse.future;
+            return _jsonResponse({'code': 'AUTH-009'}, 401);
+          }
+          if (options.headers['Authorization'] == 'Bearer old-access') {
+            return _jsonResponse({'code': 'AUTH-001'}, 401);
+          }
+          return _jsonResponse({'ok': true}, 200);
+        });
+        final refreshAdapter = _Adapter(
+          (_, _) => _jsonResponse(_refreshEnvelope(), 200),
+        );
+        final appDio = Dio()..httpClientAdapter = appAdapter;
+        final refreshDio = Dio()..httpClientAdapter = refreshAdapter;
+        appDio.interceptors.add(
+          _interceptor(
+            dio: appDio,
+            refreshDio: refreshDio,
+            store: store,
+            expiredCodes: expiredCodes,
+          ),
+        );
+
+        final slow = appDio.get<Map<String, dynamic>>('/slow');
+        await staleRequestStarted.future;
+        final rotated = await appDio.get<Map<String, dynamic>>('/rotate');
+        expect(rotated.data, {'ok': true});
+        releaseStaleResponse.complete();
+        final response = await slow;
+
+        expect(response.data, {'ok': true});
+        expect(refreshAdapter.calls, 1);
+        expect(expiredCodes, isEmpty);
+        expect(store.values[TokenInterceptor.accessTokenKey], 'new-access');
+        expect(store.values[TokenInterceptor.refreshTokenKey], 'new-refresh');
+      },
+    );
+
+    test(
+      'AUTH-010 remains terminal even after the access token changes',
+      () async {
+        final expiredCodes = <String?>[];
+        final store = _MemorySecureStore({
+          TokenInterceptor.accessTokenKey: 'old-access',
+          TokenInterceptor.refreshTokenKey: 'old-refresh',
+        });
+        final refreshAdapter = _Adapter(
+          (_, _) => _jsonResponse(_refreshEnvelope(), 200),
+        );
+        final appDio = Dio()
+          ..httpClientAdapter = _Adapter((options, _) {
+            store.values[TokenInterceptor.accessTokenKey] = 'new-access';
+            return _jsonResponse({'code': 'AUTH-010'}, 401);
+          });
+        final refreshDio = Dio()..httpClientAdapter = refreshAdapter;
+        appDio.interceptors.add(
+          _interceptor(
+            dio: appDio,
+            refreshDio: refreshDio,
+            store: store,
+            expiredCodes: expiredCodes,
+          ),
+        );
+
+        await expectLater(
+          appDio.get<dynamic>('/protected'),
+          throwsA(isA<DioException>()),
+        );
+
+        expect(refreshAdapter.calls, 0);
+        expect(expiredCodes, ['AUTH-010']);
+        expect(store.values[TokenInterceptor.accessTokenKey], isNull);
+        expect(store.values[TokenInterceptor.refreshTokenKey], isNull);
+      },
+    );
+    for (final code in [
+      AppErrorCodeConstants.sessionRevoked,
+      AppErrorCodeConstants.refreshTokenReuse,
+    ]) {
+      test(
+        '$code immediately revokes the session without refreshing',
+        () async {
+          final expiredCodes = <String?>[];
+          final store = _MemorySecureStore({
+            TokenInterceptor.accessTokenKey: 'old-access',
+            TokenInterceptor.refreshTokenKey: 'old-refresh',
+            'app.installation_id': 'persistent-installation',
+          });
+          final refreshAdapter = _Adapter(
+            (_, _) => _jsonResponse(_refreshEnvelope(), 200),
+          );
+          final appDio = Dio()
+            ..httpClientAdapter = _Adapter(
+              (_, _) => _jsonResponse({'error': 'revoked', 'code': code}, 401),
+            );
+          final refreshDio = Dio()..httpClientAdapter = refreshAdapter;
+          appDio.interceptors.add(
+            _interceptor(
+              dio: appDio,
+              refreshDio: refreshDio,
+              store: store,
+              expiredCodes: expiredCodes,
+            ),
+          );
+
+          await expectLater(
+            appDio.get<dynamic>('/protected'),
+            throwsA(isA<DioException>()),
+          );
+
+          expect(refreshAdapter.calls, 0);
+          expect(expiredCodes, [code]);
+          expect(store.values[TokenInterceptor.accessTokenKey], isNull);
+          expect(store.values[TokenInterceptor.refreshTokenKey], isNull);
+          expect(
+            store.values['app.installation_id'],
+            'persistent-installation',
+          );
+        },
+      );
+    }
+
+    test(
+      'AUTH-013 keeps the session without refreshing or signing out',
+      () async {
+        final expiredCodes = <String?>[];
+        final store = _MemorySecureStore({
+          TokenInterceptor.accessTokenKey: 'old-access',
+          TokenInterceptor.refreshTokenKey: 'old-refresh',
+        });
+        final refreshAdapter = _Adapter(
+          (_, _) => _jsonResponse(_refreshEnvelope(), 200),
+        );
+        final appDio = Dio()
+          ..httpClientAdapter = _Adapter(
+            (_, _) => _jsonResponse({
+              'error': {'code': AppErrorCodeConstants.journalUnlockRequired},
+            }, 401),
+          );
+        final refreshDio = Dio()..httpClientAdapter = refreshAdapter;
+        appDio.interceptors.add(
+          _interceptor(
+            dio: appDio,
+            refreshDio: refreshDio,
+            store: store,
+            expiredCodes: expiredCodes,
+          ),
+        );
+
+        await expectLater(
+          appDio.get<dynamic>('/journal'),
+          throwsA(isA<DioException>()),
+        );
+
+        expect(refreshAdapter.calls, 0);
+        expect(expiredCodes, isEmpty);
+        expect(store.values[TokenInterceptor.accessTokenKey], 'old-access');
+        expect(store.values[TokenInterceptor.refreshTokenKey], 'old-refresh');
+      },
+    );
+    test(
       'clears tokens when refresh fails on a 401 without a business code',
       () async {
         final secureStore = _MemorySecureStore({
@@ -231,11 +404,9 @@ void main() {
         _swallow(appDio.get<dynamic>('/c')),
       ]);
 
-      expect(
-        expiredCodes,
-        ['AUTH-006'],
-        reason: 'one dead session must announce exactly once',
-      );
+      expect(expiredCodes, [
+        'AUTH-006',
+      ], reason: 'one dead session must announce exactly once');
     });
 
     test('cancels a request already in flight when the session dies', () async {
@@ -337,16 +508,12 @@ void main() {
 
       final response = await appDio.post<Map<String, dynamic>>(
         '/auth/social',
-        options: Options(
-          extra: const {TokenInterceptor.skipAuthKey: true},
-        ),
+        options: Options(extra: const {TokenInterceptor.skipAuthKey: true}),
       );
 
-      expect(
-        response.data,
-        {'ok': true},
-        reason: 'blocking sign-in would strand the user permanently',
-      );
+      expect(response.data, {
+        'ok': true,
+      }, reason: 'blocking sign-in would strand the user permanently');
     });
 
     test('reopens the gate once a new token is stored', () async {

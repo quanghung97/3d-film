@@ -431,6 +431,15 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> unlock({required String pin}) => throw UnimplementedError();
 
   @override
+  Future<DateTime> keepalive() => throw UnimplementedError();
+
+  @override
+  Future<void> lock() => throw UnimplementedError();
+
+  @override
+  void clearLease() {}
+
+  @override
   Future<JournalPinStatus> getPinStatus() {
     throw UnimplementedError();
   }

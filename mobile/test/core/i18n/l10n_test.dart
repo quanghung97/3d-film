@@ -16,6 +16,13 @@ void main() {
     );
 
     expect(rootNavigatorKey.currentCtx, isNotNull);
-    expect(l10n.appTitle, 'Mobile');
+    // Asserted against the bundle rather than a literal: this test is about the
+    // global getter resolving off the root navigator's context, so pinning the
+    // copy here would only break whenever the app's title is reworded.
+    final expected = AppLocalizations.of(
+      rootNavigatorKey.currentCtx,
+    )!.appTitle;
+    expect(l10n.appTitle, expected);
+    expect(l10n.appTitle, isNotEmpty);
   });
 }

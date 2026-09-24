@@ -31,9 +31,7 @@ final _locked = ApiException.fromResponse(
     message: '',
     error: ApiError(
       code: 'AUTH-004',
-      meta: {
-        'lockedUntil': DateTime.utc(2026, 9, 22, 18).toIso8601String(),
-      },
+      meta: {'lockedUntil': DateTime.utc(2026, 9, 22, 18).toIso8601String()},
     ),
   ),
 );
@@ -41,7 +39,9 @@ final _locked = ApiException.fromResponse(
 /// Taps a full 6-digit PIN on the rendered keypad.
 Future<void> _tapPin(WidgetTester tester, String pin) async {
   for (final digit in pin.split('')) {
-    await tester.tap(find.byKey(NavProfileKey.changePinDigit(int.parse(digit))));
+    await tester.tap(
+      find.byKey(NavProfileKey.changePinDigit(int.parse(digit))),
+    );
     await tester.pump();
   }
 }
@@ -221,6 +221,54 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
+  testWidgets(
+    'status failure hides the keypad and retries with localized copy',
+    (tester) async {
+      final repo = _FakeJournalRepository(statusError: _wrongCurrentPin);
+      await _pumpScreen(tester, repo: repo);
+      final l10n = _l10nOf(tester);
+
+      expect(find.byKey(NavProfileKey.changePinKeypad), findsNothing);
+      expect(find.byKey(NavProfileKey.changePinIndicator), findsNothing);
+      expect(
+        tester
+            .widget<Text>(find.byKey(NavProfileKey.changePinStatusError))
+            .data,
+        l10n.apiErrorGeneric,
+      );
+      expect(
+        (tester
+                    .widget<TextButton>(
+                      find.byKey(NavProfileKey.changePinStatusRetry),
+                    )
+                    .child
+                as Text)
+            .data,
+        l10n.journalRetryCta,
+      );
+      repo.statusError = null;
+      await tester.tap(find.byKey(NavProfileKey.changePinStatusRetry));
+      await tester.pumpAndSettle();
+
+      expect(repo.statusCalls, 2);
+      expect(find.byKey(NavProfileKey.changePinStatusError), findsNothing);
+      expect(find.byKey(NavProfileKey.changePinKeypad), findsOneWidget);
+    },
+  );
+
+  testWidgets('unset status routes to journal PIN setup without a keypad', (
+    tester,
+  ) async {
+    final repo = _FakeJournalRepository(
+      pinStatus: const JournalPinStatus(set: false, unlocked: false),
+    );
+    await _pumpScreen(tester, repo: repo);
+
+    expect(find.byKey(_pinSetupRouteKey), findsOneWidget);
+    expect(find.byKey(NavProfileKey.changePinKeypad), findsNothing);
+    expect(repo.changePinCalls, isEmpty);
+  });
+
   testWidgets('the back button leaves without calling the API', (tester) async {
     final repo = _FakeJournalRepository();
     await _pumpScreen(tester, repo: repo);
@@ -232,7 +280,6 @@ void main() {
     expect(repo.changePinCalls, isEmpty);
     expect(find.byKey(_profileScreenKey), findsOneWidget);
   });
-
 }
 
 AppLocalizations _l10nOf(WidgetTester tester) => AppLocalizations.of(
@@ -243,6 +290,7 @@ AppLocalizations _l10nOf(WidgetTester tester) => AppLocalizations.of(
 /// than on a route of its own.
 const _profileRoute = '/test-profile';
 const _profileScreenKey = ValueKey<String>('test.profileScreen');
+const _pinSetupRouteKey = ValueKey<String>('test.pinSetupRoute');
 
 /// Mounts the screen on a real router so back/hand-off navigation is asserted
 /// on what is actually rendered, rather than on a callback the screen never
@@ -266,6 +314,10 @@ Future<void> _pumpScreen(
             ),
           ),
         ),
+      ),
+      GoRoute(
+        path: Routes.journalPin,
+        builder: (context, state) => const Scaffold(key: _pinSetupRouteKey),
       ),
       GoRoute(
         path: Routes.journalChangePin,
@@ -300,9 +352,17 @@ Future<void> _pumpScreen(
 }
 
 final class _FakeJournalRepository implements IJournalRepository {
-  _FakeJournalRepository({this.changePinError, this.getEntriesError});
+  _FakeJournalRepository({
+    this.changePinError,
+    this.getEntriesError,
+    this.pinStatus,
+    this.statusError,
+  });
 
   final ApiException? changePinError;
+  final JournalPinStatus? pinStatus;
+  ApiException? statusError;
+  int statusCalls = 0;
 
   /// Answers the screen's opening PIN-status probe.
   final ApiException? getEntriesError;
@@ -311,6 +371,9 @@ final class _FakeJournalRepository implements IJournalRepository {
 
   @override
   Future<JournalPinStatus> getPinStatus() async {
+    statusCalls++;
+    if (statusError != null) throw statusError!;
+    if (pinStatus != null) return pinStatus!;
     final error = getEntriesError;
     if (error?.code == 'AUTH-004') {
       return JournalPinStatus(
@@ -340,19 +403,26 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<void> unlock({required String pin}) => throw UnimplementedError();
 
   @override
+  Future<DateTime> keepalive() => throw UnimplementedError();
+
+  @override
+  Future<void> lock() => throw UnimplementedError();
+
+  @override
+  void clearLease() {}
+
+  @override
   Future<void> resetPin({
     required String pin,
     required String confirmPin,
     required String resetToken,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<String> reauthenticatePin({
     required String provider,
     required String idToken,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<JournalEntryPage> getEntries({

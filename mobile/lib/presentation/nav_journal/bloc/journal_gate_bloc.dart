@@ -70,7 +70,7 @@ class JournalGateBloc extends Bloc<JournalGateEvent, JournalGateState> {
         _startLockCountdown(lockedUntil, emit);
         return;
       }
-      if (!status.unlocked) {
+      if (event.requirePin || !status.unlocked) {
         emit(const JournalGateNeedUnlock());
         return;
       }

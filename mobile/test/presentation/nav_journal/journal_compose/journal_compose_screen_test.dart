@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/data/core/api_response.dart';
@@ -156,6 +157,20 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(NavJournalKey.cancelModal), findsOneWidget);
+      expect(
+        tester
+            .element(find.byKey(NavJournalKey.cancelKeepWritingCta))
+            .findAncestorWidgetOfExactType<AppButton>()!
+            .variant,
+        AppButtonVariant.link,
+      );
+      expect(
+        tester
+            .element(find.byKey(NavJournalKey.cancelDiscardCta))
+            .findAncestorWidgetOfExactType<AppButton>()!
+            .variant,
+        AppButtonVariant.primary,
+      );
 
       await tester.tap(find.byKey(NavJournalKey.cancelDiscardCta));
       await tester.pumpAndSettle();
@@ -180,6 +195,20 @@ void main() {
 
       expect(find.byKey(NavJournalKey.saveConfirmModal), findsOneWidget);
       expect(find.byKey(NavJournalKey.cancelModal), findsNothing);
+      expect(
+        tester
+            .element(find.byKey(NavJournalKey.saveConfirmDiscardCta))
+            .findAncestorWidgetOfExactType<AppButton>()!
+            .variant,
+        AppButtonVariant.link,
+      );
+      expect(
+        tester
+            .element(find.byKey(NavJournalKey.saveConfirmSaveCta))
+            .findAncestorWidgetOfExactType<AppButton>()!
+            .variant,
+        AppButtonVariant.primary,
+      );
 
       await tester.tap(find.byKey(NavJournalKey.saveConfirmSaveCta));
       await tester.pumpAndSettle();
@@ -253,6 +282,15 @@ Future<GoRouter> _pumpCompose(
 
 final class _FakeJournalRepository implements IJournalRepository {
   _FakeJournalRepository({this.createResult, this.createError});
+
+  @override
+  void clearLease() {}
+
+  @override
+  Future<DateTime> keepalive() async => DateTime.now().toUtc();
+
+  @override
+  Future<void> lock() async {}
 
   final JournalEntry? createResult;
   final ApiException? createError;

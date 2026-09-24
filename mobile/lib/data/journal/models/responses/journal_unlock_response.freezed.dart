@@ -18,7 +18,8 @@ mixin _$JournalUnlockResponse {
 
 /// Always `true` on a 200 response under `unlocked`; a wrong PIN or a
 /// locked journal never reaches this shape.
- bool get unlocked;
+ bool get unlocked;/// Opaque UUID for the newly granted journal lease; optional for older servers.
+ String? get leaseId;
 /// Create a copy of JournalUnlockResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +33,20 @@ $JournalUnlockResponseCopyWith<JournalUnlockResponse> get copyWith => _$JournalU
 @override
 bool operator ==(Object other) {
   final _this = this as JournalUnlockResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalUnlockResponse&&(identical(other.unlocked, _this.unlocked) || other.unlocked == _this.unlocked));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalUnlockResponse&&(identical(other.unlocked, _this.unlocked) || other.unlocked == _this.unlocked)&&(identical(other.leaseId, _this.leaseId) || other.leaseId == _this.leaseId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as JournalUnlockResponse;
-  return Object.hash(runtimeType,_this.unlocked);
+  return Object.hash(runtimeType,_this.unlocked,_this.leaseId);
 }
 
 @override
 String toString() {
   final _this = this as JournalUnlockResponse;
-  return 'JournalUnlockResponse(unlocked: ${_this.unlocked})';
+  return 'JournalUnlockResponse(unlocked: ${_this.unlocked}, leaseId: ${_this.leaseId})';
 }
 
 
@@ -56,7 +57,7 @@ abstract mixin class $JournalUnlockResponseCopyWith<$Res>  {
   factory $JournalUnlockResponseCopyWith(JournalUnlockResponse value, $Res Function(JournalUnlockResponse) _then) = _$JournalUnlockResponseCopyWithImpl;
 @useResult
 $Res call({
- bool unlocked
+ bool unlocked, String? leaseId
 });
 
 
@@ -73,10 +74,11 @@ class _$JournalUnlockResponseCopyWithImpl<$Res>
 
 /// Create a copy of JournalUnlockResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? unlocked = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? unlocked = null,Object? leaseId = freezed,}) {
   return _then(JournalUnlockResponse(
 unlocked: null == unlocked ? _self.unlocked : unlocked // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,leaseId: freezed == leaseId ? _self.leaseId : leaseId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -161,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool unlocked)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool unlocked,  String? leaseId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _JournalUnlockResponse() when $default != null:
-return $default(_that.unlocked);case _:
+return $default(_that.unlocked,_that.leaseId);case _:
   return orElse();
 
 }
@@ -182,10 +184,10 @@ return $default(_that.unlocked);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool unlocked)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool unlocked,  String? leaseId)  $default,) {final _that = this;
 switch (_that) {
 case _JournalUnlockResponse():
-return $default(_that.unlocked);case _:
+return $default(_that.unlocked,_that.leaseId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +204,10 @@ return $default(_that.unlocked);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool unlocked)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool unlocked,  String? leaseId)?  $default,) {final _that = this;
 switch (_that) {
 case _JournalUnlockResponse() when $default != null:
-return $default(_that.unlocked);case _:
+return $default(_that.unlocked,_that.leaseId);case _:
   return null;
 
 }
@@ -217,12 +219,14 @@ return $default(_that.unlocked);case _:
 @JsonSerializable()
 
 class _JournalUnlockResponse implements JournalUnlockResponse {
-  const _JournalUnlockResponse({required this.unlocked});
+  const _JournalUnlockResponse({required this.unlocked, this.leaseId});
   factory _JournalUnlockResponse.fromJson(Map<String, dynamic> json) => _$JournalUnlockResponseFromJson(json);
 
 /// Always `true` on a 200 response under `unlocked`; a wrong PIN or a
 /// locked journal never reaches this shape.
 @override final  bool unlocked;
+/// Opaque UUID for the newly granted journal lease; optional for older servers.
+@override final  String? leaseId;
 
 /// Create a copy of JournalUnlockResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalUnlockResponse&&(identical(other.unlocked, unlocked) || other.unlocked == unlocked));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalUnlockResponse&&(identical(other.unlocked, unlocked) || other.unlocked == unlocked)&&(identical(other.leaseId, leaseId) || other.leaseId == leaseId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,unlocked);
+    return Object.hash(runtimeType,unlocked,leaseId);
 }
 
 @override
 String toString() {
-    return 'JournalUnlockResponse(unlocked: $unlocked)';
+    return 'JournalUnlockResponse(unlocked: $unlocked, leaseId: $leaseId)';
 }
 
 
@@ -259,7 +263,7 @@ abstract mixin class _$JournalUnlockResponseCopyWith<$Res> implements $JournalUn
   factory _$JournalUnlockResponseCopyWith(_JournalUnlockResponse value, $Res Function(_JournalUnlockResponse) _then) = __$JournalUnlockResponseCopyWithImpl;
 @override @useResult
 $Res call({
- bool unlocked
+ bool unlocked, String? leaseId
 });
 
 
@@ -276,10 +280,11 @@ class __$JournalUnlockResponseCopyWithImpl<$Res>
 
 /// Create a copy of JournalUnlockResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? unlocked = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? unlocked = null,Object? leaseId = freezed,}) {
   return _then(_JournalUnlockResponse(
 unlocked: null == unlocked ? _self.unlocked : unlocked // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,leaseId: freezed == leaseId ? _self.leaseId : leaseId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

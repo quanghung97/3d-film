@@ -18,7 +18,8 @@ mixin _$JournalPinSetResponse {
 
 /// Always `true` on a 200 response under `set`; a failed set never
 /// reaches this shape (the envelope's `success` is false instead).
- bool get set;
+ bool get set;/// Opaque UUID for the newly granted journal lease; optional for older servers.
+ String? get leaseId;
 /// Create a copy of JournalPinSetResponse
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -32,20 +33,20 @@ $JournalPinSetResponseCopyWith<JournalPinSetResponse> get copyWith => _$JournalP
 @override
 bool operator ==(Object other) {
   final _this = this as JournalPinSetResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalPinSetResponse&&(identical(other.set, _this.set) || other.set == _this.set));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is JournalPinSetResponse&&(identical(other.set, _this.set) || other.set == _this.set)&&(identical(other.leaseId, _this.leaseId) || other.leaseId == _this.leaseId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as JournalPinSetResponse;
-  return Object.hash(runtimeType,_this.set);
+  return Object.hash(runtimeType,_this.set,_this.leaseId);
 }
 
 @override
 String toString() {
   final _this = this as JournalPinSetResponse;
-  return 'JournalPinSetResponse(set: ${_this.set})';
+  return 'JournalPinSetResponse(set: ${_this.set}, leaseId: ${_this.leaseId})';
 }
 
 
@@ -56,7 +57,7 @@ abstract mixin class $JournalPinSetResponseCopyWith<$Res>  {
   factory $JournalPinSetResponseCopyWith(JournalPinSetResponse value, $Res Function(JournalPinSetResponse) _then) = _$JournalPinSetResponseCopyWithImpl;
 @useResult
 $Res call({
- bool set
+ bool set, String? leaseId
 });
 
 
@@ -73,10 +74,11 @@ class _$JournalPinSetResponseCopyWithImpl<$Res>
 
 /// Create a copy of JournalPinSetResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? set = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? set = null,Object? leaseId = freezed,}) {
   return _then(JournalPinSetResponse(
 set: null == set ? _self.set : set // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,leaseId: freezed == leaseId ? _self.leaseId : leaseId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -161,10 +163,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool set)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool set,  String? leaseId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _JournalPinSetResponse() when $default != null:
-return $default(_that.set);case _:
+return $default(_that.set,_that.leaseId);case _:
   return orElse();
 
 }
@@ -182,10 +184,10 @@ return $default(_that.set);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool set)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool set,  String? leaseId)  $default,) {final _that = this;
 switch (_that) {
 case _JournalPinSetResponse():
-return $default(_that.set);case _:
+return $default(_that.set,_that.leaseId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -202,10 +204,10 @@ return $default(_that.set);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool set)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool set,  String? leaseId)?  $default,) {final _that = this;
 switch (_that) {
 case _JournalPinSetResponse() when $default != null:
-return $default(_that.set);case _:
+return $default(_that.set,_that.leaseId);case _:
   return null;
 
 }
@@ -217,12 +219,14 @@ return $default(_that.set);case _:
 @JsonSerializable()
 
 class _JournalPinSetResponse implements JournalPinSetResponse {
-  const _JournalPinSetResponse({required this.set});
+  const _JournalPinSetResponse({required this.set, this.leaseId});
   factory _JournalPinSetResponse.fromJson(Map<String, dynamic> json) => _$JournalPinSetResponseFromJson(json);
 
 /// Always `true` on a 200 response under `set`; a failed set never
 /// reaches this shape (the envelope's `success` is false instead).
 @override final  bool set;
+/// Opaque UUID for the newly granted journal lease; optional for older servers.
+@override final  String? leaseId;
 
 /// Create a copy of JournalPinSetResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -237,18 +241,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalPinSetResponse&&(identical(other.set, set) || other.set == set));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JournalPinSetResponse&&(identical(other.set, set) || other.set == set)&&(identical(other.leaseId, leaseId) || other.leaseId == leaseId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,set);
+    return Object.hash(runtimeType,set,leaseId);
 }
 
 @override
 String toString() {
-    return 'JournalPinSetResponse(set: $set)';
+    return 'JournalPinSetResponse(set: $set, leaseId: $leaseId)';
 }
 
 
@@ -259,7 +263,7 @@ abstract mixin class _$JournalPinSetResponseCopyWith<$Res> implements $JournalPi
   factory _$JournalPinSetResponseCopyWith(_JournalPinSetResponse value, $Res Function(_JournalPinSetResponse) _then) = __$JournalPinSetResponseCopyWithImpl;
 @override @useResult
 $Res call({
- bool set
+ bool set, String? leaseId
 });
 
 
@@ -276,10 +280,11 @@ class __$JournalPinSetResponseCopyWithImpl<$Res>
 
 /// Create a copy of JournalPinSetResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? set = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? set = null,Object? leaseId = freezed,}) {
   return _then(_JournalPinSetResponse(
 set: null == set ? _self.set : set // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,leaseId: freezed == leaseId ? _self.leaseId : leaseId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

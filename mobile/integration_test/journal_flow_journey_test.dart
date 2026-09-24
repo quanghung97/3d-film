@@ -68,6 +68,7 @@ void main() {
   setUp(() async {
     repository = _JourneyJournalRepository();
     await sl.reset();
+    sl.registerSingleton<IJournalRepository>(repository);
     sl.registerFactory<JournalGateBloc>(
       () => JournalGateBloc(
         repository,
@@ -255,6 +256,15 @@ final class _JourneyAuthBloc extends AuthBloc {
 /// `createEntry`/`deleteEntry` back the compose/detail screens' actions —
 /// all against the one list `JournalListBloc` also reads.
 final class _JourneyJournalRepository implements IJournalRepository {
+  @override
+  void clearLease() {}
+
+  @override
+  Future<DateTime> keepalive() async => DateTime.now().toUtc();
+
+  @override
+  Future<void> lock() async {}
+
   bool _pinSet = false;
   final List<JournalEntry> entries = [];
   var _nextId = 0;

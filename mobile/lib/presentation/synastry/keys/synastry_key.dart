@@ -42,6 +42,25 @@ abstract final class SynastryKey {
   );
   static const profileCapBanner = ValueKey<String>('synastry.profileCapBanner');
 
+  /// Free-tier profile cap banner's upgrade action. The Pro-tier cap banner
+  /// has nothing to buy, so it never renders this.
+  static const profileCapUpgrade = ValueKey<String>(
+    'synastry.profileCapUpgrade',
+  );
+
+  // Paywall affordances for an exhausted turn pool and a differentiated
+  // workflow error (F-10 wiring — see synastry_screen.dart).
+  /// Upgrade action offered next to the remaining-readings line once
+  /// [SynastryWallet.turnsRemaining] hits zero, reachable even while the
+  /// submit CTA itself stays disabled.
+  static const walletPaywallCta = ValueKey<String>('synastry.walletPaywallCta');
+
+  /// Retry action offered beside a network/timeout workflow error.
+  static const errorRetry = ValueKey<String>('synastry.errorRetry');
+
+  /// Upgrade action offered beside a quota (rate-limited) workflow error.
+  static const errorPaywallCta = ValueKey<String>('synastry.errorPaywallCta');
+
   // F-05 pending.
   static const pendingScreen = ValueKey<String>('synastry.pendingScreen');
   static const pendingTitle = ValueKey<String>('synastry.pendingTitle');

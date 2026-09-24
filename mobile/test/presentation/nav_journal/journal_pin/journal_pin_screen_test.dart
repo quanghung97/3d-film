@@ -255,12 +255,15 @@ void main() {
 
     await tester.tap(find.byKey(NavJournalKey.forgotPinButton));
     await tester.pumpAndSettle();
-    expect(find.byKey(NavJournalKey.reauthGoogleButton), findsOneWidget);
-    expect(find.byKey(NavJournalKey.reauthFacebookButton), findsOneWidget);
+    // Forgot-PIN lands on the explanation, whose single CTA pushes
+    // `JournalPinReauthScreen`. The per-provider buttons live on that screen,
+    // so this suite stops at the hand-off and drives the provider choice
+    // through the shared bloc — the same event that screen dispatches.
+    expect(find.byKey(NavJournalKey.signInToResetButton), findsOneWidget);
 
-    await tester.tap(find.byKey(NavJournalKey.reauthGoogleButton));
+    bloc.add(const JournalGateEvent.reauthRequested(SocialAuthProvider.google));
     await bloc.stream.firstWhere((state) => state is JournalGateNeedSetPin);
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     final state = bloc.state as JournalGateNeedSetPin;
     expect(state.isReset, isTrue);
@@ -339,6 +342,15 @@ AuthSessionEntity _sessionFor(String userId) => AuthSessionEntity(
 );
 
 final class _FakeJournalRepository implements IJournalRepository {
+  @override
+  void clearLease() {}
+
+  @override
+  Future<DateTime> keepalive() async => DateTime.now().toUtc();
+
+  @override
+  Future<void> lock() async {}
+
   _FakeJournalRepository({this.unlockError, Object? getEntriesError = _unset})
     : getEntriesError = identical(getEntriesError, _unset)
           ? _defaultNeedSetPinError

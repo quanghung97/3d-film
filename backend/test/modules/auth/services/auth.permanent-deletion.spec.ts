@@ -102,6 +102,9 @@ describe('AuthService.social — permanent vs legacy deletion', () => {
     };
     users = { getCanonicalSnapshot: jest.fn(() => Promise.resolve({})) };
     sessions = {
+      replaceForLogin: jest.fn(() =>
+        Promise.resolve({ id: 'session-uuid' }),
+      ),
       issue: jest.fn(() =>
         Promise.resolve({
           id: 'session-uuid',

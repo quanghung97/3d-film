@@ -2896,6 +2896,12 @@ abstract class AppLocalizations {
   /// **'Write your first journal'**
   String get journalEmptyCta;
 
+  /// G-13 shown under the date label when the selected calendar day has no entries
+  ///
+  /// In en, this message translates to:
+  /// **'No entries on this day.'**
+  String get journalCalendarDayEmpty;
+
   /// G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason
   ///
   /// In en, this message translates to:

@@ -1,39 +1,40 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/journal_list_screen.dart';
+import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
-/// In-tab content for Flow G (Q-8: PIN screens never render inline — they are
-/// the full-screen pushed `Routes.journalPin`, not tab content).
-///
-/// The gate is resolved *before* this tab opens, by `HomePageView`: tapping
-/// Nhật ký probes the session and only selects the page once it comes back
-/// unlocked. So there is nothing to gate here — by the time this builds, the
-/// session is good and the list can simply render.
-///
-/// A session can still re-lock while the user is reading (the sliding
-/// 15-minute window). That case belongs to [JournalListScreen], which is the
-/// only widget that sees the refusal, and it pushes the PIN route itself.
+/// Never constructs the journal list until the PIN route grants this tab access.
 class JournalShellScreen extends StatelessWidget {
-  const JournalShellScreen({required this.goToPreviousPage, super.key});
+  const JournalShellScreen({
+    required this.authorized,
+    required this.concealed,
+    required this.hasLoaded,
+    super.key,
+  });
 
-  /// Leaves the tab when the gate reports a session this screen cannot
-  /// recover on its own.
-  final VoidCallback goToPreviousPage;
+  final bool authorized;
+  final bool concealed;
+  final bool hasLoaded;
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<JournalGateBloc, JournalGateState>(
-      listenWhen: (previous, current) => previous != current,
-      listener: (context, state) {
-        // Reached only if the session drops out from under an open tab —
-        // `HomePageView` never opens it locked. Leaving beats rendering a
-        // journal the user is no longer allowed to read.
-        if (state is JournalGateLocked || state is JournalGateNetworkError) {
-          goToPreviousPage();
-        }
-      },
-      child: const JournalListScreen(),
+    if (!hasLoaded) {
+      return const SizedBox.expand(key: NavJournalKey.shellLoading);
+    }
+    const list = JournalListScreen();
+    if (authorized && !concealed) return list;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ImageFiltered(
+          imageFilter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: const IgnorePointer(
+            child: ExcludeSemantics(child: list),
+          ),
+        ),
+        const Positioned.fill(child: ColoredBox(color: Color(0xCC000000))),
+      ],
     );
   }
 }

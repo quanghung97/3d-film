@@ -12,6 +12,16 @@ import 'package:lifelight/common/widgets/keys/app_bottom_nav_key.dart';
 import 'package:lifelight/core/auth/i_social_auth_service.dart';
 import 'package:lifelight/core/bloc/app_language/app_language_bloc.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
+import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
+import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
+import 'package:lifelight/core/constants/app_constants.dart';
+import 'package:lifelight/core/constants/app_error_code_constants.dart';
+import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
@@ -47,6 +57,7 @@ import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/rectification/bloc/rectification_entry_cubit/rectification_entry_cubit.dart';
 
@@ -81,11 +92,22 @@ void main() {
     sl.registerFactory<JournalListBloc>(
       () => JournalListBloc(_UnlockedJournalRepository()),
     );
+    sl.registerLazySingleton<IJournalRepository>(_UnlockedJournalRepository.new);
     // The profile tab's PreferencesSection resolves this from the container
     // directly (not from an ancestor provider), so selecting that tab needs it
     // registered even though this suite asserts nothing about its contents.
     sl.registerFactory<UserProfileBloc>(
       () => UserProfileBloc(_UnusedUserRepository()),
+    );
+    // `PageView` builds every tab body eagerly, so selecting any tab mounts the
+    // synastry tab's providers too — both resolve from the container, not from
+    // an ancestor. Registered with inert repositories because this suite
+    // asserts which page the shell lands on, not synastry's contents.
+    sl.registerFactory<SynastryWorkflowBloc>(
+      () => SynastryWorkflowBloc(_UnusedSynastryRepository()),
+    );
+    sl.registerFactory<AddressSearchBloc>(
+      () => AddressSearchBloc(_UnusedBirthPlaceRepository()),
     );
   });
 
@@ -101,7 +123,8 @@ void main() {
     expect(find.byKey(HomeKey.screen), findsOneWidget);
     expect(find.byKey(HomeKey.background), findsOneWidget);
     expect(find.byKey(HomeKey.content), findsOneWidget);
-    expect(find.byKey(HomeKey.notificationButton), findsOneWidget);
+    // No notification button: `HomeHeader`'s trailing bell is commented out.
+    // Covered by its own spec above.
     for (final destination in AppBottomNavDestination.values) {
       expect(find.byKey(AppBottomNavKey.tab(destination.name)), findsOneWidget);
     }
@@ -266,8 +289,8 @@ void main() {
     expect(message, findsNothing);
   });
 
-  testWidgets('repeats a quota refusal without asking the server again, '
-      'since a refusal leads nowhere and the plan has not moved', (
+  testWidgets('re-reads the verdict on every tap, so a policy change takes '
+      'effect immediately instead of replaying a stale refusal', (
     tester,
   ) async {
     _setViewport(tester);
@@ -288,8 +311,8 @@ void main() {
     expect(find.byKey(HomeKey.rectificationQuotaToastMessage), findsOneWidget);
     expect(
       rectificationRepository.recommendationCallCount - before,
-      1,
-      reason: 'the second tap is answered from the cached refusal',
+      2,
+      reason: 'each tap asks the server again (see RectificationEntryCubit)',
     );
 
     await tester.pump(const Duration(seconds: 3));
@@ -319,14 +342,19 @@ void main() {
     );
   });
 
-  testWidgets('renders the unread marker after a positive badge count', (
-    tester,
-  ) async {
+  testWidgets('keeps the unread count off the header while the bell is '
+      'withdrawn', (tester) async {
+    // `HomeHeader` deliberately comments its `NotificationBadge` trailing out,
+    // so the bell and its marker are absent by product decision rather than by
+    // accident. The cubit still loads the count — this pins that a positive
+    // count does not resurrect the UI, and fails loudly if the bell returns
+    // without this spec being revisited.
     _setViewport(tester);
     await tester.pumpWidget(_harness(const HomePageView(), unreadCount: 1));
     await tester.pump();
 
-    expect(find.byKey(HomeKey.notificationBadge), findsOneWidget);
+    expect(find.byKey(HomeKey.notificationBadge), findsNothing);
+    expect(find.byKey(HomeKey.notificationButton), findsNothing);
   });
 
   for (final destination in AppBottomNavDestination.values.skip(1)) {
@@ -352,6 +380,117 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('journal tap selects immediately but never loads content before PIN', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    final repository = _UnlockedJournalRepository();
+    sl.unregister<IJournalRepository>();
+    sl.registerSingleton<IJournalRepository>(repository);
+    await tester.pumpWidget(_harness(const HomePageView(), journalRepository: repository));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)));
+    await tester.pump();
+
+    expect(
+      tester.widget<PageView>(find.byKey(HomeKey.content)).controller!.page,
+      closeTo(AppBottomNavDestination.journal.index, 0.01),
+    );
+    expect(find.byKey(NavJournalKey.shellLoading), findsOneWidget);
+    expect(find.byKey(NavJournalKey.listScreen), findsNothing);
+    expect(repository.getEntriesCalls, 0);
+    await tester.pump();
+    expect(repository.getPinStatusCalls, 1);
+    expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
+    expect(find.byKey(NavJournalKey.pinKeypad), findsOneWidget);
+    expect(find.byKey(NavJournalKey.listScreen), findsNothing);
+  });
+
+  group('journal visit keepalive', () {
+    testWidgets('an authorized foreground visit renews the lease on a timer', (
+      tester,
+    ) async {
+      // The server drops a lease after 60 idle minutes and browsing does not
+      // renew it, so a visit the user never left would be refused mid-read
+      // without this timer.
+      _setViewport(tester);
+      final repository = _UnlockedJournalRepository();
+      sl.unregister<IJournalRepository>();
+      sl.registerSingleton<IJournalRepository>(repository);
+      await tester.pumpWidget(
+        _harness(const HomePageView(), journalRepository: repository),
+      );
+      await _authorizeJournalVisit(tester);
+
+      expect(repository.keepaliveCalls, 0, reason: 'nothing is due yet');
+
+      await tester.pump(AppConstants.journalKeepaliveInterval);
+      expect(repository.keepaliveCalls, 1);
+
+      await tester.pump(AppConstants.journalKeepaliveInterval);
+      expect(repository.keepaliveCalls, 2);
+    });
+
+    testWidgets('leaving the tab stops the renewals', (tester) async {
+      _setViewport(tester);
+      final repository = _UnlockedJournalRepository();
+      sl.unregister<IJournalRepository>();
+      sl.registerSingleton<IJournalRepository>(repository);
+      await tester.pumpWidget(
+        _harness(const HomePageView(), journalRepository: repository),
+      );
+      await _authorizeJournalVisit(tester);
+
+      await tester.pump(AppConstants.journalKeepaliveInterval);
+      expect(repository.keepaliveCalls, 1);
+
+      await tester.tap(
+        find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.home.name)),
+      );
+      await tester.pump();
+
+      // The visit is over and its lease was locked; renewing now would revive
+      // access the user just gave up.
+      await tester.pump(AppConstants.journalKeepaliveInterval * 3);
+      expect(repository.keepaliveCalls, 1);
+    });
+
+    testWidgets('a refused renewal stops renewing and withholds content', (
+      tester,
+    ) async {
+      _setViewport(tester);
+      final repository = _UnlockedJournalRepository();
+      sl.unregister<IJournalRepository>();
+      sl.registerSingleton<IJournalRepository>(repository);
+      await tester.pumpWidget(
+        _harness(const HomePageView(), journalRepository: repository),
+      );
+      await _authorizeJournalVisit(tester);
+
+      // The lease died server-side mid-visit — a revoked session, or the 60
+      // minutes elapsed against a clock this client cannot see.
+      repository.failKeepalive = true;
+      await tester.pump(AppConstants.journalKeepaliveInterval);
+      for (var frame = 0; frame < 5; frame++) {
+        await tester.pump(const Duration(milliseconds: 32));
+      }
+
+      expect(repository.keepaliveCalls, 1);
+      // The visit is re-gated: the PIN popup is back and the content it had
+      // already loaded is kept mounted but withheld behind the blur's pointer
+      // and semantics barriers, rather than being torn down.
+      expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
+      expect(find.byType(IgnorePointer), findsAtLeastNWidgets(1));
+      expect(find.byType(ExcludeSemantics), findsAtLeastNWidgets(1));
+
+      // Retrying a dead lease cannot revive it; each attempt would only
+      // re-assert an authorization the server already refused.
+      await tester.pump(AppConstants.journalKeepaliveInterval * 3);
+      expect(repository.keepaliveCalls, 1);
+    });
+  });
 
   testWidgets('Routes.journalTab opens Home on the Journal tab', (
     tester,
@@ -462,6 +601,32 @@ void lifeMapTableJourneyTests() {
   });
 }
 
+/// Enters the journal tab and satisfies the PIN popup, leaving an authorized
+/// visit on screen with its keepalive running.
+Future<void> _authorizeJournalVisit(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.tap(
+    find.byKey(AppBottomNavKey.tab(AppBottomNavDestination.journal.name)),
+  );
+  for (var frame = 0; frame < 10; frame++) {
+    await tester.pump(const Duration(milliseconds: 32));
+  }
+
+  for (final digit in [1, 2, 3, 4, 5, 6]) {
+    await tester.tap(find.byKey(NavJournalKey.pinDigit(digit)));
+    await tester.pump();
+  }
+  for (var frame = 0; frame < 20; frame++) {
+    await tester.pump(const Duration(milliseconds: 32));
+  }
+
+  expect(
+    find.byKey(NavJournalKey.listScreen),
+    findsOneWidget,
+    reason: 'the visit must be authorized before keepalive can be asserted',
+  );
+}
+
 /// Matches the harness `designSize`; the 800x600 test default is shorter than
 /// the phone layout and overflows the ask tab.
 void _setViewport(WidgetTester tester) {
@@ -476,6 +641,7 @@ Widget _harness(
   int unreadCount = 0,
   UserEntity? user,
   IInterpretationRepository? interpretationRepository,
+  IJournalRepository? journalRepository,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
@@ -510,23 +676,22 @@ Widget _harness(
               providers: [
                 BlocProvider<JournalGateBloc>(
                   create: (_) => JournalGateBloc(
-                    _UnlockedJournalRepository(),
+                    journalRepository ?? _UnlockedJournalRepository(),
                     _UnusedSocialAuthService(),
                     TestAuthBloc(),
                     FakeAnalyticsService(),
-                  )..add(const JournalGateEvent.started()),
+                  ),
                 ),
                 BlocProvider<JournalListBloc>(
                   create: (_) => JournalListBloc(_UnlockedJournalRepository()),
                 ),
               ],
-              child: interpretationRepository == null
-                  ? child
-                  : BlocProvider<InterpretationDeepDiveBloc>(
-                      create: (_) =>
-                          InterpretationDeepDiveBloc(interpretationRepository),
-                      child: child,
-                    ),
+              child: BlocProvider<InterpretationDeepDiveBloc>(
+                create: (_) => InterpretationDeepDiveBloc(
+                  interpretationRepository ?? _NoReadingInterpretationRepository(),
+                ),
+                child: child,
+              ),
             ),
           ),
         ),
@@ -693,12 +858,39 @@ final class _EmptyNotificationRepository
 /// suite isn't exercising Flow G's own gate states (see
 /// `journal_gate_bloc_test.dart` / `journal_shell_screen_test.dart` for that).
 final class _UnlockedJournalRepository implements IJournalRepository {
+  /// Makes the next lease renewal fail the way an expired/revoked lease does.
+  bool failKeepalive = false;
+
+  @override
+  void clearLease() {}
+
+  @override
+  Future<DateTime> keepalive() async {
+    keepaliveCalls++;
+    if (failKeepalive) {
+      throw ApiException.customError(
+        code: AppErrorCodeConstants.journalUnlockRequired,
+      );
+    }
+    return DateTime.now().toUtc();
+  }
+
+  @override
+  Future<void> lock() async => lockCalls++;
+
+  int getEntriesCalls = 0;
+  int getPinStatusCalls = 0;
+  int keepaliveCalls = 0;
+  int lockCalls = 0;
+
   @override
   Future<JournalEntryPage> getEntries({
     int page = 1,
     int limit = IJournalRepository.defaultPageSize,
     String? day,
-  }) async => const JournalEntryPage(
+  }) async {
+    getEntriesCalls++;
+    return const JournalEntryPage(
     entries: [],
     page: 1,
     limit: 20,
@@ -707,6 +899,7 @@ final class _UnlockedJournalRepository implements IJournalRepository {
     hasNextPage: false,
     hasPrevPage: false,
   );
+  }
 
   @override
   Future<List<JournalCalendarDay>> getCalendarMonth(String month) async => [];
@@ -716,7 +909,7 @@ final class _UnlockedJournalRepository implements IJournalRepository {
       throw UnimplementedError();
 
   @override
-  Future<void> unlock({required String pin}) => throw UnimplementedError();
+  Future<void> unlock({required String pin}) async {}
 
   @override
   Future<void> resetPin({
@@ -751,9 +944,9 @@ final class _UnlockedJournalRepository implements IJournalRepository {
       throw UnimplementedError();
 
   @override
-  Future<JournalPinStatus> getPinStatus() {
-    // TODO: implement getPinStatus
-    throw UnimplementedError();
+  Future<JournalPinStatus> getPinStatus() async {
+    getPinStatusCalls++;
+    return const JournalPinStatus(set: true, unlocked: true);
   }
 
   @override
@@ -764,6 +957,34 @@ final class _UnlockedJournalRepository implements IJournalRepository {
     // TODO: implement reauthenticatePin
     throw UnimplementedError();
   }
+}
+
+/// Satisfies [SynastryWorkflowBloc]'s constructor. Its `started` event loads
+/// profiles and a wallet; both resolve empty so the bloc settles instead of
+/// throwing past its `on ApiException` guard.
+final class _UnusedSynastryRepository implements ISynastryRepository {
+  @override
+  Future<List<SynastryProfile>> getProfiles() async => [];
+
+  @override
+  Future<SynastryWallet> getWallet() async => const SynastryWallet(
+    turnsRemaining: 0,
+    turnGrant: 0,
+    profilesUsed: 0,
+    profileCap: 0,
+    tier: SynastryTier.free,
+    canCreateProfile: false,
+    contentLocked: true,
+  );
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+/// Satisfies [AddressSearchBloc]'s constructor; the field is never edited here.
+final class _UnusedBirthPlaceRepository implements IBirthPlaceRepository {
+  @override
+  Future<List<BirthPlaceEntity>> searchCities(String query) async => [];
 }
 
 final class _UnusedSocialAuthService implements ISocialAuthService {

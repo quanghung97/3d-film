@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
+import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
@@ -82,7 +83,20 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(NavJournalKey.deleteConfirmModal), findsOneWidget);
-    expect(find.byKey(NavJournalKey.deleteConfirmCta), findsOneWidget);
+    expect(
+      tester
+          .element(find.byKey(NavJournalKey.deleteConfirmCancelCta))
+          .findAncestorWidgetOfExactType<AppButton>()!
+          .variant,
+      AppButtonVariant.link,
+    );
+    expect(
+      tester
+          .element(find.byKey(NavJournalKey.deleteConfirmCta))
+          .findAncestorWidgetOfExactType<AppButton>()!
+          .variant,
+      AppButtonVariant.primary,
+    );
   });
 
   testWidgets('confirming delete removes the entry and pops', (tester) async {
@@ -173,6 +187,15 @@ Future<GoRouter> _pumpDetail(
 }
 
 final class _FakeJournalRepository implements IJournalRepository {
+  @override
+  void clearLease() {}
+
+  @override
+  Future<DateTime> keepalive() async => DateTime.now().toUtc();
+
+  @override
+  Future<void> lock() async {}
+
   int getEntriesCalls = 0;
   int deleteCalls = 0;
   String? lastDeleteId;

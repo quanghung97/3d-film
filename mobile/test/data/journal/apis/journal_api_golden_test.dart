@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/journal/apis/journal_api.dart';
 import 'package:lifelight/data/journal/models/requests/create_journal_entry_request.dart';
+import 'package:lifelight/data/journal/models/requests/journal_lease_request.dart';
 
 import '../../../support/journal_wire_golden.dart';
 import '../../../support/journal_wire_golden_fixtures.dart';
@@ -21,57 +22,63 @@ import '../../../support/journal_wire_golden_fixtures.dart';
 void main() {
   final golden = loadJournalWireGolden();
 
-  test('createEntry sends exactly the golden createEntryRequest keys', () async {
-    final adapter = _RecordingAdapter(
-      responseBody: {
-        'success': true,
-        'message': 'OK',
-        'data': resolveJournalGoldenPlaceholders('entryWithTitle'),
-      },
-    );
-    final api = JournalApi(
-      Dio(BaseOptions(baseUrl: 'https://api.example.test'))
-        ..httpClientAdapter = adapter,
-    );
-    final requestJson = golden['createEntryRequest'] as Map<String, dynamic>;
+  test(
+    'createEntry sends exactly the golden createEntryRequest keys',
+    () async {
+      final adapter = _RecordingAdapter(
+        responseBody: {
+          'success': true,
+          'message': 'OK',
+          'data': resolveJournalGoldenPlaceholders('entryWithTitle'),
+        },
+      );
+      final api = JournalApi(
+        Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+          ..httpClientAdapter = adapter,
+      );
+      final requestJson = golden['createEntryRequest'] as Map<String, dynamic>;
 
-    await api.createEntry(
-      CreateJournalEntryRequest(
-        body: requestJson['body'] as String,
-        title: requestJson['title'] as String,
-      ),
-    );
+      await api.createEntry(
+        CreateJournalEntryRequest(
+          body: requestJson['body'] as String,
+          title: requestJson['title'] as String,
+        ),
+      );
 
-    expect(
-      (adapter.requestBody as Map<String, dynamic>).keys.toSet(),
-      requestJson.keys.toSet(),
-    );
-  });
+      expect(
+        (adapter.requestBody as Map<String, dynamic>).keys.toSet(),
+        requestJson.keys.toSet(),
+      );
+    },
+  );
 
-  test('getEntries decodes the golden entriesPageMeta into ApiPaginationMeta', () async {
-    final adapter = _RecordingAdapter(
-      responseBody: {
-        'success': true,
-        'message': 'OK',
-        'data': [resolveJournalGoldenPlaceholders('entryWithTitle')],
-        'meta': golden['entriesPageMeta'],
-      },
-    );
-    final api = JournalApi(
-      Dio(BaseOptions(baseUrl: 'https://api.example.test'))
-        ..httpClientAdapter = adapter,
-    );
-    final metaJson = golden['entriesPageMeta'] as Map<String, dynamic>;
+  test(
+    'getEntries decodes the golden entriesPageMeta into ApiPaginationMeta',
+    () async {
+      final adapter = _RecordingAdapter(
+        responseBody: {
+          'success': true,
+          'message': 'OK',
+          'data': [resolveJournalGoldenPlaceholders('entryWithTitle')],
+          'meta': golden['entriesPageMeta'],
+        },
+      );
+      final api = JournalApi(
+        Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+          ..httpClientAdapter = adapter,
+      );
+      final metaJson = golden['entriesPageMeta'] as Map<String, dynamic>;
 
-    final response = await api.getEntries(page: 1, limit: 1);
+      final response = await api.getEntries(page: 1, limit: 1);
 
-    expect(response.data, hasLength(1));
-    expect(response.meta?.page, metaJson['page']);
-    expect(response.meta?.total, metaJson['total']);
-    expect(response.meta?.totalPages, metaJson['totalPages']);
-    expect(response.meta?.hasNextPage, metaJson['hasNextPage']);
-    expect(response.meta?.hasPrevPage, metaJson['hasPrevPage']);
-  });
+      expect(response.data, hasLength(1));
+      expect(response.meta?.page, metaJson['page']);
+      expect(response.meta?.total, metaJson['total']);
+      expect(response.meta?.totalPages, metaJson['totalPages']);
+      expect(response.meta?.hasNextPage, metaJson['hasNextPage']);
+      expect(response.meta?.hasPrevPage, metaJson['hasPrevPage']);
+    },
+  );
 
   test('getPinStatus decodes the PIN gate response', () async {
     final adapter = _RecordingAdapter(
@@ -91,6 +98,36 @@ void main() {
     expect(response.data?.set, isTrue);
     expect(response.data?.unlocked, isTrue);
     expect(response.data?.lockedUntil, isNull);
+  });
+
+  test('lock and keepalive send only the current lease ID', () async {
+    final adapter = _RecordingAdapter(
+      responseBody: {
+        'success': true,
+        'message': 'OK',
+        'data': {'locked': true},
+      },
+    );
+    final api = JournalApi(
+      Dio(BaseOptions(baseUrl: 'https://api.example.test'))
+        ..httpClientAdapter = adapter,
+    );
+
+    await api.lock(const JournalLeaseRequest(leaseId: 'lease-one'));
+    expect(adapter.requestPath, '/journal/lock');
+    expect(adapter.requestBody, {'leaseId': 'lease-one'});
+
+    adapter.responseBody = {
+      'success': true,
+      'message': 'OK',
+      'data': {'unlockedUntil': '2026-09-22T14:15:00.000Z'},
+    };
+    final response = await api.keepalive(
+      const JournalLeaseRequest(leaseId: 'lease-one'),
+    );
+    expect(adapter.requestPath, '/journal/keepalive');
+    expect(adapter.requestBody, {'leaseId': 'lease-one'});
+    expect(response.data?.unlockedUntil, DateTime.utc(2026, 9, 22, 14, 15));
   });
 
   test('getCalendarMonth decodes the golden calendarMonth list', () async {
@@ -116,9 +153,10 @@ void main() {
 final class _RecordingAdapter implements HttpClientAdapter {
   _RecordingAdapter({required this.responseBody}) : statusCode = 200;
 
-  final Object responseBody;
+  Object responseBody;
   final int statusCode;
   Object? requestBody;
+  String? requestPath;
 
   @override
   Future<ResponseBody> fetch(
@@ -126,6 +164,8 @@ final class _RecordingAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    requestPath = options.path;
+    requestBody = null;
     if (requestStream != null) {
       final bytes = await requestStream.fold<BytesBuilder>(
         BytesBuilder(copy: false),

@@ -15,6 +15,26 @@ void main() {
     expect(status.toEntity().lockedUntil, status.lockedUntil);
   });
 
+  test(
+    'preserves the server-issued lease and its expiry for an unlocked status',
+    () {
+      final status = JournalPinStatusResponse.fromJson({
+        'set': true,
+        'unlocked': true,
+        'leaseId': 'family-lease-1',
+        'unlockedUntil': '2026-09-22T14:15:00.000Z',
+        'lockedUntil': null,
+      });
+
+      expect(status.toJson()['leaseId'], 'family-lease-1');
+      expect(status.toJson()['unlockedUntil'], '2026-09-22T14:15:00.000Z');
+      expect(
+        status.toEntity().unlockedUntil,
+        DateTime.utc(2026, 9, 22, 14, 15),
+      );
+    },
+  );
+
   test('keeps an unlocked status free of a lockout deadline', () {
     final status = JournalPinStatusResponse.fromJson({
       'set': true,

@@ -2,31 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/di/injection.dart';
-import 'package:lifelight/app/router/app_router.dart';
-import 'package:lifelight/app/router/routes.dart';
-import 'package:lifelight/core/auth/i_social_auth_service.dart';
-import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
-import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/domain/journal/entities/journal_calendar_day.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry.dart';
 import 'package:lifelight/domain/journal/entities/journal_entry_page.dart';
 import 'package:lifelight/domain/journal/entities/journal_pin_status.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
 import 'package:lifelight/presentation/nav_journal/journal_list/bloc/journal_list_bloc.dart';
-import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 import 'package:lifelight/presentation/nav_journal/keys/nav_journal_key.dart';
 
-import '../../support/test_auth_bloc.dart';
-import '../../core/analytics/fake_analytics_service.dart';
-
-const _journalPinPlaceholderKey = ValueKey<String>('test.journalPinRoute');
-
+/// The shell renders the journal tab's body; it no longer decides anything.
+///
+/// The PIN gate moved out of this widget: `home_page_view.dart` selects the
+/// tab, runs the status probe and shows the PIN popup above it, then feeds the
+/// outcome back down as these three flags. The route-pushing behaviour the
+/// earlier revision of this suite asserted is gone with it — the popup specs
+/// live in `test/presentation/home/home_screen_test.dart`.
 void main() {
   setUp(() {
     final view =
@@ -37,287 +31,158 @@ void main() {
       view.resetPhysicalSize();
       view.resetDevicePixelRatio();
     });
+    sl.registerFactory<JournalListBloc>(
+      () => JournalListBloc(_FakeJournalRepository()),
+    );
   });
 
   tearDown(sl.reset);
 
-
-  testWidgets('unlocked gate renders the journal list in-tab', (tester) async {
-    final gateBloc = _gateBloc(journalRepository: _FakeJournalRepository());
-    addTearDown(gateBloc.close);
-    sl.registerFactory<JournalListBloc>(
-      () => JournalListBloc(_FakeJournalRepository()),
-    );
-
-    // The bloc has to be created and mounted (subscribed) *before* it
-    // starts checking: `BlocConsumer`'s listener only fires on transitions
-    // it was already subscribed for, matching the real
-    // `BlocProvider(create: ...add(started()))` composition in production.
-    await tester.pumpWidget(_harness(_router(), gateBloc));
-    gateBloc.add(const JournalGateEvent.started());
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
-    expect(find.byKey(_journalPinPlaceholderKey), findsNothing);
-  });
-
-  testWidgets('gate requiring a PIN pushes the full-screen journal-pin route', (
+  testWidgets('before any visit has loaded it builds no journal content', (
     tester,
   ) async {
-    final gateBloc = _gateBloc(
-      journalRepository: _FakeJournalRepository(
-        getEntriesError: _needSetPinError,
-      ),
-    );
-    addTearDown(gateBloc.close);
-
-    await tester.pumpWidget(_harness(_router(), gateBloc));
-    gateBloc.add(const JournalGateEvent.started());
-    await tester.pumpAndSettle();
-
-    // Q-8: PIN screens never render inline in the tab, only as the pushed
-    // full-screen route.
-    expect(find.byKey(NavJournalKey.listScreen), findsNothing);
-    expect(find.byKey(_journalPinPlaceholderKey), findsOneWidget);
-  });
-
-  testWidgets(
-    'back from the PIN gate returns home without reopening the gate',
-    (tester) async {
-      final journalRepository = _FakeJournalRepository(
-        getEntriesError: _needSetPinError,
-      );
-      final gateBloc = _gateBloc(journalRepository: journalRepository);
-      final pinBloc = _gateBloc(journalRepository: journalRepository)
-        ..add(const JournalGateEvent.started());
-      addTearDown(gateBloc.close);
-      addTearDown(pinBloc.close);
-      final router = _router(pinBloc: pinBloc);
-
-      await tester.pumpWidget(_harness(router, gateBloc));
-      gateBloc.add(const JournalGateEvent.started());
-      await tester.pumpAndSettle();
-
-      expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
-      await tester.tap(find.byKey(NavJournalKey.pinBackButton));
-      // Bounded pumps, not pumpAndSettle: popping back leaves the shell on
-      // its in-tab placeholder, whose AppCircularProgress repeats forever, so
-      // the tree never goes quiet and pumpAndSettle times out. Same reason as
-      // the last spec in this file.
-      //
-      // 20 frames is well past the pop transition, which is also what makes
-      // "without reopening the gate" a real assertion: a shell that re-pushed
-      // the route would have done so within this window.
-      for (var frame = 0; frame < 20; frame++) {
-        await tester.pump(const Duration(milliseconds: 32));
-      }
-
-      expect(router.routeInformationProvider.value.uri.path, Routes.home);
-      expect(find.byKey(NavJournalKey.pinScreen), findsNothing);
-    },
-  );
-
-  testWidgets('returning unlocked from the pushed route shows the list', (
-    tester,
-  ) async {
-    final journalRepository = _FakeJournalRepository(
-      getEntriesError: _needSetPinError,
-    );
-    final gateBloc = _gateBloc(journalRepository: journalRepository);
-    addTearDown(gateBloc.close);
-    sl.registerFactory<JournalListBloc>(
-      () => JournalListBloc(journalRepository),
-    );
-    final router = _router();
-
-    await tester.pumpWidget(_harness(router, gateBloc));
-    gateBloc.add(const JournalGateEvent.started());
-    await tester.pumpAndSettle();
-    expect(find.byKey(_journalPinPlaceholderKey), findsOneWidget);
-
-    // The pushed screen would have unlocked the session; simulate it
-    // resolving before the pop, then pop back into the shell.
-    journalRepository.getEntriesError = null;
-    router.pop();
-    // Bounded pumps rather than pumpAndSettle: the shell re-probes the gate on
-    // return, and the list it then renders drives its own load, so the tree
-    // does not reliably go quiet.
-    for (var frame = 0; frame < 20; frame++) {
-      await tester.pump(const Duration(milliseconds: 32));
-    }
-
-    // The shell re-probed on return and the gate reports an unlocked session.
-    expect(gateBloc.state, isA<JournalGateUnlocked>());
-
-    // One pop is enough. The shell awaits its re-probe before acting on the
-    // result, so it no longer pushes a second copy of the route while the
-    // pre-pop state is still current — see `journal_shell_double_push_test`.
-    expect(find.byKey(_journalPinPlaceholderKey), findsNothing);
-    expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
-  });
-
-  testWidgets('a gate already needing a PIN before the tab mounts still '
-      'reaches the pin route', (tester) async {
-    final gateBloc = _gateBloc(
-      journalRepository: _FakeJournalRepository(
-        getEntriesError: _needSetPinError,
-      ),
-    );
-    addTearDown(gateBloc.close);
-
-    // Production order, not the test-friendly one: JournalGateBloc lives on
-    // the Home ShellRoute and probes when the shell is built, while the
-    // journal tab mounts later — often after the gate has already settled.
-    // A BlocConsumer listener only fires on transitions it was subscribed
-    // for, so a shell that relies on the listener alone would sit on its
-    // spinner forever here.
-    gateBloc.add(const JournalGateEvent.started());
-    // Drain the bloc's own async work before mounting. A bare
-    // `Future.delayed` would hang: inside testWidgets it is scheduled on the
-    // fake async zone, which only advances when the tester pumps.
-    await gateBloc.stream.firstWhere((s) => s is! JournalGateChecking);
-
-    await tester.pumpWidget(_harness(_router(), gateBloc));
-    // Bounded pumps, not pumpAndSettle: the in-tab placeholder is an
-    // indeterminate spinner, so the tree never goes quiet while it shows.
-    for (var frame = 0; frame < 10; frame++) {
-      await tester.pump(const Duration(milliseconds: 32));
-    }
-
-    expect(find.byKey(_journalPinPlaceholderKey), findsOneWidget);
-  });
-
-  testWidgets('entering the tab pushes the PIN route exactly once', (
-    tester,
-  ) async {
-    final pushes = <String>[];
-    final gateBloc = _gateBloc(
-      journalRepository: _FakeJournalRepository(
-        getEntriesError: _needSetPinError,
-      ),
-    );
-    addTearDown(gateBloc.close);
-
-    // Production order: the gate lives on the Home ShellRoute and probes when
-    // that shell builds, so it has usually settled before the journal tab
-    // mounts. Both the post-frame callback in `initState` and the
-    // `BlocConsumer` listener then see a PIN-required state.
-    gateBloc.add(const JournalGateEvent.started());
-    await gateBloc.stream.firstWhere((s) => s is! JournalGateChecking);
-
     await tester.pumpWidget(
-      _harness(_router(onPinRouteBuilt: () => pushes.add('pin')), gateBloc),
-    );
-    for (var frame = 0; frame < 20; frame++) {
-      await tester.pump(const Duration(milliseconds: 32));
-    }
-
-    // One tap on the tab must not stack two PIN screens: popping the top one
-    // would reveal a second, which reads as the back button doing nothing.
-    expect(pushes, ['pin']);
-  });
-}
-
-final _needSetPinError = ApiException.fromResponse(
-  const ApiResponse<dynamic>(
-    success: false,
-    message: '',
-    error: ApiError(code: 'VAL-001', meta: {'reason': 'journal_pin_required'}),
-  ),
-);
-
-JournalGateBloc _gateBloc({required IJournalRepository journalRepository}) =>
-    JournalGateBloc(
-      journalRepository,
-      _FakeSocialAuthService(),
-      TestAuthBloc(),
-      FakeAnalyticsService(),
-    );
-
-GoRouter _router({JournalGateBloc? pinBloc, VoidCallback? onPinRouteBuilt}) =>
-    GoRouter(
-  navigatorKey: rootNavigatorKey,
-  initialLocation: '/home',
-  routes: [
-    GoRoute(
-      path: '/home',
-      builder: (context, state) =>
-          Scaffold(body: JournalShellScreen(goToPreviousPage: () {})),
-    ),
-    GoRoute(
-      path: Routes.journalPin,
-      builder: (context, state) {
-        // Counts *route builds*, which is what a duplicate push produces —
-        // `findsOneWidget` on the screen key cannot see a second copy stacked
-        // underneath the first.
-        onPinRouteBuilt?.call();
-        return pinBloc == null
-            ? const Scaffold(key: _journalPinPlaceholderKey)
-            : BlocProvider.value(
-                value: pinBloc,
-                child: const JournalPinScreen(),
-              );
-      },
-    ),
-  ],
-);
-
-/// [JournalGateBloc] and [JournalListBloc] are provided by the Home
-/// `ShellRoute` in production (the gate is shared with
-/// `HomePageView`'s tab re-check); this harness supplies the same ancestor
-/// relationship with caller-controlled instances where needed.
-Widget _harness(GoRouter router, JournalGateBloc gateBloc) =>
-    ScreenUtilPlusInit(
-      designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp.router(
-        theme: AppTheme.western,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
-        builder: (context, child) => MultiBlocProvider(
-          providers: [
-            BlocProvider<JournalGateBloc>.value(value: gateBloc),
-            BlocProvider<JournalListBloc>(
-              create: (_) => sl.isRegistered<JournalListBloc>()
-                  ? sl<JournalListBloc>()
-                  : JournalListBloc(_FakeJournalRepository()),
-            ),
-          ],
-          child: child ?? const SizedBox.shrink(),
+      _harness(
+        const JournalShellScreen(
+          authorized: false,
+          concealed: false,
+          hasLoaded: false,
         ),
       ),
     );
+    await tester.pump();
+
+    // The list must not be constructed on a first, unauthenticated entry:
+    // mounting `JournalListScreen` would let its `initState` fetch entries
+    // before the PIN has been accepted.
+    expect(find.byKey(NavJournalKey.shellLoading), findsOneWidget);
+    expect(find.byKey(NavJournalKey.listScreen), findsNothing);
+  });
+
+  testWidgets('an authorized, unconcealed visit renders the list', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _harness(
+        const JournalShellScreen(
+          authorized: true,
+          concealed: false,
+          hasLoaded: true,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
+    expect(find.byKey(NavJournalKey.shellLoading), findsNothing);
+  });
+
+  testWidgets('a concealed visit keeps the loaded list but withholds pointers '
+      'and semantics', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        const JournalShellScreen(
+          authorized: false,
+          concealed: true,
+          hasLoaded: true,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // Re-authenticating mid-visit keeps what was already on screen rather than
+    // dumping the user into an empty tab. The blur is presentation only; the
+    // pointer and semantics barriers are what actually withhold the content,
+    // so they are what this asserts.
+    expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
+    expect(find.byType(IgnorePointer), findsAtLeastNWidgets(1));
+    expect(find.byType(ExcludeSemantics), findsAtLeastNWidgets(1));
+  });
+
+  testWidgets('a concealed visit that never loaded still shows no content', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _harness(
+        const JournalShellScreen(
+          authorized: false,
+          concealed: true,
+          hasLoaded: false,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // Backgrounding during the very first visit has nothing to blur, and must
+    // not take that as a reason to build the list.
+    expect(find.byKey(NavJournalKey.shellLoading), findsOneWidget);
+    expect(find.byKey(NavJournalKey.listScreen), findsNothing);
+  });
+
+  testWidgets('authorized but concealed withholds the content', (tester) async {
+    await tester.pumpWidget(
+      _harness(
+        const JournalShellScreen(
+          authorized: true,
+          concealed: true,
+          hasLoaded: true,
+        ),
+      ),
+    );
+    await tester.pump();
+
+    // Leaving the tab conceals before the lock request resolves, so authorized
+    // and concealed overlap. Concealment has to win, or the app switcher would
+    // capture readable journal content.
+    expect(find.byType(IgnorePointer), findsAtLeastNWidgets(1));
+    expect(find.byType(ExcludeSemantics), findsAtLeastNWidgets(1));
+  });
+}
+
+Widget _harness(Widget child) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp(
+    theme: AppTheme.western,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    // Production provides this on the Home shell, above the tab bodies, so
+    // the list can read it as soon as the shell decides to build it.
+    home: BlocProvider<JournalListBloc>(
+      create: (_) => JournalListBloc(_FakeJournalRepository()),
+      child: Scaffold(body: child),
+    ),
+  ),
+);
 
 final class _FakeJournalRepository implements IJournalRepository {
-  _FakeJournalRepository({this.getEntriesError});
-
-  ApiException? getEntriesError;
+  @override
+  void clearLease() {}
 
   @override
-  Future<JournalPinStatus> getPinStatus() async {
-    if (getEntriesError?.code == 'VAL-001') {
-      return const JournalPinStatus(set: false, unlocked: false);
-    }
-    return const JournalPinStatus(set: true, unlocked: true);
-  }
+  Future<DateTime> keepalive() async => DateTime.now().toUtc();
+
+  @override
+  Future<void> lock() async {}
+
+  @override
+  Future<JournalPinStatus> getPinStatus() async =>
+      const JournalPinStatus(set: true, unlocked: true);
 
   @override
   Future<JournalEntryPage> getEntries({
     int page = 1,
     int limit = IJournalRepository.defaultPageSize,
     String? day,
-  }) async {
-    if (getEntriesError != null) throw getEntriesError!;
-    return const JournalEntryPage(
-      entries: [],
-      page: 1,
-      limit: 20,
-      total: 0,
-      totalPages: 0,
-      hasNextPage: false,
-      hasPrevPage: false,
-    );
-  }
+  }) async => const JournalEntryPage(
+    entries: [],
+    page: 1,
+    limit: 20,
+    total: 0,
+    totalPages: 0,
+    hasNextPage: false,
+    hasPrevPage: false,
+  );
 
   @override
   Future<List<JournalCalendarDay>> getCalendarMonth(String month) async => [];
@@ -334,15 +199,13 @@ final class _FakeJournalRepository implements IJournalRepository {
     required String pin,
     required String confirmPin,
     required String resetToken,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<String> reauthenticatePin({
     required String provider,
     required String idToken,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 
   @override
   Future<void> changePin({
@@ -368,13 +231,4 @@ final class _FakeJournalRepository implements IJournalRepository {
   @override
   Future<bool> setAiOptin({required bool enabled}) =>
       throw UnimplementedError();
-}
-
-final class _FakeSocialAuthService implements ISocialAuthService {
-  @override
-  Future<SocialSignInResult> signIn(String provider) =>
-      throw UnimplementedError();
-
-  @override
-  Future<void> signOut() => throw UnimplementedError();
 }

@@ -24,6 +24,7 @@ class JournalPinEntryView extends StatelessWidget {
     super.key,
     this.appBarTitle,
     this.attemptsLeft,
+    this.inTab = false,
   });
 
   final String? appBarTitle;
@@ -37,6 +38,7 @@ class JournalPinEntryView extends StatelessWidget {
   final int? attemptsLeft;
   final AppPinKeyboardFill fill;
   final bool showHint;
+  final bool inTab;
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +127,9 @@ class JournalPinEntryView extends StatelessWidget {
           right: 0,
           child: AppBarWrapper(
             backButtonKey: NavJournalKey.pinBackButton,
-            onBack: () => context.pop(false),
+            onBack: () => inTab
+                ? Navigator.of(context).pop(false)
+                : context.pop(false),
             title: appBarTitle ?? '',
           ),
         ),

@@ -157,6 +157,19 @@ void main() {
       },
     );
 
+    test('tab entry requires PIN even when server status is unlocked', () async {
+      final journalRepository = _FakeJournalRepository(getEntriesError: null);
+      final bloc = _bloc(journalRepository: journalRepository);
+      addTearDown(bloc.close);
+
+      bloc.add(const JournalGateEvent.started(requirePin: true));
+      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+
+      expect(journalRepository.getPinStatusCalls, 1);
+      expect(journalRepository.getEntriesCalls, 0);
+      expect(bloc.state, isA<JournalGateNeedUnlock>());
+    });
+
     test('a successful probe goes straight to unlocked', () async {
       final journalRepository = _FakeJournalRepository(getEntriesError: null);
       final bloc = _bloc(journalRepository: journalRepository);
@@ -577,8 +590,13 @@ void main() {
     });
 
     test(
-      'reauth with a DIFFERENT account does not adopt the session and reports a mismatch',
+      'reauth never logs the user in, so the live session is left untouched',
       () async {
+        // Re-auth for a PIN reset proves identity; it does not sign anyone in.
+        // Adopting a session here would displace the user's live session (one
+        // account holds exactly one), which is why `resetPin` takes a separate
+        // one-use proof instead. The account check itself is the backend's:
+        // `pin/reauth` refuses credentials not already linked to this account.
         final authBloc = await _authenticatedAuthBloc(userId: 'current-user');
         final authRepository = _FakeAuthRepository(
           session: _sessionFor('other-user'),
@@ -601,34 +619,25 @@ void main() {
         bloc.add(
           const JournalGateEvent.reauthRequested(SocialAuthProvider.google),
         );
-        await bloc.stream.firstWhere(
-          (s) => s is JournalGateReauth && s.error != null,
-        );
+        await bloc.stream.firstWhere((s) => s is JournalGateNeedSetPin);
 
-        final state = bloc.state as JournalGateReauth;
-        expect(authRepository.loginCalls, 1);
-        expect(state.error, isA<ApiException>());
-        expect(state.error?.message, 'account_mismatch');
-        // The mismatched session must never be adopted.
+        // No login was attempted and nothing was persisted: the signed-in user
+        // is the one who started, and no session was written to storage.
+        expect(authRepository.loginCalls, 0);
         expect(authBloc.state.user?.id, 'current-user');
+        expect(await localAuthSession.read(), isNull);
       },
     );
 
     test(
-      'reauth with the SAME account adopts the session and moves to a fresh needSetPin(isReset)',
+      'a successful reauth moves to a fresh needSetPin(isReset) and resets rather than sets',
       () async {
         final authBloc = await _authenticatedAuthBloc(userId: 'same-user');
-        final authRepository = _FakeAuthRepository(
-          session: _sessionFor('same-user'),
-        );
-        final localAuthSession = LocalAuthSessionStore(_InMemorySecureStore());
         final journalRepository = _FakeJournalRepository(
           getEntriesError: _needUnlockError,
         );
         final bloc = _bloc(
           authBloc: authBloc,
-          authRepository: authRepository,
-          localAuthSession: localAuthSession,
           journalRepository: journalRepository,
         )..add(const JournalGateEvent.started());
         addTearDown(bloc.close);
@@ -644,12 +653,9 @@ void main() {
 
         final state = bloc.state as JournalGateNeedSetPin;
         expect(state.isReset, isTrue);
-        // Re-derived, not resumed: the gate must go through set/confirm/reset
-        // again rather than assuming the previous unlocked state still holds.
-        final restored = await localAuthSession.read();
-        expect(restored?.cachedUser.id, 'same-user');
 
-        // Completing the reset PIN flow must call resetPin, not setPin.
+        // Re-derived, not resumed: the gate goes through set/confirm again
+        // rather than assuming the previous unlocked state still holds.
         for (final digit in [1, 2, 3, 4, 5, 6]) {
           bloc.add(JournalGateEvent.digitEntered(digit));
         }
@@ -659,6 +665,7 @@ void main() {
         }
         await bloc.stream.firstWhere((s) => s is JournalGateSuccess);
 
+        // The reset proof, not a plain setPin: the PIN already exists.
         expect(journalRepository.resetPinCalls, 1);
         expect(journalRepository.setPinCalls, 0);
       },
@@ -856,6 +863,15 @@ AuthSessionEntity _sessionFor(String userId) => AuthSessionEntity(
 );
 
 final class _FakeJournalRepository implements IJournalRepository {
+  @override
+  void clearLease() {}
+
+  @override
+  Future<DateTime> keepalive() async => DateTime.now().toUtc();
+
+  @override
+  Future<void> lock() async {}
+
   _FakeJournalRepository({
     this.setPinError,
     this.resetPinError,

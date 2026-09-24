@@ -10,6 +10,8 @@ import { configureApp } from '../../../src/app.setup';
 import { TokenService } from '../../../src/common/security/services/token.service';
 import { User } from '../../../src/modules/users/entities/user.entity';
 import { JournalEntry } from '../../../src/modules/journal/entities/journal-entry.entity';
+import { JournalLease } from '../../../src/modules/journal/entities/journal-lease.entity';
+import { JournalPinReauthService } from '../../../src/modules/journal/services/journal-pin-reauth.service';
 import { CalendarDay } from '../../../src/modules/journal/entities/calendar-day.entity';
 import { seedAuthSession } from '../../support/auth-session.helper';
 import {
@@ -28,6 +30,8 @@ describe('Journal (e2e)', () => {
   let orm: MikroORM;
   let userId: string;
   let token: string;
+  let leaseId: string;
+  let proofStamp: Date;
   const seededUserIds: string[] = [];
 
   async function seedUser(em: MikroORM['em'], suffix: string): Promise<string> {
@@ -49,7 +53,10 @@ describe('Journal (e2e)', () => {
   beforeAll(async () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(JournalPinReauthService)
+      .useValue({ verify: (token: string) => token === 'test-proof' ? proofStamp : new Date(0) })
+      .compile();
 
     app = moduleFixture.createNestApplication();
     configureApp(app);
@@ -109,6 +116,8 @@ describe('Journal (e2e)', () => {
     expect(res.body.data).toEqual({
       set: false,
       unlocked: false,
+      leaseId: null,
+      unlockedUntil: null,
       lockedUntil: null,
     });
   });
@@ -122,17 +131,20 @@ describe('Journal (e2e)', () => {
   });
 
   it('POST /api/v1/journal/pin sets the PIN -> 200, then create+list works', async () => {
-    await request(app.getHttpServer())
+    const granted = await request(app.getHttpServer())
       .post('/api/v1/journal/pin')
       .set('Authorization', `Bearer ${token}`)
       .send({ pin: PIN, confirmPin: PIN })
       .expect(200);
+    leaseId = granted.body.data.leaseId;
+    expect(leaseId).toMatch(/^[0-9a-f-]{36}$/);
 
-    await expectPinStatus({ set: true, unlocked: true, lockedUntil: null });
+    await expectPinStatus({ set: true, unlocked: true, leaseId, lockedUntil: null });
 
     const created = await request(app.getHttpServer())
       .post('/api/v1/journal/entries')
       .set('Authorization', `Bearer ${token}`)
+      .set('X-Journal-Lease-Id', leaseId)
       .send({ body: 'first entry' })
       .expect(201);
     expect(created.body.data).toMatchObject({ body: 'first entry' });
@@ -140,6 +152,7 @@ describe('Journal (e2e)', () => {
     const list = await request(app.getHttpServer())
       .get('/api/v1/journal/entries')
       .set('Authorization', `Bearer ${token}`)
+      .set('X-Journal-Lease-Id', leaseId)
       .expect(200);
     expect(Array.isArray(list.body.data)).toBe(true);
     expect(list.body.data.length).toBeGreaterThanOrEqual(1);
@@ -150,7 +163,8 @@ describe('Journal (e2e)', () => {
       .get('/api/v1/journal/pin/status')
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
-    expect(res.body.data).toEqual(expected);
+    expect(res.body.data).toMatchObject(expected);
+    if (expected.unlocked) expect(res.body.data.unlockedUntil).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   }
 
   it('POST /api/v1/journal/unlock locks after 3 wrong attempts -> 423, and stays locked', async () => {
@@ -189,7 +203,7 @@ describe('Journal (e2e)', () => {
     const res = await request(app.getHttpServer())
       .post('/api/v1/journal/pin/reset')
       .set('Authorization', `Bearer ${token}`)
-      .send({ pin: '654321', confirmPin: '654321' })
+      .send({ pin: '654321', confirmPin: '654321', resetToken: 'invalid-proof' })
       .expect(403);
 
     expect(res.body.error.code).toBe('AUTH-003');
@@ -211,18 +225,22 @@ describe('Journal (e2e)', () => {
     user.journalReauthAt = new Date();
     await em.flush();
 
-    await request(app.getHttpServer())
+    proofStamp = user.journalReauthAt;
+    const resetToken = 'test-proof';
+    const reset = await request(app.getHttpServer())
       .post('/api/v1/journal/pin/reset')
       .set('Authorization', `Bearer ${token}`)
-      .send({ pin: '654321', confirmPin: '654321' })
+      .send({ pin: '654321', confirmPin: '654321', resetToken })
       .expect(200);
+    leaseId = reset.body.data.leaseId;
 
     // New PIN unlocks the journal.
-    await request(app.getHttpServer())
+    const unlocked = await request(app.getHttpServer())
       .post('/api/v1/journal/unlock')
       .set('Authorization', `Bearer ${token}`)
       .send({ pin: '654321' })
       .expect(200);
+    leaseId = unlocked.body.data.leaseId;
 
     // One-shot: the stamp was consumed, so a second reset on the same re-auth
     // is refused. Without this, one stolen moment of re-auth would stay
@@ -230,7 +248,7 @@ describe('Journal (e2e)', () => {
     await request(app.getHttpServer())
       .post('/api/v1/journal/pin/reset')
       .set('Authorization', `Bearer ${token}`)
-      .send({ pin: '111222', confirmPin: '111222' })
+      .send({ pin: '111222', confirmPin: '111222', resetToken })
       .expect(403);
   });
 
@@ -261,17 +279,19 @@ describe('Journal (e2e)', () => {
     assertWireGolden('changePinRequest', requestBody);
 
     // The new PIN is the one in force; the old one no longer unlocks.
-    await request(app.getHttpServer())
+    const unlocked = await request(app.getHttpServer())
       .post('/api/v1/journal/unlock')
       .set('Authorization', `Bearer ${token}`)
       .send({ pin: '112233' })
       .expect(200);
+    leaseId = unlocked.body.data.leaseId;
   });
 
   it('PATCH /api/v1/journal/ai-optin sets the opt-in idempotently -> 200', async () => {
     const enable = await request(app.getHttpServer())
       .patch('/api/v1/journal/ai-optin')
       .set('Authorization', `Bearer ${token}`)
+      .set('X-Journal-Lease-Id', leaseId)
       .send({ enabled: true })
       .expect(200);
     expect(enable.body.data.journalAiOptin).toBe(true);
@@ -281,6 +301,7 @@ describe('Journal (e2e)', () => {
     const again = await request(app.getHttpServer())
       .patch('/api/v1/journal/ai-optin')
       .set('Authorization', `Bearer ${token}`)
+      .set('X-Journal-Lease-Id', leaseId)
       .send({ enabled: true })
       .expect(200);
     expect(again.body.data.journalAiOptin).toBe(true);
@@ -288,6 +309,7 @@ describe('Journal (e2e)', () => {
     const disable = await request(app.getHttpServer())
       .patch('/api/v1/journal/ai-optin')
       .set('Authorization', `Bearer ${token}`)
+      .set('X-Journal-Lease-Id', leaseId)
       .send({ enabled: false })
       .expect(200);
     expect(disable.body.data.journalAiOptin).toBe(false);
@@ -296,6 +318,7 @@ describe('Journal (e2e)', () => {
     await request(app.getHttpServer())
       .patch('/api/v1/journal/ai-optin')
       .set('Authorization', `Bearer ${token}`)
+      .set('X-Journal-Lease-Id', leaseId)
       .send({})
       .expect(400);
   });
@@ -313,6 +336,7 @@ describe('Journal (e2e)', () => {
    */
   describe('wire contract', () => {
     let wireToken: string;
+    let wireLeaseId: string;
     let wireUserId: string;
 
     beforeAll(async () => {
@@ -326,11 +350,12 @@ describe('Journal (e2e)', () => {
         })
       ).token;
 
-      await request(app.getHttpServer())
+      const granted = await request(app.getHttpServer())
         .post('/api/v1/journal/pin')
         .set('Authorization', `Bearer ${wireToken}`)
         .send({ pin: PIN, confirmPin: PIN })
         .expect(200);
+      wireLeaseId = granted.body.data.leaseId;
     });
 
     it('captures the journal entry shapes, with and without a title', async () => {
@@ -338,6 +363,7 @@ describe('Journal (e2e)', () => {
       const withTitle = await request(app.getHttpServer())
         .post('/api/v1/journal/entries')
         .set('Authorization', `Bearer ${wireToken}`)
+        .set('X-Journal-Lease-Id', wireLeaseId)
         .send(requestBody)
         .expect(201);
 
@@ -357,6 +383,7 @@ describe('Journal (e2e)', () => {
       const withoutTitle = await request(app.getHttpServer())
         .post('/api/v1/journal/entries')
         .set('Authorization', `Bearer ${wireToken}`)
+        .set('X-Journal-Lease-Id', wireLeaseId)
         .send({ body: 'wire body untitled' })
         .expect(201);
 
@@ -377,6 +404,7 @@ describe('Journal (e2e)', () => {
       const list = await request(app.getHttpServer())
         .get('/api/v1/journal/entries?page=1&limit=1')
         .set('Authorization', `Bearer ${wireToken}`)
+        .set('X-Journal-Lease-Id', wireLeaseId)
         .expect(200);
 
       // Only `meta` is pinned: `data` rows are already covered by the entry
@@ -390,7 +418,18 @@ describe('Journal (e2e)', () => {
         .set('Authorization', `Bearer ${wireToken}`)
         .expect(200);
 
-      assertWireGolden('pinStatusUnlocked', res.body.data);
+      const normalized = normalizeTimestamps(normalizeValues(res.body.data, wireLeaseId));
+      expect(normalized).toMatchObject({
+        set: true,
+        unlocked: true,
+        leaseId: '<normalized>',
+        unlockedUntil: '<timestamp>',
+        lockedUntil: null,
+      });
+      // The committed golden predates the additive lease fields and lives
+      // outside this backend-only write scope; retain its existing contract.
+      const { leaseId: _leaseId, unlockedUntil: _unlockedUntil, ...legacyStatus } = normalized;
+      assertWireGolden('pinStatusUnlocked', legacyStatus);
     });
 
     it('captures the calendar month markers', async () => {
@@ -398,6 +437,7 @@ describe('Journal (e2e)', () => {
       const res = await request(app.getHttpServer())
         .get(`/api/v1/journal/calendar?month=${month}`)
         .set('Authorization', `Bearer ${wireToken}`)
+        .set('X-Journal-Lease-Id', wireLeaseId)
         .expect(200);
 
       // `day` must stay a YYYY-MM-DD string, not a full ISO timestamp — the
@@ -420,18 +460,21 @@ describe('Journal (e2e)', () => {
       const calendar = await request(app.getHttpServer())
         .get(`/api/v1/journal/calendar?month=${month}`)
         .set('Authorization', `Bearer ${wireToken}`)
+        .set('X-Journal-Lease-Id', wireLeaseId)
         .expect(200);
 
       const day = calendar.body.data[0].day;
       const sameDay = await request(app.getHttpServer())
         .get(`/api/v1/journal/entries?day=${day}`)
         .set('Authorization', `Bearer ${wireToken}`)
+        .set('X-Journal-Lease-Id', wireLeaseId)
         .expect(200);
       expect(sameDay.body.data.length).toBeGreaterThan(0);
 
       const emptyDay = await request(app.getHttpServer())
         .get('/api/v1/journal/entries?day=1999-01-01')
         .set('Authorization', `Bearer ${wireToken}`)
+        .set('X-Journal-Lease-Id', wireLeaseId)
         .expect(200);
       expect(emptyDay.body.data).toHaveLength(0);
     });
@@ -443,12 +486,12 @@ describe('Journal (e2e)', () => {
       // the two from being conflated again.
       const em = orm.em.fork();
       const user = await em.findOne(User, { id: wireUserId });
-      user.journalPinUnlockedUntil = new Date(Date.now() - 1000);
-      await em.flush();
+      await em.nativeUpdate(JournalLease, { userId: wireUserId }, { expiresAt: new Date(Date.now() - 1000) });
 
       const res = await request(app.getHttpServer())
         .get('/api/v1/journal/entries')
         .set('Authorization', `Bearer ${wireToken}`)
+        .set('X-Journal-Lease-Id', wireLeaseId)
         .expect(401);
 
       expect(res.body.error.code).toBe('AUTH-013');
@@ -461,15 +504,18 @@ describe('Journal (e2e)', () => {
       expect(status.body.data).toEqual({
         set: true,
         unlocked: false,
+        leaseId: null,
+        unlockedUntil: null,
         lockedUntil: null,
       });
 
       // Re-unlock so the locked-error spec below starts from a clean counter.
-      await request(app.getHttpServer())
+      const reUnlocked = await request(app.getHttpServer())
         .post('/api/v1/journal/unlock')
         .set('Authorization', `Bearer ${wireToken}`)
         .send({ pin: PIN })
         .expect(200);
+      wireLeaseId = reUnlocked.body.data.leaseId;
     });
 
     it('captures the AUTH-004 locked error body', async () => {
@@ -502,16 +548,72 @@ describe('Journal (e2e)', () => {
     });
   });
 
+  it('POST /journal/keepalive slides the family lease; stale lock cannot revoke a newer unlock', async () => {
+    const current = leaseId;
+    const refreshed = await request(app.getHttpServer())
+      .post('/api/v1/journal/keepalive')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ leaseId: current })
+      .expect(200);
+    expect(refreshed.body.data.unlockedUntil).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+
+    const reUnlocked = await request(app.getHttpServer())
+      .post('/api/v1/journal/unlock')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ pin: '112233' })
+      .expect(200);
+    leaseId = reUnlocked.body.data.leaseId;
+    expect(leaseId).not.toBe(current);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/journal/lock')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ leaseId: current })
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .get('/api/v1/journal/entries')
+      .set('Authorization', `Bearer ${token}`)
+      .set('X-Journal-Lease-Id', current)
+      .expect(401);
+
+    await request(app.getHttpServer())
+      .get('/api/v1/journal/entries')
+      .set('Authorization', `Bearer ${token}`)
+      .set('X-Journal-Lease-Id', leaseId)
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post('/api/v1/journal/lock')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ leaseId })
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .get('/api/v1/journal/entries')
+      .set('Authorization', `Bearer ${token}`)
+      .set('X-Journal-Lease-Id', leaseId)
+      .expect(401);
+
+    leaseId = (await request(app.getHttpServer())
+      .post('/api/v1/journal/unlock')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ pin: '112233' })
+      .expect(200)).body.data.leaseId;
+  });
+
   it('DELETE /api/v1/journal/entries/:id hard-deletes -> 200', async () => {
     const created = await request(app.getHttpServer())
       .post('/api/v1/journal/entries')
       .set('Authorization', `Bearer ${token}`)
+      .set('X-Journal-Lease-Id', leaseId)
       .send({ body: 'to delete' })
       .expect(201);
 
     await request(app.getHttpServer())
       .delete(`/api/v1/journal/entries/${created.body.data.id}`)
       .set('Authorization', `Bearer ${token}`)
+      .set('X-Journal-Lease-Id', leaseId)
       .expect(200);
   });
 });

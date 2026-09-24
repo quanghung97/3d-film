@@ -24,6 +24,15 @@ abstract interface class IJournalRepository {
   /// (`ApiExceptionKind.locked`) after too many wrong attempts.
   Future<void> unlock({required String pin});
 
+  /// Extends the active lease and returns its new server deadline.
+  Future<DateTime> keepalive();
+
+  /// Re-locks the current lease and always forgets the local lease.
+  Future<void> lock();
+
+  /// Forgets the journal lease without changing the account's auth session.
+  void clearLease();
+
   /// Forgot-PIN recovery: overwrites the PIN after re-authentication.
   Future<void> resetPin({
     required String pin,
