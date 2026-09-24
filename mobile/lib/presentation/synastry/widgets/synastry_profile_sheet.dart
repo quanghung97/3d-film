@@ -21,6 +21,13 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 
 /// Complete partner form; address choices reuse the onboarding search BLoC.
+/// Figma's F-02a sheet (`847:7973`) spaces its own way: `itemSpacing` 20
+/// between field groups and 6 between a label and its control. Neither value
+/// exists on `AppSpacing`'s 4/8/12/16/24 scale, so the sheet states them here
+/// rather than rounding to a token that would drift down the form.
+const _figmaFieldGap = 20.0;
+const _figmaLabelGap = 6.0;
+
 class SynastryProfileSheet extends StatefulWidget {
   const SynastryProfileSheet({required this.onSave, super.key});
 
@@ -112,26 +119,28 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                         color: colors.text.muted,
                       ),
                     ),
-                    SizedBox(height: AppSpacing.lg),
+                    SizedBox(height: _figmaFieldGap.h),
                     Text(
                       l10n.onboardingYourName,
                       style: typography.body.compact.copyWith(
                         color: colors.text.onPrimary,
                       ),
                     ),
+                    SizedBox(height: _figmaLabelGap.h),
                     AppInput(
                       controller: _nameController,
                       fieldKey: SynastryKey.profileName,
                       placeholder: l10n.onboardingNamePlaceholder,
                       onChanged: (_) => setState(() {}),
                     ),
-                    SizedBox(height: AppSpacing.md),
+                    SizedBox(height: _figmaFieldGap.h),
                     Text(
                       l10n.onboardingGender,
                       style: typography.body.compact.copyWith(
                         color: colors.text.onPrimary,
                       ),
                     ),
+                    SizedBox(height: _figmaLabelGap.h),
                     Wrap(
                       spacing: 8.w,
                       children: [
@@ -181,13 +190,14 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                         ],
                       ),
                     ],
-                    SizedBox(height: AppSpacing.md),
+                    SizedBox(height: _figmaFieldGap.h),
                     Text(
                       l10n.synastryBirthDateLabel,
                       style: typography.body.compact.copyWith(
                         color: colors.text.onPrimary,
                       ),
                     ),
+                    SizedBox(height: _figmaLabelGap.h),
                     AppInput(
                       type: AppInputType.calendar,
                       fieldKey: SynastryKey.profileBirthDate,
@@ -203,13 +213,14 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                         lastDate: DateTime.now(),
                         onChanged: (date) => setState(() => _birthDate = date),
                       ),
-                    SizedBox(height: AppSpacing.md),
+                    SizedBox(height: _figmaFieldGap.h),
                     Text(
                       l10n.synastryBirthTimeLabel,
                       style: typography.body.compact.copyWith(
                         color: colors.text.onPrimary,
                       ),
                     ),
+                    SizedBox(height: _figmaLabelGap.h),
                     AppInput(
                       type: AppInputType.time,
                       fieldKey: SynastryKey.profileBirthTime,
@@ -226,13 +237,14 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                         initialTime: _birthTime!,
                         onChanged: (time) => setState(() => _birthTime = time),
                       ),
-                    SizedBox(height: AppSpacing.md),
+                    SizedBox(height: _figmaFieldGap.h),
                     Text(
                       l10n.onboardingAddressCityLabel,
                       style: typography.body.compact.copyWith(
                         color: colors.text.onPrimary,
                       ),
                     ),
+                    SizedBox(height: _figmaLabelGap.h),
                     BlocBuilder<AddressSearchBloc, AddressSearchState>(
                       builder: (context, searchState) => AppSearchField(
                         controller: _cityController,
@@ -293,13 +305,14 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                         ),
                       ),
                     ),
-                    SizedBox(height: AppSpacing.lg),
+                    SizedBox(height: _figmaFieldGap.h),
                     Text(
                       l10n.synastryWindowLabel,
                       style: typography.body.compact.copyWith(
                         color: colors.text.onPrimary,
                       ),
                     ),
+                    SizedBox(height: _figmaLabelGap.h),
                     DropdownButton<SynastryWindowPreset>(
                       key: SynastryKey.profileRange,
                       isExpanded: true,
@@ -324,7 +337,7 @@ class _SynastryProfileSheetState extends State<SynastryProfileSheet> {
                       onChanged: (value) =>
                           setState(() => _window = value ?? _window),
                     ),
-                    SizedBox(height: AppSpacing.lg),
+                    SizedBox(height: _figmaFieldGap.h),
                     AppButton(
                       label: l10n.synastrySaveProfile,
                       buttonKey: SynastryKey.saveProfile,

@@ -113,6 +113,30 @@ void main() {
     }
   });
 
+  testWidgets('spaces fields the way F-02a does', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(search, (_, _) {}));
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byKey(SynastryKey.profileSheet)),
+    )!;
+
+    // Figma's sheet leaves 6pt between a label and its control, and 20pt
+    // between one field group and the next.
+    final dateLabel = tester.getRect(find.text(l10n.synastryBirthDateLabel));
+    final dateField = tester.getRect(
+      find.byKey(SynastryKey.profileBirthDate),
+    );
+    expect((dateField.top - dateLabel.bottom).round(), 6);
+
+    final timeLabel = tester.getRect(find.text(l10n.synastryBirthTimeLabel));
+    expect((timeLabel.top - dateField.bottom).round(), 20);
+  });
+
   testWidgets('selects the window in the same sheet below the birthplace', (
     tester,
   ) async {
