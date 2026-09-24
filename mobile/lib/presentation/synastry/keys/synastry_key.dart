@@ -70,6 +70,9 @@ abstract final class SynastryKey {
   );
 
   // F-07 opened reading.
+  static const readingNarrative = ValueKey<String>(
+    'synastry.readingNarrative',
+  );
   static const readingScreen = ValueKey<String>('synastry.readingScreen');
   static const readingScore = ValueKey<String>('synastry.readingScore');
   static const readingOwnName = ValueKey<String>('synastry.readingOwnName');

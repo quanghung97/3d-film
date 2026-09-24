@@ -8,6 +8,7 @@ import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 
@@ -15,6 +16,31 @@ import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 /// [SynastryTurn.contentAccess] alone; the screen takes an already-opened
 /// [SynastryTurn] and never re-fetches or re-opens it.
 void main() {
+  testWidgets('the narrative is legible on the screen\'s dark ground', (
+    tester,
+  ) async {
+    await _mount(tester, _turn(access: SynastryContentAccess.full));
+
+    final markdown = tester.widget<AppStreamingMarkdown>(
+      find.byKey(SynastryKey.readingNarrative),
+    );
+    final body = markdown.styleSheet?.p?.color;
+    final heading = markdown.styleSheet?.h2?.color;
+
+    expect(
+      body,
+      isNotNull,
+      reason: 'the default sheet colours text for a light surface',
+    );
+    for (final colour in <Color?>[body, heading]) {
+      expect(
+        colour!.computeLuminance(),
+        greaterThan(0.5),
+        reason: 'dark text on this ground is unreadable',
+      );
+    }
+  });
+
   testWidgets(
     'full renders the narrative, the real score, both tabs and the Koota '
     'detail',

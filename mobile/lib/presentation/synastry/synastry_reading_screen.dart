@@ -104,11 +104,45 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppStreamingMarkdown(text: turn.resultText ?? '', revealText: false),
+          AppStreamingMarkdown(
+            key: SynastryKey.readingNarrative,
+            text: turn.resultText ?? '',
+            revealText: false,
+            styleSheet: _narrativeStyle(context),
+          ),
           SizedBox(height: AppSpacing.lg),
           SynastryLockedRemainder(onUpgrade: () => _handleUpgrade(context)),
         ],
       ),
+    );
+  }
+
+  /// The narrative renders on the tab's dark ground, but
+  /// [AppStreamingMarkdown]'s default sheet colours text for the light
+  /// parchment surface it was built for, which leaves it all but invisible
+  /// here. Mirrors `home_life_map_domain_content.dart`'s heading treatment.
+  MarkdownStyleSheet _narrativeStyle(BuildContext context) {
+    final colors = context.appColors;
+    final body = AppTypography.of(context).body.text4Intrinsic.copyWith(
+      color: colors.text.base.white,
+      height: 1.4,
+    );
+    final heading = body.copyWith(fontWeight: FontWeight.w600);
+
+    return MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
+      p: body,
+      h1: heading.copyWith(fontSize: body.fontSize! * 1.15),
+      h2: heading.copyWith(fontSize: body.fontSize! * 1.08),
+      h3: heading,
+      h4: heading,
+      h5: heading,
+      h6: heading,
+      h1Padding: EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
+      h2Padding: EdgeInsets.only(top: AppSpacing.md, bottom: AppSpacing.xs),
+      h3Padding: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.xs),
+      strong: body.copyWith(fontWeight: FontWeight.w600),
+      em: body.copyWith(fontStyle: FontStyle.italic),
+      listBullet: body,
     );
   }
 
@@ -162,8 +196,10 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
             ],
           ] else ...[
             AppStreamingMarkdown(
+              key: SynastryKey.readingNarrative,
               text: turn.resultText ?? '',
               revealText: false,
+              styleSheet: _narrativeStyle(context),
             ),
             if (result != null) ...[
               SizedBox(height: AppSpacing.lg),
