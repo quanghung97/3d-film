@@ -14,7 +14,6 @@ import 'package:lifelight/shared/extensions/datetime_extensions.dart';
 class SynastryChartPair extends StatelessWidget {
   const SynastryChartPair({
     required this.partner,
-    required this.canAddPartner,
     required this.onAddPartner,
     super.key,
   });
@@ -23,7 +22,6 @@ class SynastryChartPair extends StatelessWidget {
   final SynastryProfile? partner;
 
   /// Whether the wallet still allows creating a new partner profile.
-  final bool canAddPartner;
   final VoidCallback onAddPartner;
 
   @override
@@ -64,7 +62,6 @@ class SynastryChartPair extends StatelessWidget {
                   )
                 : SynastryEmptyPartnerColumn(
                     label: l10n.synastryPartnerChartLabel,
-                    canAdd: canAddPartner,
                     onAdd: onAddPartner,
                   ),
           ],

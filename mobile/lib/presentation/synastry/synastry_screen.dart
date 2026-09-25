@@ -7,10 +7,13 @@ import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/common/wrapper/common_bloc_listener.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
@@ -32,46 +35,61 @@ const _figmaTopBarHeight = 63.0;
 class SynastryScreen extends StatelessWidget {
   const SynastryScreen({super.key});
 
-  Future<void> _addProfile(BuildContext context) async {
-    final bloc = context.read<SynastryWorkflowBloc>();
-    await AppBottomSheet.show<void>(
-      useSafeArea: false,
-      context: context,
-      builder: (_) => MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: context.read<AddressSearchBloc>()),
-          BlocProvider.value(value: bloc),
-        ],
-        // Creation is asynchronous, so the sheet closes on the confirmed
-        // result rather than on the tap: a rejected save keeps the entered
-        // birth data on screen next to its error.
-        // Saving also sends the reading, so the sheet closes as soon as the
-        // partner exists and the tab's own listener takes over from there. A
-        // rejected save keeps the entered birth data on screen next to its
-        // error.
-        child: BlocListener<SynastryWorkflowBloc, SynastryWorkflowState>(
-          listenWhen: (previous, current) =>
-              previous.createProfileStatus != current.createProfileStatus,
-          listener: (listenerContext, state) => CommonBlocListener.handle(
-            context: context,
-            status: state.createProfileStatus,
-            onSuccess: () => Navigator.pop(listenerContext),
-            onFailure: () {
-              AppToast.error(message: state.error.displayErrorWithNull);
-            },
-          ),
-          child: SynastryProfileSheet(
-            onSave: (input, intent, window) => bloc.add(
-              SynastryWorkflowEvent.partnerSaved(
-                input: input,
-                intent: intent,
-                windowPreset: window,
+  Future<void> _addProfile(
+    BuildContext context, {
+    required SynastryWallet? wallet,
+  }) async {
+    if (wallet?.canCreateProfile == true) {
+      final bloc = context.read<SynastryWorkflowBloc>();
+      await AppBottomSheet.show<void>(
+        useSafeArea: false,
+        context: context,
+        builder: (_) => MultiBlocProvider(
+          providers: [
+            BlocProvider.value(value: context.read<AddressSearchBloc>()),
+            BlocProvider.value(value: bloc),
+          ],
+          // Creation is asynchronous, so the sheet closes on the confirmed
+          // result rather than on the tap: a rejected save keeps the entered
+          // birth data on screen next to its error.
+          // Saving also sends the reading, so the sheet closes as soon as the
+          // partner exists and the tab's own listener takes over from there. A
+          // rejected save keeps the entered birth data on screen next to its
+          // error.
+          child: BlocListener<SynastryWorkflowBloc, SynastryWorkflowState>(
+            listenWhen: (previous, current) =>
+                previous.createProfileStatus != current.createProfileStatus,
+            listener: (listenerContext, state) => CommonBlocListener.handle(
+              context: context,
+              status: state.createProfileStatus,
+              onSuccess: () => Navigator.pop(listenerContext),
+              onFailure: () {
+                AppToast.error(message: state.error.displayErrorWithNull);
+              },
+            ),
+            child: SynastryProfileSheet(
+              onSave: (input, intent, window) => bloc.add(
+                SynastryWorkflowEvent.partnerSaved(
+                  input: input,
+                  intent: intent,
+                  windowPreset: window,
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    } else {
+      if (context.read<AuthBloc>().state.user?.isPro != true) {
+        context.push(Routes.paywall).then((val) {
+          if (context.mounted) {
+            context.read<SynastryWorkflowBloc>().add(
+              const SynastryWorkflowEvent.refreshed(),
+            );
+          }
+        });
+      }
+    }
   }
 
   /// The selected partner, resolved from [state.selectedProfileId], or null
@@ -170,8 +188,7 @@ class SynastryScreen extends StatelessWidget {
                   SizedBox(height: AppSpacing.xl),
                   SynastryChartPair(
                     partner: _selectedProfile(state),
-                    canAddPartner: wallet?.canCreateProfile == true,
-                    onAddPartner: () => _addProfile(context),
+                    onAddPartner: () => _addProfile(context, wallet: wallet),
                   ),
                   SizedBox(height: AppSpacing.xl),
                   if (state.status.isLoading && state.profiles.isEmpty)

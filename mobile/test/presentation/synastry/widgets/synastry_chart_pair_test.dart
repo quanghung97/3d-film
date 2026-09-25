@@ -102,11 +102,7 @@ Future<void> _pump(
         home: BlocProvider<AuthBloc>(
           create: (_) => SynastryAuthBloc(),
           child: Scaffold(
-            body: SynastryChartPair(
-              partner: partner,
-              canAddPartner: true,
-              onAddPartner: () {},
-            ),
+            body: SynastryChartPair(partner: partner, onAddPartner: () {}),
           ),
         ),
       ),

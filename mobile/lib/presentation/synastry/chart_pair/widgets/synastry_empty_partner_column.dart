@@ -14,13 +14,11 @@ import 'package:lifelight/core/theme/app_gradients.dart';
 class SynastryEmptyPartnerColumn extends StatelessWidget {
   const SynastryEmptyPartnerColumn({
     required this.label,
-    required this.canAdd,
     required this.onAdd,
     super.key,
   });
 
   final String label;
-  final bool canAdd;
   final VoidCallback onAdd;
 
   @override
@@ -40,33 +38,32 @@ class SynastryEmptyPartnerColumn extends StatelessWidget {
           SizedBox(height: 10.r),
           const SynastryAvatar(width: 140, height: 136),
           SizedBox(height: 16.r),
-          if (canAdd)
-            InkWell(
-              key: SynastryKey.addProfile,
-              onTap: onAdd,
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: .end,
-                  children: [
-                    Assets.images.synastry.iconSynastryQuill.image(
-                      width: 16.r,
-                      height: 20.r,
+          InkWell(
+            key: SynastryKey.addProfile,
+            onTap: onAdd,
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: .end,
+                children: [
+                  Assets.images.synastry.iconSynastryQuill.image(
+                    width: 16.r,
+                    height: 20.r,
+                  ),
+                  SizedBox(width: AppSpacing.xs),
+                  Text(
+                    l10n.synastryAddChartAction,
+                    style: typography.body.text5Intrinsic128.copyWith(
+                      color: colors.text.base.white,
+                      decoration: TextDecoration.underline,
+                      decorationColor: colors.text.base.white,
                     ),
-                    SizedBox(width: AppSpacing.xs),
-                    Text(
-                      l10n.synastryAddChartAction,
-                      style: typography.body.text5Intrinsic128.copyWith(
-                        color: colors.text.base.white,
-                        decoration: TextDecoration.underline,
-                        decorationColor: colors.text.base.white,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
+          ),
         ],
       ),
     );
