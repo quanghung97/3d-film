@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/design_system/tokens/generated/app_token_font_families.g.dart';
 
+import 'app_colors.dart';
+
 /// Semantic typography resolved from the nearest Material text theme.
 final class AppTypography {
   AppTypography.of(BuildContext context)
@@ -107,6 +109,7 @@ final class AppBodyTypography {
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+
   /// 32px at the same 128% intrinsic metric, regular weight — used for the
   /// subscription card's price (Figma `601:10138`, Lora 400/32, line height
   /// 40.96). Distinct from `title.large`, which is bold at 40/32.
@@ -190,6 +193,7 @@ final class AppBodyTypography {
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
   );
+
   /// 20px at the same 128% intrinsic metric as [text1Intrinsic] one size
   /// down — used for the journal write/detail app-bar titles (Figma
   /// `352:11165` / `355:11294`, Lora 600/20, line height 25.6). Distinct from
@@ -260,4 +264,7 @@ extension TextStyleX on TextStyle {
 
   /// Return a copy of FontFamily set to the serif font family.
   TextStyle get fontSerif => copyWith(fontFamily: AppTokenFontFamilies.serif);
+
+  TextStyle baseWhite(AppColors colors) =>
+      copyWith(color: colors.text.base.white);
 }

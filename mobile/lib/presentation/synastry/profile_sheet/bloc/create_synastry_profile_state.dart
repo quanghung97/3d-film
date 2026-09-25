@@ -12,9 +12,9 @@ abstract class CreateSynastryProfileState with _$CreateSynastryProfileState {
     TimeOfDay? birthTime,
 
     /// The reading's goal. Saving the partner also sends their reading, and
-    /// `POST /synastry` requires this, so it is part of the form rather than
-    /// a separate step on the tab.
-    SynastryRelationshipIntent? intent,
+    /// `POST /synastry` requires this. The form no longer asks: the goal is
+    /// fixed to `love` until the partner record carries one of its own.
+    @Default(SynastryRelationshipIntent.love) SynastryRelationshipIntent intent,
     @Default(SynastryWindowPreset.threeYears) SynastryWindowPreset window,
   }) = _CreateSynastryProfileState;
 }
@@ -25,7 +25,6 @@ extension CreateSynastryProfileStateX on CreateSynastryProfileState {
       gender != null &&
       birthDate != null &&
       birthTime != null &&
-      intent != null &&
       birthPlace?.timezone?.isNotEmpty == true;
 
   CreateSynastryProfile? toInput() {

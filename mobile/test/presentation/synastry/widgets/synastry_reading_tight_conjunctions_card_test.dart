@@ -77,6 +77,124 @@ void main() {
     }
   });
 
+  testWidgets(
+    'an orb under 1.0 degree shows the exact-conjunction strength phrase',
+    (tester) async {
+      await _pump(tester, [
+        const SynastryTightConjunction(
+          planetA: 'Venus',
+          planetB: 'Saturn',
+          sign: 'Capricorn',
+          orbDegrees: 0.99,
+        ),
+      ]);
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(
+                SynastryKey.readingTightConjunctionStrength('Venus-Saturn'),
+              ),
+            )
+            .data,
+        'Exceptionally strong',
+      );
+    },
+  );
+
+  testWidgets(
+    'exactly 1.0 degree of orb is a strong (not exact) conjunction',
+    (tester) async {
+      await _pump(tester, [
+        const SynastryTightConjunction(
+          planetA: 'Venus',
+          planetB: 'Saturn',
+          sign: 'Capricorn',
+          orbDegrees: 1,
+        ),
+      ]);
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(
+                SynastryKey.readingTightConjunctionStrength('Venus-Saturn'),
+              ),
+            )
+            .data,
+        'Strong pull',
+      );
+    },
+  );
+
+  testWidgets(
+    'an orb between 1.0 and 3.0 degrees shows the strong strength phrase',
+    (tester) async {
+      await _pump(tester, [_venusSaturn]);
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(
+                SynastryKey.readingTightConjunctionStrength('Venus-Saturn'),
+              ),
+            )
+            .data,
+        'Strong pull',
+      );
+    },
+  );
+
+  testWidgets(
+    'exactly 3.0 degrees of orb is a moderate (not strong) conjunction',
+    (tester) async {
+      await _pump(tester, [
+        const SynastryTightConjunction(
+          planetA: 'Venus',
+          planetB: 'Saturn',
+          sign: 'Capricorn',
+          orbDegrees: 3,
+        ),
+      ]);
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(
+                SynastryKey.readingTightConjunctionStrength('Venus-Saturn'),
+              ),
+            )
+            .data,
+        'Steady influence',
+      );
+    },
+  );
+
+  testWidgets(
+    'an orb of 3.0 degrees or more shows the moderate strength phrase',
+    (tester) async {
+      await _pump(tester, [
+        const SynastryTightConjunction(
+          planetA: 'Mars',
+          planetB: 'Moon',
+          sign: 'Aries',
+          orbDegrees: 4.2,
+        ),
+      ]);
+
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(
+                SynastryKey.readingTightConjunctionStrength('Mars-Moon'),
+              ),
+            )
+            .data,
+        'Steady influence',
+      );
+    },
+  );
+
   testWidgets('a long sign name in a long list does not overflow', (
     tester,
   ) async {

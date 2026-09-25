@@ -28,6 +28,10 @@ const _expectedEntries = <String>[
   'appMessageBubble',
   'appStreamingMarkdown',
   'appToast',
+  'synastryReadingKootaRow',
+  'synastryReadingKootaPanel',
+  'synastryReadingDividerOrnament',
+  'synastryDashaTimelineCard',
 ];
 
 void main() {

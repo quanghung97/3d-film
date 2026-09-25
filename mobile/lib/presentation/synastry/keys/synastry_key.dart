@@ -153,6 +153,32 @@ abstract final class SynastryKey {
     'synastry.readingOverviewSupportingLine',
   );
 
+  /// The ornament rule between the highlights and the analysis cards
+  /// (Figma `493:12322`).
+  static const readingDividerOrnament = ValueKey<String>(
+    'synastry.readingDividerOrnament',
+  );
+
+  // F-07b Ashta Koota panel: one parchment card holding every factor as a
+  // compact row (Figma `461:9640`), distinct from F-07a's per-factor cards.
+  static const readingKootaPanel = ValueKey<String>(
+    'synastry.readingKootaPanel',
+  );
+
+  // F-07b dasha timeline card (Figma `461:9505`).
+  static const readingDashaTimelineCard = ValueKey<String>(
+    'synastry.readingDashaTimelineCard',
+  );
+  static const readingDashaTimelineHeading = ValueKey<String>(
+    'synastry.readingDashaTimelineHeading',
+  );
+  static const readingDashaTimelineCanvas = ValueKey<String>(
+    'synastry.readingDashaTimelineCanvas',
+  );
+  static const readingDashaTimelineLegend = ValueKey<String>(
+    'synastry.readingDashaTimelineLegend',
+  );
+
   /// One Ashta Koota score card, keyed by the backend-provided factor name
   /// (stable, never localized — see [SynastryKootaScore.factor]).
   /// The factor/score line inside one Ashta Koota card.
@@ -165,6 +191,33 @@ abstract final class SynastryKey {
 
   static ValueKey<String> readingKootaCard(String factor) =>
       ValueKey<String>('synastry.readingKootaCard.$factor');
+
+  /// One compact Ashta Koota row inside [readingKootaPanel], keyed by the same
+  /// backend factor name the F-07a cards use.
+  static ValueKey<String> readingKootaRow(String factor) =>
+      ValueKey<String>('synastry.readingKootaRow.$factor');
+
+  /// That row's factor name, score (`score/maxScore`) and progress bar.
+  static ValueKey<String> readingKootaRowName(String factor) =>
+      ValueKey<String>('synastry.readingKootaRowName.$factor');
+
+  static ValueKey<String> readingKootaRowScore(String factor) =>
+      ValueKey<String>('synastry.readingKootaRowScore.$factor');
+
+  static ValueKey<String> readingKootaRowBar(String factor) =>
+      ValueKey<String>('synastry.readingKootaRowBar.$factor');
+
+  /// One tight-conjunction row's strength phrase, derived from the real orb.
+  static ValueKey<String> readingTightConjunctionStrength(String pairId) =>
+      ValueKey<String>('synastry.readingTightConjunctionStrength.$pairId');
+
+  /// One plotted dasha period marker, keyed by its representative date.
+  static ValueKey<String> readingDashaMarker(String representativeDate) =>
+      ValueKey<String>('synastry.readingDashaMarker.$representativeDate');
+
+  /// One year tick on the dasha timeline's x-axis.
+  static ValueKey<String> readingDashaAxisTick(int year) =>
+      ValueKey<String>('synastry.readingDashaAxisTick.$year');
 
   /// One tight-conjunction row's pair line, keyed by the planet pair (stable
   /// per [SynastryTightConjunction.planetA]/`planetB`, never localized).

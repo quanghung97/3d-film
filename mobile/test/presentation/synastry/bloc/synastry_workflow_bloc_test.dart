@@ -4,6 +4,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/notifications/push_notification_service.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
@@ -191,6 +192,114 @@ void main() {
     },
   );
 
+  group('foreground push fast path', () {
+    test(
+      'a matching push re-checks the turn without waiting for the poll',
+      () async {
+        final repository = _SynastryRepository();
+        final answered = SynastryTurn(
+          id: 't1',
+          profileId: 'p1',
+          relationshipIntent: SynastryRelationshipIntent.love,
+          astrologyMode: AstrologyMode.western,
+          dashaWindowPreset: SynastryWindowPreset.threeYears,
+          status: SynastryTurnStatus.answeredSealed,
+          createdAt: DateTime.utc(2026, 9, 23),
+        );
+        repository.getTurnResults = [answered];
+        final push = _FakePushNotificationService();
+        final bloc = SynastryWorkflowBloc(
+          repository,
+          pushNotificationService: push,
+        );
+        bloc.add(const SynastryWorkflowEvent.started());
+        await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+        bloc
+          ..add(const SynastryWorkflowEvent.profileSelected('p1'))
+          ..add(
+            const SynastryWorkflowEvent.intentSelected(
+              SynastryRelationshipIntent.love,
+            ),
+          )
+          ..add(const SynastryWorkflowEvent.submissionRequested());
+        await bloc.stream.firstWhere((state) => state.pendingTurn != null);
+
+        push.emit({'type': 'synastry-answered', 'turnId': 't1'});
+        // A zero-duration flush, never a real wait — proves the state moved
+        // as a direct reaction to the push, not to the periodic 3s timer.
+        await Future<void>.delayed(Duration.zero);
+
+        expect(bloc.state.pendingTurn?.status, SynastryTurnStatus.answeredSealed);
+        expect(repository.getTurnCalls, 1);
+        await bloc.close();
+      },
+    );
+
+    test('a push for a different turn is ignored', () async {
+      final repository = _SynastryRepository();
+      final push = _FakePushNotificationService();
+      final bloc = SynastryWorkflowBloc(
+        repository,
+        pushNotificationService: push,
+      );
+      bloc.add(const SynastryWorkflowEvent.started());
+      await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+      bloc
+        ..add(const SynastryWorkflowEvent.profileSelected('p1'))
+        ..add(
+          const SynastryWorkflowEvent.intentSelected(
+            SynastryRelationshipIntent.love,
+          ),
+        )
+        ..add(const SynastryWorkflowEvent.submissionRequested());
+      await bloc.stream.firstWhere((state) => state.pendingTurn != null);
+
+      push.emit({'type': 'ask-answered', 'turnId': 't1'});
+      push.emit({'type': 'synastry-answered', 'turnId': 'some-other-turn'});
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repository.getTurnCalls, 0);
+      await bloc.close();
+    });
+
+    test('a push arriving with no pending turn is a no-op', () async {
+      final repository = _SynastryRepository();
+      final push = _FakePushNotificationService();
+      final bloc = SynastryWorkflowBloc(
+        repository,
+        pushNotificationService: push,
+      );
+      bloc.add(const SynastryWorkflowEvent.started());
+      await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+      push.emit({'type': 'synastry-answered', 'turnId': 't1'});
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repository.getTurnCalls, 0);
+      await bloc.close();
+    });
+
+    test('the push subscription is cancelled on close', () async {
+      final repository = _SynastryRepository();
+      final push = _FakePushNotificationService();
+      final bloc = SynastryWorkflowBloc(
+        repository,
+        pushNotificationService: push,
+      );
+      bloc.add(const SynastryWorkflowEvent.started());
+      await bloc.stream.firstWhere((state) => state.status.isSuccess);
+      expect(push.hasListener, isTrue);
+
+      await bloc.close();
+      // StreamSubscription.cancel() is async; let it settle.
+      await Future<void>.delayed(Duration.zero);
+
+      expect(push.hasListener, isFalse);
+    });
+  });
+
   test(
     'a stale load response cannot overwrite a more recent refresh',
     () async {
@@ -322,6 +431,29 @@ final class _SynastryRepository implements ISynastryRepository {
 
   @override
   Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();
+}
+
+/// A [PushNotificationService] double that lets a test emit a foreground push
+/// directly, without any Firebase machinery.
+///
+/// `implements` (not a subclass) plus `noSuchMethod`, mirroring
+/// `_RecordingPushNotificationService` in `auth_bloc_test.dart` — the
+/// established way this repository fakes a dependency whose real
+/// constructor needs FCM/repository collaborators the test does not care
+/// about.
+final class _FakePushNotificationService implements PushNotificationService {
+  final _controller = StreamController<Map<String, dynamic>>.broadcast();
+
+  @override
+  Stream<Map<String, dynamic>> get foregroundPushData => _controller.stream;
+
+  bool get hasListener => _controller.hasListener;
+
+  void emit(Map<String, dynamic> data) => _controller.add(data);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw UnimplementedError(invocation.memberName.toString());
 }
 
 const _input = CreateSynastryProfile(

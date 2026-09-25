@@ -32,10 +32,12 @@ import {
 /**
  * F11 "Vedic Partner" — owns the SYNASTRY_PROFILE / SYNASTRY_TURN lifecycle.
  *
- *   - `POST /synastry` spends a turn from the wallet pool, resolves the caller's
- *     own chart via `identity.getOrHeal()`, computes a compatibility pairing with
- *     the partner's inline birth data (F11), persists a `pending` turn, and
- *     dispatches the async `synastry-reply` job. Returns 202 immediately.
+ *   - `POST /synastry` returns the partner's existing turn when one already
+ *     matches the request shape; otherwise it spends a turn from the wallet
+ *     pool, resolves the caller's own chart via `identity.getOrHeal()`,
+ *     computes a compatibility pairing with the partner's inline birth data
+ *     (F11), persists a `pending` turn, and dispatches the async
+ *     `synastry-reply` job. Returns 202 immediately.
  *   - `POST /synastry/profiles` saves a partner profile (no edit/delete).
  *   - `GET /synastry` / `GET /synastry/profiles` list owned rows.
  *   - `POST /synastry/:id/open` opens a sealed answer: every first opening
@@ -55,8 +57,9 @@ export class SynastryService {
   ) {}
 
   /**
-   * Spend a pooled turn, compute the compatibility pairing, persist a `pending`
-   * turn, dispatch the reply job. If resolving the caller's own chart
+   * Return the partner's matching existing turn, or spend a pooled turn,
+   * compute the compatibility pairing, persist a `pending` turn and dispatch
+   * the reply job. If resolving the caller's own chart
    * (`getOrHeal`) or the core-vedic `createCompatibility` call fails (no turn
    * persisted yet) the spent turn is refunded before rethrowing (HIGH-20 —
    * `getOrHeal` previously ran ungated between spend and the refund-guarded
@@ -72,12 +75,37 @@ export class SynastryService {
       throw new NotFoundException(`Synastry profile not found`);
     }
 
-    // Spend first (AUTH-003 / QUOTA-001 thrown here before any external call).
-    const wallet = await this.wallet.spend(userId);
-
     const astrologyMode = dto.astrologyMode ?? SynastryAstrologyMode.WESTERN;
     const dashaWindowPreset =
       dto.dashaWindowPreset ?? SynastryDashaWindowPreset.THREE_YEARS;
+
+    // Re-sending the same request shape against the same partner returns the
+    // turn that already exists rather than spending another one: the pairing
+    // is the same computation, and the tab reaches a saved partner by
+    // re-sending. A `failed` turn is excluded — it has no answer to return,
+    // so it must be recomputed (its own turn was already refunded).
+    const existing = await this.em.findOne(
+      SynastryTurn,
+      {
+        userId,
+        profileId: profile.id,
+        relationshipIntent: dto.relationshipIntent,
+        astrologyMode,
+        dashaWindowPreset,
+        status: { $ne: SynastryTurnStatus.FAILED },
+      },
+      { orderBy: { createdAt: 'desc' } },
+    );
+    if (existing) {
+      // Projected exactly like a fresh turn: content stays hidden until
+      // `openTurn`, so this returns nothing a `GET /synastry/:id` would not.
+      // Skipping `spend` also skips its AUTH-003 gate, which costs nothing —
+      // a content-locked reader is redacted by the projection either way.
+      return SynastryTurnDto.fromEntity(existing, { hideResultText: true });
+    }
+
+    // Spend first (AUTH-003 / QUOTA-001 thrown here before any external call).
+    const wallet = await this.wallet.spend(userId);
 
     // core-vedic only accepts `sexualOrientation` when `gender === 'other'`
     // (vedic-partner-rest-api.md §3 / SDK proto); forwarding it for any other

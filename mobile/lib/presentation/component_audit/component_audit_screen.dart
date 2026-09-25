@@ -15,6 +15,7 @@ import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
@@ -33,6 +34,10 @@ import 'package:lifelight/presentation/nav_profile/journal_change_pin/widgets/jo
 import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/logout_confirm_content.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_avatar.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_dasha_timeline_card.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_reading_divider_ornament.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_panel.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_row.dart';
 
 /// A developer-facing catalogue of every shared design-system widget.
 ///
@@ -471,8 +476,7 @@ final List<_AuditEntry> _auditEntries = [
       _AuditState(
         label: 'Dark flag',
         note: 'Currently renders the same asset as Normal',
-        build: (context) =>
-            const SizedBox(height: 110, child: AppDialogBg()),
+        build: (context) => const SizedBox(height: 110, child: AppDialogBg()),
       ),
     ],
   ),
@@ -754,7 +758,263 @@ final List<_AuditEntry> _auditEntries = [
       ),
     ],
   ),
+  _AuditEntry(
+    id: 'synastryReadingKootaRow',
+    name: 'SynastryReadingKootaRow',
+    summary: 'One Ashta Koota factor: name, score/maxScore, and a 4pt bar',
+    states: [
+      _AuditState(
+        label: 'Partial score',
+        note:
+            'Sits on the Koota panel\'s parchment surface — use the light '
+            'backdrop (default) to check it accurately',
+        build: (context) => const SynastryReadingKootaRow(
+          score: SynastryKootaScore(
+            factor: 'Graha Maitri',
+            score: 3,
+            maxScore: 5,
+            detail: 'Friendly planetary lords',
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Full score',
+        note:
+            'score == maxScore switches the name and bar to the gold '
+            'gradient treatment',
+        build: (context) => const SynastryReadingKootaRow(
+          score: SynastryKootaScore(
+            factor: 'Nadi',
+            score: 8,
+            maxScore: 8,
+            detail: 'Full Nadi match',
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Zero score',
+        build: (context) => const SynastryReadingKootaRow(
+          score: SynastryKootaScore(
+            factor: 'Bhakoot',
+            score: 0,
+            maxScore: 7,
+            detail: 'Conflicting moon-sign axis',
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'Fractional score',
+        note: 'score/maxScore are num — real backend data can be fractional',
+        build: (context) => const SynastryReadingKootaRow(
+          score: SynastryKootaScore(
+            factor: 'Vashya',
+            score: 0.5,
+            maxScore: 2,
+            detail: 'Partial mutual control',
+          ),
+        ),
+      ),
+      _AuditState(
+        label: 'maxScore == 0 guard',
+        note:
+            'Guards against dividing by zero; renders an empty bar '
+            'instead of throwing',
+        build: (context) => const SynastryReadingKootaRow(
+          score: SynastryKootaScore(
+            factor: 'Varna',
+            score: 0,
+            maxScore: 0,
+            detail: 'Varna score unavailable',
+          ),
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'synastryReadingKootaPanel',
+    name: 'SynastryReadingKootaPanel',
+    summary: 'Parchment card holding every Ashta Koota factor row',
+    states: [
+      _AuditState(
+        label: 'All eight factors',
+        note:
+            'Renders on its own AppDialogBg parchment — the light '
+            'backdrop (default) is the meaningful one',
+        build: (context) => const SynastryReadingKootaPanel(
+          scores: [
+            SynastryKootaScore(
+              factor: 'Varna',
+              score: 1,
+              maxScore: 1,
+              detail: 'Compatible varna placement',
+            ),
+            SynastryKootaScore(
+              factor: 'Vashya',
+              score: 1,
+              maxScore: 2,
+              detail: 'Partial mutual control',
+            ),
+            SynastryKootaScore(
+              factor: 'Tara',
+              score: 2,
+              maxScore: 3,
+              detail: 'Favourable birth-star pairing',
+            ),
+            SynastryKootaScore(
+              factor: 'Yoni',
+              score: 4,
+              maxScore: 4,
+              detail: 'Perfect Yoni match',
+            ),
+            SynastryKootaScore(
+              factor: 'Graha Maitri',
+              score: 3,
+              maxScore: 5,
+              detail: 'Friendly planetary lords',
+            ),
+            SynastryKootaScore(
+              factor: 'Gana',
+              score: 4,
+              maxScore: 6,
+              detail: 'Compatible temperament',
+            ),
+            SynastryKootaScore(
+              factor: 'Bhakoot',
+              score: 0,
+              maxScore: 7,
+              detail: 'Conflicting moon-sign axis',
+            ),
+            SynastryKootaScore(
+              factor: 'Nadi',
+              score: 8,
+              maxScore: 8,
+              detail: 'Full Nadi match',
+            ),
+          ],
+        ),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'synastryReadingDividerOrnament',
+    name: 'SynastryReadingDividerOrnament',
+    summary: 'Decorative centered rule between reading sections',
+    states: [
+      _AuditState(
+        label: 'Default',
+        note:
+            'Designed for the dark tab ground — switch to the dark '
+            'backdrop to check it accurately',
+        build: (context) => const SynastryReadingDividerOrnament(),
+      ),
+    ],
+  ),
+  _AuditEntry(
+    id: 'synastryDashaTimelineCard',
+    name: 'SynastryDashaTimelineCard',
+    summary: '"Lunar Mansions Path" dasha timeline chart',
+    states: [
+      _AuditState(
+        label: 'Points across all three tags',
+        note:
+            'Renders on its own AppDialogBg parchment — the light '
+            'backdrop (default) is the meaningful one',
+        build: (context) =>
+            SynastryDashaTimelineCard(timeline: _dashaTimelineSample()),
+      ),
+      _AuditState(
+        label: 'Empty timeline',
+        note:
+            'No points still renders the lanes, axis and legend shell '
+            'without markers or a "now" indicator',
+        build: (context) => const SynastryDashaTimelineCard(
+          timeline: SynastryDashaTimeline(
+            windowPreset: SynastryWindowPreset.threeYears,
+            granularity: SynastryDashaGranularity.year,
+            anchorDate: '2027-06-01',
+            from: '2025-01-01',
+            to: '2029-01-01',
+            points: [],
+          ),
+        ),
+      ),
+    ],
+  ),
 ];
+
+/// A realistic three-point "Lunar Mansions Path" sample spanning all three
+/// [SynastryDashaTag] lanes, for the `synastryDashaTimelineCard` audit entry.
+SynastryDashaTimeline _dashaTimelineSample() => SynastryDashaTimeline(
+  windowPreset: SynastryWindowPreset.threeYears,
+  granularity: SynastryDashaGranularity.year,
+  anchorDate: '2027-06-01',
+  from: '2025-01-01',
+  to: '2029-01-01',
+  points: [
+    _dashaPointSample(
+      date: '2026-03-01',
+      tag: SynastryDashaTag.supportive,
+      mahaLordA: 'Jupiter',
+      antarLordA: 'Venus',
+      pratyantarLordA: 'Mercury',
+      mahaLordB: 'Venus',
+      antarLordB: 'Moon',
+      pratyantarLordB: 'Jupiter',
+      score: 8,
+    ),
+    _dashaPointSample(
+      date: '2027-06-01',
+      tag: SynastryDashaTag.neutral,
+      mahaLordA: 'Saturn',
+      antarLordA: 'Mercury',
+      pratyantarLordA: 'Rahu',
+      mahaLordB: 'Mercury',
+      antarLordB: 'Saturn',
+      pratyantarLordB: 'Sun',
+      score: 5,
+    ),
+    _dashaPointSample(
+      date: '2028-09-01',
+      tag: SynastryDashaTag.caution,
+      mahaLordA: 'Rahu',
+      antarLordA: 'Mars',
+      pratyantarLordA: 'Ketu',
+      mahaLordB: 'Mars',
+      antarLordB: 'Rahu',
+      pratyantarLordB: 'Saturn',
+      score: 2,
+    ),
+  ],
+);
+
+SynastryDashaPoint _dashaPointSample({
+  required String date,
+  required SynastryDashaTag tag,
+  required String mahaLordA,
+  required String antarLordA,
+  required String pratyantarLordA,
+  required String mahaLordB,
+  required String antarLordB,
+  required String pratyantarLordB,
+  required num score,
+}) => SynastryDashaPoint(
+  startDate: date,
+  endDate: date,
+  representativeDate: date,
+  mahaLordA: mahaLordA,
+  antarLordA: antarLordA,
+  pratyantarLordA: pratyantarLordA,
+  mahaLordB: mahaLordB,
+  antarLordB: antarLordB,
+  pratyantarLordB: pratyantarLordB,
+  tag: tag,
+  score: score,
+  signals: const SynastryDashaSignals(
+    relationship: 'friend',
+    strength: 'moderate',
+    varga: 'D9',
+  ),
+);
 
 class _OrnamentalDialogDemo extends StatelessWidget {
   const _OrnamentalDialogDemo({required this.content});

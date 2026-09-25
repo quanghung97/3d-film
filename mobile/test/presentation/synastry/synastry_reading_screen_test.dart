@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/keys/app_streaming_markdown_key.dart';
+import 'package:lifelight/common/widgets/text_gradient.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
@@ -23,9 +26,9 @@ void main() {
   testWidgets('the Koota cards use the design system\'s button frame', (
     tester,
   ) async {
+    // The per-factor cards render on the Overview tab (the default), not the
+    // Score tab, which now shows the compact-row panel instead.
     await _mount(tester, _turn(access: SynastryContentAccess.full));
-    await tester.tap(find.byKey(SynastryKey.readingKootaTab));
-    await tester.pumpAndSettle();
 
     expect(
       find.descendant(
@@ -36,23 +39,41 @@ void main() {
       reason: 'Figma frames these cards with BtnBg, not the card surface',
     );
 
-    final label = tester.widget<Text>(
-      find.byKey(SynastryKey.readingKootaLabel('Varna')),
-    );
     // `AppBtnBg` paints a light parchment surface — measured (234,229,219)
-    // on device — so this card's text stays dark, unlike the narrative that
-    // sits directly on the tab's dark ground.
-    expect(
-      label.style!.color!.computeLuminance(),
-      lessThan(0.3),
-      reason: 'BtnBg is a light surface, so its text has to be dark',
+    // on device — and Figma `461:9388` fills this label with the gold
+    // gradient rather than a solid colour.
+    //
+    // Asserting on `Text.style.color` would be misleading here: `TextGradient`
+    // masks with `BlendMode.srcIn`, so the pixels come from the shader while
+    // `style.color` still reports whatever colour the Text carries. This
+    // checks the gradient that actually paints instead.
+    final gradient = tester.widget<TextGradient>(
+      find.ancestor(
+        of: find.byKey(SynastryKey.readingKootaLabel('Varna')),
+        matching: find.byType(TextGradient),
+      ),
     );
+    expect(
+      gradient.gradient,
+      AppGradients.primaryBorder,
+      reason: 'the Koota label is the gold gradient, not a solid colour',
+    );
+    for (final colour in (gradient.gradient as LinearGradient).colors) {
+      expect(
+        colour.computeLuminance(),
+        lessThan(0.5),
+        reason: 'BtnBg is a light surface, so its text has to stay darker',
+      );
+    }
   });
 
-  testWidgets('the narrative is legible on the screen\'s dark ground', (
+  testWidgets('the teaser narrative is legible on the screen\'s dark ground', (
     tester,
   ) async {
-    await _mount(tester, _turn(access: SynastryContentAccess.full));
+    // Only the teaser still renders the narrative directly on the tab's dark
+    // ground; the full reading now hosts it inside the light-surfaced
+    // overview card (see the surface-specific test below).
+    await _mount(tester, _turn(access: SynastryContentAccess.teaser));
 
     final markdown = tester.widget<AppStreamingMarkdown>(
       find.byKey(SynastryKey.readingNarrative),
@@ -75,8 +96,8 @@ void main() {
   });
 
   testWidgets(
-    'full renders the narrative, the real score, both tabs and the Koota '
-    'detail',
+    'full renders the narrative once inside the overview card, the real '
+    'score, both tabs, the Overview Koota cards and the Score panel',
     (tester) async {
       await _mount(tester, _turn(access: SynastryContentAccess.full));
 
@@ -84,10 +105,23 @@ void main() {
       expect(
         find.byKey(AppStreamingMarkdownKey.body),
         findsOneWidget,
-        reason: 'the full narrative must render',
+        reason: 'the full narrative must render exactly once',
       );
       expect(
-        tester.widget<Text>(find.byKey(SynastryKey.readingScore)).data,
+        find.descendant(
+          of: find.byKey(SynastryKey.readingOverviewCard),
+          matching: find.byKey(AppStreamingMarkdownKey.body),
+        ),
+        findsOneWidget,
+        reason:
+            'the narrative now lives inside the overview card rather than '
+            'as a standalone block',
+      );
+      expect(
+        tester
+            .widget<Text>(find.byKey(SynastryKey.readingScore))
+            .textSpan!
+            .toPlainText(),
         '15/34',
         reason:
             'the real ashtaKoota total/maxTotal, not the Figma 15/36 '
@@ -96,24 +130,82 @@ void main() {
       expect(find.byKey(SynastryKey.readingOverviewTab), findsOneWidget);
       expect(find.byKey(SynastryKey.readingKootaTab), findsOneWidget);
 
+      // The Overview tab (the default) shows the per-factor cards and the
+      // ornament, per Figma `431:8136`.
+      expect(find.byKey(SynastryKey.readingHighlightsHeading), findsOneWidget);
+      expect(find.byKey(SynastryKey.readingKootaCard('Varna')), findsOneWidget);
+      expect(find.byKey(SynastryKey.readingDividerOrnament), findsOneWidget);
+
       await tester.tap(find.byKey(SynastryKey.readingKootaTab));
       await tester.pumpAndSettle();
 
+      // The Score tab shows the single compact-row panel, not the
+      // per-factor cards, per Figma `461:9427`.
       expect(find.byKey(SynastryKey.readingKootaHeading), findsOneWidget);
-      expect(find.byKey(SynastryKey.readingKootaCard('Varna')), findsOneWidget);
+      expect(find.byKey(SynastryKey.readingKootaPanel), findsOneWidget);
+      expect(find.byKey(SynastryKey.readingKootaRow('Varna')), findsOneWidget);
       expect(
         tester
-            .widget<Text>(
-              find
-                  .descendant(
-                    of: find.byKey(SynastryKey.readingKootaCard('Varna')),
-                    matching: find.byType(Text),
-                  )
-                  .first,
-            )
+            .widget<Text>(find.byKey(SynastryKey.readingKootaRowScore('Varna')))
             .data,
-        contains('1/1'),
+        '1/1',
       );
+      expect(find.byKey(SynastryKey.readingKootaCard('Varna')), findsNothing);
+    },
+  );
+
+  testWidgets('the section headings use the yellow accent color on both tabs', (
+    tester,
+  ) async {
+    await _mount(tester, _turn(access: SynastryContentAccess.full));
+
+    final colors = AppTheme.western.extension<AppColors>()!;
+    expect(
+      tester
+          .widget<Text>(find.byKey(SynastryKey.readingHighlightsHeading))
+          .style!
+          .color,
+      colors.text.yellow.primary,
+    );
+
+    await tester.tap(find.byKey(SynastryKey.readingKootaTab));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester
+          .widget<Text>(find.byKey(SynastryKey.readingKootaHeading))
+          .style!
+          .color,
+      colors.text.yellow.primary,
+    );
+  });
+
+  testWidgets(
+    'the Score tab shows the dasha timeline card only when the turn carries '
+    'one',
+    (tester) async {
+      await _mount(
+        tester,
+        _turn(
+          access: SynastryContentAccess.full,
+          dashaTimeline: _dashaTimeline(),
+        ),
+      );
+      await tester.tap(find.byKey(SynastryKey.readingKootaTab));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(SynastryKey.readingDashaTimelineCard), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'the Score tab renders no dasha timeline card when the turn carries none',
+    (tester) async {
+      await _mount(tester, _turn(access: SynastryContentAccess.full));
+      await tester.tap(find.byKey(SynastryKey.readingKootaTab));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(SynastryKey.readingDashaTimelineCard), findsNothing);
     },
   );
 
@@ -328,6 +420,7 @@ SynastryTurn _turn({
   required SynastryContentAccess access,
   String? resultText,
   List<SynastryTightConjunction> tightConjunctions = const [],
+  SynastryDashaTimeline? dashaTimeline,
 }) {
   final defaultResultText = switch (access) {
     SynastryContentAccess.full => 'The full narrative between you both.',
@@ -348,8 +441,18 @@ SynastryTurn _turn({
     result: access == SynastryContentAccess.full
         ? _result(tightConjunctions: tightConjunctions)
         : null,
+    dashaTimeline: dashaTimeline,
   );
 }
+
+SynastryDashaTimeline _dashaTimeline() => const SynastryDashaTimeline(
+  windowPreset: SynastryWindowPreset.threeYears,
+  granularity: SynastryDashaGranularity.year,
+  anchorDate: '2027-06-01',
+  from: '2025-01-01',
+  to: '2029-01-01',
+  points: [],
+);
 
 SynastryCompatibilityResult _result({
   List<SynastryTightConjunction> tightConjunctions = const [],

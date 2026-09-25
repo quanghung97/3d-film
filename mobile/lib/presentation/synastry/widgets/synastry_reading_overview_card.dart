@@ -1,20 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_narrative.dart';
 
 /// F-07a synastry overview section (Figma `431:8206`, 358x345): the Lagna
 /// (Ascendant) comparison headline and supporting line, bound to
 /// [SynastryLagnaComparison] and the resolved partner name — never Figma's
-/// sample names/signs.
+/// sample names/signs — plus the streamed/settled narrative, which Figma
+/// hosts inside this parchment card rather than as a separate dark block.
 class SynastryReadingOverviewCard extends StatelessWidget {
   const SynastryReadingOverviewCard({
     required this.lagnaComparison,
     required this.partnerName,
+    this.resultText,
+    this.streamedText,
+    this.isStreaming = false,
     super.key,
   });
 
@@ -24,6 +31,17 @@ class SynastryReadingOverviewCard extends StatelessWidget {
   /// fallback label when it could not be resolved (mirrors
   /// `SynastryReadingHeader`'s own fallback).
   final String partnerName;
+
+  /// The settled narrative once streaming has finished (or never started).
+  /// See [SynastryReadingNarrative].
+  final String? resultText;
+
+  /// The narrative revealed so far by the live stream; see
+  /// [SynastryReadingNarrative].
+  final String? streamedText;
+
+  /// Whether more deltas can still arrive for [streamedText].
+  final bool isStreaming;
 
   @override
   Widget build(BuildContext context) {
@@ -44,23 +62,33 @@ class SynastryReadingOverviewCard extends StatelessWidget {
       child: Stack(
         children: [
           const Positioned.fill(child: AppDialogBg()),
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: Assets.images.synastry.imageSynastryOverviewSparkle
+                  .image(width: 52.w, height: 104.h),
+            ),
+          ),
           Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.xl,
+            padding: EdgeInsets.only(
+              top: 33.r,
+              right: AppSpacing.lg,
+              bottom: 33.r,
+              left: AppSpacing.lg,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   l10n.synastryReadingOverviewLabel,
                   key: SynastryKey.readingOverviewLabel,
+                  textAlign: TextAlign.center,
                   style: typography.body.text3Intrinsic.copyWith(
                     color: colors.text.darkBlue.primary,
                   ),
                 ),
-                SizedBox(height: AppSpacing.sm),
+                SizedBox(height: AppSpacing.lg),
                 Text(
                   l10n.synastryReadingOverviewHeadline(
                     lagnaComparison.signA,
@@ -68,20 +96,29 @@ class SynastryReadingOverviewCard extends StatelessWidget {
                     lagnaComparison.signB,
                   ),
                   key: SynastryKey.readingOverviewHeadline,
+                  textAlign: TextAlign.center,
                   style: typography.body.text3Intrinsic.semibold.copyWith(
                     color: colors.text.darkBlue.primary,
                   ),
                 ),
-                SizedBox(height: AppSpacing.sm),
+                SizedBox(height: AppSpacing.lg),
                 Text(
                   l10n.synastryReadingOverviewSupportingLine(
                     partnerName,
                     relationship,
                   ),
                   key: SynastryKey.readingOverviewSupportingLine,
+                  textAlign: TextAlign.center,
                   style: typography.body.text4Intrinsic.copyWith(
                     color: colors.text.muted,
                   ),
+                ),
+                SizedBox(height: AppSpacing.lg),
+                SynastryReadingNarrative(
+                  resultText: resultText,
+                  streamedText: streamedText,
+                  isStreaming: isStreaming,
+                  surface: SynastryNarrativeSurface.light,
                 ),
               ],
             ),

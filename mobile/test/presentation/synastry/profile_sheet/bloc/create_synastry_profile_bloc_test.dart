@@ -6,49 +6,31 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/bloc/create_synastry_profile_bloc.dart';
 
 void main() {
-  test(
-    'a profile cannot be saved until a relationship intent is chosen',
-    () async {
-      final bloc = CreateSynastryProfileBloc();
-      addTearDown(bloc.close);
+  test('the form no longer asks for a goal and defaults it to love', () async {
+    final bloc = CreateSynastryProfileBloc();
+    addTearDown(bloc.close);
 
-      bloc
-        ..add(const CreateSynastryProfileEvent.nameChanged('Anjali'))
-        ..add(
-          const CreateSynastryProfileEvent.genderChanged(
-            SynastryProfileGender.female,
-          ),
-        )
-        ..add(CreateSynastryProfileEvent.birthDateChanged(DateTime(1994, 3, 2)))
-        ..add(
-          const CreateSynastryProfileEvent.birthTimeChanged(
-            TimeOfDay(hour: 12, minute: 0),
-          ),
-        )
-        ..add(const CreateSynastryProfileEvent.placeSelected(_place));
-
-      // Everything else is filled in, so only the missing intent can hold it.
-      final withoutIntent = await bloc.stream.firstWhere(
-        (state) => state.birthPlace != null,
-      );
-      expect(withoutIntent.intent, isNull);
-      expect(
-        withoutIntent.canSave,
-        isFalse,
-        reason:
-            'the reading is sent on save, and the backend requires an intent',
-      );
-
-      bloc.add(
-        const CreateSynastryProfileEvent.intentChanged(
-          SynastryRelationshipIntent.friendship,
+    bloc
+      ..add(const CreateSynastryProfileEvent.nameChanged('Anjali'))
+      ..add(
+        const CreateSynastryProfileEvent.genderChanged(
+          SynastryProfileGender.female,
         ),
-      );
-      final ready = await bloc.stream.firstWhere((state) => state.canSave);
+      )
+      ..add(CreateSynastryProfileEvent.birthDateChanged(DateTime(1994, 3, 2)))
+      ..add(
+        const CreateSynastryProfileEvent.birthTimeChanged(
+          TimeOfDay(hour: 12, minute: 0),
+        ),
+      )
+      ..add(const CreateSynastryProfileEvent.placeSelected(_place));
 
-      expect(ready.intent, SynastryRelationshipIntent.friendship);
-    },
-  );
+    final ready = await bloc.stream.firstWhere((state) => state.canSave);
+
+    // The backend still requires a goal; the form supplies it rather than
+    // holding the save back for one the sheet no longer offers.
+    expect(ready.intent, SynastryRelationshipIntent.love);
+  });
 
   test('builds a complete profile input from form events', () async {
     final bloc = CreateSynastryProfileBloc();
@@ -77,11 +59,6 @@ void main() {
         ),
       )
       ..add(const CreateSynastryProfileEvent.placeSelected(place))
-      ..add(
-        const CreateSynastryProfileEvent.intentChanged(
-          SynastryRelationshipIntent.love,
-        ),
-      )
       ..add(
         const CreateSynastryProfileEvent.windowChanged(
           SynastryWindowPreset.sevenYears,

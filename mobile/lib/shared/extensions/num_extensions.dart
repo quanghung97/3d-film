@@ -40,3 +40,14 @@ extension DoubleExtensions on double {
   /// This value as a one-decimal degree label: `1.3` → `"1.3°"`.
   String get toDegreesLabel => '${toStringAsFixed(1)}°';
 }
+
+/// Formatting extensions on [num] shared across the app.
+extension NumExtensions on num {
+  /// This value with no trailing `.0` for a whole number: `4.0` → `"4"`,
+  /// `0.5` → `"0.5"`. Used for backend values typed `num` because fractional
+  /// values are real (e.g. Ashta Koota factor scores), so a whole-number
+  /// value that decodes as a `double` must not render differently from the
+  /// same value decoded as an `int`.
+  String get toCompactLabel =>
+      this == truncate() ? truncate().toString() : toString();
+}

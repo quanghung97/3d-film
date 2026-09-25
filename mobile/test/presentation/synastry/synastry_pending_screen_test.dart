@@ -118,8 +118,8 @@ Future<void> _pumpUntilPopped(WidgetTester tester) async {
   }
 }
 
-/// Mounts the Synastry tab, selects the one saved partner, picks a goal and
-/// submits, leaving the pushed F-05 pending screen on top.
+/// Mounts the Synastry tab and taps the one saved partner, leaving the pushed
+/// F-05 pending screen on top.
 Future<_Harness> _submit(WidgetTester tester, {String? resultText}) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -140,16 +140,6 @@ Future<_Harness> _submit(WidgetTester tester, {String? resultText}) async {
   await tester.pumpAndSettle();
 
   await tester.tap(find.byKey(SynastryKey.profile('p1')));
-  await tester.pumpAndSettle();
-  await tester.tap(find.byKey(SynastryKey.intent('love')));
-  await tester.pumpAndSettle();
-  await tester.dragUntilVisible(
-    find.byKey(SynastryKey.submit),
-    find.byKey(SynastryKey.screen),
-    const Offset(0, -200),
-  );
-  await tester.pumpAndSettle();
-  await tester.tap(find.byKey(SynastryKey.submit));
   // The tab keeps its own indefinite spinner alive underneath (`isSubmitting`
   // / `pendingTurn`), so `pumpAndSettle` never quiesces here; settle only the
   // pushed route's transition instead.

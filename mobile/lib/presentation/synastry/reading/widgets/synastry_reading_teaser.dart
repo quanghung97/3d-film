@@ -21,7 +21,7 @@ class SynastryReadingTeaser extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SynastryReadingNarrative(turn: turn),
+          SynastryReadingNarrative(resultText: turn.resultText),
           SizedBox(height: AppSpacing.lg),
           SynastryLockedRemainder(onUpgrade: onUpgrade),
         ],

@@ -17,7 +17,9 @@ import 'package:lifelight/presentation/notification/notification_route_mapper.da
 /// Every step is best-effort: a platform or network failure is logged via
 /// [appTalker] and swallowed, so a notification error never crashes startup or
 /// blocks sign-in/sign-out. Foreground pushes surface as an in-app [AppToast]
-/// (no local-notification banner — this project ships push-only notifications).
+/// (no local-notification banner — this project ships push-only notifications)
+/// and are also republished on [foregroundPushData] for a feature that wants
+/// to react immediately rather than wait for its own poll.
 ///
 /// Token lifecycle is driven from auth, not from here: [registerCurrentToken]
 /// once a session exists and [unregisterCurrentToken] before one is torn down.
@@ -32,6 +34,18 @@ class PushNotificationService {
   StreamSubscription<String>? _tokenRefreshSub;
   StreamSubscription<RemoteMessage>? _onMessageSub;
   StreamSubscription<RemoteMessage>? _onMessageOpenedSub;
+
+  final _foregroundPushController =
+      StreamController<Map<String, dynamic>>.broadcast();
+
+  /// The `data` payload of every push received while the app is foregrounded.
+  ///
+  /// Deliberately `Map<String, dynamic>`, not [RemoteMessage]: the same shape
+  /// [NotificationRouteMapper.locationForPushData] already reads, so a
+  /// listener depends on the wire payload, not the FCM SDK. Broadcast, so any
+  /// number of features can listen without racing each other.
+  Stream<Map<String, dynamic>> get foregroundPushData =>
+      _foregroundPushController.stream;
 
   /// Whether a session is currently signed in.
   ///
@@ -51,7 +65,7 @@ class PushNotificationService {
             appTalker.error('FCM onTokenRefresh error', e, st),
       );
       _onMessageSub = FirebaseMessaging.onMessage.listen(
-        _showForegroundToast,
+        _onForegroundMessage,
         onError: (Object e, StackTrace st) =>
             appTalker.error('FCM onMessage stream error', e, st),
       );
@@ -75,6 +89,7 @@ class PushNotificationService {
     await _tokenRefreshSub?.cancel();
     await _onMessageSub?.cancel();
     await _onMessageOpenedSub?.cancel();
+    await _foregroundPushController.close();
   }
 
   /// Registers this device's current token against the signed-in user.
@@ -180,6 +195,21 @@ class PushNotificationService {
     // a tap arriving on an idle app schedules none — without this the
     // navigation would wait for the next unrelated repaint.
     WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
+  /// Handles a push received while the app is foregrounded: the existing
+  /// toast, plus republishing its `data` on [foregroundPushData].
+  ///
+  /// Exposed for tests the same way [routeFromMessage] is — `init()` is the
+  /// only production caller, since it is what wires this to the real FCM
+  /// stream.
+  @visibleForTesting
+  void handleForegroundMessage(RemoteMessage message) =>
+      _onForegroundMessage(message);
+
+  void _onForegroundMessage(RemoteMessage message) {
+    _showForegroundToast(message);
+    _foregroundPushController.add(message.data);
   }
 
   void _showForegroundToast(RemoteMessage message) {

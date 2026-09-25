@@ -175,8 +175,14 @@
           "default": null,
           "comment": null,
           "collation": null,
-          "enumItems": [],
-          "mappedType": "text"
+          "enumItems": [
+            "pending",
+            "purging",
+            "residue_failed",
+            "purged",
+            "failed"
+          ],
+          "mappedType": "enum"
         },
         "user_id": {
           "name": "user_id",
@@ -246,14 +252,15 @@
           "keyName": "account_deletion_requests_user_id_unique",
           "primary": false,
           "unique": true,
-          "where": "\"user_id\" is not null"
+          "where": "user_id IS NOT NULL"
         }
       ],
       "checks": [
         {
           "name": "account_deletion_requests_state_check",
           "expression": "\"state\" in ('pending', 'purging', 'residue_failed', 'purged', 'failed')",
-          "definition": "check (\"state\" in ('pending', 'purging', 'residue_failed', 'purged', 'failed'))"
+          "definition": "check (\"state\" in ('pending', 'purging', 'residue_failed', 'purged', 'failed'))",
+          "columnName": "state"
         }
       ],
       "triggers": [],
@@ -1800,8 +1807,7 @@
               "sort": "DESC"
             },
             {
-              "name": "id",
-              "sort": "DESC"
+              "name": "id"
             }
           ]
         }
@@ -3871,7 +3877,7 @@
           "keyName": "messages_conversation_id_active_assistant_unique",
           "primary": false,
           "unique": true,
-          "where": "\"role\" = 'assistant' and \"status\" in ('queued', 'generating')"
+          "where": "((role)::text = 'assistant'::text) AND ((status)::text = ANY ((ARRAY['queued'::character varying, 'generating'::character varying])::text[]))"
         },
         {
           "columnNames": [
@@ -3883,7 +3889,7 @@
           "keyName": "messages_conversation_id_client_message_id_unique",
           "primary": false,
           "unique": true,
-          "where": "\"client_message_id\" is not null"
+          "where": "client_message_id IS NOT NULL"
         },
         {
           "columnNames": [
@@ -4628,7 +4634,7 @@
           "keyName": "outbox_messages_subject_user_id_index",
           "primary": false,
           "unique": false,
-          "where": "\"subject_user_id\" is not null"
+          "where": "subject_user_id IS NOT NULL"
         }
       ],
       "checks": [],
@@ -5043,8 +5049,12 @@
           "default": null,
           "comment": null,
           "collation": null,
-          "enumItems": [],
-          "mappedType": "text"
+          "enumItems": [
+            "pending",
+            "succeeded",
+            "abandoned"
+          ],
+          "mappedType": "enum"
         }
       },
       "indexes": [
@@ -5077,7 +5087,7 @@
           "keyName": "provider_revocation_jobs_next_attempt_at_index",
           "primary": false,
           "unique": false,
-          "where": "\"state\" = 'pending'"
+          "where": "state = 'pending'::text"
         },
         {
           "columnNames": [
@@ -5094,7 +5104,8 @@
         {
           "name": "provider_revocation_jobs_state_check",
           "expression": "\"state\" in ('pending', 'succeeded', 'abandoned')",
-          "definition": "check (\"state\" in ('pending', 'succeeded', 'abandoned'))"
+          "definition": "check (\"state\" in ('pending', 'succeeded', 'abandoned'))",
+          "columnName": "state"
         }
       ],
       "triggers": [],
@@ -5527,7 +5538,7 @@
           "keyName": "quota_subjects_purge_after_index",
           "primary": false,
           "unique": false,
-          "where": "\"purge_after\" is not null"
+          "where": "purge_after IS NOT NULL"
         }
       ],
       "checks": [],
@@ -6568,8 +6579,9 @@
       "checks": [
         {
           "name": "subscription_google_token_aliases_seen_at_check",
-          "expression": "\"last_seen_at\" >= \"first_seen_at\"",
-          "definition": "check (\"last_seen_at\" >= \"first_seen_at\")"
+          "expression": "last_seen_at >= first_seen_at",
+          "definition": "CHECK ((last_seen_at >= first_seen_at))",
+          "columnName": "first_seen_at"
         }
       ],
       "triggers": [],
@@ -6658,8 +6670,11 @@
           "default": null,
           "comment": null,
           "collation": null,
-          "enumItems": [],
-          "mappedType": "text"
+          "enumItems": [
+            "apple",
+            "google"
+          ],
+          "mappedType": "enum"
         },
         "provider_lineage_key": {
           "name": "provider_lineage_key",
@@ -6744,7 +6759,8 @@
         {
           "name": "subscription_lineages_provider_check",
           "expression": "\"provider\" in ('apple', 'google')",
-          "definition": "check (\"provider\" in ('apple', 'google'))"
+          "definition": "check (\"provider\" in ('apple', 'google'))",
+          "columnName": "provider"
         }
       ],
       "triggers": [],
@@ -6941,8 +6957,9 @@
       "checks": [
         {
           "name": "subscription_ownership_events_type_users_check",
-          "expression": "\"event_type\" = 'initial_claim' and \"from_user_id\" is null or \"event_type\" = 'ownership_transfer' and \"from_user_id\" is not null and \"from_user_id\" <> \"to_user_id\"",
-          "definition": "check (\"event_type\" = 'initial_claim' and \"from_user_id\" is null or \"event_type\" = 'ownership_transfer' and \"from_user_id\" is not null and \"from_user_id\" <> \"to_user_id\")"
+          "expression": "((event_type = 'initial_claim'::text) AND (from_user_id IS NULL)) OR ((event_type = 'ownership_transfer'::text) AND (from_user_id IS NOT NULL) AND (from_user_id <> to_user_id))",
+          "definition": "CHECK ((((event_type = 'initial_claim'::text) AND (from_user_id IS NULL)) OR ((event_type = 'ownership_transfer'::text) AND (from_user_id IS NOT NULL) AND (from_user_id <> to_user_id))))",
+          "columnName": "event_type"
         }
       ],
       "triggers": [],
@@ -7177,8 +7194,13 @@
           "default": null,
           "comment": null,
           "collation": null,
-          "enumItems": [],
-          "mappedType": "text"
+          "enumItems": [
+            "purchase",
+            "renewal",
+            "refund_or_revocation",
+            "material_state_change"
+          ],
+          "mappedType": "enum"
         },
         "id": {
           "name": "id",
@@ -7337,13 +7359,15 @@
       "checks": [
         {
           "name": "subscription_transaction_events_normalized_state_shape_check",
-          "expression": "\n          jsonb_typeof(\"normalized_state\") = 'object'\n          and \"normalized_state\" ?& array[\n            'currentProductId', 'billingPeriod', 'status',\n            'currentPeriodStart', 'currentPeriodEnd', 'autoRenewing', 'isEntitling',\n            'pendingProductId', 'pendingEffectiveAt',\n            'revokedAt', 'revocationReason'\n          ]\n          and (\n            \"normalized_state\" - array[\n              'currentProductId', 'billingPeriod', 'status',\n              'currentPeriodStart', 'currentPeriodEnd', 'autoRenewing', 'isEntitling',\n              'pendingProductId', 'pendingEffectiveAt',\n              'revokedAt', 'revocationReason'\n            ]\n          ) = '{}'::jsonb\n          and jsonb_typeof(\"normalized_state\"->'currentProductId') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'billingPeriod') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'status') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'currentPeriodStart') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'currentPeriodEnd') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'autoRenewing') = 'boolean'\n          and jsonb_typeof(\"normalized_state\"->'isEntitling') = 'boolean'\n          and jsonb_typeof(\"normalized_state\"->'pendingProductId') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'pendingEffectiveAt') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'revokedAt') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'revocationReason') in ('string', 'null')\n        ",
-          "definition": "check (\n          jsonb_typeof(\"normalized_state\") = 'object'\n          and \"normalized_state\" ?& array[\n            'currentProductId', 'billingPeriod', 'status',\n            'currentPeriodStart', 'currentPeriodEnd', 'autoRenewing', 'isEntitling',\n            'pendingProductId', 'pendingEffectiveAt',\n            'revokedAt', 'revocationReason'\n          ]\n          and (\n            \"normalized_state\" - array[\n              'currentProductId', 'billingPeriod', 'status',\n              'currentPeriodStart', 'currentPeriodEnd', 'autoRenewing', 'isEntitling',\n              'pendingProductId', 'pendingEffectiveAt',\n              'revokedAt', 'revocationReason'\n            ]\n          ) = '{}'::jsonb\n          and jsonb_typeof(\"normalized_state\"->'currentProductId') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'billingPeriod') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'status') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'currentPeriodStart') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'currentPeriodEnd') = 'string'\n          and jsonb_typeof(\"normalized_state\"->'autoRenewing') = 'boolean'\n          and jsonb_typeof(\"normalized_state\"->'isEntitling') = 'boolean'\n          and jsonb_typeof(\"normalized_state\"->'pendingProductId') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'pendingEffectiveAt') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'revokedAt') in ('string', 'null')\n          and jsonb_typeof(\"normalized_state\"->'revocationReason') in ('string', 'null')\n        )"
+          "expression": "(jsonb_typeof(normalized_state) = 'object'::text) AND (normalized_state ?& ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) AND ((normalized_state - ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) = '{}'::jsonb) AND (jsonb_typeof((normalized_state -> 'currentProductId'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'billingPeriod'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'status'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodStart'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodEnd'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'autoRenewing'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'isEntitling'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'pendingProductId'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'pendingEffectiveAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revokedAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revocationReason'::text)) = ANY (ARRAY['string'::text, 'null'::text]))",
+          "definition": "CHECK (((jsonb_typeof(normalized_state) = 'object'::text) AND (normalized_state ?& ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) AND ((normalized_state - ARRAY['currentProductId'::text, 'billingPeriod'::text, 'status'::text, 'currentPeriodStart'::text, 'currentPeriodEnd'::text, 'autoRenewing'::text, 'isEntitling'::text, 'pendingProductId'::text, 'pendingEffectiveAt'::text, 'revokedAt'::text, 'revocationReason'::text]) = '{}'::jsonb) AND (jsonb_typeof((normalized_state -> 'currentProductId'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'billingPeriod'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'status'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodStart'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'currentPeriodEnd'::text)) = 'string'::text) AND (jsonb_typeof((normalized_state -> 'autoRenewing'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'isEntitling'::text)) = 'boolean'::text) AND (jsonb_typeof((normalized_state -> 'pendingProductId'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'pendingEffectiveAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revokedAt'::text)) = ANY (ARRAY['string'::text, 'null'::text])) AND (jsonb_typeof((normalized_state -> 'revocationReason'::text)) = ANY (ARRAY['string'::text, 'null'::text]))))",
+          "columnName": "normalized_state"
         },
         {
           "name": "subscription_transaction_events_type_check",
           "expression": "\"event_type\" in ('purchase', 'renewal', 'refund_or_revocation', 'material_state_change')",
-          "definition": "check (\"event_type\" in ('purchase', 'renewal', 'refund_or_revocation', 'material_state_change'))"
+          "definition": "check (\"event_type\" in ('purchase', 'renewal', 'refund_or_revocation', 'material_state_change'))",
+          "columnName": "event_type"
         }
       ],
       "triggers": [],
@@ -7578,7 +7602,7 @@
           "autoincrement": false,
           "primary": false,
           "nullable": true,
-          "unique": false,
+          "unique": true,
           "length": null,
           "precision": null,
           "scale": null,
@@ -7976,13 +8000,14 @@
           "unique": true
         },
         {
-          "columnNames": [],
+          "columnNames": [
+            "lineage_id"
+          ],
           "composite": false,
           "constraint": true,
           "keyName": "subscriptions_lineage_id_unique",
           "primary": false,
-          "unique": true,
-          "expression": "alter table \"subscriptions\" add constraint \"subscriptions_lineage_id_unique\" unique (\"lineage_id\")"
+          "unique": true
         },
         {
           "columnNames": [
@@ -8063,33 +8088,39 @@
       "checks": [
         {
           "name": "subscriptions_canonical_entitling_check",
-          "expression": "\"lineage_id\" is null or \"is_entitling\" is not null",
-          "definition": "check (\"lineage_id\" is null or \"is_entitling\" is not null)"
+          "expression": "(lineage_id IS NULL) OR (is_entitling IS NOT NULL)",
+          "definition": "CHECK (((lineage_id IS NULL) OR (is_entitling IS NOT NULL)))",
+          "columnName": "lineage_id"
         },
         {
           "name": "subscriptions_canonical_period_end_check",
-          "expression": "\"lineage_id\" is null or \"current_period_end\" is not null",
-          "definition": "check (\"lineage_id\" is null or \"current_period_end\" is not null)"
+          "expression": "(lineage_id IS NULL) OR (current_period_end IS NOT NULL)",
+          "definition": "CHECK (((lineage_id IS NULL) OR (current_period_end IS NOT NULL)))",
+          "columnName": "lineage_id"
         },
         {
           "name": "subscriptions_canonical_status_check",
-          "expression": "\"lineage_id\" is null or \"status\"::text = 'active'::text or \"status\"::text = 'grace_period'::text or \"status\"::text = 'billing_retry'::text or \"status\"::text = 'expired'::text or \"status\"::text = 'revoked'::text or \"status\"::text = 'superseded'::text",
-          "definition": "check (\"lineage_id\" is null or \"status\"::text = 'active'::text or \"status\"::text = 'grace_period'::text or \"status\"::text = 'billing_retry'::text or \"status\"::text = 'expired'::text or \"status\"::text = 'revoked'::text or \"status\"::text = 'superseded'::text)"
+          "expression": "lineage_id IS NULL) OR ((status = 'active'::text) OR (status = 'grace_period'::text) OR (status = 'billing_retry'::text) OR (status = 'expired'::text) OR (status = 'revoked'::text) OR (status = 'superseded'::text)",
+          "definition": "CHECK (((lineage_id IS NULL) OR ((status)::text = 'active'::text) OR ((status)::text = 'grace_period'::text) OR ((status)::text = 'billing_retry'::text) OR ((status)::text = 'expired'::text) OR ((status)::text = 'revoked'::text) OR ((status)::text = 'superseded'::text)))",
+          "columnName": "status"
         },
         {
           "name": "subscriptions_pending_product_effective_at_check",
-          "expression": "\n        \"lineage_id\" is null\n        or (\"pending_product_id\" is null and \"pending_effective_at\" is null)\n        or (\n          \"pending_product_id\" is not null\n          and \"pending_effective_at\" is not null\n          and (\n            \"pending_product_id\" = 'com.geniport.lifelight.monthly'\n            or \"pending_product_id\" = 'com.geniport.lifelight.annual'\n          )\n        )\n      ",
-          "definition": "check (\n        \"lineage_id\" is null\n        or (\"pending_product_id\" is null and \"pending_effective_at\" is null)\n        or (\n          \"pending_product_id\" is not null\n          and \"pending_effective_at\" is not null\n          and (\n            \"pending_product_id\" = 'com.geniport.lifelight.monthly'\n            or \"pending_product_id\" = 'com.geniport.lifelight.annual'\n          )\n        )\n      )"
+          "expression": "(lineage_id IS NULL) OR ((pending_product_id IS NULL) AND (pending_effective_at IS NULL)) OR ((pending_product_id IS NOT NULL) AND (pending_effective_at IS NOT NULL) AND ((pending_product_id = 'com.geniport.lifelight.monthly'::text) OR (pending_product_id = 'com.geniport.lifelight.annual'::text)))",
+          "definition": "CHECK (((lineage_id IS NULL) OR ((pending_product_id IS NULL) AND (pending_effective_at IS NULL)) OR ((pending_product_id IS NOT NULL) AND (pending_effective_at IS NOT NULL) AND ((pending_product_id = 'com.geniport.lifelight.monthly'::text) OR (pending_product_id = 'com.geniport.lifelight.annual'::text)))))",
+          "columnName": "pending_effective_at"
         },
         {
           "name": "subscriptions_store_product_period_check",
-          "expression": "\n        \"lineage_id\" is null\n        or (\n          \"current_product_id\" is not null\n          and \"billing_period\" is not null\n          and (\n            (\"current_product_id\" = 'com.geniport.lifelight.monthly' and \"billing_period\" = 'monthly')\n            or (\"current_product_id\" = 'com.geniport.lifelight.annual' and \"billing_period\" = 'yearly')\n          )\n        )\n      ",
-          "definition": "check (\n        \"lineage_id\" is null\n        or (\n          \"current_product_id\" is not null\n          and \"billing_period\" is not null\n          and (\n            (\"current_product_id\" = 'com.geniport.lifelight.monthly' and \"billing_period\" = 'monthly')\n            or (\"current_product_id\" = 'com.geniport.lifelight.annual' and \"billing_period\" = 'yearly')\n          )\n        )\n      )"
+          "expression": "(lineage_id IS NULL) OR ((current_product_id IS NOT NULL) AND (billing_period IS NOT NULL) AND (((current_product_id = 'com.geniport.lifelight.monthly'::text) AND (billing_period = 'monthly'::text)) OR ((current_product_id = 'com.geniport.lifelight.annual'::text) AND (billing_period = 'yearly'::text))))",
+          "definition": "CHECK (((lineage_id IS NULL) OR ((current_product_id IS NOT NULL) AND (billing_period IS NOT NULL) AND (((current_product_id = 'com.geniport.lifelight.monthly'::text) AND (billing_period = 'monthly'::text)) OR ((current_product_id = 'com.geniport.lifelight.annual'::text) AND (billing_period = 'yearly'::text))))))",
+          "columnName": "billing_period"
         },
         {
           "name": "subscriptions_store_snapshot_check",
-          "expression": "\n        \"lineage_id\" is null\n        or (\n          \"latest_transaction_id\" is not null\n          and \"store_snapshot_id\" is not null\n          and \"store_snapshot_hash\" is not null\n          and (\n            (\"provider\" = 'apple' and \"store_snapshot_at\" is not null)\n            or (\"provider\" = 'google' and \"store_snapshot_at\" is null)\n          )\n        )\n      ",
-          "definition": "check (\n        \"lineage_id\" is null\n        or (\n          \"latest_transaction_id\" is not null\n          and \"store_snapshot_id\" is not null\n          and \"store_snapshot_hash\" is not null\n          and (\n            (\"provider\" = 'apple' and \"store_snapshot_at\" is not null)\n            or (\"provider\" = 'google' and \"store_snapshot_at\" is null)\n          )\n        )\n      )"
+          "expression": "lineage_id IS NULL) OR ((latest_transaction_id IS NOT NULL) AND (store_snapshot_id IS NOT NULL) AND (store_snapshot_hash IS NOT NULL) AND ((((provider = 'apple'::text) AND store_snapshot_at IS NOT NULL)) OR (((provider = 'google'::text) AND (store_snapshot_at IS NULL))))",
+          "definition": "CHECK (((lineage_id IS NULL) OR ((latest_transaction_id IS NOT NULL) AND (store_snapshot_id IS NOT NULL) AND (store_snapshot_hash IS NOT NULL) AND ((((provider)::text = 'apple'::text) AND (store_snapshot_at IS NOT NULL)) OR (((provider)::text = 'google'::text) AND (store_snapshot_at IS NULL))))))",
+          "columnName": "store_snapshot_at"
         }
       ],
       "triggers": [],
@@ -10204,8 +10235,12 @@
           "default": "'active'",
           "comment": null,
           "collation": null,
-          "enumItems": [],
-          "mappedType": "text"
+          "enumItems": [
+            "active",
+            "deletion_pending",
+            "purging"
+          ],
+          "mappedType": "enum"
         },
         "email": {
           "name": "email",
@@ -10609,7 +10644,7 @@
           "keyName": "users_active_quota_subject_unique",
           "primary": false,
           "unique": true,
-          "where": "\"quota_subject_id\" is not null and \"deletion_state\" = 'active'"
+          "where": "(quota_subject_id IS NOT NULL) AND (deletion_state = 'active'::text)"
         },
         {
           "columnNames": [
@@ -10630,7 +10665,7 @@
           "keyName": "users_deletion_state_index",
           "primary": false,
           "unique": false,
-          "where": "\"deletion_state\" <> 'active'"
+          "where": "deletion_state <> 'active'::text"
         },
         {
           "columnNames": [
@@ -10667,7 +10702,8 @@
         {
           "name": "users_deletion_state_check",
           "expression": "\"deletion_state\" in ('active', 'deletion_pending', 'purging')",
-          "definition": "check (\"deletion_state\" in ('active', 'deletion_pending', 'purging'))"
+          "definition": "check (\"deletion_state\" in ('active', 'deletion_pending', 'purging'))",
+          "columnName": "deletion_state"
         }
       ],
       "triggers": [],
@@ -10913,8 +10949,9 @@
       "checks": [
         {
           "name": "webhook_events_outcome_check",
-          "expression": "\n        \"outcome\" is null\n        or \"outcome\" in ('applied', 'ignored_stale', 'ignored_no_lineage', 'ignored_noop')\n      ",
-          "definition": "check (\n        \"outcome\" is null\n        or \"outcome\" in ('applied', 'ignored_stale', 'ignored_no_lineage', 'ignored_noop')\n      )"
+          "expression": "(outcome IS NULL) OR (outcome = ANY (ARRAY['applied'::text, 'ignored_stale'::text, 'ignored_no_lineage'::text, 'ignored_noop'::text]))",
+          "definition": "CHECK (((outcome IS NULL) OR (outcome = ANY (ARRAY['applied'::text, 'ignored_stale'::text, 'ignored_no_lineage'::text, 'ignored_noop'::text]))))",
+          "columnName": "outcome"
         }
       ],
       "triggers": [],
@@ -11149,7 +11186,7 @@
           "keyName": "worker_failed_jobs_subject_user_id_index",
           "primary": false,
           "unique": false,
-          "where": "\"subject_user_id\" is not null"
+          "where": "subject_user_id IS NOT NULL"
         }
       ],
       "checks": [],

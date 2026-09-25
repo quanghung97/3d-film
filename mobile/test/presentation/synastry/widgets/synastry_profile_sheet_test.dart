@@ -70,27 +70,17 @@ void main() {
       );
     await tester.pump();
 
-    // Saving also sends the reading, so its goal is part of the form.
-    await tester.ensureVisible(
-      find.byKey(
-        SynastryKey.profileIntent(SynastryRelationshipIntent.love.name),
-      ),
-    );
-    expect(
-      tester.widget<InkWell>(find.byKey(SynastryKey.saveProfile)).onTap,
-      isNull,
-      reason: 'the goal is still missing',
-    );
-    await tester.tap(
-      find.byKey(
-        SynastryKey.profileIntent(SynastryRelationshipIntent.love.name),
-      ),
-    );
-    await tester.pump();
-
     await tester.ensureVisible(find.byKey(SynastryKey.saveProfile));
     await tester.tap(find.byKey(SynastryKey.saveProfile));
 
+    // Saving still sends the reading, and the sheet no longer asks for its
+    // goal, so it supplies the default rather than blocking the save.
+    expect(
+      find.byKey(
+        SynastryKey.profileIntent(SynastryRelationshipIntent.love.name),
+      ),
+      findsNothing,
+    );
     expect(savedIntent, SynastryRelationshipIntent.love);
     expect(saved?.timezone, 'Europe/Paris');
     expect(saved?.latitude, 48.8566);
@@ -127,7 +117,8 @@ void main() {
     // Saving also sends the reading, so the CTA says what it does next
     // rather than "save".
     expect(find.text(l10n.synastryViewLabel), findsOneWidget);
-    expect(find.text(l10n.synastryIntentLabel), findsOneWidget);
+    // The goal is no longer asked for, so its label is gone with its chips.
+    expect(find.text(l10n.synastryIntentLabel), findsNothing);
   });
 
   testWidgets('the date and time rows are input fields, as in F-02a', (

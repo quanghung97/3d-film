@@ -35,129 +35,192 @@ class JournalPinScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<JournalGateBloc, JournalGateState>(
-      listener: (context, state) {
-        if (state is JournalGateReauth) {
-          if (!inTab) AppLoading.dismiss(context);
-          return;
-        }
-        if (!inTab) {
-          if (state.isSubmitting) {
-            AppLoading.show();
-          } else {
-            AppLoading.dismiss(context);
-          }
-        }
-        if (!state.isSubmitting && state.hasError) {
-          AppToast.show(
-            message: state.error == null
-                ? l10n.somethingWentWrong
-                : _errorMessage(state.error!),
-            type: AppToastType.error,
-          );
-        }
-
-        if (state is JournalGateSuccess) {
-          AppDialogWrapper.showOrnamentalDialog<void>(
-            context: context,
-            content: (dialogCtx) => JournalPinSuccessContent(
-              key: NavJournalKey.successModal,
-              isReset: state.isReset,
-              fromSettings: fromSettings,
-              onViewJournal: () {
-                Navigator.of(dialogCtx).pop();
-              },
-            ),
-          ).then((_) {
-            if (context.mounted) {
-              context.read<JournalGateBloc>().add(
-                const JournalGateEvent.successAcknowledged(),
-              );
-            }
-          });
-        }
-        if (state is JournalGateUnlocked && Navigator.of(context).canPop()) {
-          if (inTab) {
-            Navigator.of(context).pop(true);
-          } else {
-            context.pop();
-          }
-        }
-      },
-      builder: (context, state) {
-        return Scaffold(
-          key: NavJournalKey.pinScreen,
-          body: Stack(
-            children: [
-              Container(
-                height: MediaQuery.of(context).size.height,
-                width: MediaQuery.of(context).size.width,
-                decoration: BoxDecoration(
-                  image: DecorationImage(
-                    image: context.appThemeAssets.backgroundImage.image().image,
-                    fit: BoxFit.cover,
-                  ),
-                ),
-                child: switch (state) {
-                  JournalGateLocked() => JournalPinLockedView(state: state, inTab: inTab),
-                  JournalGateReauth() => JournalPinForgotView(state: state, inTab: inTab),
-                  JournalGateNeedSetPin() => JournalPinEntryView(
-                    inTab: inTab,
-                    title: l10n.journalPinSetupTitle,
-                    description: l10n.journalPinSetupDescription,
-                    pin: state.pin,
-                    hasError: state.error != null,
-                    fill: AppPinKeyboardFill.subtle,
-                    showHint: true,
-                  ),
-                  JournalGateConfirmPin() => JournalPinEntryView(
-                    inTab: inTab,
-                    title: l10n.journalPinConfirmTitle,
-                    description: l10n.journalPinConfirmDescription,
-                    pin: state.pin,
-                    hasError: false,
-                    fill: AppPinKeyboardFill.elevated,
-                    showHint: false,
-                  ),
-                  JournalGateNeedUnlock() => JournalPinEntryView(
-                    inTab: inTab,
-                    appBarTitle: l10n.journalSecureLedgerTitle,
-                    title: l10n.journalEnterPinTitle,
-                    description: l10n.journalEnterPinDescription,
-                    pin: state.pin,
-                    hasError: state.error != null,
-                    attemptsLeft: state.error?.attemptsLeft,
-                    fill: AppPinKeyboardFill.elevated,
-                    showHint: false,
-                  ),
-                  JournalGateChecking() ||
-                  JournalGateSuccess() ||
-                  JournalGateNetworkError() ||
-                  JournalGateUnlocked() => const SizedBox.expand(),
-                },
-              ),
-              if (inTab && (state.isSubmitting || state is JournalGateChecking))
-                const Positioned.fill(
-                  child: ColoredBox(
-                    color: Color(0xCC000000),
-                    child: Center(child: AppCircularProgress(size: 28)),
-                  ),
-                ),
-              if (inTab && state is JournalGateNetworkError)
-                Center(
-                  child: TextButton(
-                    key: NavJournalKey.listRetryButton,
-                    onPressed: () => context.read<JournalGateBloc>().add(
-                      const JournalGateEvent.started(requirePin: true),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<JournalGateBloc, JournalGateState>(
+          listenWhen: _listenWhenLoading,
+          listener: _onLoadingListener,
+        ),
+        BlocListener<JournalGateBloc, JournalGateState>(
+          listenWhen: _listenWhenError,
+          listener: _onErrorListener,
+        ),
+        BlocListener<JournalGateBloc, JournalGateState>(
+          listenWhen: _listenWhenSuccess,
+          listener: _onSuccessListener,
+        ),
+        BlocListener<JournalGateBloc, JournalGateState>(
+          listenWhen: _listenWhenUnlocked,
+          listener: _onUnlockedListener,
+        ),
+      ],
+      child: BlocBuilder<JournalGateBloc, JournalGateState>(
+        builder: (context, state) {
+          return Scaffold(
+            key: NavJournalKey.pinScreen,
+            body: Stack(
+              children: [
+                Container(
+                  height: MediaQuery.of(context).size.height,
+                  width: MediaQuery.of(context).size.width,
+                  decoration: BoxDecoration(
+                    image: DecorationImage(
+                      image: context.appThemeAssets.backgroundImage
+                          .image()
+                          .image,
+                      fit: BoxFit.cover,
                     ),
-                    child: Text(l10n.journalRetryCta),
                   ),
+                  child: switch (state) {
+                    JournalGateLocked() => JournalPinLockedView(
+                      state: state,
+                      inTab: inTab,
+                    ),
+                    JournalGateReauth() => JournalPinForgotView(
+                      state: state,
+                      inTab: inTab,
+                    ),
+                    JournalGateNeedSetPin() => JournalPinEntryView(
+                      inTab: inTab,
+                      title: l10n.journalPinSetupTitle,
+                      description: l10n.journalPinSetupDescription,
+                      pin: state.pin,
+                      hasError: state.error != null,
+                      fill: AppPinKeyboardFill.subtle,
+                      showHint: true,
+                    ),
+                    JournalGateConfirmPin() => JournalPinEntryView(
+                      inTab: inTab,
+                      title: l10n.journalPinConfirmTitle,
+                      description: l10n.journalPinConfirmDescription,
+                      pin: state.pin,
+                      hasError: false,
+                      fill: AppPinKeyboardFill.elevated,
+                      showHint: false,
+                    ),
+                    JournalGateNeedUnlock() => JournalPinEntryView(
+                      inTab: inTab,
+                      appBarTitle: l10n.journalSecureLedgerTitle,
+                      title: l10n.journalEnterPinTitle,
+                      description: l10n.journalEnterPinDescription,
+                      pin: state.pin,
+                      hasError: state.error != null,
+                      attemptsLeft: state.error?.attemptsLeft,
+                      fill: AppPinKeyboardFill.elevated,
+                      showHint: false,
+                    ),
+                    // In-tab, the probe renders the unlock keypad straight away
+                    // while the loading dialog is managed by the listener above.
+                    // The keypad is the whole surface once the probe resolves.
+                    JournalGateChecking() when inTab => JournalPinEntryView(
+                      inTab: inTab,
+                      appBarTitle: l10n.journalSecureLedgerTitle,
+                      title: l10n.journalEnterPinTitle,
+                      description: l10n.journalEnterPinDescription,
+                      pin: '',
+                      hasError: false,
+                      fill: AppPinKeyboardFill.elevated,
+                      showHint: false,
+                    ),
+                    JournalGateChecking() ||
+                    JournalGateSuccess() ||
+                    JournalGateNetworkError() ||
+                    JournalGateUnlocked() => const SizedBox.expand(),
+                  },
                 ),
-            ],
-          ),
-        );
-      },
+                if (inTab && state is JournalGateNetworkError)
+                  Center(
+                    child: TextButton(
+                      key: NavJournalKey.listRetryButton,
+                      onPressed: () => context.read<JournalGateBloc>().add(
+                        const JournalGateEvent.started(requirePin: true),
+                      ),
+                      child: Text(l10n.journalRetryCta),
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
     );
+  }
+
+  bool _isLoadingState(JournalGateState state) =>
+      state.isSubmitting || (inTab && state is JournalGateChecking);
+
+  bool _listenWhenLoading(
+    JournalGateState previous,
+    JournalGateState current,
+  ) =>
+      (inTab && current is JournalGateChecking) ||
+      _isLoadingState(previous) != _isLoadingState(current) ||
+      current is JournalGateReauth;
+
+  void _onLoadingListener(BuildContext context, JournalGateState state) {
+    if (_isLoadingState(state)) {
+      AppLoading.show();
+    } else {
+      AppLoading.dismiss(context);
+    }
+  }
+
+  bool _listenWhenError(JournalGateState previous, JournalGateState current) =>
+      current is! JournalGateReauth &&
+      !current.isSubmitting &&
+      current.hasError &&
+      (!previous.hasError || previous.error != current.error);
+
+  void _onErrorListener(BuildContext context, JournalGateState state) {
+    AppToast.show(
+      message: state.error == null
+          ? l10n.somethingWentWrong
+          : _errorMessage(state.error!),
+      type: AppToastType.error,
+    );
+  }
+
+  bool _listenWhenSuccess(
+    JournalGateState previous,
+    JournalGateState current,
+  ) => current is JournalGateSuccess && previous is! JournalGateSuccess;
+
+  void _onSuccessListener(BuildContext context, JournalGateState state) {
+    if (state is! JournalGateSuccess) return;
+
+    AppDialogWrapper.showOrnamentalDialog<void>(
+      context: context,
+      content: (dialogCtx) => JournalPinSuccessContent(
+        key: NavJournalKey.successModal,
+        isReset: state.isReset,
+        fromSettings: fromSettings,
+        onViewJournal: () {
+          Navigator.of(dialogCtx).pop();
+        },
+      ),
+    ).then((_) {
+      if (context.mounted) {
+        context.read<JournalGateBloc>().add(
+          const JournalGateEvent.successAcknowledged(),
+        );
+      }
+    });
+  }
+
+  bool _listenWhenUnlocked(
+    JournalGateState previous,
+    JournalGateState current,
+  ) => current is JournalGateUnlocked && previous is! JournalGateUnlocked;
+
+  void _onUnlockedListener(BuildContext context, JournalGateState state) {
+    if (state is! JournalGateUnlocked || !Navigator.of(context).canPop()) {
+      return;
+    }
+    if (inTab) {
+      Navigator.of(context).pop(true);
+    } else {
+      context.pop();
+    }
   }
 
   String _errorMessage(ApiException error) {

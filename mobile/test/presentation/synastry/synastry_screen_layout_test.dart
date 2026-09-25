@@ -125,94 +125,41 @@ void main() {
     });
   });
 
-  group('F-04 ready to submit', () {
-    testWidgets('a chosen partner fills their chart cell', (tester) async {
-      await _mount(tester, _Repository()..withProfiles = true);
-
-      await tester.tap(find.byKey(SynastryKey.profile('p1')));
-      await tester.pumpAndSettle();
-
-      final partnerCell = tester.widget<Text>(
-        find.byKey(SynastryKey.partnerChart),
-      );
-      expect(partnerCell.data, 'Anjali');
-    });
-
-    testWidgets('the goal chips appear only once a partner is selected', (
+  group('F-04 opening a partner', () {
+    testWidgets('tapping a partner starts their reading straight away', (
       tester,
     ) async {
-      await _mount(tester, _Repository()..withProfiles = true);
+      final repository = _Repository()..withProfiles = true;
+      final bloc = await _mount(tester, repository);
 
       expect(
         find.byKey(SynastryKey.intent('love')),
         findsNothing,
-        reason: 'no partner is selected yet, so there is nothing to aim at',
+        reason: 'the goal is no longer chosen on the tab',
       );
+      expect(find.byKey(SynastryKey.submit), findsNothing);
 
       await tester.tap(find.byKey(SynastryKey.profile('p1')));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
-      expect(find.byKey(SynastryKey.intent('love')), findsOneWidget);
-    });
+      expect(find.byKey(SynastryKey.pendingScreen), findsOneWidget);
+      expect(repository.submitCount, 1);
 
-    testWidgets('a selected partner puts the CTA above the saved list', (
-      tester,
-    ) async {
-      await _mount(tester, _Repository()..withProfiles = true);
-      await tester.tap(find.byKey(SynastryKey.profile('p1')));
-      await tester.pumpAndSettle();
-
-      // F-04 runs chart pair -> goal -> CTA, with the saved list below it.
-      final cta = tester.getRect(find.byKey(SynastryKey.submit));
-      final list = tester.getRect(find.byKey(SynastryKey.profileListHeading));
-
-      expect(cta.top, lessThan(list.top));
-    });
-
-    testWidgets('the reading starts only once a partner and intent are set', (
-      tester,
-    ) async {
-      await _mount(tester, _Repository()..withProfiles = true);
-
-      expect(
-        find.byKey(SynastryKey.submit),
-        findsNothing,
-        reason: 'the CTA arrives with the goal, once a partner is selected',
-      );
-
-      await tester.tap(find.byKey(SynastryKey.profile('p1')));
-      await tester.pumpAndSettle();
-      await _revealSubmit(tester);
-      expect(
-        tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap,
-        isNull,
-        reason: 'a partner without a goal cannot start a reading',
-      );
-
-      await tester.tap(find.byKey(SynastryKey.intent('love')));
-      await tester.pumpAndSettle();
-      await _revealSubmit(tester);
-
-      expect(
-        tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap,
-        isNotNull,
-      );
+      // An accepted turn leaves the bloc polling on a periodic timer, and
+      // `flutter_test` fails a test that finishes with one pending. The
+      // teardown runs too late, so stop it here.
+      bloc.add(const SynastryWorkflowEvent.submissionHandled());
+      await tester.pump();
     });
   });
 }
 
-/// The CTA sits below the fold on a 390x844 viewport, so bring it into the
-/// tree before asserting on it.
-Future<void> _revealSubmit(WidgetTester tester) async {
-  await tester.dragUntilVisible(
-    find.byKey(SynastryKey.submit),
-    find.byKey(SynastryKey.screen),
-    const Offset(0, -200),
-  );
-  await tester.pumpAndSettle();
-}
-
-Future<void> _mount(WidgetTester tester, _Repository repository) async {
+Future<SynastryWorkflowBloc> _mount(
+  WidgetTester tester,
+  _Repository repository,
+) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -241,6 +188,7 @@ Future<void> _mount(WidgetTester tester, _Repository repository) async {
   );
   bloc.add(const SynastryWorkflowEvent.started());
   await tester.pumpAndSettle();
+  return bloc;
 }
 
 SynastryProfile _profile(String id, String name) => SynastryProfile(
@@ -310,13 +258,23 @@ final class _Repository implements ISynastryRepository {
   Future<SynastryProfile> createProfile(CreateSynastryProfile input) async =>
       _profile('p-new', input.name);
 
+  int submitCount = 0;
+
   @override
   Future<SynastryTurn> submitTurn({
     required String profileId,
     required SynastryRelationshipIntent relationshipIntent,
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
-  }) => throw UnimplementedError();
+  }) async {
+    submitCount++;
+    return _turn(
+      't-new',
+      profileId,
+      SynastryTurnStatus.pending,
+      DateTime.utc(2026, 9, 23),
+    );
+  }
 
   @override
   Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>

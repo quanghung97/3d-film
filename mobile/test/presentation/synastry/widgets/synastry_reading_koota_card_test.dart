@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_card.dart';
+import 'package:lifelight/presentation/synastry/widgets/synastry_reading_koota_row.dart';
 
 /// F-07a/F-07b one Ashta Koota factor card (Figma `461:9391`): renders
 /// straight off [SynastryKootaScore], framed with [AppBtnBg] rather than
@@ -65,6 +67,80 @@ void main() {
     );
   });
 
+  testWidgets('the factor/score line carries the gold gradient fill (Figma '
+      'node 461:9388), not a solid color', (tester) async {
+    await _pump(tester, _score);
+
+    final shaderMask = tester.widget<ShaderMask>(
+      find.ancestor(
+        of: find.byKey(SynastryKey.readingKootaLabel('Bhakoot')),
+        matching: find.byType(ShaderMask),
+      ),
+    );
+
+    expect(shaderMask.blendMode, BlendMode.srcIn);
+    expect(shaderMask.shaderCallback, AppGradients.primaryBorder.createShader);
+  });
+
+  testWidgets('a whole-number score decoded as a double renders without a '
+      'trailing ".0", identically to SynastryReadingKootaRow', (tester) async {
+    const wholeAsDouble = SynastryKootaScore(
+      factor: 'Yoni',
+      score: 4.0,
+      maxScore: 4.0,
+      detail: 'Perfect Yoni match',
+    );
+    await _pump(tester, wholeAsDouble);
+
+    expect(
+      tester
+          .widget<Text>(find.byKey(SynastryKey.readingKootaLabel('Yoni')))
+          .data,
+      'Yoni: 4/4',
+      reason:
+          'a backend value that decodes as 4.0 must render as "4", the '
+          'same as SynastryReadingKootaRow',
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    await _pumpRow(tester, wholeAsDouble);
+
+    expect(
+      tester
+          .widget<Text>(find.byKey(SynastryKey.readingKootaRowScore('Yoni')))
+          .data,
+      '4/4',
+    );
+  });
+
+  testWidgets('a fractional score renders identically to '
+      'SynastryReadingKootaRow', (tester) async {
+    const fractional = SynastryKootaScore(
+      factor: 'Nadi',
+      score: 0.5,
+      maxScore: 2,
+      detail: 'Partial Nadi match',
+    );
+    await _pump(tester, fractional);
+
+    expect(
+      tester
+          .widget<Text>(find.byKey(SynastryKey.readingKootaLabel('Nadi')))
+          .data,
+      'Nadi: 0.5/2',
+    );
+
+    await tester.pumpWidget(const SizedBox());
+    await _pumpRow(tester, fractional);
+
+    expect(
+      tester
+          .widget<Text>(find.byKey(SynastryKey.readingKootaRowScore('Nadi')))
+          .data,
+      '0.5/2',
+    );
+  });
+
   testWidgets('a long detail string wraps within the card instead of '
       'overflowing the viewport', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -109,6 +185,27 @@ Future<void> _pump(WidgetTester tester, SynastryKootaScore score) async {
           body: SizedBox(
             width: 358,
             child: SynastryReadingKootaCard(score: score),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pumpRow(WidgetTester tester, SynastryKootaScore score) async {
+  await tester.pumpWidget(
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (_, _) => MaterialApp(
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SizedBox(
+            width: 326,
+            child: SynastryReadingKootaRow(score: score),
           ),
         ),
       ),

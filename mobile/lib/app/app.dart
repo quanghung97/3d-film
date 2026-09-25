@@ -165,7 +165,7 @@ class _ComponentAuditLauncherState extends State<_ComponentAuditLauncher> {
         );
         final position = Offset(
           (_position?.dx ?? maxX - 16).clamp(0.0, maxX),
-          (_position?.dy ?? maxY - 16).clamp(minY, maxY),
+          (_position?.dy ?? maxY - 100.h).clamp(minY, maxY),
         );
 
         return Stack(
@@ -192,9 +192,9 @@ class _ComponentAuditLauncherState extends State<_ComponentAuditLauncher> {
                     child: Center(
                       child: Text(
                         'TEST',
-                        style: context.textTheme.body.compact.semibold.copyWith(
-                          color: context.appColors.text.onPrimary,
-                        ),
+                        style: context.textTheme.body.compact.semibold
+                            .copyWith(color: context.appColors.text.onPrimary)
+                            .fontNormal,
                       ),
                     ),
                   ),

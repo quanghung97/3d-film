@@ -295,6 +295,80 @@ describe('SynastryService', () => {
       expect(jobDispatcher.dispatch).toHaveBeenCalled();
       expect(result.dashaTimeline).toBeUndefined();
     });
+
+    it('returns the partner existing matching turn without spending again', async () => {
+      const existing = {
+        id: 't-existing',
+        userId: 'u1',
+        profileId: 'p1',
+        relationshipIntent: 'love',
+        astrologyMode: SynastryAstrologyMode.WESTERN,
+        dashaWindowPreset: '3y',
+        status: SynastryTurnStatus.ANSWERED_SEALED,
+        resultText: 'secret',
+        createdAt: new Date(),
+      };
+      em.findOne.mockImplementation((e: any) =>
+        Promise.resolve(e === SynastryProfile ? PROFILE : existing),
+      );
+
+      const result = await service.sendTurn('u1', {
+        profileId: 'p1',
+        relationshipIntent: 'love',
+      });
+
+      expect(result.id).toBe('t-existing');
+      expect(wallet.spend).not.toHaveBeenCalled();
+      expect(vedic.createCompatibility).not.toHaveBeenCalled();
+      expect(jobDispatcher.dispatch).not.toHaveBeenCalled();
+      expect(em.create).not.toHaveBeenCalled();
+      // Reuse must not widen access: content stays hidden until openTurn.
+      expect(result.resultText).toBeUndefined();
+    });
+
+    it('excludes a failed turn from reuse and computes a new one', async () => {
+      em.findOne.mockImplementation((e: any) =>
+        Promise.resolve(e === SynastryProfile ? PROFILE : null),
+      );
+
+      await service.sendTurn('u1', {
+        profileId: 'p1',
+        relationshipIntent: 'love',
+      });
+
+      expect(em.findOne).toHaveBeenCalledWith(
+        SynastryTurn,
+        expect.objectContaining({
+          userId: 'u1',
+          profileId: 'p1',
+          relationshipIntent: 'love',
+          status: { $ne: SynastryTurnStatus.FAILED },
+        }),
+        expect.objectContaining({ orderBy: { createdAt: 'desc' } }),
+      );
+      expect(wallet.spend).toHaveBeenCalledWith('u1');
+      expect(jobDispatcher.dispatch).toHaveBeenCalled();
+    });
+
+    it('a different request shape against the same partner spends a new turn', async () => {
+      em.findOne.mockImplementation((e: any, where: any) => {
+        if (e === SynastryProfile) return Promise.resolve(PROFILE);
+        // Only the 3y/western/love pairing exists.
+        const matches =
+          where.relationshipIntent === 'love' &&
+          where.astrologyMode === SynastryAstrologyMode.WESTERN &&
+          where.dashaWindowPreset === '3y';
+        return Promise.resolve(matches ? { id: 't-existing' } : null);
+      });
+
+      await service.sendTurn('u1', {
+        profileId: 'p1',
+        relationshipIntent: 'friendship',
+      });
+
+      expect(wallet.spend).toHaveBeenCalledWith('u1');
+      expect(vedic.createCompatibility).toHaveBeenCalled();
+    });
   });
 
   describe('createProfile', () => {

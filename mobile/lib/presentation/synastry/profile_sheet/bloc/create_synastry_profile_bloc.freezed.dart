@@ -877,9 +877,9 @@ as SynastryWindowPreset,
 mixin _$CreateSynastryProfileState {
 
  String get name; String get birthCityQuery; SynastryProfileGender? get gender; SynastryProfileOrientation? get orientation; BirthPlaceEntity? get birthPlace; DateTime? get birthDate; TimeOfDay? get birthTime;/// The reading's goal. Saving the partner also sends their reading, and
-/// `POST /synastry` requires this, so it is part of the form rather than
-/// a separate step on the tab.
- SynastryRelationshipIntent? get intent; SynastryWindowPreset get window;
+/// `POST /synastry` requires this. The form no longer asks: the goal is
+/// fixed to `love` until the partner record carries one of its own.
+ SynastryRelationshipIntent get intent; SynastryWindowPreset get window;
 /// Create a copy of CreateSynastryProfileState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -915,7 +915,7 @@ abstract mixin class $CreateSynastryProfileStateCopyWith<$Res>  {
   factory $CreateSynastryProfileStateCopyWith(CreateSynastryProfileState value, $Res Function(CreateSynastryProfileState) _then) = _$CreateSynastryProfileStateCopyWithImpl;
 @useResult
 $Res call({
- String name, String birthCityQuery, SynastryProfileGender? gender, SynastryProfileOrientation? orientation, BirthPlaceEntity? birthPlace, DateTime? birthDate, TimeOfDay? birthTime, SynastryRelationshipIntent? intent, SynastryWindowPreset window
+ String name, String birthCityQuery, SynastryProfileGender? gender, SynastryProfileOrientation? orientation, BirthPlaceEntity? birthPlace, DateTime? birthDate, TimeOfDay? birthTime, SynastryRelationshipIntent intent, SynastryWindowPreset window
 });
 
 
@@ -932,7 +932,7 @@ class _$CreateSynastryProfileStateCopyWithImpl<$Res>
 
 /// Create a copy of CreateSynastryProfileState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? birthCityQuery = null,Object? gender = freezed,Object? orientation = freezed,Object? birthPlace = freezed,Object? birthDate = freezed,Object? birthTime = freezed,Object? intent = freezed,Object? window = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? birthCityQuery = null,Object? gender = freezed,Object? orientation = freezed,Object? birthPlace = freezed,Object? birthDate = freezed,Object? birthTime = freezed,Object? intent = null,Object? window = null,}) {
   return _then(CreateSynastryProfileState(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,birthCityQuery: null == birthCityQuery ? _self.birthCityQuery : birthCityQuery // ignore: cast_nullable_to_non_nullable
@@ -941,8 +941,8 @@ as SynastryProfileGender?,orientation: freezed == orientation ? _self.orientatio
 as SynastryProfileOrientation?,birthPlace: freezed == birthPlace ? _self.birthPlace : birthPlace // ignore: cast_nullable_to_non_nullable
 as BirthPlaceEntity?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,birthTime: freezed == birthTime ? _self.birthTime : birthTime // ignore: cast_nullable_to_non_nullable
-as TimeOfDay?,intent: freezed == intent ? _self.intent : intent // ignore: cast_nullable_to_non_nullable
-as SynastryRelationshipIntent?,window: null == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
+as TimeOfDay?,intent: null == intent ? _self.intent : intent // ignore: cast_nullable_to_non_nullable
+as SynastryRelationshipIntent,window: null == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
 as SynastryWindowPreset,
   ));
 }
@@ -1040,7 +1040,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryRelationshipIntent? intent,  SynastryWindowPreset window)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryRelationshipIntent intent,  SynastryWindowPreset window)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CreateSynastryProfileState() when $default != null:
 return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_that.birthPlace,_that.birthDate,_that.birthTime,_that.intent,_that.window);case _:
@@ -1061,7 +1061,7 @@ return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryRelationshipIntent? intent,  SynastryWindowPreset window)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryRelationshipIntent intent,  SynastryWindowPreset window)  $default,) {final _that = this;
 switch (_that) {
 case _CreateSynastryProfileState():
 return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_that.birthPlace,_that.birthDate,_that.birthTime,_that.intent,_that.window);case _:
@@ -1081,7 +1081,7 @@ return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryRelationshipIntent? intent,  SynastryWindowPreset window)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String birthCityQuery,  SynastryProfileGender? gender,  SynastryProfileOrientation? orientation,  BirthPlaceEntity? birthPlace,  DateTime? birthDate,  TimeOfDay? birthTime,  SynastryRelationshipIntent intent,  SynastryWindowPreset window)?  $default,) {final _that = this;
 switch (_that) {
 case _CreateSynastryProfileState() when $default != null:
 return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_that.birthPlace,_that.birthDate,_that.birthTime,_that.intent,_that.window);case _:
@@ -1096,7 +1096,7 @@ return $default(_that.name,_that.birthCityQuery,_that.gender,_that.orientation,_
 
 
 class _CreateSynastryProfileState implements CreateSynastryProfileState {
-  const _CreateSynastryProfileState({this.name = '', this.birthCityQuery = '', this.gender, this.orientation, this.birthPlace, this.birthDate, this.birthTime, this.intent, this.window = SynastryWindowPreset.threeYears});
+  const _CreateSynastryProfileState({this.name = '', this.birthCityQuery = '', this.gender, this.orientation, this.birthPlace, this.birthDate, this.birthTime, this.intent = SynastryRelationshipIntent.love, this.window = SynastryWindowPreset.threeYears});
   
 
 @override@JsonKey() final  String name;
@@ -1107,9 +1107,9 @@ class _CreateSynastryProfileState implements CreateSynastryProfileState {
 @override final  DateTime? birthDate;
 @override final  TimeOfDay? birthTime;
 /// The reading's goal. Saving the partner also sends their reading, and
-/// `POST /synastry` requires this, so it is part of the form rather than
-/// a separate step on the tab.
-@override final  SynastryRelationshipIntent? intent;
+/// `POST /synastry` requires this. The form no longer asks: the goal is
+/// fixed to `love` until the partner record carries one of its own.
+@override@JsonKey() final  SynastryRelationshipIntent intent;
 @override@JsonKey() final  SynastryWindowPreset window;
 
 /// Create a copy of CreateSynastryProfileState
@@ -1144,7 +1144,7 @@ abstract mixin class _$CreateSynastryProfileStateCopyWith<$Res> implements $Crea
   factory _$CreateSynastryProfileStateCopyWith(_CreateSynastryProfileState value, $Res Function(_CreateSynastryProfileState) _then) = __$CreateSynastryProfileStateCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String birthCityQuery, SynastryProfileGender? gender, SynastryProfileOrientation? orientation, BirthPlaceEntity? birthPlace, DateTime? birthDate, TimeOfDay? birthTime, SynastryRelationshipIntent? intent, SynastryWindowPreset window
+ String name, String birthCityQuery, SynastryProfileGender? gender, SynastryProfileOrientation? orientation, BirthPlaceEntity? birthPlace, DateTime? birthDate, TimeOfDay? birthTime, SynastryRelationshipIntent intent, SynastryWindowPreset window
 });
 
 
@@ -1161,7 +1161,7 @@ class __$CreateSynastryProfileStateCopyWithImpl<$Res>
 
 /// Create a copy of CreateSynastryProfileState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? birthCityQuery = null,Object? gender = freezed,Object? orientation = freezed,Object? birthPlace = freezed,Object? birthDate = freezed,Object? birthTime = freezed,Object? intent = freezed,Object? window = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? birthCityQuery = null,Object? gender = freezed,Object? orientation = freezed,Object? birthPlace = freezed,Object? birthDate = freezed,Object? birthTime = freezed,Object? intent = null,Object? window = null,}) {
   return _then(_CreateSynastryProfileState(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,birthCityQuery: null == birthCityQuery ? _self.birthCityQuery : birthCityQuery // ignore: cast_nullable_to_non_nullable
@@ -1170,8 +1170,8 @@ as SynastryProfileGender?,orientation: freezed == orientation ? _self.orientatio
 as SynastryProfileOrientation?,birthPlace: freezed == birthPlace ? _self.birthPlace : birthPlace // ignore: cast_nullable_to_non_nullable
 as BirthPlaceEntity?,birthDate: freezed == birthDate ? _self.birthDate : birthDate // ignore: cast_nullable_to_non_nullable
 as DateTime?,birthTime: freezed == birthTime ? _self.birthTime : birthTime // ignore: cast_nullable_to_non_nullable
-as TimeOfDay?,intent: freezed == intent ? _self.intent : intent // ignore: cast_nullable_to_non_nullable
-as SynastryRelationshipIntent?,window: null == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
+as TimeOfDay?,intent: null == intent ? _self.intent : intent // ignore: cast_nullable_to_non_nullable
+as SynastryRelationshipIntent,window: null == window ? _self.window : window // ignore: cast_nullable_to_non_nullable
 as SynastryWindowPreset,
   ));
 }

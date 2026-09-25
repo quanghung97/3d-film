@@ -55,18 +55,27 @@ class SynastrySealedEnvelope extends StatelessWidget {
                 clipBehavior: Clip.none,
                 children: [
                   Positioned(
-                    left: 3.w,
+                    left: 12.w,
                     top: 0,
-                    child: Assets.images.synastry.imageSynastryEnvelope.image(
-                      width: 371.66.w,
-                      height: 456.02.h,
+                    right: 12.w,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Assets.images.ornamentalDialogBackground.image(),
+                        Positioned(
+                          left: -16.w,
+                          top: 89.h,
+                          right: -16.w,
+                          child: Assets
+                              .images
+                              .synastry
+                              .imageSynastryEnvelopeFlap
+                              .image(fit: BoxFit.fill),
+                        ),
+                      ],
                     ),
                   ),
-                  Positioned(
-                    left: 0,
-                    top: 89.h,
-                    child: _DialogBand(width: 358.w, height: 221.h),
-                  ),
+
                   Positioned(
                     left: 6.w,
                     top: 343.h,
@@ -105,33 +114,6 @@ class SynastrySealedEnvelope extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// The envelope's paper flap and wax seal (Figma `424:8025`, `358x221`),
-/// exported as one image.
-///
-/// The flap's V shape comes from a mask Figma applies to a plain paper
-/// texture, and a mask does not survive exporting that texture on its own —
-/// which is why assembling this from separate strip and stamp images gave a
-/// flat horizontal band instead of an opened envelope.
-class _DialogBand extends StatelessWidget {
-  const _DialogBand({required this.width, required this.height});
-
-  final double width;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      height: height,
-      child: Assets.images.synastry.imageSynastryEnvelopeFlap.image(
-        width: width,
-        height: height,
-        fit: BoxFit.fill,
       ),
     );
   }

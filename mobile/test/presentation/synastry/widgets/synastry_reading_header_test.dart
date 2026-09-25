@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
@@ -17,9 +18,38 @@ void main() {
     await _pump(tester, _result);
 
     expect(
-      tester.widget<Text>(find.byKey(SynastryKey.readingScore)).data,
+      tester
+          .widget<Text>(find.byKey(SynastryKey.readingScore))
+          .textSpan!
+          .toPlainText(),
       '15/34',
       reason: 'must render this fixture\'s real ashtaKoota total/maxTotal',
+    );
+  });
+
+  testWidgets('the achieved score is emphasised in gold against the plain '
+      'white remainder', (tester) async {
+    await _pump(tester, _result);
+
+    final colors = _colorsOf(tester);
+    final spans =
+        (tester.widget<Text>(find.byKey(SynastryKey.readingScore)).textSpan!
+                as TextSpan)
+            .children!
+            .cast<TextSpan>();
+
+    // Figma `454:8503` overrides the first run only: `15` gold semibold 20,
+    // `/34` plain white 16.
+    expect(spans.first.text, '15');
+    expect(spans.first.style!.color, colors.text.yellow.primary);
+    expect(spans.first.style!.fontWeight, FontWeight.w600);
+
+    expect(spans.last.text, '/34');
+    expect(spans.last.style!.color, colors.text.base.white);
+    expect(
+      spans.last.style!.fontSize,
+      lessThan(spans.first.style!.fontSize!),
+      reason: 'the remainder is a size down from the achieved score',
     );
   });
 
@@ -68,7 +98,6 @@ void main() {
       'ground', (tester) async {
     await _pump(tester, _result, partnerName: 'Hoang');
 
-    final score = tester.widget<Text>(find.byKey(SynastryKey.readingScore));
     final ownName = tester.widget<Text>(find.byKey(SynastryKey.readingOwnName));
     final partnerName = tester.widget<Text>(
       find.byKey(SynastryKey.readingPartnerName),
@@ -80,17 +109,25 @@ void main() {
       find.byKey(SynastryKey.readingPartnerBirthDate),
     );
 
-    for (final text in [
-      score,
-      ownName,
-      partnerName,
-      ownBirthDate,
-      partnerBirthDate,
-    ]) {
+    for (final text in [ownName, partnerName, ownBirthDate, partnerBirthDate]) {
       expect(
         text.style!.color!.computeLuminance(),
         greaterThan(0.5),
         reason: 'this header sits directly on the dark tab ground',
+      );
+    }
+
+    // The score badge carries its colours per-span rather than on the widget,
+    // so it is checked through its spans instead of `style.color`.
+    for (final span
+        in (tester.widget<Text>(find.byKey(SynastryKey.readingScore)).textSpan!
+                as TextSpan)
+            .children!
+            .cast<TextSpan>()) {
+      expect(
+        span.style!.color!.computeLuminance(),
+        greaterThan(0.4),
+        reason: 'the badge also sits on the dark tab ground',
       );
     }
   });
@@ -162,6 +199,9 @@ const _result = SynastryCompatibilityResult(
     tightConjunctions: [],
   ),
 );
+
+AppColors _colorsOf(WidgetTester tester) =>
+    AppTheme.western.extension<AppColors>()!;
 
 Future<void> _pump(
   WidgetTester tester,

@@ -39,10 +39,13 @@ void main() {
       expect(111.toLocalizedOrdinal(locale: en), '111th');
     });
 
-    test('Vietnamese keeps the bare number, since "thứ" carries the ordinal', () {
-      expect(3.toLocalizedOrdinal(locale: vi), '3');
-      expect(7.toLocalizedOrdinal(locale: vi), '7');
-    });
+    test(
+      'Vietnamese keeps the bare number, since "thứ" carries the ordinal',
+      () {
+        expect(3.toLocalizedOrdinal(locale: vi), '3');
+        expect(7.toLocalizedOrdinal(locale: vi), '7');
+      },
+    );
   });
 
   group('toDegreesLabel', () {
@@ -57,6 +60,20 @@ void main() {
 
     test('keeps a trailing .0 for a whole-degree orb', () {
       expect(4.0.toDegreesLabel, '4.0°');
+    });
+  });
+
+  group('toCompactLabel', () {
+    test('drops the trailing .0 for a whole-number double', () {
+      expect(4.0.toCompactLabel, '4');
+    });
+
+    test('keeps the decimal for a fractional value', () {
+      expect(0.5.toCompactLabel, '0.5');
+    });
+
+    test('renders an int identically to its whole-number double', () {
+      expect(4.toCompactLabel, 4.0.toCompactLabel);
     });
   });
 }

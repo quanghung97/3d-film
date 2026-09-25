@@ -47,12 +47,31 @@ class SynastryReadingHeader extends StatelessWidget {
                 width: 80.r,
                 height: 79.r,
               ),
-              Text(
-                '${ashtaKoota.total}/${ashtaKoota.maxTotal}',
-                key: SynastryKey.readingScore,
-                style: typography.body.text3Intrinsic.copyWith(
-                  color: colors.text.base.white,
+              // Figma `454:8503` is one text node with a style override on
+              // its first run: the achieved score is gold semibold 20
+              // (`tx-yellow-primary`), the `/max` remainder plain white 16.
+              // A single flat run loses that emphasis, so this is a
+              // `TextSpan` pair rather than two sibling widgets — it must
+              // wrap and centre as one line of text.
+              Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(
+                      text: '${ashtaKoota.total}',
+                      style: typography.body.text2Intrinsic.semibold.copyWith(
+                        color: colors.text.yellow.primary,
+                      ),
+                    ),
+                    TextSpan(
+                      text: '/${ashtaKoota.maxTotal}',
+                      style: typography.body.text3Intrinsic.copyWith(
+                        color: colors.text.base.white,
+                      ),
+                    ),
+                  ],
                 ),
+                key: SynastryKey.readingScore,
+                textAlign: TextAlign.center,
               ),
             ],
           ),
@@ -126,8 +145,11 @@ class _PairColumn extends StatelessWidget {
             date.toLongDate(locale),
             key: birthDateKey,
             textAlign: TextAlign.center,
+            // Figma `437:8325`/`437:8321` bind this line to `tx-base-white`,
+            // the same token as the name above it — not the secondary white
+            // an at-a-glance read of the design suggests.
             style: typography.body.text5Intrinsic128.copyWith(
-              color: colors.text.base.whiteSecondary,
+              color: colors.text.base.white,
             ),
           ),
         ],

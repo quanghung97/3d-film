@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/common/scaffold/home_scaffold.dart';
 import 'package:lifelight/common/widgets/bottom_nav/app_bottom_nav.dart';
+import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
@@ -21,6 +22,7 @@ import 'package:lifelight/presentation/nav_home/cubit/home_page_controller_cubit
 import 'package:lifelight/presentation/nav_home/home_screen.dart';
 import 'package:lifelight/presentation/nav_home/keys/home_key.dart';
 import 'package:lifelight/presentation/nav_journal/bloc/journal_gate_bloc.dart';
+import 'package:lifelight/presentation/nav_journal/cubit/journal_tab_cubit.dart';
 import 'package:lifelight/presentation/nav_journal/journal_shell_screen.dart';
 import 'package:lifelight/presentation/nav_journal/journal_pin/journal_pin_screen.dart';
 import 'package:lifelight/domain/journal/i_journal_repository.dart';
@@ -41,8 +43,13 @@ class HomePageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<HomePageControllerCubit>(
-      create: (_) => HomePageControllerCubit(initialPage: initialIndex),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<HomePageControllerCubit>(
+          create: (_) => HomePageControllerCubit(initialPage: initialIndex),
+        ),
+        BlocProvider<JournalTabCubit>(create: (_) => JournalTabCubit()),
+      ],
       child: _HomeScreenView(user: user),
     );
   }
@@ -62,16 +69,13 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   late final PageController _pageController;
 
   bool isFirstBuild = true;
-  bool _journalAuthorized = false;
-  bool _journalHasLoaded = false;
-  bool _journalCovered = false;
   bool _backgrounded = false;
   bool _pinOpen = false;
   bool _journalEntryPending = false;
-  int _journalAttempt = 0;
   Timer? _journalKeepalive;
 
   IJournalRepository get _journal => sl<IJournalRepository>();
+  JournalTabCubit get _journalTab => context.read<JournalTabCubit>();
 
   @override
   void initState() {
@@ -114,10 +118,12 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     final previous = context.read<HomePageControllerCubit>().state.page;
     context.read<HomePageControllerCubit>().pageChanged(index);
     if (previous == AppBottomNavDestination.journal.index &&
-        index != previous && _journalAuthorized) {
+        index != previous &&
+        _journalTab.state.authorized) {
       _concealJournal();
     } else if (index == AppBottomNavDestination.journal.index &&
-        index != previous && !_journalEntryPending) {
+        index != previous &&
+        !_journalEntryPending) {
       _enterJournal();
     }
 
@@ -133,26 +139,18 @@ class _HomeScreenViewState extends State<_HomeScreenView>
 
   void _concealJournal() {
     _journalKeepalive?.cancel();
-    _journalAttempt++;
     _journalEntryPending = false;
-    setState(() {
-      _journalAuthorized = false;
-      _journalCovered = true;
-    });
+    _journalTab.left();
     unawaited(_journal.lock());
     if (_pinOpen) Navigator.of(context, rootNavigator: true).pop(false);
   }
 
   void _enterJournal() {
     _journalEntryPending = true;
-    _journalAttempt++;
     _journal.clearLease();
-    setState(() {
-      _journalAuthorized = false;
-      _journalCovered = true;
-    });
+    final visit = _journalTab.entered();
     if (_pinOpen) return;
-    unawaited(_requestJournalPin(_journalAttempt));
+    unawaited(_requestJournalPin(visit));
   }
 
   Future<void> _requestJournalPin(int attempt) async {
@@ -161,40 +159,32 @@ class _HomeScreenViewState extends State<_HomeScreenView>
     try {
       final gate = context.read<JournalGateBloc>();
       gate.add(const JournalGateEvent.started(requirePin: true));
-      final unlocked = await showDialog<bool>(
+      final unlocked = await AppDialogWrapper.showFullHeightDialog<bool>(
         context: context,
-        barrierDismissible: false,
-        builder: (dialogContext) => BlocProvider<JournalGateBloc>.value(
+        content: (_) => BlocProvider<JournalGateBloc>.value(
           value: gate,
-          child: Dialog(
-            insetPadding: const EdgeInsets.all(12),
-            clipBehavior: Clip.hardEdge,
-            child: SizedBox(
-              width: double.infinity,
-              height: MediaQuery.sizeOf(dialogContext).height - 24,
-              child: const JournalPinScreen(inTab: true),
-            ),
-          ),
+          child: const JournalPinScreen(inTab: true),
         ),
       );
-      if (!mounted ||
-          attempt != _journalAttempt ||
-          _backgrounded ||
-          unlocked != true) {
+      if (!mounted || attempt != _journalTab.state.visit || _backgrounded) {
         return;
       }
-      setState(() {
-        _journalAuthorized = true;
-        _journalHasLoaded = true;
-        _journalCovered = false;
-      });
+      if (unlocked != true) {
+        // Dismissed without unlocking. The user stays on Journal rather than
+        // being moved elsewhere, so the tab has to say why it is empty and
+        // offer the way back in.
+        _journalTab.dismissed(attempt);
+        return;
+      }
+      _journalTab.unlocked(attempt);
       _startJournalKeepalive(attempt);
     } finally {
       _pinOpen = false;
-      final reopen = mounted &&
+      final reopen =
+          mounted &&
           !_backgrounded &&
           _journalEntryPending &&
-          attempt != _journalAttempt &&
+          attempt != _journalTab.state.visit &&
           context.read<HomePageControllerCubit>().state.page ==
               AppBottomNavDestination.journal.index;
       _journalEntryPending = false;
@@ -203,28 +193,37 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   }
 
   Future<void> _resumeJournal() async {
-    final attempt = ++_journalAttempt;
+    final attempt = _journalTab.entered();
     final gate = context.read<JournalGateBloc>();
     gate.add(const JournalGateEvent.started());
-    final state = await gate.stream.firstWhere((s) => s is! JournalGateChecking);
-    if (!mounted || attempt != _journalAttempt || _backgrounded) return;
+    final state = await gate.stream.firstWhere(
+      (s) => s is! JournalGateChecking,
+    );
+    if (!mounted || attempt != _journalTab.state.visit || _backgrounded) return;
     if (state is JournalGateUnlocked) {
       try {
         await _journal.keepalive();
       } on ApiException {
-        if (mounted && attempt == _journalAttempt) _enterJournal();
+        if (mounted && attempt == _journalTab.state.visit) _enterJournal();
         return;
       }
-      if (!mounted || attempt != _journalAttempt || _backgrounded) return;
-      setState(() {
-        _journalAuthorized = true;
-        _journalCovered = false;
-      });
+      if (!mounted || attempt != _journalTab.state.visit || _backgrounded) {
+        return;
+      }
+      _journalTab.unlocked(attempt);
       _startJournalKeepalive(attempt);
     } else {
       _enterJournal();
     }
   }
+
+  Widget _buildJournalTab(BuildContext context, JournalTabState state) =>
+      JournalShellScreen(
+        authorized: state.authorized,
+        concealed: state.concealed,
+        hasLoaded: state.hasLoaded,
+        onUnlock: state.dismissed ? _enterJournal : null,
+      );
 
   /// Renews the server lease while an authorized visit stays in the foreground.
   ///
@@ -235,26 +234,25 @@ class _HomeScreenViewState extends State<_HomeScreenView>
   /// lease of the one that replaced it.
   void _startJournalKeepalive(int attempt) {
     _journalKeepalive?.cancel();
-    _journalKeepalive = Timer.periodic(
-      AppConstants.journalKeepaliveInterval,
-      (timer) async {
-        if (!mounted || attempt != _journalAttempt || _backgrounded) {
-          timer.cancel();
-          return;
+    _journalKeepalive = Timer.periodic(AppConstants.journalKeepaliveInterval, (
+      timer,
+    ) async {
+      if (!mounted || attempt != _journalTab.state.visit || _backgrounded) {
+        timer.cancel();
+        return;
+      }
+      try {
+        await _journal.keepalive();
+      } on ApiException {
+        // The lease is gone (revoked session, or expired against a clock this
+        // client cannot see). Retrying cannot revive it, so stop and re-gate
+        // rather than polling a refusal.
+        timer.cancel();
+        if (mounted && attempt == _journalTab.state.visit && !_backgrounded) {
+          _enterJournal();
         }
-        try {
-          await _journal.keepalive();
-        } on ApiException {
-          // The lease is gone (revoked session, or expired against a clock this
-          // client cannot see). Retrying cannot revive it, so stop and re-gate
-          // rather than polling a refusal.
-          timer.cancel();
-          if (mounted && attempt == _journalAttempt && !_backgrounded) {
-            _enterJournal();
-          }
-        }
-      },
-    );
+      }
+    });
   }
 
   @override
@@ -274,10 +272,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       // continues the visit, while a backgrounded app holds no journal
       // authorization open in the background.
       _journalKeepalive?.cancel();
-      setState(() {
-        _journalCovered = true;
-        _journalAuthorized = false;
-      });
+      _journalTab.concealed();
     }
   }
 
@@ -299,8 +294,7 @@ class _HomeScreenViewState extends State<_HomeScreenView>
       create: (context) => sl<HomeTransitBloc>()
         ..add(
           HomeTransitEvent.started(
-            context.read<AuthBloc>().state.user?.mode ??
-                AstrologyMode.western,
+            context.read<AuthBloc>().state.user?.mode ?? AstrologyMode.western,
           ),
         ),
       child: BlocConsumer<HomePageControllerCubit, HomePageControllerState>(
@@ -324,10 +318,9 @@ class _HomeScreenViewState extends State<_HomeScreenView>
             ),
             KeyedSubtree(
               key: HomeKey.tabBody(AppBottomNavDestination.journal.name),
-              child: JournalShellScreen(
-                authorized: _journalAuthorized,
-                concealed: _journalCovered,
-                hasLoaded: _journalHasLoaded,
+              child: BlocBuilder<JournalTabCubit, JournalTabState>(
+                buildWhen: (previous, current) => previous != current,
+                builder: _buildJournalTab,
               ),
             ),
             KeyedSubtree(

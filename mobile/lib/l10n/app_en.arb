@@ -1887,6 +1887,14 @@
   "@journalCalendarDayEmpty": {
     "description": "G-13 shown under the date label when the selected calendar day has no entries"
   },
+  "journalLockedPromptMessage": "Please enter your PIN to access this feature.",
+  "@journalLockedPromptMessage": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLockedPromptCta": "Enter PIN",
+  "@journalLockedPromptCta": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
   "journalLoadFailedMessage": "We couldn't load your journal.",
   "@journalLoadFailedMessage": {
     "description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"
@@ -2699,6 +2707,34 @@
   "synastryLordRelationshipEnemy": "Adversarial lords",
   "synastryLordRelationshipNeutral": "Neutral lords",
   "synastryReadingLagnaSameSign": "Same Ascendant sign",
+  "synastryReadingLunarMansionsHeading": "Lunar Mansions Path",
+  "@synastryReadingLunarMansionsHeading": {
+    "description": "F-07b title for the dasha timeline card (Figma 461:9509)"
+  },
+  "synastryDashaTagSupportive": "Favorable",
+  "@synastryDashaTagSupportive": {
+    "description": "F-07b legend label for SynastryDashaTag.supportive periods"
+  },
+  "synastryDashaTagNeutral": "Neutral",
+  "@synastryDashaTagNeutral": {
+    "description": "F-07b legend label for SynastryDashaTag.neutral periods"
+  },
+  "synastryDashaTagCaution": "Caution",
+  "@synastryDashaTagCaution": {
+    "description": "F-07b legend label for SynastryDashaTag.caution periods"
+  },
+  "synastryConjunctionStrengthExact": "Exceptionally strong",
+  "@synastryConjunctionStrengthExact": {
+    "description": "F-07a strength phrase for a tight conjunction under 1 degree of orb"
+  },
+  "synastryConjunctionStrengthStrong": "Strong pull",
+  "@synastryConjunctionStrengthStrong": {
+    "description": "F-07a strength phrase for a tight conjunction between 1 and 3 degrees of orb"
+  },
+  "synastryConjunctionStrengthModerate": "Steady influence",
+  "@synastryConjunctionStrengthModerate": {
+    "description": "F-07a strength phrase for a tight conjunction of 3 degrees of orb or wider"
+  },
   "@transitDetailEventGuidanceUnknown": {
     "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
     "placeholders": {

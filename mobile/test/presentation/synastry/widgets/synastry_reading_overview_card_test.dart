@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -91,6 +92,107 @@ void main() {
     }
   });
 
+  testWidgets('renders the narrative inside the overview card', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _differingSigns,
+      partnerName: 'Hoang',
+      resultText: 'A settled reading paragraph.',
+    );
+
+    expect(
+      find.descendant(
+        of: find.byKey(SynastryKey.readingOverviewCard),
+        matching: find.byKey(SynastryKey.readingNarrative),
+      ),
+      findsOneWidget,
+      reason: 'Figma hosts the narrative inside this parchment card',
+    );
+  });
+
+  testWidgets('the narrative body stays dark on the light parchment card', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      _differingSigns,
+      partnerName: 'Hoang',
+      resultText: 'A settled reading paragraph.',
+    );
+
+    final markdown = tester.widget<AppStreamingMarkdown>(
+      find.byKey(SynastryKey.readingNarrative),
+    );
+    final body = markdown.styleSheet?.p?.color;
+
+    expect(body, isNotNull);
+    expect(
+      body!.computeLuminance(),
+      lessThan(0.3),
+      reason:
+          'the parchment surface needs dark text, the inverse of the tab '
+          'ground the teaser renders on',
+    );
+  });
+
+  testWidgets('a settled reading shows resultText when not streaming', (
+    tester,
+  ) async {
+    await _pumpStreaming(
+      tester,
+      _differingSigns,
+      partnerName: 'Hoang',
+      resultText: 'The settled full narrative.',
+    );
+
+    final markdown = tester.widget<AppStreamingMarkdown>(
+      find.byKey(SynastryKey.readingNarrative),
+    );
+
+    expect(markdown.text, 'The settled full narrative.');
+  });
+
+  testWidgets('a live stream shows streamedText while still streaming', (
+    tester,
+  ) async {
+    await _pumpStreaming(
+      tester,
+      _differingSigns,
+      partnerName: 'Hoang',
+      resultText: 'The eventual settled narrative.',
+      streamedText: 'Partial live delta',
+      isStreaming: true,
+    );
+
+    final markdown = tester.widget<AppStreamingMarkdown>(
+      find.byKey(SynastryKey.readingNarrative),
+    );
+
+    expect(markdown.text, 'Partial live delta');
+  });
+
+  testWidgets(
+    'a dropped stream falls back to the settled resultText, not the '
+    'stale partial stream',
+    (tester) async {
+      await _pumpStreaming(
+        tester,
+        _differingSigns,
+        partnerName: 'Hoang',
+        resultText: 'The settled full narrative.',
+        streamedText: 'Partial text left over from before the drop',
+      );
+
+      final markdown = tester.widget<AppStreamingMarkdown>(
+        find.byKey(SynastryKey.readingNarrative),
+      );
+
+      expect(markdown.text, 'The settled full narrative.');
+    },
+  );
+
   testWidgets('a long partner name does not overflow the card', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -126,6 +228,7 @@ Future<void> _pump(
   WidgetTester tester,
   SynastryLagnaComparison lagnaComparison, {
   required String partnerName,
+  String? resultText,
 }) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
@@ -142,10 +245,48 @@ Future<void> _pump(
           body: SynastryReadingOverviewCard(
             lagnaComparison: lagnaComparison,
             partnerName: partnerName,
+            resultText: resultText,
           ),
         ),
       ),
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Like [_pump], but for `isStreaming: true` scenarios: [AppStreamingMarkdown]
+/// runs a repeating caret/dots animation while streaming, so a bounded
+/// `pump()` is used instead of `pumpAndSettle()`, which would never settle.
+Future<void> _pumpStreaming(
+  WidgetTester tester,
+  SynastryLagnaComparison lagnaComparison, {
+  required String partnerName,
+  String? resultText,
+  String? streamedText,
+  bool isStreaming = false,
+}) async {
+  tester.view.physicalSize = const Size(1170, 2532);
+  tester.view.devicePixelRatio = 3;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ScreenUtilPlusInit(
+      designSize: const Size(390, 844),
+      builder: (_, _) => MaterialApp(
+        theme: AppTheme.western,
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SynastryReadingOverviewCard(
+            lagnaComparison: lagnaComparison,
+            partnerName: partnerName,
+            resultText: resultText,
+            streamedText: streamedText,
+            isStreaming: isStreaming,
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pump();
 }

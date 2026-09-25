@@ -564,6 +564,11 @@ class $AssetsImagesRectificationGen {
 class $AssetsImagesSynastryGen {
   const $AssetsImagesSynastryGen();
 
+  /// File path: assets/images/synastry/icon_synastry_divider_ornament.svg
+  SvgGenImage get iconSynastryDividerOrnament => const SvgGenImage(
+    'assets/images/synastry/icon_synastry_divider_ornament.svg',
+  );
+
   /// File path: assets/images/synastry/icon_synastry_quill.webp
   AssetGenImage get iconSynastryQuill =>
       const AssetGenImage('assets/images/synastry/icon_synastry_quill.webp');
@@ -580,6 +585,21 @@ class $AssetsImagesSynastryGen {
   /// File path: assets/images/synastry/image_synastry_bird.webp
   AssetGenImage get imageSynastryBird =>
       const AssetGenImage('assets/images/synastry/image_synastry_bird.webp');
+
+  /// File path: assets/images/synastry/image_synastry_dasha_caution.webp
+  AssetGenImage get imageSynastryDashaCaution => const AssetGenImage(
+    'assets/images/synastry/image_synastry_dasha_caution.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_dasha_neutral.webp
+  AssetGenImage get imageSynastryDashaNeutral => const AssetGenImage(
+    'assets/images/synastry/image_synastry_dasha_neutral.webp',
+  );
+
+  /// File path: assets/images/synastry/image_synastry_dasha_supportive.webp
+  AssetGenImage get imageSynastryDashaSupportive => const AssetGenImage(
+    'assets/images/synastry/image_synastry_dasha_supportive.webp',
+  );
 
   /// File path: assets/images/synastry/image_synastry_envelope.webp
   AssetGenImage get imageSynastryEnvelope => const AssetGenImage(
@@ -601,6 +621,11 @@ class $AssetsImagesSynastryGen {
     'assets/images/synastry/image_synastry_hands_reaching_2.webp',
   );
 
+  /// File path: assets/images/synastry/image_synastry_overview_sparkle.webp
+  AssetGenImage get imageSynastryOverviewSparkle => const AssetGenImage(
+    'assets/images/synastry/image_synastry_overview_sparkle.webp',
+  );
+
   /// File path: assets/images/synastry/image_synastry_pair_connector.webp
   AssetGenImage get imageSynastryPairConnector => const AssetGenImage(
     'assets/images/synastry/image_synastry_pair_connector.webp',
@@ -613,14 +638,19 @@ class $AssetsImagesSynastryGen {
 
   /// List of all assets
   List<dynamic> get values => [
+    iconSynastryDividerOrnament,
     iconSynastryQuill,
     iconSynastryStar,
     imageSynastryAvatarRing,
     imageSynastryBird,
+    imageSynastryDashaCaution,
+    imageSynastryDashaNeutral,
+    imageSynastryDashaSupportive,
     imageSynastryEnvelope,
     imageSynastryEnvelopeFlap,
     imageSynastryHandsReaching1,
     imageSynastryHandsReaching2,
+    imageSynastryOverviewSparkle,
     imageSynastryPairConnector,
     imageSynastryScoreBadge,
   ];

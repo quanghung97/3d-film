@@ -1764,6 +1764,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get journalCalendarDayEmpty => 'No entries on this day.';
 
   @override
+  String get journalLockedPromptMessage =>
+      'Please enter your PIN to access this feature.';
+
+  @override
+  String get journalLockedPromptCta => 'Enter PIN';
+
+  @override
   String get journalLoadFailedMessage => 'We couldn\'t load your journal.';
 
   @override
@@ -2653,6 +2660,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastryReadingLagnaSameSign => 'Same Ascendant sign';
+
+  @override
+  String get synastryReadingLunarMansionsHeading => 'Lunar Mansions Path';
+
+  @override
+  String get synastryDashaTagSupportive => 'Favorable';
+
+  @override
+  String get synastryDashaTagNeutral => 'Neutral';
+
+  @override
+  String get synastryDashaTagCaution => 'Caution';
+
+  @override
+  String get synastryConjunctionStrengthExact => 'Exceptionally strong';
+
+  @override
+  String get synastryConjunctionStrengthStrong => 'Strong pull';
+
+  @override
+  String get synastryConjunctionStrengthModerate => 'Steady influence';
 
   @override
   String get synastrySubmissionSuccess => 'Profile created successfully';

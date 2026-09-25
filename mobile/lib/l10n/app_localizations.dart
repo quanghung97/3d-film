@@ -2902,6 +2902,18 @@ abstract class AppLocalizations {
   /// **'No entries on this day.'**
   String get journalCalendarDayEmpty;
 
+  /// Shown on the Journal tab after the PIN popup is dismissed without unlocking
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your PIN to access this feature.'**
+  String get journalLockedPromptMessage;
+
+  /// Shown on the Journal tab after the PIN popup is dismissed without unlocking
+  ///
+  /// In en, this message translates to:
+  /// **'Enter PIN'**
+  String get journalLockedPromptCta;
+
   /// G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason
   ///
   /// In en, this message translates to:
@@ -4457,6 +4469,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Same Ascendant sign'**
   String get synastryReadingLagnaSameSign;
+
+  /// F-07b title for the dasha timeline card (Figma 461:9509)
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar Mansions Path'**
+  String get synastryReadingLunarMansionsHeading;
+
+  /// F-07b legend label for SynastryDashaTag.supportive periods
+  ///
+  /// In en, this message translates to:
+  /// **'Favorable'**
+  String get synastryDashaTagSupportive;
+
+  /// F-07b legend label for SynastryDashaTag.neutral periods
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get synastryDashaTagNeutral;
+
+  /// F-07b legend label for SynastryDashaTag.caution periods
+  ///
+  /// In en, this message translates to:
+  /// **'Caution'**
+  String get synastryDashaTagCaution;
+
+  /// F-07a strength phrase for a tight conjunction under 1 degree of orb
+  ///
+  /// In en, this message translates to:
+  /// **'Exceptionally strong'**
+  String get synastryConjunctionStrengthExact;
+
+  /// F-07a strength phrase for a tight conjunction between 1 and 3 degrees of orb
+  ///
+  /// In en, this message translates to:
+  /// **'Strong pull'**
+  String get synastryConjunctionStrengthStrong;
+
+  /// F-07a strength phrase for a tight conjunction of 3 degrees of orb or wider
+  ///
+  /// In en, this message translates to:
+  /// **'Steady influence'**
+  String get synastryConjunctionStrengthModerate;
 
   /// No description provided for @synastrySubmissionSuccess.
   ///

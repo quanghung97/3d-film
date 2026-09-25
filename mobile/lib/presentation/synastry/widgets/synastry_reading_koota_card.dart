@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/app_btn_bg.dart';
+import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/shared/extensions/num_extensions.dart';
 
 /// One Ashta Koota factor card (Figma `461:9391`, 358x76): `factor: score/
 /// maxScore` over `detail`, straight off [SynastryKootaScore] — no inferred
@@ -39,11 +42,15 @@ class SynastryReadingKootaCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${score.factor}: ${score.score}/${score.maxScore}',
-                  key: SynastryKey.readingKootaLabel(score.factor),
-                  style: typography.body.text4Intrinsic.semibold.copyWith(
-                    color: colors.text.darkBlue.primary,
+                TextGradient(
+                  gradient: AppGradients.primaryBorder,
+                  child: Text(
+                    '${score.factor}: ${score.score.toCompactLabel}/'
+                    '${score.maxScore.toCompactLabel}',
+                    key: SynastryKey.readingKootaLabel(score.factor),
+                    style: typography.body.text4Intrinsic.semibold.copyWith(
+                      color: colors.text.darkBlue.primary,
+                    ),
                   ),
                 ),
                 SizedBox(height: AppSpacing.xs),

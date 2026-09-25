@@ -127,9 +127,8 @@ class JournalPinEntryView extends StatelessWidget {
           right: 0,
           child: AppBarWrapper(
             backButtonKey: NavJournalKey.pinBackButton,
-            onBack: () => inTab
-                ? Navigator.of(context).pop(false)
-                : context.pop(false),
+            onBack: () =>
+                inTab ? Navigator.of(context).pop(false) : context.pop(false),
             title: appBarTitle ?? '',
           ),
         ),

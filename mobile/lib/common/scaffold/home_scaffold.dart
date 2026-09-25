@@ -39,7 +39,13 @@ class HomeScaffold extends StatelessWidget {
             key: backgroundKey,
             fit: BoxFit.cover,
           ),
-          SafeArea(child: body),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+              child: body,
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: AppBottomNav(

@@ -99,6 +99,25 @@ GoRouter _listRouter(JournalListBloc bloc) => GoRouter(
 );
 
 void main() {
+  testWidgets('entering the journal list resets to the Chronicle tab', (
+    tester,
+  ) async {
+    final bloc = JournalListBloc(_FakeJournalRepository());
+    addTearDown(bloc.close);
+
+    bloc.add(const JournalListEvent.tabChanged(JournalListTab.calendar));
+    await bloc.stream.firstWhere(
+      (state) => state.tab == JournalListTab.calendar,
+    );
+
+    await tester.pumpWidget(_harness(bloc));
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byKey(NavJournalKey.listScreen), findsOneWidget);
+    expect(bloc.state.tab, JournalListTab.chronicle);
+  });
+
   testWidgets('tapping an entry navigates to the detail route (PR6 wiring)', (
     tester,
   ) async {

@@ -6,6 +6,11 @@ sealed class SynastryWorkflowEvent with _$SynastryWorkflowEvent {
   const factory SynastryWorkflowEvent.refreshed() = SynastryWorkflowRefreshed;
   const factory SynastryWorkflowEvent.profileSelected(String profileId) =
       SynastryWorkflowProfileSelected;
+
+  /// A saved partner was tapped: select them and send their reading, the way
+  /// saving a new partner does. One event because it is one user action.
+  const factory SynastryWorkflowEvent.profileOpened(String profileId) =
+      SynastryWorkflowProfileOpened;
   const factory SynastryWorkflowEvent.intentSelected(
     SynastryRelationshipIntent intent,
   ) = SynastryWorkflowIntentSelected;

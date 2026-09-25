@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
@@ -8,15 +10,16 @@ import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
 import 'package:lifelight/presentation/synastry/chart_pair/synastry_chart_pair.dart';
 import 'package:lifelight/presentation/synastry/overview/widgets/synastry_overview_header.dart';
-import 'package:lifelight/presentation/synastry/overview/widgets/synastry_overview_intent_section.dart';
 import 'package:lifelight/presentation/synastry/overview/widgets/synastry_overview_profile_section.dart';
 import 'package:lifelight/presentation/synastry/synastry_pending_screen.dart';
+import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_feature_panel.dart';
 
 /// Height of Figma's `top-bar` frame (`I412:4401;393:2361`), which sits
@@ -87,11 +90,26 @@ class SynastryScreen extends StatelessWidget {
           previous.submitStatus != current.submitStatus &&
           current.submitStatus.isSuccess &&
           current.pendingTurn != null,
-      // F-05: an accepted submission opens the full-screen pending view,
-      // re-providing this bloc since a pushed route sits outside the tab's
-      // own provider scope (mirrors `_addProfile`'s bottom sheet).
+      // F-05: a still-pending submission opens the full-screen pending view;
+      // an already-answered response goes straight to F-06. Re-provide this
+      // bloc since a pushed route sits outside the tab's own provider scope.
       listener: (listenerContext, state) {
         final bloc = listenerContext.read<SynastryWorkflowBloc>();
+        final turn = state.pendingTurn!;
+        if (turn.status == SynastryTurnStatus.answeredSealed) {
+          // The server can finish a short reading before the 202 response
+          // reaches the client. In that case there is no pending phase to
+          // show; go straight to the deliberate envelope reveal.
+          bloc.add(const SynastryWorkflowEvent.submissionHandled());
+          listenerContext.push(
+            Routes.synastryResultPath(turn.id),
+            extra: SynastrySealedEnvelopeArgs(
+              relationshipIntent: turn.relationshipIntent,
+              partnerName: _selectedProfile(state)?.name,
+            ),
+          );
+          return;
+        }
         Navigator.of(listenerContext).push<void>(
           MaterialPageRoute<void>(
             builder: (_) => BlocProvider.value(
@@ -152,30 +170,16 @@ class SynastryScreen extends StatelessWidget {
                       key: SynastryKey.emptyProfiles,
                       child: SynastryFeaturePanel(),
                     )
-                  else ...[
-                    // F-04 runs chart pair -> goal -> CTA once a partner is chosen,
-                    // and keeps the saved list underneath. With none chosen there is
-                    // nothing to aim at, so only the list shows.
-                    if (state.selectedProfileId != null) ...[
-                      SynastryOverviewIntentSection(
-                        selectedIntent: state.relationshipIntent,
-                        canSubmit: state.canSubmit,
-                        onIntentSelected: (intent) => context
-                            .read<SynastryWorkflowBloc>()
-                            .add(SynastryWorkflowEvent.intentSelected(intent)),
-                        onSubmit: () =>
-                            context.read<SynastryWorkflowBloc>().add(
-                              const SynastryWorkflowEvent.submissionRequested(),
-                            ),
-                      ),
-                    ],
+                  else
+                    // Tapping a saved partner sends their reading straight
+                    // away, the same step saving a new partner performs, so
+                    // the tab needs no goal or CTA of its own.
                     SynastryOverviewProfileSection(
                       state: state,
                       onSelect: (id) => context
                           .read<SynastryWorkflowBloc>()
-                          .add(SynastryWorkflowEvent.profileSelected(id)),
+                          .add(SynastryWorkflowEvent.profileOpened(id)),
                     ),
-                  ],
                 ],
               );
             },

@@ -47,6 +47,12 @@ class JournalListBloc extends Bloc<JournalListEvent, JournalListState> {
     JournalListStarted event,
     Emitter<JournalListState> emit,
   ) async {
+    // The list is mounted again whenever the user re-enters the Journal tab.
+    // Keep that entry point on the default Chronicle view even though this
+    // bloc survives while the Home page keeps its tab bodies alive.
+    if (state.tab != JournalListTab.chronicle) {
+      emit(state.copyWith(tab: JournalListTab.chronicle));
+    }
     await _loadFirstPage(emit);
   }
 

@@ -425,8 +425,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<String> reauthenticatePin({
     required String provider,
     required String idToken,
-  }) async =>
-      'reset-token';
+  }) async => 'reset-token';
 
   @override
   Future<void> changePin({

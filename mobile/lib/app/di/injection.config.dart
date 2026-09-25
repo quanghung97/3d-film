@@ -394,6 +394,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1021.RectificationSwapBloc>(
       () => _i1021.RectificationSwapBloc(gh<_i605.IRectificationRepository>()),
     );
+    gh.factory<_i817.SynastryWorkflowBloc>(
+      () => _i817.SynastryWorkflowBloc(
+        gh<_i63.ISynastryRepository>(),
+        pushNotificationService: gh<_i393.PushNotificationService>(),
+      ),
+    );
     gh.lazySingleton<_i393.PushNotificationService>(
       () => _i393.PushNotificationService(
         gh<_i892.FirebaseMessaging>(),
@@ -432,9 +438,6 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i919.SynastryReadingFlowBloc>(
       () => _i919.SynastryReadingFlowBloc(gh<_i63.ISynastryRepository>()),
-    );
-    gh.factory<_i817.SynastryWorkflowBloc>(
-      () => _i817.SynastryWorkflowBloc(gh<_i63.ISynastryRepository>()),
     );
     gh.factory<_i778.UserProfileBloc>(
       () => _i778.UserProfileBloc(gh<_i553.IUserRepository>()),

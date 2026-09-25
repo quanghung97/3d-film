@@ -49,7 +49,7 @@ class LifemapTableSheet extends StatelessWidget {
     ];
     return FractionallySizedBox(
       key: HomeKey.lifeMapTableSheet,
-      heightFactor: 0.9,
+      heightFactor: 0.95,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -62,11 +62,12 @@ class LifemapTableSheet extends StatelessWidget {
           ),
           //* House Glossary Section: twelve descriptive rows in three columns.
           Positioned.fill(
+            top: 180.h,
             child: SafeArea(
               top: false,
               child: SingleChildScrollView(
                 key: HomeKey.lifeMapTableScrollable,
-                padding: EdgeInsets.fromLTRB(27.w, 166.h, 27.w, 30.h),
+                padding: EdgeInsets.fromLTRB(27.w, 0, 27.w, 40.h),
                 child: Column(
                   key: HomeKey.lifeMapTable,
                   children: [
@@ -166,13 +167,13 @@ class _HouseRow extends StatelessWidget {
       padding: EdgeInsets.symmetric(vertical: 8.h),
       child: Row(
         children: [
-          Expanded(flex: 20, child: Text(label, style: primaryStyle)),
+          Expanded(flex: 20, child: Text(label, style: primaryStyle.medium)),
           Expanded(
             flex: 35,
             child: Text(
               name,
               key: HomeKey.lifeMapHouseName(number),
-              style: primaryStyle,
+              style: primaryStyle.medium,
             ),
           ),
           Expanded(
@@ -180,7 +181,7 @@ class _HouseRow extends StatelessWidget {
             child: Text(
               themes,
               key: HomeKey.lifeMapHouseThemes(number),
-              style: secondaryStyle,
+              style: secondaryStyle.medium,
             ),
           ),
         ],

@@ -1438,6 +1438,14 @@
   "@journalCalendarDayEmpty": {
     "description": "G-13 shown under the date label when the selected calendar day has no entries"
   },
+  "journalLockedPromptMessage": "Vui lòng nhập mã PIN để truy cập tính năng.",
+  "@journalLockedPromptMessage": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
+  "journalLockedPromptCta": "Nhập mã PIN",
+  "@journalLockedPromptCta": {
+    "description": "Shown on the Journal tab after the PIN popup is dismissed without unlocking"
+  },
   "journalLoadFailedMessage": "Không tải được nhật ký của bạn.",
   "@journalLoadFailedMessage": {
     "description": "G-11/G-13 shown when the list or calendar fails to load for an ordinary (non-re-lock) reason"
@@ -1964,6 +1972,13 @@
   "synastryLordRelationshipEnemy": "Chủ tinh đối nghịch",
   "synastryLordRelationshipNeutral": "Chủ tinh trung tính",
   "synastryReadingLagnaSameSign": "Cùng cung Mọc",
+  "synastryReadingLunarMansionsHeading": "Lunar Mansions Path",
+  "synastryDashaTagSupportive": "Thuận lợi",
+  "synastryDashaTagNeutral": "Trung tính",
+  "synastryDashaTagCaution": "Lưu ý",
+  "synastryConjunctionStrengthExact": "Hấp lực cực mạnh",
+  "synastryConjunctionStrengthStrong": "Ngưỡng mộ sâu sắc",
+  "synastryConjunctionStrengthModerate": "Trợ lực hành động",
   "@transitDetailEventGuidanceUnknown": {
     "description": "Reflective fallback based on the planet focus, without mentioning an unrecognized event type.",
     "placeholders": {

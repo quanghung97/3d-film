@@ -115,6 +115,53 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('foregroundPushData', () {
+    test('publishes the data payload of a message received in foreground', () async {
+      final service = _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+      );
+      final received = <Map<String, dynamic>>[];
+      final sub = service.foregroundPushData.listen(received.add);
+
+      service.handleForegroundMessage(
+        const RemoteMessage(
+          data: {'type': 'synastry-answered', 'turnId': 't1'},
+        ),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(received, [
+        {'type': 'synastry-answered', 'turnId': 't1'},
+      ]);
+      await sub.cancel();
+    });
+
+    test('supports more than one subscriber at once', () async {
+      final service = _service(
+        token: 'tok-1',
+        repository: _RecordingRepository(),
+      );
+      final first = <Map<String, dynamic>>[];
+      final second = <Map<String, dynamic>>[];
+      final subs = [
+        service.foregroundPushData.listen(first.add),
+        service.foregroundPushData.listen(second.add),
+      ];
+
+      service.handleForegroundMessage(
+        const RemoteMessage(data: {'type': 'ask-answered'}),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(first, hasLength(1));
+      expect(second, hasLength(1));
+      for (final sub in subs) {
+        await sub.cancel();
+      }
+    });
+  });
 }
 
 const _homeKey = ValueKey<String>('test.home');

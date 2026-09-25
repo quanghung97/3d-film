@@ -1771,6 +1771,13 @@ class AppLocalizationsVi extends AppLocalizations {
   String get journalCalendarDayEmpty => 'Không có nhật ký nào trong ngày này.';
 
   @override
+  String get journalLockedPromptMessage =>
+      'Vui lòng nhập mã PIN để truy cập tính năng.';
+
+  @override
+  String get journalLockedPromptCta => 'Nhập mã PIN';
+
+  @override
   String get journalLoadFailedMessage => 'Không tải được nhật ký của bạn.';
 
   @override
@@ -2652,6 +2659,27 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get synastryReadingLagnaSameSign => 'Cùng cung Mọc';
+
+  @override
+  String get synastryReadingLunarMansionsHeading => 'Lunar Mansions Path';
+
+  @override
+  String get synastryDashaTagSupportive => 'Thuận lợi';
+
+  @override
+  String get synastryDashaTagNeutral => 'Trung tính';
+
+  @override
+  String get synastryDashaTagCaution => 'Lưu ý';
+
+  @override
+  String get synastryConjunctionStrengthExact => 'Hấp lực cực mạnh';
+
+  @override
+  String get synastryConjunctionStrengthStrong => 'Ngưỡng mộ sâu sắc';
+
+  @override
+  String get synastryConjunctionStrengthModerate => 'Trợ lực hành động';
 
   @override
   String get synastrySubmissionSuccess => 'Tạo hồ sơ thành công';

@@ -46,7 +46,24 @@ void main() {
     expect(find.byKey(SynastryKey.submit), findsNothing);
   });
 
-  testWidgets('selected partner and intent enable submit and display pending', (
+  testWidgets('the tab offers no relationship goal of its own', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final repository = _SynastryRepository()..profiles.add(_profile);
+    final bloc = SynastryWorkflowBloc(repository);
+    final search = AddressSearchBloc(_BirthPlaces());
+    addTearDown(bloc.close);
+    addTearDown(search.close);
+    await tester.pumpWidget(_harness(bloc, search));
+    bloc.add(const SynastryWorkflowEvent.started());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(SynastryKey.intent('love')), findsNothing);
+    expect(find.byKey(SynastryKey.submit), findsNothing);
+  });
+
+  testWidgets('tapping a saved partner sends their reading and opens pending', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -61,31 +78,22 @@ void main() {
     bloc.add(const SynastryWorkflowEvent.started());
     await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(SynastryKey.submit),
-      findsNothing,
-      reason: 'F-04 only offers the CTA once a partner is selected',
-    );
     await tester.tap(find.byKey(SynastryKey.profile('p1')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(SynastryKey.intent('love')));
-    await tester.pumpAndSettle();
-    await _revealSubmit(tester);
-    expect(
-      tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap,
-      isNotNull,
-    );
-    await tester.tap(find.byKey(SynastryKey.submit));
     await tester.pump();
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.byKey(SynastryKey.pending), findsOneWidget);
+    expect(find.byKey(SynastryKey.pendingScreen), findsOneWidget);
     expect(repository.submitCount, 1);
+    // No goal is chosen on the tab any more, so the request carries the
+    // default until the goal is stored on the partner itself.
+    expect(repository.lastIntent, SynastryRelationshipIntent.love);
+
+    bloc.add(const SynastryWorkflowEvent.submissionHandled());
+    await tester.pump();
   });
 
-  testWidgets('a locked saved profile cannot be selected for submission', (
-    tester,
-  ) async {
+  testWidgets('a locked saved profile cannot be opened', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -103,23 +111,8 @@ void main() {
       tester.widget<InkWell>(find.byKey(SynastryKey.profile('p1'))).onTap,
       isNull,
     );
-    expect(
-      find.byKey(SynastryKey.submit),
-      findsNothing,
-      reason: 'a locked partner cannot be selected, so no CTA is offered',
-    );
+    expect(repository.submitCount, 0);
   });
-}
-
-/// The CTA sits below the fold once the screen carries Figma's top band, so
-/// bring it into the tree before reading it.
-Future<void> _revealSubmit(WidgetTester tester) async {
-  await tester.dragUntilVisible(
-    find.byKey(SynastryKey.submit),
-    find.byKey(SynastryKey.screen),
-    const Offset(0, -200),
-  );
-  await tester.pumpAndSettle();
 }
 
 Widget _harness(SynastryWorkflowBloc bloc, AddressSearchBloc search) =>
@@ -175,6 +168,7 @@ extension on SynastryProfile {
 class _SynastryRepository implements ISynastryRepository {
   final profiles = <SynastryProfile>[];
   int submitCount = 0;
+  SynastryRelationshipIntent? lastIntent;
 
   @override
   Future<List<SynastryProfile>> getProfiles() async => profiles;
@@ -196,6 +190,7 @@ class _SynastryRepository implements ISynastryRepository {
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) async {
     submitCount++;
+    lastIntent = relationshipIntent;
     return SynastryTurn(
       id: 't1',
       profileId: profileId,

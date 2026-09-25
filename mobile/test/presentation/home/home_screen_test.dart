@@ -403,9 +403,17 @@ void main() {
     expect(repository.getEntriesCalls, 0);
     await tester.pump();
     expect(repository.getPinStatusCalls, 1);
-    expect(find.byKey(NavJournalKey.pinScreen), findsOneWidget);
+    final pinScreen = find.byKey(NavJournalKey.pinScreen);
+    expect(pinScreen, findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 100));
+    final pinTopLeft = tester.getTopLeft(pinScreen);
+    expect(pinTopLeft.dx, greaterThan(0));
+    expect(pinTopLeft.dy, 0);
     expect(find.byKey(NavJournalKey.pinKeypad), findsOneWidget);
     expect(find.byKey(NavJournalKey.listScreen), findsNothing);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(pinScreen), Offset.zero);
+    expect(tester.getSize(pinScreen), const Size(390, 844));
   });
 
   group('journal visit keepalive', () {

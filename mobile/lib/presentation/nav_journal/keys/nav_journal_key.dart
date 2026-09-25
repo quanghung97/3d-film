@@ -10,6 +10,10 @@ abstract final class NavJournalKey {
   static const pinIndicator = ValueKey<String>('journal.pinIndicator');
   static const pinKeypad = ValueKey<String>('journal.pinKeypad');
 
+  /// Blocking overlay drawn over the in-tab popup while the status probe or a
+  /// submission is in flight. The keypad stays mounted underneath it.
+  static const pinGateLoading = ValueKey<String>('journal.pinGateLoading');
+
   static ValueKey<String> pinDigit(int d) =>
       ValueKey<String>('journal.pinDigit.$d');
 
@@ -40,6 +44,11 @@ abstract final class NavJournalKey {
   /// Shown in-tab while [JournalGateBloc] resolves or before the pushed
   /// `Routes.journalPin` route returns.
   static const shellLoading = ValueKey<String>('journal.shellLoading');
+
+  /// Shown on the tab when the PIN popup was dismissed without unlocking:
+  /// blurred placeholder content behind a message and a way back in.
+  static const lockedPrompt = ValueKey<String>('journal.lockedPrompt');
+  static const lockedPromptCta = ValueKey<String>('journal.lockedPromptCta');
 
   // -- list / calendar (G-10..G-13) -----------------------------------------
   static const listScreen = ValueKey<String>('journal.listScreen');
