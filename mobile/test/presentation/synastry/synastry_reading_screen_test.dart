@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
@@ -10,6 +11,8 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
+import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 
@@ -141,7 +144,9 @@ void main() {
       expect(
         tester
             .widget<Text>(
-              find.byKey(SynastryKey.readingTightConjunctionPair('Venus-Saturn')),
+              find.byKey(
+                SynastryKey.readingTightConjunctionPair('Venus-Saturn'),
+              ),
             )
             .data,
         'Venus–Saturn',
@@ -197,33 +202,21 @@ void main() {
     },
   );
 
-  testWidgets(
-    'teaser renders neither the tight conjunctions nor the synastry '
-    'overview section',
-    (tester) async {
-      await _mount(tester, _turn(access: SynastryContentAccess.teaser));
+  testWidgets('teaser renders neither the tight conjunctions nor the synastry '
+      'overview section', (tester) async {
+    await _mount(tester, _turn(access: SynastryContentAccess.teaser));
 
-      expect(
-        find.byKey(SynastryKey.readingTightConjunctionsCard),
-        findsNothing,
-      );
-      expect(find.byKey(SynastryKey.readingOverviewCard), findsNothing);
-    },
-  );
+    expect(find.byKey(SynastryKey.readingTightConjunctionsCard), findsNothing);
+    expect(find.byKey(SynastryKey.readingOverviewCard), findsNothing);
+  });
 
-  testWidgets(
-    'locked renders neither the tight conjunctions nor the synastry '
-    'overview section',
-    (tester) async {
-      await _mount(tester, _turn(access: SynastryContentAccess.locked));
+  testWidgets('locked renders neither the tight conjunctions nor the synastry '
+      'overview section', (tester) async {
+    await _mount(tester, _turn(access: SynastryContentAccess.locked));
 
-      expect(
-        find.byKey(SynastryKey.readingTightConjunctionsCard),
-        findsNothing,
-      );
-      expect(find.byKey(SynastryKey.readingOverviewCard), findsNothing);
-    },
-  );
+    expect(find.byKey(SynastryKey.readingTightConjunctionsCard), findsNothing);
+    expect(find.byKey(SynastryKey.readingOverviewCard), findsNothing);
+  });
 
   testWidgets(
     'teaser renders the truncated narrative and the locked remainder, with '
@@ -259,13 +252,12 @@ void main() {
     },
   );
 
-  testWidgets('switching tabs never depends on a turn-open cubit', (
+  testWidgets('switching tabs is local state, not a bloc command', (
     tester,
   ) async {
-    // No `SynastryTurnOpenCubit` is provided anywhere in this harness — if
-    // the tab switch (or anything else in this screen) tried to read one via
-    // `context.read`, this would throw a provider-not-found error instead of
-    // rendering.
+    // The flow bloc here is idle and is never commanded: switching tabs is
+    // local state, so it must not reach for the bloc beyond reading the
+    // narrative slice.
     await _mount(tester, _turn(access: SynastryContentAccess.full));
 
     await tester.tap(find.byKey(SynastryKey.readingKootaTab));
@@ -428,7 +420,16 @@ Future<void> _mount(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  final screen = SynastryReadingScreen(turn: turn, partnerName: partnerName);
+  // The screen reads the narrative off the flow bloc the reading ShellRoute
+  // provides in the app; the harness supplies an idle one, so what renders is
+  // the settled `turn.resultText` rather than a live stream.
+  final bloc = SynastryReadingFlowBloc(_Repository());
+  addTearDown(bloc.close);
+
+  final screen = BlocProvider<SynastryReadingFlowBloc>.value(
+    value: bloc,
+    child: SynastryReadingScreen(turn: turn, partnerName: partnerName),
+  );
 
   await tester.pumpWidget(
     ScreenUtilPlusInit(
@@ -464,4 +465,11 @@ Future<void> _mount(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Inert repository: this harness never opens or streams — it renders a turn
+/// that is already opened.
+final class _Repository implements ISynastryRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

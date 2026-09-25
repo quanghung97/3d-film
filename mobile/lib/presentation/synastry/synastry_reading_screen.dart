@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
@@ -6,26 +7,23 @@ import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_full.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_reading_locked_state.dart';
 import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading_teaser.dart';
 
 /// F-07 (`431:8136` overview / `461:9427` Koota detail): the opened Synastry
-/// reading, pushed once F-06's envelope opens it (see [SynastryReadingArgs]
-/// and the router wiring in `app_router.dart`).
+/// reading, replacing F-06's envelope once it opens (see [SynastryReadingArgs]
+/// and the reading `ShellRoute` in `app_router.dart`).
 ///
-/// Takes the already-opened [turn] directly rather than reading it off
-/// `SynastryTurnOpenCubit`: that cubit's whole responsibility is the single
-/// "open this turn" command/response round trip for F-06 (see its own doc
-/// comment), and this screen has no further command to send it and no
-/// loading/error state of its own — coupling it to that cubit would pull in
-/// a controller whose lifetime and failure semantics belong to a different
-/// screen, for state this screen only needs to read once. [turn] is a plain
-/// immutable domain entity, not a DTO, so passing it directly keeps this
-/// screen's dependency to exactly the data it renders (mirrors
-/// `journalDetail`, which takes its `JournalEntry` the same way because it
-/// also never re-fetches).
+/// The settled reading arrives through [turn], a plain immutable domain
+/// entity, and is never re-fetched — the same handoff `journalDetail` uses for
+/// its `JournalEntry`. Only the *narrative* is read off
+/// [SynastryReadingFlowBloc], and only while it is still streaming: that bloc
+/// is provided by the shell above both routes, so the subscription F-06
+/// started survives the `pushReplacement` into this screen. Once the stream
+/// completes or drops, `turn.resultText` is what renders.
 ///
 /// [turn.contentAccess] alone decides what renders — never a local guess:
 /// `full` shows everything, `teaser` shows only the already-truncated
@@ -82,12 +80,22 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
           AppSpacing.xl,
         ),
         child: switch (turn.contentAccess) {
-          SynastryContentAccess.full => SynastryReadingFull(
-            turn: turn,
-            partnerName: widget.partnerName,
-            tabIndex: _tabIndex,
-            onTabChanged: (index) => setState(() => _tabIndex = index),
-          ),
+          SynastryContentAccess.full =>
+            BlocBuilder<SynastryReadingFlowBloc, SynastryReadingFlowState>(
+              // Only the narrative depends on the stream; the rest of the
+              // reading is settled data carried in on `turn`.
+              buildWhen: (previous, current) =>
+                  previous.streamedText != current.streamedText ||
+                  previous.streamStatus != current.streamStatus,
+              builder: (context, flow) => SynastryReadingFull(
+                turn: turn,
+                partnerName: widget.partnerName,
+                tabIndex: _tabIndex,
+                onTabChanged: (index) => setState(() => _tabIndex = index),
+                streamedText: flow.streamedText,
+                isStreaming: flow.isStreaming,
+              ),
+            ),
           SynastryContentAccess.teaser => SynastryReadingTeaser(
             turn: turn,
             onUpgrade: () => _handleUpgrade(context),

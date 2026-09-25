@@ -4,6 +4,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
@@ -40,7 +41,8 @@ void main() {
         ..add(const SynastryWorkflowEvent.submissionRequested());
 
       final resolved = await bloc.stream.firstWhere(
-        (state) => state.pendingTurn?.status == SynastryTurnStatus.answeredSealed,
+        (state) =>
+            state.pendingTurn?.status == SynastryTurnStatus.answeredSealed,
       );
 
       expect(repository.getTurnCalls, greaterThanOrEqualTo(2));
@@ -113,9 +115,7 @@ void main() {
             SynastryWindowPreset.sevenYears,
           ),
         )
-        ..add(
-          const SynastryWorkflowEvent.modeSelected(AstrologyMode.vedic),
-        )
+        ..add(const SynastryWorkflowEvent.modeSelected(AstrologyMode.vedic))
         ..add(const SynastryWorkflowEvent.submissionRequested())
         ..add(const SynastryWorkflowEvent.submissionRequested());
       await bloc.stream.firstWhere((state) => state.isSubmitting);
@@ -228,6 +228,10 @@ final class _SynastryRepository implements ISynastryRepository {
   @override
   Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) =>
       throw UnimplementedError();
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
+
   @override
   Future<SynastryTurn> getTurn(String turnId) async {
     getTurnCalls++;

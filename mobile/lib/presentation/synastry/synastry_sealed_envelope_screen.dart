@@ -5,7 +5,7 @@ import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_turn_open_cubit.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_sealed_envelope.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_sealed_error_state.dart';
@@ -22,8 +22,10 @@ import 'package:lifelight/presentation/synastry/widgets/synastry_sealed_error_st
 /// visible text node for them — the mystery is the point — so they surface
 /// only through the envelope's accessibility label, not an invented text row.
 ///
-/// Expects a [SynastryTurnOpenCubit] provided by an ancestor (the router
-/// route), matching how [SynastryLettersScreen] expects its bloc.
+/// Expects a [SynastryReadingFlowBloc] provided by an ancestor — the router's
+/// synastry reading `ShellRoute`, which keeps the same instance alive across
+/// the `pushReplacement` into F-07 so the narrative stream this screen starts
+/// is not cancelled on the way there.
 class SynastrySealedEnvelopeScreen extends StatelessWidget {
   const SynastrySealedEnvelopeScreen({
     required this.turnId,
@@ -58,7 +60,7 @@ class SynastrySealedEnvelopeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
-    return BlocListener<SynastryTurnOpenCubit, SynastryTurnOpenState>(
+    return BlocListener<SynastryReadingFlowBloc, SynastryReadingFlowState>(
       listenWhen: (previous, current) =>
           previous.status != AppBlocStatus.success &&
           current.status == AppBlocStatus.success &&
@@ -77,28 +79,32 @@ class SynastrySealedEnvelopeScreen extends StatelessWidget {
             AppSpacing.xl,
           ),
           child: Center(
-            child: BlocBuilder<SynastryTurnOpenCubit, SynastryTurnOpenState>(
-              builder: (context, state) {
-                if (state.status == AppBlocStatus.failure) {
-                  return SynastrySealedErrorState(
-                    title: l10n.synastryResultOpenErrorTitle,
-                    description: l10n.synastryLettersErrorDescription,
-                    retryLabel: l10n.synastryLettersRetry,
-                    onRetry: () =>
-                        context.read<SynastryTurnOpenCubit>().open(turnId),
-                  );
-                }
+            child:
+                BlocBuilder<SynastryReadingFlowBloc, SynastryReadingFlowState>(
+                  builder: (context, state) {
+                    if (state.status == AppBlocStatus.failure) {
+                      return SynastrySealedErrorState(
+                        title: l10n.synastryResultOpenErrorTitle,
+                        description: l10n.synastryLettersErrorDescription,
+                        retryLabel: l10n.synastryLettersRetry,
+                        onRetry: () =>
+                            context.read<SynastryReadingFlowBloc>().add(
+                              SynastryReadingFlowEvent.openRequested(turnId),
+                            ),
+                      );
+                    }
 
-                return SynastrySealedEnvelope(
-                  title: l10n.synastryResultSealedTitle,
-                  subtitle: l10n.synastryResultSealedSubtitle,
-                  isLoading: state.status == AppBlocStatus.loading,
-                  semanticsLabel: _semanticsLabel(l10n),
-                  onTap: () =>
-                      context.read<SynastryTurnOpenCubit>().open(turnId),
-                );
-              },
-            ),
+                    return SynastrySealedEnvelope(
+                      title: l10n.synastryResultSealedTitle,
+                      subtitle: l10n.synastryResultSealedSubtitle,
+                      isLoading: state.status == AppBlocStatus.loading,
+                      semanticsLabel: _semanticsLabel(l10n),
+                      onTap: () => context.read<SynastryReadingFlowBloc>().add(
+                        SynastryReadingFlowEvent.openRequested(turnId),
+                      ),
+                    );
+                  },
+                ),
           ),
         ),
       ),

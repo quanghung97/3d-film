@@ -9,16 +9,36 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 /// The already-generated Synastry narrative, styled for the dark reading
 /// surface used by both access variants.
 class SynastryReadingNarrative extends StatelessWidget {
-  const SynastryReadingNarrative({required this.turn, super.key});
+  const SynastryReadingNarrative({
+    required this.turn,
+    this.streamedText,
+    this.isStreaming = false,
+    super.key,
+  });
 
   final SynastryTurn turn;
 
+  /// The narrative revealed so far by the live stream, or null when there is
+  /// no stream for this reading (Free teaser, locked, or a dropped stream).
+  final String? streamedText;
+
+  /// Whether more deltas can still arrive for [streamedText].
+  final bool isStreaming;
+
   @override
   Widget build(BuildContext context) {
+    // While frames are arriving the stream is the only text there is; once it
+    // stops, `resultText` is the authoritative full narrative, so a dropped
+    // stream degrades to the whole reading instead of a truncated one.
+    final text = isStreaming ? (streamedText ?? '') : (turn.resultText ?? '');
+
     return AppStreamingMarkdown(
       key: SynastryKey.readingNarrative,
-      text: turn.resultText ?? '',
-      revealText: false,
+      text: text,
+      // Type out only what is still being generated; an already-settled
+      // reading is shown at once rather than retyped on every rebuild.
+      revealText: isStreaming,
+      isStreaming: isStreaming,
       styleSheet: _styleSheet(context),
     );
   }

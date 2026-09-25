@@ -32,9 +32,7 @@ void main() {
       '',
     );
     expect(
-      tester
-          .widget<Text>(find.byKey(SynastryKey.readingOwnBirthDate))
-          .data,
+      tester.widget<Text>(find.byKey(SynastryKey.readingOwnBirthDate)).data,
       DateFormat.yMMMMd('en').format(DateTime.parse('1992-04-18')),
       reason: 'must render partnerA\'s real resolved birth date',
     );
@@ -49,9 +47,7 @@ void main() {
       'Hoang',
     );
     expect(
-      tester
-          .widget<Text>(find.byKey(SynastryKey.readingPartnerBirthDate))
-          .data,
+      tester.widget<Text>(find.byKey(SynastryKey.readingPartnerBirthDate)).data,
       DateFormat.yMMMMd('en').format(DateTime.parse('1990-01-02')),
       reason: 'must render partnerB\'s real resolved birth date',
     );
@@ -72,12 +68,8 @@ void main() {
       'ground', (tester) async {
     await _pump(tester, _result, partnerName: 'Hoang');
 
-    final score = tester.widget<Text>(
-      find.byKey(SynastryKey.readingScore),
-    );
-    final ownName = tester.widget<Text>(
-      find.byKey(SynastryKey.readingOwnName),
-    );
+    final score = tester.widget<Text>(find.byKey(SynastryKey.readingScore));
+    final ownName = tester.widget<Text>(find.byKey(SynastryKey.readingOwnName));
     final partnerName = tester.widget<Text>(
       find.byKey(SynastryKey.readingPartnerName),
     );
@@ -88,7 +80,13 @@ void main() {
       find.byKey(SynastryKey.readingPartnerBirthDate),
     );
 
-    for (final text in [score, ownName, partnerName, ownBirthDate, partnerBirthDate]) {
+    for (final text in [
+      score,
+      ownName,
+      partnerName,
+      ownBirthDate,
+      partnerBirthDate,
+    ]) {
       expect(
         text.style!.color!.computeLuminance(),
         greaterThan(0.5),
@@ -107,7 +105,8 @@ void main() {
     await _pump(
       tester,
       _result,
-      partnerName: 'A very long partner name meant to stress the identity '
+      partnerName:
+          'A very long partner name meant to stress the identity '
           'row width available under the score badge',
     );
 
@@ -181,10 +180,7 @@ Future<void> _pump(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: SynastryReadingHeader(
-            result: result,
-            partnerName: partnerName,
-          ),
+          body: SynastryReadingHeader(result: result, partnerName: partnerName),
         ),
       ),
     ),

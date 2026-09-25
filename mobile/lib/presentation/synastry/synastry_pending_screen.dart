@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
@@ -14,8 +16,9 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 /// F-05 (`412:5668`): full-screen progress view pushed once a reading is
 /// accepted.
 ///
-/// Shows progress only — no score, timeline or reveal copy. The sealed
-/// envelope ritual (F-06) owns rendering the actual result once it lands.
+/// Shows progress only — no score, timeline or reveal copy. Once the reading
+/// lands, this view hands off to the sealed envelope (F-06), which owns the
+/// reveal and the Free-vs-Pro decision that rides on it.
 class SynastryPendingScreen extends StatelessWidget {
   const SynastryPendingScreen({super.key});
 
@@ -33,7 +36,26 @@ class SynastryPendingScreen extends StatelessWidget {
         final turn = current.pendingTurn;
         return turn == null || turn.status != SynastryTurnStatus.pending;
       },
-      listener: (context, state) => Navigator.of(context).pop(),
+      listener: (context, state) {
+        final turn = state.pendingTurn;
+        // Leave this view either way: it only ever showed progress.
+        Navigator.of(context).pop();
+        // Clear the turn so re-entering the tab does not resume polling a
+        // reading that is already answered.
+        context.read<SynastryWorkflowBloc>().add(
+          const SynastryWorkflowEvent.submissionHandled(),
+        );
+        if (turn == null) return;
+        if (turn.status == SynastryTurnStatus.failed) {
+          // A refunded failure has no envelope to open; the tab's own toast
+          // and the refreshed wallet tell that story.
+          return;
+        }
+        // The reading is sealed, so go to its envelope (F-06) rather than
+        // straight to the reading: opening it is a deliberate act, and it is
+        // what resolves Free-vs-Pro before any narrative is streamed.
+        GoRouter.of(context).push(Routes.synastryResultPath(turn.id));
+      },
       // `AppScaffold` supplies the themed background, safe area and the
       // top-bar's back button + title, matching Figma's `top-bar` 412:5710.
       child: AppScaffold(

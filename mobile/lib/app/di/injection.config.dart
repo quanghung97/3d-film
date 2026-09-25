@@ -67,6 +67,8 @@ import '../../data/rectification/datasources/rectification_stream_data_source.da
 import '../../data/rectification/repositories/rectification_repository_impl.dart'
     as _i363;
 import '../../data/synastry/apis/synastry_api.dart' as _i988;
+import '../../data/synastry/datasources/synastry_stream_data_source.dart'
+    as _i756;
 import '../../data/synastry/repositories/synastry_repository_impl.dart'
     as _i873;
 import '../../data/transit/apis/transit_api.dart' as _i404;
@@ -128,8 +130,8 @@ import '../../presentation/rectification/bloc/rectification_screening_bloc/recti
 import '../../presentation/rectification/bloc/rectification_swap_bloc/rectification_swap_bloc.dart'
     as _i1021;
 import '../../presentation/synastry/bloc/synastry_letters_bloc.dart' as _i171;
-import '../../presentation/synastry/bloc/synastry_turn_open_cubit.dart'
-    as _i293;
+import '../../presentation/synastry/bloc/synastry_reading_flow_bloc.dart'
+    as _i919;
 import '../../presentation/synastry/bloc/synastry_workflow_bloc.dart' as _i817;
 import 'conversation_cache_module.dart' as _i659;
 import 'network_module.dart' as _i567;
@@ -226,6 +228,11 @@ extension GetItInjectableX on _i174.GetIt {
         gh<_i361.Dio>(instanceName: 'dio.main'),
       ),
     );
+    gh.factory<_i756.SynastryStreamDataSource>(
+      () => _i756.SynastryStreamDataSource(
+        gh<_i361.Dio>(instanceName: 'dio.main'),
+      ),
+    );
     gh.factory<_i555.AuthApi>(
       () => _i555.AuthApi(gh<_i361.Dio>(instanceName: 'dio.main')),
     );
@@ -303,7 +310,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i583.PaymentRepositoryImpl(gh<_i538.PaymentApi>()),
     );
     gh.lazySingleton<_i63.ISynastryRepository>(
-      () => _i873.SynastryRepositoryImpl(gh<_i988.SynastryApi>()),
+      () => _i873.SynastryRepositoryImpl(
+        gh<_i988.SynastryApi>(),
+        gh<_i756.SynastryStreamDataSource>(),
+      ),
     );
     gh.factory<_i454.NotificationListBloc>(
       () => _i454.NotificationListBloc(gh<_i886.INotificationRepository>()),
@@ -420,8 +430,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i171.SynastryLettersBloc>(
       () => _i171.SynastryLettersBloc(gh<_i63.ISynastryRepository>()),
     );
-    gh.factory<_i293.SynastryTurnOpenCubit>(
-      () => _i293.SynastryTurnOpenCubit(gh<_i63.ISynastryRepository>()),
+    gh.factory<_i919.SynastryReadingFlowBloc>(
+      () => _i919.SynastryReadingFlowBloc(gh<_i63.ISynastryRepository>()),
     );
     gh.factory<_i817.SynastryWorkflowBloc>(
       () => _i817.SynastryWorkflowBloc(gh<_i63.ISynastryRepository>()),

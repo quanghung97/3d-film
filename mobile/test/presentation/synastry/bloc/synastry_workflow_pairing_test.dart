@@ -5,6 +5,7 @@ import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
@@ -20,23 +21,30 @@ void main() {
     addTearDown(bloc.close);
 
     bloc.add(const SynastryWorkflowEvent.started());
-    final ready = await bloc.stream.firstWhere((state) => state.status.isSuccess);
+    final ready = await bloc.stream.firstWhere(
+      (state) => state.status.isSuccess,
+    );
 
     expect(ready.latestTurnFor('p1')?.id, 't-new');
     expect(ready.latestTurnFor('p2')?.id, 't-p2');
     expect(ready.latestTurnFor('p3'), isNull);
   });
 
-  test('a partner whose only reading is pending reports a pending pairing', () async {
-    final repository = _SynastryRepository();
-    final bloc = SynastryWorkflowBloc(repository);
-    addTearDown(bloc.close);
+  test(
+    'a partner whose only reading is pending reports a pending pairing',
+    () async {
+      final repository = _SynastryRepository();
+      final bloc = SynastryWorkflowBloc(repository);
+      addTearDown(bloc.close);
 
-    bloc.add(const SynastryWorkflowEvent.started());
-    final ready = await bloc.stream.firstWhere((state) => state.status.isSuccess);
+      bloc.add(const SynastryWorkflowEvent.started());
+      final ready = await bloc.stream.firstWhere(
+        (state) => state.status.isSuccess,
+      );
 
-    expect(ready.latestTurnFor('p2')?.status, SynastryTurnStatus.pending);
-  });
+      expect(ready.latestTurnFor('p2')?.status, SynastryTurnStatus.pending);
+    },
+  );
 
   test('a failed reading load still surfaces partners and wallet', () async {
     final repository = _SynastryRepository()..turnsFail = true;
@@ -44,28 +52,35 @@ void main() {
     addTearDown(bloc.close);
 
     bloc.add(const SynastryWorkflowEvent.started());
-    final ready = await bloc.stream.firstWhere((state) => state.status.isSuccess);
+    final ready = await bloc.stream.firstWhere(
+      (state) => state.status.isSuccess,
+    );
 
     expect(ready.profiles, hasLength(3));
     expect(ready.wallet, isNotNull);
     expect(ready.latestTurnFor('p1'), isNull);
   });
 
-  test('finds a partner whose newest reading is beyond the first page', () async {
-    final repository = _SynastryRepository()..paginate = true;
-    final bloc = SynastryWorkflowBloc(repository);
-    addTearDown(bloc.close);
+  test(
+    'finds a partner whose newest reading is beyond the first page',
+    () async {
+      final repository = _SynastryRepository()..paginate = true;
+      final bloc = SynastryWorkflowBloc(repository);
+      addTearDown(bloc.close);
 
-    bloc.add(const SynastryWorkflowEvent.started());
-    final ready = await bloc.stream.firstWhere((state) => state.status.isSuccess);
+      bloc.add(const SynastryWorkflowEvent.started());
+      final ready = await bloc.stream.firstWhere(
+        (state) => state.status.isSuccess,
+      );
 
-    expect(
-      ready.latestTurnFor('p3')?.id,
-      't-p3',
-      reason: 'p3 only appears on page 2, so page 1 alone cannot pair it',
-    );
-    expect(ready.latestTurnFor('p1')?.id, 't-new');
-  });
+      expect(
+        ready.latestTurnFor('p3')?.id,
+        't-p3',
+        reason: 'p3 only appears on page 2, so page 1 alone cannot pair it',
+      );
+      expect(ready.latestTurnFor('p1')?.id, 't-new');
+    },
+  );
 
   test('stops scanning reading pages at the bound', () async {
     final repository = _SynastryRepository()..endlessPages = true;
@@ -88,46 +103,58 @@ void main() {
     addTearDown(bloc.close);
 
     bloc.add(const SynastryWorkflowEvent.started());
-    final ready = await bloc.stream.firstWhere((state) => state.status.isSuccess);
+    final ready = await bloc.stream.firstWhere(
+      (state) => state.status.isSuccess,
+    );
 
     expect(ready.latestTurnFor('p1')?.id, 't-new');
     expect(ready.latestTurnFor('p3'), isNull);
     expect(ready.profiles, hasLength(3));
   });
 
-  test('creation reports in-flight then success so the sheet can wait', () async {
-    final repository = _SynastryRepository();
-    final gate = Completer<SynastryProfile>();
-    repository.createFuture = gate.future;
-    final bloc = SynastryWorkflowBloc(repository);
-    addTearDown(bloc.close);
-    bloc.add(const SynastryWorkflowEvent.started());
-    await bloc.stream.firstWhere((state) => state.status.isSuccess);
+  test(
+    'creation reports in-flight then success so the sheet can wait',
+    () async {
+      final repository = _SynastryRepository();
+      final gate = Completer<SynastryProfile>();
+      repository.createFuture = gate.future;
+      final bloc = SynastryWorkflowBloc(repository);
+      addTearDown(bloc.close);
+      bloc.add(const SynastryWorkflowEvent.started());
+      await bloc.stream.firstWhere((state) => state.status.isSuccess);
 
-    bloc.add(const SynastryWorkflowEvent.profileCreated(_input));
-    await bloc.stream.firstWhere((state) => state.isCreatingProfile);
+      bloc.add(const SynastryWorkflowEvent.profileCreated(_input));
+      await bloc.stream.firstWhere((state) => state.isCreatingProfile);
 
-    gate.complete(repository.createdProfile);
-    final done = await bloc.stream.firstWhere((state) => state.profileCreatedId != null);
+      gate.complete(repository.createdProfile);
+      final done = await bloc.stream.firstWhere(
+        (state) => state.profileCreatedId != null,
+      );
 
-    expect(done.isCreatingProfile, isFalse);
-    expect(done.profileCreatedId, 'p-new');
-    expect(done.error, isNull);
-  });
+      expect(done.isCreatingProfile, isFalse);
+      expect(done.profileCreatedId, 'p-new');
+      expect(done.error, isNull);
+    },
+  );
 
-  test('a failed creation clears in-flight and reports no created partner', () async {
-    final repository = _SynastryRepository()..createFails = true;
-    final bloc = SynastryWorkflowBloc(repository);
-    addTearDown(bloc.close);
-    bloc.add(const SynastryWorkflowEvent.started());
-    await bloc.stream.firstWhere((state) => state.status.isSuccess);
+  test(
+    'a failed creation clears in-flight and reports no created partner',
+    () async {
+      final repository = _SynastryRepository()..createFails = true;
+      final bloc = SynastryWorkflowBloc(repository);
+      addTearDown(bloc.close);
+      bloc.add(const SynastryWorkflowEvent.started());
+      await bloc.stream.firstWhere((state) => state.status.isSuccess);
 
-    bloc.add(const SynastryWorkflowEvent.profileCreated(_input));
-    final failed = await bloc.stream.firstWhere((state) => state.error != null);
+      bloc.add(const SynastryWorkflowEvent.profileCreated(_input));
+      final failed = await bloc.stream.firstWhere(
+        (state) => state.error != null,
+      );
 
-    expect(failed.isCreatingProfile, isFalse);
-    expect(failed.profileCreatedId, isNull);
-  });
+      expect(failed.isCreatingProfile, isFalse);
+      expect(failed.profileCreatedId, isNull);
+    },
+  );
 }
 
 const _input = CreateSynastryProfile(
@@ -215,8 +242,12 @@ final class _SynastryRepository implements ISynastryRepository {
       pagesFetched.add(page);
       return SynastryTurnPage(
         turns: [
-          _turn('t-new', 'p1', SynastryTurnStatus.answeredSealed,
-              DateTime.utc(2026, 9, 20)),
+          _turn(
+            't-new',
+            'p1',
+            SynastryTurnStatus.answeredSealed,
+            DateTime.utc(2026, 9, 20),
+          ),
         ],
         hasNextPage: true,
       );
@@ -226,32 +257,60 @@ final class _SynastryRepository implements ISynastryRepository {
       if (page == 1) {
         return SynastryTurnPage(
           turns: [
-            _turn('t-new', 'p1', SynastryTurnStatus.answeredSealed,
-                DateTime.utc(2026, 9, 20)),
-            _turn('t-p2', 'p2', SynastryTurnStatus.pending,
-                DateTime.utc(2026, 9, 18)),
+            _turn(
+              't-new',
+              'p1',
+              SynastryTurnStatus.answeredSealed,
+              DateTime.utc(2026, 9, 20),
+            ),
+            _turn(
+              't-p2',
+              'p2',
+              SynastryTurnStatus.pending,
+              DateTime.utc(2026, 9, 18),
+            ),
           ],
           hasNextPage: true,
         );
       }
       return SynastryTurnPage(
         turns: [
-          _turn('t-old', 'p1', SynastryTurnStatus.answeredOpened,
-              DateTime.utc(2026, 8)),
-          _turn('t-p3', 'p3', SynastryTurnStatus.answeredOpened,
-              DateTime.utc(2026, 7)),
+          _turn(
+            't-old',
+            'p1',
+            SynastryTurnStatus.answeredOpened,
+            DateTime.utc(2026, 8),
+          ),
+          _turn(
+            't-p3',
+            'p3',
+            SynastryTurnStatus.answeredOpened,
+            DateTime.utc(2026, 7),
+          ),
         ],
         hasNextPage: false,
       );
     }
     return SynastryTurnPage(
       turns: [
-        _turn('t-old', 'p1', SynastryTurnStatus.answeredOpened,
-            DateTime.utc(2026, 8)),
-        _turn('t-new', 'p1', SynastryTurnStatus.answeredSealed,
-            DateTime.utc(2026, 9, 20)),
-        _turn('t-p2', 'p2', SynastryTurnStatus.pending,
-            DateTime.utc(2026, 9, 22)),
+        _turn(
+          't-old',
+          'p1',
+          SynastryTurnStatus.answeredOpened,
+          DateTime.utc(2026, 8),
+        ),
+        _turn(
+          't-new',
+          'p1',
+          SynastryTurnStatus.answeredSealed,
+          DateTime.utc(2026, 9, 20),
+        ),
+        _turn(
+          't-p2',
+          'p2',
+          SynastryTurnStatus.pending,
+          DateTime.utc(2026, 9, 22),
+        ),
       ],
       hasNextPage: false,
     );
@@ -272,6 +331,10 @@ final class _SynastryRepository implements ISynastryRepository {
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) => throw UnimplementedError();
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
 
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();

@@ -91,9 +91,7 @@ void main() {
     }
   });
 
-  testWidgets('a long partner name does not overflow the card', (
-    tester,
-  ) async {
+  testWidgets('a long partner name does not overflow the card', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -101,7 +99,8 @@ void main() {
     await _pump(
       tester,
       _differingSigns,
-      partnerName: 'A very long partner name meant to stress the headline '
+      partnerName:
+          'A very long partner name meant to stress the headline '
           'and supporting line width inside this narrow card',
     );
 

@@ -29,7 +29,7 @@ import 'package:lifelight/presentation/onboarding/bloc/onboarding_bloc/onboardin
 import 'package:lifelight/presentation/onboarding/onboarding_screen.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_turn_open_cubit.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
 import 'package:lifelight/presentation/synastry/synastry_letters_screen.dart';
 import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
@@ -306,57 +306,74 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
           ),
         ),
       ),
-      // F-06: the sealed envelope for one answered turn, opened from a
-      // letters inbox row. `extra` carries the metadata the inbox already
-      // resolved (see the `synastryLetters` route above); a direct/deep-link
-      // arrival with no `extra` still opens with just the id.
-      GoRoute(
-        path: Routes.synastryResult,
-        name: Routes.synastryResult,
-        builder: (context, state) {
-          final turnId = state.pathParameters['turnId'];
-          if (turnId == null || turnId.trim().isEmpty) {
-            return _PlaceholderScreen(
-              AppLocalizations.of(context)!.routeNotFound(state.uri.toString()),
-            );
-          }
-          final args = state.extra is SynastrySealedEnvelopeArgs
-              ? state.extra! as SynastrySealedEnvelopeArgs
-              : null;
-          return BlocProvider<SynastryTurnOpenCubit>(
-            create: (_) => sl<SynastryTurnOpenCubit>(),
-            child: SynastrySealedEnvelopeScreen(
-              turnId: turnId,
-              relationshipIntent: args?.relationshipIntent,
-              partnerName: args?.partnerName,
-              onOpened: (turn) => context.push(
-                Routes.synastryReading,
-                extra: SynastryReadingArgs(
-                  turn: turn,
-                  partnerName: args?.partnerName,
-                ),
-              ),
+      // F-06 → F-07 share one `SynastryReadingFlowBloc`, provided here above
+      // both routes rather than in either builder. F-06 opens the envelope and
+      // starts the narrative stream, then `pushReplacement`s into F-07 — which
+      // would close a route-owned bloc and cancel the subscription mid-reading.
+      // Same reasoning as the home shell's `ConversationListBloc` above.
+      ShellRoute(
+        builder: (context, state, child) =>
+            BlocProvider<SynastryReadingFlowBloc>(
+              create: (_) => sl<SynastryReadingFlowBloc>(),
+              child: child,
             ),
-          );
-        },
-      ),
-      // F-07: the opened reading, pushed by F-06's `onOpened` above. The
-      // opened `SynastryTurn` arrives only through `extra` (never
-      // re-fetched, see `SynastryReadingScreen`'s doc comment); an arrival
-      // without it — a bare deep link — cannot render and goes back to the
-      // letters inbox instead.
-      GoRoute(
-        path: Routes.synastryReading,
-        name: Routes.synastryReading,
-        redirect: (context, state) =>
-            state.extra is SynastryReadingArgs ? null : Routes.synastryLetters,
-        builder: (context, state) {
-          final readingArgs = state.extra! as SynastryReadingArgs;
-          return SynastryReadingScreen(
-            turn: readingArgs.turn,
-            partnerName: readingArgs.partnerName,
-          );
-        },
+        routes: <RouteBase>[
+          // F-06: the sealed envelope for one answered turn, opened from a
+          // letters inbox row. `extra` carries the metadata the inbox already
+          // resolved (see the `synastryLetters` route above); a direct/deep-link
+          // arrival with no `extra` still opens with just the id.
+          GoRoute(
+            path: Routes.synastryResult,
+            name: Routes.synastryResult,
+            builder: (context, state) {
+              final turnId = state.pathParameters['turnId'];
+              if (turnId == null || turnId.trim().isEmpty) {
+                return _PlaceholderScreen(
+                  AppLocalizations.of(
+                    context,
+                  )!.routeNotFound(state.uri.toString()),
+                );
+              }
+              final args = state.extra is SynastrySealedEnvelopeArgs
+                  ? state.extra! as SynastrySealedEnvelopeArgs
+                  : null;
+              return SynastrySealedEnvelopeScreen(
+                turnId: turnId,
+                relationshipIntent: args?.relationshipIntent,
+                partnerName: args?.partnerName,
+                // Replace rather than push: the envelope has been opened, so
+                // going "back" to an unopened seal would be a lie, and the
+                // shared bloc survives the replacement.
+                onOpened: (turn) => context.pushReplacement(
+                  Routes.synastryReading,
+                  extra: SynastryReadingArgs(
+                    turn: turn,
+                    partnerName: args?.partnerName,
+                  ),
+                ),
+              );
+            },
+          ),
+          // F-07: the opened reading, replacing F-06 above. The opened
+          // `SynastryTurn` arrives only through `extra` (never re-fetched, see
+          // `SynastryReadingScreen`'s doc comment); an arrival without it — a
+          // bare deep link — cannot render and goes back to the letters inbox.
+          // Its narrative comes from the shell's bloc while the stream runs.
+          GoRoute(
+            path: Routes.synastryReading,
+            name: Routes.synastryReading,
+            redirect: (context, state) => state.extra is SynastryReadingArgs
+                ? null
+                : Routes.synastryLetters,
+            builder: (context, state) {
+              final readingArgs = state.extra! as SynastryReadingArgs;
+              return SynastryReadingScreen(
+                turn: readingArgs.turn,
+                partnerName: readingArgs.partnerName,
+              );
+            },
+          ),
+        ],
       ),
       GoRoute(
         path: Routes.paywall,

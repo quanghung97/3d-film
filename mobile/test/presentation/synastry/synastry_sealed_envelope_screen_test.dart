@@ -9,12 +9,13 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
 import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_turn_open_cubit.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_sealed_envelope_screen.dart';
 
@@ -209,11 +210,11 @@ Future<void> _mount(
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final cubit = SynastryTurnOpenCubit(repository);
-  addTearDown(cubit.close);
+  final bloc = SynastryReadingFlowBloc(repository);
+  addTearDown(bloc.close);
 
-  final screen = BlocProvider<SynastryTurnOpenCubit>.value(
-    value: cubit,
+  final screen = BlocProvider<SynastryReadingFlowBloc>.value(
+    value: bloc,
     child: SynastrySealedEnvelopeScreen(
       turnId: 't1',
       onOpened: onOpened,
@@ -255,6 +256,10 @@ final class _Repository implements ISynastryRepository {
   final openCalls = <String>[];
 
   void stopFailing() => _error = null;
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
 
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();

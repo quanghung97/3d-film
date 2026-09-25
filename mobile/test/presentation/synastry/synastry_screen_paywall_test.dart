@@ -15,6 +15,7 @@ import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:lifelight/domain/paywall/entities/paywall_result.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
@@ -88,8 +89,7 @@ void main() {
       expect(
         label.style?.color,
         onDark,
-        reason:
-            'the dark-on-light secondary token is illegible on this ground',
+        reason: 'the dark-on-light secondary token is illegible on this ground',
       );
     });
 
@@ -281,7 +281,10 @@ Future<void> _mount(WidgetTester tester, _Repository repository) async {
   final router = GoRouter(
     initialLocation: '/',
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const Scaffold(body: SynastryScreen())),
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const Scaffold(body: SynastryScreen()),
+      ),
       GoRoute(
         path: Routes.paywall,
         builder: (context, _) => Scaffold(
@@ -413,6 +416,10 @@ final class _Repository implements ISynastryRepository {
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) => throw UnimplementedError();
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
 
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();

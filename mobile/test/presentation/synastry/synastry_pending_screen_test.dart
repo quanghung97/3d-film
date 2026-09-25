@@ -8,6 +8,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
@@ -211,6 +212,10 @@ final class _SynastryRepository implements ISynastryRepository {
     createdAt: DateTime.utc(2026, 9, 23),
     resultText: resultText,
   );
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
 
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();

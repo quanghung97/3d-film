@@ -7,6 +7,7 @@ import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
@@ -18,7 +19,9 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
 
 void main() {
-  testWidgets('empty Synastry tab offers one partner profile form', (tester) async {
+  testWidgets('empty Synastry tab offers one partner profile form', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -40,7 +43,9 @@ void main() {
     expect(find.byKey(SynastryKey.submit), findsNothing);
   });
 
-  testWidgets('selected partner and intent enable submit and display pending', (tester) async {
+  testWidgets('selected partner and intent enable submit and display pending', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -63,7 +68,10 @@ void main() {
     await tester.tap(find.byKey(SynastryKey.intent('love')));
     await tester.pumpAndSettle();
     await _revealSubmit(tester);
-    expect(tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap, isNotNull);
+    expect(
+      tester.widget<InkWell>(find.byKey(SynastryKey.submit)).onTap,
+      isNotNull,
+    );
     await tester.tap(find.byKey(SynastryKey.submit));
     await tester.pump();
     await tester.pump();
@@ -72,7 +80,9 @@ void main() {
     expect(repository.submitCount, 1);
   });
 
-  testWidgets('a locked saved profile cannot be selected for submission', (tester) async {
+  testWidgets('a locked saved profile cannot be selected for submission', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -86,7 +96,10 @@ void main() {
     bloc.add(const SynastryWorkflowEvent.started());
     await tester.pumpAndSettle();
 
-    expect(tester.widget<InkWell>(find.byKey(SynastryKey.profile('p1'))).onTap, isNull);
+    expect(
+      tester.widget<InkWell>(find.byKey(SynastryKey.profile('p1'))).onTap,
+      isNull,
+    );
     expect(
       find.byKey(SynastryKey.submit),
       findsNothing,
@@ -94,7 +107,6 @@ void main() {
     );
   });
 }
-
 
 /// The CTA sits below the fold once the screen carries Figma's top band, so
 /// bring it into the tree before reading it.
@@ -126,18 +138,34 @@ Widget _harness(SynastryWorkflowBloc bloc, AddressSearchBloc search) =>
     );
 
 final _profile = SynastryProfile(
-  id: 'p1', name: 'Anjali', birthDate: '1992-04-18', birthTime: '07:30:00',
-  birthCity: 'Hanoi', timezone: 'Asia/Ho_Chi_Minh', latitude: 21.0285,
-  longitude: 105.8542, gender: SynastryProfileGender.female,
-  status: SynastryProfileStatus.active, createdAt: DateTime.utc(2026, 9, 23),
+  id: 'p1',
+  name: 'Anjali',
+  birthDate: '1992-04-18',
+  birthTime: '07:30:00',
+  birthCity: 'Hanoi',
+  timezone: 'Asia/Ho_Chi_Minh',
+  latitude: 21.0285,
+  longitude: 105.8542,
+  gender: SynastryProfileGender.female,
+  status: SynastryProfileStatus.active,
+  createdAt: DateTime.utc(2026, 9, 23),
 );
 
 extension on SynastryProfile {
-  SynastryProfile copyWithStatus(SynastryProfileStatus status) => SynastryProfile(
-    id: id, name: name, birthDate: birthDate, birthTime: birthTime,
-    birthCity: birthCity, timezone: timezone, latitude: latitude,
-    longitude: longitude, gender: gender, status: status, createdAt: createdAt,
-  );
+  SynastryProfile copyWithStatus(SynastryProfileStatus status) =>
+      SynastryProfile(
+        id: id,
+        name: name,
+        birthDate: birthDate,
+        birthTime: birthTime,
+        birthCity: birthCity,
+        timezone: timezone,
+        latitude: latitude,
+        longitude: longitude,
+        gender: gender,
+        status: status,
+        createdAt: createdAt,
+      );
 }
 
 class _SynastryRepository implements ISynastryRepository {
@@ -148,8 +176,12 @@ class _SynastryRepository implements ISynastryRepository {
   Future<List<SynastryProfile>> getProfiles() async => profiles;
   @override
   Future<SynastryWallet> getWallet() async => const SynastryWallet(
-    turnsRemaining: 1, turnGrant: 1, profilesUsed: 0,
-    profileCap: 1, tier: SynastryTier.free, canCreateProfile: true,
+    turnsRemaining: 1,
+    turnGrant: 1,
+    profilesUsed: 0,
+    profileCap: 1,
+    tier: SynastryTier.free,
+    canCreateProfile: true,
     contentLocked: false,
   );
   @override
@@ -161,18 +193,26 @@ class _SynastryRepository implements ISynastryRepository {
   }) async {
     submitCount++;
     return SynastryTurn(
-      id: 't1', profileId: profileId,
-      relationshipIntent: relationshipIntent, astrologyMode: astrologyMode,
-      dashaWindowPreset: windowPreset, status: SynastryTurnStatus.pending,
+      id: 't1',
+      profileId: profileId,
+      relationshipIntent: relationshipIntent,
+      astrologyMode: astrologyMode,
+      dashaWindowPreset: windowPreset,
+      status: SynastryTurnStatus.pending,
       createdAt: DateTime.utc(2026, 9, 23),
     );
   }
+
   @override
   Future<SynastryProfile> createProfile(CreateSynastryProfile input) =>
       throw UnimplementedError();
   @override
   Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) =>
       throw UnimplementedError();
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
+
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();
 

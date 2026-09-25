@@ -12,6 +12,7 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
@@ -143,7 +144,12 @@ final class _Repository implements ISynastryRepository {
     }
     return SynastryTurnPage(
       turns: [
-        _turn('t1', 'p1', SynastryTurnStatus.pending, DateTime.utc(2026, 9, 22)),
+        _turn(
+          't1',
+          'p1',
+          SynastryTurnStatus.pending,
+          DateTime.utc(2026, 9, 22),
+        ),
         _turn(
           't2',
           'p2',
@@ -166,6 +172,10 @@ final class _Repository implements ISynastryRepository {
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) => throw UnimplementedError();
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
 
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();

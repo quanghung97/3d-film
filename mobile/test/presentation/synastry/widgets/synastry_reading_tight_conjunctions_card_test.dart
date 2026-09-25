@@ -14,13 +14,14 @@ void main() {
       'pair/sign/orb, not a hardcoded sample', (tester) async {
     await _pump(tester, [_venusSaturn]);
 
-    expect(find.byKey(SynastryKey.readingTightConjunctionsHeading), findsOneWidget);
+    expect(
+      find.byKey(SynastryKey.readingTightConjunctionsHeading),
+      findsOneWidget,
+    );
     expect(
       tester
           .widget<Text>(
-            find.byKey(
-              SynastryKey.readingTightConjunctionPair('Venus-Saturn'),
-            ),
+            find.byKey(SynastryKey.readingTightConjunctionPair('Venus-Saturn')),
           )
           .data,
       'Venus–Saturn',
@@ -87,7 +88,8 @@ void main() {
       const SynastryTightConjunction(
         planetA: 'North Node',
         planetB: 'South Node',
-        sign: 'Sagittarius-Capricorn cusp, a very long descriptive sign '
+        sign:
+            'Sagittarius-Capricorn cusp, a very long descriptive sign '
             'label meant to stress the row\'s width',
         orbDegrees: 0.3,
       ),

@@ -9,6 +9,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
@@ -17,7 +18,7 @@ import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_letters_bloc.dart';
-import 'package:lifelight/presentation/synastry/bloc/synastry_turn_open_cubit.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_letters_screen.dart';
@@ -54,8 +55,8 @@ void main() {
 
     await _pump(
       tester,
-      BlocProvider<SynastryTurnOpenCubit>(
-        create: (_) => SynastryTurnOpenCubit(_Repository()),
+      BlocProvider<SynastryReadingFlowBloc>(
+        create: (_) => SynastryReadingFlowBloc(_Repository()),
         child: const SynastrySealedEnvelopeScreen(turnId: 't-sealed'),
       ),
     );
@@ -87,7 +88,6 @@ void main() {
     }
   });
 }
-
 
 /// Scrolls the reading to [offset] logical pixels from the top, so a capture
 /// lines up with the Figma section that starts there.
@@ -318,6 +318,10 @@ final class _Repository implements ISynastryRepository {
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) => throw UnimplementedError();
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
 
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();

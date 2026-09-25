@@ -7,6 +7,7 @@ import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
@@ -63,9 +64,7 @@ void main() {
     testWidgets('lists each partner with the state of their newest letter', (
       tester,
     ) async {
-      await _mount(
-        tester,
-        _Repository()..withProfiles = true);
+      await _mount(tester, _Repository()..withProfiles = true);
 
       expect(find.byKey(SynastryKey.profileList), findsOneWidget);
       expect(find.byKey(SynastryKey.profileListHeading), findsOneWidget);
@@ -125,9 +124,7 @@ void main() {
 
   group('F-04 ready to submit', () {
     testWidgets('a chosen partner fills their chart cell', (tester) async {
-      await _mount(
-        tester,
-        _Repository()..withProfiles = true);
+      await _mount(tester, _Repository()..withProfiles = true);
 
       await tester.tap(find.byKey(SynastryKey.profile('p1')));
       await tester.pumpAndSettle();
@@ -172,9 +169,7 @@ void main() {
     testWidgets('the reading starts only once a partner and intent are set', (
       tester,
     ) async {
-      await _mount(
-        tester,
-        _Repository()..withProfiles = true);
+      await _mount(tester, _Repository()..withProfiles = true);
 
       expect(
         find.byKey(SynastryKey.submit),
@@ -214,10 +209,7 @@ Future<void> _revealSubmit(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _mount(
-  WidgetTester tester,
-  _Repository repository,
-) async {
+Future<void> _mount(WidgetTester tester, _Repository repository) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -268,7 +260,11 @@ final class _Repository implements ISynastryRepository {
 
   @override
   Future<List<SynastryProfile>> getProfiles() async => withProfiles
-      ? [_profile('p1', 'Anjali'), _profile('p2', 'Minh Ha'), _profile('p3', 'Thu Ha')]
+      ? [
+          _profile('p1', 'Anjali'),
+          _profile('p2', 'Minh Ha'),
+          _profile('p3', 'Thu Ha'),
+        ]
       : const [];
 
   @override
@@ -289,10 +285,18 @@ final class _Repository implements ISynastryRepository {
     }
     return SynastryTurnPage(
       turns: [
-        _turn('t1', 'p1', SynastryTurnStatus.answeredOpened,
-            DateTime.utc(2026, 8, 10)),
-        _turn('t2', 'p2', SynastryTurnStatus.pending,
-            DateTime.utc(2026, 9, 22)),
+        _turn(
+          't1',
+          'p1',
+          SynastryTurnStatus.answeredOpened,
+          DateTime.utc(2026, 8, 10),
+        ),
+        _turn(
+          't2',
+          'p2',
+          SynastryTurnStatus.pending,
+          DateTime.utc(2026, 9, 22),
+        ),
       ],
       hasNextPage: false,
     );
@@ -309,6 +313,10 @@ final class _Repository implements ISynastryRepository {
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) => throw UnimplementedError();
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
 
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();

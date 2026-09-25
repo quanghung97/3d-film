@@ -8,6 +8,7 @@ import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
@@ -159,8 +160,8 @@ void main() {
 
       expect(find.byKey(SynastryKey.letter('focused')), findsOneWidget);
       final rect = tester.getRect(find.byKey(SynastryKey.letter('focused')));
-      final screenHeight = tester.view.physicalSize.height /
-          tester.view.devicePixelRatio;
+      final screenHeight =
+          tester.view.physicalSize.height / tester.view.devicePixelRatio;
       expect(
         rect.top,
         inInclusiveRange(0, screenHeight),
@@ -205,15 +206,20 @@ void main() {
                 _turn(
                   'day-$i',
                   SynastryTurnStatus.answeredOpened,
-                  createdAt:
-                      DateTime.utc(2026, 9, 20).subtract(Duration(days: i)),
+                  createdAt: DateTime.utc(
+                    2026,
+                    9,
+                    20,
+                  ).subtract(Duration(days: i)),
                 ),
               _turn(
                 'focused',
                 SynastryTurnStatus.answeredSealed,
-                createdAt: DateTime.utc(2026, 9, 20).subtract(
-                  const Duration(days: 41),
-                ),
+                createdAt: DateTime.utc(
+                  2026,
+                  9,
+                  20,
+                ).subtract(const Duration(days: 41)),
               ),
             ]),
           ],
@@ -247,7 +253,11 @@ void main() {
               _turn(
                 'day-$i',
                 SynastryTurnStatus.answeredOpened,
-                createdAt: DateTime.utc(2026, 9, 20).subtract(Duration(days: i)),
+                createdAt: DateTime.utc(
+                  2026,
+                  9,
+                  20,
+                ).subtract(Duration(days: i)),
               ),
           ]),
         ],
@@ -275,28 +285,27 @@ void main() {
     );
   });
 
-  testWidgets(
-    'an unknown turnId leaves the list usable with nothing focused',
-    (tester) async {
-      await _mount(
-        tester,
-        _Repository(
-          pages: [
-            _page([_turn('t1', SynastryTurnStatus.answeredSealed)]),
-          ],
-        ),
-        turnId: 'not-a-real-turn',
-      );
+  testWidgets('an unknown turnId leaves the list usable with nothing focused', (
+    tester,
+  ) async {
+    await _mount(
+      tester,
+      _Repository(
+        pages: [
+          _page([_turn('t1', SynastryTurnStatus.answeredSealed)]),
+        ],
+      ),
+      turnId: 'not-a-real-turn',
+    );
 
-      expect(find.byKey(SynastryKey.lettersList), findsOneWidget);
-      expect(find.byKey(SynastryKey.letter('t1')), findsOneWidget);
-      final container = tester.widget<Container>(
-        find.byKey(SynastryKey.letter('t1')),
-      );
-      final decoration = container.decoration! as BoxDecoration;
-      expect(decoration.border, isNull);
-    },
-  );
+    expect(find.byKey(SynastryKey.lettersList), findsOneWidget);
+    expect(find.byKey(SynastryKey.letter('t1')), findsOneWidget);
+    final container = tester.widget<Container>(
+      find.byKey(SynastryKey.letter('t1')),
+    );
+    final decoration = container.decoration! as BoxDecoration;
+    expect(decoration.border, isNull);
+  });
 }
 
 Future<SynastryLettersBloc> _mount(
@@ -397,6 +406,10 @@ final class _Repository implements ISynastryRepository {
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   }) => throw UnimplementedError();
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      throw UnimplementedError();
 
   @override
   Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();

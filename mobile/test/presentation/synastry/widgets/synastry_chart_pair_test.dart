@@ -77,7 +77,10 @@ final _partner = SynastryProfile(
   createdAt: DateTime.utc(2026, 9, 23),
 );
 
-Future<void> _pump(WidgetTester tester, {required SynastryProfile? partner}) async {
+Future<void> _pump(
+  WidgetTester tester, {
+  required SynastryProfile? partner,
+}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);

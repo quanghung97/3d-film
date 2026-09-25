@@ -17,7 +17,9 @@ void main() {
     await _pump(tester, _score);
 
     expect(
-      tester.widget<Text>(find.byKey(SynastryKey.readingKootaLabel('Bhakoot'))).data,
+      tester
+          .widget<Text>(find.byKey(SynastryKey.readingKootaLabel('Bhakoot')))
+          .data,
       'Bhakoot: 5/7',
       reason: 'must render this fixture\'s factor/score, not a Figma sample',
     );

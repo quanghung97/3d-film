@@ -3,12 +3,14 @@ import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response_extensions.dart';
 import 'package:lifelight/data/synastry/apis/synastry_api.dart';
+import 'package:lifelight/data/synastry/datasources/synastry_stream_data_source.dart';
 import 'package:lifelight/data/synastry/models/requests/create_synastry_profile_request.dart';
 import 'package:lifelight/data/synastry/models/requests/create_synastry_turn_request.dart';
 import 'package:lifelight/data/synastry/models/responses/synastry_profile_response.dart';
 import 'package:lifelight/data/synastry/models/responses/synastry_turn_response.dart';
 import 'package:lifelight/data/synastry/models/responses/synastry_wallet_response.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn_page.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
@@ -16,9 +18,10 @@ import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 
 @LazySingleton(as: ISynastryRepository)
 class SynastryRepositoryImpl implements ISynastryRepository {
-  SynastryRepositoryImpl(this._api);
+  SynastryRepositoryImpl(this._api, this._streamSource);
 
   final SynastryApi _api;
+  final SynastryStreamDataSource _streamSource;
 
   @override
   Future<List<SynastryProfile>> getProfiles() async {
@@ -109,4 +112,8 @@ class SynastryRepositoryImpl implements ISynastryRepository {
       throw ApiException.error(error, stackTrace);
     }
   }
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) =>
+      _streamSource.streamTurn(turnId, after: after);
 }

@@ -19,6 +19,8 @@ class SynastryReadingFull extends StatelessWidget {
     required this.partnerName,
     required this.tabIndex,
     required this.onTabChanged,
+    this.streamedText,
+    this.isStreaming = false,
     super.key,
   });
 
@@ -26,6 +28,11 @@ class SynastryReadingFull extends StatelessWidget {
   final String? partnerName;
   final int tabIndex;
   final ValueChanged<int> onTabChanged;
+
+  /// Narrative revealed so far by the live stream; see
+  /// [SynastryReadingNarrative].
+  final String? streamedText;
+  final bool isStreaming;
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +79,11 @@ class SynastryReadingFull extends StatelessWidget {
               SizedBox(height: AppSpacing.sm),
             ],
           ] else ...[
-            SynastryReadingNarrative(turn: turn),
+            SynastryReadingNarrative(
+              turn: turn,
+              streamedText: streamedText,
+              isStreaming: isStreaming,
+            ),
             if (result != null) ...[
               SizedBox(height: AppSpacing.lg),
               Text(
