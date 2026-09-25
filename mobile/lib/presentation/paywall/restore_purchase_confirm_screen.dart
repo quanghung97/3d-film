@@ -4,7 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/scaffold/app_scaffold.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/wrapper/bloc_loading_dialog.dart';
+import 'package:lifelight/common/wrapper/common_bloc_listener.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -22,7 +22,7 @@ class RestorePurchaseConfirmScreen extends StatelessWidget {
 
     return BlocListener<PaywallBloc, PaywallState>(
       listenWhen: (previous, current) => previous != current,
-      listener: (context, state) => BlocLoadingDialog.handle(
+      listener: (context, state) => CommonBlocListener.handle(
         context: context,
         status: state.purchaseStatus,
         onSuccess: () {

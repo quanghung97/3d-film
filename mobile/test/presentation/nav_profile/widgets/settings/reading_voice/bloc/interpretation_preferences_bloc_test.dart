@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
@@ -17,6 +18,7 @@ void main() {
       InterpretationPreferencesInitial(
         readingVoice: ReadingVoiceEnum.classicJyotishi,
         readingDepth: ReadingDepthEnum.deep,
+        astrologyMode: AstrologyMode.vedic,
       ),
     );
 
@@ -26,7 +28,8 @@ void main() {
         predicate<InterpretationPreferencesState>(
           (state) =>
               state.readingVoice == ReadingVoiceEnum.classicJyotishi &&
-              state.readingDepth == ReadingDepthEnum.deep,
+              state.readingDepth == ReadingDepthEnum.deep &&
+              state.astrologyMode == AstrologyMode.vedic,
         ),
       ),
     );
@@ -60,9 +63,7 @@ void main() {
     addTearDown(bloc.close);
 
     bloc.add(
-      const InterpretationPreferencesReadingDepthChanged(
-        ReadingDepthEnum.deep,
-      ),
+      const InterpretationPreferencesReadingDepthChanged(ReadingDepthEnum.deep),
     );
     await bloc.stream.firstWhere(
       (state) => state.status == AppBlocStatus.success,
@@ -72,6 +73,28 @@ void main() {
     expect(repository.lastReadingDepth, ReadingDepthEnum.deep);
     expect(repository.updateReadingVoiceCallCount, 0);
   });
+
+  test(
+    'changing the astrology mode persists it through the old preferences bloc',
+    () async {
+      final repository = _FakeInterpretationPreferencesRepository();
+      final bloc = InterpretationPreferencesBloc(repository);
+      addTearDown(bloc.close);
+
+      bloc.add(
+        const InterpretationPreferencesEvent.changeAstrologyMode(
+          mode: AstrologyMode.vedic,
+        ),
+      );
+      await bloc.stream.firstWhere(
+        (state) => state.status == AppBlocStatus.success,
+      );
+
+      expect(repository.updateAstrologyModeCallCount, 1);
+      expect(repository.lastAstrologyMode, AstrologyMode.vedic);
+      expect(bloc.state.user, repository.result);
+    },
+  );
 
   test(
     'a failed submission surfaces the ApiException on the shared error field',
@@ -98,8 +121,10 @@ final class _FakeInterpretationPreferencesRepository
   final ApiException? error;
   int updateReadingVoiceCallCount = 0;
   int updateReadingDepthCallCount = 0;
+  int updateAstrologyModeCallCount = 0;
   ReadingVoiceEnum? lastReadingVoice;
   ReadingDepthEnum? lastReadingDepth;
+  AstrologyMode? lastAstrologyMode;
   final UserEntity result = const UserEntity(
     id: 'user-1',
     isNewUser: false,
@@ -111,6 +136,16 @@ final class _FakeInterpretationPreferencesRepository
   Future<UserEntity> updateReadingVoice(ReadingVoiceEnum readingVoice) async {
     updateReadingVoiceCallCount++;
     lastReadingVoice = readingVoice;
+    if (error != null) {
+      throw error!;
+    }
+    return result;
+  }
+
+  @override
+  Future<UserEntity> updateAstrologyMode(AstrologyMode mode) async {
+    updateAstrologyModeCallCount++;
+    lastAstrologyMode = mode;
     if (error != null) {
       throw error!;
     }

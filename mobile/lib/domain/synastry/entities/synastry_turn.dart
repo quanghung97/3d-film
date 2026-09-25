@@ -330,7 +330,7 @@ final class SynastryDashaPoint {
 
   @override
   String toString() =>
-      'SynastryDashaPoint(startDate: $startDate, endDate: $endDate, representativeDate: $representativeDate, mahaLordA: $mahaLordA, antarLordA: $antarLordA, pratyantarLordA: $pratyantarLordA, mahaLordB: $mahaLordB, antarLordB: $antarLordB, pratyantarLordB: $pratyantarLordB, tag: $tag, score: $score, signals: ${signals.toString()}, events: $events)';
+      'SynastryDashaPoint(startDate: $startDate, endDate: $endDate, representativeDate: $representativeDate, mahaLordA: $mahaLordA, antarLordA: $antarLordA, pratyantarLordA: $pratyantarLordA, mahaLordB: $mahaLordB, antarLordB: $antarLordB, pratyantarLordB: $pratyantarLordB, tag: $tag, score: $score, signals: $signals, events: $events)';
 }
 
 final class SynastryDashaSignals {

@@ -2039,6 +2039,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settingsAstrologySystemTitle => 'Astrology System';
+
+  @override
+  String get westernDescription =>
+      'Western astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart';
+
+  @override
+  String get vedicDescription =>
+      'Vedic astrology (Jyotish) focused on Nakshatras, Dashas, life cycles, and the timing of significant themes';
+
+  @override
   String get settingsReadingVoiceTitle => 'Reading Voice';
 
   @override

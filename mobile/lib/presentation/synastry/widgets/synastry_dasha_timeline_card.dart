@@ -118,7 +118,7 @@ class SynastryDashaTimelineCard extends StatelessWidget {
                   activeYearIndex: activeYearIndex,
                   years: years,
                   onPointTap: (point) {
-                    print(point.toString());
+                    //TODO: Handle the tap on a Dasha point, e.g., show details or navigate to another screen.
                   },
                 ),
                 SizedBox(height: AppSpacing.lg),

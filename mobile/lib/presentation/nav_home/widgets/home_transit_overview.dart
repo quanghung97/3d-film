@@ -49,7 +49,7 @@ class HomeTransitOverview extends StatelessWidget {
             HomeTransitRibbon(title: l10n.homeTransitOverviewTitle),
             SizedBox(height: AppSpacing.md),
             if (state.isBusy)
-              const _TransitPlaceholders()
+              const AppCardShimmers()
             else
               for (final event in state.events) ...[
                 HomeTransitCard(
@@ -137,8 +137,8 @@ class HomeTransitOverview extends StatelessWidget {
 
 /// A full section of placeholder rows, sharing one shimmer animation so
 /// they sweep together rather than drifting apart.
-class _TransitPlaceholders extends StatelessWidget {
-  const _TransitPlaceholders();
+class AppCardShimmers extends StatelessWidget {
+  const AppCardShimmers({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -195,7 +195,9 @@ extension on TransitEvent {
     type,
   )) {
     (AstrologyMode.western, TransitEventType.signChange) =>
-      l10n.homeTransitReadingWesternSignChange(sign.displayName(l10n, mode: AstrologyMode.western)),
+      l10n.homeTransitReadingWesternSignChange(
+        sign.displayName(l10n, mode: AstrologyMode.western),
+      ),
     (
       AstrologyMode.western,
       TransitEventType.nakshatraChange ||
@@ -203,7 +205,9 @@ extension on TransitEvent {
           TransitEventType.padaChange ||
           TransitEventType.quarterChange,
     ) =>
-      l10n.homeTransitReadingWesternWithinSign(sign.displayName(l10n, mode: AstrologyMode.western)),
+      l10n.homeTransitReadingWesternWithinSign(
+        sign.displayName(l10n, mode: AstrologyMode.western),
+      ),
     (_, TransitEventType.signChange) => l10n.homeTransitReadingSignChange,
     (
       _,

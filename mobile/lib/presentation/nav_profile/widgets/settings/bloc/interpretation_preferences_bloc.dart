@@ -3,6 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'package:lifelight/domain/user/i_interpretation_preferences_repository.dart';
@@ -25,6 +26,10 @@ class InterpretationPreferencesBloc
     );
     on<InterpretationPreferencesReadingDepthSubmitted>(
       _onReadingDepthSubmitted,
+    );
+    on<InterpretationPreferencesAstrologyModeChanged>(_onAstrologyModeChanged);
+    on<InterpretationPreferencesAstrologyModeSubmitted>(
+      _onAstrologyModeSubmitted,
     );
   }
 
@@ -94,7 +99,36 @@ class InterpretationPreferencesBloc
       state.copyWith(
         readingVoice: event.readingVoice ?? state.readingVoice,
         readingDepth: event.readingDepth ?? state.readingDepth,
+        astrologyMode: event.astrologyMode ?? state.astrologyMode,
       ),
     );
+  }
+
+  void _onAstrologyModeChanged(
+    InterpretationPreferencesAstrologyModeChanged event,
+    Emitter<InterpretationPreferencesState> emit,
+  ) {
+    if (event.mode == state.astrologyMode) {
+      return;
+    }
+
+    emit(state.copyWith(astrologyMode: event.mode));
+
+    add(const InterpretationPreferencesEvent.onAstrologyModeSubmitted());
+  }
+
+  Future<void> _onAstrologyModeSubmitted(
+    InterpretationPreferencesAstrologyModeSubmitted event,
+    Emitter<InterpretationPreferencesState> emit,
+  ) async {
+    emit(state.copyWith(status: AppBlocStatus.loading, error: null));
+
+    try {
+      final result = await _repository.updateAstrologyMode(state.astrologyMode);
+
+      emit(state.copyWith(status: AppBlocStatus.success, user: result));
+    } on ApiException catch (error) {
+      emit(state.copyWith(status: AppBlocStatus.failure, error: error));
+    }
   }
 }

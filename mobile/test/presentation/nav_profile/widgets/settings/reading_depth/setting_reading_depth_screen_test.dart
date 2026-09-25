@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/app_router.dart';
 import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
@@ -152,6 +153,10 @@ final class _FakeInterpretationPreferencesRepository
     implements IInterpretationPreferencesRepository {
   int updateReadingDepthCallCount = 0;
   ReadingDepthEnum? lastReadingDepth;
+
+  @override
+  Future<UserEntity> updateAstrologyMode(AstrologyMode mode) =>
+      throw UnimplementedError();
 
   @override
   Future<UserEntity> updateReadingVoice(ReadingVoiceEnum readingVoice) =>

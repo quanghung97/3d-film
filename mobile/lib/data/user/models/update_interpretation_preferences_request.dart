@@ -1,4 +1,5 @@
 import 'package:lifelight/domain/auth/entities/interpretation_preferences.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'update_interpretation_preferences_request.g.dart';
@@ -11,9 +12,14 @@ class UpdateInterpretationPreferencesRequest {
   @JsonKey(name: 'reading_depth')
   final ReadingDepthEnum? readingDepth;
 
+  /// Optional astrology system sent under `mode` (`western` or `vedic`).
+  @JsonKey(name: 'mode')
+  final AstrologyMode? mode;
+
   UpdateInterpretationPreferencesRequest({
     this.readingVoice,
     this.readingDepth,
+    this.mode,
   });
 
   factory UpdateInterpretationPreferencesRequest.fromJson(

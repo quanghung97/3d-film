@@ -71,6 +71,22 @@ final class SynastryProfile {
   /// an absent wire value to `western`, the server's own default, so this is
   /// never left ambiguous for consumers.
   final AstrologyMode astrologyMode;
+
+  factory SynastryProfile.empty() {
+    return SynastryProfile(
+      id: '',
+      name: '',
+      birthDate: '',
+      birthTime: '',
+      birthCity: '',
+      timezone: '',
+      latitude: 0.0,
+      longitude: 0.0,
+      gender: SynastryProfileGender.other,
+      status: SynastryProfileStatus.draft,
+      createdAt: DateTime.now(),
+    );
+  }
 }
 
 /// Data collected by the one-step creation form.

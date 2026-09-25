@@ -116,8 +116,7 @@ export class UsersController {
   @Patch('me/interpretation-preferences')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary:
-      'Update reading_voice/reading_depth (partial — omitted fields are untouched)',
+    summary: 'Update astrology mode and reading preferences (partial)',
   })
   @ApiResponse({ status: 200, description: 'updated user profile' })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })

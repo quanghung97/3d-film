@@ -16,16 +16,20 @@ class AppDialogBg extends StatelessWidget {
   const AppDialogBg({
     this.isSynastry = false,
     this.isLighter = false,
+    this.isDark = false,
     super.key,
   });
 
   /// Whether to render the lighter variant instead of the normal variant.
   final bool isLighter;
   final bool isSynastry;
+  final bool isDark;
 
   @override
   Widget build(BuildContext context) {
-    final asset = isSynastry
+    final asset = isDark
+        ? Assets.images.dialogBgDark
+        : isSynastry
         ? Assets.images.dialogBgSynastry
         : isLighter
         ? Assets.images.imageDialogBgLighter

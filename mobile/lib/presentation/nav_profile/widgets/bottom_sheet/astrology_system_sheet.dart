@@ -1,0 +1,162 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lifelight/common/widgets/app_dialog_bg.dart';
+import 'package:lifelight/common/widgets/toast/app_toast.dart';
+import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/wrapper/common_bloc_listener.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
+import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/theme/app_gradients.dart';
+import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/core/i18n/l10n.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
+import 'package:lifelight/shared/extensions/string_extensions.dart';
+
+class AstrologySystemBottomSheet extends StatelessWidget {
+  const AstrologySystemBottomSheet({super.key});
+
+  void _onChangeAstrologyMode(
+    BuildContext context,
+    UserEntity user,
+    AstrologyMode mode,
+  ) {
+    if (user.astrologyMode == mode) return;
+
+    context.read<InterpretationPreferencesBloc>().add(
+      InterpretationPreferencesEvent.changeAstrologyMode(mode: mode),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<
+      InterpretationPreferencesBloc,
+      InterpretationPreferencesState
+    >(
+      listenWhen: (p, c) => p.status != c.status,
+      listener: (context, state) => CommonBlocListener.handle(
+        context: context,
+        status: state.status,
+        onSuccess: () {
+          if (state.user case final updatedUser?) {
+            context.read<AuthBloc>().add(
+              AuthEvent.userUpdated(user: updatedUser),
+            );
+          }
+          AppToast.show(message: l10n.updateSuccess);
+          Navigator.of(context).pop();
+        },
+        onFailure: () {
+          AppToast.error(message: state.error.displayErrorWithNull);
+        },
+      ),
+      child: AuthUserWrapper(
+        builder: (context, user) {
+          return Stack(
+            children: [
+              const Positioned.fill(child: AppDialogBg(isDark: true)),
+              Container(
+                padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 24.h),
+                decoration: BoxDecoration(
+                  // gradient: context.appColors.bg.gradient,
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(20.r),
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    40.verticalSpace,
+                    Text(
+                      l10n.settingsAstrologySystemTitle,
+                      style: context.textTheme.body.text2.semibold.copyWith(
+                        color: context.appColors.text.base.white,
+                      ),
+                    ),
+                    32.verticalSpace,
+                    ...AstrologyMode.values.map(
+                      (code) => _AstrologyModeItem(
+                        mode: code,
+                        selected: user.astrologyMode == code,
+                        onTap: () =>
+                            _onChangeAstrologyMode(context, user, code),
+                      ),
+                    ),
+                    24.verticalSpace,
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _AstrologyModeItem extends StatelessWidget {
+  const _AstrologyModeItem({
+    required this.mode,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AstrologyMode mode;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(4.r),
+      child: Container(
+        decoration: BoxDecoration(
+          color: selected ? context.appColors.bg.unactive : Colors.transparent,
+          borderRadius: BorderRadius.circular(4.r),
+        ),
+        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 14.h),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    mode.name.capitalizeFirstLetter,
+                    style: context.textTheme.body.text3.semibold.copyWith(
+                      color: context.appColors.text.base.white,
+                    ),
+                  ),
+                  12.verticalSpace,
+                  Text(
+                    mode.description,
+                    style: context.textTheme.body.text4.copyWith(
+                      color: context.appColors.text.base.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            16.horizontalSpace,
+            if (selected)
+              Container(
+                height: 8.r,
+                width: 8.r,
+                decoration: BoxDecoration(
+                  color: context.appColors.text.base.white,
+                  shape: BoxShape.circle,
+                  gradient: AppGradients.primaryBorder,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,6 +1,7 @@
 import 'package:lifelight/domain/payment/entities/payment_state_snapshot_entity.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/auth/models/responses/auth_user_response.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 
@@ -15,6 +16,7 @@ void main() {
       'name': 'Linh',
       'name_source': 'onboarding',
       'avatar_url': null,
+      'mode': 'vedic',
       'access_mode': null,
       'gender': 'female',
       'sexual_orientation': null,
@@ -59,6 +61,7 @@ void main() {
     expect(user.consentAccepted, isFalse);
     expect(user.sexualOrientation, isNull);
     expect(user.avatarUrl, isNull);
+    expect(user.mode, AstrologyMode.vedic);
   });
 
   test('uses exactly the F02 closed profile and interest values', () {

@@ -1733,6 +1733,12 @@
       }
     }
   },
+  "settingsAstrologySystemTitle": "Hệ thống chiêm tinh",
+  "@settingsAstrologySystemTitle": {
+    "description": "Tiêu đề cho phần chọn hệ thống chiêm tinh trong cài đặt"
+  },
+  "westernDescription": "Chiêm tinh phương Tây, tập trung vào bản sắc cá nhân, cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số",
+  "vedicDescription": "Chiêm tinh Vệ Đà (Jyotish), tập trung vào Nakshatra, Dasha, các chu kỳ cuộc đời và thời điểm những chủ đề quan trọng có xu hướng nổi bật",
   "settingsReadingVoiceTitle": "Giọng đọc",
   "settingsReadingVoicePoeticStoryteller": "Người kể chuyện thi vị",
   "onboardingReadingVoiceArchetypeDescription": "Chọn hình mẫu sẽ dẫn dắt cách diễn giải vũ trụ dành cho bạn",

@@ -5,12 +5,13 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/wrapper/bloc_loading_dialog.dart';
+import 'package:lifelight/common/wrapper/common_bloc_listener.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -51,7 +52,7 @@ class SynastryScreen extends StatelessWidget {
         child: BlocListener<SynastryWorkflowBloc, SynastryWorkflowState>(
           listenWhen: (previous, current) =>
               previous.createProfileStatus != current.createProfileStatus,
-          listener: (listenerContext, state) => BlocLoadingDialog.handle(
+          listener: (listenerContext, state) => CommonBlocListener.handle(
             context: context,
             status: state.createProfileStatus,
             onSuccess: () => Navigator.pop(listenerContext),
@@ -151,11 +152,6 @@ class SynastryScreen extends StatelessWidget {
           return BlocBuilder<SynastryWorkflowBloc, SynastryWorkflowState>(
             buildWhen: (previous, current) => previous != current,
             builder: (context, state) {
-              if (state.status.isLoading && state.profiles.isEmpty) {
-                return const Center(
-                  child: AppCircularProgress(key: SynastryKey.loading),
-                );
-              }
               final wallet = state.wallet;
 
               return ListView(
@@ -178,21 +174,25 @@ class SynastryScreen extends StatelessWidget {
                     onAddPartner: () => _addProfile(context),
                   ),
                   SizedBox(height: AppSpacing.xl),
-                  if (state.profiles.isEmpty)
-                    const KeyedSubtree(
-                      key: SynastryKey.emptyProfiles,
-                      child: SynastryFeaturePanel(),
-                    )
-                  else
-                    // Tapping a saved partner sends their reading straight
-                    // away, the same step saving a new partner performs, so
-                    // the tab needs no goal or CTA of its own.
-                    SynastryProfileList(
-                      state: state,
-                      onSelect: (id) => context
-                          .read<SynastryWorkflowBloc>()
-                          .add(SynastryWorkflowEvent.profileOpened(id)),
-                    ),
+                  if (state.status.isLoading && state.profiles.isEmpty)
+                    const AppCardShimmers()
+                  else ...[
+                    if (state.profiles.isEmpty)
+                      const KeyedSubtree(
+                        key: SynastryKey.emptyProfiles,
+                        child: SynastryFeaturePanel(),
+                      )
+                    else
+                      // Tapping a saved partner sends their reading straight
+                      // away, the same step saving a new partner performs, so
+                      // the tab needs no goal or CTA of its own.
+                      SynastryProfileList(
+                        state: state,
+                        onSelect: (id) => context
+                            .read<SynastryWorkflowBloc>()
+                            .add(SynastryWorkflowEvent.profileOpened(id)),
+                      ),
+                  ],
                 ],
               );
             },

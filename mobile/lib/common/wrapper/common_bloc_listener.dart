@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/loading/app_loading.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 
-class BlocLoadingDialog {
-  const BlocLoadingDialog._();
+class CommonBlocListener {
+  const CommonBlocListener._();
 
   static void handle({
     required BuildContext context,

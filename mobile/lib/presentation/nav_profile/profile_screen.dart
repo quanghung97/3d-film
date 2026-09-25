@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lifelight/app/di/injection.dart';
 import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_bottom_sheet.dart';
 import 'package:lifelight/common/widgets/dialog_bottom_sheet/app_dialog_wrapper.dart';
@@ -15,14 +16,18 @@ import 'package:lifelight/core/bloc/user_profile/user_profile_bloc.dart';
 import 'package:lifelight/core/constants/app_constants.dart';
 import 'package:lifelight/core/i18n/l10n.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
 import 'dart:async';
 
 import 'package:lifelight/presentation/nav_profile/widgets/app_current_version.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/bottom_sheet/astrology_system_sheet.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/bottom_sheet/language_bottom_sheet.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/delete_account_content.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/legals_section.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/logout_confirm_content.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/preferences_section.dart';
+import 'package:lifelight/presentation/nav_profile/widgets/settings/bloc/interpretation_preferences_bloc.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/subscription_wallet_section.dart';
 import 'package:lifelight/presentation/nav_profile/widgets/user_profile_section/user_profile_section.dart';
 import 'package:lifelight/shared/utils/app_utils.dart';
@@ -127,6 +132,9 @@ class ProfileScreen extends StatelessWidget {
                         onLanguagePressed: () {
                           _onLanguagePressed(context);
                         },
+                        onAstrologySystemPressed: () {
+                          _onAstrologySystemPressed(context);
+                        },
                       ),
 
                       24.verticalSpace,
@@ -179,6 +187,23 @@ class ProfileScreen extends StatelessWidget {
 
   void _onReadingDepthPressed(BuildContext context) {
     context.push(Routes.settingReadingDepth);
+  }
+
+  void _onAstrologySystemPressed(BuildContext context) {
+    final user = context.read<AuthBloc>().state.user;
+
+    AppBottomSheet.show(
+      context: context,
+      builder: (context) => BlocProvider(
+        create: (context) => sl<InterpretationPreferencesBloc>()
+          ..add(
+            InterpretationPreferencesEvent.initial(
+              astrologyMode: user?.astrologyMode ?? AstrologyMode.western,
+            ),
+          ),
+        child: const AstrologySystemBottomSheet(),
+      ),
+    );
   }
 
   /// S-07-01 §4a — change the journal PIN.

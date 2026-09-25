@@ -104,6 +104,7 @@ describe('UsersService.getMe', () => {
       name: 'Nguyen Van A',
       nameSource: 'onboarding',
       avatarUrl: null,
+      conversationMode: 'western',
       accessMode: 'journal',
       gender: 'male',
       sexualOrientation: 'heterosexuality',
@@ -161,6 +162,7 @@ describe('UsersService.getMe', () => {
       name: 'Nguyen Van A',
       name_source: 'onboarding',
       avatar_url: null,
+      mode: 'western',
       access_mode: 'journal',
       gender: 'male',
       sexual_orientation: 'heterosexuality',
@@ -235,6 +237,7 @@ describe('UsersService.getMe', () => {
         'name',
         'nameSource',
         'avatarUrl',
+        'conversationMode',
         'accessMode',
         'gender',
         'sexualOrientation',
@@ -267,6 +270,7 @@ describe('UsersService.getMe', () => {
     const user = {
       id: USER_ID,
       language: 'en',
+      conversationMode: 'western',
       onboardingCompleted: true,
       journalAiOptin: true,
     };
@@ -735,6 +739,29 @@ describe('UsersService.updateInterpretationPreferences', () => {
     expect(user.preferredInterpretationLength).toBe('deep');
     expect(result.reading_voice).toBe('poetic_storyteller');
     expect(result.reading_length).toBe('deep');
+    expect(em.flush).toHaveBeenCalled();
+  });
+
+  it('updates the astrology mode and returns it in the user snapshot', async () => {
+    const user: Record<string, unknown> = {
+      id: USER_ID,
+      language: 'en',
+      conversationMode: 'western',
+      onboardingCompleted: true,
+      preferredInterpretationStyle: 'beginner_friendly',
+      preferredInterpretationLength: 'brief',
+    };
+    const { em } = buildEm({
+      findOneImpl: (entity) => (entity === User ? user : null),
+    });
+    const service = await buildService(em);
+
+    const result = await service.updateInterpretationPreferences(USER_ID, {
+      mode: 'vedic',
+    });
+
+    expect(user.conversationMode).toBe('vedic');
+    expect(result.mode).toBe('vedic');
     expect(em.flush).toHaveBeenCalled();
   });
 

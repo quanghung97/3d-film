@@ -1,4 +1,5 @@
 import type { UserNameSource } from '../enums';
+import type { ConversationMode } from '@/modules/conversation/enums';
 
 export type NextRequiredCheckpoint =
   | 'profile'
@@ -20,6 +21,7 @@ export interface CanonicalUserSnapshot {
   name: string | null;
   name_source: UserNameSource | null;
   avatar_url: string | null;
+  mode: ConversationMode;
   access_mode: string | null;
   gender: string | null;
   sexual_orientation: string | null;

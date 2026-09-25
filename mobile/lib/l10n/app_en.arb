@@ -2236,6 +2236,12 @@
       }
     }
   },
+  "settingsAstrologySystemTitle": "Astrology System",
+  "@settingsAstrologySystemTitle": {
+    "description": "Title for the astrology system selection section in settings"
+  },
+  "westernDescription": "Western astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart",
+  "vedicDescription": "Vedic astrology (Jyotish) focused on Nakshatras, Dashas, life cycles, and the timing of significant themes",
   "settingsReadingVoiceTitle": "Reading Voice",
   "settingsReadingVoicePoeticStoryteller": "Poetic Storyteller",
   "onboardingReadingVoiceArchetypeDescription": "Select the archetype that guides your cosmic interpretation",

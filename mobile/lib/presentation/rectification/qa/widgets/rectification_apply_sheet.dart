@@ -7,7 +7,7 @@ import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/wrapper/bloc_loading_dialog.dart';
+import 'package:lifelight/common/wrapper/common_bloc_listener.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -143,7 +143,7 @@ class RectificationApplySheet extends StatelessWidget {
     RectificationQaState state,
     AppLocalizations l10n,
   ) {
-    BlocLoadingDialog.handle(
+    CommonBlocListener.handle(
       context: context,
       status: state.applyStatus,
       onSuccess: () {

@@ -3407,6 +3407,24 @@ abstract class AppLocalizations {
     String content,
   );
 
+  /// Title for the astrology system selection section in settings
+  ///
+  /// In en, this message translates to:
+  /// **'Astrology System'**
+  String get settingsAstrologySystemTitle;
+
+  /// No description provided for @westernDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Western astrology focused on personality, emotions, relationships, and planetary dynamics within the birth chart'**
+  String get westernDescription;
+
+  /// No description provided for @vedicDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Vedic astrology (Jyotish) focused on Nakshatras, Dashas, life cycles, and the timing of significant themes'**
+  String get vedicDescription;
+
   /// No description provided for @settingsReadingVoiceTitle.
   ///
   /// In en, this message translates to:

@@ -12,6 +12,7 @@ import { BirthData } from '@/modules/identity/entities/birth-data.entity';
 import { Consent } from '@/modules/onboarding/entities/consent.entity';
 import { UserOnboarding } from '@/modules/onboarding/entities/user-onboarding.entity';
 import { InterpretationLength } from '@/modules/onboarding/enums';
+import { ConversationMode } from '@/modules/conversation/enums';
 import { User } from '@/modules/users/entities/user.entity';
 import { UserActionStatus } from '../enums';
 import type { UpdateInterpretationPreferencesDto } from '../dto';
@@ -56,6 +57,7 @@ export class UsersService {
           'name',
           'nameSource',
           'avatarUrl',
+          'conversationMode',
           'accessMode',
           'gender',
           'sexualOrientation',
@@ -103,6 +105,7 @@ export class UsersService {
       name: user.name ?? null,
       name_source: user.nameSource ?? null,
       avatar_url: user.avatarUrl ?? null,
+      mode: user.conversationMode ?? ConversationMode.WESTERN,
       access_mode: user.accessMode ?? null,
       gender: user.gender ?? null,
       sexual_orientation: user.sexualOrientation ?? null,
@@ -136,8 +139,9 @@ export class UsersService {
   }
 
   /**
-   * Partial update of `reading_voice`/`reading_depth` (nav_profile settings
-   * screen) — PATCH semantics: a field omitted from `dto` is left untouched.
+   * Partial update of `mode`/`reading_voice`/`reading_depth` (nav_profile
+   * settings screen) — PATCH semantics: a field omitted from `dto` is left
+   * untouched.
    * Reuses onboarding's REQ-ONBD-005 Free-tier cap so this route can't be
    * used to bypass the `reading_depth` paywall enforced on `PATCH
    * /users/me/preferences`.
@@ -159,6 +163,9 @@ export class UsersService {
         userId,
         dto.reading_depth,
       );
+    }
+    if (dto.mode !== undefined) {
+      user.conversationMode = dto.mode;
     }
     await this.em.flush();
 

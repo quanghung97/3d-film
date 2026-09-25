@@ -71,28 +71,27 @@ class SynastryProfileCard extends StatelessWidget {
                           color: colors.text.darkBlue.primary,
                         ),
                       ),
-                      if (turn != null)
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                '${_intentLabel(l10n, turn!.relationshipIntent)} · ',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: metaStyle,
-                              ),
-                            ),
-                            Text(
-                              turn!.status == SynastryTurnStatus.pending
-                                  ? l10n.synastryReadingPendingLabel
-                                  : turn!.createdAt.toLongDate(locale),
-                              key: SynastryKey.profileStatus(profile.id),
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              '${_intentLabel(l10n, turn!.relationshipIntent)} · ',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: metaStyle,
                             ),
-                          ],
-                        ),
+                          ),
+                          Text(
+                            turn!.status == SynastryTurnStatus.pending
+                                ? l10n.synastryReadingPendingLabel
+                                : turn!.createdAt.toLongDate(locale),
+                            key: SynastryKey.profileStatus(profile.id),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: metaStyle,
+                          ),
+                        ],
+                      ),
                     ],
                   ),
                 ),

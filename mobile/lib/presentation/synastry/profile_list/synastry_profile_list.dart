@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -47,7 +48,8 @@ class SynastryProfileList extends StatelessWidget {
               onSelect: () => onSelect(profile.id),
             ),
           ),
-        if (wallet != null && !wallet.canCreateProfile)
+        if (wallet != null && !wallet.canCreateProfile) ...[
+          20.verticalSpace,
           Text(
             wallet.tier == SynastryTier.pro
                 ? l10n.synastryProfileCapPro(wallet.profileCap)
@@ -58,6 +60,7 @@ class SynastryProfileList extends StatelessWidget {
               color: colors.text.base.white,
             ),
           ),
+        ],
       ],
     );
   }

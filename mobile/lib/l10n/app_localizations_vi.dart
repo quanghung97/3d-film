@@ -2047,6 +2047,17 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get settingsAstrologySystemTitle => 'Hệ thống chiêm tinh';
+
+  @override
+  String get westernDescription =>
+      'Chiêm tinh phương Tây, tập trung vào bản sắc cá nhân, cảm xúc, các mối quan hệ và cách các hành tinh tương tác trong lá số';
+
+  @override
+  String get vedicDescription =>
+      'Chiêm tinh Vệ Đà (Jyotish), tập trung vào Nakshatra, Dasha, các chu kỳ cuộc đời và thời điểm những chủ đề quan trọng có xu hướng nổi bật';
+
+  @override
   String get settingsReadingVoiceTitle => 'Giọng đọc';
 
   @override

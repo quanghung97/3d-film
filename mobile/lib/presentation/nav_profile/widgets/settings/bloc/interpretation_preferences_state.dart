@@ -6,6 +6,7 @@ abstract class InterpretationPreferencesState
   const factory InterpretationPreferencesState({
     @Default(ReadingVoiceEnum.beginnerFriendly) ReadingVoiceEnum readingVoice,
     @Default(ReadingDepthEnum.balanced) ReadingDepthEnum readingDepth,
+    @Default(AstrologyMode.western) AstrologyMode astrologyMode,
 
     @Default(AppBlocStatus.initial) AppBlocStatus status,
 
