@@ -108,30 +108,35 @@ void main() {
       expect(resolved.pendingTurn?.id, 't1');
       await bloc.close();
     },
-    timeout: const Timeout(Duration(seconds: 20)),
+    // Two real poll ticks at the widened interval (30s each) plus overhead.
+    timeout: const Timeout(Duration(seconds: 75)),
   );
 
-  test('stops polling once the bloc is closed', () async {
-    final repository = _SynastryRepository();
-    final bloc = SynastryWorkflowBloc(repository);
-    bloc.add(const SynastryWorkflowEvent.started());
-    await bloc.stream.firstWhere((state) => state.status.isSuccess);
+  test(
+    'stops polling once the bloc is closed',
+    () async {
+      final repository = _SynastryRepository();
+      final bloc = SynastryWorkflowBloc(repository);
+      bloc.add(const SynastryWorkflowEvent.started());
+      await bloc.stream.firstWhere((state) => state.status.isSuccess);
 
-    bloc
-      ..add(const SynastryWorkflowEvent.profileSelected('p1'))
-      ..add(
-        const SynastryWorkflowEvent.intentSelected(
-          SynastryRelationshipIntent.love,
-        ),
-      )
-      ..add(const SynastryWorkflowEvent.submissionRequested());
-    await bloc.stream.firstWhere((state) => state.pendingTurn != null);
-    await bloc.close();
+      bloc
+        ..add(const SynastryWorkflowEvent.profileSelected('p1'))
+        ..add(
+          const SynastryWorkflowEvent.intentSelected(
+            SynastryRelationshipIntent.love,
+          ),
+        )
+        ..add(const SynastryWorkflowEvent.submissionRequested());
+      await bloc.stream.firstWhere((state) => state.pendingTurn != null);
+      await bloc.close();
 
-    final callsAtClose = repository.getTurnCalls;
-    await Future<void>.delayed(const Duration(seconds: 4));
-    expect(repository.getTurnCalls, callsAtClose);
-  }, timeout: const Timeout(Duration(seconds: 20)));
+      final callsAtClose = repository.getTurnCalls;
+      await Future<void>.delayed(const Duration(seconds: 4));
+      expect(repository.getTurnCalls, callsAtClose);
+    },
+    timeout: const Timeout(Duration(seconds: 20)),
+  );
 
   test(
     'loads profiles and wallet together, defaulting to western and 3y',

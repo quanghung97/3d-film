@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:injectable/injectable.dart';
@@ -57,8 +58,14 @@ class PushNotificationService {
   /// Initializes FCM: requests authorization and subscribes to token refresh +
   /// foreground messages. Safe to call at bootstrap; never throws.
   Future<void> init() async {
+    // TEMP DEBUG (unconditional — not gated by kDebugMode — remove once the
+    // simulator push issue is diagnosed).
+    debugPrint('🔔 [PushInit] init() starting');
     try {
-      await _requestPermission();
+      final settings = await _requestPermission();
+      debugPrint(
+        '🔔 [PushInit] permission status: ${settings?.authorizationStatus}',
+      );
       _tokenRefreshSub = _messaging.onTokenRefresh.listen(
         _onTokenRefreshed,
         onError: (Object e, StackTrace st) =>
@@ -66,8 +73,10 @@ class PushNotificationService {
       );
       _onMessageSub = FirebaseMessaging.onMessage.listen(
         _onForegroundMessage,
-        onError: (Object e, StackTrace st) =>
-            appTalker.error('FCM onMessage stream error', e, st),
+        onError: (Object e, StackTrace st) {
+          debugPrint('🔔 [PushInit] onMessage STREAM ERROR: $e');
+          appTalker.error('FCM onMessage stream error', e, st);
+        },
       );
       // Tapped while the app was backgrounded.
       _onMessageOpenedSub = FirebaseMessaging.onMessageOpenedApp.listen(
@@ -75,11 +84,20 @@ class PushNotificationService {
         onError: (Object e, StackTrace st) =>
             appTalker.error('FCM onMessageOpenedApp stream error', e, st),
       );
+      debugPrint('🔔 [PushInit] onMessage/onMessageOpenedApp listeners wired');
       // Tapped while the app was terminated: the launch message is delivered
       // once, here, instead of through the stream above.
       final initialMessage = await _messaging.getInitialMessage();
+      if (kDebugMode) {
+        appTalker.debug(
+          '[Push] getInitialMessage: '
+          '${initialMessage == null ? "none (not a cold-start tap)" : initialMessage.data}',
+        );
+      }
       if (initialMessage != null) _routeFromMessage(initialMessage);
+      debugPrint('🔔 [PushInit] init() completed successfully');
     } on Exception catch (e, st) {
+      debugPrint('🔔 [PushInit] init() THREW: $e');
       appTalker.error('Failed to init push notifications', e, st);
     }
   }
@@ -159,11 +177,12 @@ class PushNotificationService {
     }
   }
 
-  Future<void> _requestPermission() async {
+  Future<NotificationSettings?> _requestPermission() async {
     try {
-      await _messaging.requestPermission();
+      return await _messaging.requestPermission();
     } on Exception catch (e, st) {
       appTalker.error('Failed to request FCM permission', e, st);
+      return null;
     }
   }
 
@@ -178,7 +197,16 @@ class PushNotificationService {
   void routeFromMessage(RemoteMessage message) => _routeFromMessage(message);
 
   void _routeFromMessage(RemoteMessage message) {
+    // TEMP DEBUG (unconditional — remove once diagnosed).
+    debugPrint('🔔 [PushRoute] _routeFromMessage fired, data=${message.data}');
     final location = NotificationRouteMapper.locationForPushData(message.data);
+    debugPrint('🔔 [PushRoute] resolved location=$location');
+    if (kDebugMode) {
+      appTalker.debug(
+        '[Push] tapped/launched: data=${message.data} '
+        '-> ${location ?? "no destination for this type"}',
+      );
+    }
     if (location == null) return;
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -189,6 +217,7 @@ class PushNotificationService {
         );
         return;
       }
+      if (kDebugMode) appTalker.debug('[Push] navigating to $location');
       GoRouter.of(context).push(location);
     });
     // A post-frame callback only runs once a frame is actually produced, and
@@ -208,6 +237,17 @@ class PushNotificationService {
       _onForegroundMessage(message);
 
   void _onForegroundMessage(RemoteMessage message) {
+    // TEMP DEBUG (unconditional — remove once diagnosed).
+    debugPrint(
+      '🔔 [PushForeground] _onForegroundMessage FIRED, data=${message.data}, '
+      'notification.title=${message.notification?.title}',
+    );
+    if (kDebugMode) {
+      appTalker.debug(
+        '[Push] foreground (app open): data=${message.data} — this never '
+        'navigates on its own; only a tap (see _routeFromMessage) does',
+      );
+    }
     _showForegroundToast(message);
     _foregroundPushController.add(message.data);
   }
