@@ -74,16 +74,20 @@ describe('TransitNewsService.getLatest', () => {
         { id: 'moon', planet: 'Moon' },
         { id: 'sun', planet: 'Sun' },
       ]),
-      getPanchangaAspects: jest.fn().mockResolvedValue([
-        makeAspect({ aspectingPlanet: 'Moon' }),
-        makeAspect({ aspectedPlanet: 'Moon' }),
-        makeAspect({ aspectingPlanet: 'Mars', aspectedPlanet: 'Venus' }),
-      ]),
+      getPanchangaAspects: jest
+        .fn()
+        .mockResolvedValue([
+          makeAspect({ aspectingPlanet: 'Moon' }),
+          makeAspect({ aspectedPlanet: 'Moon' }),
+          makeAspect({ aspectingPlanet: 'Mars', aspectedPlanet: 'Venus' }),
+        ]),
     });
 
     const res = await service.getLatest('u1');
 
-    expect(vedicRest.getPanchangaEvents.mock.calls[0][0].excludePlanets).toEqual(['Moon']);
+    expect(
+      vedicRest.getPanchangaEvents.mock.calls[0][0].excludePlanets,
+    ).toEqual(['Moon']);
     expect(res.events.map((event) => event.id)).toEqual(['sun']);
     expect(res.aspects).toHaveLength(1);
     expect(res.aspects[0].aspectingPlanet).toBe('Mars');
@@ -92,8 +96,12 @@ describe('TransitNewsService.getLatest', () => {
 
   it('marks a latest feed with only Moon rows as empty', async () => {
     const { service } = await setup(makeUser(), {
-      getPanchangaEvents: jest.fn().mockResolvedValue([{ id: 'moon', planet: 'Moon' }]),
-      getPanchangaAspects: jest.fn().mockResolvedValue([makeAspect({ aspectedPlanet: 'Moon' })]),
+      getPanchangaEvents: jest
+        .fn()
+        .mockResolvedValue([{ id: 'moon', planet: 'Moon' }]),
+      getPanchangaAspects: jest
+        .fn()
+        .mockResolvedValue([makeAspect({ aspectedPlanet: 'Moon' })]),
     });
 
     const res = await service.getLatest('u1');

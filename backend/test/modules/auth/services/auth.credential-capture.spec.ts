@@ -106,9 +106,7 @@ describe('AuthService — provider credential capture', () => {
     users = { getCanonicalSnapshot: jest.fn(() => Promise.resolve({})) };
     credentials = { exchange: jest.fn() };
     sessions = {
-      replaceForLogin: jest.fn(() =>
-        Promise.resolve({ id: 'session-uuid' }),
-      ),
+      replaceForLogin: jest.fn(() => Promise.resolve({ id: 'session-uuid' })),
       issue: jest.fn(() =>
         Promise.resolve({
           id: 'session-uuid',

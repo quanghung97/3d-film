@@ -8145,6 +8145,23 @@
       "name": "synastry_profiles",
       "schema": "public",
       "columns": {
+        "astrology_mode": {
+          "name": "astrology_mode",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": false,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": "'western'",
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
+        },
         "birth_city": {
           "name": "birth_city",
           "type": "text",
@@ -8883,6 +8900,23 @@
           "collation": null,
           "enumItems": [],
           "mappedType": "uuid"
+        },
+        "interpretation_length": {
+          "name": "interpretation_length",
+          "type": "varchar(255)",
+          "unsigned": false,
+          "autoincrement": false,
+          "primary": false,
+          "nullable": true,
+          "unique": false,
+          "length": 255,
+          "precision": null,
+          "scale": null,
+          "default": null,
+          "comment": null,
+          "collation": null,
+          "enumItems": [],
+          "mappedType": "string"
         },
         "profile_id": {
           "name": "profile_id",

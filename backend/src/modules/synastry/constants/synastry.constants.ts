@@ -46,3 +46,8 @@ export const SYNASTRY_STREAM_POLL_INTERVAL_MS = 300;
  * since the client renders a typewriter reveal either way.
  */
 export const SYNASTRY_STREAM_CHUNK_MIN_CHARS = 120;
+
+/** Engine persona fallback when the user's interpretation style is unmapped
+ *  or unresolved — mirrors the engine's own default for unrecognized/empty
+ *  `personaId`. */
+export const SYNASTRY_DEFAULT_PERSONA_ID = 'digital-soulmate';

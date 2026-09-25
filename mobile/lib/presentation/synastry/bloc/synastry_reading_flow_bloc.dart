@@ -31,10 +31,10 @@ part 'synastry_reading_flow_state.dart';
 /// different retry semantics from one turn's reveal.
 ///
 /// The stream is strictly a **presentation** of content the server already
-/// authorized: `open` decides Free-vs-Pro, and the backend refuses to stream a
-/// sealed, locked, or Free turn at all. So nothing here re-derives an
-/// entitlement — [SynastryTurn.contentAccess] stays the only thing F-07 reads
-/// to decide what to render.
+/// authorized to stream: `open` must have transitioned the turn to an opened
+/// state, while the backend still refuses sealed or locked turns. The client
+/// does not use [SynastryTurn.contentAccess] as a stream gate; that projection
+/// remains presentation metadata for the reading screen.
 @injectable
 class SynastryReadingFlowBloc
     extends Bloc<SynastryReadingFlowEvent, SynastryReadingFlowState> {
@@ -137,13 +137,13 @@ class SynastryReadingFlowBloc
     emit(state.copyWith(streamStatus: SynastryStreamStatus.failed));
   }
 
-  /// Subscribes to the narrative, but only when there is one to stream.
+  /// Subscribes to the narrative after an opened turn is returned.
   ///
-  /// A teaser or locked projection carries no streamable content and the
-  /// backend would refuse the request anyway, so skipping it here avoids a
-  /// guaranteed 403 per opening rather than relying on the server to say no.
+  /// `contentAccess` is intentionally not consulted here: teaser projections
+  /// may still have a narrative stream. Lifecycle status remains the local
+  /// guard so sealed, pending, failed, and locked turns do not start a stream.
   void _subscribeToNarrative(SynastryTurn turn) {
-    if (turn.contentAccess != SynastryContentAccess.full) return;
+    if (turn.status != SynastryTurnStatus.answeredOpened) return;
 
     final version = ++_streamVersion;
     _streamSubscription?.cancel();

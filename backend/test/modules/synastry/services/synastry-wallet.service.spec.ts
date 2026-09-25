@@ -217,7 +217,7 @@ describe('SynastryWalletService', () => {
   });
 
   describe('drop lock / repurchase unlock', () => {
-    it('applyDropLock (HIGH-19) keeps the newest `cap` profiles active and locks only the overflow', async () => {
+    it('applyDropLock (REQ-SYNA-007) keeps the OLDEST `cap` profiles active and locks the newest first', async () => {
       const wallet = makeWallet({ contentLocked: false });
       const older: any = {
         id: 'p1',
@@ -232,18 +232,21 @@ describe('SynastryWalletService', () => {
       em.findOne.mockImplementation((e: any) =>
         e === SynastryWallet ? Promise.resolve(wallet) : Promise.resolve(null),
       );
-      em.find.mockImplementation((e: any) =>
-        e === SynastryProfile
-          ? // find() is called ordered newest-first
-            Promise.resolve([newer, older])
-          : Promise.resolve([]),
-      );
-      // Free tier caps at 1 saved profile — only the newest may stay active.
+      // Honour the requested ordering rather than hardcoding one, so this
+      // test fails if the service stops asking for oldest-first.
+      em.find.mockImplementation((e: any, _where: any, opts: any) => {
+        if (e !== SynastryProfile) return Promise.resolve([]);
+        const ascending = opts?.orderBy?.createdAt === 'ASC';
+        return Promise.resolve(ascending ? [older, newer] : [newer, older]);
+      });
+      // Free tier caps at 1 saved profile. REQ-SYNA-007: "khóa profile tạo
+      // mới nhất trước" — the newest is locked first, so the partner the user
+      // has had longest is the one they keep.
       const svc = new SynastryWalletService(em, FREE_READER as any);
       await svc.applyDropLock('u1');
       expect(wallet.contentLocked).toBe(true);
-      expect(newer.status).toBe(SynastryProfileStatus.ACTIVE);
-      expect(older.status).toBe(SynastryProfileStatus.LOCKED);
+      expect(older.status).toBe(SynastryProfileStatus.ACTIVE);
+      expect(newer.status).toBe(SynastryProfileStatus.LOCKED);
     });
 
     it('applyDropLock leaves every profile active when the count is within the cap', async () => {

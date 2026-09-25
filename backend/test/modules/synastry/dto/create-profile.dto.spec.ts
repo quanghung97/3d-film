@@ -26,6 +26,27 @@ describe('CreateProfileDto', () => {
     expect(await errorsFor(validProfile())).toEqual([]);
   });
 
+  it('defaults astrologyMode to western when omitted', async () => {
+    const dto = validProfile();
+
+    expect(dto.astrologyMode).toBe('western');
+    expect(await errorsFor(dto)).toEqual([]);
+  });
+
+  it('accepts an explicit vedic astrologyMode', async () => {
+    const dto = validProfile();
+    dto.astrologyMode = 'vedic';
+
+    expect(await errorsFor(dto)).toEqual([]);
+  });
+
+  it('rejects an unknown astrologyMode', async () => {
+    const dto = validProfile();
+    dto.astrologyMode = 'sidereal';
+
+    expect(await errorsFor(dto)).not.toEqual([]);
+  });
+
   it('requires a partner birth time for a complete Synastry chart', async () => {
     const dto = validProfile();
     delete dto.birthTime;

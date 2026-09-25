@@ -410,6 +410,82 @@ describe('SynastryService', () => {
       );
       expect(result.name).toBe('A');
     });
+
+    it('defaults astrologyMode to western when the caller omits it', async () => {
+      const dto: any = {
+        name: 'A',
+        birthDate: '1990-01-01',
+        birthTime: '08:00:00',
+        birthCity: 'X',
+        timezone: 'UTC',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        gender: 'female',
+      };
+      const result = await service.createProfile('u1', dto);
+      expect(em.create).toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({
+          astrologyMode: SynastryAstrologyMode.WESTERN,
+        }),
+        expect.anything(),
+      );
+      expect(result.astrologyMode).toBe(SynastryAstrologyMode.WESTERN);
+    });
+
+    it('persists and returns an explicit vedic astrologyMode', async () => {
+      const dto: any = {
+        name: 'A',
+        birthDate: '1990-01-01',
+        birthTime: '08:00:00',
+        birthCity: 'X',
+        timezone: 'UTC',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        gender: 'female',
+        astrologyMode: SynastryAstrologyMode.VEDIC,
+      };
+      const result = await service.createProfile('u1', dto);
+      expect(em.create).toHaveBeenCalledWith(
+        SynastryProfile,
+        expect.objectContaining({
+          astrologyMode: SynastryAstrologyMode.VEDIC,
+        }),
+        expect.anything(),
+      );
+      expect(result.astrologyMode).toBe(SynastryAstrologyMode.VEDIC);
+    });
+
+    it('never calls core-vedic — creating a profile is pure persistence', async () => {
+      const dto: any = {
+        name: 'A',
+        birthDate: '1990-01-01',
+        birthTime: '08:00:00',
+        birthCity: 'X',
+        timezone: 'UTC',
+        latitude: 21.0285,
+        longitude: 105.8542,
+        gender: 'female',
+        astrologyMode: SynastryAstrologyMode.VEDIC,
+      };
+      await service.createProfile('u1', dto);
+      expect(vedic.createCompatibility).not.toHaveBeenCalled();
+      expect(vedic.createChart).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('getProfiles', () => {
+    // `astrologyMode` is captured on POST and echoed back per profile; the
+    // list is deliberately never filtered by it, so a caller always sees
+    // every saved partner regardless of the mode it was created under.
+    it('lists every profile the user owns, never filtered by mode', async () => {
+      await service.getProfiles('u1');
+      expect(em.find).toHaveBeenCalledWith(
+        SynastryProfile,
+        { userId: 'u1' },
+        expect.anything(),
+      );
+    });
   });
 
   describe('getTurn', () => {

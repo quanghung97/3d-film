@@ -245,6 +245,7 @@ export class SynastryService {
         longitude: dto.longitude,
         gender: dto.gender,
         sexualOrientation: dto.sexualOrientation,
+        astrologyMode: dto.astrologyMode ?? SynastryAstrologyMode.WESTERN,
       },
       { partial: true },
     );

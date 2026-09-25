@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { EntityManager } from '@mikro-orm/postgresql';
 import { InjectPinoLogger, PinoLogger } from 'nestjs-pino';
+import type { PersonaId } from 'public-vedic-sdk';
 
 import { SqsJob } from '@common/sqs/decorators';
 import { SqsJobHandler } from '@common/sqs/interfaces';
@@ -11,6 +12,10 @@ import { NotificationType } from '@common/enums/notification-type.enum';
 import { VedicGrpcClient } from '@/modules/vedic/services/vedic-grpc-client.service';
 import { NotificationService } from '@/modules/notifications/services/notification.service';
 import { User } from '@/modules/users/entities/user.entity';
+import {
+  InterpretationLength,
+  InterpretationStyle,
+} from '@/modules/onboarding/enums';
 
 import { SynastryWalletService } from '@/modules/synastry/services/synastry-wallet.service';
 import { SynastryWallet } from '@/modules/synastry/entities/synastry-wallet.entity';
@@ -21,6 +26,7 @@ import {
   SynastryTurnStatus,
 } from '@/modules/synastry/enums';
 import {
+  SYNASTRY_DEFAULT_PERSONA_ID,
   SYNASTRY_REPLY_FAILED_TYPE,
   SYNASTRY_STREAM_CHUNK_MIN_CHARS,
 } from '@/modules/synastry/constants';
@@ -64,6 +70,33 @@ export class SynastryReplyJob implements SqsJobHandler {
     @InjectPinoLogger(SynastryReplyJob.name)
     private readonly logger: PinoLogger,
   ) {}
+
+  /**
+   * Maps the onboarding `InterpretationStyle` (underscore-separated) to the
+   * engine's `PersonaId` (hyphen-separated) — NOT a pure underscore→hyphen
+   * swap (`classic_jyotishi` -> `classical-jyotishi`). Mirrors
+   * `ConversationService.personaIdFor`'s exhaustive switch. Falls back to the
+   * engine's own default (`digital-soulmate`) for an unmapped or missing
+   * preference.
+   */
+  private mapPersonaId(style?: InterpretationStyle): PersonaId {
+    switch (style) {
+      case InterpretationStyle.DIGITAL_SOULMATE:
+        return 'digital-soulmate';
+      case InterpretationStyle.BEGINNER_FRIENDLY:
+        return 'beginner-friendly';
+      case InterpretationStyle.POETIC_STORYTELLER:
+        return 'poetic-storyteller';
+      case InterpretationStyle.CLASSIC_JYOTISHI:
+        return 'classical-jyotishi';
+      case InterpretationStyle.PRACTICAL_COACH:
+        return 'practical-coach';
+      case InterpretationStyle.WARM_FRIEND:
+        return 'warm-friend';
+      default:
+        return SYNASTRY_DEFAULT_PERSONA_ID;
+    }
+  }
 
   async handle(payload: SynastryReplyCommand): Promise<void> {
     // Queue handlers have no HTTP request context; every ORM operation must
@@ -120,6 +153,7 @@ export class SynastryReplyJob implements SqsJobHandler {
         mode: turn.astrologyMode as 'vedic' | 'western',
         language,
         windowPreset: turn.dashaWindowPreset,
+        personaId: this.mapPersonaId(user?.preferredInterpretationStyle),
       };
       for await (const ev of this.vedic.compatibilityNarrative(request)) {
         if (ev.kind === 'text_delta') {
@@ -168,6 +202,18 @@ export class SynastryReplyJob implements SqsJobHandler {
 
     // Success — persist the sealed (encrypted at rest) answer.
     turn.resultText = answer;
+    // HIGH-11 mirror (see life-map.service.ts `getOrGenerate`): don't trust
+    // the persisted length preference at face value — re-check the tier HERE,
+    // at generate-time, so a Pro user who chose 'balanced'/'deep' and later
+    // downgraded doesn't keep recording non-brief length off a stale value.
+    // core-vedic's `CompatibilityNarrativeRequest` has no length/verbosity
+    // field, so this is recorded on the turn but never sent upstream.
+    const isPremium = await this.wallet.isPremiumTier(turn.userId);
+    turn.interpretationLength =
+      user?.preferredInterpretationLength !== InterpretationLength.BRIEF &&
+      !isPremium
+        ? InterpretationLength.BRIEF
+        : user?.preferredInterpretationLength;
     // A Free wallet may still read its permitted teaser. Only an entitlement
     // loss recorded by the wallet locks a newly completed turn. Re-read the
     // wallet after streaming so a pending Pro turn is sealed if a downgrade

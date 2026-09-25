@@ -1,6 +1,6 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
-import { SynastryProfileStatus } from '../enums';
+import { SynastryAstrologyMode, SynastryProfileStatus } from '../enums';
 
 /**
  * SYNASTRY_PROFILE — a saved partner (the "B" side of a synastry pairing).
@@ -28,6 +28,8 @@ export class SynastryProfile extends BaseEntity {
   /** Only meaningful when gender is `other`. */
   sexualOrientation?: string; // SynastryProfileOrientation
   status: SynastryProfileStatus = SynastryProfileStatus.ACTIVE;
+  /** Astrology system the profile was captured under (pass-through, no chart is built at save time). */
+  astrologyMode: SynastryAstrologyMode = SynastryAstrologyMode.WESTERN;
 }
 
 export const synastryProfileSchema = new EntitySchema<
@@ -58,6 +60,11 @@ export const synastryProfileSchema = new EntitySchema<
     status: {
       type: 'string',
       default: SynastryProfileStatus.ACTIVE,
+    },
+    astrologyMode: {
+      type: 'string',
+      fieldName: 'astrology_mode',
+      default: SynastryAstrologyMode.WESTERN,
     },
   },
 });

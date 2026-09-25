@@ -166,7 +166,7 @@ export class SynastryController {
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })
   @ApiResponse({
     status: 403,
-    description: 'turn not opened / locked / not a paid tier',
+    description: 'turn not opened / locked',
   })
   @ApiResponse({ status: 404, description: 'turn not found / not owned' })
   async streamTurnEvents(

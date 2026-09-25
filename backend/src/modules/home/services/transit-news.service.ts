@@ -148,7 +148,9 @@ export class TransitNewsService {
     ]);
     // Keep the public latest feed Moon-free even when a partner fails to
     // honor the exclusion or supplies Moon on either side of a Drishti pair.
-    const visibleEvents = events.events.filter((event) => event.planet !== 'Moon');
+    const visibleEvents = events.events.filter(
+      (event) => event.planet !== 'Moon',
+    );
     const visibleAspects = aspects.aspects.filter(
       (aspect) =>
         aspect.aspectingPlanet !== 'Moon' && aspect.aspectedPlanet !== 'Moon',

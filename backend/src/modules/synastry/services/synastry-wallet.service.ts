@@ -241,10 +241,14 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
 
   /**
    * Subscription dropped — lock content (AUTH-003 at the wallet) and lock only
-   * the profiles beyond the (now-dropped) tier's cap, keeping the newest `cap`
-   * profiles active (HIGH-19 — previously locked every profile regardless of
-   * cap, which over-punished a free-tier user who never exceeded their own
-   * 1-profile allowance).
+   * the profiles beyond the (now-dropped) tier's cap (HIGH-19 — this once
+   * locked every profile regardless of cap, over-punishing a free-tier user
+   * who never exceeded their own 1-profile allowance).
+   *
+   * The survivors are the **oldest** `cap` profiles: REQ-SYNA-007 specifies
+   * "khóa profile tạo mới nhất trước" (lock the most recently created first),
+   * so a user keeps the partner they have had longest rather than whichever
+   * they happened to add last before the subscription lapsed.
    */
   async applyDropLock(userId: string): Promise<void> {
     const cap = await this.profileCap(userId);
@@ -305,7 +309,9 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
     const wallet = await this.lockedWallet(tx, userId, SYNASTRY_FREE_TURN_CAP);
     wallet.contentLocked = true;
     const [profiles, turns] = await Promise.all([
-      tx.find(SynastryProfile, { userId }, { orderBy: { createdAt: 'DESC' } }),
+      // Oldest first, so `slice(cap)` leaves the earliest `cap` profiles
+      // active and locks the newest — see the REQ-SYNA-007 note above.
+      tx.find(SynastryProfile, { userId }, { orderBy: { createdAt: 'ASC' } }),
       tx.find(SynastryTurn, {
         userId,
         status: {

@@ -122,7 +122,12 @@ describe('JournalController', () => {
       const expected = { data: [], meta: {} };
       journalService.getEntries.mockResolvedValue(expected);
       const result = await controller.getEntries(USER_ID, query, req, LEASE);
-      expect(journalService.getEntries).toHaveBeenCalledWith(USER_ID, query, SID, LEASE);
+      expect(journalService.getEntries).toHaveBeenCalledWith(
+        USER_ID,
+        query,
+        SID,
+        LEASE,
+      );
       expect(result).toBe(expected);
     });
 
@@ -148,7 +153,12 @@ describe('JournalController', () => {
       query.month = '2026-10';
       const expected = [{ day: '2026-10-19', hasJournal: true }];
       journalService.getCalendarMonth.mockResolvedValue(expected);
-      const result = await controller.getCalendarMonth(USER_ID, query, req, LEASE);
+      const result = await controller.getCalendarMonth(
+        USER_ID,
+        query,
+        req,
+        LEASE,
+      );
       expect(journalService.getCalendarMonth).toHaveBeenCalledWith(
         USER_ID,
         query,
@@ -165,7 +175,12 @@ describe('JournalController', () => {
       const expected = { id: 'e1', body: 'hello' };
       journalService.createEntry.mockResolvedValue(expected);
       const result = await controller.createEntry(USER_ID, dto, req, LEASE);
-      expect(journalService.createEntry).toHaveBeenCalledWith(USER_ID, dto, SID, LEASE);
+      expect(journalService.createEntry).toHaveBeenCalledWith(
+        USER_ID,
+        dto,
+        SID,
+        LEASE,
+      );
       expect(result).toBe(expected);
     });
   });
@@ -175,7 +190,13 @@ describe('JournalController', () => {
       const dto = { body: 'x' };
       const expected = { id: 'e1', body: 'x' };
       journalService.updateEntry.mockResolvedValue(expected);
-      const result = await controller.updateEntry(USER_ID, { id: 'e1' }, dto, req, LEASE);
+      const result = await controller.updateEntry(
+        USER_ID,
+        { id: 'e1' },
+        dto,
+        req,
+        LEASE,
+      );
       expect(journalService.updateEntry).toHaveBeenCalledWith(
         USER_ID,
         'e1',
@@ -190,8 +211,18 @@ describe('JournalController', () => {
   describe('DELETE journal/entries/:id', () => {
     it('delegates to JournalService.deleteEntry with the caller id and id', async () => {
       journalService.deleteEntry.mockResolvedValue({ deleted: true });
-      const result = await controller.deleteEntry(USER_ID, { id: 'e1' }, req, LEASE);
-      expect(journalService.deleteEntry).toHaveBeenCalledWith(USER_ID, 'e1', SID, LEASE);
+      const result = await controller.deleteEntry(
+        USER_ID,
+        { id: 'e1' },
+        req,
+        LEASE,
+      );
+      expect(journalService.deleteEntry).toHaveBeenCalledWith(
+        USER_ID,
+        'e1',
+        SID,
+        LEASE,
+      );
       expect(result).toEqual({ deleted: true });
     });
   });
@@ -201,7 +232,12 @@ describe('JournalController', () => {
       const dto = { enabled: true };
       journalService.setAiOptin.mockResolvedValue({ journalAiOptin: true });
       const result = await controller.setAiOptin(USER_ID, dto, req, LEASE);
-      expect(journalService.setAiOptin).toHaveBeenCalledWith(USER_ID, dto, SID, LEASE);
+      expect(journalService.setAiOptin).toHaveBeenCalledWith(
+        USER_ID,
+        dto,
+        SID,
+        LEASE,
+      );
       expect(result).toEqual({ journalAiOptin: true });
     });
   });

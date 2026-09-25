@@ -88,6 +88,7 @@ describe('Synastry (e2e, F11)', () => {
   async function createProfileFor(
     userId: string,
     token: string,
+    options: Partial<{ astrologyMode: SynastryAstrologyMode }> = {},
   ): Promise<string> {
     const res = await request(app.getHttpServer())
       .post('/api/v1/synastry/profiles')
@@ -101,6 +102,9 @@ describe('Synastry (e2e, F11)', () => {
         latitude: 21.0285,
         longitude: 105.8542,
         gender: SynastryProfileGender.FEMALE,
+        ...(options.astrologyMode
+          ? { astrologyMode: options.astrologyMode }
+          : {}),
       })
       .expect(201);
     return res.body.data.id as string;
@@ -341,6 +345,50 @@ describe('Synastry (e2e, F11)', () => {
       })
       .expect(402);
     expect(over.body.error.code).toBe('QUOTA-001');
+  });
+
+  it('defaults astrologyMode to western when omitted, and echoes an explicit vedic mode', async () => {
+    // The already-seeded free profile (beforeAll) omitted astrologyMode.
+    const list = await request(app.getHttpServer())
+      .get('/api/v1/synastry/profiles')
+      .set('Authorization', `Bearer ${tokens.free}`)
+      .expect(200);
+    expect(list.body.data[0].astrologyMode).toBe(SynastryAstrologyMode.WESTERN);
+
+    const userId = await createUser(orm.em.fork(), 'astro-mode');
+    premiumUserIds.add(userId);
+    const token = (
+      await seedAuthSession(app, orm.em.fork(), {
+        userId,
+        email: `e2e-syn-astro-mode-${STAMP}@example.com`,
+        label: 'e2e-syn-astro-mode',
+      })
+    ).token;
+
+    const westernId = await createProfileFor(userId, token);
+    const vedicId = await createProfileFor(userId, token, {
+      astrologyMode: SynastryAstrologyMode.VEDIC,
+    });
+
+    const all = await request(app.getHttpServer())
+      .get('/api/v1/synastry/profiles')
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(all.body.data.map((p: any) => p.id).sort()).toEqual(
+      [westernId, vedicId].sort(),
+    );
+
+    // ?astrologyMode= filters the list to profiles captured under that mode.
+    const filtered = await request(app.getHttpServer())
+      .get('/api/v1/synastry/profiles')
+      .query({ astrologyMode: SynastryAstrologyMode.VEDIC })
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(filtered.body.data).toHaveLength(1);
+    expect(filtered.body.data[0].id).toBe(vedicId);
+    expect(filtered.body.data[0].astrologyMode).toBe(
+      SynastryAstrologyMode.VEDIC,
+    );
   });
 
   it('requires relationshipIntent and validates profile birthTime', async () => {

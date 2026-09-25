@@ -92,9 +92,7 @@ describe('POST /auth/social contract — user.is_new_user', () => {
     ),
   };
   const sessions = {
-    replaceForLogin: jest.fn(() =>
-      Promise.resolve({ id: 'session-uuid' }),
-    ),
+    replaceForLogin: jest.fn(() => Promise.resolve({ id: 'session-uuid' })),
     issue: jest.fn(() =>
       Promise.resolve({
         id: 'session-uuid',

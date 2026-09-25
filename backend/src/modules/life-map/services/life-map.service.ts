@@ -50,9 +50,7 @@ export interface GetInterpretationArgs {
   language?: string;
 }
 
-type InterpretationTextDeltaHandler = (
-  content: string,
-) => void | Promise<void>;
+type InterpretationTextDeltaHandler = (content: string) => void | Promise<void>;
 
 /**
  * F05 life-map interpretations + AHA_MOMENT (Wave-2).
@@ -171,17 +169,24 @@ export class LifeMapService {
       return cached;
     }
 
-    const content = await this.generateDeepDive({
-      userId,
-      user,
-      topic: DOMAIN_TOPIC_MAP[args.domain],
-      style,
-      length,
-      mode,
-      personaId,
-      language,
-      scopeContext: this.buildScopeContext(args.domain, args.scope, scopeDate),
-    }, onTextDelta);
+    const content = await this.generateDeepDive(
+      {
+        userId,
+        user,
+        topic: DOMAIN_TOPIC_MAP[args.domain],
+        style,
+        length,
+        mode,
+        personaId,
+        language,
+        scopeContext: this.buildScopeContext(
+          args.domain,
+          args.scope,
+          scopeDate,
+        ),
+      },
+      onTextDelta,
+    );
 
     const now = new Date();
     const interpretation = this.em.create(
@@ -444,19 +449,22 @@ export class LifeMapService {
    * the full text. A transport/auth failure throws `JyotishError` out of the
    * `for await…of` loop — mapped to AI-001 here; the caller writes NO row.
    */
-  private async generateDeepDive(params: {
-    userId: string;
-    user: User;
-    topic: string;
-    style: string;
-    length: string;
-    mode: LifeMapMode;
-    /** Personal-agent voice; defaults to LIFE_MAP_PERSONA_ID. */
-    personaId?: PersonaId;
-    /** LLM response language; defaults to the user profile language. */
-    language?: string;
-    scopeContext?: string;
-  }, onTextDelta?: InterpretationTextDeltaHandler): Promise<string> {
+  private async generateDeepDive(
+    params: {
+      userId: string;
+      user: User;
+      topic: string;
+      style: string;
+      length: string;
+      mode: LifeMapMode;
+      /** Personal-agent voice; defaults to LIFE_MAP_PERSONA_ID. */
+      personaId?: PersonaId;
+      /** LLM response language; defaults to the user profile language. */
+      language?: string;
+      scopeContext?: string;
+    },
+    onTextDelta?: InterpretationTextDeltaHandler,
+  ): Promise<string> {
     const { userId, user, topic, mode, personaId, language, scopeContext } =
       params;
 

@@ -84,7 +84,10 @@ describe('SynastryController', () => {
     expect(synastry.createProfile).toHaveBeenCalledWith('u1', dto);
   });
 
-  it('GET /synastry/profiles delegates to getProfiles', async () => {
+  // The list takes no query parameters at all: `astrologyMode` is captured on
+  // POST and echoed back per profile, and the list always returns every saved
+  // partner. Asserting the exact call shape keeps a filter from creeping back.
+  it('GET /synastry/profiles delegates with the user id alone', async () => {
     await controller.getProfiles('u1');
     expect(synastry.getProfiles).toHaveBeenCalledWith('u1');
   });

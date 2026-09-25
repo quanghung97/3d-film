@@ -704,7 +704,8 @@ export class StoreClaimService {
       await this.synastryTransition.apply(tx, {
         previousOwnerId,
         previousEntitling,
-        nextOwnerId: this.ownerId(lineage.currentOwnerUserId) ?? projection.userId,
+        nextOwnerId:
+          this.ownerId(lineage.currentOwnerUserId) ?? projection.userId,
         nextEntitling: snapshot.isEntitling === true,
       });
     }

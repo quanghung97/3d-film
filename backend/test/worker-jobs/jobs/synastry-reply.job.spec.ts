@@ -9,6 +9,10 @@ import { SYNASTRY_STREAM_CHUNK_MIN_CHARS } from '@/modules/synastry/constants';
 import { SynastryWallet } from '@/modules/synastry/entities/synastry-wallet.entity';
 import { SynastryTurnStatus } from '@/modules/synastry/enums';
 import { User } from '@/modules/users/entities/user.entity';
+import {
+  InterpretationLength,
+  InterpretationStyle,
+} from '@/modules/onboarding/enums';
 
 function narrativeStream(events: object[]) {
   return {
@@ -46,6 +50,7 @@ describe('SynastryReplyJob', () => {
     jest.clearAllMocks();
     wallet = {
       refund: jest.fn().mockResolvedValue(undefined),
+      isPremiumTier: jest.fn().mockResolvedValue(true),
     };
     notifications = { sendToUser: jest.fn().mockResolvedValue(undefined) };
     outbox = { enqueue: jest.fn() };
@@ -114,6 +119,176 @@ describe('SynastryReplyJob', () => {
     expect(
       JSON.stringify(notifications.sendToUser.mock.calls[0][0]),
     ).not.toContain('Hello world');
+  });
+
+  it('sends personaId mapped from the user\'s interpretation style, mode/language unchanged', async () => {
+    const turn: any = {
+      id: 't1',
+      userId: 'u1',
+      walletId: 'w1',
+      status: SynastryTurnStatus.PENDING,
+      compatibilityId: 'comp-1',
+      astrologyMode: 'vedic',
+      dashaWindowPreset: '7y',
+    };
+    const user: any = {
+      id: 'u1',
+      language: 'en',
+      preferredInterpretationStyle: InterpretationStyle.CLASSIC_JYOTISHI,
+    };
+    const em = makeEm(turn, user, { id: 'w1', contentLocked: false });
+    const vedic = {
+      compatibilityNarrative: jest
+        .fn()
+        .mockReturnValue(
+          narrativeStream([{ kind: 'text_delta', event: { content: 'Hi' } }]),
+        ),
+    };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(vedic.compatibilityNarrative).toHaveBeenCalledWith(
+      expect.objectContaining({
+        compatibilityId: 'comp-1',
+        mode: 'vedic',
+        language: 'en',
+        windowPreset: '7y',
+        // classic_jyotishi is NOT a pure underscore→hyphen swap.
+        personaId: 'classical-jyotishi',
+      }),
+    );
+  });
+
+  it.each([
+    [InterpretationStyle.DIGITAL_SOULMATE, 'digital-soulmate'],
+    [InterpretationStyle.BEGINNER_FRIENDLY, 'beginner-friendly'],
+    [InterpretationStyle.POETIC_STORYTELLER, 'poetic-storyteller'],
+    [InterpretationStyle.CLASSIC_JYOTISHI, 'classical-jyotishi'],
+    [InterpretationStyle.PRACTICAL_COACH, 'practical-coach'],
+    [InterpretationStyle.WARM_FRIEND, 'warm-friend'],
+  ])(
+    'maps every InterpretationStyle exhaustively: %s -> %s',
+    async (style, expectedPersonaId) => {
+      const turn: any = {
+        id: 't1',
+        userId: 'u1',
+        walletId: 'w1',
+        status: SynastryTurnStatus.PENDING,
+        compatibilityId: 'comp-1',
+        astrologyMode: 'vedic',
+      };
+      const user: any = {
+        id: 'u1',
+        language: 'en',
+        preferredInterpretationStyle: style,
+      };
+      const em = makeEm(turn, user, { id: 'w1', contentLocked: false });
+      const vedic = {
+        compatibilityNarrative: jest
+          .fn()
+          .mockReturnValue(
+            narrativeStream([
+              { kind: 'text_delta', event: { content: 'Hi' } },
+            ]),
+          ),
+      };
+
+      await build(em, vedic).handle({ turnId: 't1' });
+
+      expect(vedic.compatibilityNarrative).toHaveBeenCalledWith(
+        expect.objectContaining({ personaId: expectedPersonaId }),
+      );
+    },
+  );
+
+  it('falls back to digital-soulmate when the interpretation style is unmapped/missing', async () => {
+    const turn: any = {
+      id: 't1',
+      userId: 'u1',
+      walletId: 'w1',
+      status: SynastryTurnStatus.PENDING,
+      compatibilityId: 'comp-1',
+      astrologyMode: 'vedic',
+    };
+    // No preferredInterpretationStyle set (e.g. user not found / not yet onboarded).
+    const user: any = { id: 'u1', language: 'en' };
+    const em = makeEm(turn, user, { id: 'w1', contentLocked: false });
+    const vedic = {
+      compatibilityNarrative: jest
+        .fn()
+        .mockReturnValue(
+          narrativeStream([{ kind: 'text_delta', event: { content: 'Hi' } }]),
+        ),
+    };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(vedic.compatibilityNarrative).toHaveBeenCalledWith(
+      expect.objectContaining({ personaId: 'digital-soulmate' }),
+    );
+  });
+
+  it('clamps a Free-tier user\'s length preference to BRIEF at generate-time (HIGH-11 mirror)', async () => {
+    const turn: any = {
+      id: 't1',
+      userId: 'u1',
+      walletId: 'w1',
+      status: SynastryTurnStatus.PENDING,
+      compatibilityId: 'comp-1',
+      astrologyMode: 'vedic',
+    };
+    const user: any = {
+      id: 'u1',
+      language: 'en',
+      preferredInterpretationLength: InterpretationLength.DEEP,
+    };
+    wallet.isPremiumTier.mockResolvedValue(false);
+    const em = makeEm(turn, user, { id: 'w1', contentLocked: false });
+    const vedic = {
+      compatibilityNarrative: jest
+        .fn()
+        .mockReturnValue(
+          narrativeStream([{ kind: 'text_delta', event: { content: 'Hi' } }]),
+        ),
+    };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(wallet.isPremiumTier).toHaveBeenCalledWith('u1');
+    expect(turn.interpretationLength).toBe(InterpretationLength.BRIEF);
+    // The length is recorded but never sent — the SDK has no field for it.
+    expect(vedic.compatibilityNarrative.mock.calls[0][0]).not.toHaveProperty(
+      'responseLength',
+    );
+  });
+
+  it('a Pro user keeps their requested length preference', async () => {
+    const turn: any = {
+      id: 't1',
+      userId: 'u1',
+      walletId: 'w1',
+      status: SynastryTurnStatus.PENDING,
+      compatibilityId: 'comp-1',
+      astrologyMode: 'vedic',
+    };
+    const user: any = {
+      id: 'u1',
+      language: 'en',
+      preferredInterpretationLength: InterpretationLength.DEEP,
+    };
+    wallet.isPremiumTier.mockResolvedValue(true);
+    const em = makeEm(turn, user, { id: 'w1', contentLocked: false });
+    const vedic = {
+      compatibilityNarrative: jest
+        .fn()
+        .mockReturnValue(
+          narrativeStream([{ kind: 'text_delta', event: { content: 'Hi' } }]),
+        ),
+    };
+
+    await build(em, vedic).handle({ turnId: 't1' });
+
+    expect(turn.interpretationLength).toBe(InterpretationLength.DEEP);
   });
 
   it('success after a Pro entitlement drop persists the answer as locked', async () => {

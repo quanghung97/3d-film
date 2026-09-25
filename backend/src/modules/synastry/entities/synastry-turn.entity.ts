@@ -1,6 +1,7 @@
 import { EntitySchema } from '@mikro-orm/core';
 import { BaseEntity, baseEntitySchema } from '@common/entities';
 import { EncryptedType } from '@common/database/encrypted.type';
+import { InterpretationLength } from '@/modules/onboarding/enums';
 import {
   SynastryAstrologyMode,
   SynastryDashaWindowPreset,
@@ -45,6 +46,13 @@ export class SynastryTurn extends BaseEntity {
   envelopeOpenedAt?: Date;
   /** Hides all historical reading content after a Pro entitlement loss. */
   contentLocked: boolean = false;
+  /**
+   * The interpretation length resolved (and tier-clamped, mirroring
+   * life-map's HIGH-11 generate-time re-check) when the reply job ran.
+   * Recorded for future use — core-vedic's `CompatibilityNarrativeRequest`
+   * has no length/verbosity field today, so this is never sent upstream.
+   */
+  interpretationLength?: InterpretationLength;
 }
 
 export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
@@ -109,6 +117,11 @@ export const synastryTurnSchema = new EntitySchema<SynastryTurn, BaseEntity>({
       type: 'boolean',
       default: false,
       fieldName: 'content_locked',
+    },
+    interpretationLength: {
+      type: 'string',
+      nullable: true,
+      fieldName: 'interpretation_length',
     },
   },
 });
