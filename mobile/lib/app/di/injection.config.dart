@@ -188,6 +188,9 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i313.AppLanguageBloc>(
       () => _i313.AppLanguageBloc(gh<_i571.SecureStore>()),
     );
+    gh.lazySingleton<_i191.InstallationId>(
+      () => _i191.InstallationId(gh<_i571.SecureStore>()),
+    );
     gh.lazySingleton<_i361.Dio>(
       () => networkModule.mainDio(
         gh<_i571.SecureStore>(),

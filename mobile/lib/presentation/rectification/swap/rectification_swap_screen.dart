@@ -67,6 +67,13 @@ class RectificationSwapScreen extends StatelessWidget {
               key: RectificationKey.swapScreen,
               title: l10n.rectificationScreenTitle,
               paddingAppBar: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              onBack: () {
+                if (context.canPop()) {
+                  context.pop();
+                } else {
+                  context.go(Routes.home);
+                }
+              },
               body: Stack(
                 children: [
                   Positioned.fill(

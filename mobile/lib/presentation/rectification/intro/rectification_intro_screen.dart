@@ -48,8 +48,7 @@ class RectificationIntroScreen extends StatelessWidget {
                   child: AppButton(
                     buttonKey: RectificationKey.introStartButton,
                     label: l10n.rectificationIntroStartButton,
-                    onPressed: () =>
-                        context.push(Routes.rectificationScreening),
+                    onPressed: () => context.go(Routes.rectificationScreening),
                   ),
                 ),
               ],

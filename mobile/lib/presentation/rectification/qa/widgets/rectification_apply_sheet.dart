@@ -7,7 +7,7 @@ import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/common/widgets/button/app_button.dart';
 import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/common/widgets/toast/app_toast.dart';
-import 'package:lifelight/common/widgets/toast/app_toast_type.dart';
+import 'package:lifelight/common/wrapper/bloc_loading_dialog.dart';
 import 'package:lifelight/core/bloc/app_bloc_status.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
@@ -143,21 +143,16 @@ class RectificationApplySheet extends StatelessWidget {
     RectificationQaState state,
     AppLocalizations l10n,
   ) {
-    switch (state.applyStatus) {
-      case AppBlocStatus.success:
-        Navigator.of(context).pop();
-        AppToast.show(message: l10n.rectificationApplyToastSuccess);
-        context.go(Routes.rectificationSwap);
-      case AppBlocStatus.failure:
-        AppToast.show(
-          message: state.error.displayErrorWithNull,
-          type: AppToastType.error,
-        );
-      case AppBlocStatus.initial:
-      case AppBlocStatus.loading:
-      case AppBlocStatus.refreshing:
-        break;
-    }
+    BlocLoadingDialog.handle(
+      context: context,
+      status: state.applyStatus,
+      onSuccess: () {
+        AppToast.show(message: l10n.updateSuccess);
+        context.pushReplacement(Routes.rectificationSwap);
+      },
+      onFailure: () =>
+          AppToast.error(message: state.error.displayErrorWithNull),
+    );
   }
 }
 

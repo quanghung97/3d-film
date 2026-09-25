@@ -100,6 +100,7 @@ class AppScaffold extends StatelessWidget {
     this.trailing,
     this.paddingAll,
     this.paddingAppBar,
+    this.onBack,
     this.hasAppBar = true,
     this.showGlowSpot = false,
     super.key,
@@ -121,6 +122,8 @@ class AppScaffold extends StatelessWidget {
 
   final bool showGlowSpot;
   final bool hasAppBar;
+
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context) {
@@ -157,6 +160,7 @@ class AppScaffold extends StatelessWidget {
                         title: title,
                         description: subtitle,
                         trailing: trailing,
+                        onBack: onBack,
                         titleStyle:
                             titleTextStyle ??
                             context.textTheme.body.text1.medium.copyWith(

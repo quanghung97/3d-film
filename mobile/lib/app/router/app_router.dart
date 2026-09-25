@@ -167,9 +167,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) {
             BlocProvider<NotificationBadgeCubit>(
               create: (_) => sl<NotificationBadgeCubit>()..load(),
             ),
-            BlocProvider<JournalGateBloc>(
-              create: (_) => sl<JournalGateBloc>(),
-            ),
+            BlocProvider<JournalGateBloc>(create: (_) => sl<JournalGateBloc>()),
             BlocProvider<JournalListBloc>(create: (_) => sl<JournalListBloc>()),
             BlocProvider<InterpretationDeepDiveBloc>(
               create: (_) => sl<InterpretationDeepDiveBloc>(),
