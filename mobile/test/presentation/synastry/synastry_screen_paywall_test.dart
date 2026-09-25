@@ -8,6 +8,7 @@ import 'package:lifelight/app/router/routes.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/data/core/api_response.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -25,6 +26,8 @@ import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/addre
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
+
+import 'support/synastry_auth_bloc.dart';
 
 /// F-04/F-10 wiring: a way to the paywall for an exhausted turn pool and a
 /// reached Free profile cap, and differentiated affordances for the tab's
@@ -330,6 +333,7 @@ Future<void> _mount(WidgetTester tester, _Repository repository) async {
         routerConfig: router,
         builder: (context, child) => MultiBlocProvider(
           providers: [
+            BlocProvider<AuthBloc>(create: (_) => SynastryAuthBloc()),
             BlocProvider<SynastryWorkflowBloc>.value(value: bloc),
             BlocProvider<AddressSearchBloc>.value(value: search),
           ],

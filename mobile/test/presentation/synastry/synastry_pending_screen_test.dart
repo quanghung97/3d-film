@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_bar_wrapper_key.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -19,17 +22,19 @@ import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
 
+import 'support/synastry_auth_bloc.dart';
+
 /// F-05: the full-screen "pending" view pushed once a reading is accepted.
 void main() {
   testWidgets('an accepted submission opens the pending screen', (
     tester,
   ) async {
     final harness = await _submit(tester);
-    addTearDown(harness.bloc.close);
-    addTearDown(harness.search.close);
 
     expect(find.byKey(SynastryKey.pendingScreen), findsOneWidget);
     expect(find.byKey(SynastryKey.pendingTitle), findsOneWidget);
+
+    harness.stopPolling();
   });
 
   testWidgets('the pending screen shows no reading content', (tester) async {
@@ -37,8 +42,6 @@ void main() {
       tester,
       resultText: 'SECRET REVEAL: 87% compatible',
     );
-    addTearDown(harness.bloc.close);
-    addTearDown(harness.search.close);
 
     expect(find.byKey(SynastryKey.pendingScreen), findsOneWidget);
     expect(
@@ -46,12 +49,12 @@ void main() {
       findsNothing,
       reason: 'F-06 owns the reveal; the pending view shows progress only',
     );
+
+    harness.stopPolling();
   });
 
   testWidgets('tapping back dismisses the pending screen', (tester) async {
     final harness = await _submit(tester);
-    addTearDown(harness.bloc.close);
-    addTearDown(harness.search.close);
 
     // The back affordance is `AppScaffold`'s shared top bar, not a
     // feature-local button, so it carries the common key.
@@ -62,25 +65,29 @@ void main() {
 
     expect(find.byKey(SynastryKey.pendingScreen), findsNothing);
     expect(find.byKey(SynastryKey.screen), findsOneWidget);
+
+    harness.stopPolling();
   });
 
   testWidgets(
     'the pending screen dismisses itself once the turn is no longer pending',
     (tester) async {
       final harness = await _submit(tester);
-      addTearDown(harness.bloc.close);
-      addTearDown(harness.search.close);
       expect(
         find.byKey(SynastryKey.pendingScreen),
         findsOneWidget,
         reason: 'the dismiss has nothing to prove without the screen open',
       );
 
+      // The workflow bloc polls the accepted turn on a periodic timer, so
+      // `pumpAndSettle` never quiesces here — pump in bounded steps instead.
       harness.bloc.add(const SynastryWorkflowEvent.submissionHandled());
-      await tester.pumpAndSettle();
+      await _pumpUntilPopped(tester);
 
       expect(find.byKey(SynastryKey.pendingScreen), findsNothing);
       expect(find.byKey(SynastryKey.screen), findsOneWidget);
+
+      harness.stopPolling();
     },
   );
 }
@@ -89,6 +96,15 @@ class _Harness {
   _Harness(this.bloc, this.search);
   final SynastryWorkflowBloc bloc;
   final AddressSearchBloc search;
+
+  /// Ends the accepted turn's status poll.
+  ///
+  /// An accepted submission leaves the workflow bloc polling on a periodic
+  /// timer, and `flutter_test` fails a test that finishes with one pending.
+  /// The teardown is too late — that check runs first — so each test stops it
+  /// once it has made its assertions.
+  void stopPolling() =>
+      bloc.add(const SynastryWorkflowEvent.submissionHandled());
 }
 
 /// Pumps in bounded steps until [SynastryKey.pendingScreen] leaves the tree
@@ -113,6 +129,12 @@ Future<_Harness> _submit(WidgetTester tester, {String? resultText}) async {
     ..resultText = resultText;
   final bloc = SynastryWorkflowBloc(repository);
   final search = AddressSearchBloc(_BirthPlaces());
+  // Closing a bloc under a live tree never completes here, so the teardown
+  // drops them without awaiting it.
+  addTearDown(() {
+    unawaited(bloc.close());
+    unawaited(search.close());
+  });
   await tester.pumpWidget(_harness(bloc, search));
   bloc.add(const SynastryWorkflowEvent.started());
   await tester.pumpAndSettle();
@@ -148,6 +170,7 @@ Widget _harness(SynastryWorkflowBloc bloc, AddressSearchBloc search) =>
         supportedLocales: AppLocalizations.supportedLocales,
         home: MultiBlocProvider(
           providers: [
+            BlocProvider<AuthBloc>(create: (_) => SynastryAuthBloc()),
             BlocProvider<SynastryWorkflowBloc>.value(value: bloc),
             BlocProvider<AddressSearchBloc>.value(value: search),
           ],
@@ -218,7 +241,17 @@ final class _SynastryRepository implements ISynastryRepository {
       throw UnimplementedError();
 
   @override
-  Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();
+  Future<SynastryTurn> getTurn(String turnId) async => SynastryTurn(
+    id: turnId,
+    profileId: 'p1',
+    relationshipIntent: SynastryRelationshipIntent.love,
+    astrologyMode: AstrologyMode.western,
+    dashaWindowPreset: SynastryWindowPreset.threeYears,
+    // Still generating: these tests are about the pending view itself, so the
+    // poll must not resolve it out from under them.
+    status: SynastryTurnStatus.pending,
+    createdAt: DateTime.utc(2026, 9, 23),
+  );
 
   @override
   Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();

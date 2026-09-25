@@ -7,9 +7,11 @@ import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/address_search_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
+import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/profile_sheet/synastry_profile_sheet.dart';
 
 void main() {
@@ -182,8 +184,15 @@ Widget _harness(
     locale: const Locale('en'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
-    home: BlocProvider.value(
-      value: search,
+    // The sheet listens to `SynastryWorkflowBloc` for the save outcome, so it
+    // needs one in scope even though these tests drive the form alone.
+    home: MultiBlocProvider(
+      providers: [
+        BlocProvider<AddressSearchBloc>.value(value: search),
+        BlocProvider<SynastryWorkflowBloc>(
+          create: (_) => SynastryWorkflowBloc(_InertSynastryRepository()),
+        ),
+      ],
       child: Scaffold(body: SynastryProfileSheet(onSave: onSave)),
     ),
   ),
@@ -202,4 +211,12 @@ final class _BirthPlaces implements IBirthPlaceRepository {
       timezone: 'Europe/Paris',
     ),
   ];
+}
+
+/// The sheet never reaches the repository in these tests — it reports its
+/// result through `onSave`, and the workflow bloc is only present so the
+/// sheet's listener can resolve.
+final class _InertSynastryRepository implements ISynastryRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

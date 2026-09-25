@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -17,6 +18,8 @@ import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/addre
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
+
+import 'support/synastry_auth_bloc.dart';
 
 /// Flow F frames F-01 (empty), F-03 (saved partners) and F-04 (ready).
 void main() {
@@ -227,6 +230,7 @@ Future<void> _mount(WidgetTester tester, _Repository repository) async {
         supportedLocales: AppLocalizations.supportedLocales,
         home: MultiBlocProvider(
           providers: [
+            BlocProvider<AuthBloc>(create: (_) => SynastryAuthBloc()),
             BlocProvider.value(value: bloc),
             BlocProvider.value(value: search),
           ],

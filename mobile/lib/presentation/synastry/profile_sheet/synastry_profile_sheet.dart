@@ -113,6 +113,7 @@ class SynastryProfileSheet extends StatelessWidget {
                 final form = context.read<CreateSynastryProfileBloc>();
 
                 return ConstrainedBox(
+                  key: SynastryKey.profileSheet,
                   constraints: BoxConstraints(
                     maxHeight: MediaQuery.of(context).size.height * 0.9,
                     minHeight: MediaQuery.of(context).size.height * 0.5,

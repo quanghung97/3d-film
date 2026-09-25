@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/widgets/synastry_avatar.dart';
 import 'package:lifelight/presentation/synastry/chart_pair/synastry_chart_pair.dart';
+
+import '../support/synastry_auth_bloc.dart';
 
 /// Both cells of the F-01 chart pair are the same ornate disc; only their
 /// contents differ. A filled cell that is sized differently from an empty one
@@ -92,11 +96,17 @@ Future<void> _pump(
         locale: const Locale('en'),
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: SynastryChartPair(
-            partner: partner,
-            canAddPartner: true,
-            onAddPartner: () {},
+        // `SynastryChartPair` reads the signed-in user through
+        // `AuthUserWrapper` to label "your chart", so the harness supplies the
+        // `AuthBloc` the app provides at its root.
+        home: BlocProvider<AuthBloc>(
+          create: (_) => SynastryAuthBloc(),
+          child: Scaffold(
+            body: SynastryChartPair(
+              partner: partner,
+              canAddPartner: true,
+              onAddPartner: () {},
+            ),
           ),
         ),
       ),

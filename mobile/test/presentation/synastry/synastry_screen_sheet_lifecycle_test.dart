@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/network/api_exception.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -20,6 +21,8 @@ import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/addre
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
+
+import 'support/synastry_auth_bloc.dart';
 
 /// The one-step sheet must survive a failed save so the filled-in birth data
 /// is not lost, and close only once the API confirmed the new partner.
@@ -114,6 +117,7 @@ Widget _harness(SynastryWorkflowBloc bloc, AddressSearchBloc search) =>
         supportedLocales: AppLocalizations.supportedLocales,
         home: MultiBlocProvider(
           providers: [
+            BlocProvider<AuthBloc>(create: (_) => SynastryAuthBloc()),
             BlocProvider.value(value: bloc),
             BlocProvider.value(value: search),
           ],

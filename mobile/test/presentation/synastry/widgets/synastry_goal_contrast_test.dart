@@ -4,6 +4,7 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_chip_key.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
@@ -19,6 +20,8 @@ import 'package:lifelight/presentation/onboarding/bloc/address_search_bloc/addre
 import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_screen.dart';
+
+import '../support/synastry_auth_bloc.dart';
 
 /// The goal chips sit on the tab's dark background, where Figma gives them
 /// white (unselected) and gold (selected) labels. The chip's own default is
@@ -43,6 +46,7 @@ void main() {
           supportedLocales: AppLocalizations.supportedLocales,
           home: MultiBlocProvider(
             providers: [
+              BlocProvider<AuthBloc>(create: (_) => SynastryAuthBloc()),
               BlocProvider.value(value: bloc),
               BlocProvider.value(value: search),
             ],
