@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:lifelight/common/widgets/app_bar_wrapper.dart';
+import 'package:lifelight/common/widgets/notification_badge.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
 import 'package:lifelight/domain/auth/entities/user_entity.dart';
@@ -40,10 +41,10 @@ class HomeHeader extends StatelessWidget {
               : l10n.homeGreeting(user!.name!),
           description: _birthDetails(context),
 
-          // trailing: NotificationBadge(
-          //   onNotificationTap: onNotificationTap,
-          //   hasUnreadNotifications: hasUnreadNotifications,
-          // ),
+          trailing: NotificationBadge(
+            onNotificationTap: onNotificationTap,
+            hasUnreadNotifications: hasUnreadNotifications,
+          ),
         );
       },
     );

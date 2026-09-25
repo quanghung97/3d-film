@@ -15,6 +15,7 @@ import 'package:lifelight/domain/auth/entities/access_mode.dart';
 import 'package:lifelight/domain/onboarding/entities/onboarding_options.dart';
 import 'package:lifelight/presentation/nav_home/bloc/home_transit_bloc/home_transit_bloc.dart';
 import 'package:lifelight/presentation/nav_home/bloc/interpretation_deep_dive/interpretation_deep_dive_bloc.dart';
+import 'package:lifelight/presentation/notification/cubit/notification_badge_cubit.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_header.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_rectification_cta.dart';
 import 'package:lifelight/presentation/nav_home/widgets/home_transit_overview.dart';
@@ -26,6 +27,15 @@ import 'package:lifelight/l10n/app_localizations.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
+
+  /// Opens the notification center and reloads the unread badge once the
+  /// user returns — reading it there may have changed what is still unread,
+  /// and the shell's cubit only loaded it once, at Home's own composition.
+  Future<void> _onNotificationTap(BuildContext context) async {
+    await context.push<void>(Routes.notifications);
+    if (!context.mounted) return;
+    context.read<NotificationBadgeCubit>().load();
+  }
 
   Future<void> _onRefresh(BuildContext context) async {
     final transitBloc = context.read<HomeTransitBloc>();
@@ -68,8 +78,7 @@ class HomeScreen extends StatelessWidget {
             children: [
               HomeHeader(
                 user: user,
-                onNotificationTap: () =>
-                    context.push<void>(Routes.notifications),
+                onNotificationTap: () => _onNotificationTap(context),
               ),
 
               Expanded(

@@ -342,19 +342,80 @@ void main() {
     );
   });
 
-  testWidgets('keeps the unread count off the header while the bell is '
-      'withdrawn', (tester) async {
-    // `HomeHeader` deliberately comments its `NotificationBadge` trailing out,
-    // so the bell and its marker are absent by product decision rather than by
-    // accident. The cubit still loads the count — this pins that a positive
-    // count does not resurrect the UI, and fails loudly if the bell returns
-    // without this spec being revisited.
+  testWidgets('shows the notification bell with a badge when unread exist', (
+    tester,
+  ) async {
     _setViewport(tester);
     await tester.pumpWidget(_harness(const HomePageView(), unreadCount: 1));
     await tester.pump();
 
+    expect(find.byKey(HomeKey.notificationButton), findsOneWidget);
+    expect(find.byKey(HomeKey.notificationBadge), findsOneWidget);
+  });
+
+  testWidgets('hides the badge dot once there is nothing unread', (
+    tester,
+  ) async {
+    _setViewport(tester);
+    await tester.pumpWidget(_harness(const HomePageView()));
+    await tester.pump();
+
+    expect(find.byKey(HomeKey.notificationButton), findsOneWidget);
     expect(find.byKey(HomeKey.notificationBadge), findsNothing);
-    expect(find.byKey(HomeKey.notificationButton), findsNothing);
+  });
+
+  testWidgets(
+    'reloads the unread badge after returning from the notification screen',
+    (tester) async {
+      final repository = _CountingNotificationRepository(1);
+      final router = _notificationRouter();
+      addTearDown(router.dispose);
+
+      await tester.pumpWidget(
+        _routedHarness(router, notificationRepository: repository),
+      );
+      await tester.pumpAndSettle();
+      expect(repository.callCount, 1, reason: 'the shell loads it once');
+
+      await tester.tap(find.byKey(HomeKey.notificationButton));
+      await tester.pumpAndSettle();
+      expect(find.byKey(_notificationsScreenKey), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+
+      expect(
+        repository.callCount,
+        2,
+        reason:
+            'returning from the notice board may have changed what is '
+            'unread',
+      );
+    },
+  );
+
+  testWidgets('reloads the unread badge when the app resumes', (tester) async {
+    _setViewport(tester);
+    final repository = _CountingNotificationRepository(1);
+    await tester.pumpWidget(
+      _harness(const HomePageView(), notificationRepository: repository),
+    );
+    await tester.pump();
+    expect(repository.callCount, 1, reason: 'the shell loads it once');
+
+    // Backgrounding first: the resume handler only reacts to a resume that
+    // follows an actual background, matching the journal lease guard beside
+    // it (see `didChangeAppLifecycleState`).
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    expect(
+      repository.callCount,
+      2,
+      reason: 'a push may have arrived while the app was backgrounded',
+    );
   });
 
   for (final destination in AppBottomNavDestination.values.skip(1)) {
@@ -650,6 +711,7 @@ Widget _harness(
   UserEntity? user,
   IInterpretationRepository? interpretationRepository,
   IJournalRepository? journalRepository,
+  INotificationRepository? notificationRepository,
 }) => ScreenUtilPlusInit(
   designSize: const Size(390, 844),
   builder: (context, _) => MaterialApp(
@@ -674,7 +736,8 @@ Widget _harness(
           create: (_) => testAppLanguageBloc(),
           child: BlocProvider<NotificationBadgeCubit>(
             create: (_) => NotificationBadgeCubit(
-              _EmptyNotificationRepository(unreadCount),
+              notificationRepository ??
+                  _EmptyNotificationRepository(unreadCount),
             )..load(),
             // The journal tab's in-tab shell reads both of these from the same
             // ancestor position `HomePageView`'s ShellRoute provides them in
@@ -696,7 +759,8 @@ Widget _harness(
               ],
               child: BlocProvider<InterpretationDeepDiveBloc>(
                 create: (_) => InterpretationDeepDiveBloc(
-                  interpretationRepository ?? _NoReadingInterpretationRepository(),
+                  interpretationRepository ??
+                      _NoReadingInterpretationRepository(),
                 ),
                 child: child,
               ),
@@ -740,38 +804,60 @@ GoRouter _rectificationRouter() => GoRouter(
   ],
 );
 
+const _notificationsScreenKey = ValueKey<String>('test.notificationsScreen');
+
+/// Home plus the real notification-center route, for the bell's own
+/// navigate-and-reload behavior.
+GoRouter _notificationRouter() => GoRouter(
+  navigatorKey: rootNavigatorKey,
+  initialLocation: '/home',
+  routes: [
+    GoRoute(
+      path: '/home',
+      builder: (context, state) => const Scaffold(body: HomeScreen()),
+    ),
+    GoRoute(
+      path: Routes.notifications,
+      builder: (context, state) => const Scaffold(key: _notificationsScreenKey),
+    ),
+  ],
+);
+
 /// Routed variant of [_harness] for the tabs that navigate away from Home.
-Widget _routedHarness(GoRouter router, {PaymentPlan plan = PaymentPlan.pro}) =>
-    ScreenUtilPlusInit(
-      designSize: const Size(390, 844),
-      builder: (context, _) => MaterialApp.router(
-        theme: AppTheme.western,
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        routerConfig: router,
-        // The CTA compares the plan the app believes in against the one baked
-        // into a cached recommendation, so this harness has to state it.
-        builder: (context, child) => BlocProvider<AuthBloc>(
-          create: (_) => TestAuthBloc(
-            paymentState: PaymentStateSnapshotEntity(
-              entitlement: PaymentEntitlementEntity(plan: plan),
-            ),
-          ),
-          child: BlocProvider<HomeTransitBloc>(
-            create: (_) =>
-                sl<HomeTransitBloc>()
-                  ..add(const HomeTransitEvent.started(AstrologyMode.western)),
-            child: BlocProvider<NotificationBadgeCubit>(
-              create: (_) =>
-                  NotificationBadgeCubit(_EmptyNotificationRepository(0))
-                    ..load(),
-              child: child ?? const SizedBox.shrink(),
-            ),
-          ),
+Widget _routedHarness(
+  GoRouter router, {
+  PaymentPlan plan = PaymentPlan.pro,
+  INotificationRepository? notificationRepository,
+}) => ScreenUtilPlusInit(
+  designSize: const Size(390, 844),
+  builder: (context, _) => MaterialApp.router(
+    theme: AppTheme.western,
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    routerConfig: router,
+    // The CTA compares the plan the app believes in against the one baked
+    // into a cached recommendation, so this harness has to state it.
+    builder: (context, child) => BlocProvider<AuthBloc>(
+      create: (_) => TestAuthBloc(
+        paymentState: PaymentStateSnapshotEntity(
+          entitlement: PaymentEntitlementEntity(plan: plan),
         ),
       ),
-    );
+      child: BlocProvider<HomeTransitBloc>(
+        create: (_) =>
+            sl<HomeTransitBloc>()
+              ..add(const HomeTransitEvent.started(AstrologyMode.western)),
+        child: BlocProvider<NotificationBadgeCubit>(
+          create: (_) => NotificationBadgeCubit(
+            notificationRepository ?? _EmptyNotificationRepository(0),
+          )..load(),
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
+    ),
+  ),
+);
 
 final class _NoReadingInterpretationRepository
     implements IInterpretationRepository {
@@ -850,6 +936,32 @@ final class _EmptyNotificationRepository
 
   @override
   Future<int> getUnreadCount() async => _unreadCount;
+
+  @override
+  Future<NotificationPageEntity> getFeed({
+    int page = 1,
+    int limit = INotificationRepository.defaultPageSize,
+  }) => throw UnimplementedError();
+
+  @override
+  Future<void> markRead(String notificationId) => throw UnimplementedError();
+}
+
+/// Counts every [getUnreadCount] call, so a test can assert the badge was
+/// reloaded — not just that it loaded once at shell creation.
+final class _CountingNotificationRepository
+    with NoopDeviceTokenRegistration
+    implements INotificationRepository {
+  _CountingNotificationRepository(this._unreadCount);
+
+  final int _unreadCount;
+  int callCount = 0;
+
+  @override
+  Future<int> getUnreadCount() async {
+    callCount++;
+    return _unreadCount;
+  }
 
   @override
   Future<NotificationPageEntity> getFeed({
