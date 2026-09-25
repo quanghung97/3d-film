@@ -197,6 +197,36 @@ class _SynastryApi implements SynastryApi {
   }
 
   @override
+  Future<ApiResponse<SynastryTurnResponse>> getTurn(String turnId) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{};
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<ApiResponse<SynastryTurnResponse>>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/synastry/${turnId}',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, dynamic>>(_options);
+    late ApiResponse<SynastryTurnResponse> _value;
+    try {
+      _value = ApiResponse<SynastryTurnResponse>.fromJson(
+        _result.data!,
+        (json) => SynastryTurnResponse.fromJson(json as Map<String, dynamic>),
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<ApiResponse<SynastryTurnResponse>> openTurn(String turnId) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};

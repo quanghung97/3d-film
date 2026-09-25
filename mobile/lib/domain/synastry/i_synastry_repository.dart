@@ -20,5 +20,9 @@ abstract interface class ISynastryRepository {
     AstrologyMode astrologyMode = AstrologyMode.western,
     SynastryWindowPreset windowPreset = SynastryWindowPreset.threeYears,
   });
+  /// Reads one turn without opening it — the poll target the pending view
+  /// uses to learn a queued reading has been answered. Never carries reading
+  /// content: revealing that is [openTurn]'s job.
+  Future<SynastryTurn> getTurn(String turnId);
   Future<SynastryTurn> openTurn(String turnId);
 }

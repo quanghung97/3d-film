@@ -274,5 +274,8 @@ final class _SynastryRepository implements ISynastryRepository {
   }) => throw UnimplementedError();
 
   @override
+  Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();
+
+  @override
   Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();
 }

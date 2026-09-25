@@ -24,4 +24,8 @@ sealed class SynastryWorkflowEvent with _$SynastryWorkflowEvent {
   ) = SynastryWorkflowProfileCreated;
   const factory SynastryWorkflowEvent.submissionHandled() =
       SynastryWorkflowSubmissionHandled;
+
+  /// One tick of the accepted turn's status poll (see the bloc's timer).
+  const factory SynastryWorkflowEvent.pendingTurnPolled() =
+      SynastryWorkflowPendingTurnPolled;
 }

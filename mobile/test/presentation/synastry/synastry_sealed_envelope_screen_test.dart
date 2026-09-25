@@ -257,6 +257,9 @@ final class _Repository implements ISynastryRepository {
   void stopFailing() => _error = null;
 
   @override
+  Future<SynastryTurn> getTurn(String turnId) => throw UnimplementedError();
+
+  @override
   Future<SynastryTurn> openTurn(String turnId) async {
     openCalls.add(turnId);
     if (_error case final error?) throw error;

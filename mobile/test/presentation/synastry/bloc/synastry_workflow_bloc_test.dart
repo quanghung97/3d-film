@@ -12,6 +12,67 @@ import 'package:lifelight/presentation/synastry/bloc/synastry_workflow_bloc.dart
 
 void main() {
   test(
+    'polls the accepted turn and clears it once the reading is answered',
+    () async {
+      final repository = _SynastryRepository();
+      final answered = SynastryTurn(
+        id: 't1',
+        profileId: 'p1',
+        relationshipIntent: SynastryRelationshipIntent.love,
+        astrologyMode: AstrologyMode.western,
+        dashaWindowPreset: SynastryWindowPreset.threeYears,
+        status: SynastryTurnStatus.answeredSealed,
+        createdAt: DateTime.utc(2026, 9, 23),
+      );
+      // Still pending on the first poll, answered on the second.
+      repository.getTurnResults = [repository.turn, answered];
+      final bloc = SynastryWorkflowBloc(repository);
+      bloc.add(const SynastryWorkflowEvent.started());
+      await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+      bloc
+        ..add(const SynastryWorkflowEvent.profileSelected('p1'))
+        ..add(
+          const SynastryWorkflowEvent.intentSelected(
+            SynastryRelationshipIntent.love,
+          ),
+        )
+        ..add(const SynastryWorkflowEvent.submissionRequested());
+
+      final resolved = await bloc.stream.firstWhere(
+        (state) => state.pendingTurn?.status == SynastryTurnStatus.answeredSealed,
+      );
+
+      expect(repository.getTurnCalls, greaterThanOrEqualTo(2));
+      expect(resolved.pendingTurn?.id, 't1');
+      await bloc.close();
+    },
+    timeout: const Timeout(Duration(seconds: 20)),
+  );
+
+  test('stops polling once the bloc is closed', () async {
+    final repository = _SynastryRepository();
+    final bloc = SynastryWorkflowBloc(repository);
+    bloc.add(const SynastryWorkflowEvent.started());
+    await bloc.stream.firstWhere((state) => state.status.isSuccess);
+
+    bloc
+      ..add(const SynastryWorkflowEvent.profileSelected('p1'))
+      ..add(
+        const SynastryWorkflowEvent.intentSelected(
+          SynastryRelationshipIntent.love,
+        ),
+      )
+      ..add(const SynastryWorkflowEvent.submissionRequested());
+    await bloc.stream.firstWhere((state) => state.pendingTurn != null);
+    await bloc.close();
+
+    final callsAtClose = repository.getTurnCalls;
+    await Future<void>.delayed(const Duration(seconds: 4));
+    expect(repository.getTurnCalls, callsAtClose);
+  }, timeout: const Timeout(Duration(seconds: 20)));
+
+  test(
     'loads profiles and wallet together, defaulting to western and 3y',
     () async {
       final repository = _SynastryRepository();
@@ -94,6 +155,8 @@ void main() {
 
 final class _SynastryRepository implements ISynastryRepository {
   int submitCalls = 0;
+  int getTurnCalls = 0;
+  List<SynastryTurn>? getTurnResults;
   Future<SynastryTurn>? submitFuture;
   Future<List<SynastryProfile>>? firstProfiles;
   SynastryRelationshipIntent? lastIntent;
@@ -165,6 +228,14 @@ final class _SynastryRepository implements ISynastryRepository {
   @override
   Future<SynastryTurnPage> getTurns({int page = 1, int limit = 20}) =>
       throw UnimplementedError();
+  @override
+  Future<SynastryTurn> getTurn(String turnId) async {
+    getTurnCalls++;
+    final queued = getTurnResults;
+    if (queued != null && queued.isNotEmpty) return queued.removeAt(0);
+    return turn;
+  }
+
   @override
   Future<SynastryTurn> openTurn(String turnId) => throw UnimplementedError();
 }

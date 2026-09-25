@@ -56,7 +56,7 @@ extension SynastryWorkflowEventPatterns on SynastryWorkflowEvent {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SynastryWorkflowStarted value)?  started,TResult Function( SynastryWorkflowRefreshed value)?  refreshed,TResult Function( SynastryWorkflowProfileSelected value)?  profileSelected,TResult Function( SynastryWorkflowIntentSelected value)?  intentSelected,TResult Function( SynastryWorkflowWindowSelected value)?  windowSelected,TResult Function( SynastryWorkflowModeSelected value)?  modeSelected,TResult Function( SynastryWorkflowSubmissionRequested value)?  submissionRequested,TResult Function( SynastryWorkflowProfileCreated value)?  profileCreated,TResult Function( SynastryWorkflowSubmissionHandled value)?  submissionHandled,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SynastryWorkflowStarted value)?  started,TResult Function( SynastryWorkflowRefreshed value)?  refreshed,TResult Function( SynastryWorkflowProfileSelected value)?  profileSelected,TResult Function( SynastryWorkflowIntentSelected value)?  intentSelected,TResult Function( SynastryWorkflowWindowSelected value)?  windowSelected,TResult Function( SynastryWorkflowModeSelected value)?  modeSelected,TResult Function( SynastryWorkflowSubmissionRequested value)?  submissionRequested,TResult Function( SynastryWorkflowProfileCreated value)?  profileCreated,TResult Function( SynastryWorkflowSubmissionHandled value)?  submissionHandled,TResult Function( SynastryWorkflowPendingTurnPolled value)?  pendingTurnPolled,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SynastryWorkflowStarted() when started != null:
@@ -68,7 +68,8 @@ return windowSelected(_that);case SynastryWorkflowModeSelected() when modeSelect
 return modeSelected(_that);case SynastryWorkflowSubmissionRequested() when submissionRequested != null:
 return submissionRequested(_that);case SynastryWorkflowProfileCreated() when profileCreated != null:
 return profileCreated(_that);case SynastryWorkflowSubmissionHandled() when submissionHandled != null:
-return submissionHandled(_that);case _:
+return submissionHandled(_that);case SynastryWorkflowPendingTurnPolled() when pendingTurnPolled != null:
+return pendingTurnPolled(_that);case _:
   return orElse();
 
 }
@@ -86,7 +87,7 @@ return submissionHandled(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SynastryWorkflowStarted value)  started,required TResult Function( SynastryWorkflowRefreshed value)  refreshed,required TResult Function( SynastryWorkflowProfileSelected value)  profileSelected,required TResult Function( SynastryWorkflowIntentSelected value)  intentSelected,required TResult Function( SynastryWorkflowWindowSelected value)  windowSelected,required TResult Function( SynastryWorkflowModeSelected value)  modeSelected,required TResult Function( SynastryWorkflowSubmissionRequested value)  submissionRequested,required TResult Function( SynastryWorkflowProfileCreated value)  profileCreated,required TResult Function( SynastryWorkflowSubmissionHandled value)  submissionHandled,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SynastryWorkflowStarted value)  started,required TResult Function( SynastryWorkflowRefreshed value)  refreshed,required TResult Function( SynastryWorkflowProfileSelected value)  profileSelected,required TResult Function( SynastryWorkflowIntentSelected value)  intentSelected,required TResult Function( SynastryWorkflowWindowSelected value)  windowSelected,required TResult Function( SynastryWorkflowModeSelected value)  modeSelected,required TResult Function( SynastryWorkflowSubmissionRequested value)  submissionRequested,required TResult Function( SynastryWorkflowProfileCreated value)  profileCreated,required TResult Function( SynastryWorkflowSubmissionHandled value)  submissionHandled,required TResult Function( SynastryWorkflowPendingTurnPolled value)  pendingTurnPolled,}){
 final _that = this;
 switch (_that) {
 case SynastryWorkflowStarted():
@@ -98,7 +99,8 @@ return windowSelected(_that);case SynastryWorkflowModeSelected():
 return modeSelected(_that);case SynastryWorkflowSubmissionRequested():
 return submissionRequested(_that);case SynastryWorkflowProfileCreated():
 return profileCreated(_that);case SynastryWorkflowSubmissionHandled():
-return submissionHandled(_that);}
+return submissionHandled(_that);case SynastryWorkflowPendingTurnPolled():
+return pendingTurnPolled(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -112,7 +114,7 @@ return submissionHandled(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SynastryWorkflowStarted value)?  started,TResult? Function( SynastryWorkflowRefreshed value)?  refreshed,TResult? Function( SynastryWorkflowProfileSelected value)?  profileSelected,TResult? Function( SynastryWorkflowIntentSelected value)?  intentSelected,TResult? Function( SynastryWorkflowWindowSelected value)?  windowSelected,TResult? Function( SynastryWorkflowModeSelected value)?  modeSelected,TResult? Function( SynastryWorkflowSubmissionRequested value)?  submissionRequested,TResult? Function( SynastryWorkflowProfileCreated value)?  profileCreated,TResult? Function( SynastryWorkflowSubmissionHandled value)?  submissionHandled,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SynastryWorkflowStarted value)?  started,TResult? Function( SynastryWorkflowRefreshed value)?  refreshed,TResult? Function( SynastryWorkflowProfileSelected value)?  profileSelected,TResult? Function( SynastryWorkflowIntentSelected value)?  intentSelected,TResult? Function( SynastryWorkflowWindowSelected value)?  windowSelected,TResult? Function( SynastryWorkflowModeSelected value)?  modeSelected,TResult? Function( SynastryWorkflowSubmissionRequested value)?  submissionRequested,TResult? Function( SynastryWorkflowProfileCreated value)?  profileCreated,TResult? Function( SynastryWorkflowSubmissionHandled value)?  submissionHandled,TResult? Function( SynastryWorkflowPendingTurnPolled value)?  pendingTurnPolled,}){
 final _that = this;
 switch (_that) {
 case SynastryWorkflowStarted() when started != null:
@@ -124,7 +126,8 @@ return windowSelected(_that);case SynastryWorkflowModeSelected() when modeSelect
 return modeSelected(_that);case SynastryWorkflowSubmissionRequested() when submissionRequested != null:
 return submissionRequested(_that);case SynastryWorkflowProfileCreated() when profileCreated != null:
 return profileCreated(_that);case SynastryWorkflowSubmissionHandled() when submissionHandled != null:
-return submissionHandled(_that);case _:
+return submissionHandled(_that);case SynastryWorkflowPendingTurnPolled() when pendingTurnPolled != null:
+return pendingTurnPolled(_that);case _:
   return null;
 
 }
@@ -141,7 +144,7 @@ return submissionHandled(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,TResult Function( String profileId)?  profileSelected,TResult Function( SynastryRelationshipIntent intent)?  intentSelected,TResult Function( SynastryWindowPreset windowPreset,  CreateSynastryProfile? input)?  windowSelected,TResult Function( AstrologyMode astrologyMode)?  modeSelected,TResult Function()?  submissionRequested,TResult Function( CreateSynastryProfile input)?  profileCreated,TResult Function()?  submissionHandled,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  started,TResult Function()?  refreshed,TResult Function( String profileId)?  profileSelected,TResult Function( SynastryRelationshipIntent intent)?  intentSelected,TResult Function( SynastryWindowPreset windowPreset,  CreateSynastryProfile? input)?  windowSelected,TResult Function( AstrologyMode astrologyMode)?  modeSelected,TResult Function()?  submissionRequested,TResult Function( CreateSynastryProfile input)?  profileCreated,TResult Function()?  submissionHandled,TResult Function()?  pendingTurnPolled,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SynastryWorkflowStarted() when started != null:
 return started();case SynastryWorkflowRefreshed() when refreshed != null:
@@ -152,7 +155,8 @@ return windowSelected(_that.windowPreset,_that.input);case SynastryWorkflowModeS
 return modeSelected(_that.astrologyMode);case SynastryWorkflowSubmissionRequested() when submissionRequested != null:
 return submissionRequested();case SynastryWorkflowProfileCreated() when profileCreated != null:
 return profileCreated(_that.input);case SynastryWorkflowSubmissionHandled() when submissionHandled != null:
-return submissionHandled();case _:
+return submissionHandled();case SynastryWorkflowPendingTurnPolled() when pendingTurnPolled != null:
+return pendingTurnPolled();case _:
   return orElse();
 
 }
@@ -170,7 +174,7 @@ return submissionHandled();case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,required TResult Function( String profileId)  profileSelected,required TResult Function( SynastryRelationshipIntent intent)  intentSelected,required TResult Function( SynastryWindowPreset windowPreset,  CreateSynastryProfile? input)  windowSelected,required TResult Function( AstrologyMode astrologyMode)  modeSelected,required TResult Function()  submissionRequested,required TResult Function( CreateSynastryProfile input)  profileCreated,required TResult Function()  submissionHandled,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  started,required TResult Function()  refreshed,required TResult Function( String profileId)  profileSelected,required TResult Function( SynastryRelationshipIntent intent)  intentSelected,required TResult Function( SynastryWindowPreset windowPreset,  CreateSynastryProfile? input)  windowSelected,required TResult Function( AstrologyMode astrologyMode)  modeSelected,required TResult Function()  submissionRequested,required TResult Function( CreateSynastryProfile input)  profileCreated,required TResult Function()  submissionHandled,required TResult Function()  pendingTurnPolled,}) {final _that = this;
 switch (_that) {
 case SynastryWorkflowStarted():
 return started();case SynastryWorkflowRefreshed():
@@ -181,7 +185,8 @@ return windowSelected(_that.windowPreset,_that.input);case SynastryWorkflowModeS
 return modeSelected(_that.astrologyMode);case SynastryWorkflowSubmissionRequested():
 return submissionRequested();case SynastryWorkflowProfileCreated():
 return profileCreated(_that.input);case SynastryWorkflowSubmissionHandled():
-return submissionHandled();}
+return submissionHandled();case SynastryWorkflowPendingTurnPolled():
+return pendingTurnPolled();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -195,7 +200,7 @@ return submissionHandled();}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,TResult? Function( String profileId)?  profileSelected,TResult? Function( SynastryRelationshipIntent intent)?  intentSelected,TResult? Function( SynastryWindowPreset windowPreset,  CreateSynastryProfile? input)?  windowSelected,TResult? Function( AstrologyMode astrologyMode)?  modeSelected,TResult? Function()?  submissionRequested,TResult? Function( CreateSynastryProfile input)?  profileCreated,TResult? Function()?  submissionHandled,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  started,TResult? Function()?  refreshed,TResult? Function( String profileId)?  profileSelected,TResult? Function( SynastryRelationshipIntent intent)?  intentSelected,TResult? Function( SynastryWindowPreset windowPreset,  CreateSynastryProfile? input)?  windowSelected,TResult? Function( AstrologyMode astrologyMode)?  modeSelected,TResult? Function()?  submissionRequested,TResult? Function( CreateSynastryProfile input)?  profileCreated,TResult? Function()?  submissionHandled,TResult? Function()?  pendingTurnPolled,}) {final _that = this;
 switch (_that) {
 case SynastryWorkflowStarted() when started != null:
 return started();case SynastryWorkflowRefreshed() when refreshed != null:
@@ -206,7 +211,8 @@ return windowSelected(_that.windowPreset,_that.input);case SynastryWorkflowModeS
 return modeSelected(_that.astrologyMode);case SynastryWorkflowSubmissionRequested() when submissionRequested != null:
 return submissionRequested();case SynastryWorkflowProfileCreated() when profileCreated != null:
 return profileCreated(_that.input);case SynastryWorkflowSubmissionHandled() when submissionHandled != null:
-return submissionHandled();case _:
+return submissionHandled();case SynastryWorkflowPendingTurnPolled() when pendingTurnPolled != null:
+return pendingTurnPolled();case _:
   return null;
 
 }
@@ -676,6 +682,38 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'SynastryWorkflowEvent.submissionHandled()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SynastryWorkflowPendingTurnPolled implements SynastryWorkflowEvent {
+  const SynastryWorkflowPendingTurnPolled();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryWorkflowPendingTurnPolled);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SynastryWorkflowEvent.pendingTurnPolled()';
 }
 
 

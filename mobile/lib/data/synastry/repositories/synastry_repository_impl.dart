@@ -93,6 +93,15 @@ class SynastryRepositoryImpl implements ISynastryRepository {
   }
 
   @override
+  Future<SynastryTurn> getTurn(String turnId) async {
+    try {
+      return (await _api.getTurn(turnId)).requireData().toEntity();
+    } catch (error, stackTrace) {
+      throw ApiException.error(error, stackTrace);
+    }
+  }
+
+  @override
   Future<SynastryTurn> openTurn(String turnId) async {
     try {
       return (await _api.openTurn(turnId)).requireData().toEntity();

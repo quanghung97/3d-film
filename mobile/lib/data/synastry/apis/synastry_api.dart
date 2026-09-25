@@ -39,6 +39,9 @@ abstract class SynastryApi {
     @Body() CreateSynastryTurnRequest request,
   );
 
+  @GET('/synastry/{id}')
+  Future<ApiResponse<SynastryTurnResponse>> getTurn(@Path('id') String turnId);
+
   @POST('/synastry/{id}/open')
   Future<ApiResponse<SynastryTurnResponse>> openTurn(@Path('id') String turnId);
 }
