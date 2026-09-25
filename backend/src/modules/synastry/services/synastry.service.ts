@@ -104,8 +104,8 @@ export class SynastryService {
           date: profile.birthDate,
           time: profile.birthTime,
           place: profile.birthCity,
-          latitude: profile.latitude!,
-          longitude: profile.longitude!,
+          latitude: profile.latitude,
+          longitude: profile.longitude,
           timezone: profile.timezone,
           gender: profile.gender as PartnerGender,
           ...orientation,
@@ -130,10 +130,10 @@ export class SynastryService {
       const bChart = await this.vedic.createChart({
         customerId: ref.customerId,
         date: profile.birthDate,
-        time: profile.birthTime!,
+        time: profile.birthTime,
         place: profile.birthCity,
-        latitude: profile.latitude!,
-        longitude: profile.longitude!,
+        latitude: profile.latitude,
+        longitude: profile.longitude,
         timezone: profile.timezone,
         gender: profile.gender as PartnerGender,
         ...orientation,
@@ -265,12 +265,29 @@ export class SynastryService {
             !paid ||
             t.status !== SynastryTurnStatus.ANSWERED_OPENED ||
             t.contentLocked,
-          teaser:
-            !paid && t.status === SynastryTurnStatus.ANSWERED_OPENED,
+          teaser: !paid && t.status === SynastryTurnStatus.ANSWERED_OPENED,
         }),
       ),
       new PaginationMeta(query.page, query.limit, total),
     );
+  }
+
+  /**
+   * Read one owned turn without opening it — the poll target the pending view
+   * uses to learn a queued turn has been answered.
+   *
+   * Deliberately projects with `hideResultText`: a caller polling for a status
+   * transition must never receive reading content, because opening the
+   * envelope (and the entitlement decision that rides on it) is what
+   * `openTurn` exists for. Without this a poller would read a sealed Pro
+   * narrative for free.
+   */
+  async getTurn(userId: string, turnId: string): Promise<SynastryTurnDto> {
+    const turn = await this.em.findOne(SynastryTurn, { id: turnId, userId });
+    if (!turn) {
+      throw new NotFoundException(`Synastry turn not found`);
+    }
+    return SynastryTurnDto.fromEntity(turn, { hideResultText: true });
   }
 
   /**

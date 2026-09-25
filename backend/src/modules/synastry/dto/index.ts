@@ -5,3 +5,5 @@ export * from './synastry-profile.dto';
 export * from './synastry-turn.dto';
 export * from './synastry-compatibility-result.dto';
 export * from './synastry-wallet.dto';
+export * from './synastry-stream-event.dto';
+export * from './synastry-stream-query.dto';

@@ -149,8 +149,7 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
       SynastryWallet,
       {
         userId,
-        turnsRemaining:
-          initialTurnsRemaining ?? (await this.turnCap(userId)),
+        turnsRemaining: initialTurnsRemaining ?? (await this.turnCap(userId)),
         profilesUsed: 0,
       },
       { partial: true },
@@ -337,7 +336,8 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
       }),
       tx.find(SynastryTurn, { userId, contentLocked: true }),
     ]);
-    for (const profile of profiles) profile.status = SynastryProfileStatus.ACTIVE;
+    for (const profile of profiles)
+      profile.status = SynastryProfileStatus.ACTIVE;
     for (const turn of turns) turn.contentLocked = false;
     await tx.flush();
   }

@@ -338,6 +338,48 @@ describe('SynastryService', () => {
     });
   });
 
+  describe('getTurn', () => {
+    it('returns one owned turn without opening it', async () => {
+      em.findOne.mockResolvedValue({
+        id: 't1',
+        userId: 'u1',
+        status: SynastryTurnStatus.PENDING,
+      });
+      const result = await service.getTurn('u1', 't1');
+      expect(em.findOne).toHaveBeenCalledWith(SynastryTurn, {
+        id: 't1',
+        userId: 'u1',
+      });
+      expect(result.id).toBe('t1');
+      expect(result.status).toBe(SynastryTurnStatus.PENDING);
+      expect(em.flush).not.toHaveBeenCalled();
+    });
+
+    it('never reveals a sealed narrative — polling must not bypass the envelope', async () => {
+      em.findOne.mockResolvedValue({
+        id: 't1',
+        userId: 'u1',
+        status: SynastryTurnStatus.ANSWERED_SEALED,
+        resultText: 'SECRET paid narrative',
+        result: { mode: 'vedic' },
+        dashaTimeline: { windowPreset: '3y' },
+      });
+      const result = await service.getTurn('u1', 't1');
+      expect(result.status).toBe(SynastryTurnStatus.ANSWERED_SEALED);
+      expect(result.resultText).toBeUndefined();
+      expect(result.result).toBeUndefined();
+      expect(result.dashaTimeline).toBeUndefined();
+      expect(result.envelopeOpenedAt).toBeUndefined();
+    });
+
+    it('rejects a turn owned by someone else', async () => {
+      em.findOne.mockResolvedValue(null);
+      await expect(service.getTurn('u1', 't1')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+  });
+
   describe('openTurn', () => {
     const sealedTurn = (text: string) => ({
       id: 't1',
@@ -403,13 +445,20 @@ describe('SynastryService', () => {
     it('locks the sealed-to-opened transition and preserves the first opening timestamp', async () => {
       const firstOpenedAt = new Date('2026-08-22T10:00:00.000Z');
       const initial = sealedTurn('full answer');
-      const locked = { ...initial, status: SynastryTurnStatus.ANSWERED_OPENED, envelopeOpenedAt: firstOpenedAt };
+      const locked = {
+        ...initial,
+        status: SynastryTurnStatus.ANSWERED_OPENED,
+        envelopeOpenedAt: firstOpenedAt,
+      };
       em.findOne.mockImplementation((e: any) =>
         e === SynastryTurn ? Promise.resolve(initial) : Promise.resolve(null),
       );
       const lockedFindOne = jest.fn().mockResolvedValue(locked);
       em.transactional.mockImplementation(async (work: any) =>
-        work({ findOne: lockedFindOne, flush: jest.fn().mockResolvedValue(undefined) }),
+        work({
+          findOne: lockedFindOne,
+          flush: jest.fn().mockResolvedValue(undefined),
+        }),
       );
 
       const result = await service.openTurn('u1', 't1');
@@ -530,7 +579,7 @@ describe('SynastryService', () => {
         page: 1,
         limit: 20,
         offset: 0,
-      } as any);
+      });
 
       expect(result.data[0].contentAccess).toBe('teaser');
       expect(result.data[0].resultText).toBeUndefined();
@@ -561,7 +610,7 @@ describe('SynastryService', () => {
         page: 1,
         limit: 20,
         offset: 0,
-      } as any);
+      });
 
       for (const turn of result.data) {
         expect(turn.resultText).toBeUndefined();
@@ -576,7 +625,7 @@ describe('SynastryService', () => {
     it('lists the whole history newest first', async () => {
       em.findAndCount.mockResolvedValue([[opened, sealed], 2]);
 
-      await service.getTurns('u1', { page: 1, limit: 20, offset: 0 } as any);
+      await service.getTurns('u1', { page: 1, limit: 20, offset: 0 });
 
       const [, , options] = em.findAndCount.mock.calls[0];
       expect(options.orderBy).toEqual({ createdAt: 'DESC', id: 'ASC' });

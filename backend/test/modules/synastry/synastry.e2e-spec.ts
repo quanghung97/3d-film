@@ -493,7 +493,11 @@ describe('Synastry (e2e, F11)', () => {
     ] as const;
     // Three Pro turns cover all three intents, both modes, and all presets;
     // the fourth paid turn is reserved for the full-result opening below.
-    for (const [relationshipIntent, astrologyMode, dashaWindowPreset] of cases) {
+    for (const [
+      relationshipIntent,
+      astrologyMode,
+      dashaWindowPreset,
+    ] of cases) {
       const res = await sendTurn(tokens.pro, profileIds.pro, {
         relationshipIntent,
         astrologyMode,

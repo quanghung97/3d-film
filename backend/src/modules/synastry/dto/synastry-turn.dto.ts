@@ -45,7 +45,7 @@ export class SynastryTurnDto {
 
   @ApiPropertyOptional({
     description:
-     'Null until answered; truncated for Free teaser; hidden when sealed/locked.',
+      'Null until answered; truncated for Free teaser; hidden when sealed/locked.',
   })
   resultText?: string;
 

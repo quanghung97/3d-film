@@ -7,3 +7,4 @@ export * from './synastry-relationship-intent.enum';
 export * from './synastry-profile-gender.enum';
 export * from './synastry-profile-orientation.enum';
 export * from './synastry-tier.enum';
+export * from './synastry-stream-event-kind.enum';

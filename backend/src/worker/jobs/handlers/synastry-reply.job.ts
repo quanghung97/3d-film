@@ -15,8 +15,15 @@ import { User } from '@/modules/users/entities/user.entity';
 import { SynastryWalletService } from '@/modules/synastry/services/synastry-wallet.service';
 import { SynastryWallet } from '@/modules/synastry/entities/synastry-wallet.entity';
 import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
-import { SynastryTurnStatus } from '@/modules/synastry/enums';
-import { SYNASTRY_REPLY_FAILED_TYPE } from '@/modules/synastry/constants';
+import { SynastryStreamEvent } from '@/modules/synastry/entities/synastry-stream-event.entity';
+import {
+  SynastryStreamEventKind,
+  SynastryTurnStatus,
+} from '@/modules/synastry/enums';
+import {
+  SYNASTRY_REPLY_FAILED_TYPE,
+  SYNASTRY_STREAM_CHUNK_MIN_CHARS,
+} from '@/modules/synastry/constants';
 
 /** Wire payload for the `synastry-reply` SQS job. */
 export type SynastryReplyCommand = { turnId: string };
@@ -78,6 +85,35 @@ export class SynastryReplyJob implements SqsJobHandler {
     const language = user?.language ?? 'en';
 
     let answer = '';
+    // Coalescing buffer for the replayable frames written alongside `answer`.
+    // core-vedic emits token-sized deltas; one encrypted row per token would
+    // multiply writes for no visible gain, since the client reveals the text
+    // with a typewriter either way.
+    let pending = '';
+    let sequence = 0;
+    const appendFrame = async (
+      kind: SynastryStreamEventKind,
+      data: { content?: string; payload?: Record<string, unknown> },
+    ) => {
+      sequence += 1;
+      em.persist(
+        em.create(
+          SynastryStreamEvent,
+          { turnId: turn.id, sequence, kind, ...data },
+          { partial: true },
+        ),
+      );
+      // Flush per frame so the SSE reader can tail this turn while the job is
+      // still running — a single flush at the end would defeat the stream.
+      await em.flush();
+    };
+    const flushPending = async () => {
+      if (pending.length === 0) return;
+      const content = pending;
+      pending = '';
+      await appendFrame(SynastryStreamEventKind.TEXT_DELTA, { content });
+    };
+
     try {
       const request = {
         compatibilityId: turn.compatibilityId,
@@ -88,6 +124,10 @@ export class SynastryReplyJob implements SqsJobHandler {
       for await (const ev of this.vedic.compatibilityNarrative(request)) {
         if (ev.kind === 'text_delta') {
           answer += ev.event.content;
+          pending += ev.event.content;
+          if (pending.length >= SYNASTRY_STREAM_CHUNK_MIN_CHARS) {
+            await flushPending();
+          }
         } else if (ev.kind === 'error') {
           this.logger.error(
             `synastry-reply: narrative stream error for turn ${turn.id}: ${JSON.stringify(ev.event)}`,
@@ -95,12 +135,24 @@ export class SynastryReplyJob implements SqsJobHandler {
           throw new AppException('AI-001', 503);
         }
       }
+      await flushPending();
     } catch (err) {
       this.logger.error(
         `synastry-reply: narrative failed for turn ${turn.id}: ${
           err instanceof Error ? `${err.name} (${err.message})` : String(err)
         }`,
       );
+      // Terminate any open reader. Identifier-only payload — a failed stream
+      // must not leak the partial narrative it already produced.
+      try {
+        await appendFrame(SynastryStreamEventKind.ERROR, {
+          payload: { code: 'AI-001' },
+        });
+      } catch (frameErr) {
+        this.logger.warn(
+          `synastry-reply: error frame for turn ${turn.id} failed: ${frameErr}`,
+        );
+      }
       // Refund + record the failure, then COMMIT (return, no throw).
       await this.wallet.refund(turn);
       // `refund` updates the fork-owned turn object while its wallet mutation
@@ -125,6 +177,16 @@ export class SynastryReplyJob implements SqsJobHandler {
     turn.status = SynastryTurnStatus.ANSWERED_SEALED;
     turn.answeredAt = now;
     await em.flush();
+
+    // Terminal frame — lets a reader that was tailing this turn stop cleanly
+    // instead of polling until the turn's status changes.
+    try {
+      await appendFrame(SynastryStreamEventKind.DONE, {});
+    } catch (err) {
+      this.logger.warn(
+        `synastry-reply: done frame for turn ${turn.id} failed: ${err}`,
+      );
+    }
 
     try {
       await this.notifications.sendToUser({

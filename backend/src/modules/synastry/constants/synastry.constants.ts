@@ -32,3 +32,17 @@ export const SYNASTRY_SUBSCRIPTION_SYNC_CRON = '0 */6 * * *';
 
 /** Outbox wire `type` the relay dispatches when a synastry turn is refunded. */
 export const SYNASTRY_REPLY_FAILED_TYPE = 'synastry-reply-failed';
+
+/** Rows the SSE reader pulls per poll, mirroring the conversation reader. */
+export const SYNASTRY_STREAM_BATCH_SIZE = 100;
+
+/** Gap between polls while a turn is still generating frames. */
+export const SYNASTRY_STREAM_POLL_INTERVAL_MS = 300;
+
+/**
+ * Narrative deltas are coalesced to at least this many characters before a
+ * frame is persisted. core-vedic emits token-sized chunks; one encrypted row
+ * per token would multiply writes and AES operations for no visible gain,
+ * since the client renders a typewriter reveal either way.
+ */
+export const SYNASTRY_STREAM_CHUNK_MIN_CHARS = 120;

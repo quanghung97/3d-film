@@ -4,6 +4,8 @@ import { jest } from '@jest/globals';
 import { SynastryReplyJob } from '@/worker/jobs/handlers/synastry-reply.job';
 import { NotificationType } from '@common/enums/notification-type.enum';
 import { SynastryTurn } from '@/modules/synastry/entities/synastry-turn.entity';
+import { SynastryStreamEvent } from '@/modules/synastry/entities/synastry-stream-event.entity';
+import { SYNASTRY_STREAM_CHUNK_MIN_CHARS } from '@/modules/synastry/constants';
 import { SynastryWallet } from '@/modules/synastry/entities/synastry-wallet.entity';
 import { SynastryTurnStatus } from '@/modules/synastry/enums';
 import { User } from '@/modules/users/entities/user.entity';
@@ -234,5 +236,114 @@ describe('SynastryReplyJob', () => {
     ).resolves.toBeUndefined();
     expect(vedic.compatibilityNarrative).not.toHaveBeenCalled();
     expect(logger.warn).toHaveBeenCalled();
+  });
+
+  describe('replayable stream frames', () => {
+    const streamFrames = (em: any) =>
+      em.create.mock.calls
+        .filter(([entity]: any[]) => entity === SynastryStreamEvent)
+        .map(([, data]: any[]) => data);
+
+    it('persists coalesced text_delta frames and a terminal done frame', async () => {
+      const turn: any = {
+        id: 't1',
+        userId: 'u1',
+        walletId: 'w1',
+        status: SynastryTurnStatus.PENDING,
+        compatibilityId: 'comp-1',
+        astrologyMode: 'vedic',
+      };
+      const em = makeEm(turn, { id: 'u1', language: 'en' }, { id: 'w1' });
+      // Two chunks well past the coalescing floor, so each flushes on its own
+      // and the sequence numbering is observable.
+      const first = 'A'.repeat(SYNASTRY_STREAM_CHUNK_MIN_CHARS + 5);
+      const second = 'B'.repeat(SYNASTRY_STREAM_CHUNK_MIN_CHARS + 5);
+      const vedic = {
+        compatibilityNarrative: jest.fn().mockReturnValue(
+          narrativeStream([
+            { kind: 'text_delta', event: { content: first } },
+            { kind: 'text_delta', event: { content: second } },
+          ]),
+        ),
+      };
+
+      await build(em, vedic).handle({ turnId: 't1' });
+
+      const frames = streamFrames(em);
+      expect(frames.map((f: any) => f.kind)).toEqual([
+        'text_delta',
+        'text_delta',
+        'done',
+      ]);
+      expect(frames.map((f: any) => f.sequence)).toEqual([1, 2, 3]);
+      expect(frames.every((f: any) => f.turnId === 't1')).toBe(true);
+      // The frames reconstruct exactly the sealed narrative.
+      expect(
+        frames
+          .filter((f: any) => f.kind === 'text_delta')
+          .map((f: any) => f.content)
+          .join(''),
+      ).toBe(turn.resultText);
+      // The terminal frame carries no reading content.
+      expect(frames[2].content).toBeUndefined();
+    });
+
+    it('coalesces token-sized chunks into one frame', async () => {
+      const turn: any = {
+        id: 't1',
+        userId: 'u1',
+        walletId: 'w1',
+        status: SynastryTurnStatus.PENDING,
+        compatibilityId: 'comp-1',
+        astrologyMode: 'vedic',
+      };
+      const em = makeEm(turn, { id: 'u1', language: 'en' }, { id: 'w1' });
+      const vedic = {
+        compatibilityNarrative: jest.fn().mockReturnValue(
+          narrativeStream(
+            Array.from({ length: 6 }, () => ({
+              kind: 'text_delta',
+              event: { content: 'tok ' },
+            })),
+          ),
+        ),
+      };
+
+      await build(em, vedic).handle({ turnId: 't1' });
+
+      const deltas = streamFrames(em).filter(
+        (f: any) => f.kind === 'text_delta',
+      );
+      expect(deltas).toHaveLength(1);
+      expect(deltas[0].content).toBe('tok '.repeat(6));
+      expect(turn.resultText).toBe('tok '.repeat(6));
+    });
+
+    it('records an error frame when the narrative fails mid-stream', async () => {
+      const turn: any = {
+        id: 't1',
+        userId: 'u1',
+        walletId: 'w1',
+        status: SynastryTurnStatus.PENDING,
+        compatibilityId: 'comp-1',
+        astrologyMode: 'vedic',
+      };
+      const em = makeEm(turn, { id: 'u1', language: 'en' }, { id: 'w1' });
+      const vedic = {
+        compatibilityNarrative: jest.fn().mockReturnValue(
+          narrativeStream([
+            { kind: 'text_delta', event: { content: 'x'.repeat(200) } },
+            { kind: 'error', event: { message: 'upstream exploded' } },
+          ]),
+        ),
+      };
+
+      await build(em, vedic).handle({ turnId: 't1' });
+
+      const frames = streamFrames(em);
+      expect(frames.at(-1).kind).toBe('error');
+      expect(frames.at(-1).content).toBeUndefined();
+      expect(wallet.refund).toHaveBeenCalled();
+    });
   });
 });
