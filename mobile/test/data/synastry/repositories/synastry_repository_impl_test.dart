@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/network/api_exception.dart';
 import 'package:lifelight/data/core/api_response.dart';
 import 'package:lifelight/data/synastry/apis/synastry_api.dart';
+import 'package:lifelight/data/synastry/datasources/synastry_stream_data_source.dart';
 import 'package:lifelight/data/synastry/models/requests/create_synastry_profile_request.dart';
 import 'package:lifelight/data/synastry/models/requests/create_synastry_turn_request.dart';
 import 'package:lifelight/data/synastry/models/responses/synastry_profile_response.dart';
@@ -17,7 +18,7 @@ import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
 void main() {
   test('loads partner records and the backend wallet controls', () async {
     final api = _SynastryApi();
-    final repository = SynastryRepositoryImpl(api);
+    final repository = SynastryRepositoryImpl(api, _streamSource);
 
     expect((await repository.getProfiles()).single.birthTime, '07:30:00');
     final wallet = await repository.getWallet();
@@ -30,7 +31,7 @@ void main() {
     'creates a complete one-step profile, omitting inapplicable orientation',
     () async {
       final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(api);
+      final repository = SynastryRepositoryImpl(api, _streamSource);
       final profile = await repository.createProfile(
         const CreateSynastryProfile(
           name: 'Anjali',
@@ -56,7 +57,7 @@ void main() {
     'submits explicitly chosen intent, mode and range and opens the turn',
     () async {
       final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(api);
+      final repository = SynastryRepositoryImpl(api, _streamSource);
 
       final pending = await repository.submitTurn(
         profileId: 'p1',
@@ -83,7 +84,7 @@ void main() {
     'lists paginated turns and preserves accumulated balance semantics',
     () async {
       final api = _SynastryApi();
-      final repository = SynastryRepositoryImpl(api);
+      final repository = SynastryRepositoryImpl(api, _streamSource);
       final page = await repository.getTurns(page: 2, limit: 10);
       expect(api.requestedPage, 2);
       expect(api.requestedLimit, 10);
@@ -93,7 +94,10 @@ void main() {
   );
 
   test('translates a transport error at the repository boundary', () async {
-    final repository = SynastryRepositoryImpl(_FailingSynastryApi());
+    final repository = SynastryRepositoryImpl(
+      _FailingSynastryApi(),
+      _streamSource,
+    );
     await expectLater(repository.getWallet(), throwsA(isA<ApiException>()));
   });
 }
@@ -102,6 +106,7 @@ class _SynastryApi implements SynastryApi {
   CreateSynastryProfileRequest? createdProfile;
   CreateSynastryTurnRequest? submitted;
   String? openedId;
+  String? fetchedId;
   int? requestedPage;
   int? requestedLimit;
 
@@ -190,6 +195,12 @@ class _SynastryApi implements SynastryApi {
   }
 
   @override
+  Future<ApiResponse<SynastryTurnResponse>> getTurn(String turnId) async {
+    fetchedId = turnId;
+    return ApiResponse(success: true, message: 'ok', data: turn());
+  }
+
+  @override
   Future<ApiResponse<SynastryTurnResponse>> openTurn(String turnId) async {
     openedId = turnId;
     return ApiResponse(
@@ -208,3 +219,9 @@ final class _FailingSynastryApi extends _SynastryApi {
   Future<ApiResponse<SynastryWalletResponse>> getWallet() =>
       Future.error(DioException(requestOptions: RequestOptions(path: '/x')));
 }
+
+/// The repository hands streaming straight to this source, so these tests —
+/// which cover the JSON boundary — never drive it. `SynastryStreamDataSource`
+/// is `final`, so this is a real instance over an unused Dio rather than a
+/// stand-in implementation.
+final _streamSource = SynastryStreamDataSource(Dio());
