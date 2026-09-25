@@ -55,8 +55,8 @@ const HEARTBEAT_INTERVAL_MS = 15_000;
  *   GET    /synastry/profiles      → list saved partner profiles
  *   GET    /synastry               → list your turns (answer hidden until opened)
  *   GET    /synastry/:id           → read one turn (answer stays hidden)
- *   GET    /synastry/:id/events    → SSE replay of an opened narrative (paid)
- *   POST   /synastry/:id/open      → reveal a sealed answer (paid = full, free = teaser)
+ *   GET    /synastry/:id/events    → SSE replay of an opened narrative
+ *   POST   /synastry/:id/open      → reveal a sealed answer in full
  */
 @ApiTags('Synastry')
 @ApiBearerAuth()
@@ -177,7 +177,7 @@ export class SynastryController {
     @Res() response: Response,
   ): Promise<void> {
     const after = query.after || this.parseLastEventId(lastEventId);
-    // Authorize before committing the response to SSE, so a sealed/locked/Free
+    // Authorize before committing the response to SSE, so a sealed/locked
     // refusal stays an ordinary HTTP error instead of an opaque 200 frame.
     await this.stream.assertStreamable(userId, id);
     response.writeHead(HttpStatus.OK, SSE_HEADERS);
@@ -203,7 +203,7 @@ export class SynastryController {
   @Post(':id/open')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Reveal a sealed answer (paid = full, free = teaser)',
+    summary: 'Reveal a sealed answer in full',
   })
   @ApiResponse({ status: 200, description: 'answer revealed' })
   @ApiResponse({ status: 401, description: 'AUTH-001 — invalid JWT' })

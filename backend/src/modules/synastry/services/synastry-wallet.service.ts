@@ -159,7 +159,7 @@ export class SynastryWalletService implements SynastryEntitlementTransition {
     return wallet;
   }
 
-  /** True when the user has Pro entitlement — drives free-teaser gating. */
+  /** True when the user has Pro entitlement — drives generation length. */
   async isPremiumTier(userId: string): Promise<boolean> {
     return (await this.tier(userId)) !== 'free';
   }

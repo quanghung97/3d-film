@@ -41,8 +41,8 @@ import {
  *   - `POST /synastry/profiles` saves a partner profile (no edit/delete).
  *   - `GET /synastry` / `GET /synastry/profiles` list owned rows.
  *   - `POST /synastry/:id/open` opens a sealed answer: every first opening
- *     persists `answered_opened` and its first timestamp; paid tiers get the
- *     full text while Free gets a truncated teaser — never AUTH-003.
+ *     persists `answered_opened` and its first timestamp, then returns the
+ *     complete reading — never AUTH-003.
  */
 @Injectable()
 export class SynastryService {
@@ -275,7 +275,6 @@ export class SynastryService {
     userId: string,
     query: PaginationQueryDto,
   ): Promise<PaginatedResponseDto<SynastryTurnDto>> {
-    const paid = await this.wallet.isPremiumTier(userId);
     const [turns, total] = await this.em.findAndCount(
       SynastryTurn,
       { userId },
@@ -288,13 +287,11 @@ export class SynastryService {
     return new PaginatedResponseDto<SynastryTurnDto>(
       turns.map((t) =>
         SynastryTurnDto.fromEntity(t, {
-          // Only an opened Pro reading may include content in a list. Every
-          // other state is card/metadata-only and must not leak paid content.
+          // Only an opened reading may include content in a list. Every other
+          // state is card/metadata-only and must remain redacted.
           hideResultText:
-            !paid ||
             t.status !== SynastryTurnStatus.ANSWERED_OPENED ||
             t.contentLocked,
-          teaser: !paid && t.status === SynastryTurnStatus.ANSWERED_OPENED,
         }),
       ),
       new PaginationMeta(query.page, query.limit, total),
@@ -307,9 +304,7 @@ export class SynastryService {
    *
    * Deliberately projects with `hideResultText`: a caller polling for a status
    * transition must never receive reading content, because opening the
-   * envelope (and the entitlement decision that rides on it) is what
-   * `openTurn` exists for. Without this a poller would read a sealed Pro
-   * narrative for free.
+   * envelope is what `openTurn` exists for.
    */
   async getTurn(userId: string, turnId: string): Promise<SynastryTurnDto> {
     const turn = await this.em.findOne(SynastryTurn, { id: turnId, userId });
@@ -320,9 +315,9 @@ export class SynastryService {
   }
 
   /**
-   * Reveal a sealed answer. Both Free and Pro openings persist the envelope
-   * state; Free receives only a narrative teaser, while Pro receives every
-   * protected reading field. Locked turns never reveal content.
+   * Reveal a sealed answer. Every successful opening persists the envelope
+   * state and returns every protected reading field. Locked turns never reveal
+   * content.
    */
   async openTurn(userId: string, turnId: string): Promise<SynastryTurnDto> {
     const turn = await this.em.findOne(SynastryTurn, { id: turnId, userId });
@@ -344,7 +339,6 @@ export class SynastryService {
       return SynastryTurnDto.fromEntity(turn, { hideResultText: true });
     }
 
-    const paid = await this.wallet.isPremiumTier(userId);
     if (turn.status === SynastryTurnStatus.ANSWERED_SEALED) {
       return this.em.transactional(async (tx) => {
         // Re-read the row under a write lock so concurrent first openings
@@ -370,10 +364,10 @@ export class SynastryService {
           lockedTurn.envelopeOpenedAt ??= new Date();
           await tx.flush();
         }
-        return SynastryTurnDto.fromEntity(lockedTurn, { teaser: !paid });
+        return SynastryTurnDto.fromEntity(lockedTurn);
       });
     }
 
-    return SynastryTurnDto.fromEntity(turn, { teaser: !paid });
+    return SynastryTurnDto.fromEntity(turn);
   }
 }

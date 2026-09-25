@@ -25,28 +25,7 @@ describe('SynastryTurnDto', () => {
     expect(dto.contentAccess).toBe('sealed');
   });
 
-  it('truncates resultText at a markdown boundary when teaser is requested', () => {
-    const narrative =
-      '## Part one\nIntro body.\n\n## Part two\nHidden body.\n\n## Part three\nMore hidden body.';
-    const dto = SynastryTurnDto.fromEntity(
-      {
-        id: 't1',
-        profileId: 'p1',
-        relationshipIntent: 'love',
-        astrologyMode: 'western',
-        dashaWindowPreset: '3y',
-        status: 'answered_opened',
-        resultText: narrative,
-        createdAt: new Date(),
-      },
-      { teaser: true },
-    );
-
-    expect(dto.resultText).toBe('## Part one\nIntro body.\n\n## Part two…');
-    expect(dto.resultText).not.toContain('Part three');
-  });
-
-  it('returns the full resultText untouched when teaser is not requested', () => {
+  it('returns the full resultText for every opened turn', () => {
     const narrative =
       '## Part one\nIntro body.\n\n## Part two\nFull body.\n\n## Part three\nMore body.';
     const dto = SynastryTurnDto.fromEntity({
@@ -61,5 +40,35 @@ describe('SynastryTurnDto', () => {
     });
 
     expect(dto.resultText).toBe(narrative);
+  });
+
+  it('normalizes numeric dasha signal values at the API boundary', () => {
+    const dto = SynastryTurnDto.fromEntity({
+      id: 't1',
+      profileId: 'p1',
+      relationshipIntent: 'love',
+      astrologyMode: 'western',
+      dashaWindowPreset: '3y',
+      status: 'answered_opened',
+      dashaTimeline: {
+        windowPreset: '3y',
+        granularity: 'year',
+        anchorDate: '2026-09-25',
+        from: '2023-09-25',
+        to: '2029-09-25',
+        points: [
+          {
+            signals: { relationship: 0, strength: 0, varga: 0 },
+          },
+        ],
+      },
+      createdAt: new Date(),
+    });
+
+    expect(dto.dashaTimeline.points[0].signals).toEqual({
+      relationship: '0',
+      strength: '0',
+      varga: '0',
+    });
   });
 });

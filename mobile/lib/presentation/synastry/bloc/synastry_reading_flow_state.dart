@@ -4,7 +4,8 @@ part of 'synastry_reading_flow_bloc.dart';
 /// which describes the open command alone.
 enum SynastryStreamStatus {
   /// No stream for this turn — either not started, or deliberately skipped
-  /// because the projection carries no streamable content (Free/locked).
+  /// because the turn is not streamable in its current lifecycle (for
+  /// example, sealed or locked).
   idle,
 
   /// Connected and appending deltas.
@@ -24,7 +25,8 @@ abstract class SynastryReadingFlowState with _$SynastryReadingFlowState {
     /// The `POST /synastry/:id/open` round trip.
     @Default(AppBlocStatus.initial) AppBlocStatus status,
 
-    /// The opened turn. Its `contentAccess` alone decides what F-07 renders.
+    /// The opened turn. Its full/locked `contentAccess` projection decides
+    /// what F-07 renders.
     SynastryTurn? turn,
     @Default(SynastryStreamStatus.idle) SynastryStreamStatus streamStatus,
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -35,11 +36,8 @@ class SynastryReadingHeader extends StatelessWidget {
     final ashtaKoota = result.ashtaKoota;
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SizedBox(
-          width: 80.r,
-          height: 79.r,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -53,39 +51,43 @@ class SynastryReadingHeader extends StatelessWidget {
               // A single flat run loses that emphasis, so this is a
               // `TextSpan` pair rather than two sibling widgets — it must
               // wrap and centre as one line of text.
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '${ashtaKoota.total}',
-                      style: typography.body.text2Intrinsic.semibold.copyWith(
-                        color: colors.text.yellow.primary,
+              Padding(
+                padding: EdgeInsets.only(bottom: 12.h),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${ashtaKoota.total}',
+                        style: typography.body.text2Intrinsic.semibold.copyWith(
+                          color: colors.text.yellow.primary,
+                        ),
                       ),
-                    ),
-                    TextSpan(
-                      text: '/${ashtaKoota.maxTotal}',
-                      style: typography.body.text3Intrinsic.copyWith(
-                        color: colors.text.base.white,
+                      TextSpan(
+                        text: '/${ashtaKoota.maxTotal}',
+                        style: typography.body.text3Intrinsic.semibold.copyWith(
+                          color: colors.text.base.white,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+                  key: SynastryKey.readingScore,
+                  textAlign: TextAlign.center,
                 ),
-                key: SynastryKey.readingScore,
-                textAlign: TextAlign.center,
               ),
             ],
           ),
         ),
         SizedBox(height: AppSpacing.lg),
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: _PairColumn(
-                nameKey: SynastryKey.readingOwnName,
-                birthDateKey: SynastryKey.readingOwnBirthDate,
-                name: '',
-                birthDate: DateTime.tryParse(result.partnerA.birthInfo.date),
+              child: AuthUserWrapper(
+                builder: (ctx, self) => _PairColumn(
+                  nameKey: SynastryKey.readingOwnName,
+                  birthDateKey: SynastryKey.readingOwnBirthDate,
+                  name: self.name ?? '',
+                  birthDate: DateTime.tryParse(result.partnerA.birthInfo.date),
+                ),
               ),
             ),
             Padding(
@@ -127,7 +129,6 @@ class _PairColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     final typography = context.textTheme;
     final colors = context.appColors;
-    final locale = Localizations.localeOf(context);
 
     return Column(
       children: [
@@ -142,7 +143,7 @@ class _PairColumn extends StatelessWidget {
         if (birthDate case final date?) ...[
           SizedBox(height: AppSpacing.xs),
           Text(
-            date.toLongDate(locale),
+            date.toDDMMYYYY,
             key: birthDateKey,
             textAlign: TextAlign.center,
             // Figma `437:8325`/`437:8321` bind this line to `tx-base-white`,

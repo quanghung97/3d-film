@@ -72,33 +72,10 @@ void main() {
     await bloc.close();
   });
 
-  test('a teaser opens a narrative stream', () async {
-    final repository = _SynastryRepository()
-      ..contentAccess = SynastryContentAccess.teaser
-      ..frames = [
-        const SynastryTextDeltaStreamEvent(
-          sequence: 1,
-          turnId: 't1',
-          content: 'streamed teaser',
-        ),
-        const SynastryDoneStreamEvent(sequence: 2, turnId: 't1'),
-      ];
-    final bloc = SynastryReadingFlowBloc(repository);
-
-    bloc.add(const SynastryReadingFlowEvent.openRequested('t1'));
-    final completed = await bloc.stream.firstWhere(
-      (state) => state.streamStatus == SynastryStreamStatus.completed,
-    );
-
-    expect(completed.turn?.contentAccess, SynastryContentAccess.teaser);
-    expect(repository.streamCalls, 1);
-    expect(completed.streamedText, 'streamed teaser');
-    await bloc.close();
-  });
-
   test('a locked turn opens without opening a stream', () async {
     final repository = _SynastryRepository()
-      ..contentAccess = SynastryContentAccess.locked;
+      ..contentAccess = SynastryContentAccess.locked
+      ..status = SynastryTurnStatus.answeredLocked;
     final bloc = SynastryReadingFlowBloc(repository);
 
     bloc.add(const SynastryReadingFlowEvent.openRequested('t1'));
@@ -214,6 +191,7 @@ final class _SynastryRepository implements ISynastryRepository {
   bool failAfterFrames = false;
   bool neverEnding = false;
   Future<SynastryTurn>? openFuture;
+  SynastryTurnStatus status = SynastryTurnStatus.answeredOpened;
   SynastryContentAccess contentAccess = SynastryContentAccess.full;
   List<SynastryStreamEvent> frames = const [];
 
@@ -223,7 +201,7 @@ final class _SynastryRepository implements ISynastryRepository {
     relationshipIntent: SynastryRelationshipIntent.love,
     astrologyMode: AstrologyMode.western,
     dashaWindowPreset: SynastryWindowPreset.threeYears,
-    status: SynastryTurnStatus.answeredOpened,
+    status: status,
     createdAt: DateTime.utc(2026, 9, 23),
     contentAccess: contentAccess,
     resultText: 'the whole settled reading',

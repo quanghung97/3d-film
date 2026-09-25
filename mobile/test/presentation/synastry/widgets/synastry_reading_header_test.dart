@@ -5,6 +5,8 @@ import 'package:intl/intl.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -178,7 +180,7 @@ const _result = SynastryCompatibilityResult(
   ashtaKoota: SynastryAshtaKoota(
     scores: [
       SynastryKootaScore(
-        factor: 'Varna',
+        vedicFactor: KootaFactorEnum.varna,
         score: 1,
         maxScore: 1,
         detail: 'Same varna',
@@ -189,8 +191,8 @@ const _result = SynastryCompatibilityResult(
   ),
   synastry: SynastryFacts(
     lagnaComparison: SynastryLagnaComparison(
-      signA: 'Leo',
-      signB: 'Scorpio',
+      signA: ZodiacSign.leo,
+      signB: ZodiacSign.scorpio,
       sameSign: false,
       lordRelationship: SynastryLordRelationship.friend,
     ),

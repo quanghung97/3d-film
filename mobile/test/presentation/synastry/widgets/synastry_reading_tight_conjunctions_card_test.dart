@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -52,6 +55,35 @@ void main() {
     );
   });
 
+  testWidgets('uses Vedic planet and Rashi labels when the mode is Vedic', (
+    tester,
+  ) async {
+    const conjunction = SynastryTightConjunction(
+      planetA: AstrologyPlanet.rahu,
+      planetB: AstrologyPlanet.ketu,
+      sign: ZodiacSign.capricorn,
+      orbDegrees: 1.3,
+    );
+    await _pump(tester, [conjunction], mode: AstrologyMode.vedic);
+
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(SynastryKey.readingTightConjunctionPair('Rahu-Ketu')),
+          )
+          .data,
+      'Rahu–Ketu',
+    );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(SynastryKey.readingTightConjunctionDetail('Rahu-Ketu')),
+          )
+          .data,
+      'Makara (1.3°)',
+    );
+  });
+
   testWidgets('the heading, pair and detail text stay dark on the light '
       'DialogBg surface', (tester) async {
     await _pump(tester, [_venusSaturn]);
@@ -82,9 +114,9 @@ void main() {
     (tester) async {
       await _pump(tester, [
         const SynastryTightConjunction(
-          planetA: 'Venus',
-          planetB: 'Saturn',
-          sign: 'Capricorn',
+          planetA: AstrologyPlanet.venus,
+          planetB: AstrologyPlanet.saturn,
+          sign: ZodiacSign.capricorn,
           orbDegrees: 0.99,
         ),
       ]);
@@ -102,30 +134,29 @@ void main() {
     },
   );
 
-  testWidgets(
-    'exactly 1.0 degree of orb is a strong (not exact) conjunction',
-    (tester) async {
-      await _pump(tester, [
-        const SynastryTightConjunction(
-          planetA: 'Venus',
-          planetB: 'Saturn',
-          sign: 'Capricorn',
-          orbDegrees: 1,
-        ),
-      ]);
+  testWidgets('exactly 1.0 degree of orb is a strong (not exact) conjunction', (
+    tester,
+  ) async {
+    await _pump(tester, [
+      const SynastryTightConjunction(
+        planetA: AstrologyPlanet.venus,
+        planetB: AstrologyPlanet.saturn,
+        sign: ZodiacSign.capricorn,
+        orbDegrees: 1,
+      ),
+    ]);
 
-      expect(
-        tester
-            .widget<Text>(
-              find.byKey(
-                SynastryKey.readingTightConjunctionStrength('Venus-Saturn'),
-              ),
-            )
-            .data,
-        'Strong pull',
-      );
-    },
-  );
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(
+              SynastryKey.readingTightConjunctionStrength('Venus-Saturn'),
+            ),
+          )
+          .data,
+      'Strong pull',
+    );
+  });
 
   testWidgets(
     'an orb between 1.0 and 3.0 degrees shows the strong strength phrase',
@@ -150,9 +181,9 @@ void main() {
     (tester) async {
       await _pump(tester, [
         const SynastryTightConjunction(
-          planetA: 'Venus',
-          planetB: 'Saturn',
-          sign: 'Capricorn',
+          planetA: AstrologyPlanet.venus,
+          planetB: AstrologyPlanet.saturn,
+          sign: ZodiacSign.capricorn,
           orbDegrees: 3,
         ),
       ]);
@@ -175,9 +206,9 @@ void main() {
     (tester) async {
       await _pump(tester, [
         const SynastryTightConjunction(
-          planetA: 'Mars',
-          planetB: 'Moon',
-          sign: 'Aries',
+          planetA: AstrologyPlanet.mars,
+          planetB: AstrologyPlanet.moon,
+          sign: ZodiacSign.aries,
           orbDegrees: 4.2,
         ),
       ]);
@@ -204,11 +235,9 @@ void main() {
 
     final longList = [
       const SynastryTightConjunction(
-        planetA: 'North Node',
-        planetB: 'South Node',
-        sign:
-            'Sagittarius-Capricorn cusp, a very long descriptive sign '
-            'label meant to stress the row\'s width',
+        planetA: AstrologyPlanet.rahu,
+        planetB: AstrologyPlanet.ketu,
+        sign: ZodiacSign.scorpio,
         orbDegrees: 0.3,
       ),
       _venusSaturn,
@@ -221,23 +250,24 @@ void main() {
 }
 
 const _venusSaturn = SynastryTightConjunction(
-  planetA: 'Venus',
-  planetB: 'Saturn',
-  sign: 'Capricorn',
+  planetA: AstrologyPlanet.venus,
+  planetB: AstrologyPlanet.saturn,
+  sign: ZodiacSign.capricorn,
   orbDegrees: 2.56,
 );
 
 const _marsMoon = SynastryTightConjunction(
-  planetA: 'Mars',
-  planetB: 'Moon',
-  sign: 'Aries',
+  planetA: AstrologyPlanet.mars,
+  planetB: AstrologyPlanet.moon,
+  sign: ZodiacSign.aries,
   orbDegrees: 1.1,
 );
 
 Future<void> _pump(
   WidgetTester tester,
-  List<SynastryTightConjunction> conjunctions,
-) async {
+  List<SynastryTightConjunction> conjunctions, {
+  AstrologyMode mode = AstrologyMode.western,
+}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -252,6 +282,7 @@ Future<void> _pump(
         home: Scaffold(
           body: SynastryReadingTightConjunctionsCard(
             conjunctions: conjunctions,
+            mode: mode,
           ),
         ),
       ),

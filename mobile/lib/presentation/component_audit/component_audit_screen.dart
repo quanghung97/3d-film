@@ -17,7 +17,9 @@ import 'package:lifelight/common/widgets/input/app_input.dart';
 import 'package:lifelight/common/widgets/lifemap_cta/app_lifemap_cta.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble.dart';
 import 'package:lifelight/common/widgets/message_bubble/app_message_bubble_alignment.dart';
@@ -819,7 +821,7 @@ final List<_AuditEntry> _auditEntries = [
                 if (sign != ZodiacSign.unknown)
                   _ZodiacAvatarSample(
                     sign: sign,
-                    label: sign.displayName(l10n),
+                    label: sign.displayName(l10n, mode: AstrologyMode.western),
                   ),
               const _ZodiacAvatarSample(
                 sign: null,
@@ -843,7 +845,7 @@ final List<_AuditEntry> _auditEntries = [
             'backdrop (default) to check it accurately',
         build: (context) => const SynastryReadingKootaRow(
           score: SynastryKootaScore(
-            factor: 'Graha Maitri',
+            vedicFactor: KootaFactorEnum.grahaMaitri,
             score: 3,
             maxScore: 5,
             detail: 'Friendly planetary lords',
@@ -857,7 +859,7 @@ final List<_AuditEntry> _auditEntries = [
             'gradient treatment',
         build: (context) => const SynastryReadingKootaRow(
           score: SynastryKootaScore(
-            factor: 'Nadi',
+            vedicFactor: KootaFactorEnum.nadi,
             score: 8,
             maxScore: 8,
             detail: 'Full Nadi match',
@@ -868,7 +870,7 @@ final List<_AuditEntry> _auditEntries = [
         label: 'Zero score',
         build: (context) => const SynastryReadingKootaRow(
           score: SynastryKootaScore(
-            factor: 'Bhakoot',
+            vedicFactor: KootaFactorEnum.bhakoot,
             score: 0,
             maxScore: 7,
             detail: 'Conflicting moon-sign axis',
@@ -880,7 +882,7 @@ final List<_AuditEntry> _auditEntries = [
         note: 'score/maxScore are num — real backend data can be fractional',
         build: (context) => const SynastryReadingKootaRow(
           score: SynastryKootaScore(
-            factor: 'Vashya',
+            vedicFactor: KootaFactorEnum.vashya,
             score: 0.5,
             maxScore: 2,
             detail: 'Partial mutual control',
@@ -894,7 +896,7 @@ final List<_AuditEntry> _auditEntries = [
             'instead of throwing',
         build: (context) => const SynastryReadingKootaRow(
           score: SynastryKootaScore(
-            factor: 'Varna',
+            vedicFactor: KootaFactorEnum.varna,
             score: 0,
             maxScore: 0,
             detail: 'Varna score unavailable',
@@ -916,49 +918,49 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingKootaPanel(
           scores: [
             SynastryKootaScore(
-              factor: 'Varna',
+              vedicFactor: KootaFactorEnum.varna,
               score: 1,
               maxScore: 1,
               detail: 'Compatible varna placement',
             ),
             SynastryKootaScore(
-              factor: 'Vashya',
+              vedicFactor: KootaFactorEnum.vashya,
               score: 1,
               maxScore: 2,
               detail: 'Partial mutual control',
             ),
             SynastryKootaScore(
-              factor: 'Tara',
+              vedicFactor: KootaFactorEnum.tara,
               score: 2,
               maxScore: 3,
               detail: 'Favourable birth-star pairing',
             ),
             SynastryKootaScore(
-              factor: 'Yoni',
+              vedicFactor: KootaFactorEnum.yoni,
               score: 4,
               maxScore: 4,
               detail: 'Perfect Yoni match',
             ),
             SynastryKootaScore(
-              factor: 'Graha Maitri',
+              vedicFactor: KootaFactorEnum.grahaMaitri,
               score: 3,
               maxScore: 5,
               detail: 'Friendly planetary lords',
             ),
             SynastryKootaScore(
-              factor: 'Gana',
+              vedicFactor: KootaFactorEnum.gana,
               score: 4,
               maxScore: 6,
               detail: 'Compatible temperament',
             ),
             SynastryKootaScore(
-              factor: 'Bhakoot',
+              vedicFactor: KootaFactorEnum.bhakoot,
               score: 0,
               maxScore: 7,
               detail: 'Conflicting moon-sign axis',
             ),
             SynastryKootaScore(
-              factor: 'Nadi',
+              vedicFactor: KootaFactorEnum.nadi,
               score: 8,
               maxScore: 8,
               detail: 'Full Nadi match',
@@ -1027,23 +1029,24 @@ final List<_AuditEntry> _auditEntries = [
             'from orbDegrees, not stored data: < 1.0° exact, 1.0–3.0° '
             'strong, >= 3.0° moderate — shown here side by side',
         build: (context) => const SynastryReadingTightConjunctionsCard(
+          mode: AstrologyMode.vedic,
           conjunctions: [
             SynastryTightConjunction(
-              planetA: 'Sun',
-              planetB: 'Moon',
-              sign: 'Leo',
+              planetA: AstrologyPlanet.sun,
+              planetB: AstrologyPlanet.moon,
+              sign: ZodiacSign.leo,
               orbDegrees: 0.4,
             ),
             SynastryTightConjunction(
-              planetA: 'Venus',
-              planetB: 'Mars',
-              sign: 'Libra',
+              planetA: AstrologyPlanet.venus,
+              planetB: AstrologyPlanet.mars,
+              sign: ZodiacSign.libra,
               orbDegrees: 2.1,
             ),
             SynastryTightConjunction(
-              planetA: 'Jupiter',
-              planetB: 'Saturn',
-              sign: 'Aquarius',
+              planetA: AstrologyPlanet.jupiter,
+              planetB: AstrologyPlanet.saturn,
+              sign: ZodiacSign.aquarius,
               orbDegrees: 4.8,
             ),
           ],
@@ -1052,11 +1055,12 @@ final List<_AuditEntry> _auditEntries = [
       _AuditState(
         label: 'Single row',
         build: (context) => const SynastryReadingTightConjunctionsCard(
+          mode: AstrologyMode.vedic,
           conjunctions: [
             SynastryTightConjunction(
-              planetA: 'Mercury',
-              planetB: 'Rahu',
-              sign: 'Gemini',
+              planetA: AstrologyPlanet.mercury,
+              planetB: AstrologyPlanet.rahu,
+              sign: ZodiacSign.gemini,
               orbDegrees: 1.6,
             ),
           ],
@@ -1068,11 +1072,12 @@ final List<_AuditEntry> _auditEntries = [
             'The left column is Flexible specifically to survive a row '
             'this long without overflowing',
         build: (context) => const SynastryReadingTightConjunctionsCard(
+          mode: AstrologyMode.vedic,
           conjunctions: [
             SynastryTightConjunction(
-              planetA: 'North Node (Rahu)',
-              planetB: 'South Node (Ketu)',
-              sign: 'Purva Bhadrapada Nakshatra',
+              planetA: AstrologyPlanet.rahu,
+              planetB: AstrologyPlanet.ketu,
+              sign: ZodiacSign.purvaBhadrapadaNakshatra,
               orbDegrees: 3.2,
             ),
           ],
@@ -1097,6 +1102,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           resultText: _overviewNarrativeSample,
         ),
       ),
@@ -1111,6 +1117,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           isStreaming: true,
         ),
       ),
@@ -1120,6 +1127,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           streamedText: _overviewStreamingSample.substring(0, 65),
           isStreaming: true,
         ),
@@ -1133,6 +1141,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           streamedText: _overviewStreamingSample,
           isStreaming: true,
         ),
@@ -1147,6 +1156,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           streamedText: _overviewStreamingSample.substring(0, 15),
           isStreaming: true,
         ),
@@ -1157,6 +1167,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
           resultText: _overviewStreamingSample,
         ),
       ),
@@ -1168,6 +1179,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _differingLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
         ),
       ),
       _AuditState(
@@ -1178,6 +1190,7 @@ final List<_AuditEntry> _auditEntries = [
         build: (context) => const SynastryReadingOverviewCard(
           lagnaComparison: _sameSignLagnaComparison,
           partnerName: 'Hoang',
+          mode: AstrologyMode.vedic,
         ),
       ),
     ],
@@ -1258,7 +1271,7 @@ final List<_AuditEntry> _auditEntries = [
             'is the meaningful one',
         build: (context) => const SynastryReadingKootaCard(
           score: SynastryKootaScore(
-            factor: 'Graha Maitri',
+            vedicFactor: KootaFactorEnum.grahaMaitri,
             score: 3,
             maxScore: 5,
             detail: 'Friendly planetary lords',
@@ -1270,7 +1283,7 @@ final List<_AuditEntry> _auditEntries = [
         note: 'score/maxScore are num — must render "0.5/2", not "0.5/2.0"',
         build: (context) => const SynastryReadingKootaCard(
           score: SynastryKootaScore(
-            factor: 'Vashya',
+            vedicFactor: KootaFactorEnum.vashya,
             score: 0.5,
             maxScore: 2,
             detail: 'Partial mutual control',
@@ -1281,7 +1294,7 @@ final List<_AuditEntry> _auditEntries = [
         label: 'Long detail line',
         build: (context) => const SynastryReadingKootaCard(
           score: SynastryKootaScore(
-            factor: 'Nadi',
+            vedicFactor: KootaFactorEnum.nadi,
             score: 6,
             maxScore: 8,
             detail:
@@ -1297,18 +1310,9 @@ final List<_AuditEntry> _auditEntries = [
     id: 'synastryReadingNarrative',
     name: 'SynastryReadingNarrative',
     summary:
-        'The generated Synastry narrative, styled per surface: dark teaser '
-        'or the light parchment overview card',
+        'The generated Synastry narrative inside the light parchment overview '
+        'card',
     states: [
-      _AuditState(
-        label: 'Dark surface (paywalled teaser)',
-        note:
-            'The teaser sits on the tab\'s dark ground — switch to the '
-            'dark backdrop to check it accurately',
-        build: (context) => const SynastryReadingNarrative(
-          resultText: _overviewNarrativeSample,
-        ),
-      ),
       _AuditState(
         label: 'Light surface (inside the overview card)',
         note:
@@ -1316,7 +1320,6 @@ final List<_AuditEntry> _auditEntries = [
             'light backdrop (default) is the meaningful one',
         build: (context) => const SynastryReadingNarrative(
           resultText: _overviewNarrativeSample,
-          surface: SynastryNarrativeSurface.light,
         ),
       ),
       _AuditState(
@@ -1437,8 +1440,8 @@ const _overviewStreamingSample =
 /// Differing Lagna signs (friendly lords), for the `synastryReadingOverviewCard`
 /// audit entry's non-same-sign states.
 const _differingLagnaComparison = SynastryLagnaComparison(
-  signA: 'Leo',
-  signB: 'Scorpio',
+  signA: ZodiacSign.leo,
+  signB: ZodiacSign.scorpio,
   sameSign: false,
   lordRelationship: SynastryLordRelationship.friend,
 );
@@ -1446,8 +1449,8 @@ const _differingLagnaComparison = SynastryLagnaComparison(
 /// Same Lagna sign, for the `synastryReadingOverviewCard` audit entry's
 /// same-sign state, which takes a different localized relationship string.
 const _sameSignLagnaComparison = SynastryLagnaComparison(
-  signA: 'Leo',
-  signB: 'Leo',
+  signA: ZodiacSign.leo,
+  signB: ZodiacSign.leo,
   sameSign: true,
   lordRelationship: SynastryLordRelationship.same,
 );
@@ -1484,7 +1487,7 @@ SynastryCompatibilityResult _synastryHeaderResultSample({
   ashtaKoota: SynastryAshtaKoota(
     scores: const [
       SynastryKootaScore(
-        factor: 'Varna',
+        vedicFactor: KootaFactorEnum.varna,
         score: 1,
         maxScore: 1,
         detail: 'Same varna',

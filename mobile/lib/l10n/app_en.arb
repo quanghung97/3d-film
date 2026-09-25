@@ -1016,6 +1016,63 @@
   "@astrologyPlanetUnknown": {
     "description": "Stand-in for a celestial body this build has no name for. The partner engine owns that value set, so a new body must still render"
   },
+  "vedicZodiacSignMesha": "Mesha",
+  "@vedicZodiacSignMesha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aries (Mesha Rashi)"
+  },
+  "vedicZodiacSignVrishabha": "Vrishabha",
+  "@vedicZodiacSignVrishabha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Taurus (Vrishabha Rashi)"
+  },
+  "vedicZodiacSignMithuna": "Mithuna",
+  "@vedicZodiacSignMithuna": {
+    "description": "Vedic/Jyotish name of the zodiac sign Gemini (Mithuna Rashi)"
+  },
+  "vedicZodiacSignKarka": "Karka",
+  "@vedicZodiacSignKarka": {
+    "description": "Vedic/Jyotish name of the zodiac sign Cancer (Karka Rashi)"
+  },
+  "vedicZodiacSignSimha": "Simha",
+  "@vedicZodiacSignSimha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Leo (Simha Rashi)"
+  },
+  "vedicZodiacSignKanya": "Kanya",
+  "@vedicZodiacSignKanya": {
+    "description": "Vedic/Jyotish name of the zodiac sign Virgo (Kanya Rashi)"
+  },
+  "vedicZodiacSignTula": "Tula",
+  "@vedicZodiacSignTula": {
+    "description": "Vedic/Jyotish name of the zodiac sign Libra (Tula Rashi)"
+  },
+  "vedicZodiacSignVrishchika": "Vrishchika",
+  "@vedicZodiacSignVrishchika": {
+    "description": "Vedic/Jyotish name of the zodiac sign Scorpio (Vrishchika Rashi)"
+  },
+  "vedicZodiacSignDhanu": "Dhanu",
+  "@vedicZodiacSignDhanu": {
+    "description": "Vedic/Jyotish name of the zodiac sign Sagittarius (Dhanu Rashi)"
+  },
+  "vedicZodiacSignMakara": "Makara",
+  "@vedicZodiacSignMakara": {
+    "description": "Vedic/Jyotish name of the zodiac sign Capricorn (Makara Rashi)"
+  },
+  "vedicZodiacSignKumbha": "Kumbha",
+  "@vedicZodiacSignKumbha": {
+    "description": "Vedic/Jyotish name of the zodiac sign Aquarius (Kumbha Rashi)"
+  },
+  "vedicZodiacSignMeena": "Meena",
+  "@vedicZodiacSignMeena": {
+    "description": "Vedic/Jyotish name of the zodiac sign Pisces (Meena Rashi)"
+  },
+  "vedicZodiacSignUnknown": "their Rashi",
+  "@vedicZodiacSignUnknown": {
+    "description": "Stand-in for a Vedic Rashi name this build does not recognise"
+  },
+  "purvaBhadrapadaNakshatra": "Purva Bhadrapada",
+  "@purvaBhadrapadaNakshatra": {
+    "description": "Vedic/Jyotish name of the Purva Bhadrapada Nakshatra"
+  },
+
   "zodiacSignAries": "Aries",
   "@zodiacSignAries": {
     "description": "Name of the zodiac sign Aries"
@@ -2634,14 +2691,8 @@
   "@welcomeToPro": {
     "description": "Message shown to the user when they successfully purchase a Pro plan."
   },
-  "synastryLockedLeadIn": "The rest of this letter is still sealed",
-  "synastryLockedMockFiller": "The alignment of distant planets continues to shift in patterns that ancient charts have long described in general terms. Such movements are often associated with themes of growth, timing, and connection between two people. Readers have traditionally used this kind of passage to reflect on the broader rhythms shaping a relationship.",
-  "@synastryLockedMockFiller": {
-    "description": "Deliberately generic, non-informational filler text rendered blurred to illegibility beneath the real Free-tier teaser. It is never real reading content and must not be treated as translatable narrative or as data — its only purpose is to suggest more text exists below the blur."
-  },
   "synastryViewLabel": "View synastry",
   "synastryLockedUnlockButton": "Unlock the full letter",
-  "synastryLockedProSupportingLine": "Upgrade to Pro to read the whole compatibility reading",
   "synastryLettersScreenTitle": "Letters",
   "synastryLettersEmpty": "No compatibility letters yet. Explore Synastry to start one.",
   "synastryLettersErrorTitle": "Unable to load your letters.",
@@ -2666,7 +2717,7 @@
   "synastryResultSealedTitle": "Tap to open your reading",
   "synastryResultSealedSubtitle": "Discover what the stars reveal about your connection.",
   "synastryResultOpenErrorTitle": "Unable to open this letter.",
-  "synastryReadingScreenTitle": "Your Compatibility Letter",
+  "synastryReadingScreenTitle": "Sealed Compatibility Letter",
   "synastryReadingTabOverview": "Overview",
   "synastryReadingTabScore": "Compatibility Score",
   "synastryReadingHighlightsHeading": "Reading Highlights",
@@ -2675,7 +2726,7 @@
   "synastryReadingLockedDescription": "Upgrade to Pro to read this compatibility letter again.",
   "synastryReadingTightConjunctionsHeading": "Tight Conjunctions",
   "synastryReadingOverviewLabel": "Astrological Synastry Overview",
-  "synastryReadingOverviewHeadline": "Your Ascendant is in {signA}; {partnerName}'s Ascendant is in {signB}",
+  "synastryReadingOverviewHeadline": "Your Ascendant is in {signA}\n{partnerName}'s Ascendant is in {signB}",
   "@synastryReadingOverviewHeadline": {
     "description": "F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name",
     "placeholders": {
@@ -2744,5 +2795,41 @@
     }
   },
 
-  "synastrySubmissionSuccess": "Profile created successfully"
+  "synastrySubmissionSuccess": "Profile created successfully",
+  "synastryKootaSocialArchetype": "Social Archetype",
+  "@synastryKootaSocialArchetype": {
+    "description": "Western-facing display name for the Varna Ashta Koota factor"
+  },
+  "synastryKootaMutualAttractionType": "Mutual Attraction Type",
+  "@synastryKootaMutualAttractionType": {
+    "description": "Western-facing display name for the Vashya Ashta Koota factor"
+  },
+  "synastryKootaLunarFortuneCycle": "Lunar Fortune Cycle",
+  "@synastryKootaLunarFortuneCycle": {
+    "description": "Western-facing display name for the Tara Ashta Koota factor"
+  },
+  "synastryKootaInstinctiveCompatibilityType": "Instinctive Compatibility Type",
+  "@synastryKootaInstinctiveCompatibilityType": {
+    "description": "Western-facing display name for the Yoni Ashta Koota factor"
+  },
+  "synastryKootaMentalRapport": "Mental Rapport",
+  "@synastryKootaMentalRapport": {
+    "description": "Western-facing display name for the Graha Maitri Ashta Koota factor"
+  },
+  "synastryKootaTemperamentGroup": "Temperament Group",
+  "@synastryKootaTemperamentGroup": {
+    "description": "Western-facing display name for the Gana Ashta Koota factor"
+  },
+  "synastryKootaMoonSignHarmony": "Moon-Sign Harmony",
+  "@synastryKootaMoonSignHarmony": {
+    "description": "Western-facing display name for the Bhakoot Ashta Koota factor"
+  },
+  "synastryKootaElementalChannel": "Elemental Channel",
+  "@synastryKootaElementalChannel": {
+    "description": "Western-facing display name for the Nadi Ashta Koota factor"
+  },
+  "synastryKootaUnknown": "Compatibility Factor",
+  "@synastryKootaUnknown": {
+    "description": "Fallback label for an unrecognized Ashta Koota compatibility factor"
+  }
 }

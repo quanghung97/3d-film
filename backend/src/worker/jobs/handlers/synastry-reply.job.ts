@@ -214,10 +214,9 @@ export class SynastryReplyJob implements SqsJobHandler {
       !isPremium
         ? InterpretationLength.BRIEF
         : user?.preferredInterpretationLength;
-    // A Free wallet may still read its permitted teaser. Only an entitlement
-    // loss recorded by the wallet locks a newly completed turn. Re-read the
-    // wallet after streaming so a pending Pro turn is sealed if a downgrade
-    // committed while the narrative was being generated.
+    // Only an entitlement loss recorded by the wallet locks a newly completed
+    // turn. Re-read the wallet after streaming so a pending turn is sealed if
+    // a downgrade committed while the narrative was being generated.
     const wallet = await em.findOne(SynastryWallet, { id: turn.walletId });
     turn.contentLocked = turn.contentLocked || !!wallet?.contentLocked;
     turn.status = SynastryTurnStatus.ANSWERED_SEALED;

@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$SynastryKootaScoreResponse {
 
 /// Name of one of the eight compatibility factors.
- String get factor;/// Earned points for this factor.
+@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') KootaFactorEnum get vedicFactor;/// Earned points for this factor.
  num get score;/// Maximum available points for this factor.
  num get maxScore;/// Engine-authored explanation of this factor.
  String get detail;
@@ -34,20 +34,20 @@ $SynastryKootaScoreResponseCopyWith<SynastryKootaScoreResponse> get copyWith => 
 @override
 bool operator ==(Object other) {
   final _this = this as SynastryKootaScoreResponse;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryKootaScoreResponse&&(identical(other.factor, _this.factor) || other.factor == _this.factor)&&(identical(other.score, _this.score) || other.score == _this.score)&&(identical(other.maxScore, _this.maxScore) || other.maxScore == _this.maxScore)&&(identical(other.detail, _this.detail) || other.detail == _this.detail));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SynastryKootaScoreResponse&&(identical(other.vedicFactor, _this.vedicFactor) || other.vedicFactor == _this.vedicFactor)&&(identical(other.score, _this.score) || other.score == _this.score)&&(identical(other.maxScore, _this.maxScore) || other.maxScore == _this.maxScore)&&(identical(other.detail, _this.detail) || other.detail == _this.detail));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SynastryKootaScoreResponse;
-  return Object.hash(runtimeType,_this.factor,_this.score,_this.maxScore,_this.detail);
+  return Object.hash(runtimeType,_this.vedicFactor,_this.score,_this.maxScore,_this.detail);
 }
 
 @override
 String toString() {
   final _this = this as SynastryKootaScoreResponse;
-  return 'SynastryKootaScoreResponse(factor: ${_this.factor}, score: ${_this.score}, maxScore: ${_this.maxScore}, detail: ${_this.detail})';
+  return 'SynastryKootaScoreResponse(vedicFactor: ${_this.vedicFactor}, score: ${_this.score}, maxScore: ${_this.maxScore}, detail: ${_this.detail})';
 }
 
 
@@ -58,7 +58,7 @@ abstract mixin class $SynastryKootaScoreResponseCopyWith<$Res>  {
   factory $SynastryKootaScoreResponseCopyWith(SynastryKootaScoreResponse value, $Res Function(SynastryKootaScoreResponse) _then) = _$SynastryKootaScoreResponseCopyWithImpl;
 @useResult
 $Res call({
- String factor, num score, num maxScore, String detail
+@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') KootaFactorEnum vedicFactor, num score, num maxScore, String detail
 });
 
 
@@ -75,10 +75,10 @@ class _$SynastryKootaScoreResponseCopyWithImpl<$Res>
 
 /// Create a copy of SynastryKootaScoreResponse
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? factor = null,Object? score = null,Object? maxScore = null,Object? detail = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? vedicFactor = null,Object? score = null,Object? maxScore = null,Object? detail = null,}) {
   return _then(SynastryKootaScoreResponse(
-factor: null == factor ? _self.factor : factor // ignore: cast_nullable_to_non_nullable
-as String,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
+vedicFactor: null == vedicFactor ? _self.vedicFactor : vedicFactor // ignore: cast_nullable_to_non_nullable
+as KootaFactorEnum,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
 as num,maxScore: null == maxScore ? _self.maxScore : maxScore // ignore: cast_nullable_to_non_nullable
 as num,detail: null == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
 as String,
@@ -166,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String factor,  num score,  num maxScore,  String detail)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor')  KootaFactorEnum vedicFactor,  num score,  num maxScore,  String detail)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryKootaScoreResponse() when $default != null:
-return $default(_that.factor,_that.score,_that.maxScore,_that.detail);case _:
+return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail);case _:
   return orElse();
 
 }
@@ -187,10 +187,10 @@ return $default(_that.factor,_that.score,_that.maxScore,_that.detail);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String factor,  num score,  num maxScore,  String detail)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor')  KootaFactorEnum vedicFactor,  num score,  num maxScore,  String detail)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryKootaScoreResponse():
-return $default(_that.factor,_that.score,_that.maxScore,_that.detail);case _:
+return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +207,10 @@ return $default(_that.factor,_that.score,_that.maxScore,_that.detail);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String factor,  num score,  num maxScore,  String detail)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor')  KootaFactorEnum vedicFactor,  num score,  num maxScore,  String detail)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryKootaScoreResponse() when $default != null:
-return $default(_that.factor,_that.score,_that.maxScore,_that.detail);case _:
+return $default(_that.vedicFactor,_that.score,_that.maxScore,_that.detail);case _:
   return null;
 
 }
@@ -222,11 +222,11 @@ return $default(_that.factor,_that.score,_that.maxScore,_that.detail);case _:
 @JsonSerializable()
 
 class _SynastryKootaScoreResponse implements SynastryKootaScoreResponse {
-  const _SynastryKootaScoreResponse({required this.factor, required this.score, required this.maxScore, required this.detail});
+  const _SynastryKootaScoreResponse({@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') required this.vedicFactor, required this.score, required this.maxScore, required this.detail});
   factory _SynastryKootaScoreResponse.fromJson(Map<String, dynamic> json) => _$SynastryKootaScoreResponseFromJson(json);
 
 /// Name of one of the eight compatibility factors.
-@override final  String factor;
+@override@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') final  KootaFactorEnum vedicFactor;
 /// Earned points for this factor.
 @override final  num score;
 /// Maximum available points for this factor.
@@ -247,18 +247,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryKootaScoreResponse&&(identical(other.factor, factor) || other.factor == factor)&&(identical(other.score, score) || other.score == score)&&(identical(other.maxScore, maxScore) || other.maxScore == maxScore)&&(identical(other.detail, detail) || other.detail == detail));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SynastryKootaScoreResponse&&(identical(other.vedicFactor, vedicFactor) || other.vedicFactor == vedicFactor)&&(identical(other.score, score) || other.score == score)&&(identical(other.maxScore, maxScore) || other.maxScore == maxScore)&&(identical(other.detail, detail) || other.detail == detail));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,factor,score,maxScore,detail);
+    return Object.hash(runtimeType,vedicFactor,score,maxScore,detail);
 }
 
 @override
 String toString() {
-    return 'SynastryKootaScoreResponse(factor: $factor, score: $score, maxScore: $maxScore, detail: $detail)';
+    return 'SynastryKootaScoreResponse(vedicFactor: $vedicFactor, score: $score, maxScore: $maxScore, detail: $detail)';
 }
 
 
@@ -269,7 +269,7 @@ abstract mixin class _$SynastryKootaScoreResponseCopyWith<$Res> implements $Syna
   factory _$SynastryKootaScoreResponseCopyWith(_SynastryKootaScoreResponse value, $Res Function(_SynastryKootaScoreResponse) _then) = __$SynastryKootaScoreResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String factor, num score, num maxScore, String detail
+@JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor') KootaFactorEnum vedicFactor, num score, num maxScore, String detail
 });
 
 
@@ -286,10 +286,10 @@ class __$SynastryKootaScoreResponseCopyWithImpl<$Res>
 
 /// Create a copy of SynastryKootaScoreResponse
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? factor = null,Object? score = null,Object? maxScore = null,Object? detail = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? vedicFactor = null,Object? score = null,Object? maxScore = null,Object? detail = null,}) {
   return _then(_SynastryKootaScoreResponse(
-factor: null == factor ? _self.factor : factor // ignore: cast_nullable_to_non_nullable
-as String,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
+vedicFactor: null == vedicFactor ? _self.vedicFactor : vedicFactor // ignore: cast_nullable_to_non_nullable
+as KootaFactorEnum,score: null == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
 as num,maxScore: null == maxScore ? _self.maxScore : maxScore // ignore: cast_nullable_to_non_nullable
 as num,detail: null == detail ? _self.detail : detail // ignore: cast_nullable_to_non_nullable
 as String,
@@ -593,8 +593,8 @@ as int,
 mixin _$SynastryLagnaComparisonResponse {
 
 /// Partner A rising sign.
- String get signA;/// Partner B rising sign.
- String get signB;/// Whether both rising signs match.
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get signA;/// Partner B rising sign.
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get signB;/// Whether both rising signs match.
  bool get sameSign;/// Relationship between the two sign lords.
  SynastryLordRelationship get lordRelationship;
 /// Create a copy of SynastryLagnaComparisonResponse
@@ -634,7 +634,7 @@ abstract mixin class $SynastryLagnaComparisonResponseCopyWith<$Res>  {
   factory $SynastryLagnaComparisonResponseCopyWith(SynastryLagnaComparisonResponse value, $Res Function(SynastryLagnaComparisonResponse) _then) = _$SynastryLagnaComparisonResponseCopyWithImpl;
 @useResult
 $Res call({
- String signA, String signB, bool sameSign, SynastryLordRelationship lordRelationship
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign signA,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign signB, bool sameSign, SynastryLordRelationship lordRelationship
 });
 
 
@@ -654,8 +654,8 @@ class _$SynastryLagnaComparisonResponseCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? signA = null,Object? signB = null,Object? sameSign = null,Object? lordRelationship = null,}) {
   return _then(SynastryLagnaComparisonResponse(
 signA: null == signA ? _self.signA : signA // ignore: cast_nullable_to_non_nullable
-as String,signB: null == signB ? _self.signB : signB // ignore: cast_nullable_to_non_nullable
-as String,sameSign: null == sameSign ? _self.sameSign : sameSign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,signB: null == signB ? _self.signB : signB // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,sameSign: null == sameSign ? _self.sameSign : sameSign // ignore: cast_nullable_to_non_nullable
 as bool,lordRelationship: null == lordRelationship ? _self.lordRelationship : lordRelationship // ignore: cast_nullable_to_non_nullable
 as SynastryLordRelationship,
   ));
@@ -742,7 +742,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String signA,  String signB,  bool sameSign,  SynastryLordRelationship lordRelationship)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign signA, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign signB,  bool sameSign,  SynastryLordRelationship lordRelationship)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryLagnaComparisonResponse() when $default != null:
 return $default(_that.signA,_that.signB,_that.sameSign,_that.lordRelationship);case _:
@@ -763,7 +763,7 @@ return $default(_that.signA,_that.signB,_that.sameSign,_that.lordRelationship);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String signA,  String signB,  bool sameSign,  SynastryLordRelationship lordRelationship)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign signA, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign signB,  bool sameSign,  SynastryLordRelationship lordRelationship)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryLagnaComparisonResponse():
 return $default(_that.signA,_that.signB,_that.sameSign,_that.lordRelationship);case _:
@@ -783,7 +783,7 @@ return $default(_that.signA,_that.signB,_that.sameSign,_that.lordRelationship);c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String signA,  String signB,  bool sameSign,  SynastryLordRelationship lordRelationship)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign signA, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign signB,  bool sameSign,  SynastryLordRelationship lordRelationship)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryLagnaComparisonResponse() when $default != null:
 return $default(_that.signA,_that.signB,_that.sameSign,_that.lordRelationship);case _:
@@ -798,13 +798,13 @@ return $default(_that.signA,_that.signB,_that.sameSign,_that.lordRelationship);c
 @JsonSerializable()
 
 class _SynastryLagnaComparisonResponse implements SynastryLagnaComparisonResponse {
-  const _SynastryLagnaComparisonResponse({required this.signA, required this.signB, required this.sameSign, required this.lordRelationship});
+  const _SynastryLagnaComparisonResponse({@JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.signA, @JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.signB, required this.sameSign, required this.lordRelationship});
   factory _SynastryLagnaComparisonResponse.fromJson(Map<String, dynamic> json) => _$SynastryLagnaComparisonResponseFromJson(json);
 
 /// Partner A rising sign.
-@override final  String signA;
+@override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign signA;
 /// Partner B rising sign.
-@override final  String signB;
+@override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign signB;
 /// Whether both rising signs match.
 @override final  bool sameSign;
 /// Relationship between the two sign lords.
@@ -845,7 +845,7 @@ abstract mixin class _$SynastryLagnaComparisonResponseCopyWith<$Res> implements 
   factory _$SynastryLagnaComparisonResponseCopyWith(_SynastryLagnaComparisonResponse value, $Res Function(_SynastryLagnaComparisonResponse) _then) = __$SynastryLagnaComparisonResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String signA, String signB, bool sameSign, SynastryLordRelationship lordRelationship
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign signA,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign signB, bool sameSign, SynastryLordRelationship lordRelationship
 });
 
 
@@ -865,8 +865,8 @@ class __$SynastryLagnaComparisonResponseCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? signA = null,Object? signB = null,Object? sameSign = null,Object? lordRelationship = null,}) {
   return _then(_SynastryLagnaComparisonResponse(
 signA: null == signA ? _self.signA : signA // ignore: cast_nullable_to_non_nullable
-as String,signB: null == signB ? _self.signB : signB // ignore: cast_nullable_to_non_nullable
-as String,sameSign: null == sameSign ? _self.sameSign : sameSign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,signB: null == signB ? _self.signB : signB // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,sameSign: null == sameSign ? _self.sameSign : sameSign // ignore: cast_nullable_to_non_nullable
 as bool,lordRelationship: null == lordRelationship ? _self.lordRelationship : lordRelationship // ignore: cast_nullable_to_non_nullable
 as SynastryLordRelationship,
   ));
@@ -880,7 +880,7 @@ as SynastryLordRelationship,
 mixin _$SynastryHouseOverlayResponse {
 
 /// Planet whose house position is described.
- String get planet;/// `A` or `B`, owner of [planet].
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get planet;/// `A` or `B`, owner of [planet].
  SynastryPartnerLabel get ownerLabel;/// House in the other partner's chart, 1–12.
  int get houseInPartnerChart;
 /// Create a copy of SynastryHouseOverlayResponse
@@ -920,7 +920,7 @@ abstract mixin class $SynastryHouseOverlayResponseCopyWith<$Res>  {
   factory $SynastryHouseOverlayResponseCopyWith(SynastryHouseOverlayResponse value, $Res Function(SynastryHouseOverlayResponse) _then) = _$SynastryHouseOverlayResponseCopyWithImpl;
 @useResult
 $Res call({
- String planet, SynastryPartnerLabel ownerLabel, int houseInPartnerChart
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planet, SynastryPartnerLabel ownerLabel, int houseInPartnerChart
 });
 
 
@@ -940,7 +940,7 @@ class _$SynastryHouseOverlayResponseCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? planet = null,Object? ownerLabel = null,Object? houseInPartnerChart = null,}) {
   return _then(SynastryHouseOverlayResponse(
 planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
-as String,ownerLabel: null == ownerLabel ? _self.ownerLabel : ownerLabel // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,ownerLabel: null == ownerLabel ? _self.ownerLabel : ownerLabel // ignore: cast_nullable_to_non_nullable
 as SynastryPartnerLabel,houseInPartnerChart: null == houseInPartnerChart ? _self.houseInPartnerChart : houseInPartnerChart // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -1027,7 +1027,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String planet,  SynastryPartnerLabel ownerLabel,  int houseInPartnerChart)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet,  SynastryPartnerLabel ownerLabel,  int houseInPartnerChart)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryHouseOverlayResponse() when $default != null:
 return $default(_that.planet,_that.ownerLabel,_that.houseInPartnerChart);case _:
@@ -1048,7 +1048,7 @@ return $default(_that.planet,_that.ownerLabel,_that.houseInPartnerChart);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String planet,  SynastryPartnerLabel ownerLabel,  int houseInPartnerChart)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet,  SynastryPartnerLabel ownerLabel,  int houseInPartnerChart)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryHouseOverlayResponse():
 return $default(_that.planet,_that.ownerLabel,_that.houseInPartnerChart);case _:
@@ -1068,7 +1068,7 @@ return $default(_that.planet,_that.ownerLabel,_that.houseInPartnerChart);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String planet,  SynastryPartnerLabel ownerLabel,  int houseInPartnerChart)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planet,  SynastryPartnerLabel ownerLabel,  int houseInPartnerChart)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryHouseOverlayResponse() when $default != null:
 return $default(_that.planet,_that.ownerLabel,_that.houseInPartnerChart);case _:
@@ -1083,11 +1083,11 @@ return $default(_that.planet,_that.ownerLabel,_that.houseInPartnerChart);case _:
 @JsonSerializable()
 
 class _SynastryHouseOverlayResponse implements SynastryHouseOverlayResponse {
-  const _SynastryHouseOverlayResponse({required this.planet, required this.ownerLabel, required this.houseInPartnerChart});
+  const _SynastryHouseOverlayResponse({@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.planet, required this.ownerLabel, required this.houseInPartnerChart});
   factory _SynastryHouseOverlayResponse.fromJson(Map<String, dynamic> json) => _$SynastryHouseOverlayResponseFromJson(json);
 
 /// Planet whose house position is described.
-@override final  String planet;
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet planet;
 /// `A` or `B`, owner of [planet].
 @override final  SynastryPartnerLabel ownerLabel;
 /// House in the other partner's chart, 1–12.
@@ -1128,7 +1128,7 @@ abstract mixin class _$SynastryHouseOverlayResponseCopyWith<$Res> implements $Sy
   factory _$SynastryHouseOverlayResponseCopyWith(_SynastryHouseOverlayResponse value, $Res Function(_SynastryHouseOverlayResponse) _then) = __$SynastryHouseOverlayResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String planet, SynastryPartnerLabel ownerLabel, int houseInPartnerChart
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planet, SynastryPartnerLabel ownerLabel, int houseInPartnerChart
 });
 
 
@@ -1148,7 +1148,7 @@ class __$SynastryHouseOverlayResponseCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? planet = null,Object? ownerLabel = null,Object? houseInPartnerChart = null,}) {
   return _then(_SynastryHouseOverlayResponse(
 planet: null == planet ? _self.planet : planet // ignore: cast_nullable_to_non_nullable
-as String,ownerLabel: null == ownerLabel ? _self.ownerLabel : ownerLabel // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,ownerLabel: null == ownerLabel ? _self.ownerLabel : ownerLabel // ignore: cast_nullable_to_non_nullable
 as SynastryPartnerLabel,houseInPartnerChart: null == houseInPartnerChart ? _self.houseInPartnerChart : houseInPartnerChart // ignore: cast_nullable_to_non_nullable
 as int,
   ));
@@ -1162,7 +1162,7 @@ as int,
 mixin _$SynastryCrossAspectResponse {
 
 /// Aspect source planet.
- String get fromPlanet;/// `A` or `B` owning [fromPlanet].
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get fromPlanet;/// `A` or `B` owning [fromPlanet].
  SynastryPartnerLabel get fromOwner;/// Target house in the other chart.
  int get toHouseInOtherChart;/// `A` or `B` owning the target house.
  SynastryPartnerLabel get toOwner;/// Number of houses spanned by this aspect.
@@ -1205,7 +1205,7 @@ abstract mixin class $SynastryCrossAspectResponseCopyWith<$Res>  {
   factory $SynastryCrossAspectResponseCopyWith(SynastryCrossAspectResponse value, $Res Function(SynastryCrossAspectResponse) _then) = _$SynastryCrossAspectResponseCopyWithImpl;
 @useResult
 $Res call({
- String fromPlanet, SynastryPartnerLabel fromOwner, int toHouseInOtherChart, SynastryPartnerLabel toOwner, int houseCount, String strength
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet fromPlanet, SynastryPartnerLabel fromOwner, int toHouseInOtherChart, SynastryPartnerLabel toOwner, int houseCount, String strength
 });
 
 
@@ -1225,7 +1225,7 @@ class _$SynastryCrossAspectResponseCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? fromPlanet = null,Object? fromOwner = null,Object? toHouseInOtherChart = null,Object? toOwner = null,Object? houseCount = null,Object? strength = null,}) {
   return _then(SynastryCrossAspectResponse(
 fromPlanet: null == fromPlanet ? _self.fromPlanet : fromPlanet // ignore: cast_nullable_to_non_nullable
-as String,fromOwner: null == fromOwner ? _self.fromOwner : fromOwner // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,fromOwner: null == fromOwner ? _self.fromOwner : fromOwner // ignore: cast_nullable_to_non_nullable
 as SynastryPartnerLabel,toHouseInOtherChart: null == toHouseInOtherChart ? _self.toHouseInOtherChart : toHouseInOtherChart // ignore: cast_nullable_to_non_nullable
 as int,toOwner: null == toOwner ? _self.toOwner : toOwner // ignore: cast_nullable_to_non_nullable
 as SynastryPartnerLabel,houseCount: null == houseCount ? _self.houseCount : houseCount // ignore: cast_nullable_to_non_nullable
@@ -1315,7 +1315,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String fromPlanet,  SynastryPartnerLabel fromOwner,  int toHouseInOtherChart,  SynastryPartnerLabel toOwner,  int houseCount,  String strength)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet fromPlanet,  SynastryPartnerLabel fromOwner,  int toHouseInOtherChart,  SynastryPartnerLabel toOwner,  int houseCount,  String strength)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryCrossAspectResponse() when $default != null:
 return $default(_that.fromPlanet,_that.fromOwner,_that.toHouseInOtherChart,_that.toOwner,_that.houseCount,_that.strength);case _:
@@ -1336,7 +1336,7 @@ return $default(_that.fromPlanet,_that.fromOwner,_that.toHouseInOtherChart,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String fromPlanet,  SynastryPartnerLabel fromOwner,  int toHouseInOtherChart,  SynastryPartnerLabel toOwner,  int houseCount,  String strength)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet fromPlanet,  SynastryPartnerLabel fromOwner,  int toHouseInOtherChart,  SynastryPartnerLabel toOwner,  int houseCount,  String strength)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryCrossAspectResponse():
 return $default(_that.fromPlanet,_that.fromOwner,_that.toHouseInOtherChart,_that.toOwner,_that.houseCount,_that.strength);case _:
@@ -1356,7 +1356,7 @@ return $default(_that.fromPlanet,_that.fromOwner,_that.toHouseInOtherChart,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String fromPlanet,  SynastryPartnerLabel fromOwner,  int toHouseInOtherChart,  SynastryPartnerLabel toOwner,  int houseCount,  String strength)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet fromPlanet,  SynastryPartnerLabel fromOwner,  int toHouseInOtherChart,  SynastryPartnerLabel toOwner,  int houseCount,  String strength)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryCrossAspectResponse() when $default != null:
 return $default(_that.fromPlanet,_that.fromOwner,_that.toHouseInOtherChart,_that.toOwner,_that.houseCount,_that.strength);case _:
@@ -1371,11 +1371,11 @@ return $default(_that.fromPlanet,_that.fromOwner,_that.toHouseInOtherChart,_that
 @JsonSerializable()
 
 class _SynastryCrossAspectResponse implements SynastryCrossAspectResponse {
-  const _SynastryCrossAspectResponse({required this.fromPlanet, required this.fromOwner, required this.toHouseInOtherChart, required this.toOwner, required this.houseCount, required this.strength});
+  const _SynastryCrossAspectResponse({@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.fromPlanet, required this.fromOwner, required this.toHouseInOtherChart, required this.toOwner, required this.houseCount, required this.strength});
   factory _SynastryCrossAspectResponse.fromJson(Map<String, dynamic> json) => _$SynastryCrossAspectResponseFromJson(json);
 
 /// Aspect source planet.
-@override final  String fromPlanet;
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet fromPlanet;
 /// `A` or `B` owning [fromPlanet].
 @override final  SynastryPartnerLabel fromOwner;
 /// Target house in the other chart.
@@ -1422,7 +1422,7 @@ abstract mixin class _$SynastryCrossAspectResponseCopyWith<$Res> implements $Syn
   factory _$SynastryCrossAspectResponseCopyWith(_SynastryCrossAspectResponse value, $Res Function(_SynastryCrossAspectResponse) _then) = __$SynastryCrossAspectResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String fromPlanet, SynastryPartnerLabel fromOwner, int toHouseInOtherChart, SynastryPartnerLabel toOwner, int houseCount, String strength
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet fromPlanet, SynastryPartnerLabel fromOwner, int toHouseInOtherChart, SynastryPartnerLabel toOwner, int houseCount, String strength
 });
 
 
@@ -1442,7 +1442,7 @@ class __$SynastryCrossAspectResponseCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? fromPlanet = null,Object? fromOwner = null,Object? toHouseInOtherChart = null,Object? toOwner = null,Object? houseCount = null,Object? strength = null,}) {
   return _then(_SynastryCrossAspectResponse(
 fromPlanet: null == fromPlanet ? _self.fromPlanet : fromPlanet // ignore: cast_nullable_to_non_nullable
-as String,fromOwner: null == fromOwner ? _self.fromOwner : fromOwner // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,fromOwner: null == fromOwner ? _self.fromOwner : fromOwner // ignore: cast_nullable_to_non_nullable
 as SynastryPartnerLabel,toHouseInOtherChart: null == toHouseInOtherChart ? _self.toHouseInOtherChart : toHouseInOtherChart // ignore: cast_nullable_to_non_nullable
 as int,toOwner: null == toOwner ? _self.toOwner : toOwner // ignore: cast_nullable_to_non_nullable
 as SynastryPartnerLabel,houseCount: null == houseCount ? _self.houseCount : houseCount // ignore: cast_nullable_to_non_nullable
@@ -1459,9 +1459,9 @@ as String,
 mixin _$SynastryTightConjunctionResponse {
 
 /// Planet from partner A.
- String get planetA;/// Planet from partner B.
- String get planetB;/// Sign containing the conjunction.
- String get sign;/// Separation between planets in degrees.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get planetA;/// Planet from partner B.
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet get planetB;/// Sign containing the conjunction.
+@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign get sign;/// Separation between planets in degrees.
  double get orbDegrees;
 /// Create a copy of SynastryTightConjunctionResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -1500,7 +1500,7 @@ abstract mixin class $SynastryTightConjunctionResponseCopyWith<$Res>  {
   factory $SynastryTightConjunctionResponseCopyWith(SynastryTightConjunctionResponse value, $Res Function(SynastryTightConjunctionResponse) _then) = _$SynastryTightConjunctionResponseCopyWithImpl;
 @useResult
 $Res call({
- String planetA, String planetB, String sign, double orbDegrees
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planetA,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planetB,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, double orbDegrees
 });
 
 
@@ -1520,9 +1520,9 @@ class _$SynastryTightConjunctionResponseCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? planetA = null,Object? planetB = null,Object? sign = null,Object? orbDegrees = null,}) {
   return _then(SynastryTightConjunctionResponse(
 planetA: null == planetA ? _self.planetA : planetA // ignore: cast_nullable_to_non_nullable
-as String,planetB: null == planetB ? _self.planetB : planetB // ignore: cast_nullable_to_non_nullable
-as String,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
-as String,orbDegrees: null == orbDegrees ? _self.orbDegrees : orbDegrees // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,planetB: null == planetB ? _self.planetB : planetB // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,orbDegrees: null == orbDegrees ? _self.orbDegrees : orbDegrees // ignore: cast_nullable_to_non_nullable
 as double,
   ));
 }
@@ -1608,7 +1608,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String planetA,  String planetB,  String sign,  double orbDegrees)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planetA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planetB, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  double orbDegrees)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryTightConjunctionResponse() when $default != null:
 return $default(_that.planetA,_that.planetB,_that.sign,_that.orbDegrees);case _:
@@ -1629,7 +1629,7 @@ return $default(_that.planetA,_that.planetB,_that.sign,_that.orbDegrees);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String planetA,  String planetB,  String sign,  double orbDegrees)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planetA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planetB, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  double orbDegrees)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryTightConjunctionResponse():
 return $default(_that.planetA,_that.planetB,_that.sign,_that.orbDegrees);case _:
@@ -1649,7 +1649,7 @@ return $default(_that.planetA,_that.planetB,_that.sign,_that.orbDegrees);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String planetA,  String planetB,  String sign,  double orbDegrees)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planetA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)  AstrologyPlanet planetB, @JsonKey(unknownEnumValue: ZodiacSign.unknown)  ZodiacSign sign,  double orbDegrees)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryTightConjunctionResponse() when $default != null:
 return $default(_that.planetA,_that.planetB,_that.sign,_that.orbDegrees);case _:
@@ -1664,15 +1664,15 @@ return $default(_that.planetA,_that.planetB,_that.sign,_that.orbDegrees);case _:
 @JsonSerializable()
 
 class _SynastryTightConjunctionResponse implements SynastryTightConjunctionResponse {
-  const _SynastryTightConjunctionResponse({required this.planetA, required this.planetB, required this.sign, required this.orbDegrees});
+  const _SynastryTightConjunctionResponse({@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.planetA, @JsonKey(unknownEnumValue: AstrologyPlanet.unknown) required this.planetB, @JsonKey(unknownEnumValue: ZodiacSign.unknown) required this.sign, required this.orbDegrees});
   factory _SynastryTightConjunctionResponse.fromJson(Map<String, dynamic> json) => _$SynastryTightConjunctionResponseFromJson(json);
 
 /// Planet from partner A.
-@override final  String planetA;
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet planetA;
 /// Planet from partner B.
-@override final  String planetB;
+@override@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) final  AstrologyPlanet planetB;
 /// Sign containing the conjunction.
-@override final  String sign;
+@override@JsonKey(unknownEnumValue: ZodiacSign.unknown) final  ZodiacSign sign;
 /// Separation between planets in degrees.
 @override final  double orbDegrees;
 
@@ -1711,7 +1711,7 @@ abstract mixin class _$SynastryTightConjunctionResponseCopyWith<$Res> implements
   factory _$SynastryTightConjunctionResponseCopyWith(_SynastryTightConjunctionResponse value, $Res Function(_SynastryTightConjunctionResponse) _then) = __$SynastryTightConjunctionResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String planetA, String planetB, String sign, double orbDegrees
+@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planetA,@JsonKey(unknownEnumValue: AstrologyPlanet.unknown) AstrologyPlanet planetB,@JsonKey(unknownEnumValue: ZodiacSign.unknown) ZodiacSign sign, double orbDegrees
 });
 
 
@@ -1731,9 +1731,9 @@ class __$SynastryTightConjunctionResponseCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? planetA = null,Object? planetB = null,Object? sign = null,Object? orbDegrees = null,}) {
   return _then(_SynastryTightConjunctionResponse(
 planetA: null == planetA ? _self.planetA : planetA // ignore: cast_nullable_to_non_nullable
-as String,planetB: null == planetB ? _self.planetB : planetB // ignore: cast_nullable_to_non_nullable
-as String,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
-as String,orbDegrees: null == orbDegrees ? _self.orbDegrees : orbDegrees // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,planetB: null == planetB ? _self.planetB : planetB // ignore: cast_nullable_to_non_nullable
+as AstrologyPlanet,sign: null == sign ? _self.sign : sign // ignore: cast_nullable_to_non_nullable
+as ZodiacSign,orbDegrees: null == orbDegrees ? _self.orbDegrees : orbDegrees // ignore: cast_nullable_to_non_nullable
 as double,
   ));
 }

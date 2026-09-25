@@ -11,6 +11,7 @@ class AppSegmentedTabItem {
     required this.label,
     this.itemKey,
     this.needPro = false,
+    this.isExpanded = false,
   });
 
   /// Localized tab label.
@@ -22,6 +23,8 @@ class AppSegmentedTabItem {
 
   /// Whether this tab requires a Pro subscription.
   final bool needPro;
+
+  final bool isExpanded;
 }
 
 /// A 2-tab ornate segmented control (N-1, Figma `view-selector` `332:9813`).
@@ -74,6 +77,7 @@ class AppSegmentedTabs extends StatelessWidget {
                       isActive: index == selectedIndex,
                       onTap: () => onChanged(index),
                       needPro: items[index].needPro,
+                      isExpanded: items[index].isExpanded,
                     ),
                     if (index < items.length - 1)
                       Container(
@@ -102,6 +106,7 @@ class AppSegmentedTabs extends StatelessWidget {
                       isActive: index == selectedIndex,
                       onTap: () => onChanged(index),
                       needPro: items[index].needPro,
+                      isExpanded: items[index].isExpanded,
                     ),
                   ),
                   if (index < items.length - 1)
@@ -130,6 +135,7 @@ class _AppSegmentedTab extends StatelessWidget {
     required this.isActive,
     required this.onTap,
     required this.needPro,
+    required this.isExpanded,
     super.key,
   });
 
@@ -137,6 +143,7 @@ class _AppSegmentedTab extends StatelessWidget {
   final bool isActive;
   final VoidCallback onTap;
   final bool needPro;
+  final bool isExpanded;
 
   @override
   Widget build(BuildContext context) {
@@ -168,19 +175,24 @@ class _AppSegmentedTab extends StatelessWidget {
                     // and a label that does not fit would overflow rather than
                     // shrink. The lock keeps its intrinsic size — it is the
                     // part that must stay legible.
-                    Flexible(
-                      child: Text(
-                        label,
-                        style: context.textTheme.body.text4Intrinsic.copyWith(
-                          color: colors.text.base.white.withValues(
-                            alpha: needPro ? 0.5 : 1.0,
-                          ),
+                    if (isExpanded)
+                      Expanded(
+                        child: _buildLabel(
+                          label: label,
+                          needPro: needPro,
+                          context: context,
+                          colors: colors,
                         ),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                      )
+                    else
+                      Flexible(
+                        child: _buildLabel(
+                          label: label,
+                          needPro: needPro,
+                          context: context,
+                          colors: colors,
+                        ),
                       ),
-                    ),
                     if (needPro)
                       Padding(
                         padding: EdgeInsets.only(left: 6.w),
@@ -195,6 +207,23 @@ class _AppSegmentedTab extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildLabel({
+    required String label,
+    required bool needPro,
+    required BuildContext context,
+    required AppColors colors,
+  }) {
+    return Text(
+      label,
+      style: context.textTheme.body.text4Intrinsic.copyWith(
+        color: colors.text.base.white.withValues(alpha: needPro ? 0.5 : 1.0),
+      ),
+      textAlign: TextAlign.center,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

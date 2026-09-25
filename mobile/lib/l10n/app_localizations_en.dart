@@ -656,6 +656,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get astrologyPlanetUnknown => 'A body';
 
   @override
+  String get vedicZodiacSignMesha => 'Mesha';
+
+  @override
+  String get vedicZodiacSignVrishabha => 'Vrishabha';
+
+  @override
+  String get vedicZodiacSignMithuna => 'Mithuna';
+
+  @override
+  String get vedicZodiacSignKarka => 'Karka';
+
+  @override
+  String get vedicZodiacSignSimha => 'Simha';
+
+  @override
+  String get vedicZodiacSignKanya => 'Kanya';
+
+  @override
+  String get vedicZodiacSignTula => 'Tula';
+
+  @override
+  String get vedicZodiacSignVrishchika => 'Vrishchika';
+
+  @override
+  String get vedicZodiacSignDhanu => 'Dhanu';
+
+  @override
+  String get vedicZodiacSignMakara => 'Makara';
+
+  @override
+  String get vedicZodiacSignKumbha => 'Kumbha';
+
+  @override
+  String get vedicZodiacSignMeena => 'Meena';
+
+  @override
+  String get vedicZodiacSignUnknown => 'their Rashi';
+
+  @override
+  String get purvaBhadrapadaNakshatra => 'Purva Bhadrapada';
+
+  @override
   String get zodiacSignAries => 'Aries';
 
   @override
@@ -2540,21 +2582,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get welcomeToPro => 'Welcome to Lifelight Pro';
 
   @override
-  String get synastryLockedLeadIn => 'The rest of this letter is still sealed';
-
-  @override
-  String get synastryLockedMockFiller =>
-      'The alignment of distant planets continues to shift in patterns that ancient charts have long described in general terms. Such movements are often associated with themes of growth, timing, and connection between two people. Readers have traditionally used this kind of passage to reflect on the broader rhythms shaping a relationship.';
-
-  @override
   String get synastryViewLabel => 'View synastry';
 
   @override
   String get synastryLockedUnlockButton => 'Unlock the full letter';
-
-  @override
-  String get synastryLockedProSupportingLine =>
-      'Upgrade to Pro to read the whole compatibility reading';
 
   @override
   String get synastryLettersScreenTitle => 'Letters';
@@ -2602,7 +2633,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get synastryResultOpenErrorTitle => 'Unable to open this letter.';
 
   @override
-  String get synastryReadingScreenTitle => 'Your Compatibility Letter';
+  String get synastryReadingScreenTitle => 'Sealed Compatibility Letter';
 
   @override
   String get synastryReadingTabOverview => 'Overview';
@@ -2635,7 +2666,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String partnerName,
     String signB,
   ) {
-    return 'Your Ascendant is in $signA; $partnerName\'s Ascendant is in $signB';
+    return 'Your Ascendant is in $signA\n$partnerName\'s Ascendant is in $signB';
   }
 
   @override
@@ -2684,4 +2715,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get synastrySubmissionSuccess => 'Profile created successfully';
+
+  @override
+  String get synastryKootaSocialArchetype => 'Social Archetype';
+
+  @override
+  String get synastryKootaMutualAttractionType => 'Mutual Attraction Type';
+
+  @override
+  String get synastryKootaLunarFortuneCycle => 'Lunar Fortune Cycle';
+
+  @override
+  String get synastryKootaInstinctiveCompatibilityType =>
+      'Instinctive Compatibility Type';
+
+  @override
+  String get synastryKootaMentalRapport => 'Mental Rapport';
+
+  @override
+  String get synastryKootaTemperamentGroup => 'Temperament Group';
+
+  @override
+  String get synastryKootaMoonSignHarmony => 'Moon-Sign Harmony';
+
+  @override
+  String get synastryKootaElementalChannel => 'Elemental Channel';
+
+  @override
+  String get synastryKootaUnknown => 'Compatibility Factor';
 }

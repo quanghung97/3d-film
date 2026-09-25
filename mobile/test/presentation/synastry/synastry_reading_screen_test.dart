@@ -9,10 +9,14 @@ import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/core/bloc/auth/auth_bloc.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
+import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
-import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
 import 'package:lifelight/domain/synastry/i_synastry_repository.dart';
 import 'package:lifelight/presentation/synastry/bloc/synastry_reading_flow_bloc.dart';
@@ -20,9 +24,12 @@ import 'package:lifelight/presentation/synastry/cubit/synastry_reading_tab_cubit
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/presentation/synastry/synastry_reading_screen.dart';
 
+import 'support/synastry_auth_bloc.dart';
+
 /// F-07 (`431:8136`/`461:9427`): the opened Synastry reading. Renders from
-/// [SynastryTurn.contentAccess] alone; the screen takes an already-opened
-/// [SynastryTurn] and never re-fetches or re-opens it.
+/// An opened turn always uses the full reading composition; the flow opens
+/// the supplied turn once and the harness returns it without making a network
+/// request.
 void main() {
   testWidgets('the Koota cards use the design system\'s button frame', (
     tester,
@@ -64,34 +71,6 @@ void main() {
         colour.computeLuminance(),
         lessThan(0.5),
         reason: 'BtnBg is a light surface, so its text has to stay darker',
-      );
-    }
-  });
-
-  testWidgets('the teaser narrative is legible on the screen\'s dark ground', (
-    tester,
-  ) async {
-    // Only the teaser still renders the narrative directly on the tab's dark
-    // ground; the full reading now hosts it inside the light-surfaced
-    // overview card (see the surface-specific test below).
-    await _mount(tester, _turn(access: SynastryContentAccess.teaser));
-
-    final markdown = tester.widget<AppStreamingMarkdown>(
-      find.byKey(SynastryKey.readingNarrative),
-    );
-    final body = markdown.styleSheet?.p?.color;
-    final heading = markdown.styleSheet?.h2?.color;
-
-    expect(
-      body,
-      isNotNull,
-      reason: 'the default sheet colours text for a light surface',
-    );
-    for (final colour in <Color?>[body, heading]) {
-      expect(
-        colour!.computeLuminance(),
-        greaterThan(0.5),
-        reason: 'dark text on this ground is unreadable',
       );
     }
   });
@@ -220,9 +199,9 @@ void main() {
           access: SynastryContentAccess.full,
           tightConjunctions: const [
             SynastryTightConjunction(
-              planetA: 'Venus',
-              planetB: 'Saturn',
-              sign: 'Capricorn',
+              planetA: AstrologyPlanet.venus,
+              planetB: AstrologyPlanet.saturn,
+              sign: ZodiacSign.capricorn,
               orbDegrees: 2.5,
             ),
           ],
@@ -295,14 +274,6 @@ void main() {
     },
   );
 
-  testWidgets('teaser renders neither the tight conjunctions nor the synastry '
-      'overview section', (tester) async {
-    await _mount(tester, _turn(access: SynastryContentAccess.teaser));
-
-    expect(find.byKey(SynastryKey.readingTightConjunctionsCard), findsNothing);
-    expect(find.byKey(SynastryKey.readingOverviewCard), findsNothing);
-  });
-
   testWidgets('locked renders neither the tight conjunctions nor the synastry '
       'overview section', (tester) async {
     await _mount(tester, _turn(access: SynastryContentAccess.locked));
@@ -310,20 +281,6 @@ void main() {
     expect(find.byKey(SynastryKey.readingTightConjunctionsCard), findsNothing);
     expect(find.byKey(SynastryKey.readingOverviewCard), findsNothing);
   });
-
-  testWidgets(
-    'teaser renders the truncated narrative and the locked remainder, with '
-    'no score and no tabs',
-    (tester) async {
-      await _mount(tester, _turn(access: SynastryContentAccess.teaser));
-
-      expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
-      expect(find.byKey(SynastryKey.lockedRemainder), findsOneWidget);
-      expect(find.byKey(SynastryKey.readingScore), findsNothing);
-      expect(find.byKey(SynastryKey.readingOverviewTab), findsNothing);
-      expect(find.byKey(SynastryKey.readingKootaTab), findsNothing);
-    },
-  );
 
   testWidgets(
     'locked renders no reading content at all, even when the fake supplies '
@@ -339,7 +296,6 @@ void main() {
 
       expect(find.byKey(SynastryKey.readingLockedState), findsOneWidget);
       expect(find.byKey(AppStreamingMarkdownKey.body), findsNothing);
-      expect(find.byKey(SynastryKey.lockedRemainder), findsNothing);
       expect(find.byKey(SynastryKey.readingScore), findsNothing);
       expect(find.text('SECRET REVEAL: 87% compatible'), findsNothing);
     },
@@ -361,21 +317,6 @@ void main() {
     expect(find.byKey(SynastryKey.readingScreen), findsOneWidget);
   });
 
-  testWidgets('the upgrade action from the teaser opens the paywall route', (
-    tester,
-  ) async {
-    await _mount(
-      tester,
-      _turn(access: SynastryContentAccess.teaser),
-      useRouter: true,
-    );
-
-    await tester.tap(find.byKey(SynastryKey.lockedUnlockButton));
-    await tester.pumpAndSettle();
-
-    expect(find.byKey(_fakePaywallKey), findsOneWidget);
-  });
-
   testWidgets('the upgrade action from the locked state opens the paywall '
       'route', (tester) async {
     await _mount(
@@ -390,33 +331,30 @@ void main() {
     expect(find.byKey(_fakePaywallKey), findsOneWidget);
   });
 
-  testWidgets(
-    'a full turn whose structured result is missing still shows the '
-    'narrative',
-    (tester) async {
-      // `SynastryTurnResponse.toEntity` maps `result: full ? result?.toEntity()
-      // : null`, so a `full` turn can legitimately arrive with `resultText`
-      // but no structured `result`. Everything else on this screen is keyed
-      // off `result`, so the narrative must not be lost with it — that is the
-      // one piece of content this reader paid for.
-      await _mount(
-        tester,
-        _turn(
-          access: SynastryContentAccess.full,
-          resultText: 'The narrative survived a missing result.',
-          withResult: false,
-        ),
-      );
+  testWidgets('a full turn whose structured result is missing still shows the '
+      'narrative', (tester) async {
+    // `SynastryTurnResponse.toEntity` maps `result: full ? result?.toEntity()
+    // : null`, so a `full` turn can legitimately arrive with `resultText`
+    // but no structured `result`. Everything else on this screen is keyed
+    // off `result`, so the narrative must not be lost with it — that is the
+    // one piece of content this reader paid for.
+    await _mount(
+      tester,
+      _turn(
+        access: SynastryContentAccess.full,
+        resultText: 'The narrative survived a missing result.',
+        withResult: false,
+      ),
+    );
 
-      expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
-      expect(
-        find.byKey(SynastryKey.readingScore),
-        findsNothing,
-        reason: 'the score has no data source without a structured result',
-      );
-      expect(tester.takeException(), isNull);
-    },
-  );
+    expect(find.byKey(AppStreamingMarkdownKey.body), findsOneWidget);
+    expect(
+      find.byKey(SynastryKey.readingScore),
+      findsNothing,
+      reason: 'the score has no data source without a structured result',
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a very long narrative scrolls rather than overflowing', (
     tester,
@@ -454,7 +392,6 @@ SynastryTurn _turn({
 }) {
   final defaultResultText = switch (access) {
     SynastryContentAccess.full => 'The full narrative between you both.',
-    SynastryContentAccess.teaser => 'The start of your reading...',
     SynastryContentAccess.locked || SynastryContentAccess.sealed => null,
   };
 
@@ -514,13 +451,13 @@ SynastryCompatibilityResult _result({
     ashtaKoota: const SynastryAshtaKoota(
       scores: [
         SynastryKootaScore(
-          factor: 'Varna',
+          vedicFactor: KootaFactorEnum.varna,
           score: 1,
           maxScore: 1,
           detail: 'Same varna',
         ),
         SynastryKootaScore(
-          factor: 'Vashya',
+          vedicFactor: KootaFactorEnum.vashya,
           score: 2,
           maxScore: 2,
           detail: 'Compatible vashya',
@@ -531,8 +468,8 @@ SynastryCompatibilityResult _result({
     ),
     synastry: SynastryFacts(
       lagnaComparison: const SynastryLagnaComparison(
-        signA: 'Leo',
-        signB: 'Scorpio',
+        signA: ZodiacSign.leo,
+        signB: ZodiacSign.scorpio,
         sameSign: false,
         lordRelationship: SynastryLordRelationship.friend,
       ),
@@ -553,10 +490,10 @@ Future<void> _mount(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
 
-  // The screen reads the narrative off the flow bloc the reading ShellRoute
-  // provides in the app; the harness supplies an idle one, so what renders is
-  // the settled `turn.resultText` rather than a live stream.
-  final bloc = SynastryReadingFlowBloc(_Repository());
+  // The screen asks the flow bloc to open the turn during initialization. The
+  // The harness returns the supplied snapshot and emits a terminal done frame
+  // so ordinary content assertions do not leave the shimmer animation alive.
+  final bloc = SynastryReadingFlowBloc(_Repository(turn));
   addTearDown(bloc.close);
 
   // The app supplies the flow bloc from the reading ShellRoute and the tab
@@ -564,6 +501,7 @@ Future<void> _mount(
   // exercised the way it actually runs.
   final screen = MultiBlocProvider(
     providers: [
+      BlocProvider<AuthBloc>(create: (_) => SynastryAuthBloc()),
       BlocProvider<SynastryReadingFlowBloc>.value(value: bloc),
       BlocProvider<SynastryReadingTabCubit>(
         create: (_) => SynastryReadingTabCubit(),
@@ -608,9 +546,23 @@ Future<void> _mount(
   await tester.pumpAndSettle();
 }
 
-/// Inert repository: this harness never opens or streams — it renders a turn
-/// that is already opened.
+/// In-memory repository for the screen harness. It mirrors the flow's open
+/// and stream calls without making a network request.
 final class _Repository implements ISynastryRepository {
+  _Repository(this.turn);
+
+  final SynastryTurn turn;
+
+  @override
+  Future<SynastryTurn> openTurn(String turnId) async => turn;
+
+  @override
+  Stream<SynastryStreamEvent> streamTurn(String turnId, {int after = 0}) {
+    return Stream<SynastryStreamEvent>.value(
+      SynastryDoneStreamEvent(sequence: 1, turnId: turn.id),
+    );
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }

@@ -24,9 +24,9 @@ mixin _$SynastryTurnResponse {
  SynastryWindowPreset get dashaWindowPreset;/// Pending, sealed, opened, locked or failed persisted lifecycle.
  SynastryTurnStatus get status;/// Server creation timestamp in ISO-8601.
  DateTime get createdAt;/// Current access projection: absent until an answer is available.
- SynastryContentAccess? get contentAccess;/// Narrative: absent until opened, truncated to teaser for Free.
- String? get resultText;/// Full score and chart facts: omitted unless Pro has opened the letter.
- SynastryResultResponse? get result;/// Timeline: omitted unless Pro has opened the letter.
+ SynastryContentAccess? get contentAccess;/// Narrative: absent until opened.
+ String? get resultText;/// Full score and chart facts: omitted until the letter is opened.
+ SynastryResultResponse? get result;/// Timeline: omitted until the letter is opened.
  SynastryDashaTimelineResponse? get dashaTimeline;/// Time the narrative completed, if available.
  DateTime? get answeredAt;/// First envelope-open timestamp, if opened.
  DateTime? get envelopeOpenedAt;
@@ -283,11 +283,11 @@ class _SynastryTurnResponse implements SynastryTurnResponse {
 @override final  DateTime createdAt;
 /// Current access projection: absent until an answer is available.
 @override final  SynastryContentAccess? contentAccess;
-/// Narrative: absent until opened, truncated to teaser for Free.
+/// Narrative: absent until opened.
 @override final  String? resultText;
-/// Full score and chart facts: omitted unless Pro has opened the letter.
+/// Full score and chart facts: omitted until the letter is opened.
 @override final  SynastryResultResponse? result;
-/// Timeline: omitted unless Pro has opened the letter.
+/// Timeline: omitted until the letter is opened.
 @override final  SynastryDashaTimelineResponse? dashaTimeline;
 /// Time the narrative completed, if available.
 @override final  DateTime? answeredAt;

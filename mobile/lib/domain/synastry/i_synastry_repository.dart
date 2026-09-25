@@ -30,6 +30,7 @@ abstract interface class ISynastryRepository {
 
   /// Replays the opened reading's narrative as it is generated, resuming
   /// after [after]. Cold: listening opens the request, cancelling closes it.
-  /// Only an opened, unlocked, paid turn streams — see the backend gate.
+  /// Only an opened, unlocked turn streams; presentation access is decided by
+  /// the returned turn and the reading screen.
   Stream<SynastryStreamEvent> streamTurn(String turnId, {int after});
 }

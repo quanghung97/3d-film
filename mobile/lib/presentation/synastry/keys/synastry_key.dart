@@ -79,22 +79,10 @@ abstract final class SynastryKey {
     'synastry.sealedRetryButton',
   );
 
-  // F-06/F-07 locked remainder mock block (Free-tier sell widget).
-  static const lockedRemainder = ValueKey<String>('synastry.lockedRemainder');
-  static const lockedLeadIn = ValueKey<String>('synastry.lockedLeadIn');
-  static const lockedMockPassage = ValueKey<String>(
-    'synastry.lockedMockPassage',
-  );
-  static const lockedMockText = ValueKey<String>('synastry.lockedMockText');
-  static const lockedUnlockButton = ValueKey<String>(
-    'synastry.lockedUnlockButton',
-  );
-  static const lockedSupportingLine = ValueKey<String>(
-    'synastry.lockedSupportingLine',
-  );
-
   // F-07 opened reading.
   static const readingScroll = ValueKey<String>('synastry.readingScroll');
+  static const readingShimmer = ValueKey<String>('synastry.readingShimmer');
+  static const readingSkeleton = ValueKey<String>('synastry.readingSkeleton');
   static const readingNarrative = ValueKey<String>('synastry.readingNarrative');
   static const readingScreen = ValueKey<String>('synastry.readingScreen');
   static const readingScore = ValueKey<String>('synastry.readingScore');

@@ -6,8 +6,11 @@ import 'package:integration_test/integration_test.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
 import 'package:lifelight/core/theme/app_theme_assets.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/onboarding/entities/birth_place_entity.dart';
 import 'package:lifelight/domain/onboarding/i_birth_place_repository.dart';
+import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_stream_event.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
@@ -67,12 +70,6 @@ void main() {
       SynastryReadingScreen(turn: _fullTurn, partnerName: 'Thanh Ha'),
     );
     await binding.takeScreenshot('synastry_f07_full');
-
-    await _pump(
-      tester,
-      SynastryReadingScreen(turn: _teaserTurn, partnerName: 'Thanh Ha'),
-    );
-    await binding.takeScreenshot('synastry_f07_teaser');
 
     // F-07a is 1459pt tall, so one viewport cannot show it. Capture it at
     // each of Figma's own section offsets instead of guessing where the
@@ -182,13 +179,6 @@ final _fullTurn = _turn(
   result: _result,
 );
 
-/// Free receives the narrative already truncated by the backend, and no
-/// structured result at all.
-final _teaserTurn = _turn(
-  access: SynastryContentAccess.teaser,
-  resultText: '${_narrative.split('\n\n').first}\n\n## What asks for care…',
-);
-
 const _birth = SynastryBirthInfo(
   date: '1999-04-12',
   time: '07:30:00',
@@ -205,25 +195,25 @@ const _result = SynastryCompatibilityResult(
   ashtaKoota: SynastryAshtaKoota(
     scores: [
       SynastryKootaScore(
-        factor: 'Varna',
+        vedicFactor: KootaFactorEnum.varna,
         score: 1,
         maxScore: 1,
         detail: 'Compatible temperaments in work and duty.',
       ),
       SynastryKootaScore(
-        factor: 'Vashya',
+        vedicFactor: KootaFactorEnum.vashya,
         score: 2,
         maxScore: 2,
         detail: 'Mutual influence without either dominating.',
       ),
       SynastryKootaScore(
-        factor: 'Tara',
+        vedicFactor: KootaFactorEnum.tara,
         score: 1.5,
         maxScore: 3,
         detail: 'Shared fortune is uneven across the years.',
       ),
       SynastryKootaScore(
-        factor: 'Yoni',
+        vedicFactor: KootaFactorEnum.yoni,
         score: 3,
         maxScore: 4,
         detail: 'Natural physical ease and lasting attachment.',
@@ -234,8 +224,8 @@ const _result = SynastryCompatibilityResult(
   ),
   synastry: SynastryFacts(
     lagnaComparison: SynastryLagnaComparison(
-      signA: 'Leo',
-      signB: 'Libra',
+      signA: ZodiacSign.leo,
+      signB: ZodiacSign.libra,
       sameSign: false,
       lordRelationship: SynastryLordRelationship.friend,
     ),
@@ -243,21 +233,21 @@ const _result = SynastryCompatibilityResult(
     crossAspects: [],
     tightConjunctions: [
       SynastryTightConjunction(
-        planetA: 'Rahu',
-        planetB: 'Mars',
-        sign: 'Libra',
+        planetA: AstrologyPlanet.rahu,
+        planetB: AstrologyPlanet.mars,
+        sign: ZodiacSign.libra,
         orbDegrees: 1.3,
       ),
       SynastryTightConjunction(
-        planetA: 'Sun',
-        planetB: 'Venus',
-        sign: 'Leo',
+        planetA: AstrologyPlanet.sun,
+        planetB: AstrologyPlanet.venus,
+        sign: ZodiacSign.leo,
         orbDegrees: 7.4,
       ),
       SynastryTightConjunction(
-        planetA: 'Jupiter',
-        planetB: 'Mars',
-        sign: 'Capricorn',
+        planetA: AstrologyPlanet.jupiter,
+        planetB: AstrologyPlanet.mars,
+        sign: ZodiacSign.capricorn,
         orbDegrees: 2.5,
       ),
     ],

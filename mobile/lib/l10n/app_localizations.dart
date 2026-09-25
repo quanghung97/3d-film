@@ -934,6 +934,90 @@ abstract class AppLocalizations {
   /// **'A body'**
   String get astrologyPlanetUnknown;
 
+  /// Vedic/Jyotish name of the zodiac sign Aries (Mesha Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Mesha'**
+  String get vedicZodiacSignMesha;
+
+  /// Vedic/Jyotish name of the zodiac sign Taurus (Vrishabha Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Vrishabha'**
+  String get vedicZodiacSignVrishabha;
+
+  /// Vedic/Jyotish name of the zodiac sign Gemini (Mithuna Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Mithuna'**
+  String get vedicZodiacSignMithuna;
+
+  /// Vedic/Jyotish name of the zodiac sign Cancer (Karka Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Karka'**
+  String get vedicZodiacSignKarka;
+
+  /// Vedic/Jyotish name of the zodiac sign Leo (Simha Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Simha'**
+  String get vedicZodiacSignSimha;
+
+  /// Vedic/Jyotish name of the zodiac sign Virgo (Kanya Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Kanya'**
+  String get vedicZodiacSignKanya;
+
+  /// Vedic/Jyotish name of the zodiac sign Libra (Tula Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Tula'**
+  String get vedicZodiacSignTula;
+
+  /// Vedic/Jyotish name of the zodiac sign Scorpio (Vrishchika Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Vrishchika'**
+  String get vedicZodiacSignVrishchika;
+
+  /// Vedic/Jyotish name of the zodiac sign Sagittarius (Dhanu Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Dhanu'**
+  String get vedicZodiacSignDhanu;
+
+  /// Vedic/Jyotish name of the zodiac sign Capricorn (Makara Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Makara'**
+  String get vedicZodiacSignMakara;
+
+  /// Vedic/Jyotish name of the zodiac sign Aquarius (Kumbha Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Kumbha'**
+  String get vedicZodiacSignKumbha;
+
+  /// Vedic/Jyotish name of the zodiac sign Pisces (Meena Rashi)
+  ///
+  /// In en, this message translates to:
+  /// **'Meena'**
+  String get vedicZodiacSignMeena;
+
+  /// Stand-in for a Vedic Rashi name this build does not recognise
+  ///
+  /// In en, this message translates to:
+  /// **'their Rashi'**
+  String get vedicZodiacSignUnknown;
+
+  /// Vedic/Jyotish name of the Purva Bhadrapada Nakshatra
+  ///
+  /// In en, this message translates to:
+  /// **'Purva Bhadrapada'**
+  String get purvaBhadrapadaNakshatra;
+
   /// Name of the zodiac sign Aries
   ///
   /// In en, this message translates to:
@@ -4259,18 +4343,6 @@ abstract class AppLocalizations {
   /// **'Welcome to Lifelight Pro'**
   String get welcomeToPro;
 
-  /// No description provided for @synastryLockedLeadIn.
-  ///
-  /// In en, this message translates to:
-  /// **'The rest of this letter is still sealed'**
-  String get synastryLockedLeadIn;
-
-  /// Deliberately generic, non-informational filler text rendered blurred to illegibility beneath the real Free-tier teaser. It is never real reading content and must not be treated as translatable narrative or as data — its only purpose is to suggest more text exists below the blur.
-  ///
-  /// In en, this message translates to:
-  /// **'The alignment of distant planets continues to shift in patterns that ancient charts have long described in general terms. Such movements are often associated with themes of growth, timing, and connection between two people. Readers have traditionally used this kind of passage to reflect on the broader rhythms shaping a relationship.'**
-  String get synastryLockedMockFiller;
-
   /// No description provided for @synastryViewLabel.
   ///
   /// In en, this message translates to:
@@ -4282,12 +4354,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Unlock the full letter'**
   String get synastryLockedUnlockButton;
-
-  /// No description provided for @synastryLockedProSupportingLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade to Pro to read the whole compatibility reading'**
-  String get synastryLockedProSupportingLine;
 
   /// No description provided for @synastryLettersScreenTitle.
   ///
@@ -4370,7 +4436,7 @@ abstract class AppLocalizations {
   /// No description provided for @synastryReadingScreenTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your Compatibility Letter'**
+  /// **'Sealed Compatibility Letter'**
   String get synastryReadingScreenTitle;
 
   /// No description provided for @synastryReadingTabOverview.
@@ -4424,7 +4490,7 @@ abstract class AppLocalizations {
   /// F-07a synastry overview headline, bound to SynastryLagnaComparison.signA/signB and the resolved partner name
   ///
   /// In en, this message translates to:
-  /// **'Your Ascendant is in {signA}; {partnerName}\'s Ascendant is in {signB}'**
+  /// **'Your Ascendant is in {signA}\n{partnerName}\'s Ascendant is in {signB}'**
   String synastryReadingOverviewHeadline(
     String signA,
     String partnerName,
@@ -4517,6 +4583,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Profile created successfully'**
   String get synastrySubmissionSuccess;
+
+  /// Western-facing display name for the Varna Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Social Archetype'**
+  String get synastryKootaSocialArchetype;
+
+  /// Western-facing display name for the Vashya Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Mutual Attraction Type'**
+  String get synastryKootaMutualAttractionType;
+
+  /// Western-facing display name for the Tara Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Lunar Fortune Cycle'**
+  String get synastryKootaLunarFortuneCycle;
+
+  /// Western-facing display name for the Yoni Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Instinctive Compatibility Type'**
+  String get synastryKootaInstinctiveCompatibilityType;
+
+  /// Western-facing display name for the Graha Maitri Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Mental Rapport'**
+  String get synastryKootaMentalRapport;
+
+  /// Western-facing display name for the Gana Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Temperament Group'**
+  String get synastryKootaTemperamentGroup;
+
+  /// Western-facing display name for the Bhakoot Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Moon-Sign Harmony'**
+  String get synastryKootaMoonSignHarmony;
+
+  /// Western-facing display name for the Nadi Ashta Koota factor
+  ///
+  /// In en, this message translates to:
+  /// **'Elemental Channel'**
+  String get synastryKootaElementalChannel;
+
+  /// Fallback label for an unrecognized Ashta Koota compatibility factor
+  ///
+  /// In en, this message translates to:
+  /// **'Compatibility Factor'**
+  String get synastryKootaUnknown;
 }
 
 class _AppLocalizationsDelegate

@@ -3,11 +3,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/data/synastry/models/requests/create_synastry_turn_request.dart';
 import 'package:lifelight/data/synastry/models/requests/create_synastry_profile_request.dart';
 import 'package:lifelight/data/synastry/models/responses/synastry_profile_response.dart';
+import 'package:lifelight/data/synastry/models/responses/synastry_dasha_timeline_response.dart';
+import 'package:lifelight/data/synastry/models/responses/synastry_result_response.dart';
 import 'package:lifelight/data/synastry/models/responses/synastry_turn_response.dart';
 import 'package:lifelight/data/synastry/models/responses/synastry_wallet_response.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_profile.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_wallet.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 
 void main() {
   test(
@@ -118,145 +122,133 @@ void main() {
     expect(response.toEntity().astrologyMode, AstrologyMode.vedic);
   });
 
-  test(
-    'parses sealed, teaser and full projections without inventing content',
-    () {
-      final base = <String, dynamic>{
-        'id': 't1',
-        'profileId': 'p1',
-        'relationshipIntent': 'friendship',
-        'astrologyMode': 'western',
-        'dashaWindowPreset': '3y',
-        'status': 'answered_sealed',
-        'contentAccess': 'sealed',
-        'createdAt': '2026-09-23T00:00:00Z',
-      };
-      final sealed = SynastryTurnResponse.fromJson(base).toEntity();
-      expect(sealed.contentAccess, SynastryContentAccess.sealed);
-      expect(sealed.resultText, isNull);
-      expect(sealed.result, isNull);
-      expect(sealed.dashaTimeline, isNull);
+  test('parses sealed and full projections without inventing content', () {
+    final base = <String, dynamic>{
+      'id': 't1',
+      'profileId': 'p1',
+      'relationshipIntent': 'friendship',
+      'astrologyMode': 'western',
+      'dashaWindowPreset': '3y',
+      'status': 'answered_sealed',
+      'contentAccess': 'sealed',
+      'createdAt': '2026-09-23T00:00:00Z',
+    };
+    final sealed = SynastryTurnResponse.fromJson(base).toEntity();
+    expect(sealed.contentAccess, SynastryContentAccess.sealed);
+    expect(sealed.resultText, isNull);
+    expect(sealed.result, isNull);
+    expect(sealed.dashaTimeline, isNull);
 
-      final unexpected = SynastryTurnResponse.fromJson({
-        ...base,
-        'resultText': 'must stay hidden',
-      }).toEntity();
-      expect(unexpected.resultText, isNull);
+    final unexpected = SynastryTurnResponse.fromJson({
+      ...base,
+      'resultText': 'must stay hidden',
+    }).toEntity();
+    expect(unexpected.resultText, isNull);
 
-      final teaser = SynastryTurnResponse.fromJson({
-        ...base,
-        'status': 'answered_opened',
-        'contentAccess': 'teaser',
-        'resultText': 'Visible teaser',
-      }).toEntity();
-      expect(teaser.resultText, 'Visible teaser');
-      expect(teaser.result, isNull);
-      final misplacedTeaser = SynastryTurnResponse.fromJson({
-        ...base,
-        'status': 'answered_opened',
-        'contentAccess': 'teaser',
-        'resultText': 'Visible teaser',
-        'result': {
-          'mode': 'western',
-          'partnerA': {
-            'ascSign': 'Leo',
-            'birthInfo': {
-              'date': '1992-04-18',
-              'time': '07:30:00',
-              'place': 'Hanoi',
-              'latitude': 21.0285,
-              'longitude': 105.8542,
-              'timezone': 'Asia/Ho_Chi_Minh',
-            },
-          },
-          'partnerB': {
-            'ascSign': 'Leo',
-            'birthInfo': {
-              'date': '1991-01-01',
-              'time': '09:30:00',
-              'place': 'Hanoi',
-              'latitude': 21.0285,
-              'longitude': 105.8542,
-              'timezone': 'Asia/Ho_Chi_Minh',
-            },
-          },
-          'ashtaKoota': {'scores': [], 'total': 28, 'maxTotal': 36},
-          'synastry': {
-            'lagnaComparison': {
-              'signA': 'Leo',
-              'signB': 'Leo',
-              'sameSign': true,
-              'lordRelationship': 'same',
-            },
-            'houseOverlay': [],
-            'crossAspects': [],
-            'tightConjunctions': [],
+    final full = SynastryTurnResponse.fromJson({
+      ...base,
+      'status': 'answered_opened',
+      'contentAccess': 'full',
+      'resultText': 'Complete reading',
+      'result': {
+        'mode': 'western',
+        'partnerA': {
+          'ascSign': 'Leo',
+          'birthInfo': {
+            'date': '1992-04-18',
+            'time': '07:30:00',
+            'place': 'Hanoi',
+            'latitude': 21.0285,
+            'longitude': 105.8542,
+            'timezone': 'Asia/Ho_Chi_Minh',
           },
         },
-      }).toEntity();
-      expect(misplacedTeaser.result, isNull);
+        'partnerB': {
+          'ascSign': 'Leo',
+          'birthInfo': {
+            'date': '1991-01-01',
+            'time': '09:30:00',
+            'place': 'Hanoi',
+            'latitude': 21.0285,
+            'longitude': 105.8542,
+            'timezone': 'Asia/Ho_Chi_Minh',
+          },
+        },
+        'ashtaKoota': {
+          'scores': [
+            {'factor': 'Varna', 'score': 1, 'maxScore': 1, 'detail': 'Same'},
+          ],
+          'total': 28,
+          'maxTotal': 36,
+        },
+        'synastry': {
+          'lagnaComparison': {
+            'signA': 'Leo',
+            'signB': 'Leo',
+            'sameSign': true,
+            'lordRelationship': 'same',
+          },
+          'houseOverlay': [],
+          'crossAspects': [],
+          'tightConjunctions': [],
+        },
+      },
+      'dashaTimeline': {
+        'windowPreset': '3y',
+        'granularity': 'month',
+        'anchorDate': '2026-09-23',
+        'from': '2023-09-23',
+        'to': '2029-09-23',
+        'points': [],
+      },
+    }).toEntity();
+    expect(full.result?.ashtaKoota.total, 28);
+    expect(full.dashaTimeline?.from, '2023-09-23');
+  });
 
-      final full = SynastryTurnResponse.fromJson({
-        ...base,
-        'status': 'answered_opened',
-        'contentAccess': 'full',
-        'resultText': 'Complete reading',
-        'result': {
-          'mode': 'western',
-          'partnerA': {
-            'ascSign': 'Leo',
-            'birthInfo': {
-              'date': '1992-04-18',
-              'time': '07:30:00',
-              'place': 'Hanoi',
-              'latitude': 21.0285,
-              'longitude': 105.8542,
-              'timezone': 'Asia/Ho_Chi_Minh',
-            },
-          },
-          'partnerB': {
-            'ascSign': 'Leo',
-            'birthInfo': {
-              'date': '1991-01-01',
-              'time': '09:30:00',
-              'place': 'Hanoi',
-              'latitude': 21.0285,
-              'longitude': 105.8542,
-              'timezone': 'Asia/Ho_Chi_Minh',
-            },
-          },
-          'ashtaKoota': {
-            'scores': [
-              {'factor': 'Varna', 'score': 1, 'maxScore': 1, 'detail': 'Same'},
-            ],
-            'total': 28,
-            'maxTotal': 36,
-          },
-          'synastry': {
-            'lagnaComparison': {
-              'signA': 'Leo',
-              'signB': 'Leo',
-              'sameSign': true,
-              'lordRelationship': 'same',
-            },
-            'houseOverlay': [],
-            'crossAspects': [],
-            'tightConjunctions': [],
-          },
+  test('parses numeric dasha signal values from the live API response', () {
+    final timeline = SynastryDashaTimelineResponse.fromJson({
+      'windowPreset': '3y',
+      'granularity': 'year',
+      'anchorDate': '2026-09-25',
+      'from': '2023-09-25',
+      'to': '2029-09-25',
+      'points': [
+        {
+          'tag': 'neutral',
+          'score': 0,
+          'startDate': '2023-09-25T06:57:32.846Z',
+          'endDate': '2023-11-22T00:00:00.000Z',
+          'representativeDate': '2023-10-24T03:28:46.423Z',
+          'mahaLordA': 'Saturn',
+          'antarLordA': 'North Node',
+          'pratyantarLordA': 'South Node',
+          'mahaLordB': 'Saturn',
+          'antarLordB': 'South Node',
+          'pratyantarLordB': 'Mercury',
+          'signals': {'varga': 0, 'strength': 0, 'relationship': 0},
         },
-        'dashaTimeline': {
-          'windowPreset': '3y',
-          'granularity': 'month',
-          'anchorDate': '2026-09-23',
-          'from': '2023-09-23',
-          'to': '2029-09-23',
-          'points': [],
-        },
-      }).toEntity();
-      expect(full.result?.ashtaKoota.total, 28);
-      expect(full.dashaTimeline?.from, '2023-09-23');
-    },
-  );
+      ],
+    });
+
+    expect(timeline.points.single.signals.relationship, '0');
+    expect(timeline.points.single.signals.strength, '0');
+    expect(timeline.points.single.signals.varga, '0');
+  });
+
+  test('maps synastry planets and signs from their JsonValue wire names', () {
+    final response = SynastryTightConjunctionResponse.fromJson({
+      'planetA': 'Rahu',
+      'planetB': 'Ketu',
+      'sign': 'Capricorn',
+      'orbDegrees': 1.3,
+    });
+
+    expect(response.planetA, AstrologyPlanet.rahu);
+    expect(response.planetB, AstrologyPlanet.ketu);
+    expect(response.sign, ZodiacSign.capricorn);
+    expect(response.toEntity().planetA, AstrologyPlanet.rahu);
+  });
 
   test(
     'rejects unknown business enum values instead of choosing a false tier',

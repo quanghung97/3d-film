@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/app_btn_bg.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
+import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
 
@@ -29,7 +31,7 @@ class SynastryReadingKootaCard extends StatelessWidget {
     final colors = context.appColors;
 
     return Container(
-      key: SynastryKey.readingKootaCard(score.factor),
+      key: SynastryKey.readingKootaCard(score.vedicFactor.name),
       clipBehavior: Clip.antiAlias,
       // Figma fixes this card's width (358, the full content-column width)
       // because its sample is fixed; a real card's own text is narrower.
@@ -44,27 +46,35 @@ class SynastryReadingKootaCard extends StatelessWidget {
         children: [
           const Positioned.fill(child: AppBtnBg()),
           Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.xl,
+              vertical: AppSpacing.md,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                TextGradient(
-                  gradient: AppGradients.primaryBorder,
-                  child: Text(
-                    '${score.factor}: ${score.score.toCompactLabel}/'
-                    '${score.maxScore.toCompactLabel}',
-                    key: SynastryKey.readingKootaLabel(score.factor),
-                    style: typography.body.text4Intrinsic.semibold.copyWith(
-                      color: colors.text.darkBlue.primary,
-                    ),
-                  ),
+                AuthUserWrapper(
+                  builder: (context, user) {
+                    final l10n = AppLocalizations.of(context)!;
+
+                    return Text(
+                      '${score.vedicFactor.displayName(l10n: l10n, mode: user.astrologyMode)}: ${score.score.toCompactLabel}/'
+                      '${score.maxScore.toCompactLabel}',
+                      key: SynastryKey.readingKootaLabel(
+                        score.vedicFactor.name,
+                      ),
+                      style: typography.body.text4Intrinsic.semibold.copyWith(
+                        color: colors.text.chipSelected,
+                      ),
+                    );
+                  },
                 ),
                 SizedBox(height: AppSpacing.xs),
                 Text(
                   score.detail,
-                  key: SynastryKey.readingKootaDetail(score.factor),
+                  key: SynastryKey.readingKootaDetail(score.vedicFactor.name),
                   style: typography.body.text5Intrinsic128.copyWith(
-                    color: colors.text.muted,
+                    color: colors.text.darkBlue.primary,
                   ),
                 ),
               ],

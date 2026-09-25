@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_btn_bg_key.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -85,7 +86,7 @@ void main() {
   testWidgets('a whole-number score decoded as a double renders without a '
       'trailing ".0", identically to SynastryReadingKootaRow', (tester) async {
     const wholeAsDouble = SynastryKootaScore(
-      factor: 'Yoni',
+      vedicFactor: KootaFactorEnum.yoni,
       score: 4.0,
       maxScore: 4.0,
       detail: 'Perfect Yoni match',
@@ -116,7 +117,7 @@ void main() {
   testWidgets('a fractional score renders identically to '
       'SynastryReadingKootaRow', (tester) async {
     const fractional = SynastryKootaScore(
-      factor: 'Nadi',
+      vedicFactor: KootaFactorEnum.nadi,
       score: 0.5,
       maxScore: 2,
       detail: 'Partial Nadi match',
@@ -148,7 +149,7 @@ void main() {
     addTearDown(tester.view.reset);
 
     const longScore = SynastryKootaScore(
-      factor: 'Bhakoot',
+      vedicFactor: KootaFactorEnum.bhakoot,
       score: 5,
       maxScore: 7,
       detail:
@@ -171,7 +172,7 @@ void main() {
       // which gives loose width constraints the same way `Center` does here,
       // unlike the other tests above that pump inside a tight-width SizedBox.
       const shortScore = SynastryKootaScore(
-        factor: 'Tara',
+        vedicFactor: KootaFactorEnum.tara,
         score: 3,
         maxScore: 3,
         detail: 'ok',
@@ -217,7 +218,7 @@ void main() {
 }
 
 const _score = SynastryKootaScore(
-  factor: 'Bhakoot',
+  vedicFactor: KootaFactorEnum.bhakoot,
   score: 5,
   maxScore: 7,
   detail: 'Compatible Bhakoot placement',

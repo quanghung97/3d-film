@@ -470,31 +470,29 @@ describe('Synastry (e2e, F11)', () => {
     expect(turn.dashaTimeline).toBeUndefined();
     expect(turn.contentAccess).toBe('sealed');
 
-    // Free tier opening persists opened state but returns only a teaser.
+    // Opening persists opened state and returns the complete reading.
     const open = await request(app.getHttpServer())
       .post(`/api/v1/synastry/${turnId}/open`)
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
     expect(open.body.data.status).toBe('answered_opened');
-    expect(open.body.data.contentAccess).toBe('teaser');
+    expect(open.body.data.contentAccess).toBe('full');
     expect(open.body.data.resultText).toBeTruthy();
-    expect(open.body.data.result).toBeUndefined();
-    expect(open.body.data.dashaTimeline).toBeUndefined();
+    expect(open.body.data.result).toBeDefined();
     const firstEnvelopeOpenedAt = open.body.data.envelopeOpenedAt;
     expect(firstEnvelopeOpenedAt).toBeTruthy();
 
-    // Re-opening remains a teaser and never upgrades access.
+    // Re-opening remains full and preserves the original opening timestamp.
     const repeat = await request(app.getHttpServer())
       .post(`/api/v1/synastry/${turnId}/open`)
       .set('Authorization', `Bearer ${tokens.free}`)
       .expect(200);
     expect(repeat.body.data.status).toBe('answered_opened');
-    expect(repeat.body.data.contentAccess).toBe('teaser');
-    expect(repeat.body.data.result).toBeUndefined();
-    expect(repeat.body.data.dashaTimeline).toBeUndefined();
+    expect(repeat.body.data.contentAccess).toBe('full');
+    expect(repeat.body.data.result).toBeDefined();
     expect(repeat.body.data.envelopeOpenedAt).toBe(firstEnvelopeOpenedAt);
 
-    // Opening persists state, but the historical list remains redacted for Free.
+    // Opening persists state and the historical list exposes the opened reading.
     const afterOpenList = await request(app.getHttpServer())
       .get('/api/v1/synastry')
       .set('Authorization', `Bearer ${tokens.free}`)
@@ -503,9 +501,8 @@ describe('Synastry (e2e, F11)', () => {
       (t: any) => t.id === turnId,
     );
     expect(listedAfterOpen.status).toBe('answered_opened');
-    expect(listedAfterOpen.resultText).toBeUndefined();
-    expect(listedAfterOpen.result).toBeUndefined();
-    expect(listedAfterOpen.dashaTimeline).toBeUndefined();
+    expect(listedAfterOpen.resultText).toBeTruthy();
+    expect(listedAfterOpen.result).toBeDefined();
   });
 
   it('POST /api/v1/synastry with insufficient turns → 402 QUOTA-001', async () => {

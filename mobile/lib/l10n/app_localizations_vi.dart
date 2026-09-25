@@ -657,6 +657,48 @@ class AppLocalizationsVi extends AppLocalizations {
   String get astrologyPlanetUnknown => 'Một thiên thể';
 
   @override
+  String get vedicZodiacSignMesha => 'Mesha';
+
+  @override
+  String get vedicZodiacSignVrishabha => 'Vrishabha';
+
+  @override
+  String get vedicZodiacSignMithuna => 'Mithuna';
+
+  @override
+  String get vedicZodiacSignKarka => 'Karka';
+
+  @override
+  String get vedicZodiacSignSimha => 'Simha';
+
+  @override
+  String get vedicZodiacSignKanya => 'Kanya';
+
+  @override
+  String get vedicZodiacSignTula => 'Tula';
+
+  @override
+  String get vedicZodiacSignVrishchika => 'Vrishchika';
+
+  @override
+  String get vedicZodiacSignDhanu => 'Dhanu';
+
+  @override
+  String get vedicZodiacSignMakara => 'Makara';
+
+  @override
+  String get vedicZodiacSignKumbha => 'Kumbha';
+
+  @override
+  String get vedicZodiacSignMeena => 'Meena';
+
+  @override
+  String get vedicZodiacSignUnknown => 'their Rashi';
+
+  @override
+  String get purvaBhadrapadaNakshatra => 'Purva Bhadrapada';
+
+  @override
   String get zodiacSignAries => 'Bạch Dương';
 
   @override
@@ -2539,22 +2581,10 @@ class AppLocalizationsVi extends AppLocalizations {
   String get welcomeToPro => 'Chào mừng bạn đến với Lifelight Pro';
 
   @override
-  String get synastryLockedLeadIn =>
-      'Phần còn lại của lá thư vẫn đang niêm phong';
-
-  @override
-  String get synastryLockedMockFiller =>
-      'Sự chuyển động của các hành tinh xa xôi tiếp tục thay đổi theo những khuôn mẫu mà các bản đồ sao cổ xưa đã miêu tả một cách chung chung. Những chuyển động này thường được liên kết với các chủ đề về sự phát triển, thời điểm và sự kết nối giữa hai người. Người xem thường dùng đoạn văn này để suy ngẫm về những nhịp điệu rộng lớn hơn đang định hình một mối quan hệ.';
-
-  @override
   String get synastryViewLabel => 'Xem tương hợp';
 
   @override
-  String get synastryLockedUnlockButton => 'Mở toàn bộ lá thư';
-
-  @override
-  String get synastryLockedProSupportingLine =>
-      'Nâng cấp Pro để đọc trọn luận giải tương hợp';
+  String get synastryLockedUnlockButton => 'Mở khoá toàn bộ lá thư';
 
   @override
   String get synastryLettersScreenTitle => 'Thư tương hợp';
@@ -2600,7 +2630,7 @@ class AppLocalizationsVi extends AppLocalizations {
   String get synastryResultOpenErrorTitle => 'Không thể mở thư này.';
 
   @override
-  String get synastryReadingScreenTitle => 'Lá thư tương hợp của bạn';
+  String get synastryReadingScreenTitle => 'Lời hồi đáp Tương hợp';
 
   @override
   String get synastryReadingTabOverview => 'Tổng quan';
@@ -2626,7 +2656,7 @@ class AppLocalizationsVi extends AppLocalizations {
       'Hội tinh sát (tight conjunctions)';
 
   @override
-  String get synastryReadingOverviewLabel => 'Astrological Synastry Overview';
+  String get synastryReadingOverviewLabel => 'Tổng quan Tương hợp';
 
   @override
   String synastryReadingOverviewHeadline(
@@ -2634,7 +2664,7 @@ class AppLocalizationsVi extends AppLocalizations {
     String partnerName,
     String signB,
   ) {
-    return 'Cung Mọc của bạn ở $signA; Cung Mọc của $partnerName ở $signB';
+    return 'Cung Mọc của bạn ở $signA\nCung Mọc của $partnerName ở $signB';
   }
 
   @override
@@ -2661,7 +2691,8 @@ class AppLocalizationsVi extends AppLocalizations {
   String get synastryReadingLagnaSameSign => 'Cùng cung Mọc';
 
   @override
-  String get synastryReadingLunarMansionsHeading => 'Lunar Mansions Path';
+  String get synastryReadingLunarMansionsHeading =>
+      'Hành trình các điểm Mặt Trăng';
 
   @override
   String get synastryDashaTagSupportive => 'Thuận lợi';
@@ -2683,4 +2714,31 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get synastrySubmissionSuccess => 'Tạo hồ sơ thành công';
+
+  @override
+  String get synastryKootaSocialArchetype => 'Vai trò xã hội';
+
+  @override
+  String get synastryKootaMutualAttractionType => 'Ảnh hưởng đôi bên';
+
+  @override
+  String get synastryKootaLunarFortuneCycle => 'Nhịp vận may';
+
+  @override
+  String get synastryKootaInstinctiveCompatibilityType => 'Tương hợp thể chất';
+
+  @override
+  String get synastryKootaMentalRapport => 'Đồng điệu tinh thần';
+
+  @override
+  String get synastryKootaTemperamentGroup => 'Khí chất';
+
+  @override
+  String get synastryKootaMoonSignHarmony => 'Hòa hợp cảm xúc';
+
+  @override
+  String get synastryKootaElementalChannel => 'Kênh di truyền';
+
+  @override
+  String get synastryKootaUnknown => 'Yếu tố tương hợp';
 }

@@ -28,8 +28,8 @@ import {
  *     streaming around it would hand out the reading without the deliberate
  *     open the product (F-06) and the wallet both depend on;
  *   - a locked turn refuses — entitlement was lost after the fact;
- *   - an opened Free turn is allowed to replay its persisted narrative frames;
- *     the mobile client owns the presentation gate for that projection.
+ *   - any opened, unlocked turn is allowed to replay its persisted narrative
+ *     frames; Free and Pro receive the same full projection.
  */
 @Injectable()
 export class SynastryStreamService {

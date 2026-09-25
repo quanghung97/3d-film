@@ -1939,10 +1939,7 @@
   "@welcomeToPro": {
     "description": "Thông điệp hiển thị cho người dùng khi họ mua thành công gói Pro."
   },
-  "synastryLockedLeadIn": "Phần còn lại của lá thư vẫn đang niêm phong",
-  "synastryLockedMockFiller": "Sự chuyển động của các hành tinh xa xôi tiếp tục thay đổi theo những khuôn mẫu mà các bản đồ sao cổ xưa đã miêu tả một cách chung chung. Những chuyển động này thường được liên kết với các chủ đề về sự phát triển, thời điểm và sự kết nối giữa hai người. Người xem thường dùng đoạn văn này để suy ngẫm về những nhịp điệu rộng lớn hơn đang định hình một mối quan hệ.",
-  "synastryLockedUnlockButton": "Mở toàn bộ lá thư",
-  "synastryLockedProSupportingLine": "Nâng cấp Pro để đọc trọn luận giải tương hợp",
+  "synastryLockedUnlockButton": "Mở khoá toàn bộ lá thư",
   "synastryLettersScreenTitle": "Thư tương hợp",
   "synastryLettersEmpty": "Chưa có thư tương hợp. Hãy xem Synastry.",
   "synastryLettersErrorTitle": "Không thể tải thư của bạn.",
@@ -1956,7 +1953,7 @@
   "synastryResultSealedTitle": "Chạm để mở luận giải của bạn",
   "synastryResultSealedSubtitle": "Khám phá điều các vì sao tiết lộ về sự kết nối giữa hai bạn.",
   "synastryResultOpenErrorTitle": "Không thể mở thư này.",
-  "synastryReadingScreenTitle": "Lá thư tương hợp của bạn",
+  "synastryReadingScreenTitle": "Lời hồi đáp Tương hợp",
   "synastryReadingTabOverview": "Tổng quan",
   "synastryReadingTabScore": "Điểm tương hợp",
   "synastryReadingHighlightsHeading": "Điểm nhấn phân tích",
@@ -1964,15 +1961,15 @@
   "synastryReadingLockedTitle": "Lá thư này đã bị khóa",
   "synastryReadingLockedDescription": "Nâng cấp Pro để đọc lại thư luận giải tương hợp này.",
   "synastryReadingTightConjunctionsHeading": "Hội tinh sát (tight conjunctions)",
-  "synastryReadingOverviewLabel": "Astrological Synastry Overview",
-  "synastryReadingOverviewHeadline": "Cung Mọc của bạn ở {signA}; Cung Mọc của {partnerName} ở {signB}",
+  "synastryReadingOverviewLabel": "Tổng quan Tương hợp",
+  "synastryReadingOverviewHeadline": "Cung Mọc của bạn ở {signA}\nCung Mọc của {partnerName} ở {signB}",
   "synastryReadingOverviewSupportingLine": "Quan hệ chủ tinh Cung Mọc với {partnerName}: {relationship}",
   "synastryLordRelationshipSame": "Cùng chủ tinh",
   "synastryLordRelationshipFriend": "Chủ tinh thân thiện",
   "synastryLordRelationshipEnemy": "Chủ tinh đối nghịch",
   "synastryLordRelationshipNeutral": "Chủ tinh trung tính",
   "synastryReadingLagnaSameSign": "Cùng cung Mọc",
-  "synastryReadingLunarMansionsHeading": "Lunar Mansions Path",
+  "synastryReadingLunarMansionsHeading": "Hành trình các điểm Mặt Trăng",
   "synastryDashaTagSupportive": "Thuận lợi",
   "synastryDashaTagNeutral": "Trung tính",
   "synastryDashaTagCaution": "Lưu ý",
@@ -1988,5 +1985,49 @@
     }
   },
 
-  "synastrySubmissionSuccess": "Tạo hồ sơ thành công"
+  "synastrySubmissionSuccess": "Tạo hồ sơ thành công",
+  "synastryKootaSocialArchetype": "Vai trò xã hội",
+  "@synastryKootaSocialArchetype": {
+    "description": "Tên hiển thị cho yếu tố Varna trong Ashta Koota"
+  },
+
+  "synastryKootaMutualAttractionType": "Ảnh hưởng đôi bên",
+  "@synastryKootaMutualAttractionType": {
+    "description": "Tên hiển thị cho yếu tố Vashya trong Ashta Koota"
+  },
+
+  "synastryKootaLunarFortuneCycle": "Nhịp vận may",
+  "@synastryKootaLunarFortuneCycle": {
+    "description": "Tên hiển thị cho yếu tố Tara trong Ashta Koota"
+  },
+
+  "synastryKootaInstinctiveCompatibilityType": "Tương hợp thể chất",
+  "@synastryKootaInstinctiveCompatibilityType": {
+    "description": "Tên hiển thị cho yếu tố Yoni trong Ashta Koota"
+  },
+
+  "synastryKootaMentalRapport": "Đồng điệu tinh thần",
+  "@synastryKootaMentalRapport": {
+    "description": "Tên hiển thị cho yếu tố Graha Maitri trong Ashta Koota"
+  },
+
+  "synastryKootaTemperamentGroup": "Khí chất",
+  "@synastryKootaTemperamentGroup": {
+    "description": "Tên hiển thị cho yếu tố Gana trong Ashta Koota"
+  },
+
+  "synastryKootaMoonSignHarmony": "Hòa hợp cảm xúc",
+  "@synastryKootaMoonSignHarmony": {
+    "description": "Tên hiển thị cho yếu tố Bhakoot trong Ashta Koota"
+  },
+
+  "synastryKootaElementalChannel": "Kênh di truyền",
+  "@synastryKootaElementalChannel": {
+    "description": "Tên hiển thị cho yếu tố Nadi trong Ashta Koota"
+  },
+
+  "synastryKootaUnknown": "Yếu tố tương hợp",
+  "@synastryKootaUnknown": {
+    "description": "Tên dự phòng khi không nhận diện được yếu tố Ashta Koota"
+  }
 }

@@ -46,4 +46,25 @@ class AppUtils {
 
     return duration.toHHMMSS;
   }
+
+  static ({String visible, String? blurred}) splitFromStrongBlockOfMarkdown(
+    String markdown, {
+    required int occurrence,
+  }) {
+    // Match một paragraph chỉ chứa **bold text**.
+    final regex = RegExp(r'^[ \t]*\*\*[^\r\n]+\*\*[ \t]*$', multiLine: true);
+
+    final matches = regex.allMatches(markdown).toList();
+
+    if (matches.length < occurrence) {
+      return (visible: markdown, blurred: null);
+    }
+
+    final splitIndex = matches[occurrence - 1].end;
+
+    return (
+      visible: markdown.substring(0, splitIndex).trimRight(),
+      blurred: markdown.substring(splitIndex).trimLeft(),
+    );
+  }
 }

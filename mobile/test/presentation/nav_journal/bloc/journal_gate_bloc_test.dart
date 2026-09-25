@@ -157,18 +157,21 @@ void main() {
       },
     );
 
-    test('tab entry requires PIN even when server status is unlocked', () async {
-      final journalRepository = _FakeJournalRepository(getEntriesError: null);
-      final bloc = _bloc(journalRepository: journalRepository);
-      addTearDown(bloc.close);
+    test(
+      'tab entry requires PIN even when server status is unlocked',
+      () async {
+        final journalRepository = _FakeJournalRepository(getEntriesError: null);
+        final bloc = _bloc(journalRepository: journalRepository);
+        addTearDown(bloc.close);
 
-      bloc.add(const JournalGateEvent.started(requirePin: true));
-      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+        bloc.add(const JournalGateEvent.started(requirePin: true));
+        await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
 
-      expect(journalRepository.getPinStatusCalls, 1);
-      expect(journalRepository.getEntriesCalls, 0);
-      expect(bloc.state, isA<JournalGateNeedUnlock>());
-    });
+        expect(journalRepository.getPinStatusCalls, 1);
+        expect(journalRepository.getEntriesCalls, 0);
+        expect(bloc.state, isA<JournalGateNeedUnlock>());
+      },
+    );
 
     test('a successful probe goes straight to unlocked', () async {
       final journalRepository = _FakeJournalRepository(getEntriesError: null);
@@ -183,20 +186,23 @@ void main() {
       expect(journalRepository.getEntriesCalls, 0);
     });
 
-    test('routes from PIN status data without reading journal entries', () async {
-      final journalRepository = _FakeJournalRepository(
-        pinStatus: const JournalPinStatus(set: true, unlocked: false),
-      );
-      final bloc = _bloc(journalRepository: journalRepository);
-      addTearDown(bloc.close);
+    test(
+      'routes from PIN status data without reading journal entries',
+      () async {
+        final journalRepository = _FakeJournalRepository(
+          pinStatus: const JournalPinStatus(set: true, unlocked: false),
+        );
+        final bloc = _bloc(journalRepository: journalRepository);
+        addTearDown(bloc.close);
 
-      bloc.add(const JournalGateEvent.started());
-      await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
+        bloc.add(const JournalGateEvent.started());
+        await bloc.stream.firstWhere((s) => s is! JournalGateChecking);
 
-      expect(bloc.state, isA<JournalGateNeedUnlock>());
-      expect(journalRepository.getPinStatusCalls, 1);
-      expect(journalRepository.getEntriesCalls, 0);
-    });
+        expect(bloc.state, isA<JournalGateNeedUnlock>());
+        expect(journalRepository.getPinStatusCalls, 1);
+        expect(journalRepository.getEntriesCalls, 0);
+      },
+    );
   });
 
   group('set pin', () {
@@ -370,7 +376,7 @@ void main() {
         await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
         expect(bloc.state, isA<JournalGateNeedUnlock>());
       },
-      timeout: const Timeout(Duration(seconds: 10)),
+      timeout: const Timeout(Duration(seconds: 5)),
     );
   });
 
@@ -412,10 +418,9 @@ void main() {
       }
       await bloc.stream.firstWhere((s) => s is JournalGateUnlocked);
 
-      expect(
-        analytics.parametersOf(AnalyticsEvents.journalUnlock),
-        {AnalyticsEvents.paramSuccess: 'true'},
-      );
+      expect(analytics.parametersOf(AnalyticsEvents.journalUnlock), {
+        AnalyticsEvents.paramSuccess: 'true',
+      });
     });
 
     test('a wrong PIN derives fail_count from the server countdown', () async {
@@ -454,33 +459,35 @@ void main() {
       });
     });
 
-    test('a lockout fires journal_locked_3h alongside the failed unlock', () async {
-      final analytics = FakeAnalyticsService();
-      final bloc = _bloc(
-        analytics: analytics,
-        journalRepository: _FakeJournalRepository(
-          getEntriesError: _needUnlockError,
-          unlockError: _lockedError(
-            DateTime.now().toUtc().add(const Duration(hours: 3)),
+    test(
+      'a lockout fires journal_locked_3h alongside the failed unlock',
+      () async {
+        final analytics = FakeAnalyticsService();
+        final bloc = _bloc(
+          analytics: analytics,
+          journalRepository: _FakeJournalRepository(
+            getEntriesError: _needUnlockError,
+            unlockError: _lockedError(
+              DateTime.now().toUtc().add(const Duration(hours: 3)),
+            ),
           ),
-        ),
-      )..add(const JournalGateEvent.started());
-      addTearDown(bloc.close);
-      await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
+        )..add(const JournalGateEvent.started());
+        addTearDown(bloc.close);
+        await bloc.stream.firstWhere((s) => s is JournalGateNeedUnlock);
 
-      for (final digit in [1, 2, 3, 4, 5, 6]) {
-        bloc.add(JournalGateEvent.digitEntered(digit));
-      }
-      await bloc.stream.firstWhere((s) => s is JournalGateLocked);
+        for (final digit in [1, 2, 3, 4, 5, 6]) {
+          bloc.add(JournalGateEvent.digitEntered(digit));
+        }
+        await bloc.stream.firstWhere((s) => s is JournalGateLocked);
 
-      expect(analytics.names, contains(AnalyticsEvents.journalLocked3h));
-      // The locking response carries no attemptsLeft, so fail_count is
-      // omitted rather than guessed at.
-      expect(
-        analytics.parametersOf(AnalyticsEvents.journalUnlock),
-        {AnalyticsEvents.paramSuccess: 'false'},
-      );
-    });
+        expect(analytics.names, contains(AnalyticsEvents.journalLocked3h));
+        // The locking response carries no attemptsLeft, so fail_count is
+        // omitted rather than guessed at.
+        expect(analytics.parametersOf(AnalyticsEvents.journalUnlock), {
+          AnalyticsEvents.paramSuccess: 'false',
+        });
+      },
+    );
 
     test('never logs the PIN itself', () async {
       // The one thing that must never reach an analytics backend.
@@ -556,21 +563,24 @@ void main() {
       expect(bloc.state, isA<JournalGateReauth>());
     });
 
-    test('forgotPinRequested from an UNLOCKED session goes to reauth', () async {
-      // Entry point: Profile → change-PIN sheet → "Forgot your PIN?". The
-      // session is unlocked there (the user is deep in the app), so gating on
-      // needUnlock/locked alone would make that link silently do nothing.
-      final bloc = _bloc(
-        journalRepository: _FakeJournalRepository(getEntriesError: null),
-      )..add(const JournalGateEvent.started());
-      addTearDown(bloc.close);
-      await bloc.stream.firstWhere((s) => s is JournalGateUnlocked);
+    test(
+      'forgotPinRequested from an UNLOCKED session goes to reauth',
+      () async {
+        // Entry point: Profile → change-PIN sheet → "Forgot your PIN?". The
+        // session is unlocked there (the user is deep in the app), so gating on
+        // needUnlock/locked alone would make that link silently do nothing.
+        final bloc = _bloc(
+          journalRepository: _FakeJournalRepository(getEntriesError: null),
+        )..add(const JournalGateEvent.started());
+        addTearDown(bloc.close);
+        await bloc.stream.firstWhere((s) => s is JournalGateUnlocked);
 
-      bloc.add(const JournalGateEvent.forgotPinRequested());
-      await bloc.stream.firstWhere((s) => s is JournalGateReauth);
+        bloc.add(const JournalGateEvent.forgotPinRequested());
+        await bloc.stream.firstWhere((s) => s is JournalGateReauth);
 
-      expect(bloc.state, isA<JournalGateReauth>());
-    });
+        expect(bloc.state, isA<JournalGateReauth>());
+      },
+    );
 
     test('forgotPinRequested is ignored mid-set-PIN', () async {
       // Still guarded: the forgot flow ENDS in set-a-new-PIN, so accepting it
@@ -686,7 +696,9 @@ void main() {
         );
         final bloc = _bloc(
           authBloc: authBloc,
-          authRepository: _FakeAuthRepository(session: _sessionFor('same-user')),
+          authRepository: _FakeAuthRepository(
+            session: _sessionFor('same-user'),
+          ),
           localAuthSession: LocalAuthSessionStore(_InMemorySecureStore()),
           journalRepository: journalRepository,
         )..add(const JournalGateEvent.started());
@@ -962,8 +974,7 @@ final class _FakeJournalRepository implements IJournalRepository {
   Future<String> reauthenticatePin({
     required String provider,
     required String idToken,
-  }) async =>
-      'reset-token';
+  }) async => 'reset-token';
 
   @override
   Future<JournalEntry> createEntry({required String body, String? title}) =>

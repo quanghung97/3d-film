@@ -55,6 +55,7 @@ final class AppColors extends ThemeExtension<AppColors> {
       muted: tokens.text.txSecondary,
       accent: tokens.text.txYellowPrimary,
       placeholder: tokens.text.txPlaceholder,
+      chipSelected: tokens.text.txChipSelect,
     ),
     surface: AppSurfaceColors(
       background: scheme.surface,
@@ -253,6 +254,7 @@ final class AppTextColors {
     required this.muted,
     required this.accent,
     required this.placeholder,
+    required this.chipSelected,
   });
 
   final AppTextBaseColors base;
@@ -266,6 +268,7 @@ final class AppTextColors {
   final Color muted;
   final Color accent;
   final Color placeholder;
+  final Color chipSelected;
 
   AppTextColors copyWith({
     AppTextBaseColors? base,
@@ -279,6 +282,7 @@ final class AppTextColors {
     Color? muted,
     Color? accent,
     Color? placeholder,
+    Color? chipSelected,
   }) => AppTextColors(
     base: base ?? this.base,
     yellow: yellow ?? this.yellow,
@@ -291,6 +295,7 @@ final class AppTextColors {
     muted: muted ?? this.muted,
     accent: accent ?? this.accent,
     placeholder: placeholder ?? this.placeholder,
+    chipSelected: chipSelected ?? this.chipSelected,
   );
 
   AppTextColors lerp(AppTextColors other, double t) => AppTextColors(
@@ -309,6 +314,7 @@ final class AppTextColors {
     muted: Color.lerp(muted, other.muted, t)!,
     accent: Color.lerp(accent, other.accent, t)!,
     placeholder: Color.lerp(placeholder, other.placeholder, t)!,
+    chipSelected: Color.lerp(chipSelected, other.chipSelected, t)!,
   );
 }
 

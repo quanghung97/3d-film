@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:lifelight/common/widgets/app_dialog_bg.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -26,10 +27,12 @@ import 'package:lifelight/shared/extensions/num_extensions.dart';
 class SynastryReadingTightConjunctionsCard extends StatelessWidget {
   const SynastryReadingTightConjunctionsCard({
     required this.conjunctions,
+    required this.mode,
     super.key,
   });
 
   final List<SynastryTightConjunction> conjunctions;
+  final AstrologyMode mode;
 
   @override
   Widget build(BuildContext context) {
@@ -59,13 +62,14 @@ class SynastryReadingTightConjunctionsCard extends StatelessWidget {
                   l10n.synastryReadingTightConjunctionsHeading,
                   key: SynastryKey.readingTightConjunctionsHeading,
                   textAlign: TextAlign.center,
-                  style: typography.body.text3Intrinsic.copyWith(
+                  style: typography.body.text3.semibold.copyWith(
                     color: colors.text.darkBlue.primary,
+                    fontSize: 18.sp,
                   ),
                 ),
                 SizedBox(height: AppSpacing.lg),
                 for (final conjunction in conjunctions) ...[
-                  _ConjunctionRow(conjunction: conjunction),
+                  _ConjunctionRow(conjunction: conjunction, mode: mode),
                   if (conjunction != conjunctions.last)
                     SizedBox(height: AppSpacing.sm),
                 ],
@@ -79,16 +83,18 @@ class SynastryReadingTightConjunctionsCard extends StatelessWidget {
 }
 
 class _ConjunctionRow extends StatelessWidget {
-  const _ConjunctionRow({required this.conjunction});
+  const _ConjunctionRow({required this.conjunction, required this.mode});
 
   final SynastryTightConjunction conjunction;
+  final AstrologyMode mode;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final typography = context.textTheme;
     final colors = context.appColors;
-    final pairId = '${conjunction.planetA}-${conjunction.planetB}';
+    final pairId =
+        '${conjunction.planetA.wireValue}-${conjunction.planetB.wireValue}';
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 4.h),
@@ -100,7 +106,8 @@ class _ConjunctionRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${conjunction.planetA}–${conjunction.planetB}',
+                  '${conjunction.planetA.displayName(l10n, mode: mode)}–'
+                  '${conjunction.planetB.displayName(l10n, mode: mode)}',
                   key: SynastryKey.readingTightConjunctionPair(pairId),
                   style: typography.body.text4Intrinsic.copyWith(
                     color: colors.text.darkBlue.primary,
@@ -108,22 +115,21 @@ class _ConjunctionRow extends StatelessWidget {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  '${conjunction.sign} '
+                  '${conjunction.sign.displayName(l10n, mode: mode)} '
                   '(${conjunction.orbDegrees.toDegreesLabel})',
                   key: SynastryKey.readingTightConjunctionDetail(pairId),
                   style: typography.body.text5Intrinsic128.copyWith(
-                    color: colors.text.muted,
+                    color: colors.text.secondary,
                   ),
                 ),
               ],
             ),
           ),
-          TextGradient(
-            gradient: AppGradients.primaryBorder,
-            child: Text(
-              conjunction.strengthLabel(l10n),
-              key: SynastryKey.readingTightConjunctionStrength(pairId),
-              style: typography.body.text5Intrinsic128,
+          Text(
+            conjunction.strengthLabel(l10n),
+            key: SynastryKey.readingTightConjunctionStrength(pairId),
+            style: typography.body.text5Intrinsic128.copyWith(
+              color: colors.text.chipSelected,
             ),
           ),
         ],

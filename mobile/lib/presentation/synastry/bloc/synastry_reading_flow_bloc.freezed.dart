@@ -13,11 +13,17 @@ part of 'synastry_reading_flow_bloc.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
-mixin _$SynastryReadingFlowEvent {
+mixin _$SynastryReadingFlowEvent implements DiagnosticableTreeMixin {
 
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryReadingFlowEvent'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -29,7 +35,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryReadingFlowEvent()';
 }
 
@@ -187,7 +193,7 @@ return streamEnded();case _:
 /// @nodoc
 
 
-class SynastryReadingFlowOpenRequested implements SynastryReadingFlowEvent {
+class SynastryReadingFlowOpenRequested with DiagnosticableTreeMixin implements SynastryReadingFlowEvent {
   const SynastryReadingFlowOpenRequested(this.turnId);
   
 
@@ -200,6 +206,12 @@ class SynastryReadingFlowOpenRequested implements SynastryReadingFlowEvent {
 $SynastryReadingFlowOpenRequestedCopyWith<SynastryReadingFlowOpenRequested> get copyWith => _$SynastryReadingFlowOpenRequestedCopyWithImpl<SynastryReadingFlowOpenRequested>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryReadingFlowEvent.openRequested'))
+    ..add(DiagnosticsProperty('turnId', turnId));
+}
 
 @override
 bool operator ==(Object other) {
@@ -213,7 +225,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryReadingFlowEvent.openRequested(turnId: $turnId)';
 }
 
@@ -255,7 +267,7 @@ as String,
 /// @nodoc
 
 
-class SynastryReadingFlowStreamEventReceived implements SynastryReadingFlowEvent {
+class SynastryReadingFlowStreamEventReceived with DiagnosticableTreeMixin implements SynastryReadingFlowEvent {
   const SynastryReadingFlowStreamEventReceived(this.event);
   
 
@@ -268,6 +280,12 @@ class SynastryReadingFlowStreamEventReceived implements SynastryReadingFlowEvent
 $SynastryReadingFlowStreamEventReceivedCopyWith<SynastryReadingFlowStreamEventReceived> get copyWith => _$SynastryReadingFlowStreamEventReceivedCopyWithImpl<SynastryReadingFlowStreamEventReceived>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryReadingFlowEvent.streamEventReceived'))
+    ..add(DiagnosticsProperty('event', event));
+}
 
 @override
 bool operator ==(Object other) {
@@ -281,7 +299,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryReadingFlowEvent.streamEventReceived(event: $event)';
 }
 
@@ -323,7 +341,7 @@ as SynastryStreamEvent,
 /// @nodoc
 
 
-class SynastryReadingFlowStreamFailed implements SynastryReadingFlowEvent {
+class SynastryReadingFlowStreamFailed with DiagnosticableTreeMixin implements SynastryReadingFlowEvent {
   const SynastryReadingFlowStreamFailed();
   
 
@@ -331,6 +349,12 @@ class SynastryReadingFlowStreamFailed implements SynastryReadingFlowEvent {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryReadingFlowEvent.streamFailed'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -342,7 +366,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryReadingFlowEvent.streamFailed()';
 }
 
@@ -355,7 +379,7 @@ String toString() {
 /// @nodoc
 
 
-class SynastryReadingFlowStreamEnded implements SynastryReadingFlowEvent {
+class SynastryReadingFlowStreamEnded with DiagnosticableTreeMixin implements SynastryReadingFlowEvent {
   const SynastryReadingFlowStreamEnded();
   
 
@@ -363,6 +387,12 @@ class SynastryReadingFlowStreamEnded implements SynastryReadingFlowEvent {
 
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryReadingFlowEvent.streamEnded'))
+    ;
+}
 
 @override
 bool operator ==(Object other) {
@@ -374,7 +404,7 @@ bool operator ==(Object other) {
 int get hashCode => runtimeType.hashCode;
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryReadingFlowEvent.streamEnded()';
 }
 
@@ -385,10 +415,11 @@ String toString() {
 
 
 /// @nodoc
-mixin _$SynastryReadingFlowState {
+mixin _$SynastryReadingFlowState implements DiagnosticableTreeMixin {
 
 /// The `POST /synastry/:id/open` round trip.
- AppBlocStatus get status;/// The opened turn. Its `contentAccess` alone decides what F-07 renders.
+ AppBlocStatus get status;/// The opened turn. Its full/locked `contentAccess` projection decides
+/// what F-07 renders.
  SynastryTurn? get turn; SynastryStreamStatus get streamStatus;/// Narrative revealed so far, accumulated from the stream's deltas.
  String get streamedText;/// Last applied frame sequence — the resume cursor.
  int get lastSequence; ApiException? get error;
@@ -399,6 +430,13 @@ mixin _$SynastryReadingFlowState {
 $SynastryReadingFlowStateCopyWith<SynastryReadingFlowState> get copyWith => _$SynastryReadingFlowStateCopyWithImpl<SynastryReadingFlowState>(this as SynastryReadingFlowState, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as SynastryReadingFlowState;
+  properties
+    ..add(DiagnosticsProperty('type', 'SynastryReadingFlowState'))
+    ..add(DiagnosticsProperty('status', _this.status))..add(DiagnosticsProperty('turn', _this.turn))..add(DiagnosticsProperty('streamStatus', _this.streamStatus))..add(DiagnosticsProperty('streamedText', _this.streamedText))..add(DiagnosticsProperty('lastSequence', _this.lastSequence))..add(DiagnosticsProperty('error', _this.error));
+}
 
 @override
 bool operator ==(Object other) {
@@ -414,7 +452,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   final _this = this as SynastryReadingFlowState;
   return 'SynastryReadingFlowState(status: ${_this.status}, turn: ${_this.turn}, streamStatus: ${_this.streamStatus}, streamedText: ${_this.streamedText}, lastSequence: ${_this.lastSequence}, error: ${_this.error})';
 }
@@ -592,13 +630,14 @@ return $default(_that.status,_that.turn,_that.streamStatus,_that.streamedText,_t
 /// @nodoc
 
 
-class _SynastryReadingFlowState implements SynastryReadingFlowState {
+class _SynastryReadingFlowState with DiagnosticableTreeMixin implements SynastryReadingFlowState {
   const _SynastryReadingFlowState({this.status = AppBlocStatus.initial, this.turn, this.streamStatus = SynastryStreamStatus.idle, this.streamedText = '', this.lastSequence = 0, this.error});
   
 
 /// The `POST /synastry/:id/open` round trip.
 @override@JsonKey() final  AppBlocStatus status;
-/// The opened turn. Its `contentAccess` alone decides what F-07 renders.
+/// The opened turn. Its full/locked `contentAccess` projection decides
+/// what F-07 renders.
 @override final  SynastryTurn? turn;
 @override@JsonKey() final  SynastryStreamStatus streamStatus;
 /// Narrative revealed so far, accumulated from the stream's deltas.
@@ -614,6 +653,12 @@ class _SynastryReadingFlowState implements SynastryReadingFlowState {
 _$SynastryReadingFlowStateCopyWith<_SynastryReadingFlowState> get copyWith => __$SynastryReadingFlowStateCopyWithImpl<_SynastryReadingFlowState>(this, _$identity);
 
 
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'SynastryReadingFlowState'))
+    ..add(DiagnosticsProperty('status', status))..add(DiagnosticsProperty('turn', turn))..add(DiagnosticsProperty('streamStatus', streamStatus))..add(DiagnosticsProperty('streamedText', streamedText))..add(DiagnosticsProperty('lastSequence', lastSequence))..add(DiagnosticsProperty('error', error));
+}
 
 @override
 bool operator ==(Object other) {
@@ -627,7 +672,7 @@ int get hashCode {
 }
 
 @override
-String toString() {
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
     return 'SynastryReadingFlowState(status: $status, turn: $turn, streamStatus: $streamStatus, streamedText: $streamedText, lastSequence: $lastSequence, error: $error)';
 }
 

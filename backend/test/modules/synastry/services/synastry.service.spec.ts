@@ -12,7 +12,6 @@ import {
   SynastryAstrologyMode,
 } from '@/modules/synastry/enums';
 import {
-  SYNASTRY_TEASER_LEAK_GUARD_MAX,
   SYNASTRY_FREE_TURN_CAP,
 } from '@/modules/synastry/constants';
 
@@ -538,7 +537,7 @@ describe('SynastryService', () => {
       resultText: text,
     });
 
-    it('free tier: records an opening but returns only a teaser cut at the second heading', async () => {
+    it('free tier: records an opening and returns the full reading', async () => {
       wallet.isPremiumTier.mockResolvedValue(false);
       const narrative =
         '## Part one\n' +
@@ -554,29 +553,10 @@ describe('SynastryService', () => {
       );
       const result = await service.openTurn('u1', 't1');
       expect(result.status).toBe(SynastryTurnStatus.ANSWERED_OPENED);
-      expect(result.contentAccess).toBe('teaser');
+      expect(result.contentAccess).toBe('full');
       expect(result.envelopeOpenedAt).toBeDefined();
-      expect(result.resultText).toBe(
-        '## Part one\n' + 'A'.repeat(50) + '\n\n## Part two…',
-      );
-      expect(result.resultText).not.toContain('Part three');
-    });
-
-    it('free tier: a single unbroken narrative blob is capped by the leak guard', async () => {
-      wallet.isPremiumTier.mockResolvedValue(false);
-      const blob = 'x'.repeat(SYNASTRY_TEASER_LEAK_GUARD_MAX + 400);
-      em.findOne.mockImplementation((e: any) =>
-        e === SynastryTurn
-          ? Promise.resolve(sealedTurn(blob))
-          : Promise.resolve(null),
-      );
-      const result = await service.openTurn('u1', 't1');
-      expect(result.contentAccess).toBe('teaser');
-      expect(result.resultText!.length).toBeLessThanOrEqual(
-        SYNASTRY_TEASER_LEAK_GUARD_MAX + 1,
-      );
-      expect(result.resultText).not.toBe(blob);
-      expect(result.resultText!.endsWith('…')).toBe(true);
+      expect(result.resultText).toBe(narrative);
+      expect(wallet.isPremiumTier).not.toHaveBeenCalled();
     });
 
     it('paid tier: reveals the full text and marks opened', async () => {
@@ -721,8 +701,7 @@ describe('SynastryService', () => {
       expect(openedDto!.resultText).toBe('revealed answer');
     });
 
-    it('never exposes an opened Free reading through the list endpoint', async () => {
-      wallet.isPremiumTier.mockResolvedValue(false);
+    it('exposes an opened reading through the list endpoint', async () => {
       em.findAndCount.mockResolvedValue([[opened], 1]);
 
       const result = await service.getTurns('u1', {
@@ -731,10 +710,8 @@ describe('SynastryService', () => {
         offset: 0,
       });
 
-      expect(result.data[0].contentAccess).toBe('teaser');
-      expect(result.data[0].resultText).toBeUndefined();
-      expect(result.data[0].result).toBeUndefined();
-      expect(result.data[0].dashaTimeline).toBeUndefined();
+      expect(result.data[0].contentAccess).toBe('full');
+      expect(result.data[0].resultText).toBe('revealed answer');
     });
 
     it('redacts content for pending, failed, and locked historical turns', async () => {

@@ -132,6 +132,7 @@ const _$ZodiacSignEnumMap = {
   ZodiacSign.capricorn: 'Capricorn',
   ZodiacSign.aquarius: 'Aquarius',
   ZodiacSign.pisces: 'Pisces',
+  ZodiacSign.purvaBhadrapadaNakshatra: 'Purva Bhadrapada Nakshatra',
   ZodiacSign.unknown: 'unknown',
 };
 

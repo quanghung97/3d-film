@@ -15,7 +15,7 @@ import { SynastryStreamEventKind } from '../enums';
  *
  * `content` carries a `text_delta`'s chunk and is **encrypted at rest**
  * (PRIN-006) exactly like `SynastryTurn.resultText`: these rows together
- * reconstruct the full paid narrative, so storing them as plaintext would
+ * reconstruct the full narrative, so storing them as plaintext would
  * defeat the encryption on the turn itself. Non-text frames (`done`, `error`)
  * leave it null and carry their identifier-only fields in `payload`, which is
  * plain JSONB because it never holds reading content.

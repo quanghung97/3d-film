@@ -3,6 +3,8 @@ import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/markdown/app_streaming_markdown.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -131,7 +133,7 @@ void main() {
       lessThan(0.3),
       reason:
           'the parchment surface needs dark text, the inverse of the tab '
-          'ground the teaser renders on',
+          'ground the dark narrative surface renders on',
     );
   });
 
@@ -208,7 +210,7 @@ void main() {
     tester,
   ) async {
     // `AppStreamingMarkdown` defaults `indicatorColor` to
-    // `text.base.white`, which is right for the teaser's dark ground and
+    // `text.base.white`, which is right for the dark narrative surface and
     // invisible on this card's parchment. `home_life_map_domain_content.dart`
     // — the same SSE-into-parchment pattern — passes `text.onPrimary` for
     // exactly this reason.
@@ -273,15 +275,15 @@ void main() {
 }
 
 const _differingSigns = SynastryLagnaComparison(
-  signA: 'Leo',
-  signB: 'Scorpio',
+  signA: ZodiacSign.leo,
+  signB: ZodiacSign.scorpio,
   sameSign: false,
   lordRelationship: SynastryLordRelationship.friend,
 );
 
 const _sameSign = SynastryLagnaComparison(
-  signA: 'Leo',
-  signB: 'Leo',
+  signA: ZodiacSign.leo,
+  signB: ZodiacSign.leo,
   sameSign: true,
   lordRelationship: SynastryLordRelationship.same,
 );
@@ -307,6 +309,7 @@ Future<void> _pump(
           body: SynastryReadingOverviewCard(
             lagnaComparison: lagnaComparison,
             partnerName: partnerName,
+            mode: AstrologyMode.western,
             resultText: resultText,
           ),
         ),
@@ -342,6 +345,7 @@ Future<void> _pumpStreaming(
           body: SynastryReadingOverviewCard(
             lagnaComparison: lagnaComparison,
             partnerName: partnerName,
+            mode: AstrologyMode.western,
             resultText: resultText,
             streamedText: streamedText,
             isStreaming: isStreaming,
@@ -377,6 +381,7 @@ Future<void> _pumpUnbounded(
             child: SynastryReadingOverviewCard(
               lagnaComparison: lagnaComparison,
               partnerName: partnerName,
+              mode: AstrologyMode.western,
               resultText: resultText,
             ),
           ),

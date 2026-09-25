@@ -53,3 +53,22 @@ enum AstrologyPlanet {
   /// A body this build has no name for.
   unknown,
 }
+
+extension AstrologyPlanetWireX on AstrologyPlanet {
+  /// Canonical partner-engine spelling for stable UI keys and logs.
+  String get wireValue => switch (this) {
+    AstrologyPlanet.sun => 'Sun',
+    AstrologyPlanet.moon => 'Moon',
+    AstrologyPlanet.mercury => 'Mercury',
+    AstrologyPlanet.venus => 'Venus',
+    AstrologyPlanet.mars => 'Mars',
+    AstrologyPlanet.jupiter => 'Jupiter',
+    AstrologyPlanet.saturn => 'Saturn',
+    AstrologyPlanet.rahu => 'Rahu',
+    AstrologyPlanet.ketu => 'Ketu',
+    AstrologyPlanet.uranus => 'Uranus',
+    AstrologyPlanet.neptune => 'Neptune',
+    AstrologyPlanet.pluto => 'Pluto',
+    AstrologyPlanet.unknown => 'unknown',
+  };
+}

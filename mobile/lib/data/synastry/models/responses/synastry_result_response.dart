@@ -1,5 +1,8 @@
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 
 part 'synastry_result_response.freezed.dart';
@@ -9,7 +12,8 @@ part 'synastry_result_response.g.dart';
 abstract class SynastryKootaScoreResponse with _$SynastryKootaScoreResponse {
   const factory SynastryKootaScoreResponse({
     /// Name of one of the eight compatibility factors.
-    required String factor,
+    @JsonKey(unknownEnumValue: KootaFactorEnum.unknown, name: 'vedicFactor')
+    required KootaFactorEnum vedicFactor,
 
     /// Earned points for this factor.
     required num score,
@@ -23,6 +27,16 @@ abstract class SynastryKootaScoreResponse with _$SynastryKootaScoreResponse {
 
   factory SynastryKootaScoreResponse.fromJson(Map<String, dynamic> json) =>
       _$SynastryKootaScoreResponseFromJson(json);
+}
+
+extension SynastryKootaScoreResponseMapping on SynastryKootaScoreResponse {
+  /// Converts this response to its corresponding domain entity.
+  SynastryKootaScore toEntity() => SynastryKootaScore(
+    vedicFactor: vedicFactor,
+    score: score,
+    maxScore: maxScore,
+    detail: detail,
+  );
 }
 
 @freezed
@@ -42,15 +56,24 @@ abstract class SynastryAshtaKootaResponse with _$SynastryAshtaKootaResponse {
       _$SynastryAshtaKootaResponseFromJson(json);
 }
 
+extension SynastryAshtaKootaResponseMapping on SynastryAshtaKootaResponse {
+  /// Converts this response to its corresponding domain entity.
+  SynastryAshtaKoota toEntity() => SynastryAshtaKoota(
+    scores: scores.map((score) => score.toEntity()).toList(growable: false),
+    total: total,
+    maxTotal: maxTotal,
+  );
+}
+
 @freezed
 abstract class SynastryLagnaComparisonResponse
     with _$SynastryLagnaComparisonResponse {
   const factory SynastryLagnaComparisonResponse({
     /// Partner A rising sign.
-    required String signA,
+    @JsonKey(unknownEnumValue: ZodiacSign.unknown) required ZodiacSign signA,
 
     /// Partner B rising sign.
-    required String signB,
+    @JsonKey(unknownEnumValue: ZodiacSign.unknown) required ZodiacSign signB,
 
     /// Whether both rising signs match.
     required bool sameSign,
@@ -63,12 +86,24 @@ abstract class SynastryLagnaComparisonResponse
       _$SynastryLagnaComparisonResponseFromJson(json);
 }
 
+extension SynastryLagnaComparisonResponseMapping
+    on SynastryLagnaComparisonResponse {
+  /// Converts this response to its corresponding domain entity.
+  SynastryLagnaComparison toEntity() => SynastryLagnaComparison(
+    signA: signA,
+    signB: signB,
+    sameSign: sameSign,
+    lordRelationship: lordRelationship,
+  );
+}
+
 @freezed
 abstract class SynastryHouseOverlayResponse
     with _$SynastryHouseOverlayResponse {
   const factory SynastryHouseOverlayResponse({
     /// Planet whose house position is described.
-    required String planet,
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet planet,
 
     /// `A` or `B`, owner of [planet].
     required SynastryPartnerLabel ownerLabel,
@@ -81,11 +116,21 @@ abstract class SynastryHouseOverlayResponse
       _$SynastryHouseOverlayResponseFromJson(json);
 }
 
+extension SynastryHouseOverlayResponseMapping on SynastryHouseOverlayResponse {
+  /// Converts this response to its corresponding domain entity.
+  SynastryHouseOverlay toEntity() => SynastryHouseOverlay(
+    planet: planet,
+    ownerLabel: ownerLabel,
+    houseInPartnerChart: houseInPartnerChart,
+  );
+}
+
 @freezed
 abstract class SynastryCrossAspectResponse with _$SynastryCrossAspectResponse {
   const factory SynastryCrossAspectResponse({
     /// Aspect source planet.
-    required String fromPlanet,
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet fromPlanet,
 
     /// `A` or `B` owning [fromPlanet].
     required SynastryPartnerLabel fromOwner,
@@ -107,18 +152,32 @@ abstract class SynastryCrossAspectResponse with _$SynastryCrossAspectResponse {
       _$SynastryCrossAspectResponseFromJson(json);
 }
 
+extension SynastryCrossAspectResponseMapping on SynastryCrossAspectResponse {
+  /// Converts this response to its corresponding domain entity.
+  SynastryCrossAspect toEntity() => SynastryCrossAspect(
+    fromPlanet: fromPlanet,
+    fromOwner: fromOwner,
+    toHouseInOtherChart: toHouseInOtherChart,
+    toOwner: toOwner,
+    houseCount: houseCount,
+    strength: strength,
+  );
+}
+
 @freezed
 abstract class SynastryTightConjunctionResponse
     with _$SynastryTightConjunctionResponse {
   const factory SynastryTightConjunctionResponse({
     /// Planet from partner A.
-    required String planetA,
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet planetA,
 
     /// Planet from partner B.
-    required String planetB,
+    @JsonKey(unknownEnumValue: AstrologyPlanet.unknown)
+    required AstrologyPlanet planetB,
 
     /// Sign containing the conjunction.
-    required String sign,
+    @JsonKey(unknownEnumValue: ZodiacSign.unknown) required ZodiacSign sign,
 
     /// Separation between planets in degrees.
     required double orbDegrees,
@@ -127,6 +186,17 @@ abstract class SynastryTightConjunctionResponse
   factory SynastryTightConjunctionResponse.fromJson(
     Map<String, dynamic> json,
   ) => _$SynastryTightConjunctionResponseFromJson(json);
+}
+
+extension SynastryTightConjunctionResponseMapping
+    on SynastryTightConjunctionResponse {
+  /// Converts this response to its corresponding domain entity.
+  SynastryTightConjunction toEntity() => SynastryTightConjunction(
+    planetA: planetA,
+    planetB: planetB,
+    sign: sign,
+    orbDegrees: orbDegrees,
+  );
 }
 
 @freezed
@@ -147,6 +217,22 @@ abstract class SynastryFactsResponse with _$SynastryFactsResponse {
 
   factory SynastryFactsResponse.fromJson(Map<String, dynamic> json) =>
       _$SynastryFactsResponseFromJson(json);
+}
+
+extension SynastryFactsResponseMapping on SynastryFactsResponse {
+  /// Converts this response to its corresponding domain entity.
+  SynastryFacts toEntity() => SynastryFacts(
+    lagnaComparison: lagnaComparison.toEntity(),
+    houseOverlay: houseOverlay
+        .map((overlay) => overlay.toEntity())
+        .toList(growable: false),
+    crossAspects: crossAspects
+        .map((aspect) => aspect.toEntity())
+        .toList(growable: false),
+    tightConjunctions: tightConjunctions
+        .map((conjunction) => conjunction.toEntity())
+        .toList(growable: false),
+  );
 }
 
 @freezed
@@ -175,6 +261,18 @@ abstract class SynastryBirthInfoResponse with _$SynastryBirthInfoResponse {
       _$SynastryBirthInfoResponseFromJson(json);
 }
 
+extension SynastryBirthInfoResponseMapping on SynastryBirthInfoResponse {
+  /// Converts this response to its corresponding domain entity.
+  SynastryBirthInfo toEntity() => SynastryBirthInfo(
+    date: date,
+    time: time,
+    place: place,
+    latitude: latitude,
+    longitude: longitude,
+    timezone: timezone,
+  );
+}
+
 @freezed
 abstract class SynastryPartnerInfoResponse with _$SynastryPartnerInfoResponse {
   const factory SynastryPartnerInfoResponse({
@@ -187,6 +285,12 @@ abstract class SynastryPartnerInfoResponse with _$SynastryPartnerInfoResponse {
 
   factory SynastryPartnerInfoResponse.fromJson(Map<String, dynamic> json) =>
       _$SynastryPartnerInfoResponseFromJson(json);
+}
+
+extension SynastryPartnerInfoResponseMapping on SynastryPartnerInfoResponse {
+  /// Converts this response to its corresponding domain entity.
+  SynastryPartnerInfo toEntity() =>
+      SynastryPartnerInfo(birthInfo: birthInfo.toEntity(), ascSign: ascSign);
 }
 
 @freezed
@@ -215,73 +319,9 @@ abstract class SynastryResultResponse with _$SynastryResultResponse {
 extension SynastryResultResponseMapping on SynastryResultResponse {
   SynastryCompatibilityResult toEntity() => SynastryCompatibilityResult(
     mode: mode,
-    partnerA: _partnerToEntity(partnerA),
-    partnerB: _partnerToEntity(partnerB),
-    ashtaKoota: SynastryAshtaKoota(
-      scores: ashtaKoota.scores
-          .map(
-            (s) => SynastryKootaScore(
-              factor: s.factor,
-              score: s.score,
-              maxScore: s.maxScore,
-              detail: s.detail,
-            ),
-          )
-          .toList(growable: false),
-      total: ashtaKoota.total,
-      maxTotal: ashtaKoota.maxTotal,
-    ),
-    synastry: SynastryFacts(
-      lagnaComparison: SynastryLagnaComparison(
-        signA: synastry.lagnaComparison.signA,
-        signB: synastry.lagnaComparison.signB,
-        sameSign: synastry.lagnaComparison.sameSign,
-        lordRelationship: synastry.lagnaComparison.lordRelationship,
-      ),
-      houseOverlay: synastry.houseOverlay
-          .map(
-            (h) => SynastryHouseOverlay(
-              planet: h.planet,
-              ownerLabel: h.ownerLabel,
-              houseInPartnerChart: h.houseInPartnerChart,
-            ),
-          )
-          .toList(growable: false),
-      crossAspects: synastry.crossAspects
-          .map(
-            (a) => SynastryCrossAspect(
-              fromPlanet: a.fromPlanet,
-              fromOwner: a.fromOwner,
-              toHouseInOtherChart: a.toHouseInOtherChart,
-              toOwner: a.toOwner,
-              houseCount: a.houseCount,
-              strength: a.strength,
-            ),
-          )
-          .toList(growable: false),
-      tightConjunctions: synastry.tightConjunctions
-          .map(
-            (c) => SynastryTightConjunction(
-              planetA: c.planetA,
-              planetB: c.planetB,
-              sign: c.sign,
-              orbDegrees: c.orbDegrees,
-            ),
-          )
-          .toList(growable: false),
-    ),
+    partnerA: partnerA.toEntity(),
+    partnerB: partnerB.toEntity(),
+    ashtaKoota: ashtaKoota.toEntity(),
+    synastry: synastry.toEntity(),
   );
-
-  SynastryPartnerInfo _partnerToEntity(SynastryPartnerInfoResponse partner) =>
-      SynastryPartnerInfo(
-        ascSign: partner.ascSign,
-        birthInfo: SynastryBirthInfo(
-          date: partner.birthInfo.date,
-          time: partner.birthInfo.time,
-          place: partner.birthInfo.place,
-          latitude: partner.birthInfo.latitude,
-          longitude: partner.birthInfo.longitude,
-          timezone: partner.birthInfo.timezone,
-        ),
-      );
 }

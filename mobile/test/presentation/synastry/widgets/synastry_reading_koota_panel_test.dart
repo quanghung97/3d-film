@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
+import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/common/widgets/keys/app_dialog_bg_key.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
@@ -44,37 +45,37 @@ void main() {
       _bhakoot,
       _yoni,
       const SynastryKootaScore(
-        factor: 'Nadi',
+        vedicFactor: KootaFactorEnum.nadi,
         score: 8,
         maxScore: 8,
         detail: 'Full Nadi match',
       ),
       const SynastryKootaScore(
-        factor: 'Varna',
+        vedicFactor: KootaFactorEnum.varna,
         score: 1,
         maxScore: 1,
         detail: 'Varna match',
       ),
       const SynastryKootaScore(
-        factor: 'Vashya',
+        vedicFactor: KootaFactorEnum.vashya,
         score: 2,
         maxScore: 2,
         detail: 'Vashya match',
       ),
       const SynastryKootaScore(
-        factor: 'Tara',
+        vedicFactor: KootaFactorEnum.tara,
         score: 3,
         maxScore: 3,
         detail: 'Tara match',
       ),
       const SynastryKootaScore(
-        factor: 'Graha Maitri',
+        vedicFactor: KootaFactorEnum.grahaMaitri,
         score: 5,
         maxScore: 5,
         detail: 'Graha Maitri match',
       ),
       const SynastryKootaScore(
-        factor: 'Gana',
+        vedicFactor: KootaFactorEnum.gana,
         score: 6,
         maxScore: 6,
         detail: 'Gana match',
@@ -86,14 +87,14 @@ void main() {
 }
 
 const _bhakoot = SynastryKootaScore(
-  factor: 'Bhakoot',
+  vedicFactor: KootaFactorEnum.bhakoot,
   score: 5,
   maxScore: 7,
   detail: 'Compatible Bhakoot placement',
 );
 
 const _yoni = SynastryKootaScore(
-  factor: 'Yoni',
+  vedicFactor: KootaFactorEnum.yoni,
   score: 4,
   maxScore: 4,
   detail: 'Perfect Yoni match',

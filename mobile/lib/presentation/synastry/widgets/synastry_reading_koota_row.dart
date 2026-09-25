@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
-import 'package:lifelight/common/widgets/text_gradient.dart';
+import 'package:lifelight/common/wrapper/auth_user_wrapper.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
-import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_radius.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/auth/entities/user_entity.dart';
+import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
+import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 import 'package:lifelight/shared/extensions/num_extensions.dart';
 
@@ -32,36 +34,40 @@ class SynastryReadingKootaRow extends StatelessWidget {
 
     final scoreText = Text(
       '${score.score.toCompactLabel}/${score.maxScore.toCompactLabel}',
-      key: SynastryKey.readingKootaRowScore(score.factor),
-      style: typography.body.text5Intrinsic128.copyWith(
-        color: isFullScore ? null : colors.text.placeholder,
+      key: SynastryKey.readingKootaRowScore(score.vedicFactor.name),
+      style: typography.body.text4.copyWith(
+        height: 1.3.h,
+        color: isFullScore
+            ? colors.text.chipSelected
+            : colors.text.darkBlue.primary,
       ),
     );
 
+    final l10n = AppLocalizations.of(context)!;
+
     return Column(
-      key: SynastryKey.readingKootaRow(score.factor),
+      key: SynastryKey.readingKootaRow(score.vedicFactor.name),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              score.factor,
-              key: SynastryKey.readingKootaRowName(score.factor),
-              style: typography.body.text4Intrinsic.copyWith(
-                fontSize: 13.sp,
-                color: isFullScore
-                    ? colors.chip.selectedText
-                    : colors.text.darkBlue.primary,
+            AuthUserWrapper(
+              builder: (context, user) => Text(
+                score.vedicFactor.displayName(
+                  l10n: l10n,
+                  mode: user.astrologyMode,
+                ),
+                key: SynastryKey.readingKootaRowName(score.vedicFactor.name),
+                style: typography.body.text4.copyWith(
+                  fontSize: 13.sp,
+                  color: isFullScore
+                      ? colors.text.chipSelected
+                      : colors.text.darkBlue.primary,
+                ),
               ),
             ),
-            if (isFullScore)
-              TextGradient(
-                gradient: AppGradients.primaryBorder,
-                child: scoreText,
-              )
-            else
-              scoreText,
+            scoreText,
           ],
         ),
         // Figma `461:9672` uses a 6pt gap between the name/score row and the
@@ -69,29 +75,40 @@ class SynastryReadingKootaRow extends StatelessWidget {
         // so this is a literal responsive value.
         SizedBox(height: 6.h),
         SizedBox(
+          width: double.infinity,
           height: 4.h,
           child: Stack(
             children: [
+              // Track
               Positioned.fill(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: colors.stroke.strokeColor3,
+                    color: isFullScore ? null : colors.stroke.strokeColor3,
+                    gradient: isFullScore
+                        ? const LinearGradient(
+                            colors: [Color(0xFFA5734A), Color(0xFFE0B177)],
+                          )
+                        : null,
                     borderRadius: BorderRadius.circular(AppRadius.xxs),
                   ),
                 ),
               ),
-              FractionallySizedBox(
-                key: SynastryKey.readingKootaRowBar(score.factor),
-                alignment: Alignment.centerLeft,
-                widthFactor: fraction,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: isFullScore ? null : colors.border.secondary,
-                    gradient: isFullScore ? AppGradients.primaryBorder : null,
-                    borderRadius: BorderRadius.circular(AppRadius.xxs),
+
+              // Progress
+              if (!isFullScore)
+                Positioned.fill(
+                  child: FractionallySizedBox(
+                    key: SynastryKey.readingKootaRowBar(score.vedicFactor.name),
+                    alignment: Alignment.centerLeft,
+                    widthFactor: fraction,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: isFullScore ? null : colors.stroke.strokeColor2,
+                        borderRadius: BorderRadius.circular(AppRadius.xxs),
+                      ),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

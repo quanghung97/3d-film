@@ -58,7 +58,7 @@ class HomeTransitOverview extends StatelessWidget {
                   subtitleKey: HomeKey.transitCardSubtitle(event.id),
                   timingKey: HomeKey.transitCardTiming(event.id),
                   title: l10n.homeTransitTitle(
-                    event.planet.displayNameForMode(l10n, mode),
+                    event.planet.displayName(l10n, mode: mode),
                     event.positionIn(l10n, mode),
                   ),
                   subtitle: event.reading(l10n, mode),
@@ -68,7 +68,7 @@ class HomeTransitOverview extends StatelessWidget {
                     builder: (sheetContext) => TransitDetailBottomSheet(
                       event: event,
                       title: l10n.homeTransitTitle(
-                        event.planet.displayNameForMode(l10n, mode),
+                        event.planet.displayName(l10n, mode: mode),
                         event.positionIn(l10n, mode),
                       ),
                       summary: event.detailSummary(l10n, mode),
@@ -173,10 +173,13 @@ extension on TransitEvent {
   /// them, being Sanskrit proper nouns with no Vietnamese equivalent.
   String positionIn(AppLocalizations l10n, AstrologyMode mode) =>
       switch (mode) {
-        AstrologyMode.western => sign.displayName(l10n),
+        AstrologyMode.western => sign.displayName(
+          l10n,
+          mode: AstrologyMode.western,
+        ),
         AstrologyMode.vedic =>
           type == TransitEventType.signChange
-              ? sign.displayName(l10n)
+              ? sign.displayName(l10n, mode: AstrologyMode.vedic)
               : nakshatra,
       };
 
@@ -192,7 +195,7 @@ extension on TransitEvent {
     type,
   )) {
     (AstrologyMode.western, TransitEventType.signChange) =>
-      l10n.homeTransitReadingWesternSignChange(sign.displayName(l10n)),
+      l10n.homeTransitReadingWesternSignChange(sign.displayName(l10n, mode: AstrologyMode.western)),
     (
       AstrologyMode.western,
       TransitEventType.nakshatraChange ||
@@ -200,7 +203,7 @@ extension on TransitEvent {
           TransitEventType.padaChange ||
           TransitEventType.quarterChange,
     ) =>
-      l10n.homeTransitReadingWesternWithinSign(sign.displayName(l10n)),
+      l10n.homeTransitReadingWesternWithinSign(sign.displayName(l10n, mode: AstrologyMode.western)),
     (_, TransitEventType.signChange) => l10n.homeTransitReadingSignChange,
     (
       _,
@@ -233,10 +236,10 @@ extension on TransitAspect {
     required Locale locale,
   }) {
     final aspecting = aspectingPlanet
-        .displayNameForMode(l10n, mode)
+        .displayName(l10n, mode: mode)
         .withRetrograde(aspectingRetrograde);
     final aspected = aspectedPlanet
-        .displayNameForMode(l10n, mode)
+        .displayName(l10n, mode: mode)
         .withRetrograde(aspectedRetrograde);
 
     if (mode == AstrologyMode.vedic) {
@@ -275,19 +278,18 @@ extension on TransitAspect {
   /// is read. Vedic names each planet's own sign, because Drishti is
   /// directional — the casting planet is not interchangeable with the
   /// receiving one.
-  String positions(AppLocalizations l10n, AstrologyMode mode) =>
-      switch (mode) {
-        AstrologyMode.western => l10n.homeTransitAspectWesternSubtitle(
-          aspectingSign.displayName(l10n),
-          aspectedSign.displayName(l10n),
-        ),
-        AstrologyMode.vedic => l10n.homeTransitAspectVedicSubtitle(
-          aspectingPlanet.displayNameForMode(l10n, mode),
-          aspectingSign.displayName(l10n),
-          aspectedPlanet.displayNameForMode(l10n, mode),
-          aspectedSign.displayName(l10n),
-        ),
-      };
+  String positions(AppLocalizations l10n, AstrologyMode mode) => switch (mode) {
+    AstrologyMode.western => l10n.homeTransitAspectWesternSubtitle(
+      aspectingSign.displayName(l10n, mode: AstrologyMode.western),
+      aspectedSign.displayName(l10n, mode: AstrologyMode.western),
+    ),
+    AstrologyMode.vedic => l10n.homeTransitAspectVedicSubtitle(
+      aspectingPlanet.displayName(l10n, mode: mode),
+      aspectingSign.displayName(l10n, mode: AstrologyMode.vedic),
+      aspectedPlanet.displayName(l10n, mode: mode),
+      aspectedSign.displayName(l10n, mode: AstrologyMode.vedic),
+    ),
+  };
 
   /// The trailing time.
   ///

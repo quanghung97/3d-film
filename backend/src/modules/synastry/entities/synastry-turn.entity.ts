@@ -14,14 +14,14 @@ import {
  * `synastry-reply` SQS job. Created `pending` by `POST /synastry`; the job sets
  * it `answered_sealed` (result encrypted at rest, PRIN-006) or `failed` (after
  * refunding the wallet). Any first `openTurn` persists `answered_opened` and
- * the first envelope-opened timestamp; Free receives a teaser projection.
+ * the first envelope-opened timestamp.
  *
  * No DB-level FK — `wallet_id`/`profile_id` are uuid columns with indexes only
  * (FK convention). `compatibility_id` is core-vedic's saved pairing id.
  *
  * `relationshipIntent`, `astrologyMode`, and `dashaWindowPreset` snapshot the
- * user's request. The structured result/timeline remain JSONB; sealed, Free,
- * and locked projections redact them, while `contentLocked` redacts content
+ * user's request. The structured result/timeline remain JSONB; sealed and
+ * locked projections redact them, while `contentLocked` redacts content
  * without changing the historical seal/open state, which is restored when
  * entitlement returns.
  */

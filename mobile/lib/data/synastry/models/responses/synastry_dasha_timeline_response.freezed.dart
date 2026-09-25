@@ -304,9 +304,9 @@ as String,
 mixin _$SynastryDashaSignalsResponse {
 
 /// Relationship signal label for the point.
- String get relationship;/// Strength signal label for the point.
- String get strength;/// Source divisional-chart identifier.
- String get varga;/// Optional count of contributing events.
+@JsonKey(fromJson: _stringValue, toJson: _stringValue) String get relationship;/// Strength signal label for the point.
+@JsonKey(fromJson: _stringValue, toJson: _stringValue) String get strength;/// Source divisional-chart identifier.
+@JsonKey(fromJson: _stringValue, toJson: _stringValue) String get varga;/// Optional count of contributing events.
  int? get eventDensity;
 /// Create a copy of SynastryDashaSignalsResponse
 /// with the given fields replaced by the non-null parameter values.
@@ -345,7 +345,7 @@ abstract mixin class $SynastryDashaSignalsResponseCopyWith<$Res>  {
   factory $SynastryDashaSignalsResponseCopyWith(SynastryDashaSignalsResponse value, $Res Function(SynastryDashaSignalsResponse) _then) = _$SynastryDashaSignalsResponseCopyWithImpl;
 @useResult
 $Res call({
- String relationship, String strength, String varga, int? eventDensity
+@JsonKey(fromJson: _stringValue, toJson: _stringValue) String relationship,@JsonKey(fromJson: _stringValue, toJson: _stringValue) String strength,@JsonKey(fromJson: _stringValue, toJson: _stringValue) String varga, int? eventDensity
 });
 
 
@@ -453,7 +453,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String relationship,  String strength,  String varga,  int? eventDensity)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _stringValue, toJson: _stringValue)  String relationship, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String strength, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String varga,  int? eventDensity)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SynastryDashaSignalsResponse() when $default != null:
 return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity);case _:
@@ -474,7 +474,7 @@ return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String relationship,  String strength,  String varga,  int? eventDensity)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(fromJson: _stringValue, toJson: _stringValue)  String relationship, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String strength, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String varga,  int? eventDensity)  $default,) {final _that = this;
 switch (_that) {
 case _SynastryDashaSignalsResponse():
 return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity);case _:
@@ -494,7 +494,7 @@ return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String relationship,  String strength,  String varga,  int? eventDensity)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(fromJson: _stringValue, toJson: _stringValue)  String relationship, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String strength, @JsonKey(fromJson: _stringValue, toJson: _stringValue)  String varga,  int? eventDensity)?  $default,) {final _that = this;
 switch (_that) {
 case _SynastryDashaSignalsResponse() when $default != null:
 return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity);case _:
@@ -509,15 +509,15 @@ return $default(_that.relationship,_that.strength,_that.varga,_that.eventDensity
 @JsonSerializable()
 
 class _SynastryDashaSignalsResponse implements SynastryDashaSignalsResponse {
-  const _SynastryDashaSignalsResponse({required this.relationship, required this.strength, required this.varga, this.eventDensity});
+  const _SynastryDashaSignalsResponse({@JsonKey(fromJson: _stringValue, toJson: _stringValue) required this.relationship, @JsonKey(fromJson: _stringValue, toJson: _stringValue) required this.strength, @JsonKey(fromJson: _stringValue, toJson: _stringValue) required this.varga, this.eventDensity});
   factory _SynastryDashaSignalsResponse.fromJson(Map<String, dynamic> json) => _$SynastryDashaSignalsResponseFromJson(json);
 
 /// Relationship signal label for the point.
-@override final  String relationship;
+@override@JsonKey(fromJson: _stringValue, toJson: _stringValue) final  String relationship;
 /// Strength signal label for the point.
-@override final  String strength;
+@override@JsonKey(fromJson: _stringValue, toJson: _stringValue) final  String strength;
 /// Source divisional-chart identifier.
-@override final  String varga;
+@override@JsonKey(fromJson: _stringValue, toJson: _stringValue) final  String varga;
 /// Optional count of contributing events.
 @override final  int? eventDensity;
 
@@ -556,7 +556,7 @@ abstract mixin class _$SynastryDashaSignalsResponseCopyWith<$Res> implements $Sy
   factory _$SynastryDashaSignalsResponseCopyWith(_SynastryDashaSignalsResponse value, $Res Function(_SynastryDashaSignalsResponse) _then) = __$SynastryDashaSignalsResponseCopyWithImpl;
 @override @useResult
 $Res call({
- String relationship, String strength, String varga, int? eventDensity
+@JsonKey(fromJson: _stringValue, toJson: _stringValue) String relationship,@JsonKey(fromJson: _stringValue, toJson: _stringValue) String strength,@JsonKey(fromJson: _stringValue, toJson: _stringValue) String varga, int? eventDensity
 });
 
 

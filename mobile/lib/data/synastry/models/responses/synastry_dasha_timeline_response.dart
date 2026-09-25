@@ -4,6 +4,8 @@ import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 part 'synastry_dasha_timeline_response.freezed.dart';
 part 'synastry_dasha_timeline_response.g.dart';
 
+String _stringValue(Object? value) => value.toString();
+
 @freezed
 abstract class SynastryDashaEventResponse with _$SynastryDashaEventResponse {
   const factory SynastryDashaEventResponse({
@@ -29,12 +31,15 @@ abstract class SynastryDashaSignalsResponse
     with _$SynastryDashaSignalsResponse {
   const factory SynastryDashaSignalsResponse({
     /// Relationship signal label for the point.
+    @JsonKey(fromJson: _stringValue, toJson: _stringValue)
     required String relationship,
 
     /// Strength signal label for the point.
+    @JsonKey(fromJson: _stringValue, toJson: _stringValue)
     required String strength,
 
     /// Source divisional-chart identifier.
+    @JsonKey(fromJson: _stringValue, toJson: _stringValue)
     required String varga,
 
     /// Optional count of contributing events.

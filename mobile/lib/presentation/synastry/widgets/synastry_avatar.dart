@@ -7,8 +7,12 @@ import 'package:lifelight/gen/assets.gen.dart';
 /// texture, and the sun-sign glyph on top. [sign] is null for an empty cell
 /// (no partner selected, or no own-chart data yet).
 class SynastryAvatar extends StatelessWidget {
-  const SynastryAvatar({required this.width, double? height, this.sign, super.key})
-    : height = height ?? width;
+  const SynastryAvatar({
+    required this.width,
+    double? height,
+    this.sign,
+    super.key,
+  }) : height = height ?? width;
 
   final double width;
   final double height;
@@ -64,5 +68,6 @@ SvgGenImage? _zodiacAsset(ZodiacSign sign) => switch (sign) {
   ZodiacSign.capricorn => Assets.icons.zodiac.capricorn,
   ZodiacSign.aquarius => Assets.icons.zodiac.aquarius,
   ZodiacSign.pisces => Assets.icons.zodiac.pisces,
-  ZodiacSign.unknown => null,
+
+  ZodiacSign.unknown || ZodiacSign.purvaBhadrapadaNakshatra => null,
 };

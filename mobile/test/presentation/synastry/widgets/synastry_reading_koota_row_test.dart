@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_gradients.dart';
 import 'package:lifelight/core/theme/app_theme.dart';
+import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
 import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
@@ -16,7 +17,7 @@ void main() {
   testWidgets('renders the factor name and score/maxScore, not a hardcoded '
       'sample', (tester) async {
     const score = SynastryKootaScore(
-      factor: 'Bhakoot',
+      vedicFactor: KootaFactorEnum.bhakoot,
       score: 5,
       maxScore: 7,
       detail: 'Compatible Bhakoot placement',
@@ -40,7 +41,7 @@ void main() {
   testWidgets('a partial score uses the muted palette and a fractional bar '
       'fill', (tester) async {
     const score = SynastryKootaScore(
-      factor: 'Bhakoot',
+      vedicFactor: KootaFactorEnum.bhakoot,
       score: 5,
       maxScore: 7,
       detail: 'Compatible Bhakoot placement',
@@ -64,7 +65,7 @@ void main() {
   testWidgets('a full score uses the chip-selected name, gold gradient '
       'score, and gold gradient bar fill', (tester) async {
     const score = SynastryKootaScore(
-      factor: 'Yoni',
+      vedicFactor: KootaFactorEnum.yoni,
       score: 4,
       maxScore: 4,
       detail: 'Perfect Yoni match',
@@ -94,7 +95,7 @@ void main() {
   testWidgets('a fractional score like 0.5/2 renders without a trailing '
       '".0"', (tester) async {
     const score = SynastryKootaScore(
-      factor: 'Nadi',
+      vedicFactor: KootaFactorEnum.nadi,
       score: 0.5,
       maxScore: 2,
       detail: 'Partial Nadi match',
@@ -113,7 +114,7 @@ void main() {
     tester,
   ) async {
     const score = SynastryKootaScore(
-      factor: 'Nadi',
+      vedicFactor: KootaFactorEnum.nadi,
       score: 8,
       maxScore: 8,
       detail: 'Full Nadi match',
@@ -132,7 +133,7 @@ void main() {
     tester,
   ) async {
     const score = SynastryKootaScore(
-      factor: 'Varna',
+      vedicFactor: KootaFactorEnum.varna,
       score: 0,
       maxScore: 0,
       detail: 'No Varna data',

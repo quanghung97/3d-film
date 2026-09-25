@@ -11,14 +11,34 @@ import {
   SynastryCompatibilityResultDto,
   DashaTimelineResultDto,
 } from './synastry-compatibility-result.dto';
-import { buildSynastryTeaser } from '../helpers';
+
+function normalizeDashaTimeline(value: unknown): DashaTimelineResultDto {
+  const timeline = value as Record<string, unknown>;
+  const points = Array.isArray(timeline.points)
+    ? timeline.points.map((point) => {
+        if (!point || typeof point !== 'object') return point;
+        const pointRecord = point as Record<string, unknown>;
+        const rawSignals = pointRecord.signals;
+        if (!rawSignals || typeof rawSignals !== 'object') return point;
+
+        const signals = {
+          ...(rawSignals as Record<string, unknown>),
+        };
+        for (const key of ['relationship', 'strength', 'varga']) {
+          if (key in signals) signals[key] = String(signals[key]);
+        }
+        return { ...pointRecord, signals };
+      })
+    : timeline.points;
+
+  return { ...timeline, points } as DashaTimelineResultDto;
+}
 
 /**
- * Turn representation. When `teaser` is true (Free opening a sealed result),
- * `resultText` is truncated to a preview and structured fields are redacted.
- * Sealed, Free, and locked projections redact structured data; revealing is
- * what `openTurn` does. `contentLocked` preserves the historical seal/open
- * state, which is restored when entitlement returns.
+ * Turn representation. Sealed and locked projections redact protected
+ * reading fields; opening the envelope reveals the complete reading.
+ * `contentLocked` preserves the historical seal/open state, which is restored
+ * when entitlement returns.
  */
 export class SynastryTurnDto {
   @ApiProperty()
@@ -45,7 +65,7 @@ export class SynastryTurnDto {
 
   @ApiPropertyOptional({
     description:
-      'Null until answered; truncated for Free teaser; hidden when sealed/locked.',
+      'Null until answered; hidden when sealed/locked.',
   })
   resultText?: string;
 
@@ -60,7 +80,7 @@ export class SynastryTurnDto {
 
   /**
    * Structured compatibility result (ashtaKoota + synastry) from core-vedic.
-   * Redacted in sealed, Free-teaser, and subscription-locked projections.
+   * Redacted in sealed and subscription-locked projections.
    */
   @ApiPropertyOptional({ type: SynastryCompatibilityResultDto })
   result?: SynastryCompatibilityResultDto;
@@ -71,7 +91,7 @@ export class SynastryTurnDto {
 
   static fromEntity(
     t: SynastryTurn,
-    opts?: { teaser?: boolean; hideResultText?: boolean },
+    opts?: { hideResultText?: boolean },
   ): SynastryTurnDto {
     const d = new SynastryTurnDto();
     d.id = t.id;
@@ -89,23 +109,20 @@ export class SynastryTurnDto {
     const hideContent = opts?.hideResultText || locked || sealed;
     if (locked) {
       d.contentAccess = SynastryContentAccess.LOCKED;
-    } else if (opts?.teaser) {
-      d.contentAccess = SynastryContentAccess.TEASER;
     } else if (sealed) {
       d.contentAccess = SynastryContentAccess.SEALED;
     } else if (t.status === SynastryTurnStatus.ANSWERED_OPENED) {
       d.contentAccess = SynastryContentAccess.FULL;
     }
     if (t.resultText && !hideContent) {
-      const text = t.resultText;
-      d.resultText = opts?.teaser ? buildSynastryTeaser(text) : text;
+      d.resultText = t.resultText;
     }
-    if (!hideContent && !opts?.teaser) {
+    if (!hideContent) {
       d.result = t.result
         ? (t.result as SynastryCompatibilityResultDto)
         : undefined;
       d.dashaTimeline = t.dashaTimeline
-        ? (t.dashaTimeline as DashaTimelineResultDto)
+        ? normalizeDashaTimeline(t.dashaTimeline)
         : undefined;
     }
     return d;

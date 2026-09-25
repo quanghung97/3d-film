@@ -25,8 +25,8 @@ extension TransitEventDetailReading on TransitEvent {
   }
 
   String detailInterpretation(AppLocalizations l10n, AstrologyMode mode) {
-    final name = planet.displayNameForMode(l10n, mode);
-    final signName = sign.displayName(l10n);
+    final name = planet.displayName(l10n, mode: mode);
+    final signName = sign.displayName(l10n, mode: mode);
     final focus = planet._focus(l10n);
 
     final previous = _trimToNull(fromPosition);
@@ -137,8 +137,8 @@ extension TransitEventDetailReading on TransitEvent {
   }
 
   String _movement(AppLocalizations l10n, AstrologyMode mode) {
-    final name = planet.displayNameForMode(l10n, mode);
-    final signName = sign.displayName(l10n);
+    final name = planet.displayName(l10n, mode: mode);
+    final signName = sign.displayName(l10n, mode: mode);
 
     final previous = _trimToNull(fromPosition);
     final current = _trimToNull(toPosition);
@@ -153,6 +153,7 @@ extension TransitEventDetailReading on TransitEvent {
         signName: signName,
         previous: previous,
         current: current,
+        mode: mode,
       ),
 
       (
@@ -273,6 +274,7 @@ extension TransitEventDetailReading on TransitEvent {
 
   String _signMovement({
     required AppLocalizations l10n,
+    required AstrologyMode mode,
     required String name,
     required String signName,
     required String? previous,
@@ -281,8 +283,8 @@ extension TransitEventDetailReading on TransitEvent {
     final previousSign = _tryParseZodiacSign(previous);
     final currentSign = _tryParseZodiacSign(current);
 
-    final fromName = previousSign?.displayName(l10n);
-    final toName = currentSign?.displayName(l10n) ?? signName;
+    final fromName = previousSign?.displayName(l10n, mode: mode);
+    final toName = currentSign?.displayName(l10n, mode: mode) ?? signName;
 
     if (fromName != null) {
       return l10n.transitDetailEventMovementSign(name, fromName, toName);
@@ -393,8 +395,8 @@ extension TransitEventDetailReading on TransitEvent {
       parts.add(
         l10n.transitDetailEventContextTransition(
           name,
-          _localizedPosition(previous, l10n),
-          _localizedPosition(current, l10n),
+          _localizedPosition(previous, l10n, mode),
+          _localizedPosition(current, l10n, mode),
         ),
       );
     }
@@ -423,10 +425,7 @@ extension TransitEventDetailReading on TransitEvent {
     final rulerValue = ruler;
 
     if (rulerValue != null && rulerValue != AstrologyPlanet.unknown) {
-      final rulerName = rulerValue.displayNameForMode(
-        l10n,
-        AstrologyMode.vedic,
-      );
+      final rulerName = rulerValue.displayName(l10n, mode: AstrologyMode.vedic);
 
       if (isVedicNakshatraChange) {
         parts.add(
@@ -581,11 +580,15 @@ ZodiacSign? _tryParseZodiacSign(String? value) {
 ///
 /// Other structured values such as nakshatra names, "Pada 2", etc. are kept
 /// exactly as supplied by the partner.
-String _localizedPosition(String value, AppLocalizations l10n) {
+String _localizedPosition(
+  String value,
+  AppLocalizations l10n,
+  AstrologyMode mode,
+) {
   final sign = _tryParseZodiacSign(value);
 
   if (sign != null) {
-    return sign.displayName(l10n);
+    return sign.displayName(l10n, mode: mode);
   }
 
   return value.trim();
@@ -597,12 +600,12 @@ extension TransitAspectDetailReading on TransitAspect {
     AstrologyMode mode, {
     required Locale locale,
   }) {
-    final casting = aspectingPlanet.displayNameForMode(l10n, mode);
+    final casting = aspectingPlanet.displayName(l10n, mode: mode);
 
-    final receiving = aspectedPlanet.displayNameForMode(l10n, mode);
+    final receiving = aspectedPlanet.displayName(l10n, mode: mode);
 
-    final castingSign = aspectingSign.displayName(l10n);
-    final receivingSign = aspectedSign.displayName(l10n);
+    final castingSign = aspectingSign.displayName(l10n, mode: mode);
+    final receivingSign = aspectedSign.displayName(l10n, mode: mode);
 
     //
     // Relationship-specific deterministic interpretation.
@@ -688,9 +691,9 @@ extension TransitAspectDetailReading on TransitAspect {
   }
 
   String detailGuidance(AppLocalizations l10n, AstrologyMode mode) {
-    final casting = aspectingPlanet.displayNameForMode(l10n, mode);
+    final casting = aspectingPlanet.displayName(l10n, mode: mode);
 
-    final receiving = aspectedPlanet.displayNameForMode(l10n, mode);
+    final receiving = aspectedPlanet.displayName(l10n, mode: mode);
 
     if (aspectingPlanet == AstrologyPlanet.jupiter &&
         aspectedPlanet == AstrologyPlanet.moon &&

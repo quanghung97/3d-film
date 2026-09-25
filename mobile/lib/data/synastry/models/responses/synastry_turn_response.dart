@@ -34,13 +34,13 @@ abstract class SynastryTurnResponse with _$SynastryTurnResponse {
     /// Current access projection: absent until an answer is available.
     SynastryContentAccess? contentAccess,
 
-    /// Narrative: absent until opened, truncated to teaser for Free.
+    /// Narrative: absent until opened.
     String? resultText,
 
-    /// Full score and chart facts: omitted unless Pro has opened the letter.
+    /// Full score and chart facts: omitted until the letter is opened.
     SynastryResultResponse? result,
 
-    /// Timeline: omitted unless Pro has opened the letter.
+    /// Timeline: omitted until the letter is opened.
     SynastryDashaTimelineResponse? dashaTimeline,
 
     /// Time the narrative completed, if available.
@@ -57,8 +57,7 @@ abstract class SynastryTurnResponse with _$SynastryTurnResponse {
 extension SynastryTurnResponseMapping on SynastryTurnResponse {
   SynastryTurn toEntity() {
     final opened = status == SynastryTurnStatus.answeredOpened;
-    final full = opened && contentAccess == SynastryContentAccess.full;
-    final teaser = opened && contentAccess == SynastryContentAccess.teaser;
+    final readable = opened && contentAccess == SynastryContentAccess.full;
     return SynastryTurn(
       id: id,
       profileId: profileId,
@@ -67,9 +66,9 @@ extension SynastryTurnResponseMapping on SynastryTurnResponse {
       dashaWindowPreset: dashaWindowPreset,
       status: status,
       contentAccess: contentAccess,
-      resultText: full || teaser ? resultText : null,
-      result: full ? result?.toEntity() : null,
-      dashaTimeline: full ? dashaTimeline?.toEntity() : null,
+      resultText: readable ? resultText : null,
+      result: readable ? result?.toEntity() : null,
+      dashaTimeline: readable ? dashaTimeline?.toEntity() : null,
       answeredAt: answeredAt,
       envelopeOpenedAt: envelopeOpenedAt,
       createdAt: createdAt,

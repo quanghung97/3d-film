@@ -58,9 +58,15 @@ import 'package:lifelight/presentation/synastry/keys/synastry_key.dart';
 ///   evenly across a long window so the row of equal-width tick slots never
 ///   overflows.
 class SynastryDashaTimelineCard extends StatelessWidget {
-  const SynastryDashaTimelineCard({required this.timeline, super.key});
+  const SynastryDashaTimelineCard({
+    required this.timeline,
+    // required this.onPointTap,
+    super.key,
+  });
 
   final SynastryDashaTimeline timeline;
+
+  // final ValueChanged<int> onPointTap;
 
   @override
   Widget build(BuildContext context) {
@@ -111,6 +117,9 @@ class SynastryDashaTimelineCard extends StatelessWidget {
                   timeline: timeline,
                   activeYearIndex: activeYearIndex,
                   years: years,
+                  onPointTap: (point) {
+                    print(point.toString());
+                  },
                 ),
                 SizedBox(height: AppSpacing.lg),
                 _DashaAxisTicks(years: years, activeYearIndex: activeYearIndex),
@@ -130,7 +139,10 @@ class _DashaChart extends StatelessWidget {
     required this.timeline,
     required this.activeYearIndex,
     required this.years,
+    required this.onPointTap,
   });
+
+  final ValueChanged<SynastryDashaPoint> onPointTap;
 
   final SynastryDashaTimeline timeline;
 
@@ -243,12 +255,15 @@ class _DashaChart extends StatelessWidget {
                 Positioned(
                   left: centerXOfSlot(slot) - (markerSize / 2),
                   top: _laneY(point.tag).r - (markerSize / 2),
-                  child: _assetFor(point.tag).image(
-                    key: SynastryKey.readingDashaMarker(
-                      point.representativeDate,
+                  child: InkWell(
+                    onTap: () => onPointTap(point),
+                    child: _assetFor(point.tag).image(
+                      key: SynastryKey.readingDashaMarker(
+                        point.representativeDate,
+                      ),
+                      width: markerSize,
+                      height: markerSize,
                     ),
-                    width: markerSize,
-                    height: markerSize,
                   ),
                 ),
             ],

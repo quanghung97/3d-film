@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:lifelight/common/widgets/app_segmented_tabs.dart';
+import 'package:lifelight/common/widgets/shimmer/app_shimmer.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
@@ -24,6 +25,7 @@ class SynastryReadingFull extends StatelessWidget {
     required this.onTabChanged,
     this.streamedText,
     this.isStreaming = false,
+    this.isTurnDone = false,
     super.key,
   });
 
@@ -37,12 +39,18 @@ class SynastryReadingFull extends StatelessWidget {
   final String? streamedText;
   final bool isStreaming;
 
+  /// Whether the stream has emitted its terminal `done` frame.
+  final bool isTurnDone;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final result = turn.result;
 
-    return SingleChildScrollView(
+    final hasNarrative =
+        (streamedText?.trim().isNotEmpty ?? false) ||
+        (turn.resultText?.trim().isNotEmpty ?? false);
+    final reading = SingleChildScrollView(
       key: SynastryKey.readingScroll,
       child: Column(
         children: [
@@ -54,10 +62,12 @@ class SynastryReadingFull extends StatelessWidget {
                 AppSegmentedTabItem(
                   label: l10n.synastryReadingTabOverview,
                   itemKey: SynastryKey.readingOverviewTab,
+                  isExpanded: true,
                 ),
                 AppSegmentedTabItem(
                   label: l10n.synastryReadingTabScore,
                   itemKey: SynastryKey.readingKootaTab,
+                  isExpanded: true,
                 ),
               ],
               selectedIndex: tabIndex,
@@ -65,6 +75,7 @@ class SynastryReadingFull extends StatelessWidget {
             ),
             SizedBox(height: AppSpacing.xl),
             if (tabIndex == 1) ...[
+              //* CHI TIẾT 8-KOOTA
               _SectionHeading(
                 text: l10n.synastryReadingKootaHeading,
                 headingKey: SynastryKey.readingKootaHeading,
@@ -76,6 +87,7 @@ class SynastryReadingFull extends StatelessWidget {
                 SynastryDashaTimelineCard(timeline: turn.dashaTimeline!),
               ],
             ] else ...[
+              //* ĐIỂM NHẤN PHÂN TÍCH
               _SectionHeading(
                 text: l10n.synastryReadingHighlightsHeading,
                 headingKey: SynastryKey.readingHighlightsHeading,
@@ -93,26 +105,31 @@ class SynastryReadingFull extends StatelessWidget {
               SizedBox(height: AppSpacing.xl),
               const SynastryReadingDividerOrnament(),
               if (result.synastry.tightConjunctions.isNotEmpty) ...[
+                //* HỘI TINH SÁT PHÂN TÍCH
                 SizedBox(height: AppSpacing.xl),
                 SynastryReadingTightConjunctionsCard(
                   conjunctions: result.synastry.tightConjunctions,
+                  mode: result.mode,
                 ),
               ],
               SizedBox(height: AppSpacing.xl),
               SynastryReadingOverviewCard(
                 lagnaComparison: result.synastry.lagnaComparison,
                 partnerName: partnerName ?? l10n.synastryPartnerChartLabel,
+                mode: result.mode,
                 resultText: turn.resultText,
                 streamedText: streamedText,
                 isStreaming: isStreaming,
               ),
             ],
-          ] else
+          ] else if (!isTurnDone && !hasNarrative)
+            const _ReadingLoadingSkeleton()
+          else
             // `SynastryTurnResponse.toEntity` maps `result: full ?
             // result?.toEntity() : null`, so a `full` turn can arrive with a
             // narrative but no structured result. Every section above is keyed
             // off `result`; the narrative is not, and it is the content the
-            // reader actually paid for, so it still renders on the tab's own
+            // reader is entitled to, so it still renders on the tab's own
             // dark ground rather than vanishing with the rest.
             SynastryReadingNarrative(
               resultText: turn.resultText,
@@ -120,6 +137,67 @@ class SynastryReadingFull extends StatelessWidget {
               isStreaming: isStreaming,
             ),
         ],
+      ),
+    );
+
+    if (isTurnDone) return reading;
+
+    return AppShimmerV2(key: SynastryKey.readingShimmer, child: reading);
+  }
+}
+
+class _ReadingLoadingSkeleton extends StatelessWidget {
+  const _ReadingLoadingSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: SynastryKey.readingSkeleton,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _SkeletonBlock(height: 184),
+        SizedBox(height: AppSpacing.xl),
+        Row(
+          children: [
+            const Expanded(child: _SkeletonBlock(height: 44)),
+            SizedBox(width: AppSpacing.sm),
+            const Expanded(child: _SkeletonBlock(height: 44)),
+          ],
+        ),
+        SizedBox(height: AppSpacing.xl),
+        const _SkeletonBlock(height: 24, width: 150),
+        SizedBox(height: AppSpacing.lg),
+        const _SkeletonBlock(height: 88),
+        SizedBox(height: AppSpacing.sm),
+        const _SkeletonBlock(height: 88),
+        SizedBox(height: AppSpacing.sm),
+        const _SkeletonBlock(height: 88),
+        SizedBox(height: AppSpacing.xl),
+        const _SkeletonBlock(height: 220),
+      ],
+    );
+  }
+}
+
+class _SkeletonBlock extends StatelessWidget {
+  const _SkeletonBlock({required this.height, this.width});
+
+  final double height;
+  final double? width;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: SizedBox(
+        width: width,
+        height: height,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
       ),
     );
   }

@@ -154,6 +154,8 @@ extension UserEntityDefaults on UserEntity {
   }
 
   bool get isPro => plan == PaymentPlan.pro;
+
+  AstrologyMode get astrologyMode => mode ?? AstrologyMode.western;
 }
 
 /// Source of the canonical profile name supplied by the backend.

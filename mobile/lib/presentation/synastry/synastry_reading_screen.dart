@@ -25,11 +25,8 @@ import 'package:lifelight/presentation/synastry/widgets/synastry_reading_locked_
 /// started survives the `pushReplacement` into this screen. Once the stream
 /// completes or drops, `turn.resultText` is what renders.
 ///
-/// [turn.contentAccess] alone decides what renders — never a local guess:
-/// `full` shows everything, `teaser` shows only the already-truncated
-/// narrative plus the sell block, and anything else (`locked`, or the
-/// theoretically-unreachable `sealed`/null after an open) shows no reading
-/// content at all.
+/// An opened turn always renders the full reading composition. Locked/sealed
+/// projections remain redacted and show the access state instead.
 class SynastryReadingScreen extends StatefulWidget {
   const SynastryReadingScreen({
     required this.turn,
@@ -89,11 +86,12 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
           AppSpacing.xl,
         ),
         child: switch (widget.turn.contentAccess) {
-          SynastryContentAccess.full || SynastryContentAccess.teaser =>
+          SynastryContentAccess.full =>
             BlocBuilder<SynastryReadingFlowBloc, SynastryReadingFlowState>(
               // Only the narrative depends on the stream; the rest of the
               // reading is settled data carried in on `turn`.
               buildWhen: (previous, current) =>
+                  previous.turn != current.turn ||
                   previous.streamedText != current.streamedText ||
                   previous.streamStatus != current.streamStatus,
               builder: (context, flow) =>
@@ -107,6 +105,8 @@ class _SynastryReadingScreenState extends State<SynastryReadingScreen> {
                           .selectIndex,
                       streamedText: flow.streamedText,
                       isStreaming: flow.isStreaming,
+                      isTurnDone:
+                          flow.streamStatus == SynastryStreamStatus.completed,
                     ),
                   ),
             ),

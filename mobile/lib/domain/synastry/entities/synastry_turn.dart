@@ -1,5 +1,8 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_planet.dart';
+import 'package:lifelight/domain/astrology/entities/zodiac_sign.dart';
+import 'package:lifelight/domain/synastry/entities/enums/koota_factor_enum.dart';
 
 /// Relationship context selected independently of the astrology engine.
 enum SynastryRelationshipIntent {
@@ -46,8 +49,6 @@ extension SynastryTurnStatusX on SynastryTurnStatus {
 enum SynastryContentAccess {
   @JsonValue('sealed')
   sealed,
-  @JsonValue('teaser')
-  teaser,
   @JsonValue('full')
   full,
   @JsonValue('locked')
@@ -134,7 +135,8 @@ final class SynastryTurn {
   final DateTime? envelopeOpenedAt;
 }
 
-/// Compatibility score and chart overlay facts granted only to Pro.
+/// Compatibility score and chart overlay facts returned for every opened
+/// unlocked reading.
 final class SynastryCompatibilityResult {
   const SynastryCompatibilityResult({
     required this.mode,
@@ -190,13 +192,13 @@ final class SynastryAshtaKoota {
 
 final class SynastryKootaScore {
   const SynastryKootaScore({
-    required this.factor,
+    required this.vedicFactor,
     required this.score,
     required this.maxScore,
     required this.detail,
   });
 
-  final String factor;
+  final KootaFactorEnum vedicFactor;
   final num score;
   final num maxScore;
   final String detail;
@@ -224,8 +226,8 @@ final class SynastryLagnaComparison {
     required this.lordRelationship,
   });
 
-  final String signA;
-  final String signB;
+  final ZodiacSign signA;
+  final ZodiacSign signB;
   final bool sameSign;
   final SynastryLordRelationship lordRelationship;
 }
@@ -237,7 +239,7 @@ final class SynastryHouseOverlay {
     required this.houseInPartnerChart,
   });
 
-  final String planet;
+  final AstrologyPlanet planet;
   final SynastryPartnerLabel ownerLabel;
   final int houseInPartnerChart;
 }
@@ -252,7 +254,7 @@ final class SynastryCrossAspect {
     required this.strength,
   });
 
-  final String fromPlanet;
+  final AstrologyPlanet fromPlanet;
   final SynastryPartnerLabel fromOwner;
   final int toHouseInOtherChart;
   final SynastryPartnerLabel toOwner;
@@ -268,9 +270,9 @@ final class SynastryTightConjunction {
     required this.orbDegrees,
   });
 
-  final String planetA;
-  final String planetB;
-  final String sign;
+  final AstrologyPlanet planetA;
+  final AstrologyPlanet planetB;
+  final ZodiacSign sign;
   final double orbDegrees;
 }
 
@@ -325,6 +327,10 @@ final class SynastryDashaPoint {
   final num score;
   final SynastryDashaSignals signals;
   final List<SynastryDashaEvent>? events;
+
+  @override
+  String toString() =>
+      'SynastryDashaPoint(startDate: $startDate, endDate: $endDate, representativeDate: $representativeDate, mahaLordA: $mahaLordA, antarLordA: $antarLordA, pratyantarLordA: $pratyantarLordA, mahaLordB: $mahaLordB, antarLordB: $antarLordB, pratyantarLordB: $pratyantarLordB, tag: $tag, score: $score, signals: ${signals.toString()}, events: $events)';
 }
 
 final class SynastryDashaSignals {
@@ -339,6 +345,10 @@ final class SynastryDashaSignals {
   final String strength;
   final String varga;
   final int? eventDensity;
+
+  @override
+  String toString() =>
+      'SynastryDashaSignals(relationship: $relationship, strength: $strength, varga: $varga, eventDensity: $eventDensity)';
 }
 
 final class SynastryDashaEvent {
@@ -353,4 +363,8 @@ final class SynastryDashaEvent {
   final String planet;
   final String occursAtUtc;
   final String detail;
+
+  @override
+  String toString() =>
+      'SynastryDashaEvent(kind: $kind, planet: $planet, occursAtUtc: $occursAtUtc, detail: $detail)';
 }

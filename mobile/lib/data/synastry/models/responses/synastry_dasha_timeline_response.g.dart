@@ -35,18 +35,18 @@ const _$SynastryDashaEventKindEnumMap = {
 _SynastryDashaSignalsResponse _$SynastryDashaSignalsResponseFromJson(
   Map<String, dynamic> json,
 ) => _SynastryDashaSignalsResponse(
-  relationship: json['relationship'] as String,
-  strength: json['strength'] as String,
-  varga: json['varga'] as String,
+  relationship: _stringValue(json['relationship']),
+  strength: _stringValue(json['strength']),
+  varga: _stringValue(json['varga']),
   eventDensity: (json['eventDensity'] as num?)?.toInt(),
 );
 
 Map<String, dynamic> _$SynastryDashaSignalsResponseToJson(
   _SynastryDashaSignalsResponse instance,
 ) => <String, dynamic>{
-  'relationship': instance.relationship,
-  'strength': instance.strength,
-  'varga': instance.varga,
+  'relationship': _stringValue(instance.relationship),
+  'strength': _stringValue(instance.strength),
+  'varga': _stringValue(instance.varga),
   'eventDensity': instance.eventDensity,
 };
 

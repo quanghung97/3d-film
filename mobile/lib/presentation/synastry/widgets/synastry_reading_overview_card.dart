@@ -4,6 +4,8 @@ import 'package:lifelight/common/widgets/app_dialog_bg.dart';
 import 'package:lifelight/core/theme/app_colors.dart';
 import 'package:lifelight/core/theme/app_spacing.dart';
 import 'package:lifelight/core/theme/app_typography.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_display.dart';
+import 'package:lifelight/domain/astrology/entities/astrology_mode.dart';
 import 'package:lifelight/domain/synastry/entities/synastry_turn.dart';
 import 'package:lifelight/gen/assets.gen.dart';
 import 'package:lifelight/l10n/app_localizations.dart';
@@ -19,12 +21,13 @@ import 'package:lifelight/presentation/synastry/reading/widgets/synastry_reading
 /// height doubles as the bottom inset the card's content reserves so the two
 /// never overlap.
 const double _sparkleWidth = 52;
-const double _sparkleHeight = 104;
+const double _sparkleHeight = 64;
 
 class SynastryReadingOverviewCard extends StatelessWidget {
   const SynastryReadingOverviewCard({
     required this.lagnaComparison,
     required this.partnerName,
+    required this.mode,
     this.resultText,
     this.streamedText,
     this.isStreaming = false,
@@ -32,6 +35,7 @@ class SynastryReadingOverviewCard extends StatelessWidget {
   });
 
   final SynastryLagnaComparison lagnaComparison;
+  final AstrologyMode mode;
 
   /// The saved partner's name, already resolved upstream, or a generic
   /// fallback label when it could not be resolved (mirrors
@@ -87,7 +91,7 @@ class SynastryReadingOverviewCard extends StatelessWidget {
             // behind the streamed text. `home_life_map_domain_content.dart`
             // reserves `bottom: 104.h` for the same reason.
             padding: EdgeInsets.only(
-              top: 33.r,
+              top: 24.r,
               right: AppSpacing.lg,
               bottom: _sparkleHeight.h,
               left: AppSpacing.lg,
@@ -99,21 +103,21 @@ class SynastryReadingOverviewCard extends StatelessWidget {
                   l10n.synastryReadingOverviewLabel,
                   key: SynastryKey.readingOverviewLabel,
                   textAlign: TextAlign.center,
-                  style: typography.body.text3Intrinsic.semibold.copyWith(
+                  style: typography.body.text2.semibold.copyWith(
                     color: colors.text.darkBlue.primary,
-                    fontSize: 18.sp,
+                    fontSize: 20.sp,
                   ),
                 ),
-                SizedBox(height: AppSpacing.lg),
+                SizedBox(height: AppSpacing.xl),
                 Text(
                   l10n.synastryReadingOverviewHeadline(
-                    lagnaComparison.signA,
+                    lagnaComparison.signA.displayName(l10n, mode: mode),
                     partnerName,
-                    lagnaComparison.signB,
+                    lagnaComparison.signB.displayName(l10n, mode: mode),
                   ),
                   key: SynastryKey.readingOverviewHeadline,
                   textAlign: TextAlign.center,
-                  style: typography.body.text3Intrinsic.semibold.copyWith(
+                  style: typography.body.text3Intrinsic.medium.copyWith(
                     color: colors.text.darkBlue.primary,
                   ),
                 ),
@@ -126,7 +130,7 @@ class SynastryReadingOverviewCard extends StatelessWidget {
                   key: SynastryKey.readingOverviewSupportingLine,
                   textAlign: TextAlign.center,
                   style: typography.body.text4Intrinsic.copyWith(
-                    color: colors.text.muted,
+                    color: colors.text.darkBlue.primary,
                   ),
                 ),
                 SizedBox(height: AppSpacing.lg),
@@ -134,7 +138,6 @@ class SynastryReadingOverviewCard extends StatelessWidget {
                   resultText: resultText,
                   streamedText: streamedText,
                   isStreaming: isStreaming,
-                  surface: SynastryNarrativeSurface.light,
                 ),
               ],
             ),

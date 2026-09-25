@@ -91,7 +91,7 @@ void main() {
 
       final opened = await repository.openTurn('t1');
       expect(api.openedId, 't1');
-      expect(opened.contentAccess, SynastryContentAccess.teaser);
+      expect(opened.contentAccess, SynastryContentAccess.full);
       expect(opened.result, isNull);
     },
   );
@@ -153,7 +153,7 @@ class _SynastryApi implements SynastryApi {
     status: status,
     createdAt: DateTime.utc(2026, 9, 23),
     contentAccess: access,
-    resultText: access == null ? null : 'teaser',
+    resultText: access == null ? null : 'full reading',
   );
 
   @override
@@ -231,7 +231,7 @@ class _SynastryApi implements SynastryApi {
       message: 'ok',
       data: turn(
         status: SynastryTurnStatus.answeredOpened,
-        access: SynastryContentAccess.teaser,
+        access: SynastryContentAccess.full,
       ),
     );
   }
